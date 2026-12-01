@@ -1,0 +1,159 @@
+30	not.wellformed	internal	src/bp3_row_param_draft.c	19	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int[3][2]`
+31	not.wellformed	internal	src/bp3_row_param_draft.c	19	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int[3][2]`
+31	postcondition.violated	internal	src/bp3_row_param_draft.c	19	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[3][2]`
+32	not.wellformed	internal	src/bp3_row_param_draft.c	19	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int[3][2]`
+32	postcondition.violated	internal	src/bp3_row_param_draft.c	19	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[3][2]`
+33	not.wellformed	internal	src/bp3_row_param_draft.c	19	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int[3][2]`
+33	postcondition.violated	internal	src/bp3_row_param_draft.c	19	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[3][2]`
+34	not.wellformed	internal	src/bp3_row_param_draft.c	19	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int[3][2]`
+34	postcondition.violated	internal	src/bp3_row_param_draft.c	19	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[3][2]`
+35	not.wellformed	internal	src/bp3_row_param_draft.c	19	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int[3][2]`
+35	postcondition.violated	internal	src/bp3_row_param_draft.c	19	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[3][2]`
+36	not.wellformed	internal	src/bp3_row_param_draft.c	19	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int[3][2]`
+36	postcondition.violated	internal	src/bp3_row_param_draft.c	19	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[3][2]`
+41	not.wellformed	internal	src/bp3_row_param_draft.c	8	6	internal check: well-formedness of the contract of `put`
+42	not.wellformed	internal	src/bp3_row_param_draft.c	8	6	internal check: well-formedness of the contract of `put`
+43	not.wellformed	internal	src/bp3_row_param_draft.c	8	6	internal check: well-formedness of the contract of `put`
+44	not.wellformed	internal	src/bp3_row_param_draft.c	8	6	internal check: well-formedness of the contract of `put`
+45	not.wellformed	internal	src/bp3_row_param_draft.c	8	6	internal check: well-formedness of the contract of `put`
+46	not.wellformed	internal	src/bp3_row_param_draft.c	8	6	internal check: well-formedness of the contract of `put`
+47	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+48	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+49	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+50	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+51	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+52	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+53	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+54	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+55	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+56	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+57	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+58	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+59	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+60	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+61	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+62	not.wellformed	internal	src/bp3_row_param_draft.c	9	5	internal check: well-formedness of the contract of `put`
+63	not.wellformed	internal	src/bp3_row_param_draft.c	10	5	internal check: well-formedness of the contract of `put`
+63	postcondition.violated	internal	src/bp3_row_param_draft.c	10	5	internal check: Silicon's own check of the postcondition of `put`
+64	not.wellformed	internal	src/bp3_row_param_draft.c	10	5	internal check: well-formedness of the contract of `put`
+64	postcondition.violated	internal	src/bp3_row_param_draft.c	10	5	internal check: Silicon's own check of the postcondition of `put`
+65	not.wellformed	internal	src/bp3_row_param_draft.c	10	5	internal check: well-formedness of the contract of `put`
+65	postcondition.violated	internal	src/bp3_row_param_draft.c	10	5	internal check: Silicon's own check of the postcondition of `put`
+66	not.wellformed	internal	src/bp3_row_param_draft.c	10	5	internal check: well-formedness of the contract of `put`
+66	postcondition.violated	internal	src/bp3_row_param_draft.c	10	5	internal check: Silicon's own check of the postcondition of `put`
+67	not.wellformed	internal	src/bp3_row_param_draft.c	10	5	internal check: well-formedness of the contract of `put`
+67	postcondition.violated	internal	src/bp3_row_param_draft.c	10	5	internal check: Silicon's own check of the postcondition of `put`
+68	not.wellformed	internal	src/bp3_row_param_draft.c	10	5	internal check: well-formedness of the contract of `put`
+68	postcondition.violated	internal	src/bp3_row_param_draft.c	10	5	internal check: Silicon's own check of the postcondition of `put`
+69	not.wellformed	internal	src/bp3_row_param_draft.c	10	5	internal check: well-formedness of the contract of `put`
+69	postcondition.violated	internal	src/bp3_row_param_draft.c	10	5	internal check: Silicon's own check of the postcondition of `put`
+70	not.wellformed	internal	src/bp3_row_param_draft.c	10	5	internal check: well-formedness of the contract of `put`
+70	postcondition.violated	internal	src/bp3_row_param_draft.c	10	5	internal check: Silicon's own check of the postcondition of `put`
+71	not.wellformed	internal	src/bp3_row_param_draft.c	10	5	internal check: well-formedness of the contract of `put`
+71	postcondition.violated	internal	src/bp3_row_param_draft.c	10	5	internal check: Silicon's own check of the postcondition of `put`
+72	not.wellformed	internal	src/bp3_row_param_draft.c	10	5	internal check: well-formedness of the contract of `put`
+72	postcondition.violated	internal	src/bp3_row_param_draft.c	10	5	internal check: Silicon's own check of the postcondition of `put`
+73	not.wellformed	internal	src/bp3_row_param_draft.c	10	5	internal check: well-formedness of the contract of `put`
+73	postcondition.violated	internal	src/bp3_row_param_draft.c	10	5	internal check: Silicon's own check of the postcondition of `put`
+87	assert.failed	null-dereference	src/bp3_row_param_draft.c	13	14	dereferences `a`, which may be null
+88	assert.failed	lifetime	src/bp3_row_param_draft.c	13	14	uses `a` after the object it points to may have ended
+89	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	13	14	writes `a[i][j][l]`, whose first index may be outside the object `a` points into
+90	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	13	14	writes `a[i][j][l]`, whose second index may be outside `a[i]`
+91	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	13	14	writes `a[i][j][l]`, whose third index may be outside `a[i][j]`
+93	assert.failed	permission	src/bp3_row_param_draft.c	13	14	writes `a[i][j][l]` without owning it: the object it points to may have ended
+96	assert.failed[insufficient.permission]	permission	src/bp3_row_param_draft.c	14	1	returns without owning `a[0..n)`, which its contract promises	src/bp3_row_param_draft.c:10:this is the postcondition
+97	assert.failed[insufficient.permission]	permission	src/bp3_row_param_draft.c	14	1	returns without owning `a[0..n)`, which its contract promises	src/bp3_row_param_draft.c:10:this is the postcondition
+98	assert.failed	permission	src/bp3_row_param_draft.c	14	1	returns without owning `a[0..n)`, which its contract promises	src/bp3_row_param_draft.c:10:this is the postcondition
+99	assert.failed	permission	src/bp3_row_param_draft.c	14	1	returns without owning `a[0..n)`, which its contract promises	src/bp3_row_param_draft.c:10:this is the postcondition
+100	assert.failed	permission	src/bp3_row_param_draft.c	14	1	returns without owning `a[0..n)`, which its contract promises	src/bp3_row_param_draft.c:10:this is the postcondition
+101	assert.failed	permission	src/bp3_row_param_draft.c	14	1	returns without owning `a[0..n)`, which its contract promises	src/bp3_row_param_draft.c:10:this is the postcondition
+102	assert.failed	permission	src/bp3_row_param_draft.c	14	1	returns without owning `a[0..n)`, which its contract promises	src/bp3_row_param_draft.c:10:this is the postcondition
+103	assert.failed	postcondition	src/bp3_row_param_draft.c	14	1	the postcondition of `put` may not hold	src/bp3_row_param_draft.c:10:this is the postcondition
+109	not.wellformed	internal	src/bp3_row_param_draft.c	16	5	internal check: well-formedness of the contract of `use`
+109	postcondition.violated	internal	src/bp3_row_param_draft.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+110	not.wellformed	internal	src/bp3_row_param_draft.c	17	5	internal check: well-formedness of the contract of `use`
+110	postcondition.violated	internal	src/bp3_row_param_draft.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+129	call.precondition	internal	src/bp3_row_param_draft.c	19	7	internal check: Silicon's own check of the allocation of `c`
+130	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	23	writes `c[0][0][0]`, whose first index may be outside `c`
+131	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	23	writes `c[0][0][0]`, whose second index may be outside `c[0]`
+132	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	23	writes `c[0][0][0]`, whose third index may be outside `c[0][0]`
+134	assert.failed	permission	src/bp3_row_param_draft.c	19	23	writes `c[0][0][0]` without owning it: a callee may have kept its object
+137	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	26	writes `c[0][0][1]`, whose first index may be outside `c`
+138	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	26	writes `c[0][0][1]`, whose second index may be outside `c[0]`
+139	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	26	writes `c[0][0][1]`, whose third index may be outside `c[0][0]`
+141	assert.failed	permission	src/bp3_row_param_draft.c	19	26	writes `c[0][0][1]` without owning it: a callee may have kept its object
+144	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	29	writes `c[0][0][2]`, whose first index may be outside `c`
+145	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	29	writes `c[0][0][2]`, whose second index may be outside `c[0]`
+146	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	29	writes `c[0][0][2]`, whose third index may be outside `c[0][0]`
+148	assert.failed	permission	src/bp3_row_param_draft.c	19	29	writes `c[0][0][2]` without owning it: a callee may have kept its object
+151	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	34	writes `c[0][1][0]`, whose first index may be outside `c`
+152	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	34	writes `c[0][1][0]`, whose second index may be outside `c[0]`
+153	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	34	writes `c[0][1][0]`, whose third index may be outside `c[0][1]`
+155	assert.failed	permission	src/bp3_row_param_draft.c	19	34	writes `c[0][1][0]` without owning it: a callee may have kept its object
+158	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	37	writes `c[0][1][1]`, whose first index may be outside `c`
+159	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	37	writes `c[0][1][1]`, whose second index may be outside `c[0]`
+160	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	37	writes `c[0][1][1]`, whose third index may be outside `c[0][1]`
+162	assert.failed	permission	src/bp3_row_param_draft.c	19	37	writes `c[0][1][1]` without owning it: a callee may have kept its object
+165	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	40	writes `c[0][1][2]`, whose first index may be outside `c`
+166	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	40	writes `c[0][1][2]`, whose second index may be outside `c[0]`
+167	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	40	writes `c[0][1][2]`, whose third index may be outside `c[0][1]`
+169	assert.failed	permission	src/bp3_row_param_draft.c	19	40	writes `c[0][1][2]` without owning it: a callee may have kept its object
+172	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	47	writes `c[1][0][0]`, whose first index may be outside `c`
+173	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	47	writes `c[1][0][0]`, whose second index may be outside `c[1]`
+174	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	47	writes `c[1][0][0]`, whose third index may be outside `c[1][0]`
+176	assert.failed	permission	src/bp3_row_param_draft.c	19	47	writes `c[1][0][0]` without owning it: a callee may have kept its object
+179	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	50	writes `c[1][0][1]`, whose first index may be outside `c`
+180	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	50	writes `c[1][0][1]`, whose second index may be outside `c[1]`
+181	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	50	writes `c[1][0][1]`, whose third index may be outside `c[1][0]`
+183	assert.failed	permission	src/bp3_row_param_draft.c	19	50	writes `c[1][0][1]` without owning it: a callee may have kept its object
+186	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	53	writes `c[1][0][2]`, whose first index may be outside `c`
+187	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	53	writes `c[1][0][2]`, whose second index may be outside `c[1]`
+188	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	53	writes `c[1][0][2]`, whose third index may be outside `c[1][0]`
+190	assert.failed	permission	src/bp3_row_param_draft.c	19	53	writes `c[1][0][2]` without owning it: a callee may have kept its object
+193	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	58	writes `c[1][1][0]`, whose first index may be outside `c`
+194	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	58	writes `c[1][1][0]`, whose second index may be outside `c[1]`
+195	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	58	writes `c[1][1][0]`, whose third index may be outside `c[1][1]`
+197	assert.failed	permission	src/bp3_row_param_draft.c	19	58	writes `c[1][1][0]` without owning it: a callee may have kept its object
+200	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	61	writes `c[1][1][1]`, whose first index may be outside `c`
+201	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	61	writes `c[1][1][1]`, whose second index may be outside `c[1]`
+202	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	61	writes `c[1][1][1]`, whose third index may be outside `c[1][1]`
+204	assert.failed	permission	src/bp3_row_param_draft.c	19	61	writes `c[1][1][1]` without owning it: a callee may have kept its object
+207	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	64	writes `c[1][1][2]`, whose first index may be outside `c`
+208	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	64	writes `c[1][1][2]`, whose second index may be outside `c[1]`
+209	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	19	64	writes `c[1][1][2]`, whose third index may be outside `c[1][1]`
+211	assert.failed	permission	src/bp3_row_param_draft.c	19	64	writes `c[1][1][2]` without owning it: a callee may have kept its object
+214	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	20	7	forms `&c[0]` beyond one past the end of `c`
+217	assert.failed	permission	src/bp3_row_param_draft.c	20	6	calls `put`, which needs to own `c[0..2)`, without owning it
+218	assert.failed	permission	src/bp3_row_param_draft.c	20	6	calls `put`, which needs to own `c[0..2)`, without owning it
+220	assert.failed	permission	src/bp3_row_param_draft.c	20	6	calls `put`, which needs to own `c[0..2)`, without owning it
+221	assert.failed	permission	src/bp3_row_param_draft.c	20	6	calls `put`, which needs to own `c[0..2)`, without owning it
+222	assert.failed	permission	src/bp3_row_param_draft.c	20	6	calls `put`, which needs to own `c[0..2)`, without owning it
+223	assert.failed[insufficient.permission]	permission	src/bp3_row_param_draft.c	20	6	calls `put`, which needs to own `c[0..2)`, without owning it (every cell of every row of every matrix)
+224	assert.failed[insufficient.permission]	permission	src/bp3_row_param_draft.c	20	6	calls `put`, which needs to own `c[0..2)`, without owning it (every cell of every row of every matrix)
+225	assert.failed	uninitialized	src/bp3_row_param_draft.c	20	6	passes `c` to `put`, whose parameter `a` needs every cell of every row of every matrix of `a[0..n)` to have a value; it may not have one here
+226	assert.failed	permission	src/bp3_row_param_draft.c	20	6	calls `put`, which needs to own `c[0..2)`, without owning it (every cell of every row of every matrix)
+227	assert.failed	permission	src/bp3_row_param_draft.c	20	6	calls `put`, which needs to own `c[0..2)`, without owning it
+228	assert.failed	precondition	src/bp3_row_param_draft.c	20	6	the precondition of `put` may not hold	src/bp3_row_param_draft.c:9:this is the requirement of `put`
+229	call.precondition	internal	src/bp3_row_param_draft.c	20	6	internal check: Silicon's own check of the precondition of `put`
+230	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	21	17	reads `c[1][1][2]`, whose first index may be outside `c`
+231	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	21	17	reads `c[1][1][2]`, whose second index may be outside `c[1]`
+232	assert.failed	out-of-bounds	src/bp3_row_param_draft.c	21	17	reads `c[1][1][2]`, whose third index may be outside `c[1][1]`
+233	assert.failed	permission	src/bp3_row_param_draft.c	21	17	reads `c[1][1][2]` without owning it: a callee may have kept its object
+234	assert.failed	uninitialized	src/bp3_row_param_draft.c	21	17	`c[1][1][2]` may be read here before it is given a value
+236	assert.failed[insufficient.permission]	lifetime	src/bp3_row_param_draft.c	21	3	the address of an element of `c` may still be in use when its lifetime ends
+237	assert.failed[insufficient.permission]	lifetime	src/bp3_row_param_draft.c	21	3	the address of an element of `c` may still be in use when its lifetime ends
+238	assert.failed	lifetime	src/bp3_row_param_draft.c	21	3	the address of `c` may still be in use when its lifetime ends
+242	assert.failed	postcondition	src/bp3_row_param_draft.c	21	3	the postcondition of `use` may not hold	src/bp3_row_param_draft.c:17:this is the postcondition
+244	assert.failed[insufficient.permission]	lifetime	src/bp3_row_param_draft.c	22	1	the address of an element of `c` may still be in use when its lifetime ends
+245	assert.failed[insufficient.permission]	lifetime	src/bp3_row_param_draft.c	22	1	the address of an element of `c` may still be in use when its lifetime ends
+246	assert.failed	lifetime	src/bp3_row_param_draft.c	22	1	the address of `c` may still be in use when its lifetime ends
+250	assert.failed	missing-return	src/bp3_row_param_draft.c	22	1	control may reach the end of `use` without returning a value
+256	not.wellformed	internal	src/bp3_row_param_draft.c	8	6	internal check: well-formedness of the contract of `put (well-formedness)`
+257	not.wellformed	internal	src/bp3_row_param_draft.c	8	6	internal check: well-formedness of the contract of `put (well-formedness)`
+258	not.wellformed	internal	src/bp3_row_param_draft.c	8	6	internal check: well-formedness of the contract of `put (well-formedness)`
+259	not.wellformed	internal	src/bp3_row_param_draft.c	8	6	internal check: well-formedness of the contract of `put (well-formedness)`
+260	not.wellformed	internal	src/bp3_row_param_draft.c	8	6	internal check: well-formedness of the contract of `put (well-formedness)`
+261	not.wellformed	internal	src/bp3_row_param_draft.c	8	6	internal check: well-formedness of the contract of `put (well-formedness)`
+262	not.wellformed	internal	src/bp3_row_param_draft.c	8	6	internal check: well-formedness of the contract of `put (well-formedness)`
+265	assert.failed	permission	src/bp3_row_param_draft.c	10	58	the contract of `put` reads `a[i][j][l]` without owning it
+270	not.wellformed	internal	src/bp3_row_param_draft.c	16	5	internal check: well-formedness of the contract of `use (well-formedness)`

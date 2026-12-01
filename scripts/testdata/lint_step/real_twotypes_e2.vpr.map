@@ -1,0 +1,83 @@
+32	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+32	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+33	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+33	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+34	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+34	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+35	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+35	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+36	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+36	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+37	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+37	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+38	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+38	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+43	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct R`
+43	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct R`
+44	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct R`
+44	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct R`
+45	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct R`
+45	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct R`
+46	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct R`
+46	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct R`
+47	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct R`
+47	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct R`
+48	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct R`
+48	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct R`
+49	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct R`
+49	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct R`
+54	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+54	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+55	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+55	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+56	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+56	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+57	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+57	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+58	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+58	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+59	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+59	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+60	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+60	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+61	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+61	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+62	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+62	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+63	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+63	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+64	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+64	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+65	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+65	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+66	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: well-formedness of the trusted contract of program_start for `gr`
+66	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: Silicon's own check of the trusted contract of program_start for `gr`
+67	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: well-formedness of the trusted contract of program_start for `gr`
+67	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: Silicon's own check of the trusted contract of program_start for `gr`
+68	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: well-formedness of the trusted contract of program_start for `gr`
+68	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: Silicon's own check of the trusted contract of program_start for `gr`
+69	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: well-formedness of the trusted contract of program_start for `gr`
+69	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: Silicon's own check of the trusted contract of program_start for `gr`
+70	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: well-formedness of the trusted contract of program_start for `gr`
+70	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: Silicon's own check of the trusted contract of program_start for `gr`
+71	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: well-formedness of the trusted contract of program_start for `gr`
+71	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: Silicon's own check of the trusted contract of program_start for `gr`
+72	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: well-formedness of the trusted contract of program_start for `gr`
+72	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: Silicon's own check of the trusted contract of program_start for `gr`
+73	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: well-formedness of the trusted contract of program_start for `gr`
+73	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: Silicon's own check of the trusted contract of program_start for `gr`
+74	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: well-formedness of the trusted contract of program_start for `gr`
+74	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	5	17	internal check: Silicon's own check of the trusted contract of program_start for `gr`
+79	not.wellformed	internal	build/audit-L3/pe/e2_two_sarr_zero.c	6	5	internal check: well-formedness of the contract of `main`
+79	postcondition.violated	internal	build/audit-L3/pe/e2_two_sarr_zero.c	6	5	internal check: Silicon's own check of the postcondition of `main`
+84	call.precondition	internal	build/audit-L3/pe/e2_two_sarr_zero.c	6	5	internal check: Silicon's own check of the call of program_start
+87	assert.failed	out-of-bounds	build/audit-L3/pe/e2_two_sarr_zero.c	8	25	reads `gq[0]`, whose index may be outside `gq`
+88	assert.failed	out-of-bounds	build/audit-L3/pe/e2_two_sarr_zero.c	8	25	reads `a[1]`, whose index may be outside `gq[0].a`
+89	assert.failed	permission	build/audit-L3/pe/e2_two_sarr_zero.c	8	25	reads `a[1]` without owning it: the object it points to may have ended
+90	assert.failed	uninitialized	build/audit-L3/pe/e2_two_sarr_zero.c	8	25	`a[1]` may be read here before it is given a value
+91	assert.failed	out-of-bounds	build/audit-L3/pe/e2_two_sarr_zero.c	8	44	reads `gr[1]`, whose index may be outside `gr`
+92	assert.failed	out-of-bounds	build/audit-L3/pe/e2_two_sarr_zero.c	8	44	reads `a[4]`, whose index may be outside `gr[1].a`
+93	assert.failed	permission	build/audit-L3/pe/e2_two_sarr_zero.c	8	44	reads `a[4]` without owning it: the object it points to may have ended
+94	assert.failed	uninitialized	build/audit-L3/pe/e2_two_sarr_zero.c	8	44	`a[4]` may be read here before it is given a value
+95	assert.failed	check	build/audit-L3/pe/e2_two_sarr_zero.c	8	53	this `check` may not hold
+98	assert.failed	missing-return	build/audit-L3/pe/e2_two_sarr_zero.c	10	1	control may reach the end of `main` without returning a value

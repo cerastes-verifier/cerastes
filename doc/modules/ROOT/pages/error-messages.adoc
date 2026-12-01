@@ -765,7 +765,9 @@ array of arrays has one check per index, and the message says which index it is:
 reads `a[i][j]`, whose first index may be outside `a`; reads `a[i][j]`, whose
 second index may be outside `a[i]`. The second index is checked against its own
 row, so `m[0][3]` of an `int m[2][3]` is an error although the matrix has six
-cells (xref:memory.adoc#arrays-of-arrays[Arrays of arrays]). An element of a structure passed or returned by value is checked the
+cells (xref:memory.adoc#arrays-of-arrays[Arrays of arrays]). With three dimensions
+there is a third check and a third wording: reads `c[i][j][l]`, whose third index may
+be outside `c[i][j]` (xref:memory.adoc#three-dimensions[Three dimensions]). An element of a structure passed or returned by value is checked the
 same way wherever it is read, in a contract too: reads `s.data[i]`, whose index
 may be outside the array; `f().data[j]` reads an element of the array member,
 whose index may be outside the array. An element read in a contract with an index outside the array its

@@ -1193,7 +1193,22 @@ private:
                                low::bin(BinOp::Eq, low::dom("len", {b}), n))};
         low::LMethod m;
         m.decreases_assumed = true; // 0013 item 5
-        const std::vector<ElemLeaf> leaves {elem_leaves_ext(element)};
+        // the ordered list of the element's leaves (decision 0064 item 13, three dimensions, shape (ii)): a matrix member is an entry of its own (a quantifier over three bound variables); the
+        // other entries are the ElemLeaf list of before
+        const std::vector<ElemEntry> entries {elem_leaves_deep(element)};
+        const E ml {low::var("l")};
+        // `forall k: Int, j: Int, l: Int :: { cell } (((0 <= k && k < n) && (0 <= j && j < R)) && (0 <= l && l < C)) ==> body` for the cell of a matrix member
+        auto over_mat = [&](const ElemMat& mm, const E& recv, E body)
+        {
+            const E in_j {low::bin(BinOp::And, low::bin(BinOp::Le, low::int_lit("0"), low::var("j")),
+                                   low::bin(BinOp::Lt, low::var("j"), low::int_lit(std::to_string(mm.mat.rows))))};
+            const E in_l {low::bin(BinOp::And, low::bin(BinOp::Le, low::int_lit("0"), ml),
+                                   low::bin(BinOp::Lt, ml, low::int_lit(std::to_string(mm.mat.cols))))};
+            return low::forall_(
+                {low::LVar {"k", low::LType::Int}, low::LVar {"j", low::LType::Int}, low::LVar {"l", low::LType::Int}},
+                {{recv}},
+                low::bin(BinOp::Implies, low::bin(BinOp::And, low::bin(BinOp::And, in, in_j), in_l), std::move(body)));
+        };
         // decision 0064 item 6 (Part E, slice 3c): a leaf that is an array of `count` cells has its quantifier over two bound variables, the cell `loc(member(loc(block_of(r), k), m), j)` its trigger
         // (the shape of a row's, S48 (g)); a cell leaf keeps its one-variable text
         const E j {low::var("j")};
@@ -1222,8 +1237,18 @@ private:
                 clause(low::bin(BinOp::And, low::bin(BinOp::Eq, live_cell(r), low::dom("loc", {b, low::int_lit("-2")})),
                                 low::acc(live_cell(r), "lv"))));
             m.ensures_.push_back(clause(over(slot, struct_lens(slot, st))));
-            for (const ElemLeaf& l : leaves)
+            for (const ElemEntry& en : entries)
             {
+                if (en.is_mat)
+                {
+                    const E recv {deep_slot(r, k, en.mat.path, j, ml)};
+                    const std::string lsfx {use_cell_type(en.mat.mat.type)};
+                    m.ensures_.push_back(clause(over_mat(en.mat, recv, low::acc(recv, "v_" + lsfx))));
+                    m.ensures_.push_back(clause(over_mat(en.mat, recv, low::acc(recv, "d_" + lsfx))));
+                    m.ensures_.push_back(clause(over_mat(en.mat, recv, low::not_(low::field(recv, "d_" + lsfx)))));
+                    continue;
+                }
+                const ElemLeaf& l {en.leaf};
                 const E recv {leaf_cell(r, k, l, j)};
                 const std::string lsfx {use_cell_type(l.type)};
                 m.ensures_.push_back(clause(over_leaf(l, recv, low::acc(recv, "v_" + lsfx))));
@@ -1242,15 +1267,39 @@ private:
                                                        low::bin(BinOp::Eq, r, low::dom("loc", {b, low::int_lit("0")}))),
                                               low::bin(BinOp::Eq, low::dom("len", {b}), n)),
                                      true));
-        for (const ElemLeaf& l : leaves)
+        for (const ElemEntry& en : entries)
         {
+            if (en.is_mat)
+            {
+                const E recv {deep_slot(r, k, en.mat.path, j, ml)};
+                const std::string lsfx {use_cell_type(en.mat.mat.type)};
+                m.requires_.push_back(clause(over_mat(en.mat, recv, low::acc(recv, "v_" + lsfx)), true));
+                m.requires_.push_back(clause(over_mat(en.mat, recv, low::acc(recv, "d_" + lsfx)), true));
+                continue;
+            }
+            const ElemLeaf& l {en.leaf};
             const E recv {leaf_cell(r, k, l, j)};
             const std::string lsfx {use_cell_type(l.type)};
             m.requires_.push_back(clause(over_leaf(l, recv, low::acc(recv, "v_" + lsfx)), true));
             m.requires_.push_back(clause(over_leaf(l, recv, low::acc(recv, "d_" + lsfx)), true));
         }
-        for (const ElemLeaf& l : leaves)
+        for (const ElemEntry& en : entries)
         {
+            if (en.is_mat)
+            {
+                const E recv {deep_slot(r, k, en.mat.path, j, ml)};
+                const std::string lsfx {use_cell_type(en.mat.mat.type)};
+                const E zero {en.mat.mat.type.is_bool()
+                                  ? low::bool_lit(false)
+                                  : (en.mat.mat.type.is_ptr() ? low::null_() : low::int_lit("0"))};
+                m.ensures_.push_back(clause(over_mat(en.mat, recv, low::acc(recv, "v_" + lsfx))));
+                m.ensures_.push_back(clause(over_mat(en.mat, recv, low::acc(recv, "d_" + lsfx))));
+                m.ensures_.push_back(
+                    clause(over_mat(en.mat, recv, low::bin(BinOp::Eq, low::field(recv, "v_" + lsfx), zero))));
+                m.ensures_.push_back(clause(over_mat(en.mat, recv, low::field(recv, "d_" + lsfx))));
+                continue;
+            }
+            const ElemLeaf& l {en.leaf};
             const E recv {leaf_cell(r, k, l, j)};
             const std::string lsfx {use_cell_type(l.type)};
             m.ensures_.push_back(clause(over_leaf(l, recv, low::acc(recv, "v_" + lsfx))));
@@ -1362,6 +1411,123 @@ private:
         return m;
     }
 
+    // The trusted allocation `alloc_arr_mat_<t>_<R>_<C>(n)` and fill `zero_arr_mat_<t>_<R>_<C>(r, n)` of an automatic array of `n` MATRICES of `R` rows of `C` scalars (decision 0064 item 13, "Three
+    // dimensions", slice 1; the S48 (m) fixture and `row_array_alloc_method` one level deeper).  The block's root facts and liveness token, the NESTED length facts of every matrix slot in `[0, n)`
+    // (`len(member(loc(b, k), 0)) == R` and, for every slot of that block, `len(member(loc(member(loc(b, k), 0), k1), 0)) == C`; the inner binder follows item 3's rule for a length quantifier under
+    // another quantifier), and for the cells, each field its own quantifier over three bound variables with the cell as its trigger: full permission to the value and to the flag and every flag
+    // false.  `zero_arr_mat_...` takes and returns the two permissions and ensures every cell zero and set; it states no length facts.  Each (receiver, field) pair is given once.
+    low::LMethod mat_array_alloc_method(const ArrayAlloc& aa, const SrcLoc& at)
+    {
+        using low::BinOp;
+        const Type& element {aa.element};
+        const MatLeaf leaf {mat_leaf(element)};
+        const std::string sfx {mat_suffix(element)};
+        const std::string lsfx {use_cell_type(leaf.type)};
+        const E r {low::var("r")};
+        const E n {low::var("n")};
+        const E k {low::var("k")};
+        const E j {low::var("j")};
+        const E l {low::var("l")};
+        const E b {block_of(r)};
+        const E slot {low::dom("loc", {b, k})};
+        const E recv {mat_slot(r, k, j, l)};
+        auto clause = [&](E expr, bool requires_line = false)
+        {
+            low::LClause c;
+            c.expr = std::move(expr);
+            for (const char* id : {"not.wellformed", "postcondition.violated"})
+            {
+                if (requires_line && std::string(id) != "not.wellformed")
+                {
+                    continue;
+                }
+                low::Meta m;
+                m.category = "internal";
+                m.loc = at;
+                m.message = std::string("internal check: ") +
+                            (std::string(id) == "not.wellformed" ? "well-formedness of" : "Silicon's own check of") +
+                            " the trusted contract of the " + (aa.zero ? "initialization" : "allocation") +
+                            " of an array of `" + element.str() + "`";
+                c.checks.push_back(low::Check {id, std::move(m)});
+            }
+            return c;
+        };
+        const E in_k {low::bin(BinOp::And, low::bin(BinOp::Le, low::int_lit("0"), k), low::bin(BinOp::Lt, k, n))};
+        const E in_j {low::bin(BinOp::And, low::bin(BinOp::Le, low::int_lit("0"), j),
+                               low::bin(BinOp::Lt, j, low::int_lit(std::to_string(leaf.rows))))};
+        const E in_l {low::bin(BinOp::And, low::bin(BinOp::Le, low::int_lit("0"), l),
+                               low::bin(BinOp::Lt, l, low::int_lit(std::to_string(leaf.cols))))};
+        // `forall k: Int, j: Int, l: Int :: { cell } ((0 <= k && k < n) && (0 <= j && j < R)) && (0 <= l && l < C) ==> body`
+        auto over = [&](E body)
+        {
+            return low::forall_(
+                {low::LVar {"k", low::LType::Int}, low::LVar {"j", low::LType::Int}, low::LVar {"l", low::LType::Int}},
+                {{recv}},
+                low::bin(BinOp::Implies, low::bin(BinOp::And, low::bin(BinOp::And, in_k, in_j), in_l),
+                         std::move(body)));
+        };
+        const E root {low::bin(BinOp::And,
+                               low::bin(BinOp::And, low::bin(BinOp::Ne, r, low::null_()),
+                                        low::bin(BinOp::Eq, r, low::dom("loc", {b, low::int_lit("0")}))),
+                               low::bin(BinOp::Eq, low::dom("len", {b}), n))};
+        low::LMethod m;
+        m.decreases_assumed = true; // 0013 item 5
+        if (!aa.zero)
+        {
+            m.name = "alloc_arr_" + sfx;
+            m.trusted_reason =
+                "allocation of an automatic array of " + element.str() +
+                " with n matrices (n >= 1): a fresh block of n slots whose elements are matrices, the length of every matrix's block and of every row's block, every cell of every row uninitialized with full permission (each field's permission a quantifier of its own over three bound variables), the block's liveness token (decision 0064 item 13, three dimensions)";
+            m.formals.push_back(low::LVar {"n", low::LType::Int});
+            m.results.push_back(low::LVar {"r", low::LType::Ref});
+            m.requires_.push_back(clause(low::bin(BinOp::Le, low::int_lit("1"), n), true));
+            m.ensures_.push_back(clause(root));
+            m.ensures_.push_back(
+                clause(low::bin(BinOp::And, low::bin(BinOp::Eq, live_cell(r), low::dom("loc", {b, low::int_lit("-2")})),
+                                low::acc(live_cell(r), "lv"))));
+            // the nested length facts: the matrix block's length, and for every slot of it the row block's length (the binder is a name the slot expression does not mention)
+            const E mb {low::dom("member", {slot, low::int_lit("0")})};
+            const std::string binder {length_binder(mb)};
+            const E kv {low::var(binder)};
+            const E rs {low::dom("loc", {mb, kv})};
+            const E in_r {low::bin(BinOp::And, low::bin(BinOp::Le, low::int_lit("0"), kv),
+                                   low::bin(BinOp::Lt, kv, low::int_lit(std::to_string(leaf.rows))))};
+            const E row_len {low::forall_(
+                binder, {rs},
+                low::bin(BinOp::Implies, in_r,
+                         low::bin(BinOp::Eq, low::dom("len", {low::dom("member", {rs, low::int_lit("0")})}),
+                                  low::int_lit(std::to_string(leaf.cols)))))};
+            m.ensures_.push_back(clause(low::forall_(
+                "k", {slot},
+                low::bin(BinOp::Implies, in_k,
+                         low::and_(low::bin(BinOp::Eq, low::dom("len", {mb}), low::int_lit(std::to_string(leaf.rows))),
+                                   row_len)))));
+            m.ensures_.push_back(clause(over(low::acc(recv, "v_" + lsfx))));
+            m.ensures_.push_back(clause(over(low::acc(recv, "d_" + lsfx))));
+            m.ensures_.push_back(clause(over(low::not_(low::field(recv, "d_" + lsfx)))));
+            return m;
+        }
+        m.name = "zero_arr_" + sfx;
+        m.trusted_reason =
+            "the static-object part of an array initializer: it takes and returns the permissions of every cell of every row of every matrix and ensures every cell zero and initialized (decision 0064 item 13, three dimensions)";
+        m.formals.push_back(low::LVar {"r", low::LType::Ref});
+        m.formals.push_back(low::LVar {"n", low::LType::Int});
+        m.requires_.push_back(clause(low::bin(BinOp::And,
+                                              low::bin(BinOp::And, low::bin(BinOp::Le, low::int_lit("1"), n),
+                                                       low::bin(BinOp::Eq, r, low::dom("loc", {b, low::int_lit("0")}))),
+                                              low::bin(BinOp::Eq, low::dom("len", {b}), n)),
+                                     true));
+        m.requires_.push_back(clause(over(low::acc(recv, "v_" + lsfx)), true));
+        m.requires_.push_back(clause(over(low::acc(recv, "d_" + lsfx)), true));
+        const E zero {leaf.type.is_bool() ? low::bool_lit(false)
+                                          : (leaf.type.is_ptr() ? low::null_() : low::int_lit("0"))};
+        m.ensures_.push_back(clause(over(low::acc(recv, "v_" + lsfx))));
+        m.ensures_.push_back(clause(over(low::acc(recv, "d_" + lsfx))));
+        m.ensures_.push_back(clause(over(low::bin(BinOp::Eq, low::field(recv, "v_" + lsfx), zero))));
+        m.ensures_.push_back(clause(over(low::field(recv, "d_" + lsfx))));
+        return m;
+    }
+
     // The trusted allocation of an automatic array of `n` elements (decision 0059 item 3), and the trusted fill of its initializer.
     // `alloc_arr_<t>(n)`: a fresh block of `n` slots (`n >= 1`), the liveness cell at slot -2, and for every slot in `[0, n)`, each as its own quantifier over the absolute
     // slot with the trigger `loc(block_of(r), k)`, full permission to the value and the flag, the flag false.
@@ -1377,7 +1543,7 @@ private:
         }
         if (element.is_array())
         {
-            return row_array_alloc_method(aa, at);
+            return is_matrix(element) ? mat_array_alloc_method(aa, at) : row_array_alloc_method(aa, at);
         }
         const std::string sfx {elem_cell_suffix(element)};
         const E r {low::var("r")};
@@ -2680,7 +2846,7 @@ private:
         {
             if (l.aggregate_element && !l.element.is_struct() && !is_row(l.element))
             {
-                // an array of arrays that is no matrix of scalars (depth 3, slice 4's) has no rows: the guard of the checked view (a matrix member's row is `row_leaf`, decision 0064 items 3 and 13, Part E slice 3b)
+                // an array of arrays that is no matrix of scalars (depth 3 in a place that is not built yet) has no rows: the guard of the checked view (a matrix member's row is `row_leaf`, decision 0064 items 3 and 13, Part E slice 3b)
                 errors_.push_back(Diag {
                     st.loc,
                     "an array of arrays (" + l.text + ": " + l.type.str() +
@@ -2733,7 +2899,7 @@ private:
             {
                 internal_error(
                     element.struct_type->loc,
-                    "an array of structures whose element holds an array member reached lowering (decision 0064 item 2: a second index step is Part E's)");
+                    "an array of structures whose element holds an array member reached a walk that has no leaf for it (decision 0064 items 2 and 13: check.cpp refuses the form earlier)");
                 continue;
             }
             out.push_back(ElemLeaf {l.path, l.type, l.text});
@@ -2764,7 +2930,7 @@ private:
                 }
                 internal_error(
                     element.struct_type->loc,
-                    "an array of structures whose element holds an array member of structures or arrays reached lowering (decision 0064 item 2: depth 3 is slice 4's)");
+                    "an array of structures whose element holds an array member of structures or arrays reached lowering (decision 0064 item 2: not built yet; check.cpp refuses the form earlier)");
                 continue;
             }
             out.push_back(ElemLeaf {l.path, l.type, l.text, 0U});
@@ -2796,7 +2962,7 @@ private:
         {
             internal_error(
                 SrcLoc {},
-                "the leaf of an array element that is not a row of scalars was asked for (decision 0064 item 13: an array of arrays of arrays is Part E's slice 4)");
+                "the leaf of an array element that is not a row of scalars was asked for (decision 0064 item 13: a matrix element has mat_leaf's leaf, any other array of arrays of arrays is not built yet)");
             return ElemLeaf {{0}, Type::void_type(), "", 0U};
         }
         return ElemLeaf {{0}, *row.element, "", row.count};
@@ -2833,15 +2999,159 @@ private:
         }
         return "row_" + use_cell_type(*row.element) + "_" + std::to_string(row.count);
     }
+    // Decision 0064 item 13, "Three dimensions" (slice 1): the MATRIX LEAF, the one leaf of an element that is a matrix of scalars (`int[3][4]`, the element of `int c[2][3][4]`): the matrix is the
+    // block `member(loc(B, k), 0)` of `rows` slots, each slot's row the block `member(<slot>, 0)` of `cols` cells.  It is a type of its own, never an ElemLeaf: a site that has not been
+    // given the third index step cannot be handed one (a matrix leaf given to `leaf_cell`, `elem_leaf_perm`, `row_perm` or `range_perm` would silently become a row of scalars).
+    struct MatLeaf
+    {
+        Type type; // the cell's type
+        unsigned long long rows {0U};
+        unsigned long long cols {0U};
+    };
+    MatLeaf mat_leaf(const Type& matrix)
+    {
+        if (!is_matrix(matrix))
+        {
+            internal_error(
+                SrcLoc {},
+                "the leaf of an array element that is not a matrix of scalars was asked for (decision 0064 item 13, three dimensions)");
+            return MatLeaf {Type::void_type(), 0U, 0U};
+        }
+        return MatLeaf {*matrix.element->element, matrix.count, matrix.element->count};
+    }
+    // The cell `l` of row `j` of the matrix at slot `k` of the array whose first slot is `base`: `loc(member(loc(member(loc(block_of(base), k), 0), j), 0), l)`
+    E mat_slot(const E& base, const E& k, const E& j, const E& l)
+    {
+        return deep_slot(base, k, std::vector<int> {0}, j, l);
+    }
+    // The cell `l` of row `j` of the matrix member at member path `leaf` of the element at slot `k` of the array whose first slot is `base`:
+    // `loc(member(loc(member(loc(block_of(base), k), <leaf>), j), 0), l)` (`leaf` {0} for the element of an array of matrices)
+    E deep_slot(const E& base, const E& k, const std::vector<int>& leaf, const E& j, const E& l)
+    {
+        return elem_slot(member_ref(elem_slot(leaf_slot(base, k, leaf), j), 0), l);
+    }
+    // `forall k: Int, j: Int, l: Int :: { R } ((0 <= k && k < hi) && (0 <= j && j < rows)) && (0 <= l && l < cols) ==> acc(R.<field>)` for the cell `R`: the shape of the S48 (m) fixture
+    // (one quantifier per field, the receiver as its own trigger, over three bound variables)
+    E mat_perm(const E& ref, long long lo, unsigned long long hi, const MatLeaf& m, const std::string& field,
+               const std::vector<int>& path = std::vector<int> {0})
+    {
+        const E k {low::var("k")};
+        const E j {low::var("j")};
+        const E l {low::var("l")};
+        const E recv {deep_slot(ref, k, path, j, l)};
+        const E in {
+            low::bin(low::BinOp::And,
+                     low::bin(low::BinOp::And,
+                              low::bin(low::BinOp::And, low::bin(low::BinOp::Le, low::int_lit(std::to_string(lo)), k),
+                                       low::bin(low::BinOp::Lt, k, low::int_lit(std::to_string(hi)))),
+                              low::bin(low::BinOp::And, low::bin(low::BinOp::Le, low::int_lit("0"), j),
+                                       low::bin(low::BinOp::Lt, j, low::int_lit(std::to_string(m.rows))))),
+                     low::bin(low::BinOp::And, low::bin(low::BinOp::Le, low::int_lit("0"), l),
+                              low::bin(low::BinOp::Lt, l, low::int_lit(std::to_string(m.cols)))))};
+        return low::forall_(
+            {low::LVar {"k", low::LType::Int}, low::LVar {"j", low::LType::Int}, low::LVar {"l", low::LType::Int}},
+            {{recv}}, low::bin(low::BinOp::Implies, in, low::acc(recv, field)));
+    }
+    // The suffix of the trusted array methods of a MATRIX element: its cell type and EVERY inner bound (`mat_int_3_4`): two matrix types never share a method
+    std::string mat_suffix(const Type& matrix)
+    {
+        if (!is_matrix(matrix))
+        {
+            internal_error(
+                SrcLoc {},
+                "the suffix of the trusted methods of an array element that is not a matrix of scalars was asked for (decision 0064 item 6, three dimensions)");
+            return "mat";
+        }
+        return "mat_" + use_cell_type(*matrix.element->element) + "_" + std::to_string(matrix.count) + "_" +
+               std::to_string(matrix.element->count);
+    }
+    // Decision 0064 item 13, "Three dimensions" (slice 1, shape (ii)): THE ORDERED LEAF LIST of an element structure that may have a MATRIX member (`struct W { int a; int m[2][3]; }`), in declaration
+    // order: an entry is a cell leaf or an array leaf of scalars exactly as elem_leaves_ext gives it (the same ElemLeaf, so a structure without a matrix member has the same list and the same
+    // Viper as before), or a matrix leaf (`mat`, an ElemMat: the member path, the matrix's cell type and its two inner bounds).  The matrix leaf is a type of its own, never an ElemLeaf: a site
+    // that has not been given the third index step cannot be handed one (the poison rule).  Only the sites of an AUTOMATIC LOCAL array of such structures call this (allocation, scope
+    // exit, loop places); every other site keeps elem_leaves_ext, which stops on a matrix member.
+    struct ElemMat
+    {
+        std::vector<int> path; // the member path of the matrix member inside the element
+        MatLeaf mat;
+        std::string text; // the member's spelling, `m`
+    };
+    struct ElemEntry
+    {
+        bool is_mat {false};
+        ElemLeaf leaf; // when !is_mat
+        ElemMat mat;   // when is_mat
+    };
+    std::vector<ElemEntry> elem_leaves_deep(const Type& element)
+    {
+        std::vector<ElemEntry> out;
+        if (!element.is_struct() || element.struct_type == nullptr)
+        {
+            internal_error(
+                SrcLoc {},
+                "the leaves of an array element that is not a structure were asked for (decision 0064 item 4)");
+            return out;
+        }
+        for (const StructLeaf& l : object_leaves(*element.struct_type))
+        {
+            if (l.array)
+            {
+                if (!l.element.is_struct() && !l.element.is_array())
+                {
+                    out.push_back(ElemEntry {false, ElemLeaf {l.path, l.element, l.text, l.count}, ElemMat {}});
+                    continue;
+                }
+                if (l.aggregate_element && is_row(l.element) && l.count != 0U)
+                {
+                    // a matrix member: `l.element` is its row, `l.count` its number of rows
+                    out.push_back(
+                        ElemEntry {true, ElemLeaf {},
+                                   ElemMat {l.path, MatLeaf {*l.element.element, l.count, l.element.count}, l.text}});
+                    continue;
+                }
+                internal_error(
+                    element.struct_type->loc,
+                    "an array of structures whose element holds an array member that is neither an array of scalars nor a matrix of scalars reached lowering (decision 0064 item 13: three dimensions, shape (ii))");
+                continue;
+            }
+            out.push_back(ElemEntry {false, ElemLeaf {l.path, l.type, l.text, 0U}, ElemMat {}});
+        }
+        return out;
+    }
+    // The permission quantifier of a matrix leaf of the elements at slots `[lo, hi)` of the array whose first slot is `ref`: mat_perm's text at the leaf's member path
+    E elem_mat_perm(const E& ref, long long lo, unsigned long long hi, const ElemMat& m, const std::string& field)
+    {
+        return mat_perm(ref, lo, hi, m.mat, field, m.path);
+    }
+    // Decision 0064 item 13, "Three dimensions" (slice 2c): the nested LENGTH FACTS of the matrix at the slot `slot` (a slot of an array of matrices or of a range over matrices): its block's length,
+    // `len(member(slot, 0)) == rows`, and for every slot of that block the row's own, `forall k1 :: ... len(member(loc(member(slot, 0), k1), 0)) == cols`, the binder a name the slot expression does
+    // not mention (as mat_array_alloc_method writes them)
+    E mat_lens(const E& slot, const MatLeaf& m)
+    {
+        const E mb {low::dom("member", {slot, low::int_lit("0")})};
+        const std::string binder {length_binder(mb)};
+        const E kv {low::var(binder)};
+        const E rs {low::dom("loc", {mb, kv})};
+        const E in_r {low::bin(low::BinOp::And, low::bin(low::BinOp::Le, low::int_lit("0"), kv),
+                               low::bin(low::BinOp::Lt, kv, low::int_lit(std::to_string(m.rows))))};
+        const E row_len {low::forall_(
+            binder, {rs},
+            low::bin(low::BinOp::Implies, in_r,
+                     low::bin(low::BinOp::Eq, low::dom("len", {low::dom("member", {rs, low::int_lit("0")})}),
+                              low::int_lit(std::to_string(m.cols)))))};
+        return low::and_(low::bin(low::BinOp::Eq, low::dom("len", {mb}), low::int_lit(std::to_string(m.rows))),
+                         row_len);
+    }
     // An aggregate element of a range: a structure or a row of scalars (decision 0064 items 7 and 13); and the suffix that names an element TYPE for the comparison of two ranges' elements (a row's is
     // its trusted-method suffix, `row_int_3`; any other element's is its cell suffix, which a structure's and a scalar's are)
     bool agg_t(const Type& t) const
     {
-        return t.is_struct() || is_row(t);
+        // (decision 0064 item 13, "Three dimensions": a MATRIX is an aggregate element of a range too; a walk that has not been taught its third index stops in range_leaves)
+        return t.is_struct() || is_row(t) || is_matrix(t);
     }
     std::string range_suffix(const Type& t)
     {
-        return is_row(t) ? row_suffix(t) : cell_suffix(t);
+        return is_row(t) ? row_suffix(t) : is_matrix(t) ? mat_suffix(t) : cell_suffix(t);
     }
     // The leaves of the element of a RANGE, general: a structure's cell leaves, a row's one leaf (an array of cells), a scalar's one leaf with the empty path
     std::vector<ElemLeaf> range_leaves(const Type& t)
@@ -2855,7 +3165,51 @@ private:
         {
             return {row_leaf(t)};
         }
+        if (t.is_array())
+        {
+            // decision 0064 item 13, "Three dimensions": a matrix is no ElemLeaf (its leaf is a MatLeaf, taught site by site); any other array is no element of a range
+            internal_error(
+                SrcLoc {},
+                "the leaves of a range over an array that is not a row of scalars were asked for by a walk that has not been given matrices (decision 0064 item 13, three dimensions)");
+            return {};
+        }
         return {ElemLeaf {{}, t, std::string()}};
+    }
+    // Decision 0064 item 13, "Three dimensions" (slice 2c): the leaf of the element of a RANGE as the walks taught the third index see it: an ElemLeaf's fields and, for the one leaf of a matrix, the
+    // number of cells of each of its `count` rows (`count2`).  It is a type of its own: a walk that has not been taught `count2` takes `range_leaves`, which stops on a matrix
+    struct RLeaf
+    {
+        std::vector<int> path;
+        Type type;
+        std::string text;
+        unsigned long long count {0U};
+        unsigned long long count2 {0U};
+        // the member path of the leaf's FIRST CELL: `path` itself, and for a matrix's leaf the path of its first row's first cell (`{0, 0}`: `path` names the first row's slot, no cell)
+        std::vector<int> first;
+    };
+    std::vector<RLeaf> range_rleaves(const Type& t)
+    {
+        std::vector<RLeaf> out;
+        if (is_matrix(t))
+        {
+            const MatLeaf m {mat_leaf(t)};
+            out.push_back(RLeaf {{0}, m.type, "", m.rows, m.cols, {0, 0}});
+            return out;
+        }
+        for (const ElemLeaf& l : range_leaves(t))
+        {
+            out.push_back(RLeaf {l.path, l.type, l.text, l.count, 0U, l.path});
+        }
+        return out;
+    }
+    // The receiver of the cell of the leaf `l` at the slot `k` of the range whose base is `ref`, over the bound variables `j` and `l2`
+    E rleaf_recv(const E& ref, const E& k, const RLeaf& l, const E& j, const E& l2)
+    {
+        if (l.count2 != 0U)
+        {
+            return deep_slot(ref, k, l.path, j, l2);
+        }
+        return l.count != 0U ? elem_slot(leaf_slot(ref, k, l.path), j) : leaf_slot(ref, k, l.path);
     }
     // The leaf `path` of the element at slot `k` of the array whose first slot is `base`: `loc(member(loc(block_of(base), k), j), 0)` for a member, longer for a nested structure;
     // for an empty path the slot itself
@@ -2901,6 +3255,10 @@ private:
         }
         if (array.element != nullptr && array.element->is_array())
         {
+            if (is_matrix(*array.element))
+            {
+                return mat_suffix(*array.element); // decision 0064 item 13, "Three dimensions": `mat_int_3_4`
+            }
             return row_suffix(*array.element); // decision 0064 item 6 (Part E): `row_int_3`
         }
         return element_suffix(array);
@@ -3214,16 +3572,17 @@ private:
         if (element.is_struct() && element.struct_type != nullptr)
         {
             // decision 0064 item 6: one trusted method per element structure, named by its numbered suffix; the fields of every leaf are used
-            for (const ElemLeaf& l : elem_leaves_ext(element))
+            for (const ElemEntry& en : elem_leaves_deep(element))
             {
-                use_cell_type(l.type);
+                use_cell_type(en.is_mat ? en.mat.mat.type : en.leaf.type);
             }
             suffix = struct_suffix(*element.struct_type);
         }
         else if (element.is_array())
         {
-            // decision 0064 item 6 (Part E): one trusted method per ROW type, named by its cell type and bound; the row's cell field is used
-            suffix = row_suffix(element);
+            // decision 0064 item 6 (Part E): one trusted method per ROW type, named by its cell type and bound; the row's cell field is used (three dimensions: per MATRIX type, named by its
+            // cell type and both bounds)
+            suffix = is_matrix(element) ? mat_suffix(element) : row_suffix(element);
         }
         else
         {
@@ -5294,11 +5653,27 @@ private:
     // `cells` > 0 (decision 0064 items 7 and 13, Part E slice 2c): the leaf is an array of `cells` cells in the member block at `path` (a row: path {0}), so the permission is over TWO bound
     // variables, `forall k: Int, j: Int :: { loc(member(loc(block_of(p), k), 0), j) } (lo <= k && k < hi) && (0 <= j && j < cells) ==> acc(...)`
     E range_perm(const E& ref, const E& lo, const E& hi, const std::vector<int>& path, const std::string& field,
-                 const E& amount = nullptr, unsigned long long cells = 0U)
+                 const E& amount = nullptr, unsigned long long cells = 0U, unsigned long long cells2 = 0U)
     {
         const E k {low::var("k")};
         const E slot {chain_ref(low::dom("loc", {block_of(ref), k}), path)};
         const E in {low::bin(low::BinOp::And, low::bin(low::BinOp::Le, lo, k), low::bin(low::BinOp::Lt, k, hi))};
+        if (cells2 != 0U)
+        {
+            // decision 0064 item 13, "Three dimensions" (slice 2c): the leaf is a MATRIX of `cells` rows of `cells2` cells: three bound variables (the shape of range_quant's)
+            const E j {low::var("j")};
+            const E l {low::var("l")};
+            const E cell {elem_slot(member_ref(elem_slot(slot, j), 0), l)};
+            const E in_j {low::bin(low::BinOp::And, low::bin(low::BinOp::Le, low::int_lit("0"), j),
+                                   low::bin(low::BinOp::Lt, j, low::int_lit(std::to_string(cells))))};
+            const E in_l {low::bin(low::BinOp::And, low::bin(low::BinOp::Le, low::int_lit("0"), l),
+                                   low::bin(low::BinOp::Lt, l, low::int_lit(std::to_string(cells2))))};
+            return low::forall_(
+                {low::LVar {"k", low::LType::Int}, low::LVar {"j", low::LType::Int}, low::LVar {"l", low::LType::Int}},
+                {{cell}},
+                low::bin(low::BinOp::Implies, low::and_(low::and_(in, in_j), in_l),
+                         amount != nullptr ? low::acc(cell, field, amount) : low::acc(cell, field)));
+        }
         if (cells != 0U)
         {
             const E j {low::var("j")};
@@ -5354,13 +5729,28 @@ private:
     // The same over a LEAF PATH of the element (decision 0064 item 7): the quantifier's trigger and the body's receiver are the leaf's receiver
     // `loc(member(loc(block_of(p), k), j), 0)` (one member step per path entry); an empty path is the slot itself, the text above.
     E range_quant(const E& ptr, const E& count, const std::vector<int>& path, const std::function<E(const E&)>& body,
-                  unsigned long long cells = 0U)
+                  unsigned long long cells = 0U, unsigned long long cells2 = 0U)
     {
         const E k {low::var("k")};
         const E slot {low::dom("loc", {block_of(ptr), k})};
         const E lo {off_of(ptr)};
         const E hi {plus(lo, count)};
         const E in {low::bin(low::BinOp::And, low::bin(low::BinOp::Le, lo, k), low::bin(low::BinOp::Lt, k, hi))};
+        if (cells2 != 0U)
+        {
+            // decision 0064 item 13, "Three dimensions" (slice 2c): the leaf is a MATRIX, `cells` rows of `cells2` cells (only a MatLeaf's caller passes it): the cell `l` of row `j` of the matrix
+            // block at `path`, over three bound variables (the shape of mat_perm: one quantifier per field, the cell as its own trigger)
+            const E j {low::var("j")};
+            const E l {low::var("l")};
+            const E cell {elem_slot(member_ref(elem_slot(chain_ref(slot, path), j), 0), l)};
+            const E in_j {low::bin(low::BinOp::And, low::bin(low::BinOp::Le, low::int_lit("0"), j),
+                                   low::bin(low::BinOp::Lt, j, low::int_lit(std::to_string(cells))))};
+            const E in_l {low::bin(low::BinOp::And, low::bin(low::BinOp::Le, low::int_lit("0"), l),
+                                   low::bin(low::BinOp::Lt, l, low::int_lit(std::to_string(cells2))))};
+            return low::forall_(
+                {low::LVar {"k", low::LType::Int}, low::LVar {"j", low::LType::Int}, low::LVar {"l", low::LType::Int}},
+                {{cell}}, low::bin(low::BinOp::Implies, low::and_(low::and_(in, in_j), in_l), body(cell)));
+        }
         if (cells != 0U)
         {
             // decision 0064 items 7 and 13 (Part E, slice 2c): a leaf that is an array of `cells` cells: the cell `j` of the member block at `path`, over two bound variables
@@ -5424,15 +5814,45 @@ private:
             const std::string message {"the address of an element of " + object_phrase(x, x.name) +
                                        " may still be in use when its lifetime ends"};
             std::vector<E> gone;
-            for (const ElemLeaf& l : elem_leaves_ext(*x.type.element))
+            for (const ElemEntry& en : elem_leaves_deep(*x.type.element))
             {
-                const std::string lsfx {use_cell_type(l.type)};
+                const std::string lsfx {use_cell_type(en.is_mat ? en.mat.mat.type : en.leaf.type)};
                 for (const char* f : {"v_", "d_"})
                 {
-                    const E perm {elem_leaf_perm(r, 0, x.type.count, l, f + lsfx)};
+                    const E perm {en.is_mat ? elem_mat_perm(r, 0, x.type.count, en.mat, f + lsfx)
+                                            : elem_leaf_perm(r, 0, x.type.count, en.leaf, f + lsfx)};
                     emit_marked_row(out, perm, meta("lifetime", at, message));
                     gone.push_back(perm);
                 }
+            }
+            emit_assert(
+                out, low::bin(low::BinOp::Eq, live_perm(r), low::write_perm()),
+                meta("lifetime", at,
+                     "the address of " + object_phrase(x, x.name) + " may still be in use when its lifetime ends"));
+            gone.push_back(low::acc(live_cell(r), "lv"));
+            for (const E& g : gone)
+            {
+                low::LStmt ex;
+                ex.kind = low::LStmt::Kind::Exhale;
+                ex.expr = g;
+                out.push_back(std::move(ex));
+            }
+            return;
+        }
+        if (x.type.element != nullptr && is_matrix(*x.type.element))
+        {
+            // decision 0064 item 13, "Three dimensions" (slice 1): an array of MATRICES of scalars, the one leaf of its element in the allocation's order: the value and the flag permission as marked
+            // rows over the three bound variables (`lifetime`), then the liveness row, then the `exhale` of each of them
+            const MatLeaf leaf {mat_leaf(*x.type.element)};
+            const std::string lsfx {use_cell_type(leaf.type)};
+            const std::string mmessage {"the address of an element of " + object_phrase(x, x.name) +
+                                        " may still be in use when its lifetime ends"};
+            std::vector<E> gone;
+            for (const char* f : {"v_", "d_"})
+            {
+                const E perm {mat_perm(r, 0, x.type.count, leaf, f + lsfx)};
+                emit_marked_row(out, perm, meta("lifetime", at, mmessage));
+                gone.push_back(perm);
             }
             emit_assert(
                 out, low::bin(low::BinOp::Eq, live_perm(r), low::write_perm()),
@@ -5820,11 +6240,88 @@ private:
     {
         using low::BinOp;
         const Expr& ea {*e.a};
+        if (rb.indexes.size() == 2U && rb.kind == RowBase::Kind::Named && !e.type.is_struct() && !e.type.is_array())
+        {
+            // decision 0064 item 13, "Three dimensions" (slice 1g): `c[e][e2][e3]` of a named local array of matrices: the cell is the slot `e3` of the block `member(<row slot>, 0)` of the row slot `e2`
+            // of the block `member(<matrix slot>, 0)` of the matrix slot `e1` of the cube's block.  As a named matrix, the cube is carried whole by the loop's array place (its `acc` conjuncts come
+            // before the user's): the read needs the three bounds (each against the length of its own block, `out-of-bounds`, the later ones under the earlier) and the cell's flag
+            // (`uninitialized`)
+            const Expr& row {*ea.a};
+            const Expr* mat {row.a};
+            if (mat == nullptr || mat->a == nullptr || mat->b == nullptr || row.b == nullptr || ea.b == nullptr)
+            {
+                internal_error(e.loc,
+                               "an element of a row of a matrix with a missing operand reached a loop annotation");
+                return {inv_dummy(e.type), {}};
+            }
+            const LV b {lower(*mat->a, env, guard, gdep, full)};
+            const LV i1 {lower(*mat->b, env, guard, gdep, full)};
+            const LV i2 {lower(*row.b, env, guard, gdep, full)};
+            const LV i3 {lower(*ea.b, env, guard, gdep, full)};
+            const E offset {low::bin(BinOp::Add, low::dom("offset_of", {b.e}), i1.e)};
+            const E mslot {low::dom("loc", {block_of(b.e), offset})};
+            const E mblock {low::dom("member", {mslot, low::int_lit("0")})};
+            const E rslot {low::dom("loc", {mblock, i2.e})};
+            const E rblock {low::dom("member", {rslot, low::int_lit("0")})};
+            const E cell {low::dom("loc", {rblock, i3.e})};
+            const E first {low::not_(low::bin(BinOp::Or, low::bin(BinOp::Lt, offset, low::int_lit("0")),
+                                              low::bin(BinOp::Le, low::dom("len", {block_of(b.e)}), offset)))};
+            const E second {low::not_(low::bin(BinOp::Or, low::bin(BinOp::Lt, i2.e, low::int_lit("0")),
+                                               low::bin(BinOp::Le, low::dom("len", {mblock}), i2.e)))};
+            const E third {low::not_(low::bin(BinOp::Or, low::bin(BinOp::Lt, i3.e, low::int_lit("0")),
+                                              low::bin(BinOp::Le, low::dom("len", {rblock}), i3.e)))};
+            const Deps dep {join(join(join(b.dep, i1.dep), i2.dep), i3.dep)};
+            const std::string place {e.c_text.empty() ? place_text(ea) : e.c_text};
+            obl(full, guard, gdep, first, join(b.dep, i1.dep),
+                meta("out-of-bounds", e.loc,
+                     "this loop " + inv_what_ + " reads " + quoted(place, "an element of the array") +
+                         ", whose first index may be outside " + object_phrase(*rb.root->var, rb.root->var->name)));
+            obl(full, guard, gdep, low::implies(first, second), i2.dep,
+                meta("out-of-bounds", e.loc,
+                     "this loop " + inv_what_ + " reads " + quoted(place, "an element of the array") +
+                         ", whose second index may be outside " + quoted(place_text(*mat), "the matrix")));
+            obl(full, guard, gdep, low::implies(low::and_(first, second), third), i3.dep,
+                meta("out-of-bounds", e.loc,
+                     "this loop " + inv_what_ + " reads " + quoted(place, "an element of the array") +
+                         ", whose third index may be outside " + quoted(place_text(row), "the row")));
+            const E in {low::and_(low::and_(first, second), third)};
+            obl(full, guard, gdep, low::ite(in, cell_flag(cell, e.type), low::bool_lit(false)), dep,
+                meta("uninitialized", e.loc,
+                     "this loop " + inv_what_ + " reads " + quoted(place, "an element of the array") +
+                         " before it is given a value"));
+            return {low::ite(in, cell_value(cell, e.type), inv_dummy(e.type)), dep};
+        }
+        if (rb.indexes.size() == 2U && rb.kind == RowBase::Kind::Param && rb.root != nullptr &&
+            rb.root->type.pointee != nullptr && is_matrix(*rb.root->type.pointee) && !e.type.is_struct() &&
+            !e.type.is_array())
+        {
+            // decision 0064 item 13, "Three dimensions" (slice 2g): `a[e][e2][e3]` of a matrix-row parameter's own copy: the cell is the slot `e3` of the block `member(<row slot>, 0)` of the row
+            // slot `e2` of the block `member(<matrix slot>, 0)` of the matrix slot `offset_of(a) + e1` of the parameter's block.  It is framed by the loop's range place over matrices
+            // (`inv_read_at`: a place whose slot the cell is, its row and column inside their bounds), else `permission` at the clause; it carries no bound row (a held cell is inside its
+            // object), as the element of a row parameter
+            const Expr& row {*ea.a};
+            const Expr* mat {row.a};
+            if (mat == nullptr || mat->a == nullptr || mat->b == nullptr || row.b == nullptr || ea.b == nullptr)
+            {
+                internal_error(e.loc,
+                               "an element of a row of a matrix with a missing operand reached a loop annotation");
+                return {inv_dummy(e.type), {}};
+            }
+            const LV b {lower(*mat->a, env, guard, gdep, full)};
+            const LV i1 {lower(*mat->b, env, guard, gdep, full)};
+            const LV i2 {lower(*row.b, env, guard, gdep, full)};
+            const LV i3 {lower(*ea.b, env, guard, gdep, full)};
+            const E mslot {low::dom("loc", {block_of(b.e), low::bin(BinOp::Add, low::dom("offset_of", {b.e}), i1.e)})};
+            const E rslot {low::dom("loc", {low::dom("member", {mslot, low::int_lit("0")}), i2.e})};
+            const E cell {low::dom("loc", {low::dom("member", {rslot, low::int_lit("0")}), i3.e})};
+            const Deps dep {join(join(join(b.dep, i1.dep), i2.dep), i3.dep)};
+            return inv_read_at(e, LV {cell, dep}, e.c_text.empty() ? place_text(ea) : e.c_text, guard, gdep, full);
+        }
         if (rb.indexes.size() != 1U || e.type.is_struct() || e.type.is_array())
         {
             internal_error(
                 e.loc,
-                "an element of an array of more than two dimensions reached a loop annotation (decision 0064 item 13: depth 3 is slice 4's)");
+                "an element of an array of more than two dimensions reached a loop annotation in a form that is not built yet (decision 0064 item 13: the cell of a local array of matrices and of a matrix-row parameter are the forms built; check.cpp refuses the others earlier)");
             return {inv_dummy(e.type), {}};
         }
         const Expr& row {*ea.a};
@@ -6022,6 +6519,28 @@ private:
             for (size_t i {0U}; i < ap.leaf.size(); ++i)
             {
                 slot = low::dom("parent_of", {block_of(slot)});
+            }
+            if (ap.cells2 != 0U)
+            {
+                // decision 0064 item 13, "Three dimensions" (slice 1d): the leaf is a matrix: `q` is the cell `offset_of(q)` of the row at the slot `offset_of(row)` of the matrix block of the element
+                // slot `offset_of(elem)`: the row's slot is `parent_of(block_of(q))`, the element's slot `parent_of(block_of(.))` once per member step of the leaf from there
+                const E row {low::dom("parent_of", {block_of(q)})};
+                E elem {row};
+                for (size_t i {0U}; i < ap.leaf.size(); ++i)
+                {
+                    elem = low::dom("parent_of", {block_of(elem)});
+                }
+                const E offset_e {low::dom("offset_of", {elem})};
+                const E offset_r {low::dom("offset_of", {row})};
+                const E index {low::dom("offset_of", {q})};
+                E in {low::bin(low::BinOp::Eq, block_of(elem), block_of(ar))};
+                in = low::and_(in, low::bin(low::BinOp::Le, low::int_lit("0"), offset_e));
+                in = low::and_(in, low::bin(low::BinOp::Lt, offset_e, low::int_lit(std::to_string(ap.count))));
+                in = low::and_(in, low::bin(low::BinOp::Le, low::int_lit("0"), offset_r));
+                in = low::and_(in, low::bin(low::BinOp::Lt, offset_r, low::int_lit(std::to_string(ap.cells))));
+                in = low::and_(in, low::bin(low::BinOp::Le, low::int_lit("0"), index));
+                in = low::and_(in, low::bin(low::BinOp::Lt, index, low::int_lit(std::to_string(ap.cells2))));
+                return low::and_(in, low::bin(low::BinOp::Eq, q, deep_slot(ar, offset_e, ap.leaf, offset_r, index)));
             }
             const E offset {low::dom("offset_of", {slot})};
             if (ap.cells != 0U)
@@ -7114,9 +7633,21 @@ private:
             return b != nullptr && (b->kind == Expr::Kind::Formal || b->kind == Expr::Kind::Result ||
                                     (b->kind == Expr::Kind::GlobalAddr && b->global != nullptr));
         };
-        return rb.indexes.size() == 1U && rb.root != nullptr &&
-               ((rb.kind == RowBase::Kind::Param && rb.root->kind == Expr::Kind::Formal) ||
-                rb.kind == RowBase::Kind::Global || pure_member_root());
+        // decision 0064 item 13, "Three dimensions" (slice 2b): a row PARAMETER's row is the base of an element read at ANY depth: `a[i]` of `T (*a)[M]`, `a[i][j]` of `T (*a)[R][C]`, with as many
+        // index steps as the pointer's pointee has array levels (a matrix parameter's `a[i]` is a matrix, never an element's base); a global matrix's and a matrix member's row stay one step
+        // (slices 3 and 4)
+        size_t levels {0U};
+        if (rb.kind == RowBase::Kind::Param && rb.root != nullptr)
+        {
+            for (const Type* t {rb.root->type.pointee}; t != nullptr && t->is_array(); t = t->element)
+            {
+                ++levels;
+            }
+        }
+        return rb.root != nullptr &&
+               ((rb.kind == RowBase::Kind::Param && rb.root->kind == Expr::Kind::Formal &&
+                 rb.indexes.size() == levels) ||
+                (rb.indexes.size() == 1U && (rb.kind == RowBase::Kind::Global || pure_member_root())));
     }
     // decision 0064 items 7 and 13 (Part E, slice 3c-2): the element `p[e1].a[e2]` of an array member of a structure that is an ELEMENT of a pointer parameter's range: the base `a` of `ea` is a member
     // chain over `p[e1]` (an `ElemAddr` of a formal); returns that `ElemAddr`, or null
@@ -7257,7 +7788,25 @@ private:
         // `a[1][2]` and `a[2][2]` share none): EVERY index is part of the key (and the element read's own index is compared by elem_key)
         if (contract_row(x) || contract_row(y))
         {
-            return contract_row(x) && contract_row(y) && same_row_root(x, y) && same_pure_expr(*x.b, *y.b);
+            if (!(contract_row(x) && contract_row(y) && same_row_root(x, y)))
+            {
+                return false;
+            }
+            // decision 0064 item 13, "Three dimensions" (slice 2b): EVERY index step of the row is part of the key (the row `a[i][j]` of `a[i][j][l]`: `i` and `j`)
+            const RowBase rx {row_base(&x)};
+            const RowBase ry {row_base(&y)};
+            if (rx.indexes.size() != ry.indexes.size())
+            {
+                return false;
+            }
+            for (size_t n {0U}; n < rx.indexes.size(); ++n)
+            {
+                if (!same_pure_expr(*rx.indexes[n]->b, *ry.indexes[n]->b))
+                {
+                    return false;
+                }
+            }
+            return true;
         }
         if (x.kind == Expr::Kind::MemberAddr || y.kind == Expr::Kind::MemberAddr)
         {
@@ -7323,6 +7872,37 @@ private:
     }
     std::deque<ElemRead> elems_;
     std::map<const Function*, int> elem_count_;
+    // Decision 0064 items 5, 7 and 13 (Part E, slice 2b; three dimensions' slice 2b): the cell `a[i]...[j]` of a row parameter (or the cell of a global matrix's or a matrix member's row, one step), in the state `env`: the row parameter's pointer, the slot of the
+    // outermost index in its block (`loc(block_of(a), offset_of(a) + i)`), then for each further index the slot of the block `member(<slot>, 0)` (a matrix's row `loc(member(<slot>, 0), i2)`),
+    // then the cell `j` of the innermost row's block.  `row` is the base of the element read (a row of a row parameter: contract_row); its index steps are walked from the pointer outwards
+    E param_row_cell(const Expr& row, const Expr& cell_index, const Env& env, const E& guard, const Deps& gdep,
+                     Full& full)
+    {
+        const RowBase rb {row_base(&row)};
+        if (rb.kind != RowBase::Kind::Param)
+        {
+            // the row of a global matrix or of a matrix member (one index step, contract_row): the row's slot, then the cell of its block
+            const LV b {lower(*row.a, env, guard, gdep, full)};
+            const LV i {lower(*row.b, env, guard, gdep, full)};
+            const LV j {lower(cell_index, env, guard, gdep, full)};
+            return elem_slot(member_ref(elem_slot(b.e, i.e), 0), j.e);
+        }
+        if (rb.root == nullptr || rb.indexes.empty())
+        {
+            internal_error(row.loc, "a row of a row parameter without its root reached the row-parameter slot walk "
+                                    "(decision 0064 item 13)");
+            return low::null_();
+        }
+        const LV b {lower(*rb.root, env, guard, gdep, full)};
+        E slot;
+        for (size_t n {rb.indexes.size()}; n-- > 0U;)
+        {
+            const LV i {lower(*rb.indexes[n]->b, env, guard, gdep, full)};
+            slot = n + 1U == rb.indexes.size() ? elem_slot(b.e, i.e) : elem_slot(member_ref(slot, 0), i.e);
+        }
+        const LV j {lower(cell_index, env, guard, gdep, full)};
+        return elem_slot(member_ref(slot, 0), j.e);
+    }
     // `loc(block_of(p), offset_of(p) + i)`: the address of the element `addr` in the state `env` describes (its operands are parameters and constants, and read no heap).
     E elem_ref(const Expr& addr, const Env& env)
     {
@@ -7330,11 +7910,7 @@ private:
         if (contract_row(*addr.a))
         {
             // decision 0064 item 5 (Part E, slice 2b): the cell `a[i][j]` of a row parameter: the row's slot `loc(block_of(a), offset_of(a) + i)`, then the cell `loc(member(slot, 0), j)`
-            const Expr& row {*addr.a};
-            const LV b {lower(*row.a, env, nullptr, Deps {}, scratch)};
-            const LV i {lower(*row.b, env, nullptr, Deps {}, scratch)};
-            const LV j {lower(*addr.b, env, nullptr, Deps {}, scratch)};
-            return elem_slot(member_ref(elem_slot(b.e, i.e), 0), j.e);
+            return param_row_cell(*addr.a, *addr.b, env, nullptr, Deps {}, scratch);
         }
         if (const Expr* pe {member_of_param_elem(*addr.a) != nullptr ? member_of_param_elem(*addr.a)
                                                                      : member_of_member_elem(*addr.a)};
@@ -8908,6 +9484,11 @@ private:
                     row_leaf(pt).type)); // decision 0064 item 13: a range over rows has the field of the row's cell
                 return out;
             }
+            if (is_matrix(pt))
+            {
+                out.insert(cell_suffix(mat_leaf(pt).type)); // "Three dimensions": the field of the matrix's cell
+                return out;
+            }
             out.insert(elem_cell_suffix(pt));
             return out;
         }
@@ -9647,24 +10228,37 @@ private:
         {
             std::vector<int> path;
             Type type;
-            unsigned long long cells {0U}; // decision 0064 item 13: a row's one leaf is an array of `cells` cells
+            unsigned long long cells {0U};  // decision 0064 item 13: a row's one leaf is an array of `cells` cells
+            unsigned long long cells2 {0U}; // "Three dimensions": a matrix's one leaf is `cells` rows of `cells2` cells
         };
         std::vector<RangeLeaf> leaves;
         if (t.is_struct())
         {
             for (const ElemLeaf& l : elem_leaves_ext(t))
             {
-                leaves.push_back(RangeLeaf {l.path, l.type, l.count});
+                leaves.push_back(RangeLeaf {l.path, l.type, l.count, 0U});
             }
         }
         else if (is_row(t))
         {
             const ElemLeaf l {row_leaf(t)};
-            leaves.push_back(RangeLeaf {l.path, l.type, l.count});
+            leaves.push_back(RangeLeaf {l.path, l.type, l.count, 0U});
+        }
+        else if (is_matrix(t))
+        {
+            const MatLeaf m {mat_leaf(t)};
+            leaves.push_back(RangeLeaf {{0}, m.type, m.rows, m.cols});
+        }
+        else if (t.is_array())
+        {
+            internal_error(
+                e.loc,
+                "a range over an array that is neither a row nor a matrix of scalars reached lowering (decision 0064 item 13)");
+            return {low::bool_lit(true), {}};
         }
         else
         {
-            leaves.push_back(RangeLeaf {{}, t});
+            leaves.push_back(RangeLeaf {{}, t, 0U, 0U});
         }
         // Record 0060 item 12 (decision 0042 item 5): a marked parameter's elements need not have a value on entry, so its `requires` atom has no flags conjunct and states the
         // type's range under the flag; `must_init`'s `ensures` atom is the plain one; `ref_to_uninit`'s `ensures` atom keeps a flag that was set (`old(flag) ==> flag`, under
@@ -9683,6 +10277,17 @@ private:
                                                  BinOp::Eq,
                                                  low::dom("len", {low::dom("member", {slot, low::int_lit("0")})}),
                                                  low::int_lit(std::to_string(t.count)));
+                                         }));
+        }
+        if (is_matrix(t))
+        {
+            // decision 0064 item 13, "Three dimensions" (slice 2c), "the first line" for matrices: the nested LENGTH FACTS of the matrix at every slot of the range (its block's length, then every
+            // row's), one quantifier over the absolute slot (what an allocation of an array of matrices states; hypotheses a caller discharges, never axioms)
+            const MatLeaf m {mat_leaf(t)};
+            r = low::and_(r, range_quant(root, n.e,
+                                         [&](const E& slot)
+                                         {
+                                             return mat_lens(slot, m);
                                          }));
         }
         if (t.is_struct())
@@ -9704,14 +10309,14 @@ private:
                                  {
                                      return owns ? low::acc(recv, "v_" + sfx) : low::acc(recv, "v_" + sfx, amount);
                                  },
-                                 l.cells));
+                                 l.cells, l.cells2));
             r = low::and_(r, range_quant(
                                  root, n.e, l.path,
                                  [&](const E& recv)
                                  {
                                      return owns ? low::acc(recv, "d_" + sfx) : low::acc(recv, "d_" + sfx, amount);
                                  },
-                                 l.cells));
+                                 l.cells, l.cells2));
             if (plain)
             {
                 r = low::and_(r, range_quant(
@@ -9720,7 +10325,7 @@ private:
                                      {
                                          return cell_flag(recv, l.type);
                                      },
-                                     l.cells));
+                                     l.cells, l.cells2));
             }
             else if (site.in_ensures && e.amount >= 0 && e.amount < atoms_of(*cf_).nreq)
             {
@@ -9736,7 +10341,7 @@ private:
                                          }
                                          return low::implies(kept, cell_flag(recv, l.type));
                                      },
-                                     l.cells));
+                                     l.cells, l.cells2));
             }
             if (!l.type.is_bool())
             {
@@ -9747,7 +10352,7 @@ private:
                                          const E range {element_range(cell_value(recv, l.type), l.type)};
                                          return plain ? range : low::implies(cell_flag(recv, l.type), range);
                                      },
-                                     l.cells));
+                                     l.cells, l.cells2));
             }
         }
         r = low::and_(r, low::acc(live_cell(root), "lv", amount));
@@ -11276,11 +11881,7 @@ private:
             {
                 // decision 0064 items 5 and 7 (Part E, slice 2b): `a[i][j]` of a row parameter: the row's slot, then the cell of its block; the framing below recovers the row's slot from the cell
                 // (`leaf_in_range`: a cell of the leaf of a row at a slot inside the range)
-                const Expr& row {*ea->a};
-                const LV b {lower(*row.a, env, guard, gdep, full)};
-                const LV i {lower(*row.b, env, guard, gdep, full)};
-                const LV j {lower(*ea->b, env, guard, gdep, full)};
-                p = elem_slot(member_ref(elem_slot(b.e, i.e), 0), j.e);
+                p = param_row_cell(*ea->a, *ea->b, env, guard, gdep, full);
             }
             else if (const Expr* pe {member_of_param_elem(*ea->a) != nullptr ? member_of_param_elem(*ea->a)
                                                                              : member_of_member_elem(*ea->a)};
@@ -11415,7 +12016,7 @@ private:
                 const LV n {lower(*s.atom->b, env, nullptr, Deps {}, scratch)};
                 // Decision 0064 item 7: a range over structures frames the cell `p` when it is a cell of that field of an element slot inside the range, one membership test per leaf
                 // of the element that holds the field (`range_covers_cell`: `in_range` for a scalar element, as before)
-                const E d {site_pointee(s).is_struct() || is_row(site_pointee(s))
+                const E d {site_pointee(s).is_struct() || is_row(site_pointee(s)) || is_matrix(site_pointee(s))
                                ? range_covers_cell(p, sfx, site_pointee(s), site_ref(s, env), n.e)
                                : in_range(p, site_ref(s, env), n.e)};
                 if (d == nullptr)
@@ -11675,6 +12276,8 @@ private:
             std::vector<int> leaf;
             // decision 0064 item 13 (Part E, slice 2c): for a leaf that is an array of cells (a row), the number of cells; 0 for a cell leaf
             unsigned long long leaf_cells {0U};
+            // "Three dimensions" (slice 2c): for a leaf that is a matrix, `leaf_cells` rows of `leaf_cells2` cells each
+            unsigned long long leaf_cells2 {0U};
             const Type* elem {nullptr};
         }; // `loads`: the place is reached through a heap read (decision 0045)
         std::string callee;
@@ -11880,6 +12483,11 @@ private:
                     r.insert(fkey(
                         *site_pointee(s)
                              .element)); // decision 0064 item 13: a range over rows is a memory call on the field of the row's cell (trap 3)
+                }
+                else if (is_matrix(site_pointee(s)))
+                {
+                    r.insert(
+                        fkey(mat_leaf(site_pointee(s)).type)); // "Three dimensions": the field of the matrix's cell
                 }
                 else
                 {
@@ -12158,9 +12766,31 @@ private:
     // `cells` > 0 (decision 0064 item 13, Part E slice 2b): the leaf is an ARRAY of `cells` cells in the member block at `path` (a row of a matrix: path {0}); `q` is a cell of it at the slot the
     // parents recover, `loc(member(slot, 0), offset_of(q))` with `0 <= offset_of(q) < cells`
     E leaf_in_range(const E& q, const E& base, const E& count, const std::vector<int>& path,
-                    unsigned long long cells = 0U)
+                    unsigned long long cells = 0U, unsigned long long cells2 = 0U)
     {
         using low::BinOp;
+        if (cells2 != 0U)
+        {
+            // decision 0064 item 13, "Three dimensions" (slice 2c): the leaf is a MATRIX (`cells` rows of `cells2` cells, member path `path`): `q` is the cell `l` of the row slot `rs`, `rs` the row `j`
+            // of the matrix slot `ms` (`parent_of(block_of(.))` twice, then once per member step), and `ms` a slot of the range
+            const E rs {low::dom("parent_of", {block_of(q)})};
+            E ms {rs};
+            for (size_t i {0U}; i < path.size(); ++i)
+            {
+                ms = low::dom("parent_of", {block_of(ms)});
+            }
+            const E at {low::dom("offset_of", {ms})};
+            const E lo {low::dom("offset_of", {base})};
+            const E row_index {low::dom("offset_of", {rs})};
+            const E index {low::dom("offset_of", {q})};
+            E r {low::bin(BinOp::And, low::bin(BinOp::Le, lo, at),
+                          low::bin(BinOp::Lt, at, low::bin(BinOp::Add, lo, count)))};
+            r = low::and_(r, low::and_(low::bin(BinOp::Le, low::int_lit("0"), row_index),
+                                       low::bin(BinOp::Lt, row_index, low::int_lit(std::to_string(cells)))));
+            r = low::and_(r, low::and_(low::bin(BinOp::Le, low::int_lit("0"), index),
+                                       low::bin(BinOp::Lt, index, low::int_lit(std::to_string(cells2)))));
+            return low::and_(r, low::bin(BinOp::Eq, q, deep_slot(base, at, path, row_index, index)));
+        }
         E x {q};
         for (size_t i {0U}; i < path.size(); ++i)
         {
@@ -12187,7 +12817,7 @@ private:
         {
             return place_disjoint(q, nullptr, k.place, k.count);
         }
-        return low::not_(leaf_in_range(q, k.place, k.count, k.leaf, k.leaf_cells));
+        return low::not_(leaf_in_range(q, k.place, k.count, k.leaf, k.leaf_cells, k.leaf_cells2));
     }
     // The condition that two atoms of memory calls share no slot (decision 0064 item 7, Form P): a range over structures against a cell range or one cell by `leaf_in_range`, two ranges over
     // structures per leaf path by `leaf_ranges_disjoint` (the slot row; the element structures may differ).
@@ -12204,7 +12834,7 @@ private:
             // the empty range meets nothing
             const Acc::Atom& g {k1.agg ? k1 : k2};
             const Acc::Atom& o {k1.agg ? k2 : k1};
-            E meets {leaf_in_range(o.place, g.place, g.count, g.leaf, g.leaf_cells)};
+            E meets {leaf_in_range(o.place, g.place, g.count, g.leaf, g.leaf_cells, g.leaf_cells2)};
             if (o.count != nullptr)
             {
                 meets = low::and_(low::bin(BinOp::Lt, low::int_lit("0"), o.count), meets);
@@ -12219,7 +12849,7 @@ private:
             return low::bool_lit(false);
         }
         const E row {leaf_ranges_disjoint(k1.place, k1.count, k1.leaf, *k1.elem, k2.place, k2.count, k2.leaf, *k2.elem,
-                                          k1.leaf_cells, k2.leaf_cells)};
+                                          k1.leaf_cells, k2.leaf_cells, k1.leaf_cells2, k2.leaf_cells2)};
         return row != nullptr ? row : low::bool_lit(true);
     }
     // Decision 0064 item 7, Form P, "Two ranges": the condition that the leaf path `la` of the range `pa[0..na)` over `ea` and the leaf path `lb` of `pb[0..nb)` over `eb` (the two leaves are
@@ -12230,12 +12860,17 @@ private:
     // block of slots is one interval), so the two membership tests are the whole row.
     E leaf_ranges_disjoint(const E& pa, const E& na, const std::vector<int>& la, const Type& ea, const E& pb,
                            const E& nb, const std::vector<int>& lb, const Type& eb, unsigned long long ca = 0U,
-                           unsigned long long cb = 0U)
+                           unsigned long long cb = 0U, unsigned long long ca2 = 0U, unsigned long long cb2 = 0U)
     {
         using low::BinOp;
         // (decision 0064 item 7, Part E slice 2c: two ranges over rows of one row type are the same-type case: each range's first cell is the first cell of the row at its first slot, and two such
         // cells are one iff the two rows' blocks are; `ca`/`cb` are the cell counts of a leaf that is an array)
-        const bool same_type {((ea.is_struct() && eb.is_struct()) || (is_row(ea) && is_row(eb))) && ea == eb};
+        // (decision 0064 item 13, "Three dimensions", slice 2c: two ranges over matrices of one type are the same case: the first leaf receiver of each is the first ROW slot of the matrix at its
+        // first slot, and two such slots are one iff the two matrices' blocks are; slice 2h: a matrix against any other element is the general case below, each range's first CELL (the cell
+        // (0, 0) of the matrix at its first slot, never the row slot) against the other's leaf)
+        const bool same_type {
+            ((ea.is_struct() && eb.is_struct()) || (is_row(ea) && is_row(eb)) || (is_matrix(ea) && is_matrix(eb))) &&
+            ea == eb};
         if (same_type && la != lb && la.size() == lb.size())
         {
             return nullptr;
@@ -12247,7 +12882,10 @@ private:
             const E oq {low::dom("offset_of", {pb})};
             auto at_index = [&](const E& base, const E& index)
             {
-                return chain_ref(low::dom("loc", {block_of(base), index}), la);
+                // (slice 2h: for a leaf that is a MATRIX the compared receiver is its first CELL, `(0, 0)`: a cell carries a permission chunk, so Silicon proves the slot row from two full
+                // permissions as it does for the first cell of a row; the row slot `loc(member(slot, 0), 0)` carries none and cannot be related to anything)
+                return ca2 != 0U ? deep_slot(base, index, la, low::int_lit("0"), low::int_lit("0"))
+                                 : chain_ref(low::dom("loc", {block_of(base), index}), la);
             };
             const E first_p {at_index(pa, op)};
             const E first_q {at_index(pb, oq)};
@@ -12261,18 +12899,23 @@ private:
             both = low::and_(both, low::bin(BinOp::Or, q_in_p, p_in_q));
             return low::not_(both);
         }
-        auto first = [&](const E& p, const std::vector<int>& path)
+        auto first = [&](const E& p, const std::vector<int>& path, unsigned long long c2)
         {
+            if (c2 != 0U)
+            {
+                return deep_slot(p, low::dom("offset_of", {p}), path, low::int_lit("0"), low::int_lit("0"));
+            }
             return path.empty() ? p : chain_ref(low::dom("loc", {block_of(p), low::dom("offset_of", {p})}), path);
         };
-        const E a_in_b {low::and_(low::bin(BinOp::Lt, zero, na), leaf_meets(first(pa, la), pb, nb, lb, cb))};
-        const E b_in_a {low::and_(low::bin(BinOp::Lt, zero, nb), leaf_meets(first(pb, lb), pa, na, la, ca))};
+        const E a_in_b {low::and_(low::bin(BinOp::Lt, zero, na), leaf_meets(first(pa, la, ca2), pb, nb, lb, cb, cb2))};
+        const E b_in_a {low::and_(low::bin(BinOp::Lt, zero, nb), leaf_meets(first(pb, lb, cb2), pa, na, la, ca, ca2))};
         return low::not_(low::bin(BinOp::Or, a_in_b, b_in_a));
     }
     // The cell `q` is a cell of the leaf `path` of the range `base[0..count)`: the slot test for a scalar element, `leaf_in_range` for a leaf of a structure
-    E leaf_meets(const E& q, const E& base, const E& count, const std::vector<int>& path, unsigned long long cells = 0U)
+    E leaf_meets(const E& q, const E& base, const E& count, const std::vector<int>& path, unsigned long long cells = 0U,
+                 unsigned long long cells2 = 0U)
     {
-        return path.empty() ? in_range(q, base, count) : leaf_in_range(q, base, count, path, cells);
+        return path.empty() ? in_range(q, base, count) : leaf_in_range(q, base, count, path, cells, cells2);
     }
     // Whether the element of a range holds a cell of the field `sfx` (a scalar element is one cell; a structure, its leaves)
     bool elem_holds_field(const Type& elem, const std::string& sfx)
@@ -12280,6 +12923,11 @@ private:
         if (is_row(elem))
         {
             return cell_suffix(*elem.element) == sfx; // decision 0064 item 13: a row holds the field of its cell
+        }
+        if (is_matrix(elem))
+        {
+            // "Three dimensions" (slice 2h): a matrix holds the field of its cell
+            return cell_suffix(*elem.element->element) == sfx;
         }
         if (!elem.is_struct())
         {
@@ -12303,6 +12951,13 @@ private:
             // decision 0064 item 7 (Part E, slice 2b): a range over rows frames the cell `q` when it is a cell of the row's block at a slot inside the range
             const ElemLeaf l {row_leaf(elem)};
             return cell_suffix(l.type) == sfx ? leaf_in_range(q, base, count, l.path, l.count) : nullptr;
+        }
+        if (is_matrix(elem))
+        {
+            // decision 0064 item 13, "Three dimensions" (slice 2c): a range over matrices frames the cell `q` when it is a cell of a row's block of a matrix at a slot inside the range
+            const MatLeaf m {mat_leaf(elem)};
+            return cell_suffix(m.type) == sfx ? leaf_in_range(q, base, count, std::vector<int> {0}, m.rows, m.cols)
+                                              : nullptr;
         }
         if (!elem.is_struct())
         {
@@ -13314,7 +13969,9 @@ private:
         }
         if (row_elem)
         {
-            row_outer_[e.a] = RowOuter {true, place_text(e), writing, place};
+            // (three dimensions: the outermost access's text, verb and kind go down the levels unchanged, so that every level words its own index against the access as written; at depth 2 no
+            // `outer` is active here)
+            row_outer_[e.a] = outer.active ? outer : RowOuter {true, place_text(e), writing, place};
             if (place)
             {
                 place_nodes_[e.a] = at;
@@ -13366,17 +14023,22 @@ private:
             low::bin(BinOp::Or, low::bin(BinOp::Lt, offset, low::int_lit("0")),
                      place || strict_value ? low::bin(BinOp::Le, len, offset) : low::bin(BinOp::Lt, len, offset))};
         // decision 0064 item 5: the words of the two indexes of `m[i][j]`: the first (this element is the row of an outer one) and the second (against the row's own length)
+        // (decision 0064 item 13, three dimensions: this element is the `level`-th index of the access, the first when its base is no row; `m[i]` of `m[i][j]` is the first index, `c[i][j]` of
+        // `c[i][j][l]` the second, and the words of depth 2 are those of before)
+        const size_t level {row_elem ? row_base(e.a).indexes.size() + 1U : 1U};
+        static const char* const kOrdinal[] {"first", "second", "third", "fourth"};
+        const std::string nth {level <= 4U ? kOrdinal[level - 1U] : "later"};
         const std::string row_words {
             outer.active ? (outer.place ? std::string(outer.writing ? "writes " : "reads ") +
-                                              quoted(outer.text, "an element of the array") +
-                                              ", whose first index may be outside " + object
+                                              quoted(outer.text, "an element of the array") + ", whose " + nth +
+                                              " index may be outside " + object
                                         : "forms " + quoted("&" + outer.text, "the address of an element") +
-                                              ", whose first index may be outside " + object)
+                                              ", whose " + nth + " index may be outside " + object)
             : row_elem
                 ? (place ? std::string(writing ? "writes " : "reads ") + quoted(spelling, "an element of the array") +
-                               ", whose second index may be outside " + object
-                   : strict_value ? "forms " + quoted("&" + spelling, "the address of an element") +
-                                        ", whose second index may be outside " + object
+                               ", whose " + nth + " index may be outside " + object
+                   : strict_value ? "forms " + quoted("&" + spelling, "the address of an element") + ", whose " + nth +
+                                        " index may be outside " + object
                                   : "forms " + quoted("&" + spelling, "the address of an element") +
                                         " beyond one past the end of " + object)
                 : std::string()};
@@ -13945,23 +14607,15 @@ private:
             return x.site->atom->atom == AtomKind::Owns || x.site->atom->atom == AtomKind::OwnsRange;
         };
         // Decision 0064 item 8: the leaf paths of a range's element, one row group each (a scalar element is the one leaf with the empty path, so its rows are as before)
-        auto leaves_of = [&](const S& x) -> std::vector<ElemLeaf>
+        auto leaves_of = [&](const S& x) -> std::vector<RLeaf>
         {
-            if (x.t->is_struct())
-            {
-                return elem_leaves_ext(*x.t); // slice 3c-2: an array leaf of the element has `count` cells
-            }
-            if (is_row(*x.t))
-            {
-                return {row_leaf(*x.t)};
-            }
-            return {ElemLeaf {{}, *x.t, std::string()}};
+            return range_rleaves(*x.t);
         };
         // The cell fields a range holds, one per leaf (a scalar range: its element's)
         auto range_fields = [&](const S& x)
         {
             std::set<std::string> r;
-            for (const ElemLeaf& l : leaves_of(x))
+            for (const RLeaf& l : leaves_of(x))
             {
                 r.insert(cell_suffix(l.type));
             }
@@ -14070,9 +14724,9 @@ private:
                 }
                 if (reads_part(x))
                 {
-                    for (const ElemLeaf& l : leaves_of(x))
+                    for (const RLeaf& l : leaves_of(x))
                     {
-                        const E first {first_leaf(x, l.path)};
+                        const E first {first_leaf(x, l.first)};
                         add(x.g,
                             low::not_(
                                 low::and_(low::bin(BinOp::Gt, x.count, low::int_lit("0")),
@@ -14198,16 +14852,17 @@ private:
                     // `leaf_ranges_disjoint`, a range and a cell (a leaf of a structure atom is such a cell) by `leaf_meets`
                     if (a.range && b.range)
                     {
-                        for (const ElemLeaf& la : leaves_of(a))
+                        for (const RLeaf& la : leaves_of(a))
                         {
-                            for (const ElemLeaf& lb : leaves_of(b))
+                            for (const RLeaf& lb : leaves_of(b))
                             {
                                 if (cell_suffix(la.type) != cell_suffix(lb.type))
                                 {
                                     continue;
                                 }
-                                if (const E row = leaf_ranges_disjoint(a.root, a.count, la.path, *a.t, b.root, b.count,
-                                                                       lb.path, *b.t, la.count, lb.count))
+                                if (const E row =
+                                        leaf_ranges_disjoint(a.root, a.count, la.path, *a.t, b.root, b.count, lb.path,
+                                                             *b.t, la.count, lb.count, la.count2, lb.count2))
                                 {
                                     add(both, row, "passes " + na + " and " + nb + msg_tail);
                                 }
@@ -14220,11 +14875,12 @@ private:
                         const S& c {a.range ? b : a};
                         for (const Cell& cl : c.cells)
                         {
-                            for (const ElemLeaf& l : leaves_of(r))
+                            for (const RLeaf& l : leaves_of(r))
                             {
                                 if (cell_suffix(l.type) == cell_suffix(cl.type))
                                 {
-                                    add(both, low::not_(leaf_meets(cl.recv, r.root, r.count, l.path, l.count)),
+                                    add(both,
+                                        low::not_(leaf_meets(cl.recv, r.root, r.count, l.path, l.count, l.count2)),
                                         "passes " + na + " and " + nb + msg_tail);
                                 }
                             }
@@ -14376,9 +15032,9 @@ private:
                     // decision 0064 item 7, "Amounts": the least over the first slot of EVERY leaf path (its value and flag permission), the liveness cell and the caller's own read
                     // amounts of every field the range holds
                     E least;
-                    for (const ElemLeaf& l : leaves_of(x))
+                    for (const RLeaf& l : leaves_of(x))
                     {
-                        const E first {first_leaf(x, l.path)};
+                        const E first {first_leaf(x, l.first)};
                         least = least ? min_perm(min_perm(least, value_perm(first, l.type)), flag_perm(first, l.type))
                                       : min_perm(min_perm(value_perm(first, l.type), flag_perm(first, l.type)), m);
                     }
@@ -14422,9 +15078,9 @@ private:
                         continue;
                     }
                     // decision 0064 item 7 (Part C2): a member array of structures counts the first slot of EVERY leaf path of its element (the slot itself for an array of scalars)
-                    for (const ElemLeaf& pl : leaves_of(ss[zi]))
+                    for (const RLeaf& pl : leaves_of(ss[zi]))
                     {
-                        const E first {first_leaf(ss[zi], pl.path)};
+                        const E first {first_leaf(ss[zi], pl.first)};
                         least = least ? min_perm(min_perm(least, value_perm(first, pl.type)), flag_perm(first, pl.type))
                                       : min_perm(value_perm(first, pl.type), flag_perm(first, pl.type));
                         const FnAtoms& caller {atoms_of(*fn_.f)};
@@ -14469,8 +15125,20 @@ private:
             const bool owns {owns_part(x)};
             const E lo {low::dom("offset_of", {x.root})};
             const E hi {low::bin(BinOp::Add, lo, x.count)};
-            const std::vector<ElemLeaf> leaves {leaves_of(x)};
+            const std::vector<RLeaf> leaves {leaves_of(x)};
             const bool aggregate {agg_t(*x.t)};
+            if (is_matrix(*x.t))
+            {
+                // decision 0064 item 13, "Three dimensions" (slice 2c): the nested length facts of every matrix of the range (an obligation of the call, once for the range)
+                const MatLeaf ml {mat_leaf(*x.t)};
+                add(x.g,
+                    range_quant(x.root, x.count,
+                                [&](const E& slot)
+                                {
+                                    return mat_lens(slot, ml);
+                                }),
+                    m);
+            }
             if (x.t->is_struct())
             {
                 // decision 0064 item 8: item 3's length facts of the range (an obligation of the call, written once for the range)
@@ -14549,7 +15217,7 @@ private:
                     }
                 }
             }
-            for (const ElemLeaf& l : leaves)
+            for (const RLeaf& l : leaves)
             {
                 const std::string sfx {use_cell_type(l.type)};
                 // Decision 0064 item 7 (Form P, the amounts): another read range of a DIFFERENT element type (a structure or a scalar) that holds the leaf's field adds its amount where its
@@ -14559,8 +15227,7 @@ private:
                 {
                     const E kv {low::var("k")};
                     // (a leaf that is an array of cells: the cell over the second binder `j`, as range_perm's quantifier names it)
-                    const E recv {l.count != 0U ? elem_slot(leaf_slot(x.root, kv, l.path), low::var("j"))
-                                                : leaf_slot(x.root, kv, l.path)};
+                    const E recv {rleaf_recv(x.root, kv, l, low::var("j"), low::var("l"))};
                     for (size_t j {0U}; j < ss.size(); ++j)
                     {
                         if (j == i || !reads_part(ss[j]) || (x.synth && ss[j].synth && x.parent == ss[j].parent) ||
@@ -14577,9 +15244,10 @@ private:
                     }
                 }
                 // the messages of item 8: the member of every element, in source terms
-                const std::string lm {is_row(*x.t) ? m + " (every cell of every row)"
-                                      : aggregate  ? m + " (the member `" + l.text + "` of every element)"
-                                                   : m};
+                const std::string lm {is_matrix(*x.t) ? m + " (every cell of every row of every matrix)"
+                                      : is_row(*x.t)  ? m + " (every cell of every row)"
+                                      : aggregate     ? m + " (the member `" + l.text + "` of every element)"
+                                                      : m};
                 obl(full, nullptr, adep, low::bool_lit(true), {},
                     meta("internal", e.loc, "internal check: the marked rows of a call's range atom"), &pre.ex);
                 {
@@ -14587,10 +15255,10 @@ private:
                     std::vector<low::LStmt> rows;
                     for (const char* field : {"v_", "d_"})
                     {
-                        emit_marked_row(
-                            x.g ? ifs.then_body : rows,
-                            range_perm(x.root, lo, hi, l.path, std::string(field) + sfx, leaf_amount, l.count),
-                            meta("permission", e.loc, lm));
+                        emit_marked_row(x.g ? ifs.then_body : rows,
+                                        range_perm(x.root, lo, hi, l.path, std::string(field) + sfx, leaf_amount,
+                                                   l.count, l.count2),
+                                        meta("permission", e.loc, lm));
                     }
                     if (x.g)
                     {
@@ -14604,9 +15272,11 @@ private:
                 const bool marked_range {site_marker(callee, *x.site) != InitMarker::None};
                 if (!marked_range)
                 {
-                    const std::string every {is_row(*x.t) ? std::string("every cell of every row of ")
-                                             : aggregate  ? "the member `" + l.text + "` of every element of "
-                                                          : std::string("every element of ")};
+                    const std::string every {is_matrix(*x.t)
+                                                 ? std::string("every cell of every row of every matrix of ")
+                                             : is_row(*x.t) ? std::string("every cell of every row of ")
+                                             : aggregate    ? "the member `" + l.text + "` of every element of "
+                                                            : std::string("every element of ")};
                     // the whole-array atom of a global (decision 0063 item 7) names no argument: "calls `f`, which needs every element of `g` to have a value"
                     std::string flag_message;
                     if (x.synth)
@@ -14641,7 +15311,7 @@ private:
                                {
                                    return cell_flag(slot, l.type);
                                },
-                               l.count),
+                               l.count, l.count2),
                            flag_message);
                 }
                 if (!l.type.is_bool())
@@ -14654,7 +15324,7 @@ private:
                                 return low::implies(cell_flag(slot, l.type),
                                                     element_range(cell_value(slot, l.type), l.type));
                             },
-                            l.count),
+                            l.count, l.count2),
                         lm);
                 }
             }
@@ -15143,12 +15813,13 @@ private:
                 {
                     // decision 0064 items 7 and 10 (trap 3): a range over structures (or rows: its one leaf is an array of cells) is an access to ONE FIELD PER LEAF PATH, each recorded on its own so
                     // that the writes of the callee reach every leaf field and the pair rows compare by leaf path (`leaf_in_range`)
-                    for (const ElemLeaf& l : range_leaves(element))
+                    for (const RLeaf& l : range_rleaves(element))
                     {
                         Acc::Atom kl {k};
                         kl.agg = true;
                         kl.leaf = l.path;
                         kl.leaf_cells = l.count;
+                        kl.leaf_cells2 = l.count2;
                         kl.elem = &element;
                         kl.field = fkey(l.type);
                         fx.tags.push_back(MemTag {0, kl.field, true, kl.owns, path_, {}});
@@ -17317,6 +17988,13 @@ private:
             {
                 out.push_back(member_ref(slot, 0));
             }
+            // decision 0064 item 13, "Three dimensions" (slice 1): an array of matrices: the first cell of the first row of the first matrix, `loc(member(loc(member(loc(B, 0), 0), 0), 0), 0)`
+            // (the same listed limit; pinned by the text of its case with the member index of each step)
+            if (is_matrix(*t.element) && !target.is_struct() &&
+                cell_suffix(*t.element->element->element) == cell_suffix(target))
+            {
+                out.push_back(member_ref(member_ref(slot, 0), 0));
+            }
             return;
         }
         if (t.is_array())
@@ -18431,7 +19109,7 @@ private:
             }
             const Type& t {site_pointee(site)};
             // decision 0064 items 7 and 8: the rows per LEAF PATH of the element (a scalar element is the one leaf with the empty path: the rows are as before)
-            const std::vector<ElemLeaf> leaves {range_leaves(t)};
+            const std::vector<RLeaf> leaves {range_rleaves(t)};
             const bool owns {site.atom->atom == AtomKind::OwnsRange};
             Full scratch;
             const E n {lower(*site.atom->b, env, nullptr, Deps {}, scratch).e};
@@ -18486,7 +19164,7 @@ private:
             {
                 low::LStmt ifs;
                 std::vector<low::LStmt>& dst {gk ? ifs.then_body : out};
-                for (const ElemLeaf& l : leaves)
+                for (const RLeaf& l : leaves)
                 {
                     const std::string sfx {use_cell_type(l.type)};
                     // Decision 0064 item 7 (Form P, the amounts): another read atom of a DIFFERENT element type that holds the leaf's field adds its amount where it covers the slot `k`
@@ -18495,8 +19173,7 @@ private:
                     if (!owns)
                     {
                         const E kv {low::var("k")};
-                        const E recv {l.count != 0U ? elem_slot(leaf_slot(ptr, kv, l.path), low::var("j"))
-                                                    : leaf_slot(ptr, kv, l.path)};
+                        const E recv {rleaf_recv(ptr, kv, l, low::var("j"), low::var("l"))};
                         for (size_t j {0U}; j < ens.size(); ++j)
                         {
                             const AtomSite& sj {fa.sites[ens[j]]};
@@ -18539,9 +19216,10 @@ private:
                     }
                     for (const char* field : {"v_", "d_"})
                     {
-                        emit_marked_row(dst,
-                                        range_perm(ptr, lo, hi, l.path, std::string(field) + sfx, leaf_amount, l.count),
-                                        meta_k);
+                        emit_marked_row(
+                            dst,
+                            range_perm(ptr, lo, hi, l.path, std::string(field) + sfx, leaf_amount, l.count, l.count2),
+                            meta_k);
                     }
                 }
                 if (gk)
@@ -18564,6 +19242,16 @@ private:
                                     return struct_lens(slot, *t.struct_type);
                                 }));
             }
+            else if (is_matrix(t))
+            {
+                // the same for matrices (three dimensions, slice 2c): the nested length facts of every matrix of the range
+                const MatLeaf ml {mat_leaf(t)};
+                row(range_quant(ptr, n,
+                                [&](const E& slot)
+                                {
+                                    return mat_lens(slot, ml);
+                                }));
+            }
             else if (is_row(t))
             {
                 // the same for rows (Part E, slice 2c): the length fact of every row of the range
@@ -18583,7 +19271,7 @@ private:
             {
                 emit_assert(out, gk ? low::implies(gk, std::move(cond)) : std::move(cond), m);
             };
-            for (const ElemLeaf& l : leaves)
+            for (const RLeaf& l : leaves)
             {
                 if (mk == InitMarker::None)
                 {
@@ -18593,7 +19281,7 @@ private:
                         {
                             return cell_flag(slot, l.type);
                         },
-                        l.count));
+                        l.count, l.count2));
                 }
                 else if (mk == InitMarker::MustInit)
                 {
@@ -18604,7 +19292,7 @@ private:
                                {
                                    return cell_flag(slot, l.type);
                                },
-                               l.count),
+                               l.count, l.count2),
                            cat_meta("postcondition",
                                     "returns without initializing " +
                                         (is_row(t)       ? std::string("every cell of every row of ")
@@ -18633,11 +19321,11 @@ private:
                                    }
                                    return low::implies(kept, cell_flag(slot, l.type));
                                },
-                               l.count),
+                               l.count, l.count2),
                            internal("an element that had a value on entry keeps it"));
                 }
             }
-            for (const ElemLeaf& l : leaves)
+            for (const RLeaf& l : leaves)
             {
                 if (!l.type.is_bool())
                 {
@@ -18648,7 +19336,7 @@ private:
                             const E range {element_range(cell_value(slot, l.type), l.type)};
                             return mk == InitMarker::None ? range : low::implies(cell_flag(slot, l.type), range);
                         },
-                        l.count));
+                        l.count, l.count2));
                 }
             }
             E total {amt_of(k)};
@@ -19280,23 +19968,34 @@ private:
         // decision 0064 items 10 and 13 (Part E, slice 2e): > 0 when the leaf is an ARRAY of `cells` cells (a row of a local matrix: `agg`, `leaf` {0}); the place's cells are then
         // `loc(member(loc(block_of(r), k), 0), j)` over two bound variables (the element is the cell's type; `count` is the number of rows)
         unsigned long long cells {0U};
+        // decision 0064 item 13, "Three dimensions" (slice 1d): > 0 when the leaf is a MATRIX (`cells` rows of `cells2` cells: the element of a local array of matrices, `agg`, `leaf` {0}); the
+        // place's cells are then `loc(member(loc(member(loc(block_of(r), k), 0), j), 0), l)` over three bound variables
+        unsigned long long cells2 {0U};
     };
 
     // The cell of the place at slot `k` (and, for a place of rows, cell `j` of that slot's row): `loc(block_of(r), k)` for an array of scalars, the leaf's receiver
     // `loc(member(loc(block_of(r), k), j), 0)` for a leaf of an array of structures, `loc(member(loc(block_of(r), k), 0), j)` for a row
-    E ap_slot(const ArrayPlace& ap, const E& k, const E& j = nullptr)
+    E ap_slot(const ArrayPlace& ap, const E& k, const E& j = nullptr, const E& l = nullptr)
     {
         const E r {ap_ref(ap)};
+        if (ap.cells2 != 0U)
+        {
+            return deep_slot(r, k, ap.leaf, j, l);
+        }
         if (ap.cells != 0U)
         {
             return elem_slot(leaf_slot(r, k, ap.leaf), j);
         }
         return ap.agg ? leaf_slot(r, k, ap.leaf) : low::dom("loc", {block_of(r), k});
     }
-    // `forall k :: { slot } 0 <= k && k < count ==> acc(slot.<field>)` over the place's whole extent (two binders `k, j` for a place of rows)
+    // `forall k :: { slot } 0 <= k && k < count ==> acc(slot.<field>)` over the place's whole extent (two binders `k, j` for a place of rows, three for a place of matrices)
     E ap_perm(const ArrayPlace& ap, const std::string& field)
     {
         const E r {ap_ref(ap)};
+        if (ap.cells2 != 0U)
+        {
+            return mat_perm(r, 0, ap.count, MatLeaf {ap.element, ap.cells, ap.cells2}, field, ap.leaf);
+        }
         if (ap.cells != 0U)
         {
             return range_perm(r, low::int_lit("0"), low::int_lit(std::to_string(ap.count)), ap.leaf, field, nullptr,
@@ -19304,8 +20003,8 @@ private:
         }
         return ap.agg ? leaf_perm(r, 0, ap.count, ap.leaf, field) : range_perm(r, 0, ap.count, field);
     }
-    // `forall k: Int[, j: Int] :: { slot } body(slot, in)` over the place's whole extent, `in` the place's own bounds (`0 <= k && k < count`, and `0 <= j && j < cells` for a place of rows):
-    // the conjuncts that keep flags, ranges and values
+    // `forall k: Int[, j: Int[, l: Int]] :: { slot } body(slot, in)` over the place's whole extent, `in` the place's own bounds (`0 <= k && k < count`, `0 <= j && j < cells` for a place of rows and
+    // `0 <= l && l < cells2` for a place of matrices): the conjuncts that keep flags, ranges and values
     E ap_quant(const ArrayPlace& ap, const std::function<E(const E&, const E&)>& body)
     {
         using low::BinOp;
@@ -19318,15 +20017,29 @@ private:
             return low::forall_("k", {slot}, body(slot, in));
         }
         const E j {low::var("j")};
-        const E slot {ap_slot(ap, k, j)};
         const E in_j {low::bin(BinOp::And, low::bin(BinOp::Le, low::int_lit("0"), j),
                                low::bin(BinOp::Lt, j, low::int_lit(std::to_string(ap.cells))))};
+        if (ap.cells2 != 0U)
+        {
+            const E l {low::var("l")};
+            const E slot {ap_slot(ap, k, j, l)};
+            const E in_l {low::bin(BinOp::And, low::bin(BinOp::Le, low::int_lit("0"), l),
+                                   low::bin(BinOp::Lt, l, low::int_lit(std::to_string(ap.cells2))))};
+            return low::forall_(
+                {low::LVar {"k", low::LType::Int}, low::LVar {"j", low::LType::Int}, low::LVar {"l", low::LType::Int}},
+                {{slot}}, body(slot, low::and_(low::and_(in, in_j), in_l)));
+        }
+        const E slot {ap_slot(ap, k, j)};
         return low::forall_({low::LVar {"k", low::LType::Int}, low::LVar {"j", low::LType::Int}}, {{slot}},
                             body(slot, low::and_(in, in_j)));
     }
     // How the entry and back-edge messages name the permission the place stands for
     std::string ap_what(const ArrayPlace& ap)
     {
+        if (ap.cells2 != 0U)
+        {
+            return "every cell of every row of every matrix of " + ap_phrase(ap);
+        }
         if (ap.cells != 0U)
         {
             return "every cell of every row of " + ap_phrase(ap);
@@ -19378,12 +20091,26 @@ private:
         // decision 0064 items 10 and 13 (Part E, slice 2e): > 0 for a range over ROWS (a row parameter's atom): the leaf {0} is an array of `cells` cells, the place's cells are
         // `loc(member(loc(block_of(base), k), 0), j)` over two bound variables, `element` is the cell's type
         unsigned long long cells {0U};
+        // decision 0064 item 13, "Three dimensions" (slice 2g): > 0 for a range over MATRICES (a matrix-row parameter's atom): the leaf {0} is a matrix of `cells` rows of `cells2` cells; the
+        // place's cells are `loc(member(loc(member(loc(block_of(base), k), 0), j), 0), l)` over three bound variables
+        unsigned long long cells2 {0U};
     };
 
     // The cell of the range place at slot `k` (cell `j` of that slot's row for a range over rows): `loc(block_of(base), k)` for a range of scalars, the leaf's receiver for a leaf of a
     // range of structures
-    E rp_slot(const RangePlace& rp, const E& k, const E& j = nullptr)
+    E rp_slot(const RangePlace& rp, const E& k, const E& j = nullptr, const E& l = nullptr)
     {
+        if (rp.cells2 != 0U)
+        {
+            if (j == nullptr || l == nullptr)
+            {
+                internal_error(
+                    SrcLoc {},
+                    "the cell of a range place over matrices was asked for without its row and column (decision 0064 item 13, three dimensions)");
+                return low::bool_lit(false);
+            }
+            return deep_slot(rp.base, k, rp.leaf, j, l);
+        }
         if (rp.cells != 0U)
         {
             return elem_slot(chain_ref(low::dom("loc", {block_of(rp.base), k}), rp.leaf), j);
@@ -19403,9 +20130,19 @@ private:
             return low::forall_("k", {slot}, body(slot, in));
         }
         const E j {low::var("j")};
-        const E slot {rp_slot(rp, k, j)};
         const E in_j {low::bin(BinOp::And, low::bin(BinOp::Le, low::int_lit("0"), j),
                                low::bin(BinOp::Lt, j, low::int_lit(std::to_string(rp.cells))))};
+        if (rp.cells2 != 0U)
+        {
+            const E l {low::var("l")};
+            const E slot {rp_slot(rp, k, j, l)};
+            const E in_l {low::bin(BinOp::And, low::bin(BinOp::Le, low::int_lit("0"), l),
+                                   low::bin(BinOp::Lt, l, low::int_lit(std::to_string(rp.cells2))))};
+            return low::forall_(
+                {low::LVar {"k", low::LType::Int}, low::LVar {"j", low::LType::Int}, low::LVar {"l", low::LType::Int}},
+                {{slot}}, body(slot, low::and_(low::and_(in, in_j), in_l)));
+        }
+        const E slot {rp_slot(rp, k, j)};
         return low::forall_({low::LVar {"k", low::LType::Int}, low::LVar {"j", low::LType::Int}}, {{slot}},
                             body(slot, low::and_(in, in_j)));
     }
@@ -19413,6 +20150,10 @@ private:
     std::string rp_what(const RangePlace& rp, bool entry)
     {
         const std::string range {quoted(rp.text, "the range")};
+        if (rp.cells2 != 0U)
+        {
+            return entry ? "every cell of every row of every matrix of " + range : range;
+        }
         if (rp.cells != 0U)
         {
             return entry ? "every cell of every row of " + range : range;
@@ -19430,7 +20171,7 @@ private:
     {
         if (!rp.leaf.empty())
         {
-            return low::and_(rp.guard, leaf_in_range(q, rp.base, rp.count, rp.leaf, rp.cells));
+            return low::and_(rp.guard, leaf_in_range(q, rp.base, rp.count, rp.leaf, rp.cells, rp.cells2));
         }
         return low::and_(rp.guard, in_range(q, rp.base, rp.count));
     }
@@ -19448,6 +20189,8 @@ private:
         const E kv {low::var("k")};
         // a range over rows: the marked row's quantifier has the second binder `j` (the cell of the row at the slot `k`)
         const E jv {low::var("j")};
+        // (a range over matrices: the third bound variable, `l`)
+        const E lv {low::var("l")};
         for (const RangePlace& o : all)
         {
             // the leaves of one range over structures are distinct cells of every element: no other leaf of the same atom covers this one's slots
@@ -19466,17 +20209,19 @@ private:
             // cells at one slot index are one cell exactly when the blocks are one: the slot row of item 7, a term Silicon decides inside a quantified amount); any other leaf of a
             // structure on either side: the membership test of the cell `rp`'s slot `k` is (item 7)
             // (two ranges over rows are one leaf at one slot only for one row type: another cell count is another row)
-            const bool same_leaf {
-                rp.leaf.empty() ? o.leaf.empty()
-                                : o.leaf == rp.leaf && rp.site != nullptr && o.site != nullptr && o.cells == rp.cells &&
-                                      site_pointee(*rp.site).struct_type == site_pointee(*o.site).struct_type};
-            const E inside {same_leaf ? low::bin(low::BinOp::And,
-                                                 low::bin(low::BinOp::And,
-                                                          low::bin(low::BinOp::Eq, block_of(o.base), block_of(rp.base)),
-                                                          low::bin(low::BinOp::Le, o.lo, kv)),
-                                                 low::bin(low::BinOp::Lt, kv, o.hi))
-                            : o.leaf.empty() ? in_range(rp_slot(rp, kv, jv), o.base, o.count)
-                                             : leaf_in_range(rp_slot(rp, kv, jv), o.base, o.count, o.leaf, o.cells)};
+            const bool same_leaf {rp.leaf.empty()
+                                      ? o.leaf.empty()
+                                      : o.leaf == rp.leaf && rp.site != nullptr && o.site != nullptr &&
+                                            o.cells == rp.cells && o.cells2 == rp.cells2 &&
+                                            site_pointee(*rp.site).struct_type == site_pointee(*o.site).struct_type};
+            const E inside {
+                same_leaf
+                    ? low::bin(low::BinOp::And,
+                               low::bin(low::BinOp::And, low::bin(low::BinOp::Eq, block_of(o.base), block_of(rp.base)),
+                                        low::bin(low::BinOp::Le, o.lo, kv)),
+                               low::bin(low::BinOp::Lt, kv, o.hi))
+                : o.leaf.empty() ? in_range(rp_slot(rp, kv, jv, lv), o.base, o.count)
+                                 : leaf_in_range(rp_slot(rp, kv, jv, lv), o.base, o.count, o.leaf, o.cells, o.cells2)};
             amount = low::bin(low::BinOp::Add, amount, low::ite(low::and_(o.guard, inside), o.amount, low::no_perm()));
         }
         return amount;
@@ -19492,7 +20237,9 @@ private:
         for (const char* field : {"v_", "d_"})
         {
             emit_marked_row(
-                dst, range_perm(rp.base, rp.lo, rp.hi, rp.leaf, std::string(field) + rp.sfx, amount, rp.cells), m);
+                dst,
+                range_perm(rp.base, rp.lo, rp.hi, rp.leaf, std::string(field) + rp.sfx, amount, rp.cells, rp.cells2),
+                m);
         }
         if (rp.guard)
         {
@@ -19594,6 +20341,26 @@ private:
                 rp.amount = low::var(amount_name(site.atom->amount));
             }
             rp.text = site_text(site);
+            if (is_matrix(site_pointee(site)))
+            {
+                // decision 0064 item 13, "Three dimensions" (slice 2g): a range over MATRICES (a matrix-row parameter's atom) is one range place whose one leaf is the matrix: the same base, count,
+                // guard and amount, the cell's type and field, the receivers `loc(member(loc(member(loc(block_of(base), k), 0), j), 0), l)` over three bound variables.  A write of the cell's
+                // field reaches it, as for rows
+                for (const RLeaf& l : range_rleaves(site_pointee(site)))
+                {
+                    RangePlace lp {rp};
+                    lp.element = l.type;
+                    lp.sfx = use_cell_type(lp.element);
+                    lp.cmp = elem_cell_suffix(lp.element);
+                    lp.reach = writes.fields.count(lp.cmp) != 0U || !writes.globals.empty() || !writes.gleaves.empty();
+                    lp.leaf = l.path;
+                    lp.leaf_text = l.text;
+                    lp.cells = l.count;
+                    lp.cells2 = l.count2;
+                    out.push_back(std::move(lp));
+                }
+                continue;
+            }
             if (is_row(site_pointee(site)))
             {
                 // decision 0064 items 10 and 13 (Part E, slice 2e): a range over ROWS (a row parameter's atom) is one range place whose one leaf is the row's array of cells: the same base,
@@ -19730,7 +20497,7 @@ private:
         // decision 0064 items 10 and 13 (Part E, slice 2e): a cell of a row of a named local matrix, `m[i][j]`, is an element of that matrix by name
         if (addr != nullptr && addr->kind == Expr::Kind::ElemAddr)
         {
-            if (const RowBase rb {row_base(addr->a)}; rb.kind == RowBase::Kind::Named && rb.indexes.size() == 1U)
+            if (const RowBase rb {row_base(addr->a)}; rb.kind == RowBase::Kind::Named && !rb.indexes.empty())
             {
                 return rb.root->var;
             }
@@ -20417,9 +21184,10 @@ private:
                 Place pl;
                 pl.recv = rootref;
                 pl.type = (global || derived) ? key_pointee(k) : *f.params[static_cast<size_t>(k)].type.pointee;
-                if (pl.type.is_array())
+                while (pl.type.is_array() && pl.type.element != nullptr)
                 {
-                    // decision 0064 item 13 (Part E, slice 2e): a row parameter's liveness place: its type is the row's cell (an array has no cell fields of its own); the place is no value place
+                    // decision 0064 item 13 (Part E, slice 2e): a row parameter's liveness place: its type is the row's cell (an array has no cell fields of its own); the place is no value place.
+                    // ("Three dimensions", slice 2g: a matrix-row parameter's is the cell of its matrix's rows)
                     pl.type = *pl.type.element;
                 }
                 pl.value = false;
@@ -22018,8 +22786,10 @@ private:
                     // store through a pointer of the leaf's field and a call whose `requires` owns a cell of that field reach every place of the field (writes_in puts the field, 0043 item 11's
                     // rule), and a store to a whole element by name (`v[i] = t`) reaches the array (writes.cells); no leaf-precise reach by name is built
                     bool first {true};
-                    for (const ElemLeaf& l : elem_leaves_ext(*cell->type.element))
+                    for (const ElemEntry& en : elem_leaves_deep(*cell->type.element))
                     {
+                        const ElemLeaf& l {en.is_mat ? ElemLeaf {en.mat.path, en.mat.mat.type, en.mat.text, 0U}
+                                                     : en.leaf};
                         ArrayPlace ap;
                         ap.var = cell;
                         ap.element = l.type;
@@ -22029,6 +22799,12 @@ private:
                         ap.leaf_text = l.text;
                         // decision 0064 items 10 and 13 (Part E, slice 3c-1): an array leaf of the element (`v[i].a[j]`) is an array place whose cells are over two bound variables
                         ap.cells = l.count;
+                        if (en.is_mat)
+                        {
+                            // decision 0064 item 13, "Three dimensions" (shape (ii)): a MATRIX member of the element (`v[i].m[j][l]`): the place's cells are over three bound variables
+                            ap.cells = en.mat.mat.rows;
+                            ap.cells2 = en.mat.mat.cols;
+                        }
                         ap.live = first;
                         ap.kl = "kl_" + var_name(*cell) + "_e" + std::to_string(arrays.size()) + "__" +
                                 std::to_string(loop_number);
@@ -22052,6 +22828,26 @@ private:
                     ap.agg = true;
                     ap.leaf = l.path;
                     ap.cells = l.count;
+                    ap.kl = "kl_" + var_name(*cell) + "__" + std::to_string(loop_number);
+                    ap.reach =
+                        writes.fields.count(elem_cell_suffix(ap.element)) != 0U || writes.cells.count(cell->id) != 0U;
+                    arrays.push_back(std::move(ap));
+                }
+                else if (cell->type.is_array() && cell->type.element != nullptr && is_matrix(*cell->type.element))
+                {
+                    // decision 0064 item 13, "Three dimensions" (slice 1d): a local array of matrices is ONE array place whose one leaf is the matrix (the allocation's and the scope exit's order:
+                    // `mat_leaf`), its cells the receivers `loc(member(loc(member(loc(block_of(c), k), 0), j), 0), l)` over three bound variables, held whole at `write`, and the root's one
+                    // liveness conjunct.  A store of a cell by name reaches it (writes.cells, `elem_array_var`), any store through a pointer of the cell's field and a call whose `requires`
+                    // owns a cell of that field reach every place of the field
+                    const MatLeaf l {mat_leaf(*cell->type.element)};
+                    ArrayPlace ap;
+                    ap.var = cell;
+                    ap.element = l.type;
+                    ap.count = cell->type.count;
+                    ap.agg = true;
+                    ap.leaf = {0};
+                    ap.cells = l.rows;
+                    ap.cells2 = l.cols;
                     ap.kl = "kl_" + var_name(*cell) + "__" + std::to_string(loop_number);
                     ap.reach =
                         writes.fields.count(elem_cell_suffix(ap.element)) != 0U || writes.cells.count(cell->id) != 0U;
@@ -22828,7 +23624,8 @@ private:
                         // structures the range's first cell of that leaf is the term compared
                         const E first {rp.leaf.empty() ? rp.base
                                                        : rp_slot(rp, low::dom("offset_of", {rp.base}),
-                                                                 rp.cells != 0U ? low::int_lit("0") : E())};
+                                                                 rp.cells != 0U ? low::int_lit("0") : E(),
+                                                                 rp.cells2 != 0U ? low::int_lit("0") : E())};
                         case_split(entry, ap.agg ? array_place_hit(ap, first)
                                                  : low::bin(BinOp::Eq, block_of(first), block_of(ap_ref(ap))));
                     }
@@ -23041,7 +23838,7 @@ private:
                                                            }),
                                                   s.loc));
             // the type's range (a pointer element: WF; none for bool), over the initialized elements, reached or not (0042 item 5)
-            if (cell_range_inv(ap_slot(ap, low::var("k"), low::var("j")), ap.element))
+            if (cell_range_inv(ap_slot(ap, low::var("k"), low::var("j"), low::var("l")), ap.element))
             {
                 w.invariants.push_back(auto_invariant(ap_quant(ap,
                                                                [&](const E& slot, const E& in)
@@ -23076,12 +23873,14 @@ private:
             };
             for (const RangePlace& rp : ranges)
             {
-                w.invariants.push_back(auto_invariant(
-                    guarded(rp, range_perm(rp.base, rp.lo, rp.hi, rp.leaf, "v_" + rp.sfx, rp.amount, rp.cells)),
-                    s.loc));
-                w.invariants.push_back(auto_invariant(
-                    guarded(rp, range_perm(rp.base, rp.lo, rp.hi, rp.leaf, "d_" + rp.sfx, rp.amount, rp.cells)),
-                    s.loc));
+                w.invariants.push_back(
+                    auto_invariant(guarded(rp, range_perm(rp.base, rp.lo, rp.hi, rp.leaf, "v_" + rp.sfx, rp.amount,
+                                                          rp.cells, rp.cells2)),
+                                   s.loc));
+                w.invariants.push_back(
+                    auto_invariant(guarded(rp, range_perm(rp.base, rp.lo, rp.hi, rp.leaf, "d_" + rp.sfx, rp.amount,
+                                                          rp.cells, rp.cells2)),
+                                   s.loc));
             }
             for (const RangePlace& rp : ranges)
             {
@@ -23093,7 +23892,7 @@ private:
                                              return low::implies(low::and_(in, low::old_(flag, array_label)), flag);
                                          })),
                     s.loc));
-                if (cell_range_inv(rp_slot(rp, low::var("k"), low::var("j")), rp.element))
+                if (cell_range_inv(rp_slot(rp, low::var("k"), low::var("j"), low::var("l")), rp.element))
                 {
                     w.invariants.push_back(auto_invariant(
                         guarded(rp, rp_quant(rp,
@@ -29320,7 +30119,8 @@ private:
                         // decision 0064 items 7 and 13 (Part E, slice 2f, question 367): the cell `a[e][e2]` of a row parameter is tied only by a `reads_range` over rows (a row parameter's atom is
                         // nothing else), when the cell is a cell of a row at a slot inside the range (`range_covers_cell`, which reads the row's leaf and its cell count).  An `owns_range`
                         // never ties it (skipped above: the function may write the cell)
-                        if (is_row(site_pointee(rs)))
+                        // (decision 0064 item 13, "Three dimensions", slice 2f: the same for the cell `a[e][e2][e3]` of a matrix-row parameter, by a `reads_range` over matrices; its key holds every index)
+                        if (is_row(site_pointee(rs)) || is_matrix(site_pointee(rs)))
                         {
                             if (!range || !path.empty() || !contract_row(*elem_of(kr).addr->a))
                             {

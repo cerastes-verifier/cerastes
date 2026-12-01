@@ -1,0 +1,56 @@
+The full check on Commit 9 8bcf06d7 (tree 26b19033), ~/cerastes-s8/p-ubuntu-26.04 on the box
+command: CERASTES_LONG=1 CERASTES_JOBS=32 scripts/check.sh
+start: Tue Dec  1 09:12:06 UTC 2026; exit 0 at Tue Dec  1 10:26:05 UTC 2026
+full log: check-e1e2e-c9.log there (22,299 lines); the lines below are from it, with their line numbers
+
+2:==== edg tree
+3:EDG tree: fork third_party/edg @ f0ed5525 (gitlink, clean)
+5:==== vlibc tree
+6:vlibc tree: third_party/vlibc @ 6e41fbee (gitlink, clean)
+8:==== build
+31:==== lint
+33:SKIP  tests/differential/verifast: Unmodified VeriFast originals with //@ annotations and no expect headers; ported to [[cerastes::]] syntax in M4.
+34:6818 of 6818 headers ok, 0 orphan golden files, 1 skipped
+35:check_doc_examples: OK: 26 pages, 422 source blocks, 423 example includes, 392 examples, 0 problems
+38:==== edg configuration
+43:==== harness self-test
+46:Ran 1287 tests in 915.719s
+48:OK (skipped=1)
+51:Ran 79 tests in 20.021s
+53:OK (expected failures=1)
+56:Ran 1448 tests in 114.138s
+58:OK
+61:Ran 299 tests in 13.788s
+63:OK
+66:Ran 141 tests in 0.222s
+68:OK (skipped=4)
+71:Ran 45 tests in 6.933s
+73:OK
+75:==== tests
+76:SKIP  tests/differential/verifast: Unmodified VeriFast originals with //@ annotations and no expect headers; ported to [[cerastes::]] syntax in M4.
+77:SKIP  tests/memory/negative/matrix_row_truth_const_assert_c_macos.c: runs on macos only (decision 0031)
+78:SKIP  tests/memory/negative/matrix_row_truth_const_assert_macos.cpp: runs on macos only (decision 0031)
+79:SKIP  tests/memory/negative/reject_malloc_discarded.c: runs on macos only (decision 0031)
+80:SKIP  tests/scalar/negative/reject_assert_shape_no_not.c: runs on macos only (decision 0031)
+81:SKIP  tests/scalar/negative/reject_assert_shape_second_arg.c: runs on macos only (decision 0031)
+82:SKIP  tests/scalar/negative/reject_assert_shape_third.c: runs on macos only (decision 0031)
+83:SKIP  tests/scalar/negative/reject_enum_system.c: runs on macos only (decision 0031)
+84:SKIP  tests/scalar/negative/reject_enum_system_use.c: runs on macos only (decision 0031)
+85:SKIP  tests/scalar/negative/reject_global_system_const.c: runs on macos only (decision 0031)
+86:SKIP  tests/scalar/negative/reject_noreturn_not_first.c: runs on macos only (decision 0031)
+87:SKIP  tests/scalar/negative/reject_quick_exit_user_declared.c: runs on macos only (decision 0031)
+18647:18557 passed, 0 failed, 12 skipped, native-ok runs: clang 3507, GCC 3507
+18649:==== viper lint
+18650:lint_viper: 7631 files clean (run 20261201T093137Z-353f932b)
+18652:==== vir self-test
+18653:cerastes-vir-selftest: 3631 lowering cases written to build/vir-selftest, 586 rejection cases checked, 0 problems
+22286:3631 passed, 0 failed, 0 skipped
+22287:lint_viper: 3631 files clean
+22289:==== walker oracle
+22290:walker_oracle: 136 goldens, 1924 facts checked, 0 failed; unverifiable by il_display: attribute-entry-not-dumped=6, constant-entry-not-dumped (kind of tconst)=8, constant-entry-not-dumped (kind, value, operand)=1, dependent-type-kind 
+22292:==== docs
+22294:check_doc_examples --html: OK: 27 html files, 422 code blocks in a cerastes language, 0 problems
+22295:EDG tree: fork third_party/edg @ f0ed5525 (gitlink, clean)
+22296:vlibc tree: third_party/vlibc @ 6e41fbee (gitlink, clean)
+22298:check.sh: all green
+22299:check.sh: long tier: ran (CERASTES_LONG=1)

@@ -1,6 +1,12 @@
 # 0064 — Arrays of structures and arrays of arrays (M4.5e1e2)
 
-- **Status:** accepted for the items built so far: **item 13 (Part E, arrays of arrays) through two
+- **Status:** accepted for the items built so far. **By the continuation's fourth session (2026-12-01;
+  its Commits 8 and 9): item 13's three dimensions for automatic locals of both shapes (`T c[N][R][C]`;
+  `struct W { …; T m[R][C]; … } v[N]`) and for a parameter that takes matrices, with ranges over matrices,
+  contract reads, loops and two places in one contract (item 13, "Three dimensions" and "As built in the
+  continuation's fourth session"; questions 395 to 404, `internal/handoff.md` §8); a range over structures
+  with a matrix member, static storage and members at three dimensions are NOT built and are rejected
+  (question 402); and item 17's lint step (below, "The lint step as built").** Before it: **item 13 (Part E, arrays of arrays) through two
   dimensions, by the continuation's third session (2026-11-26/27; its Commit 5): matrices as automatic
   locals, array-of-rows parameters in the three spellings and through a typedef, global and `static` local
   matrices, matrix members of structures in every storage with their contract reads, computed types of
@@ -1119,6 +1125,166 @@ doc example holds.
         as a global, a `static` local and a member of a structure is built with a pair each; depth 3
         through a member (`struct W { int m[2][2]; } v[2]`) and a depth-3 row parameter (`int
         a[][2][3]`) are built with a pair each; a matrix of structures is not built (above).
+    - **Three dimensions** (written on 2026-12-01 at the start of the continuation's fourth session, before
+      its code: invariant 6. Item 2 admits a leaf path of three index steps and S48 (m) measured one;
+      through Commit 7 the encoder rejects every such type behind its constant `kOpenDepth3`, and the
+      lowering has no rows for one.)
+      - **The two shapes that are built.** (i) An array of matrices, `T c[N][R][C]`, with `T` one of this
+        item's cell types: its leaf path is three index steps. (ii) An array of structures whose element
+        has a matrix member, `struct W { …; T m[R][C]; … } v[N]` (`v[i].m[j][l]`): an index step, a member
+        step, two index steps. **Every other type whose leaf path has three index steps keeps the
+        rejection it has today** (an element whose member array holds structures or arrays of another
+        kind, item 2's nested element of question 382, a matrix of structures of question 363), and a
+        fourth index step is rejected as before (`unsupported_type`, M8).
+      - **Layout.** Item 3 applied once more, with no new term: the cell of `c[i][j][l]` is
+        `loc(member(loc(member(loc(B, i), 0), j), 0), l)`, and the cell of `v[i].m[j][l]` is
+        `loc(member(loc(member(loc(B, i), k), j), 0), l)` for the member index `k` of `m`. Each matrix
+        `c[i]` is the block `member(loc(B, i), 0)` of length `R`, each of its rows a block of length `C`.
+        The length facts of a range of slots are item 3's, one level deeper: for every slot `loc(B, k)` in
+        the range, `len(member(loc(B, k), 0)) == R`, and for every slot of that block the row's length
+        `C`; the inner quantifier's binder follows item 3's rule for a length quantifier under another
+        quantifier (a name not free in its slot expression). They are stated where item 3 says length
+        facts are stated and are hypotheses discharged by an allocation, by `program_start` or by a
+        caller, never axioms.
+      - **The trusted allocation** of an automatic array of matrices is `alloc_arr_mat_<t>_<R>_<C>(n)`
+        with `zero_arr_mat_<t>_<R>_<C>(r, n)`: the name holds the cell type and EVERY inner bound, so two
+        element types never share a method (the rule `alloc_arr_row_<t>_<M>` follows: a shared method
+        would state one length for both). Its clauses are those of `alloc_arr_row_<t>_<M>` one level
+        deeper: the block's length, the nested length facts, and one quantified permission per field
+        (0028 item 16: one quantifier per receiver and field, the receiver its trigger) over three bound
+        variables, each (receiver, field) pair given once. **Its length facts are written nested** (one
+        `forall k` over the slots whose body holds the matrix's length and, under `forall k1`, each
+        row's length), as this record's layout paragraph has them and as `struct_lens` writes a matrix
+        member's; the flat form of the spike S48 (m) (two quantifiers side by side) is not emitted, and
+        would be taken only on evidence that Silicon stalls on the nested one, through the orchestrator.
+        Shape (ii) takes item 6's allocation of an array of structures (`alloc_arr_struct_<n>_<tag>`),
+        whose clause set per leaf gains the matrix leaf with its two inner bound variables.
+      - **The rows.** One bound row per index step, each before the access and each against the length
+        of its own block (the third index against the innermost row's length: `c[0][0][4]` of an `int
+        c[2][3][4]` is `out-of-bounds` at the third row). Each bound row says which index it is (first,
+        second, third) and names the object that index reaches into (`c`, `c[i]`, `c[i][j]`), the words
+        of two dimensions carried one level on. **One past the end** is allowed, as item 5 has it for
+        `&m[i][j]`, only at the LAST index of an address taken as a value (`&c[i][j][4]`); the first and
+        the second index are strict there too, since the matrix `c[i]` and the row `c[i][j]` are places
+        that must exist. A pointer's null and liveness rows come once per access, as item 5 has them.
+        (The words and the one-past rule were written here on 2026-12-01 at 01:19 UTC, after the first
+        lowering snapshots had been built on them as the lowering owner's stated defaults: out of
+        invariant 6's order, and both are the stricter reading.) Sequencing keys, the keys of `f__wf`'s
+        ghosts and the tie of question 367 hold EVERY index of the path. A row of pairing, of sequencing
+        or of a range is written per leaf path as items 7, 8 and 11 write it; nothing of them is new but
+        the third index.
+      - **What is built, in this order** (each a proved slice; a form whose slice is not reached stays
+        rejected, by the encoder at its C line and by `check.cpp`, with its pin): (1) automatic locals of
+        both shapes in code: reads and writes, nested initializers with C's zero fill, `&c[i][j][l]`, a
+        row `c[i][j]` used as a pointer and passed to a range callee, a matrix `c[i]` passed whole to a
+        row parameter (position (iii) above), loops, sequencing, the scope exit; (2) a row parameter
+        whose row is a matrix (`T a[][R][C]`, `T a[N][R][C]`, `T (*a)[R][C]` and the spellings through a
+        typedef) with `owns_range(a, n)` and `reads_range(a, n)` over matrices, the contract read
+        `a[e][e2][e3]`, calls and returns, and a range over structures with a matrix member with the
+        contract read `p[e].m[e2][e3]`; (3) globals and `static` locals of both shapes, with
+        `program_start`'s row groups, `owns(g)` and `reads(g)`; (4) members: an array-of-matrices member
+        (`struct K { T c[N][R][C]; }`) and a member array of structures with a matrix member, in the
+        storages and under the atoms this item built for a matrix member.
+      - **As built in the continuation's fourth session** (2026-12-01; question 402, taken on the
+        owner's overnight rule with the advisor: the building stopped inside this list when what was
+        built still owed about six hours of tests, lint rules, audits and the full check). **Built:** (1)
+        in full, with reads of a cell in loop invariants and measures (`c[e][e2][e3]`, `v[e].m[e2][e3]`,
+        and `*q`, `q == &c[..]` for a pointer to a cell) and `bool`, enumeration and pointer cells; (2)
+        for a row parameter whose row is a matrix: the three spellings and the ones through a typedef,
+        `owns_range` and `reads_range` over matrices, the contract read, calls with a local array and
+        with a forwarded parameter, returns, the tie of question 367 under `reads_range`, loops over
+        the range with `a[e][e2][e3]` in their invariants, and two places in one contract (two ranges
+        over matrices; a matrix range beside a cell atom, a range of scalars, a structure atom, a range
+        over structures) with their pairing rows. **Not begun, and rejected:** the second half of (2), a
+        range over structures with a matrix member (`struct W *p`, `owns_range(p, n)`, `p[e].m[j][l]`);
+        (3); (4); a three-dimensional array compound literal. **How they are rejected:** the encoder's
+        one constant became one switch per position (an automatic local and a row parameter open; a
+        range over structures with a matrix member, static storage, a member and a compound literal
+        closed), so each unbuilt form is rejected by the encoder at its C line, with the tag of the
+        channel it is read on (`unsupported_annotation` for the range atom, `unsupported_type` for a
+        global, a `static` local and a compound literal, `unsupported_declaration` for a member), the
+        message naming this item; behind it `check.cpp` refuses the same forms (the lowering owner's
+        table of 19 refusals by form, with file and line, is in `internal/pending/m4.5e1e2e/`), and a
+        pin holds a row per form. Two branches of `check.cpp`'s `row_whole_argument` (`GlobalAddr`,
+        `MemberAddr`) would accept a three-dimensional global or member passed whole to a row parameter
+        and are unreachable only because those declarations are refused: whoever opens (3) or (4)
+        re-argues them first. **The pairing row of two ranges over matrices of one type compares the
+        first CELLS**, not the first row slots as two ranges over rows do: Silicon could not prove the
+        row from a row slot, which carries no permission chunk; behind every pairing row stands the
+        call's own precondition (the callee's marked rows exhale each atom at full permission), and for
+        two `reads` atoms no pairing row is written and the amount sums stand behind it. **An invariant
+        read of `a[e][e2][e3]` under a parameter's range has no bound rows of its own**: it is framed
+        through the range's place, so an index outside is reported as `permission` at the clause, not
+        as `out-of-bounds` (a true error under another category's words, as item 10 has it for two
+        dimensions).
+      - **Carried over as written:** every rejection and listed limit of items 2, 5, 7, 10, 12, 13 and
+        15 that names a matrix, a row, a matrix member or an element with an array member applies to
+        these shapes with the tag it has: the address of a row or of a matrix (`&c[i]`, `&c[i][j]`: M8),
+        the truth tests and null comparisons of item 5 (of a matrix `c[i]` as of a row `c[i][j]` and of
+        a cell's address: each is an array or an element address that is never null; the encoder
+        rejects them with the gate open, measured on 2026-12-01), `return c[i][j];`,
+        the markers, question 348's
+        positions, the guarded atoms of question 384, the marker over a range of question 383, the
+        `cerastes_old` forms of questions 346 and 381, the loop-invariant read under a range of question
+        377, `sizeof` of a row in a contract (question 365), the missing tie of question 345.
+      - **Not built at this depth: whole structure values** (question 396; fail closed; for the
+        planning that follows this session). ONE predicate, not a list of forms: **a structure is
+        never read or written as a whole when a leaf path through it, counted from the root object of
+        its place, has three index steps.** That is a structure VALUE whose own type has such a path
+        (a by-value parameter or result, a literal, an argument, `return u;`, `w = u;`, `*p = *q;`),
+        and equally a structure whose type has two index steps (a matrix member) standing in a place
+        that is itself reached through an index step: an element `v[i]` or `p[i]` of an array of `struct
+        W`, in EVERY whole-value position (`v[i] = v[j]`, `t = v[i]`, `v[i] = t`, `struct W t = v[i];`,
+        `f(v[i])`, `return p[0];`, an arm of `?:`, an operand of a comma). The encoder rejects each at
+        its C line (`unsupported_type`, the message naming this item), with a pin row per position.
+        Reading or writing the CELLS of such an element one by one (`t.m[j][l] = v[i].m[j][l]`) is the
+        ordinary three-index access and is built. Item 12's limit and its two depth-2 types are
+        unchanged where no index step stands above them (`w = u;` of two `struct W` locals). **The
+        encoder's rejection is the only one, in every position** (measured on 2026-12-01 with the
+        gate open and the rejection off, `struct W { int a; int m[2][2]; }`, both modes alike): the
+        copies (`v[i] = v[j]`, `t = v[i]`, `struct W t = v[i];`, `v[i] = t`, `p[i] = q[j]`, `*q = p[0]`,
+        `z->v[0] = q->v[1]`) reach the VIR cell by cell (a read of every cell into a temporary, then the
+        stores), and a by-value argument or result from an element (`take(v[i])`, `return p[0];`)
+        reaches it as an `Aggregate` of the five cell reads, whose place `check.cpp` does not see: it
+        has nothing to refuse in either. So this rejection is a matter of scope, not a guard of
+        soundness: without it the cells would be read through the three-index addresses that the
+        lowering builds and proves. An arm of `?:` and a comma operand of structure type, `v[i] = f();`
+        and `v[i] = (struct W){…};` never reach the VIR (0044 item 5; item 12). **Through a pointer the
+        predicate does not apply:** `struct W *p = &v[i]; t = *p; take(*p);` stays accepted, since the
+        place `*p` has no index step and its cells are read as `p->m[j][l]`, item 13's two-index path
+        over a pointer; a pair of its own (verifying, and failing on a wrong value) comes with the
+        slice that builds shape (ii).
+      - **A range atom under a guard over these shapes is rejected** (question 397; fail closed):
+        `z == 0 || owns_range(p, n)` or an arm of `?:`, where the range is over structures with a matrix
+        member or over rows that are matrices, by the rule and the tag of question 384
+        (`unsupported_annotation`, M4.5e2). **Not measured:** guarded ranges over rows and over
+        structures are accepted at two dimensions, and whether the Viper of the guarded form at this
+        depth passes the lint as it stands was not run; it is rejected until it is measured, and is
+        listed for the owner beside 384.
+      - **Costs measured, listed** (2026-12-01, on a shared box at load 16 to 90; each fail closed: a
+        run that passes the driver's 300 s ends "the program was not checked", exit 3, never a verdict).
+        A row or a matrix of a fully initialized 24-cell `int c[2][3][4]` passed to a range callee: 125
+        to 190 s (the tests use `int c[2][2][2]`). A whole copy THROUGH A POINTER into an array of
+        structures with a matrix member (`struct W *p = &v[i]; *p = t;` with a symbolic `i`, five
+        cells): 90 s for the store alone, and with a read back after it (`*p = t; u = *p;`) no verdict in
+        300 s; with `--timeout=1200` the positive verifies in 532 s and its wrong twin fails at its
+        postcondition in 541 s, so the verdicts are right and the cost is the limit; with a constant
+        element (`p = &v[1]`) the same body takes 125 s; the read alone (`t = *p`) 30 s. The words of
+        the bound rows of `v[i].m[j][l]` count the matrix member's own indexes, as two dimensions do for
+        `v[i].a[j]`: the element's index is "whose index may be outside `v`", then "whose first index
+        may be outside `v[i].m`" and "whose second index may be outside `m[j]`". **One array is enough to
+        pass the limit** (audit round A2, finding 4; C, `struct WM { int n; int a[3]; int m[2][2]; }`): a
+        function that holds BOTH an initialized `struct WM v[2]` (16 values) AND an initialized structure
+        local of the element type takes 273 s with one check and no store, 369 s with `*p = t`, 408 s
+        with the eight cells stored by name; with the array zero-filled, or without the structure local,
+        19 to 77 s. A six-leaf element (`struct O { struct I in; int m[2][2]; struct I out; int a[2]; }`)
+        with a 20-value initializer takes 308 to 453 s and its invariant-read twin gets no verdict in
+        540 s; zero-filled, 31 and 73 s. Item 6's cost paragraph speaks of several arrays in one
+        function; these are one. The tests use a zero-filled array or one initialized object per function.
+      - **To probe in every slice** (question 392's family: a row, and now a matrix, reaching code that
+        expects a structure element or a cell): the array as the FIRST member; two atoms of each kind
+        over two pointers; a call with two `reads` atoms; an unatomed pointer to the cell's type beside
+        the object; a pointer member in the structure.
     - **Computed types** (0063 item 14, extended): a typedef, `typeof`, `decltype`, and the type operand of
       `sizeof` and `_Alignof` may name an array of aggregates when every bound in it is read as written.
 14. **Quantifiers and applications** (amends 0061 items 1, 3 and 6, 0062 item 4).
@@ -1426,6 +1592,78 @@ doc example holds.
       of 1 passes, and a second declared structure with another count at that index makes the right row
       refused. Without the rule the previous commit's lint refuses the Viper of a plain `owns(*p)` on
       such a structure (by the auditor's inference from that commit's lint on this commit's text).
+    - **The lint step as built** (the continuation's fourth session, 2026-12-01; the owner agreed to
+      the step, question 369; the test-mutators' reports 1 to 13 of that session and audit rounds A1,
+      L3, C4 and H5 say what each rule checks and does not; every change was proved by set difference of the
+      lint's problem lines over the whole regeneration, the self-test's output and the earlier audit
+      rounds' kept Viper).
+      - **The table is keyed by structure type** (the collision; question 400, the owner: "accept as
+        built"). `lint_vpr` runs `_lint_vpr_once` once per variant of the unit's allocation tables and
+        combines the runs per (declaration, receiver) group: a group is clean when ONE run finds no
+        problem on any line of it. So a unit that declares two structure types with array members at
+        one member index lints clean when its Viper is right, a receiver stated at one type's counts in
+        one clause and at the other's in another is refused, and Rule A's row is tied to one type's
+        table. **Its first form had a hole, found by audit round L3 and closed in the same session**
+        (question 403): a run that could not read a `program_start` group stopped there, and its silence
+        about the rows below counted as an explanation, so in a two-table unit `ensures false` in place
+        of a later `program_start` row linted clean. Now a `program_start` group is cleared only by a
+        run that READ every line of it. Consequence, fail closed: a unit with two global arrays of
+        structures of two element types is refused again, as before the step (no single table's run
+        reads both groups); reading each group under the table of its own type is not built. *Residue,
+        listed, and shown on a trusted method by the closing audit read (question 405):* the emitted
+        text holds no witness of the structure type of a global's group or of a pointer formal, so a
+        group stated WHOLLY at another declared structure's counts passes: the `program_start` rows of
+        a zero-filled global `struct Q gq[2]` (`int a[2]`) restated with 5, the count of a second
+        declared type, lint clean, and so do a declared function's range rows; with one declared type,
+        or with a count no declared type states, they are refused. The repair is a type witness in the
+        emitted text, a change of the lowering, left to the planning; `member_array_counts` and the matrix pairs are still unions over the
+        unit's allocations; Rule A's understated length of 1.
+      - **Tightened** (each refuses more, with a twin on real text): `leaf_value` takes the type's own
+        range for an unknown initial value, an enumeration's range is consistent across the unit, and a
+        listed value lies in its field's range (369; audit A1's finding 4); a one-binder row over the
+        slots of an aggregate global, a row with a field that is not the global's, and a doubled
+        quantified clause are refused (373; rows that state a length are not compared for doubling); a
+        loop-invariant or marked row over a parameter's range has the counts of the range's length
+        facts (379); an unquantified `len(member(…, k)) == N` of a contract must be a count some
+        allocation of the unit states (380: by member index and count, not by type); the array
+        allocations, their zero fills and every leaf row of `alloc_arr_struct_*` are compared with
+        their grouping parentheses kept (audit A2's finding 5).
+      - **Admitted** (each tied to the trusted method's or the group's own counts, from real emitted
+        text): the cube's `alloc_arr_mat_<t>_<R>_<C>` and `zero_arr_mat_…` by generated clause sets (the
+        nested length facts only); a matrix leaf of an element structure in `alloc_arr_struct_<n>_<tag>`,
+        its zero fill and its scope exit, for any number of matrix members; the two-level length fact
+        of a matrix row parameter and the three-binder range rows that hang on it; a pending
+        array-of-structures group of `program_start` claims a row only if the row names its global
+        (the five-globals unit of audit A1's finding 10); a matrix row parameter whose matrix has ONE
+        row (`int a[][1][3]`): the row count that the nested length fact states is taken also when it
+        is 1 (question 406: as first written the rule skipped, at that count, the receiver-and-field
+        tie every other count gets, so a permission row could be stated twice and lint clean; audit
+        read H5 found it and gave the one-line change, made before the commit with six refusing
+        twins on real text). **No amount, guard or kept-flag rule was
+        edited** (question 357's boundary): the kept rows of loops over the new shapes pass through the
+        unchanged rules once the allocation is known (question 401; audit L3 reproduced it by three
+        ablations). **One admission was taken back on audit L3's finding 3:** an element copy whose
+        source is an element of a global array of structures (question 390's first shape) had made
+        kept-flag-shaped rows clean that were refused before; the shape is again an accepted program
+        whose Viper the lint refuses.
+      - **Still listed** (accepted programs the lint refuses, none held by a test, or rules weaker than
+        they could be): that element copy; a one-cell array leaf in the element of a member array; an
+        element whose only member is an array, in a global structure's member array, copied in `main`;
+        a global matrix of pointers to structures with an unknown value; guarded atoms on Part C2's
+        structures; two global arrays of structures of two element types in one unit; no completeness
+        rule for a structure local's scope exit; an `ensures` amount is not tied to its `requires`';
+        call-site `assert` rows over an argument temporary are tied to nothing (Silicon checks the
+        callee's precondition itself); **the regrouping weakness where it is still open** (audit L3,
+        finding 4: clause sets compared with grouping dropped, so that a clause regrouped from `(X &&
+        Y) ==> C` to `X && (Y ==> C)` lints clean; with such a `program_start` row Silicon verified a
+        check that must fail: the lowering does not emit such text, and the lint would not have
+        noticed if it did. Closed in the session, after L3, for `program_start`'s one-binder rows and
+        for the non-nested length facts of `alloc_arr_struct_*`: audit read H5 found none of the
+        regrouped mutants clean there. **Still open:** `alloc_struct_*`, where 1,722 of 4,662 mutants
+        of that regrouping lint clean, and `copy_arr_*`, 780 of 780); and, at guard and amount sites, older than the
+        step and unchanged by it (audit L3, finding 7; the owner's under question 357): a guard that
+        holds no permission before a loop conjunct, a heap-free amount on a marked `assert` row, and a
+        pair of permission rows that gives one field twice.
     - **The receiver grammar** gains index steps: a quantified row's receiver is a chain of `loc(<block>, <bound
       variable or 0>)` and `member(<ref>, <literal>)` steps from `block_of(<bound local>)` in code and from a
       block term of 0063 item 15's grammar where a line has no local, with one bound variable per index step,

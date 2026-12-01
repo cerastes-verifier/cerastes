@@ -1,0 +1,83 @@
+30	not.wellformed	internal	src/c07_loop_invariant_reads.c	3	6	internal check: well-formedness of the contract of `fill`
+31	not.wellformed	internal	src/c07_loop_invariant_reads.c	3	6	internal check: well-formedness of the contract of `fill`
+32	not.wellformed	internal	src/c07_loop_invariant_reads.c	3	6	internal check: well-formedness of the contract of `fill`
+33	not.wellformed	internal	src/c07_loop_invariant_reads.c	4	5	internal check: well-formedness of the contract of `fill`
+34	not.wellformed	internal	src/c07_loop_invariant_reads.c	4	5	internal check: well-formedness of the contract of `fill`
+35	not.wellformed	internal	src/c07_loop_invariant_reads.c	4	5	internal check: well-formedness of the contract of `fill`
+36	not.wellformed	internal	src/c07_loop_invariant_reads.c	4	5	internal check: well-formedness of the contract of `fill`
+37	not.wellformed	internal	src/c07_loop_invariant_reads.c	4	5	internal check: well-formedness of the contract of `fill`
+38	not.wellformed	internal	src/c07_loop_invariant_reads.c	4	5	internal check: well-formedness of the contract of `fill`
+39	not.wellformed	internal	src/c07_loop_invariant_reads.c	4	5	internal check: well-formedness of the contract of `fill`
+40	not.wellformed	internal	src/c07_loop_invariant_reads.c	4	5	internal check: well-formedness of the contract of `fill`
+41	not.wellformed	internal	src/c07_loop_invariant_reads.c	4	5	internal check: well-formedness of the contract of `fill`
+42	not.wellformed	internal	src/c07_loop_invariant_reads.c	4	5	internal check: well-formedness of the contract of `fill`
+43	not.wellformed	internal	src/c07_loop_invariant_reads.c	4	5	internal check: well-formedness of the contract of `fill`
+44	not.wellformed	internal	src/c07_loop_invariant_reads.c	5	5	internal check: well-formedness of the contract of `fill`
+44	postcondition.violated	internal	src/c07_loop_invariant_reads.c	5	5	internal check: Silicon's own check of the postcondition of `fill`
+45	not.wellformed	internal	src/c07_loop_invariant_reads.c	5	5	internal check: well-formedness of the contract of `fill`
+45	postcondition.violated	internal	src/c07_loop_invariant_reads.c	5	5	internal check: Silicon's own check of the postcondition of `fill`
+46	not.wellformed	internal	src/c07_loop_invariant_reads.c	5	5	internal check: well-formedness of the contract of `fill`
+46	postcondition.violated	internal	src/c07_loop_invariant_reads.c	5	5	internal check: Silicon's own check of the postcondition of `fill`
+47	not.wellformed	internal	src/c07_loop_invariant_reads.c	5	5	internal check: well-formedness of the contract of `fill`
+47	postcondition.violated	internal	src/c07_loop_invariant_reads.c	5	5	internal check: Silicon's own check of the postcondition of `fill`
+48	not.wellformed	internal	src/c07_loop_invariant_reads.c	5	5	internal check: well-formedness of the contract of `fill`
+48	postcondition.violated	internal	src/c07_loop_invariant_reads.c	5	5	internal check: Silicon's own check of the postcondition of `fill`
+49	not.wellformed	internal	src/c07_loop_invariant_reads.c	5	5	internal check: well-formedness of the contract of `fill`
+49	postcondition.violated	internal	src/c07_loop_invariant_reads.c	5	5	internal check: Silicon's own check of the postcondition of `fill`
+50	not.wellformed	internal	src/c07_loop_invariant_reads.c	5	5	internal check: well-formedness of the contract of `fill`
+50	postcondition.violated	internal	src/c07_loop_invariant_reads.c	5	5	internal check: Silicon's own check of the postcondition of `fill`
+51	not.wellformed	internal	src/c07_loop_invariant_reads.c	5	5	internal check: well-formedness of the contract of `fill`
+51	postcondition.violated	internal	src/c07_loop_invariant_reads.c	5	5	internal check: Silicon's own check of the postcondition of `fill`
+52	not.wellformed	internal	src/c07_loop_invariant_reads.c	5	5	internal check: well-formedness of the contract of `fill`
+52	postcondition.violated	internal	src/c07_loop_invariant_reads.c	5	5	internal check: Silicon's own check of the postcondition of `fill`
+53	not.wellformed	internal	src/c07_loop_invariant_reads.c	5	5	internal check: well-formedness of the contract of `fill`
+53	postcondition.violated	internal	src/c07_loop_invariant_reads.c	5	5	internal check: Silicon's own check of the postcondition of `fill`
+64	assert.failed	null-dereference	src/c07_loop_invariant_reads.c	7	14	dereferences `a`, which may be null
+65	assert.failed	lifetime	src/c07_loop_invariant_reads.c	7	14	uses `a` after the object it points to may have ended
+66	assert.failed	out-of-bounds	src/c07_loop_invariant_reads.c	7	14	writes `a[0][0]`, whose first index may be outside the object `a` points into
+67	assert.failed	out-of-bounds	src/c07_loop_invariant_reads.c	7	14	writes `a[0][0]`, whose second index may be outside `a[0]`
+68	assert.failed	out-of-bounds	src/c07_loop_invariant_reads.c	7	14	writes `a[0][0]`, whose third index may be outside `a[0][0]`
+70	assert.failed	permission	src/c07_loop_invariant_reads.c	7	14	writes `a[0][0]` without owning it: the object it points to may have ended
+75	assert.failed[insufficient.permission]	permission	src/c07_loop_invariant_reads.c	11	3	this loop begins without the permission to every cell of every row of every matrix of `a[0..n)`
+76	assert.failed[insufficient.permission]	permission	src/c07_loop_invariant_reads.c	11	3	this loop begins without the permission to every cell of every row of every matrix of `a[0..n)`
+77	assert.failed	permission	src/c07_loop_invariant_reads.c	9	49	this loop invariant reads `a[0][0]`, which this loop does not hold
+80	invariant.not.established	internal	src/c07_loop_invariant_reads.c	11	3	internal check: automatic range invariant of `i`
+80	invariant.not.preserved	internal	src/c07_loop_invariant_reads.c	11	3	internal check: automatic range invariant of `i`
+81	invariant.not.established	internal	src/c07_loop_invariant_reads.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+81	invariant.not.preserved	internal	src/c07_loop_invariant_reads.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+82	invariant.not.established	internal	src/c07_loop_invariant_reads.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+82	invariant.not.preserved	internal	src/c07_loop_invariant_reads.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+83	invariant.not.established	internal	src/c07_loop_invariant_reads.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+83	invariant.not.preserved	internal	src/c07_loop_invariant_reads.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+84	invariant.not.established	internal	src/c07_loop_invariant_reads.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+84	invariant.not.preserved	internal	src/c07_loop_invariant_reads.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+85	invariant.not.established	internal	src/c07_loop_invariant_reads.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+85	invariant.not.preserved	internal	src/c07_loop_invariant_reads.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+86	invariant.not.established	uninitialized	src/c07_loop_invariant_reads.c	9	49	this loop invariant reads `a[0][0]` before it is given a value
+86	invariant.not.preserved	uninitialized	src/c07_loop_invariant_reads.c	9	49	this loop invariant reads `a[0][0]` before it is given a value
+87	invariant.not.established	invariant-entry	src/c07_loop_invariant_reads.c	9	3	this loop invariant may not hold on entry
+87	invariant.not.preserved	invariant-preserved	src/c07_loop_invariant_reads.c	9	3	this loop invariant may not be preserved by an iteration
+88	invariant.not.established	overflow	src/c07_loop_invariant_reads.c	10	24	signed `int` subtraction may overflow
+88	invariant.not.preserved	overflow	src/c07_loop_invariant_reads.c	10	24	signed `int` subtraction may overflow
+89	termination.failed	termination	src/c07_loop_invariant_reads.c	10	3	the measure of this loop may not decrease, or may not be bounded below by zero
+91	assert.failed	null-dereference	src/c07_loop_invariant_reads.c	12	16	dereferences `a`, which may be null
+92	assert.failed	lifetime	src/c07_loop_invariant_reads.c	12	16	uses `a` after the object it points to may have ended
+93	assert.failed	out-of-bounds	src/c07_loop_invariant_reads.c	12	16	writes `a[i][1][1]`, whose first index may be outside the object `a` points into
+94	assert.failed	out-of-bounds	src/c07_loop_invariant_reads.c	12	16	writes `a[i][1][1]`, whose second index may be outside `a[i]`
+95	assert.failed	out-of-bounds	src/c07_loop_invariant_reads.c	12	16	writes `a[i][1][1]`, whose third index may be outside `a[i][1]`
+97	assert.failed	permission	src/c07_loop_invariant_reads.c	12	16	writes `a[i][1][1]` without owning it: the object it points to may have ended
+100	assert.failed	overflow	src/c07_loop_invariant_reads.c	13	11	signed `int` addition may overflow
+102	assert.failed	permission	src/c07_loop_invariant_reads.c	14	3	an iteration of this loop ends without the permission to `a[0..n)` that it began with
+103	assert.failed[insufficient.permission]	permission	src/c07_loop_invariant_reads.c	14	3	an iteration of this loop ends without the permission to `a[0..n)` that it began with
+104	assert.failed[insufficient.permission]	permission	src/c07_loop_invariant_reads.c	14	3	an iteration of this loop ends without the permission to `a[0..n)` that it began with
+105	assert.failed	permission	src/c07_loop_invariant_reads.c	9	49	this loop invariant reads `a[0][0]`, which this loop does not hold
+107	assert.failed[insufficient.permission]	permission	src/c07_loop_invariant_reads.c	15	1	returns without owning `a[0..n)`, which its contract promises	src/c07_loop_invariant_reads.c:5:this is the postcondition
+108	assert.failed[insufficient.permission]	permission	src/c07_loop_invariant_reads.c	15	1	returns without owning `a[0..n)`, which its contract promises	src/c07_loop_invariant_reads.c:5:this is the postcondition
+109	assert.failed	permission	src/c07_loop_invariant_reads.c	15	1	returns without owning `a[0..n)`, which its contract promises	src/c07_loop_invariant_reads.c:5:this is the postcondition
+110	assert.failed	permission	src/c07_loop_invariant_reads.c	15	1	returns without owning `a[0..n)`, which its contract promises	src/c07_loop_invariant_reads.c:5:this is the postcondition
+111	assert.failed	permission	src/c07_loop_invariant_reads.c	15	1	returns without owning `a[0..n)`, which its contract promises	src/c07_loop_invariant_reads.c:5:this is the postcondition
+112	assert.failed	permission	src/c07_loop_invariant_reads.c	15	1	returns without owning `a[0..n)`, which its contract promises	src/c07_loop_invariant_reads.c:5:this is the postcondition
+113	assert.failed	permission	src/c07_loop_invariant_reads.c	15	1	returns without owning `a[0..n)`, which its contract promises	src/c07_loop_invariant_reads.c:5:this is the postcondition
+119	not.wellformed	internal	src/c07_loop_invariant_reads.c	3	6	internal check: well-formedness of the contract of `fill (well-formedness)`
+120	not.wellformed	internal	src/c07_loop_invariant_reads.c	3	6	internal check: well-formedness of the contract of `fill (well-formedness)`
+121	not.wellformed	internal	src/c07_loop_invariant_reads.c	3	6	internal check: well-formedness of the contract of `fill (well-formedness)`

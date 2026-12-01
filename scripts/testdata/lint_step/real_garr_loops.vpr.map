@@ -1,0 +1,80 @@
+31	not.wellformed	internal	tests/memory/global_array_loops.c	8	12	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+31	postcondition.violated	internal	tests/memory/global_array_loops.c	8	12	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+32	not.wellformed	internal	tests/memory/global_array_loops.c	8	12	internal check: well-formedness of the trusted contract of program_start for `g`
+32	postcondition.violated	internal	tests/memory/global_array_loops.c	8	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
+33	not.wellformed	internal	tests/memory/global_array_loops.c	8	12	internal check: well-formedness of the trusted contract of program_start for `g`
+33	postcondition.violated	internal	tests/memory/global_array_loops.c	8	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
+34	not.wellformed	internal	tests/memory/global_array_loops.c	8	12	internal check: well-formedness of the trusted contract of program_start for `g`
+34	postcondition.violated	internal	tests/memory/global_array_loops.c	8	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
+35	not.wellformed	internal	tests/memory/global_array_loops.c	8	20	internal check: well-formedness of the trusted contract of program_start for `g`
+35	postcondition.violated	internal	tests/memory/global_array_loops.c	8	20	internal check: Silicon's own check of the trusted contract of program_start for `g`
+36	not.wellformed	internal	tests/memory/global_array_loops.c	8	23	internal check: well-formedness of the trusted contract of program_start for `g`
+36	postcondition.violated	internal	tests/memory/global_array_loops.c	8	23	internal check: Silicon's own check of the trusted contract of program_start for `g`
+37	not.wellformed	internal	tests/memory/global_array_loops.c	8	26	internal check: well-formedness of the trusted contract of program_start for `g`
+37	postcondition.violated	internal	tests/memory/global_array_loops.c	8	26	internal check: Silicon's own check of the trusted contract of program_start for `g`
+38	not.wellformed	internal	tests/memory/global_array_loops.c	8	12	internal check: well-formedness of the trusted contract of program_start for `g`
+38	postcondition.violated	internal	tests/memory/global_array_loops.c	8	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
+43	not.wellformed	internal	tests/memory/global_array_loops.c	10	5	internal check: well-formedness of the contract of `main`
+43	postcondition.violated	internal	tests/memory/global_array_loops.c	10	5	internal check: Silicon's own check of the postcondition of `main`
+52	call.precondition	internal	tests/memory/global_array_loops.c	10	5	internal check: Silicon's own check of the call of program_start
+56	assert.failed[insufficient.permission]	permission	tests/memory/global_array_loops.c	16	3	this loop begins without the permission to every element of `g`
+57	assert.failed[insufficient.permission]	permission	tests/memory/global_array_loops.c	16	3	this loop begins without the permission to every element of `g`
+61	invariant.not.established	internal	tests/memory/global_array_loops.c	16	3	internal check: automatic range invariant of `s`
+61	invariant.not.preserved	internal	tests/memory/global_array_loops.c	16	3	internal check: automatic range invariant of `s`
+62	invariant.not.established	internal	tests/memory/global_array_loops.c	16	3	internal check: automatic range invariant of `i`
+62	invariant.not.preserved	internal	tests/memory/global_array_loops.c	16	3	internal check: automatic range invariant of `i`
+63	invariant.not.established	internal	tests/memory/global_array_loops.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+63	invariant.not.preserved	internal	tests/memory/global_array_loops.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+64	invariant.not.established	internal	tests/memory/global_array_loops.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+64	invariant.not.preserved	internal	tests/memory/global_array_loops.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+65	invariant.not.established	internal	tests/memory/global_array_loops.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+65	invariant.not.preserved	internal	tests/memory/global_array_loops.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+66	invariant.not.established	internal	tests/memory/global_array_loops.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+66	invariant.not.preserved	internal	tests/memory/global_array_loops.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+67	invariant.not.established	internal	tests/memory/global_array_loops.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+67	invariant.not.preserved	internal	tests/memory/global_array_loops.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+68	invariant.not.established	internal	tests/memory/global_array_loops.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+68	invariant.not.preserved	internal	tests/memory/global_array_loops.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+69	invariant.not.established	overflow	tests/memory/global_array_loops.c	14	59	signed `int` multiplication may overflow
+69	invariant.not.preserved	overflow	tests/memory/global_array_loops.c	14	59	signed `int` multiplication may overflow
+70	invariant.not.established	invariant-entry	tests/memory/global_array_loops.c	14	3	this loop invariant may not hold on entry
+70	invariant.not.preserved	invariant-preserved	tests/memory/global_array_loops.c	14	3	this loop invariant may not be preserved by an iteration
+71	invariant.not.established	overflow	tests/memory/global_array_loops.c	15	24	signed `int` subtraction may overflow
+71	invariant.not.preserved	overflow	tests/memory/global_array_loops.c	15	24	signed `int` subtraction may overflow
+72	termination.failed	termination	tests/memory/global_array_loops.c	15	3	the measure of this loop may not decrease, or may not be bounded below by zero
+74	assert.failed	out-of-bounds	tests/memory/global_array_loops.c	17	11	reads `g[i]`, whose index may be outside `g`
+75	assert.failed	permission	tests/memory/global_array_loops.c	17	11	reads `g[i]` without owning it: `main` needs `reads(g)` or `owns(g)` in its contract
+76	assert.failed	uninitialized	tests/memory/global_array_loops.c	17	11	`g[i]` may be read here before it is given a value
+77	assert.failed	overflow	tests/memory/global_array_loops.c	17	7	signed `int` addition may overflow
+79	assert.failed	overflow	tests/memory/global_array_loops.c	18	7	signed `int` addition may overflow
+81	assert.failed[insufficient.permission]	permission	tests/memory/global_array_loops.c	19	3	an iteration of this loop ends without the permission to `g` that it began with
+82	assert.failed[insufficient.permission]	permission	tests/memory/global_array_loops.c	19	3	an iteration of this loop ends without the permission to `g` that it began with
+83	assert.failed	permission	tests/memory/global_array_loops.c	19	3	an iteration of this loop ends without the permission to `g` that it began with
+85	assert.failed	check	tests/memory/global_array_loops.c	20	25	this `check` may not hold
+87	assert.failed[insufficient.permission]	permission	tests/memory/global_array_loops.c	24	3	this loop begins without the permission to every element of `g`
+88	assert.failed[insufficient.permission]	permission	tests/memory/global_array_loops.c	24	3	this loop begins without the permission to every element of `g`
+92	invariant.not.established	internal	tests/memory/global_array_loops.c	24	3	internal check: automatic range invariant of `i`
+92	invariant.not.preserved	internal	tests/memory/global_array_loops.c	24	3	internal check: automatic range invariant of `i`
+93	invariant.not.established	internal	tests/memory/global_array_loops.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.preserved	internal	tests/memory/global_array_loops.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.established	internal	tests/memory/global_array_loops.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	tests/memory/global_array_loops.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	internal	tests/memory/global_array_loops.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.preserved	internal	tests/memory/global_array_loops.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.established	internal	tests/memory/global_array_loops.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.preserved	internal	tests/memory/global_array_loops.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.established	internal	tests/memory/global_array_loops.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.preserved	internal	tests/memory/global_array_loops.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.established	invariant-entry	tests/memory/global_array_loops.c	22	3	this loop invariant may not hold on entry
+98	invariant.not.preserved	invariant-preserved	tests/memory/global_array_loops.c	22	3	this loop invariant may not be preserved by an iteration
+99	invariant.not.established	overflow	tests/memory/global_array_loops.c	23	24	signed `int` subtraction may overflow
+99	invariant.not.preserved	overflow	tests/memory/global_array_loops.c	23	24	signed `int` subtraction may overflow
+100	termination.failed	termination	tests/memory/global_array_loops.c	23	3	the measure of this loop may not decrease, or may not be bounded below by zero
+102	assert.failed	out-of-bounds	tests/memory/global_array_loops.c	25	10	writes `g[i]`, whose index may be outside `g`
+104	assert.failed	permission	tests/memory/global_array_loops.c	25	10	writes `g[i]` without owning it: `main` needs `owns(g)` in its contract
+107	assert.failed	overflow	tests/memory/global_array_loops.c	26	7	signed `int` addition may overflow
+109	assert.failed[insufficient.permission]	permission	tests/memory/global_array_loops.c	27	3	an iteration of this loop ends without the permission to `g` that it began with
+110	assert.failed[insufficient.permission]	permission	tests/memory/global_array_loops.c	27	3	an iteration of this loop ends without the permission to `g` that it began with
+111	assert.failed	permission	tests/memory/global_array_loops.c	27	3	an iteration of this loop ends without the permission to `g` that it began with
+113	assert.failed	overflow	tests/memory/global_array_loops.c	28	12	signed `int` subtraction may overflow
+116	assert.failed	missing-return	tests/memory/global_array_loops.c	29	1	control may reach the end of `main` without returning a value

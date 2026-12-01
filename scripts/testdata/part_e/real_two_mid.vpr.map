@@ -1,0 +1,141 @@
+30	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WM2`
+31	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WM2`
+31	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WM2`
+32	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WM2`
+32	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WM2`
+33	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WM2`
+33	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WM2`
+34	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WM2`
+34	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WM2`
+35	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WM2`
+35	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WM2`
+36	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WM2`
+36	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WM2`
+37	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WM2`
+37	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WM2`
+38	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WM2`
+38	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WM2`
+39	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WM2`
+39	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WM2`
+40	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WM2`
+40	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WM2`
+41	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WM2`
+41	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WM2`
+42	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WM2`
+42	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WM2`
+47	not.wellformed	internal	g2_two_mid.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WM2`
+47	postcondition.violated	internal	g2_two_mid.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WM2`
+48	not.wellformed	internal	g2_two_mid.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WM2`
+48	postcondition.violated	internal	g2_two_mid.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WM2`
+49	not.wellformed	internal	g2_two_mid.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WM2`
+49	postcondition.violated	internal	g2_two_mid.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WM2`
+50	not.wellformed	internal	g2_two_mid.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WM2`
+50	postcondition.violated	internal	g2_two_mid.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WM2`
+51	not.wellformed	internal	g2_two_mid.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WM2`
+51	postcondition.violated	internal	g2_two_mid.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WM2`
+52	not.wellformed	internal	g2_two_mid.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WM2`
+52	postcondition.violated	internal	g2_two_mid.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WM2`
+53	not.wellformed	internal	g2_two_mid.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WM2`
+53	postcondition.violated	internal	g2_two_mid.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WM2`
+54	not.wellformed	internal	g2_two_mid.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WM2`
+54	postcondition.violated	internal	g2_two_mid.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WM2`
+55	not.wellformed	internal	g2_two_mid.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WM2`
+55	postcondition.violated	internal	g2_two_mid.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WM2`
+56	not.wellformed	internal	g2_two_mid.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WM2`
+56	postcondition.violated	internal	g2_two_mid.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WM2`
+57	not.wellformed	internal	g2_two_mid.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WM2`
+57	postcondition.violated	internal	g2_two_mid.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WM2`
+58	not.wellformed	internal	g2_two_mid.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WM2`
+58	postcondition.violated	internal	g2_two_mid.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WM2`
+59	not.wellformed	internal	g2_two_mid.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WM2`
+59	postcondition.violated	internal	g2_two_mid.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WM2`
+64	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+65	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+66	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+67	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+68	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+69	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+70	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+71	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+71	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct WM2`
+72	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+72	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct WM2`
+73	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+73	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct WM2`
+74	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+74	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct WM2`
+75	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+75	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct WM2`
+76	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+76	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct WM2`
+77	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+77	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct WM2`
+78	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+78	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct WM2`
+79	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+79	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct WM2`
+80	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+80	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct WM2`
+81	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+81	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct WM2`
+82	not.wellformed	internal	g2_two_mid.c	8	14	internal check: well-formedness of the trusted contract of the initialization of an array of `struct WM2`
+82	postcondition.violated	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct WM2`
+87	not.wellformed	internal	g2_two_mid.c	5	5	internal check: well-formedness of the contract of `ok_between`
+87	postcondition.violated	internal	g2_two_mid.c	5	5	internal check: Silicon's own check of the postcondition of `ok_between`
+88	not.wellformed	internal	g2_two_mid.c	6	5	internal check: well-formedness of the contract of `ok_between`
+88	postcondition.violated	internal	g2_two_mid.c	6	5	internal check: Silicon's own check of the postcondition of `ok_between`
+95	call.precondition	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the allocation of `v`
+96	call.precondition	internal	g2_two_mid.c	8	14	internal check: Silicon's own check of the initialization of `v`
+97	assert.failed	out-of-bounds	g2_two_mid.c	9	17	reads `v[0]`, whose index may be outside `v`
+98	assert.failed	out-of-bounds	g2_two_mid.c	9	17	writes `m1[1][2]`, whose first index may be outside `v[0].m1`
+99	assert.failed	out-of-bounds	g2_two_mid.c	9	17	writes `m1[1][2]`, whose second index may be outside `m1[1]`
+101	assert.failed	permission	g2_two_mid.c	9	17	writes `m1[1][2]` without owning it: a callee may have kept its object
+104	assert.failed	out-of-bounds	g2_two_mid.c	10	10	writes `v[0]`, whose index may be outside `v`
+106	assert.failed	permission	g2_two_mid.c	10	10	writes `v[0].k` without owning it: the object it points to may have ended
+109	assert.failed	out-of-bounds	g2_two_mid.c	11	17	reads `v[0]`, whose index may be outside `v`
+110	assert.failed	out-of-bounds	g2_two_mid.c	11	17	writes `m2[2][1]`, whose first index may be outside `v[0].m2`
+111	assert.failed	out-of-bounds	g2_two_mid.c	11	17	writes `m2[2][1]`, whose second index may be outside `m2[2]`
+113	assert.failed	permission	g2_two_mid.c	11	17	writes `m2[2][1]` without owning it: a callee may have kept its object
+116	assert.failed	out-of-bounds	g2_two_mid.c	12	28	reads `v[0]`, whose index may be outside `v`
+117	assert.failed	out-of-bounds	g2_two_mid.c	12	28	reads `m1[0][0]`, whose first index may be outside `v[0].m1`
+118	assert.failed	out-of-bounds	g2_two_mid.c	12	28	reads `m1[0][0]`, whose second index may be outside `m1[0]`
+119	assert.failed	permission	g2_two_mid.c	12	28	reads `m1[0][0]` without owning it: a callee may have kept its object
+120	assert.failed	uninitialized	g2_two_mid.c	12	28	`m1[0][0]` may be read here before it is given a value
+121	assert.failed	out-of-bounds	g2_two_mid.c	12	50	reads `v[1]`, whose index may be outside `v`
+122	assert.failed	out-of-bounds	g2_two_mid.c	12	50	reads `m2[1][1]`, whose first index may be outside `v[1].m2`
+123	assert.failed	out-of-bounds	g2_two_mid.c	12	50	reads `m2[1][1]`, whose second index may be outside `m2[1]`
+124	assert.failed	permission	g2_two_mid.c	12	50	reads `m2[1][1]` without owning it: a callee may have kept its object
+125	assert.failed	uninitialized	g2_two_mid.c	12	50	`m2[1][1]` may be read here before it is given a value
+126	assert.failed	check	g2_two_mid.c	12	59	this `check` may not hold
+127	assert.failed	out-of-bounds	g2_two_mid.c	13	20	reads `v[0]`, whose index may be outside `v`
+128	assert.failed	out-of-bounds	g2_two_mid.c	13	20	reads `m1[1][2]`, whose first index may be outside `v[0].m1`
+129	assert.failed	out-of-bounds	g2_two_mid.c	13	20	reads `m1[1][2]`, whose second index may be outside `m1[1]`
+130	assert.failed	permission	g2_two_mid.c	13	20	reads `m1[1][2]` without owning it: a callee may have kept its object
+131	assert.failed	uninitialized	g2_two_mid.c	13	20	`m1[1][2]` may be read here before it is given a value
+132	assert.failed	out-of-bounds	g2_two_mid.c	13	30	reads `v[0]`, whose index may be outside `v`
+133	assert.failed	permission	g2_two_mid.c	13	30	reads `v[0].k` without owning it: the object it points to may have ended
+134	assert.failed	uninitialized	g2_two_mid.c	13	30	`v[0].k` may be read here before it is given a value
+135	assert.failed	overflow	g2_two_mid.c	13	24	signed `int` addition may overflow
+136	assert.failed	out-of-bounds	g2_two_mid.c	13	45	reads `v[0]`, whose index may be outside `v`
+137	assert.failed	out-of-bounds	g2_two_mid.c	13	45	reads `m2[2][1]`, whose first index may be outside `v[0].m2`
+138	assert.failed	out-of-bounds	g2_two_mid.c	13	45	reads `m2[2][1]`, whose second index may be outside `m2[2]`
+139	assert.failed	permission	g2_two_mid.c	13	45	reads `m2[2][1]` without owning it: a callee may have kept its object
+140	assert.failed	uninitialized	g2_two_mid.c	13	45	`m2[2][1]` may be read here before it is given a value
+141	assert.failed	overflow	g2_two_mid.c	13	33	signed `int` addition may overflow
+143	assert.failed[insufficient.permission]	lifetime	g2_two_mid.c	13	3	the address of an element of `v` may still be in use when its lifetime ends
+144	assert.failed[insufficient.permission]	lifetime	g2_two_mid.c	13	3	the address of an element of `v` may still be in use when its lifetime ends
+145	assert.failed[insufficient.permission]	lifetime	g2_two_mid.c	13	3	the address of an element of `v` may still be in use when its lifetime ends
+146	assert.failed[insufficient.permission]	lifetime	g2_two_mid.c	13	3	the address of an element of `v` may still be in use when its lifetime ends
+147	assert.failed[insufficient.permission]	lifetime	g2_two_mid.c	13	3	the address of an element of `v` may still be in use when its lifetime ends
+148	assert.failed[insufficient.permission]	lifetime	g2_two_mid.c	13	3	the address of an element of `v` may still be in use when its lifetime ends
+149	assert.failed	lifetime	g2_two_mid.c	13	3	the address of `v` may still be in use when its lifetime ends
+157	assert.failed	postcondition	g2_two_mid.c	13	3	the postcondition of `ok_between` may not hold	g2_two_mid.c:6:this is the postcondition
+159	assert.failed[insufficient.permission]	lifetime	g2_two_mid.c	14	1	the address of an element of `v` may still be in use when its lifetime ends
+160	assert.failed[insufficient.permission]	lifetime	g2_two_mid.c	14	1	the address of an element of `v` may still be in use when its lifetime ends
+161	assert.failed[insufficient.permission]	lifetime	g2_two_mid.c	14	1	the address of an element of `v` may still be in use when its lifetime ends
+162	assert.failed[insufficient.permission]	lifetime	g2_two_mid.c	14	1	the address of an element of `v` may still be in use when its lifetime ends
+163	assert.failed[insufficient.permission]	lifetime	g2_two_mid.c	14	1	the address of an element of `v` may still be in use when its lifetime ends
+164	assert.failed[insufficient.permission]	lifetime	g2_two_mid.c	14	1	the address of an element of `v` may still be in use when its lifetime ends
+165	assert.failed	lifetime	g2_two_mid.c	14	1	the address of `v` may still be in use when its lifetime ends
+173	assert.failed	missing-return	g2_two_mid.c	14	1	control may reach the end of `ok_between` without returning a value
+179	not.wellformed	internal	g2_two_mid.c	5	5	internal check: well-formedness of the contract of `ok_between (well-formedness)`

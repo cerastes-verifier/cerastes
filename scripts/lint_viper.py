@@ -1182,7 +1182,7 @@ def parse_block_row(text: str) -> dict[str, str] | None:
     """The fields of a block-term row (`text` is what follows the keyword; whitespace and grouping parentheses do not matter): k, b (the
     block term), lo, hi (literals) and cons (the consequent), or None when the text is not that shape (extra antecedents, a computed bound)."""
     m = BLOCK_ROW_RE.match(norm_viper(text))
-    if m is None:
+    if m is None or not one_top_implication(text):
         return None
     out = {key: m.group(key) for key in ("k", "b", "lo", "hi", "cons")}
     close = text.find("}")
@@ -1286,6 +1286,16 @@ def first_statement(src: Source, d: Decl) -> tuple[str, int]:
     return "", 0
 
 
+def _own_int_range(suffix: str, lo: int, hi: int) -> bool:
+    """Whether `lo <= v <= hi` is the own range of an integer cell of field suffix `suffix`: the fixed range of `VIEW_INT_RANGES`, a standard range (8 to 128 bits) for another integer
+    field, `lo <= 0 <= hi` for an enumeration's field (`enum_<name>`, decision 0018), as `_std_type_range` reads a cell atom's range row."""
+    if suffix.startswith("enum_"):
+        return lo <= 0 <= hi
+    if suffix in VIEW_INT_RANGES:
+        return (lo, hi) == VIEW_INT_RANGES[suffix]
+    return (lo, hi) in VIEW_STANDARD_RANGES
+
+
 def leaf_value(fields: dict[str, str], suffix: str, c: str, mid: str,
                counts: dict[str, dict[tuple[int, ...], int]] | None = None) -> tuple[bool, str | None]:
     """The value part of a `program_start` row for the cell `c` (normalized text) of field suffix `suffix` (decision 0041 item 4):
@@ -1293,9 +1303,15 @@ def leaf_value(fields: dict[str, str], suffix: str, c: str, mid: str,
     as the target).  Returns (good, target)."""
     kind, target, good = fields.get(suffix), None, False
     if kind == "Int":
-        good = re.fullmatch(re.escape(c) + rf"\.v_{suffix}==" + INT_LITERAL_RE, mid) is not None
+        lit = re.fullmatch(re.escape(c) + rf"\.v_{suffix}==(?P<v>{INT_LITERAL_RE})", mid)
+        good = lit is not None
+        if good and suffix in VIEW_INT_RANGES:
+            # audit round A1, finding 4: a listed value is a value of the type (`v_schar == 5000` passed); the witness is the field's own fixed range
+            good = VIEW_INT_RANGES[suffix][0] <= int(lit.group("v")) <= VIEW_INT_RANGES[suffix][1]
         if not good and (r := re.fullmatch(rf"({INT_LITERAL_RE})<={re.escape(c)}\.v_{suffix}&&{re.escape(c)}\.v_{suffix}<=({INT_LITERAL_RE})", mid)):
-            good = int(r.group(1)) <= int(r.group(2))
+            # question 369: the range of an unknown value is the TYPE'S OWN, not any `lo <= v <= hi` (the lowering states the type's range; a narrower one in a trusted row is an assumption
+            # about the cell that nothing gave)
+            good = _own_int_range(suffix, int(r.group(1)), int(r.group(2)))
     elif kind == "Bool":
         good = mid in ("", f"{c}.v_{suffix}==true", f"{c}.v_{suffix}==false")
     elif kind == "Ref" and suffix.startswith("ptr_"):
@@ -1404,6 +1420,18 @@ def struct_array_counts(src: Source, decls: list[Decl]) -> dict[str, dict[tuple[
     return out
 
 
+# Question 391 / record 0064 item 17 (the table keyed by TYPE): the three number-keyed tables of a unit's structure allocations (`scalar_array_members`, `element_array_members`,
+# `matrix_member_shapes`) read every allocation of the unit, and a member key that two allocations state with two counts was left out (the "table collision": one added declaration
+# turned a clean file into many problems).  `lint_vpr` now judges a unit with two or more different allocation tables once PER TABLE, with `_ONLY_ALLOC` naming the allocations whose tables
+# the readers may see (`None`: all of them, the single run of a unit with one table); the runs are combined per tied group (`lint_vpr`: the declaration and the receiver root of the line), not per line.
+_ONLY_ALLOC: frozenset[str] | None = None
+
+
+def _alloc_selected(d: Decl) -> bool:
+    """Whether the allocation `d` is in the filter of this run (`_ONLY_ALLOC`)."""
+    return _ONLY_ALLOC is None or d.name[len(ALLOC_PREFIX):] in _ONLY_ALLOC
+
+
 def scalar_array_members(src: Source, decls: list[Decl]) -> dict[tuple[int, ...], tuple[int, str]]:
     """The array members OF SCALARS of the structure allocations `alloc_struct_<n>_<tag>` of the unit, as {member key: (N, the element's field suffix)} (decision 0063 item 15, decision 0064 items 3
     and 17): a clause `len(member(<chain>, k)) == N` directly followed by the quantified permission row `forall j :: {...} 0 <= j && j < N ==> acc(loc(member(<chain>, k), j).v_t)` of its
@@ -1411,6 +1439,7 @@ def scalar_array_members(src: Source, decls: list[Decl]) -> dict[tuple[int, ...]
     ambiguous and left out (fail closed)."""
     out: dict[tuple[int, ...], tuple[int, str]] = {}
     seen: dict[tuple[int, ...], set[tuple[int, str]]] = {}
+    chosen: dict[tuple[int, ...], set[tuple[int, str]]] = {}  # the pairs of the allocations that `_ONLY_ALLOC` selects (all of them without a filter)
     for d in decls:
         if d.kind != "method" or not d.name.startswith(ALLOC_PREFIX) or not STRUCT_ALLOC_RE.match(d.name[len(ALLOC_PREFIX):]):
             continue
@@ -1424,9 +1453,14 @@ def scalar_array_members(src: Source, decls: list[Decl]) -> dict[tuple[int, ...]
             if nxt is None or int(nxt.group("hi")) != int(m.group("n")) or nxt.group("b") != m.group("m"):
                 continue
             seen.setdefault(key, set()).add((int(m.group("n")), nxt.group("t")))
+            if _alloc_selected(d):
+                chosen.setdefault(key, set()).add((int(m.group("n")), nxt.group("t")))
     for key, pairs in seen.items():
+        # a key two allocations state with two pairs is the table collision: it is read only from the allocations the run selects (`_ONLY_ALLOC`), and left out when they do not decide it
         if len(pairs) == 1:
             out[key] = next(iter(pairs))
+        elif _ONLY_ALLOC is not None and len(chosen.get(key, ())) == 1:
+            out[key] = next(iter(chosen[key]))
     return out
 
 
@@ -1562,11 +1596,25 @@ def array_global_group(clauses: list[tuple[str, int, str]], i: int, end: int, fi
 SLOT_ROW_RE = re.compile(r"^forall(?P<k>[A-Za-z_$][\w$']*):Int::\{(?P<trig>.+?)\}(?P<lo>[0-9]+)<=(?P=k)&&(?P=k)<(?P<hi>[0-9]+)==>(?P<cons>.+)$")
 
 
+def one_top_implication(text: str) -> bool:
+    """Audit round L3, finding 4 (the regrouping weakness): whether the quantified row `text` (a `forall ... :: { trigger } BODY`, as written) has a `==>` outside every
+    parenthesis after its trigger with no implication before it, that is whether it is `ANTECEDENT ==> CONSEQUENT` as the lint reads it from the normalized text, whose grouping parentheses are gone.  The row
+    `(0 <= k && k < N) ==> C` regrouped to `0 <= k && (k < N ==> C)` or `A ==> (B && C)` to `(A ==> B) && C` has the same tokens in the same order, the same normalized text, and
+    another meaning (Silicon then verifies a check that must fail); the emitted text writes the implication at the top."""
+    close = text.find("}")
+    if close < 0:
+        return False
+    pieces = _split_top(_strip_wrap(text[close + 1:].strip()), "==>")
+    # a consequent that is itself an implication written without parentheses (`A ==> B ==> C`, right-associative: `A ==> (B ==> C)`) has more than two pieces and is the same row; the
+    # antecedent holds no implication at any depth
+    return len(pieces) >= 2 and "==>" not in pieces[0]
+
+
 def parse_slot_row(text: str) -> dict[str, str] | None:
     """The fields of a quantified row whose trigger is any one term (`parse_block_row` wants `loc(B, k)`; a leaf row of an element has the leaf
     receiver): k, trig (the trigger), lo, hi (literals) and cons; None when the text is not that shape.  Whitespace and grouping parentheses do not matter."""
     m = SLOT_ROW_RE.match(norm_viper(text))
-    if m is None:
+    if m is None or not one_top_implication(text):
         return None
     out = {key: m.group(key) for key in ("k", "trig", "lo", "hi", "cons")}
     # the consequent as written (grouping kept): `cons` has lost its parentheses, which a guarded `a || b && (c ==> d)` needs back (audit round C2, finding 1)
@@ -2216,7 +2264,9 @@ def lint_globals(src: Source, decls: list[Decl], add: Callable[[int, str], None]
                             else:
                                 sarrs.setdefault(ag, {})[akey] = (ln, asuffix, an, atargets)
                         continue
-                    sarr_lens = next((pk for pk, (_pl, pq) in pending_lens.items() if not pk[1] and _is_sarr_lens(pq)), None)
+                    sarr_lens = next((pk for pk, (_pl, pq) in pending_lens.items() if not pk[1] and _is_sarr_lens(pq) and f"{pk[0]}()" in row), None)
+                    # audit round A1, finding 10 (b) (the fourth session's Task C): a pending length fact of ANOTHER global does not claim this row: the sarr's row names its own global
+                    # (`G2.cpp`: the length facts of five global shapes are emitted first, then each group in declaration order, and the first group's row was read as the sarr's of the last)
                     mx = parse_gb_index_row(text) if pending_lens and sarr_lens is None else None
                     if mx is not None and len(mx["binders"]) == 2 and (mx["g"], ()) in pending_lens:
                         at, group, why = matrix_global_group(clauses, at - 1, stop, fields, gbs, counts, pending_lens.pop((mx["g"], ())))
@@ -4865,6 +4915,17 @@ def array_copy_clauses(t: str) -> list[tuple[str, str]]:
     ]
 
 
+def _exact(text: str) -> str:
+    """`text` without whitespace only: the grouping parentheses stay (audit round A2, finding 5: `norm_viper` drops them, so `(R && (0 <= l && l < 3)) ==> F` and `(R && (0 <= l)) && ((l < 3) ==> F)`,
+    two different formulas, compare equal; a trusted clause is compared by its emitted grouping)."""
+    return re.sub(r"\s+", "", text)
+
+
+def _clause_split_exact(code: str) -> tuple[str, str] | None:
+    m = re.match(r"^\s*(requires|ensures)\s+(.*)$", code)
+    return (m.group(1), _exact(m.group(2))) if m else None
+
+
 def _clause_split(code: str) -> tuple[str, str] | None:
     m = re.match(r"^\s*(requires|ensures)\s+(.*)$", code)
     return (m.group(1), norm_viper(m.group(2))) if m else None
@@ -4873,7 +4934,7 @@ def _clause_split(code: str) -> tuple[str, str] | None:
 def array_allocation_problem(src: Source, d: Decl, field_types: dict[str, str]) -> str | None:
     alloc = d.name.startswith(ARR_ALLOC_PREFIX)
     copy = d.name.startswith(ARR_COPY_PREFIX)
-    if d.name.startswith((ROW_ALLOC_PREFIX, ROW_ZERO_PREFIX)):
+    if d.name.startswith(ROW_ARRAY_PREFIXES):
         # an array of rows (decision 0064 items 3 and 6, Part E): the clause set is generated from the name and compared; it never falls through to the other rules
         why = row_array_problem(src, d, alloc, field_types)[0]
         return None if why is None else f"(an array of rows, decision 0064 items 3 and 6) {why}"
@@ -4898,10 +4959,13 @@ def array_allocation_problem(src: Source, d: Decl, field_types: dict[str, str]) 
         return "it does not end with `decreases _`"
     want_clauses = (array_alloc_clauses(t) if alloc else array_copy_clauses(t) if copy
                     else array_zero_clauses(t, ZERO_LITERAL.get(field_types[f"v_{t}"], "?")))
-    want = sorted((kw, norm_viper(text)) for kw, text in want_clauses)
+    # the allocation and the zero fill are compared by their grouping too (audit round A2, finding 5); the copy's clauses stay compared as before (its own pinned text is no allocation's)
+    norm = norm_viper if copy else _exact
+    split = _clause_split if copy else _clause_split_exact
+    want = sorted((kw, norm(text)) for kw, text in want_clauses)
     got = []
     for _n, code in lines[1:-1]:
-        c = _clause_split(code)
+        c = split(code)
         if c is None:
             return f"a line that is not a `requires` or `ensures` clause: `{' '.join(code.split())}`"
         got.append(c)
@@ -4932,10 +4996,75 @@ AGG_ZERO_ROOT_FACTS = norm_viper("((1 <= n) && (r == loc(block_of(r), 0))) && (l
 # a leaf that is an ARRAY member of the element (decision 0064 items 3 and 6, Part E slice 3c: `struct W { int a[4]; int n; } v[2]`): its rows have a second bound variable `j` over
 # `0 <= j < M` (a literal), the trigger is `loc(member(<slot chain>, a), j)`, and the length facts state `len(member(slot, a)) == M` (`struct_wf_lens_problem` with the counts)
 AGG_QUANT2_RE = re.compile(r"^forallk:Int,j:Int::\{(?P<trigger>[^{}]*)\}0<=k&&k<n&&0<=j&&j<(?P<m>[0-9]+)==>(?P<cons>.+)$")
+# a leaf that is a MATRIX member of the element (decision 0064 item 13, "Three dimensions", shape (ii): `struct W { int a; int m[2][3]; } v[2]`, `v[i].m[j][l]`): its rows have three bound variables
+# `k, j, l` over `0 <= k < n`, `0 <= j < R` and `0 <= l < C` (literals), the trigger is `loc(member(loc(member(<slot>, m), j), 0), l)` with `m` the member's own index (a MATRIX AS A DIRECT MEMBER
+# of the element only), and the length facts state `len(member(slot, m)) == R` and, as one nested quantifier over the member's rows, `len(member(loc(member(slot, m), k1), 0)) == C`
+# (`AGG_NESTED_LENS_RE`; matched on the clause's whitespace-free RAW text with its exact parentheses, since `norm_viper` drops the grouping that tells which conjuncts the nested quantifier holds
+# and what its antecedent is: `(0 <= k1) && ((k1 < 2) ==> F)` would read as the real fact)
+AGG_QUANT3_RE = re.compile(r"^forallk:Int,j:Int,l:Int::\{(?P<trigger>[^{}]*)\}0<=k&&k<n&&0<=j&&j<(?P<r>[0-9]+)&&0<=l&&l<(?P<c>[0-9]+)==>(?P<cons>.+)$")
+AGG_MATRIX_TRIGGER_RE = re.compile(rf"^loc\(member\(loc\(member\(loc\(block_of\(r\),k\),(?P<m>{_STRUCT_INDEX})\),j\),0\),l\)$")
+AGG_LENS_HEAD = "forallk:Int::{loc(block_of(r),k)}((0<=k)&&(k<n))==>"
+AGG_NESTED_LENS_RE = re.compile(rf"^\{{loc\(member\(loc\(block_of\(r\),k\),(?P<m>{_STRUCT_INDEX})\),#1\)\}}\(\(0<=#1\)&&\(#1<(?P<r>[0-9]+)\)\)==>"
+                                rf"\(len\(member\(loc\(member\(loc\(block_of\(r\),k\),(?P=m)\),#1\),0\)\)==(?P<c>[0-9]+)\)$")
 _AGG_ACC_RE = re.compile(r"^acc\((?P<cell>.+)\.(?P<f>[vd])_(?P<t>[\w$']+)\)$")
 _AGG_NOT_FLAG_RE = re.compile(r"^!(?P<cell>.+)\.d_(?P<t>[\w$']+)$")
 _AGG_FLAG_RE = re.compile(r"^(?P<cell>.+)\.d_(?P<t>[\w$']+)$")
 _AGG_ZERO_RE = re.compile(r"^(?P<cell>.+)\.v_(?P<t>[\w$']+)==(?P<z>.+)$")
+
+
+def agg_row_exact(chain: tuple[int, ...], role: tuple[str, str], arr_m: int | None, mat_c: int | None, zero: str) -> str:
+    """The whitespace-free text of the quantified row of an allocation or zero fill over the leaf `chain` as the lowering writes it (audit round A2, finding 5: the rows are compared by their
+    grouping too): one, two or three bound variables, the antecedent's ranges nested to the left, the trigger the leaf's receiver, the consequent by `role`."""
+    slot = "loc(block_of(r), k)"
+    t = role[1]
+    if mat_c is not None:
+        trig = f"loc(member(loc(member({slot}, {chain[0]}), j), 0), l)"
+        head = "forall k: Int, j: Int, l: Int"
+        ante = f"((((0 <= k) && (k < n)) && ((0 <= j) && (j < {arr_m}))) && ((0 <= l) && (l < {mat_c})))"
+    elif arr_m is not None:
+        trig = f"loc(member({_chain_cell(chain[:-1], slot)}, {chain[-1]}), j)"
+        head = "forall k: Int, j: Int"
+        ante = f"(((0 <= k) && (k < n)) && ((0 <= j) && (j < {arr_m})))"
+    else:
+        trig = _chain_cell(chain, slot)
+        head = "forall k: Int"
+        ante = "((0 <= k) && (k < n))"
+    body = {"acc_v": f"acc({trig}.v_{t})", "acc_d": f"acc({trig}.d_{t})", "not_d": f"(!{trig}.d_{t})", "zero": f"({trig}.v_{t} == {zero})", "flag": f"{trig}.d_{t}"}[role[0]]
+    return _exact(f"{head} :: {{ {trig} }} {ante} ==> {body}")
+
+
+def agg_lens_nested_parts(raw: str) -> tuple[list[str], dict[int, tuple[int, int]], str | None]:
+    """The length facts of an allocation `alloc_arr_<E>` that holds a nested quantifier (`raw`: the clause after `ensures`, with its own parentheses): (the other conjuncts as `struct_wf_lens_problem`
+    reads them, {matrix member: (R, C)} of the nested quantifiers, why not).  The head is exactly `forall k :: { loc(block_of(r), k) } 0 <= k && k < n ==>`; every conjunct that starts with a quantifier is one
+    nested quantifier over a member's rows (`AGG_NESTED_LENS_RE`, its binder any name that is neither `k` nor a formal), each member once."""
+    s = re.sub(r"\s+", "", raw)
+    if not s.startswith(AGG_LENS_HEAD):
+        return [], {}, "the length facts do not begin `forall k :: { loc(block_of(r), k) } (0 <= k && k < n) ==>`"
+    try:
+        parts = _flatten_and(s[len(AGG_LENS_HEAD):])
+    except ValueError:
+        return [], {}, "the length facts are not a parenthesized conjunction"
+    plain: list[str] = []
+    nested: dict[int, tuple[int, int]] = {}
+    for part in parts:
+        q = _strip_wrap(part)
+        if not q.startswith("forall"):
+            plain.append(norm_viper(q))
+            continue
+        hm = re.match(rf"^forall(?P<b>{IDENT}):Int::(?P<rest>.*)$", q)
+        if hm is None or hm.group("b") in _ROW_FORMALS or hm.group("b") == "k":
+            return [], {}, f"`{q}` is not a nested quantifier over a member's rows with a bound variable that is neither `k` nor a formal"
+        b = hm.group("b")
+        rest = re.sub(IDENT, lambda mm: "#1" if mm.group(0) == b else mm.group(0), hm.group("rest"))
+        nm = AGG_NESTED_LENS_RE.match(rest)
+        if nm is None:
+            return [], {}, (f"`{q}` is not `forall j :: {{ loc(member(slot, m), j) }} 0 <= j && j < R ==> len(member(loc(member(slot, m), j), 0)) == C` "
+                            "over a matrix member of the element (decision 0064 item 13)")
+        key = int(nm.group("m"))
+        if key in nested:
+            return [], {}, f"the nested length facts of the member {key} twice"
+        nested[key] = (int(nm.group("r")), int(nm.group("c")))
+    return plain, nested, None
 
 
 def aggregate_array_problem(src: Source, d: Decl, alloc: bool, field_types: dict[str, str]) -> tuple[str | None, dict[tuple[int, ...], str]]:
@@ -4952,11 +5081,13 @@ def aggregate_array_problem(src: Source, d: Decl, alloc: bool, field_types: dict
     if " ".join(lines[-1][1].split()) != "decreases _":
         return "it does not end with `decreases _`", none
     clauses: list[tuple[str, str]] = []
+    raws: list[str] = []
     for _n, code in lines[1:-1]:
         c = _clause_split(code)
         if c is None:
             return f"a line that is not a `requires` or `ensures` clause: `{' '.join(code.split())}`", none
         clauses.append(c)
+        raws.append(re.match(r"^\s*(?:requires|ensures)\s+(.*)$", code).group(1))
     seen: dict[str, int] = {}
 
     def once(what: str) -> str | None:
@@ -4964,8 +5095,9 @@ def aggregate_array_problem(src: Source, d: Decl, alloc: bool, field_types: dict
         return f"{what} twice" if seen[what] > 1 else None
 
     lens_parts: list[str] | None = None
+    nested_lens: dict[int, tuple[int, int]] = {}  # matrix member -> (R, C) of the nested length facts
     roles: dict[tuple[tuple[int, ...], str], dict[str, str]] = {}  # (chain, role) -> field suffix, one entry per quantified row
-    for kw, text in clauses:
+    for (kw, text), raw in zip(clauses, raws):
         if kw == "requires" and alloc:
             if text not in ("1<=n", "n>=1"):
                 return f"the `requires {text}` is not `1 <= n`", none
@@ -4982,7 +5114,17 @@ def aggregate_array_problem(src: Source, d: Decl, alloc: bool, field_types: dict
             continue
         m = AGG_QUANT_RE.match(text)
         arr_m: int | None = None
-        if m is None:
+        mat_c: int | None = None
+        if m is None and (m3 := AGG_QUANT3_RE.match(text)) is not None:
+            # a matrix member of the element (decision 0064 item 13, three dimensions, shape (ii)): three bound variables, the member's own R and C
+            trigger, cons = m3.group("trigger"), m3.group("cons")
+            arr_m, mat_c = int(m3.group("r")), int(m3.group("c"))
+            tm3 = AGG_MATRIX_TRIGGER_RE.fullmatch(trigger)
+            if tm3 is None or arr_m < 1 or mat_c < 1:
+                return (f"`{kw} {text}`: the trigger of a three-binder row is not `loc(member(loc(member(<slot>, m), j), 0), l)` of a matrix member `m` of the element with `0 <= j < R` and "
+                        "`0 <= l < C`, R and C literals (decision 0064 item 13, three dimensions)"), none
+            chain = (int(tm3.group("m")),)
+        elif m is None:
             m2 = AGG_QUANT2_RE.match(text)
             if m2 is None:
                 return f"`{kw} {text}` is not one of the clauses of decision 0064 items 3 and 6", none
@@ -5002,7 +5144,14 @@ def aggregate_array_problem(src: Source, d: Decl, alloc: bool, field_types: dict
                     return "the length facts stand in the `ensures` of an allocation only", none
                 if (why := once("the length facts")) is not None:
                     return why, none
-                lens_parts = cons.split("&&")
+                if "forall" in cons:
+                    lens_parts, nested_lens, why = agg_lens_nested_parts(raw)
+                    if why is not None:
+                        return f"the length facts: {why}", none
+                else:
+                    if not one_top_implication(raw):
+                        return f"the length facts `{' '.join(raw.split())}` are not `0 <= k && k < n ==> <facts>` with the implication at the top (audit round L3, finding 4: a regrouped row has the same tokens)", none
+                    lens_parts = cons.split("&&")
                 continue
             chain = parse_struct_chain(trigger, AGG_SLOT)
             if not chain:
@@ -5023,10 +5172,12 @@ def aggregate_array_problem(src: Source, d: Decl, alloc: bool, field_types: dict
             role = ("zero", cm.group("t"))
         if role is None:
             return f"`{kw} {text}`: the consequent is not one of the leaf's rows (`acc` of the value or the flag, `!flag`, the zero or the flag set) of the receiver", none
+        if _exact(raw) != agg_row_exact(chain, role, arr_m, mat_c, ZERO_LITERAL.get(field_types.get(f"v_{role[1]}", ""), "?")):
+            return f"`{kw} {' '.join(raw.split())}` is not the row the lowering writes for the leaf {chain} (its grouping is compared: audit round A2, finding 5)", none
         key = (chain, f"{kw} {role[0]}")
         if key in roles:
             return f"the leaf {chain}: `{kw} {role[0]}` twice (each (receiver, field) is given once)", none
-        roles[key] = {"t": role[1], "m": arr_m}
+        roles[key] = {"t": role[1], "m": arr_m, "c": mat_c}
     if alloc:
         if not {"`requires 1 <= n`", "the root facts", "the liveness token", "the length facts"} <= set(seen):
             return "a clause is missing (`requires 1 <= n`, the root facts, the length facts or the liveness token)", none
@@ -5034,6 +5185,13 @@ def aggregate_array_problem(src: Source, d: Decl, alloc: bool, field_types: dict
         counts = {chain: row["m"] for (chain, _role), row in roles.items() if row["m"] is not None}
         if (why := struct_wf_lens_problem(lens_parts, AGG_SLOT, counts or None)) is not None:
             return f"the length facts: {why}", none
+        # the nested length facts are exactly those of the matrix leaves: each matrix member `m` states its rows' length C once, and the R and C are the leaf's own
+        matrix_leaves = {chain[0]: (row["m"], row["c"]) for (chain, _role), row in roles.items() if row["c"] is not None}
+        # an element with several matrix members (real text: the audit's `a_init` {n, m1[2][3], m2[2][3]} and `c_inv_wmat_3` {m1[2][3], k, m2[3][2]}): each matrix member is a leaf of its own
+        # (its rows at ITS member index with ITS counts, `roles` and the leaf key are per member), and the nested length facts must equal, member by member, the leaves the rows state
+        if nested_lens != matrix_leaves:
+            return (f"the nested length facts {sorted(nested_lens.items())} (member: (R, C)) are not the matrix leaves' {sorted(matrix_leaves.items())} "
+                    "(decision 0064 item 13: each matrix member states its rows' length once, with the counts of its own rows)"), none
         members = {parse_struct_member(m.group("m"), AGG_SLOT) for p in lens_parts if (m := re.fullmatch(r"len\((?P<m>.*)\)==[0-9]+", p))}
         members.discard(None)
         want_leaves = {key for key in members if not any(o[:-1] == key and o != key for o in members)}
@@ -5062,12 +5220,15 @@ def aggregate_array_problem(src: Source, d: Decl, alloc: bool, field_types: dict
         (t,) = suffixes
         if f"v_{t}" not in field_types or f"d_{t}" not in field_types:
             return f"the field suffix `{t}` is not declared (`field v_{t}` and `field d_{t}`)", none
-        counts_of = {roles[(chain, role)]["m"] for role in need}
+        counts_of = {(roles[(chain, role)]["m"], roles[(chain, role)]["c"]) for role in need}
         if len(counts_of) != 1:
-            return f"the leaf {chain}: its rows do not all have the same bound variables and the same count M", none
-        (arr_count,) = counts_of
+            return f"the leaf {chain}: its rows do not all have the same bound variables and the same counts", none
+        ((arr_count, mat_count),) = counts_of
         if arr_count is None:
             leaves[chain] = t
+        elif mat_count is not None:
+            # a matrix leaf: the key of its two index steps as `index_leaf_key` reads a three-binder row's steps: (member, R), then (0, C)
+            leaves[((chain[0], arr_count), (0, mat_count))] = t
         else:
             # an array leaf: the key of the leaf path as `index_leaf_key` reads a row's steps: (member, 0) for a structure step, (member, M) for the array's index step
             leaves[tuple((c, 0) for c in chain[:-1]) + ((chain[-1], arr_count),)] = t
@@ -5164,7 +5325,7 @@ def lint_scope_exits(src: Source, decls: list[Decl], add: Callable[[int, str], N
             ad = by_name.get(m.group("alloc")) if m else None
             if m is None or ad is None or not any("member(" in src.code[k - 1] for k in range(ad.line, ad.end_line + 1)):
                 continue
-            if ad.name.startswith(ROW_ALLOC_PREFIX):
+            if ad.name.startswith((ROW_ALLOC_PREFIX, MAT_ALLOC_PREFIX)):
                 why, leaves = row_array_problem(src, ad, True, field_types)  # an array of rows: the leaf key is its bounds (decision 0064 item 6, Part E)
             else:
                 why, leaves = aggregate_array_problem(src, ad, True, field_types)
@@ -5310,7 +5471,7 @@ def lint_range_length_facts(src: Source, decls: list[Decl], add: Callable[[int, 
             if q is not None:
                 cs = _squash(q[3])
                 if not q[2] and "len(member(" in cs:
-                    keys, why = range_lens_members(cs, f"loc({_squash(q[1])},{q[0]})", scalar_arrays=True)
+                    keys, why = range_lens_members(cs, f"loc({_squash(q[1])},{q[0]})", scalar_arrays=True, nested_out={})
                     if why is None and keys is not None:
                         xm = BLOCK_BASE_RE.match(_squash(q[1]))
                         lens[(m.group("kw"), xm.group(1) if xm else "", q[4], q[5])] = (n, set(keys))
@@ -5410,6 +5571,12 @@ def lint_array_copy_calls(src: Source, decls: list[Decl], add: Callable[[int, st
 # old rule.  Depth 4 (four bound variables) is refused: the record rejects it (item 2, M8).
 ROW_ALLOC_PREFIX = "alloc_arr_row_"
 ROW_ZERO_PREFIX = "zero_arr_row_"
+# the trusted allocation of an array of MATRICES `T c[N][R][C]` (decision 0064 item 13, "Three dimensions"): `alloc_arr_mat_<t>_<R>_<C>` and `zero_arr_mat_<t>_<R>_<C>`; the name holds the cell type and
+# BOTH inner bounds, and its clause set is the row allocation's of the same bounds except that its length facts are written NESTED (one `forall` over the slots whose body holds the matrix's length and,
+# under a second `forall`, each row's length), as `struct_lens` writes a matrix member's
+MAT_ALLOC_PREFIX = "alloc_arr_mat_"
+MAT_ZERO_PREFIX = "zero_arr_mat_"
+ROW_ARRAY_PREFIXES = (ROW_ALLOC_PREFIX, ROW_ZERO_PREFIX, MAT_ALLOC_PREFIX, MAT_ZERO_PREFIX)
 MAX_INDEX_BINDERS = 3
 _BINDER_LIST_RE = re.compile(rf"^\s*forall\s+(?P<bs>{IDENT}\s*:\s*Int(?:\s*,\s*{IDENT}\s*:\s*Int)*)\s*::")
 _INDEX_STEP_RE = re.compile(rf"^loc\(member\((?P<inner>.*),(?P<lit>[0-9]+)\),(?P<idx>{IDENT}|0)\)$")
@@ -5420,7 +5587,8 @@ _ROW_FORMALS = frozenset({"r", "n", "rd", "d", "s"})
 def row_array_spelling(name: str, field_types: dict[str, str]) -> tuple[str, list[int]] | str:
     """(the cell suffix `t`, the bounds [b1, ...]) of `alloc_arr_row_<t>_<b1>[_<b2>]` or `zero_arr_row_...`, or why the name spells none.  The split of the trailing numbers into
     the cell suffix and the bounds is resolved against the declared fields (`v_<t>` and `d_<t>`); a name with no split, or more than one, is refused (never guessed)."""
-    tail = name[len(ROW_ALLOC_PREFIX if name.startswith(ROW_ALLOC_PREFIX) else ROW_ZERO_PREFIX):]
+    prefix = next(p for p in ROW_ARRAY_PREFIXES if name.startswith(p))
+    tail = name[len(prefix):]
     tokens = tail.split("_")
     numeric = 0
     while numeric < len(tokens) - 1 and re.fullmatch(r"[1-9][0-9]*", tokens[len(tokens) - 1 - numeric]):
@@ -5437,6 +5605,8 @@ def row_array_spelling(name: str, field_types: dict[str, str]) -> tuple[str, lis
     if len(found) > 1:
         return f"the name `{name}` is ambiguous: it splits into a cell suffix and bounds in {len(found)} ways ({', '.join(f'`{s}`' for s, _b in found)})"
     suffix, bounds = found[0]
+    if prefix in (MAT_ALLOC_PREFIX, MAT_ZERO_PREFIX) and len(bounds) != 2:
+        return f"`{name}` spells {len(bounds)} inner bound{'s' if len(bounds) != 1 else ''}: an array of matrices has two (`<prefix><cell suffix>_<R>_<C>`, decision 0064 item 13)"
     if len(bounds) + 1 > MAX_INDEX_BINDERS:
         return f"`{name}` has {len(bounds) + 1} index steps: a leaf path of depth 4 or more is rejected (decision 0064 item 2, M8)"
     return suffix, bounds
@@ -5451,10 +5621,13 @@ def _row_places(bounds: list[int], b: list[str]) -> list[str]:
 
 def _row_quantifier(b: list[str], bounds: list[int], level: int, trigger: str, body: str) -> str:
     ranges = [f"((0 <= {b[0]}) && ({b[0]} < n))"] + [f"((0 <= {b[k]}) && ({b[k]} < {bounds[k - 1]}))" for k in range(1, level + 1)]
-    return f"forall {', '.join(f'{x}: Int' for x in b[:level + 1])} :: {{ {trigger} }} ({' && '.join(ranges)}) ==> {body}"
+    antecedent = ranges[0]
+    for r in ranges[1:]:
+        antecedent = f"({antecedent} && {r})"  # the emitter's grouping: the ranges nest to the left, one pair per bound variable
+    return f"forall {', '.join(f'{x}: Int' for x in b[:level + 1])} :: {{ {trigger} }} {antecedent} ==> {body}"
 
 
-def row_array_clauses(alloc: bool, t: str, bounds: list[int], zero: str) -> list[tuple[str, str]]:
+def row_array_clauses(alloc: bool, t: str, bounds: list[int], zero: str, nested: bool = False) -> list[tuple[str, str]]:
     """The (keyword, text) clauses of `alloc_arr_row_<t>_<bounds>` and of its zero fill (decision 0064 items 3 and 6, S48 (g), (m) and the `zero_arr` fixtures), over the canonical
     binders `#0`, `#1`, `#2`: the length fact of each row level over the binders above it, then per leaf of the element the value permission, the flag permission and `!flag` (the
     zero fill: its `requires` are the two permissions and its `ensures` the same two, the zero value and the flag set), each (receiver, field) once."""
@@ -5466,8 +5639,13 @@ def row_array_clauses(alloc: bool, t: str, bounds: list[int], zero: str) -> list
     if alloc:
         out.append(("requires", "1 <= n"))
         out.append(("ensures", "((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == n)"))
-        for lvl in range(depth):
-            out.append(("ensures", _row_quantifier(b, bounds, lvl, places[lvl], f"len(member({places[lvl]}, 0)) == {bounds[lvl]}")))
+        if nested:
+            # the nested length facts of an array of matrices: the matrix's length, and under the second quantifier each row's
+            inner = (f"forall {b[1]}: Int :: {{ {places[1]} }} ((0 <= {b[1]}) && ({b[1]} < {bounds[0]})) ==> (len(member({places[1]}, 0)) == {bounds[1]})")
+            out.append(("ensures", f"forall {b[0]}: Int :: {{ {places[0]} }} ((0 <= {b[0]}) && ({b[0]} < n)) ==> ((len(member({places[0]}, 0)) == {bounds[0]}) && ({inner}))"))
+        else:
+            for lvl in range(depth):
+                out.append(("ensures", _row_quantifier(b, bounds, lvl, places[lvl], f"(len(member({places[lvl]}, 0)) == {bounds[lvl]})")))
         out.append(("ensures", "(lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)"))
         for body in (f"acc({leaf}.v_{t})", f"acc({leaf}.d_{t})", f"(!{leaf}.d_{t})"):
             out.append(("ensures", _row_quantifier(b, bounds, depth, leaf, body)))
@@ -5496,6 +5674,28 @@ def canonical_binders(text: str) -> tuple[str | None, str]:
     return None, renamed
 
 
+_INNER_BINDER_RE = re.compile(rf"\(forall\s+(?P<b>{IDENT})\s*:\s*Int\s*::")
+
+
+def canonical_inner_binder(text: str) -> tuple[str | None, str]:
+    """(why not, the text with the bound variable of a quantifier NESTED in the clause's first quantifier renamed `#1`): the inner binder is not one of the outer's (the canonical `#0` already
+    stands for it), no formal of a trusted method, and the quantifier stands once; the rename is by whole token and only from the inner quantifier on, so that a name the outer quantifier's
+    slot expression holds free is never taken for the inner binder.  A text with no nested quantifier is returned as it is."""
+    found = list(_INNER_BINDER_RE.finditer(text))
+    if not found:
+        return None, text
+    if len(found) > 1:
+        return "more than one nested quantifier", text
+    name = found[0].group("b")
+    if name in _ROW_FORMALS or name.startswith("#"):
+        return f"the nested bound variable `{name}` is named like a formal or an outer bound variable: the range would not be the one written", text
+    head = text[:found[0].start("b")]
+    if re.search(rf"(?<![\w$']){re.escape(name)}(?![\w$'])", head):
+        return f"the nested bound variable `{name}` is free in the quantifier it stands under", text
+    tail = re.sub(IDENT, lambda mm: "#1" if mm.group(0) == name else mm.group(0), text[found[0].start("b"):])
+    return None, head + tail
+
+
 def row_array_problem(src: Source, d: Decl, alloc: bool, field_types: dict[str, str]) -> tuple[str | None, dict[tuple[tuple[int, int], ...], str]]:
     """(why the trusted method `d` (an `alloc_arr_row_...` when `alloc`, else its `zero_arr_row_...`) is not the allocation or zero fill its name spells, or None; the leaf it
     states: the key `((0, b1), (0, b2), ...)` of its index steps -> the cell suffix)."""
@@ -5513,7 +5713,8 @@ def row_array_problem(src: Source, d: Decl, alloc: bool, field_types: dict[str, 
         return f"its header is not `{want_header}`", none
     if " ".join(lines[-1][1].split()) != "decreases _":
         return "it does not end with `decreases _`", none
-    want = [(kw, norm_viper(text)) for kw, text in row_array_clauses(alloc, t, bounds, ZERO_LITERAL.get(field_types[f"v_{t}"], "?"))]
+    nested = d.name.startswith((MAT_ALLOC_PREFIX, MAT_ZERO_PREFIX))
+    want = [(kw, _exact(text)) for kw, text in row_array_clauses(alloc, t, bounds, ZERO_LITERAL.get(field_types[f"v_{t}"], "?"), nested)]
     got: list[tuple[str, str]] = []
     for _n, code in lines[1:-1]:
         c = _clause_split(code)
@@ -5522,9 +5723,11 @@ def row_array_problem(src: Source, d: Decl, alloc: bool, field_types: dict[str, 
         kw, _text = c
         raw = re.match(r"^\s*(?:requires|ensures)\s+(.*)$", code).group(1)
         why, renamed = canonical_binders(raw)
+        if why is None and nested:
+            why, renamed = canonical_inner_binder(renamed)
         if why is not None:
             return f"`{kw} {' '.join(raw.split())}`: {why}", none
-        text = norm_viper(renamed)
+        text = _exact(renamed)
         got.append((kw, "1<=n" if text == "n>=1" else text))
     seen: set[tuple[str, str]] = set()
     for c in got:
@@ -5685,7 +5888,7 @@ def row_allocs(src: Source, d: Decl, decls: list[Decl]) -> dict[str, tuple[int, 
             continue
         seen[m.group("v")] = seen.get(m.group("v"), 0) + 1
         ad = by_name.get(m.group("alloc"))
-        if ad is None or not m.group("alloc").startswith(ROW_ALLOC_PREFIX) or row_array_problem(src, ad, True, field_types)[0] is not None:
+        if ad is None or not m.group("alloc").startswith((ROW_ALLOC_PREFIX, MAT_ALLOC_PREFIX)) or row_array_problem(src, ad, True, field_types)[0] is not None:
             continue
         spelling = row_array_spelling(m.group("alloc"), field_types)
         if not isinstance(spelling, str):
@@ -5707,7 +5910,7 @@ def agg_row_allocs(src: Source, d: Decl, decls: list[Decl]) -> dict[str, tuple[i
             continue
         seen[m.group("v")] = seen.get(m.group("v"), 0) + 1
         ad = by_name.get(m.group("alloc"))
-        if ad is None or m.group("alloc").startswith(ROW_ALLOC_PREFIX) or not any("member(" in src.code[k - 1] for k in range(ad.line, ad.end_line + 1)):
+        if ad is None or m.group("alloc").startswith((ROW_ALLOC_PREFIX, MAT_ALLOC_PREFIX)) or not any("member(" in src.code[k - 1] for k in range(ad.line, ad.end_line + 1)):
             continue
         why, leaves = aggregate_array_problem(src, ad, True, field_types)
         if why is not None:
@@ -6071,10 +6274,17 @@ def lint_index_length_facts(src: Source, decls: list[Decl], add: Callable[[int, 
             if shape is None and len(ir.binders) == 1 and not ir.steps and not ir.extras:
                 # the length facts of the elements of one range as ONE conjunction (decision 0064 items 3 and 7; slice 3c-2): `len(member(<slot>, j)) == N` for each member block of the element,
                 # accepted by `range_lens_members` (an array member of scalars states the N of the unit's own allocation); a block other than a one-step member of the slot is not read here
-                for lkey, lcount in range_lens_counts(ir.cons, f"loc(block_of({ir.x}),{ir.binders[0]})").items():
+                for lkey, lcount in range_lens_counts(ir.cons, f"loc(block_of({ir.x}),{ir.binders[0]})", nested=True).items():
                     if len(lkey) == 1 and lcount != 1:
                         lens.setdefault(key, {}).setdefault(_block_key(ir, 0, lkey[0]), set()).add(lcount)
                         tied.setdefault(key, set()).add(_block_key(ir, 0, lkey[0]))
+                # the matrix element's rows are `member(slot, m)` of R rows, each of C cells (slice 2): the block a three-binder row's third bound variable indexes
+                for nkey, (nr, nc) in range_lens_nested(ir.cons, f"loc(block_of({ir.x}),{ir.binders[0]})").items():
+                    lens.setdefault(key, {}).setdefault(nested_block_key(nkey[0]), set()).add(nc)
+                    # the matrix's own row count R, as the two-level fact states it (a count of 1 too: the `lcount != 1` above drops the one-cell array leaf's `len == 1`, and a matrix of ONE
+                    # row is no such leaf; audit round C4, finding 3: `int a[][1][3]`)
+                    lens.setdefault(key, {}).setdefault(_block_key(ir, 0, nkey[0]), set()).add(nr)
+                    tied.setdefault(key, set()).add(_block_key(ir, 0, nkey[0]))
             if len(ir.binders) >= 2 or (shape is not None and shape[0] == "lens"):
                 rows.setdefault(key, []).append((n, ir))
         for key, group in rows.items():
@@ -6390,7 +6600,7 @@ def matrix_place_names(src: Source, d: Decl, decls: list[Decl], shapes: dict[str
     out: dict[str, str] = {}
     for x, rs in rhs_of.items():
         for r in rs:
-            if (cm := re.fullmatch(r"(?P<name>alloc_arr_row_[A-Za-z0-9_$']+)\(.*\)", r)) is not None:
+            if (cm := re.fullmatch(r"(?P<name>alloc_arr_(?:row|mat)_[A-Za-z0-9_$']+)\(.*\)", r)) is not None:
                 out[x] = f"a local matrix (`{cm.group('name')}`)"
             elif (gm := re.fullmatch(r"loc\((GB_[\w$']+)\(\),0\)", r)) is not None and gm.group(1) in shapes:
                 out[x] = f"the place of the global matrix `{gm.group(1)}`"
@@ -6987,17 +7197,22 @@ def element_array_members(src: Source, decls: list[Decl]) -> tuple[dict[tuple[tu
     """(`_ELEM_ARRAYS`, `_ELEM_LEAVES`) of the unit: read from every `alloc_struct_<n>_<tag>` that `struct_allocation_problem` accepts; a key of the first stated with two triples is left out."""
     seen: dict[tuple[tuple[int, ...], tuple[int, ...]], set[tuple[int, int, str]]] = {}
     leaves: dict[str, dict[tuple[int, ...], tuple[int, dict[tuple[int, ...], tuple[int, str]]]]] = {}
+    chosen: dict[tuple[tuple[int, ...], tuple[int, ...]], set[tuple[int, int, str]]] = {}
     for d in decls:
         if d.kind != "method" or not d.name.startswith(ALLOC_PREFIX) or not STRUCT_ALLOC_RE.match(d.name[len(ALLOC_PREFIX):]):
             continue
         shape: dict = {}
         if struct_allocation_problem(src, d, d.name[len(ALLOC_PREFIX):], shape) is not None:
             continue
+        # `_ELEM_LEAVES` is keyed by the allocation's name (a place knows the allocation it came from) and is always read whole; only the table keyed by NUMBER can collide
         for kl, triple in shape.get("elem_arrays", {}).items():
             seen.setdefault(kl, set()).add(triple)
+            if _alloc_selected(d):
+                chosen.setdefault(kl, set()).add(triple)
         if shape.get("elem_leaves"):
             leaves[d.name[len(ALLOC_PREFIX):]] = shape["elem_leaves"]
-    return {kl: next(iter(v)) for kl, v in seen.items() if len(v) == 1}, leaves
+    return {kl: (next(iter(v)) if len(v) == 1 else next(iter(chosen[kl])))
+            for kl, v in seen.items() if len(v) == 1 or (_ONLY_ALLOC is not None and len(chosen.get(kl, ())) == 1)}, leaves
 
 
 def _slot_member_key(slot: str) -> tuple[int, ...] | None:
@@ -7017,18 +7232,53 @@ def _matrix_pair_ok(k: int, n: int, m: int, suffix: str | None = None) -> bool:
     return any(p[0] == k and p[1] == n and p[2] == m and (suffix is None or p[3] == suffix) for p in _MATRIX_PAIRS)
 
 
+def nested_row_length_fact(part: str, slot: str) -> tuple[int, int, int] | str:
+    """(member, R, C) of the TWO-LEVEL length fact of a matrix that is a member of the element at `slot` (decision 0064 item 13, three dimensions, slice 2: a row parameter `int a[][R][C]`), whose rows
+    block `member(slot, m)` has R rows and each row `loc(member(slot, m), j)` has C cells: the conjunct `part` (whitespace dropped, the lowering's own parentheses kept) must be exactly
+    `forall j :: { loc(member(slot, m), j) } ((0 <= j) && (j < R)) ==> (len(member(loc(member(slot, m), j), 0)) == C)`, m = 0, R and C literals, the binder a name that the slot does not mention.  A regrouped
+    or reordered form is a different formula (it may assert `0 <= j` for every `j`) and is refused; the reason, as a string, when `part` is not that."""
+    s = _squash(slot)
+    m = re.fullmatch(rf"forall(?P<b>{IDENT}):Int::\{{loc\(member\({re.escape(s)},(?P<m>[0-9]+)\),(?P=b)\)\}}\(\(0<=(?P=b)\)&&\((?P=b)<(?P<r>[0-9]+)\)\)==>"
+                     rf"\(len\(member\(loc\(member\({re.escape(s)},(?P=m)\),(?P=b)\),0\)\)==(?P<c>[0-9]+)\)", _squash(part))
+    if m is None:
+        return (f"`{_squash(part)}` is not `forall j :: {{ loc(member(<slot>, 0), j) }} ((0 <= j) && (j < R)) ==> (len(member(loc(member(<slot>, 0), j), 0)) == C)` over the slot `{s}` "
+                "(decision 0064 item 13: the two-level length fact of a matrix element)")
+    if _mentions_name(s, m.group("b")):
+        return f"the bound variable `{m.group('b')}` of the nested length fact occurs in the slot `{s}`"
+    if int(m.group("m")) != 0 or int(m.group("r")) < 1 or int(m.group("c")) < 1:
+        return f"`{_squash(part)}`: the matrix is the member 0 of the element with R and C literals of at least 1"
+    return int(m.group("m")), int(m.group("r")), int(m.group("c"))
+
+
 def range_lens_members(cons: str, slot: str, matrix: tuple[int, int] | None = None, scalar_arrays: bool = False,
-                       arrays_out: dict[tuple[int, ...], int] | None = None) -> tuple[list[tuple[int, ...]] | None, str | None]:
+                       arrays_out: dict[tuple[int, ...], int] | None = None,
+                       nested_out: dict[tuple[int, ...], tuple[int, int]] | None = None) -> tuple[list[tuple[int, ...]] | None, str | None]:
     """(the member blocks, why not) of the length-facts consequent `cons` (squashed) of a range atom over structures: `len(member(<chain>, j)) == 1`
     for each member block of the element at `slot` (a chain of decision 0043 item 13 rooted at the slot, a literal j each), a member of a member only
     inside a nested structure member, no block twice, and the slot facts `A != B` (decision 0043 item 4) either exactly the pairs of the root or a
     nested slot and a nested slot below it, or none (the range atom's rows state the lengths only: S48 (c2)).  `arrays_out` (a dict the caller owns,
     used only by the allocation `alloc_struct_<n>_<tag>`'s own rule, decision 0064 items 3, 6 and 17): a count N >= 2 is taken at a member block that
-    no other member block extends (an ARRAY LEAF of scalars of the element) and recorded in it; the caller ties each such leaf to its own rows."""
+    no other member block extends (an ARRAY LEAF of scalars of the element) and recorded in it; the caller ties each such leaf to its own rows.  `nested_out` (a dict the caller owns; decision 0064 item 13,
+    three dimensions, slice 2): the element is a matrix `int [R][C]` (a row parameter `int a[][R][C]`): its member 0 states `len(member(slot, 0)) == R` AND the nested quantifier of
+    `nested_row_length_fact` over the same member with the same R; a count R other than 1 is admitted at that member only with its nested fact, which is recorded in it as {(0,): (R, C)}."""
     try:
         parts = [_squash(x) for x in _flatten_and(cons)]
     except ValueError:
         return None, "the length facts are not a conjunction"
+    plain_counts: dict[tuple[int, ...], int] = {}
+    if nested_out is not None:
+        rest = []
+        for x in parts:
+            if x.startswith("forall"):
+                got = nested_row_length_fact(x, slot)
+                if isinstance(got, str):
+                    return None, got
+                if (got[0],) in nested_out:
+                    return None, f"the nested length fact of the member {got[0]} twice"
+                nested_out[(got[0],)] = (got[1], got[2])
+            else:
+                rest.append(x)
+        parts = rest
     members = [x for x in parts if "!=" not in x]
     facts = [x for x in parts if "!=" in x]
     keys: list[tuple[int, ...]] = []
@@ -7038,16 +7288,21 @@ def range_lens_members(cons: str, slot: str, matrix: tuple[int, int] | None = No
         count_ok = m is not None and (int(m.group("n")) == 1 or (matrix is not None and key == (0,) and _matrix_pair_ok(matrix[0], matrix[1], int(m.group("n"))))
                                       or (scalar_arrays and key is not None and _SCALAR_ARRAY_COUNTS.get(key) == int(m.group("n")))
                                       or (arrays_out is not None and key is not None and int(m.group("n")) >= 2)
+                                      or (nested_out is not None and key is not None and key in nested_out and nested_out[key][0] == int(m.group("n")))
                                       or (key is not None and int(m.group("n")) >= 2 and _elem_array_count_ok(slot, key, int(m.group("n")))))
         if key is None or not count_ok:
             return None, f"`{part}` is not `len(member(<chain>, <literal>)) == 1` with a chain rooted at the slot `{slot}`"
         if key in keys:
             return None, f"the member block {key} twice"
         keys.append(key)
+        plain_counts[key] = int(m.group("n"))
         if arrays_out is not None and int(m.group("n")) != 1:
             arrays_out[key] = int(m.group("n"))
     if not keys:
         return None, "no member block"
+    for nkey, (nr, _nc) in (nested_out or {}).items():
+        if plain_counts.get(nkey) != nr:
+            return None, f"the nested length fact of the member {nkey[0]} has no `len(member({_squash(slot)}, {nkey[0]})) == {nr}` beside it"
     kset = set(keys)
     for key in kset:
         if key[:-1] and key[:-1] not in kset:
@@ -7062,9 +7317,10 @@ def range_lens_members(cons: str, slot: str, matrix: tuple[int, int] | None = No
     return keys, None
 
 
-def range_lens_counts(cons: str, slot: str) -> dict[tuple[int, ...], int]:
-    """{member key: N} of the length facts `cons` of a range atom over structures when `range_lens_members` accepts them (else empty): the N of each `len(member(<chain>, j)) == N`."""
-    keys, why = range_lens_members(cons, slot, scalar_arrays=True)
+def range_lens_counts(cons: str, slot: str, nested: bool = False) -> dict[tuple[int, ...], int]:
+    """{member key: N} of the length facts `cons` of a range atom over structures when `range_lens_members` accepts them (else empty): the N of each `len(member(<chain>, j)) == N`.  `nested`: the
+    element may be a matrix with its two-level length fact (`range_lens_members`' `nested_out`; the two sites that tie a row's bound variables to the facts)."""
+    keys, why = range_lens_members(cons, slot, scalar_arrays=True, nested_out={} if nested else None)
     if why is not None or keys is None:
         return {}
     out: dict[tuple[int, ...], int] = {}
@@ -7074,6 +7330,18 @@ def range_lens_counts(cons: str, slot: str) -> dict[tuple[int, ...], int]:
         if key is not None:
             out[key] = int(m.group("n"))
     return out
+
+
+def range_lens_nested(cons: str, slot: str) -> dict[tuple[int, ...], tuple[int, int]]:
+    """{(0,): (R, C)} of the two-level length fact of the matrix element of a range (`range_lens_members`' `nested_out`), empty when `cons` has none or is not accepted."""
+    out: dict[tuple[int, ...], tuple[int, int]] = {}
+    keys, why = range_lens_members(cons, slot, scalar_arrays=True, nested_out=out)
+    return out if why is None and keys is not None else {}
+
+
+def nested_block_key(member: int) -> tuple:
+    """The `_block_key` of the block `member(loc(member(<slot>, member), j), 0)` a three-binder row's third bound variable indexes: the first index step is the row's SECOND binder (position 1)."""
+    return (((member, 1),), 0)
 
 
 def member_chain(b: str) -> tuple[str, list[int]] | None:
@@ -7120,9 +7388,9 @@ def block_member_index(b: str) -> int | None:
     return ch[1][-1] if ch else None
 
 
-def range_lens_problem(cons: str, cell: str, matrix: tuple[int, int] | None = None, scalar_arrays: bool = False) -> str | None:
-    """Why `cons` is not the length facts of a range atom over structures (`range_lens_members`), or None."""
-    return range_lens_members(cons, cell, matrix, scalar_arrays)[1]
+def range_lens_problem(cons: str, cell: str, matrix: tuple[int, int] | None = None, scalar_arrays: bool = False, nested: bool = False) -> str | None:
+    """Why `cons` is not the length facts of a range atom over structures (`range_lens_members`), or None.  `nested`: the element may be a matrix with its two-level length fact."""
+    return range_lens_members(cons, cell, matrix, scalar_arrays, nested_out={} if nested else None)[1]
 
 
 def _mentions_name(text: str, name: str) -> bool:
@@ -7496,7 +7764,7 @@ def range_atom_row_problem(kw: str, guard: str | None, q, perm_formals: set[str]
         return None  # the well-formedness of a pointer element, with its pointee's length facts when it points to a structure (audit round C1, finding 4)
     if recv is None and len(sides) == 1 and "len(member(" in cs:
         # decision 0064 item 7: the length facts of the elements of a range of structures, one quantifier over the slots with the slot as its trigger
-        return range_lens_problem(cs, cell, scalar_arrays=True)
+        return range_lens_problem(cs, cell, scalar_arrays=True, nested=True)
     if len(sides) == 1:
         if re.fullmatch(cells + r"\.d_" + IDENT, cs):
             return None
@@ -7531,6 +7799,31 @@ def array_global_counts(src: Source, decls: list[Decl]) -> dict[str, int]:
                 out.setdefault(m.group(1), int(q["hi"]))
             elif q and m and q["lo"] == "0" and "len(member(" in q["cons"]:
                 out.setdefault(m.group(1), int(q["hi"]))  # an array of structures: its group starts with the length facts (decision 0064 item 9)
+    return out
+
+
+# Question 373 (a) and (b) (the fourth session's lint step, Task C): the row of an array global's block in a contract was tied to the global's COUNT only (`block_row_problem`: `arrays[g] == N`).
+# `_GB_ARRAY_FIELDS[g]` is the field suffix of the global's elements read from the first row of its group in `program_start` (the value permission `acc(loc(GB_g(), k).v_<t>)`), and None for a
+# global whose group starts with length facts (an array of structures or a matrix: its cells are reached through leaf receivers, never as `loc(GB_g(), k).f` of a single bound variable).
+# Set per unit by `lint_vpr`; consulted ONLY to refuse a one-binder row whose field is not the array's own, or that reads the slots of an aggregate array as cells.  TIGHTENS.
+_GB_ARRAY_FIELDS: dict[str, str | None] = {}
+
+
+def array_global_fields(src: Source, decls: list[Decl]) -> dict[str, str | None]:
+    """{array global: the field suffix of its elements, or None for an array of structures or a matrix}, as `array_global_counts` reads the first row of each group of `program_start`."""
+    out: dict[str, str | None] = {}
+    for d in decls:
+        if d.kind != "method" or d.name != PROGRAM_START:
+            continue
+        for kw, _ln, text in clause_texts(src, d):
+            q = parse_block_row(text) if kw == "ensures" else None
+            m = GB_TERM_RE.match(q["b"]) if q else None
+            if q and m and q["lo"] == "0":
+                fm = re.fullmatch(rf"acc\(loc\({re.escape(q['b'])},{re.escape(q['k'])}\)\.v_(?P<t>[\w$']+)\)", q["cons"])
+                if fm:
+                    out.setdefault(m.group(1), fm.group("t"))
+                elif "len(member(" in q["cons"]:
+                    out.setdefault(m.group(1), None)
     return out
 
 
@@ -7633,6 +7926,8 @@ def bound_locals(src: Source, d: Decl, decls: list[Decl], gbs: set[str], arrays:
     # literal or a Viper variable>)`, assigned once, with Y a root (a formal, a result, a structure local from an allocation or a temporary assigned once), is a root for chains
     # (`t_k := loc(member(t, k), 0)`, the copied leaf's block): the copy's source-flags row is judged over that member, whose count is the allocation's own (`member_counts`)
     slot_roots: set[str] = set()
+    # (audit round L3, finding 3: question 390's shape 1, an element copy whose source is an element of a GLOBAL array of structures, was admitted here by rooting the decay local `ga_g := loc(GB_g(), 0)`;
+    # that admission made kept-flag-shaped rows clean beyond the one row it was for, so it is TAKEN BACK WHOLE: the shape is an accepted program whose Viper the lint refuses, listed)
     for x, rhs in list(single.items()):
         sm = ELEMENT_SLOT_RHS_RE.match(rhs)
         if x not in roots and sm is not None and sm.group("y") == sm.group("o") and sm.group("y") in roots:
@@ -7766,6 +8061,15 @@ def block_row_problem(kw: str, guard: str | None, q: dict[str, str], gbs: set[st
         return f"the method states no `len({q['b']}) == {n}`: the count of a member's rows is the one its facts state"
     cell = q.get("recv") or f"loc({q['b']},{q['k']})"  # a leaf row's receiver (decision 0064 items 9 and 17), else the slot
     cons = q["cons"]
+    if bt[0] == "gb" and "recv" not in q and bt[1] in _GB_ARRAY_FIELDS:
+        # question 373 (a), (b): the cell of a one-binder row over an array global's block is of the array's own field, and an array of structures or a matrix has no such cell
+        own = _GB_ARRAY_FIELDS[bt[1]]
+        for f in re.findall(rf"{re.escape(cell)}\.[vd]_({IDENT})", cons):
+            if own is None:
+                return (f"`{bt[1]}` is an array of structures or a matrix: a one-binder row over its slots as cells has no rule (question 373 (a): its cells are the leaves of the "
+                        "elements, rows with a leaf receiver or a bound variable per index step)")
+            if f != own:
+                return f"the row's field is `_{f}`, not `_{own}`, the field of the elements of `{bt[1]}` in `program_start` (question 373 (b))"
     pm = re.search(rf"{re.escape(cell)}\.v_(ptr_[\w$']+)", cons)
     if pm and q.get("raw") and _std_type_range(q["raw"], cell, pm.group(1)):
         return None  # the leaf of a pointer to a structure: WF and the guarded length facts, possibly with a quantifier (finding 1)
@@ -10555,22 +10859,359 @@ def lint_pf_rows(src: Source, decls: list[Decl], by_line: dict[int, list[MapEntr
                 add(n, f"a body line of `function {d.name}` that begins an application of itself needs the `termination.failed` entry of that call")
 
 
+# Question 380 (the fourth session's lint step, Task C): an UNQUANTIFIED length fact `len(member(<term>, k)) == N` of a contract, an `assert` or a loop invariant was not inspected by any rule (the
+# rules read the quantified conjuncts and the guarded well-formedness row as one text); a count of an array member that no allocation of the unit states passed (measured: `== 4` -> `== 5` and
+# `== 1` -> `== 2` on `scripts/testdata/part_d/load_array_read.vpr`).  The count is tied to the unit's own pinned allocations: a fact other than `== 1` must be one that a trusted allocation
+# (`alloc_*`, `zero_arr_*`) states for the same member index `k`.  The lint cannot know a formal's type, so the tie is by (k, N) over every allocation of the unit, as the matrix pairs' tie is by
+# number (listed as weaker than the table keyed by type: a count of another structure at the same member index passes).  TIGHTENS: it refuses lines that no rule refused, and admits nothing.
+_LEN_MEMBER_RE = re.compile(r"len\(member\(")
+_ALLOC_LIKE_PREFIXES = (ALLOC_PREFIX, ARR_ZERO_PREFIX)
+
+
+def _count_source_decl(d: Decl) -> bool:
+    """A method whose own clauses the rule does not read: a trusted allocation (`alloc_*`, `zero_arr_*`: the source of the counts) and `program_start` (its groups have their own rules)."""
+    return d.kind == "method" and (d.name.startswith(_ALLOC_LIKE_PREFIXES) or d.name == "program_start")
+
+
+def _len_member_facts(norm: str, everywhere: bool = False) -> list[tuple[int, int]]:
+    """(k, N) for each `len(member(<term>, k)) == N` with literal k and N in the normalized text `norm`, that stands before the line's first `forall` (a fact under a quantifier is the length
+    fact of a range's or a block's elements, which `range_lens_members` and `lint_index_length_facts` tie to their own sources)."""
+    out: list[tuple[int, int]] = []
+    cut = -1 if everywhere else norm.find("forall")
+    for m in _LEN_MEMBER_RE.finditer(norm):
+        if 0 <= cut < m.start():
+            continue
+        depth = 0
+        comma = -1
+        j = m.end()
+        while j < len(norm):
+            c = norm[j]
+            if c == "(":
+                depth += 1
+            elif c == ")":
+                if depth == 0:
+                    break
+                depth -= 1
+            elif c == "," and depth == 0:
+                comma = j
+            j += 1
+        else:
+            continue
+        k = norm[comma + 1:j] if comma >= 0 else ""
+        tail = re.match(r"\)\)==([0-9]+)(?![0-9\w$'])", norm[j:])
+        if k.isdigit() and tail is not None:
+            out.append((int(k), int(tail.group(1))))
+    return out
+
+
+def lint_contract_length_counts(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Question 380: every `len(member(<term>, k)) == N` with N other than 1 outside the unit's allocations is a (k, N) that some `alloc_*` or `zero_arr_*` method of the unit states (under a quantifier too: the allocations state them for their elements).  A fact under a quantifier of the line itself is not read."""
+    pinned: set[tuple[int, int]] = set()
+    for d in decls:
+        if d.kind == "method" and d.name.startswith(_ALLOC_LIKE_PREFIXES):
+            for ln in range(d.line, (d.end_line or d.line) + 1):
+                pinned.update(_len_member_facts(norm_viper(src.code[ln - 1]), True))
+    if not pinned:
+        return  # the encoder emits an allocation stating the member lengths for every structure type of the unit (decision 0063 item 15), so real text with such a fact has its source; a hand-built text of one contract has none to tie to
+    for d in decls:
+        if d.kind != "method" or _count_source_decl(d):
+            continue
+        for ln in range(d.line, (d.end_line or d.line) + 1):
+            for k, n in _len_member_facts(norm_viper(src.code[ln - 1])):
+                if n != 1 and (k, n) not in pinned:
+                    add(ln, f"`len(member(<term>, {k})) == {n}`: no allocation of the unit states {n} elements for a member {k} (question 380: a length fact of a contract is one of the "
+                            "unit's pinned allocations' own counts)")
+
+
+def lint_body_index_rows(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Question 379 (the fourth session's lint step, Task C): the rows with a bound variable per index step of a loop invariant and of the marked `assert` and `exhale` rows of a body, over the range of
+    a pointer the method's own `requires` or `ensures` give length facts for (the same base and first range), are tied to those facts the way `lint_index_length_facts` ties the clauses' own rows:
+    each inner bound variable ranges over exactly the count that the block it indexes has in the facts (a row over `j < 4` for a row of three cells was accepted).  A row whose base and first
+    range no clause of the method gives facts for is not read here (a local's rows are tied to its allocation).  TIGHTENS: the facts are read as `lint_index_length_facts` reads them and nothing
+    is admitted."""
+    for d in decls:
+        if d.kind != "method" or not d.has_body or d.name.startswith((ARR_ALLOC_PREFIX, ARR_ZERO_PREFIX, ARR_COPY_PREFIX, ALLOC_PREFIX)) or d.name == PROGRAM_START:
+            continue
+        have: dict[tuple[str, str, str], dict[tuple, set[int]]] = {}
+        for n in range(d.line, d.body_line):
+            m = QUANT_STMT_RE.match(src.code[n - 1])
+            if m is None or m.group("kw") not in ("requires", "ensures"):
+                continue
+            _g, body = split_guard(m.group("rest"))
+            ir = parse_index_row(body) if body is not None else None
+            if ir is None:
+                continue
+            key = (ir.x, ir.ranges[0][0], ir.ranges[0][1])
+            shape = index_row_shape(ir)
+            if shape is not None and shape[0] == "lens" and (len(ir.binders) >= 2 or int(shape[1].split(":")[1]) != 1):
+                j, count = (int(v) for v in shape[1].split(":"))
+                have.setdefault(key, {}).setdefault(_block_key(ir, len(ir.steps), j), set()).add(count)
+            if shape is None and len(ir.binders) == 1 and not ir.steps and not ir.extras:
+                for lkey, lcount in range_lens_counts(ir.cons, f"loc(block_of({ir.x}),{ir.binders[0]})", nested=True).items():
+                    if len(lkey) == 1 and lcount != 1:
+                        have.setdefault(key, {}).setdefault(_block_key(ir, 0, lkey[0]), set()).add(lcount)
+                for nkey, (nr, nc) in range_lens_nested(ir.cons, f"loc(block_of({ir.x}),{ir.binders[0]})").items():
+                    have.setdefault(key, {}).setdefault(nested_block_key(nkey[0]), set()).add(nc)
+                    have.setdefault(key, {}).setdefault(_block_key(ir, 0, nkey[0]), set()).add(nr)
+        if not have:
+            continue
+        for n in range(d.body_line + 1, d.end_line + 1):
+            m = QUANT_STMT_RE.match(src.code[n - 1])
+            if m is None or m.group("kw") not in ("assert", "exhale", "invariant"):
+                continue
+            _g, body = split_guard(m.group("rest"))
+            ir = parse_index_row(body) if body is not None else None
+            if ir is None or len(ir.binders) < 2:
+                continue
+            facts = have.get((ir.x, ir.ranges[0][0], ir.ranges[0][1]))
+            if facts is None:
+                continue
+            pos = {b: i for i, b in enumerate(ir.binders)}
+            for p, (lit, idx) in enumerate(ir.steps):
+                if idx == "0":
+                    continue
+                want = int(ir.ranges[pos[idx]][1]) if re.fullmatch(r"[0-9]+", ir.ranges[pos[idx]][1]) else -1
+                if want not in facts.get(_block_key(ir, p, lit), set()):
+                    add(n, f"the row ranges `{idx}` over `0 <= {idx} && {idx} < {ir.ranges[pos[idx]][1]}`, which no length fact of this method's `requires` or `ensures` states for the block `member(<place>, {lit})` "
+                           f"it indexes (question 379: the rows of a loop invariant and of the body's marked rows are tied to the range's length facts)")
+                    break
+
+
+_GA_DECAY_RE = re.compile(rf"^\s*(?P<y>{IDENT})\s*:=\s*loc\(\s*(?P<g>GB_[\w$']+)\(\)\s*,\s*0\s*\)\s*$")
+
+
+def lint_body_global_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Question 373 (a), (b) for the body (the fourth session's lint step; audit round A1's finding 5 read: the row over the block of the decay local `ga_g := loc(GB_g(), 0)` in a loop invariant, an
+    `assert` or an `exhale`): a cell `loc(block_of(ga_g), <index>).v_t` or `.d_t` of an array global is of the array's own field `t` (`_GB_ARRAY_FIELDS`), and the slots of an array of structures or of a
+    matrix are no cells at all.  TIGHTENS: nothing is admitted."""
+    for d in decls:
+        if d.kind != "method" or not d.has_body or d.name == PROGRAM_START or d.name.startswith(_ALLOC_LIKE_PREFIXES):
+            continue
+        decay: dict[str, str] = {}
+        for n in range(d.body_line + 1, d.end_line + 1):
+            m = _GA_DECAY_RE.match(src.code[n - 1])
+            if m is not None and m.group("g") in _GB_ARRAY_FIELDS:
+                decay[m.group("y")] = m.group("g")
+        if not decay:
+            continue
+        for n in range(d.body_line + 1, d.end_line + 1):
+            code = norm_viper(src.code[n - 1])
+            for y, g in decay.items():
+                for m in re.finditer(rf"loc\(block_of\({re.escape(y)}\),(?:[^()]|\([^()]*\))*\)\.[vd]_({IDENT})", code):
+                    own = _GB_ARRAY_FIELDS[g]
+                    if own is None:
+                        add(n, f"`{g}` is an array of structures or a matrix: a cell `loc(block_of({y}), <index>).{m.group(0).rsplit('.', 1)[1]}` over its slots has no rule (question 373 (a), in the body)")
+                    elif m.group(1) != own:
+                        add(n, f"the cell of `{y}` is of the field `_{m.group(1)}`, not `_{own}`, the field of the elements of `{g}` in `program_start` (question 373 (b), in the body)")
+
+
+_RANGE_ROW_RE = re.compile(r"(?P<lo>-?[0-9]+)<=(?P<c>[^<>=&|]+?\.v_(?P<t>[A-Za-z_$][\w$']*))&&(?P=c)<=(?P<hi>-?[0-9]+)")
+
+
+def lint_integer_range_consistency(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Audit round A1, finding 4 (lint item 2's residue; the fourth session's Task C): an integer field that has no fixed range of its own in `VIEW_INT_RANGES` (an enumeration's `enum_<n>_<name>`, whose
+    own range the Viper does not state in one place) is stated with ONE range across the unit: the witness is the unit's other rows of the same field (`G1.cpp`'s enumeration is stated in `program_start`
+    for a scalar global, an array and a structure leaf).  A row whose range differs from the unit's most common one for that field (the first in line order on a tie) is refused.  A field stated once has
+    no witness and stays as `_own_int_range` reads it (an enumeration: `lo <= 0 <= hi`).  TIGHTENS: nothing is admitted."""
+    seen: dict[str, dict[tuple[int, int], list[int]]] = {}
+    for n, code in enumerate(src.code, start=1):
+        if ".v_" not in code:
+            continue
+        for m in _RANGE_ROW_RE.finditer(norm_viper(code)):
+            t = m.group("t")
+            if t in VIEW_INT_RANGES or t.startswith("ptr_") or t == "bool":
+                continue
+            seen.setdefault(t, {}).setdefault((int(m.group("lo")), int(m.group("hi"))), []).append(n)
+    for t, ranges in seen.items():
+        if len(ranges) < 2:
+            continue
+        keep = max(ranges, key=lambda r: (len(ranges[r]), -min(ranges[r])))
+        for r, lines in ranges.items():
+            if r != keep:
+                for n in lines:
+                    add(n, f"the range `{r[0]} <= v_{t} <= {r[1]}` is not the `{keep[0]} <= v_{t} <= {keep[1]}` that the rest of the unit states for this field (audit round A1, finding 4)")
+
+
+def lint_duplicate_quantified_clauses(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Question 373 (c) (the fourth session's lint step, Task C): a method states each quantified permission or fact row of its `requires` (and of its `ensures`) once.  The contract rows of an array
+    were judged one by one, so a doubled field (`acc(F.d_int)` twice and no `acc(F.v_int)`: the auditor's mutant A5) lints clean; two clauses of one kind that are the same normalized quantified row
+    are refused (a row with a length fact is not read: it is stated again by a second atom of one global).  The allocations and `program_start` (own group rules) are not read.  TIGHTENS: it refuses text no rule refused and admits nothing."""
+    for d in decls:
+        if d.kind != "method" or _count_source_decl(d) or d.name.startswith((ARR_COPY_PREFIX, ROW_ALLOC_PREFIX, ROW_ZERO_PREFIX)):
+            continue
+        seen: dict[tuple[str, str], int] = {}
+        for kw, n, text in clause_texts(src, d):
+            if kw not in ("requires", "ensures") or not text.lstrip().startswith("forall") or "len(" in text:
+                continue  # the length facts of a range are stated again by a contract read's `f__wf` framing and by a second atom of the same global: measured on the regeneration
+            key = (kw, norm_viper(text))
+            if key in seen:
+                add(n, f"this quantified `{kw}` row of `{d.name}` is the same row as the one at line {seen[key]}: a method states each quantified row of a kind once (question 373 (c): a doubled field)")
+            else:
+                seen[key] = n
+
+
+def _allocation_variants(src: Source, decls: list[Decl]) -> list[frozenset[str]]:
+    """The groups of the unit's structure allocations (`struct_<n>_<tag>`) that give the same effective tables (`scalar_array_members`, `element_array_members`: a member key that two
+    allocations state with two pairs is read from the selected allocation only), one group per different table.  A unit with no such collision has one group: every allocation, selected
+    alone, gives the table the whole unit gives."""
+    global _ONLY_ALLOC
+    names = [d.name[len(ALLOC_PREFIX):] for d in decls
+             if d.kind == "method" and d.name.startswith(ALLOC_PREFIX) and STRUCT_ALLOC_RE.match(d.name[len(ALLOC_PREFIX):])]
+    groups: dict[str, set[str]] = {}
+    try:
+        for n in names:
+            _ONLY_ALLOC = frozenset({n})
+            sig = repr((sorted(scalar_array_members(src, decls).items()), sorted(element_array_members(src, decls)[0].items())))
+            groups.setdefault(sig, set()).add(n)
+    finally:
+        _ONLY_ALLOC = None
+    return [frozenset(g) for _sig, g in sorted(groups.items())]
+
+
+_RECEIVER_CALL_RE = re.compile(r"(?<![\w$'])(?:block_of|member|offset_of|lvloc)\(|(?=GB_[\w$']+\(\))")
+
+
+def _balanced_first_argument(text: str, start: int) -> str:
+    """The first argument of the call whose `(` is just before `start` in `text` (up to the top-level comma or the closing parenthesis)."""
+    depth = 0
+    for i in range(start, len(text)):
+        c = text[i]
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            if depth == 0:
+                return text[start:i]
+            depth -= 1
+        elif c == "," and depth == 0:
+            return text[start:i]
+    return text[start:]
+
+
+def _receiver_of_line(code: str) -> str:
+    """The RECEIVER a line of Viper speaks about, for `lint_vpr`'s tied groups: the first argument of the line's first `block_of(`, `member(`, `offset_of(` or `lvloc(`, reduced to its root: a
+    range's element slot `loc(block_of(X), k)` and a nested structure's slot `loc(member(X, k), 0)` to X, `loc(GB_g(), 0)` and `GB_g()` to `GB_g`, a pointer LOADED through a field
+    (`<term>.v_ptr_struct_<n>_<tag>`) stays whole (the field's suffix types it), a variable is itself.  A line with no such call has the empty receiver."""
+    norm = norm_viper(code)
+    m = _RECEIVER_CALL_RE.search(norm)
+    if m is None:
+        return ""
+    term = _balanced_first_argument(norm, m.end()) if not norm.startswith("GB_", m.end()) else norm[m.end():].split("()", 1)[0] + "()"
+    for _ in range(12):
+        if (r := re.fullmatch(r"loc\(block_of\((.*)\),[^()]*(?:\([^()]*\))?[^()]*\)", term)) is not None:
+            term = r.group(1)
+        elif (r := re.fullmatch(r"block_of\((.*)\)", term)) is not None:
+            term = r.group(1)
+        elif (r := re.fullmatch(r"loc\((member\(.*\)),[^,()]*\)", term)) is not None and ".v_ptr_" not in term:
+            term = _balanced_first_argument(r.group(1), len("member("))
+        elif (r := re.fullmatch(r"loc\((GB_[\w$']+)\(\),[^()]*\)", term)) is not None:
+            return r.group(1)
+        elif (r := re.fullmatch(r"(GB_[\w$']+)\(\)", term)) is not None:
+            return r.group(1)
+        elif (r := re.fullmatch(r"member\((.*)", term)) is not None:
+            term = _balanced_first_argument(term, len("member("))
+        else:
+            break
+    return term
+
+
 def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
              map_name: str | None = None) -> list[str]:
-    """Problems of one Viper file with its position map (None: the map is missing)."""
+    """Problems of one Viper file with its position map (None: the map is missing).  A unit whose structure allocations hold two or more
+    different tables of array members (the number-keyed tables `scalar_array_members`, `element_array_members`: a member key that two allocations state with two pairs) is judged once
+    per table (`_ONLY_ALLOC`), and the runs are combined by TIED GROUP, not by line (record 0064 item 17, the table keyed by type): a group is (the declaration, the RECEIVER of the line,
+    `_receiver_of_line`), every line of the declaration that speaks about that receiver, its length facts, its rows and its exit rows alike; a group is explained when ONE table's run
+    reports no problem on any line of it, and then none of its lines is a problem; a group that no table explains is reported as the run with the fewest problems in it reports it.  Two
+    receivers of one method (p: T*, q: T9*) are two groups, each cleared by its own table; one receiver whose requires state T's count and whose ensures state T9's is one group that no
+    table clears.  A unit with no collision is one run and the problems are that run's, as before."""
+    global _ONLY_ALLOC
+    src = split_source(text)
+    decls = declarations(src)
+    variants = _allocation_variants(src, decls)
+    if len(variants) < 2:
+        return _lint_vpr_once(text, map_text, name, map_name)
+    runs: list[list[str]] = []
+    try:
+        for v in variants:
+            _ONLY_ALLOC = v
+            runs.append(_lint_vpr_once(text, map_text, name, map_name))
+    finally:
+        _ONLY_ALLOC = None
+    prefix = re.compile(re.escape(name) + r":([0-9]+): ")
+
+    def decl_of(line: int) -> str:
+        for d in decls:
+            if d.line <= line <= (d.end_line or d.line):
+                return d.name
+        return ""
+
+    def group_of(line: int) -> tuple[str, str]:
+        return decl_of(line), _receiver_of_line(src.code[line - 1]) if 1 <= line <= len(src.code) else ""
+
+    # the groups with a problem in some run, and each run's problems per group
+    per_run: list[dict[tuple[str, str], list[str]]] = []
+    for r in runs:
+        d: dict[tuple[str, str], list[str]] = {}
+        for x in r:
+            m = prefix.match(x)
+            d.setdefault(group_of(int(m.group(1))) if m else ("", "<no line>"), []).append(x)
+        per_run.append(d)
+    out: list[str] = []
+    # Audit round L3, finding 1 (FAIL CLOSED): a run's silence about rows it did not READ is no explanation.  `lint_globals` reads the rows of `program_start` group by group and, at a group it cannot
+    # read under the run's table, stops (`array_global_group`: "one report: the rest of the rows are not read"), so the lines of `program_start` after the first problem a run reports there are
+    # UNREAD by that run.  A group of `program_start` is cleared only by a run that READ every line of it (all before the run's first problem in `program_start`) and reports no problem in it; a group
+    # that no run reads and clears is reported (the problems of the run that read it with the fewest, or, when no run read it, a line that says so).
+    ps_decl = next((d for d in decls if d.kind == "method" and d.name == PROGRAM_START), None)
+    ps_stop: list[int] = []
+    for r in runs:
+        lines = [int(m.group(1)) for x in r if (m := prefix.match(x))]
+        inside = [ln for ln in lines if ps_decl is not None and ps_decl.line <= ln <= (ps_decl.end_line or ps_decl.line)]
+        ps_stop.append(min(inside) if inside else 1 << 60)
+    ps_lines: dict[tuple[str, str], list[int]] = {}
+    if ps_decl is not None:
+        for ln in range(ps_decl.line, (ps_decl.end_line or ps_decl.line) + 1):
+            if src.code[ln - 1].strip():
+                ps_lines.setdefault(group_of(ln), []).append(ln)  # the lines with no receiver (a row that names no block, `ensures false`, the header, `decreases _`) are one group of their own
+    for g in sorted({g for d in per_run for g in d} | set(ps_lines)):
+        counts = [len(d.get(g, [])) for d in per_run]
+        if g in ps_lines:
+            last = max(ps_lines[g])
+            read = [i for i in range(len(runs)) if last < ps_stop[i] or (counts[i] and min(ps_lines[g]) <= ps_stop[i])]
+            clear = [i for i in read if counts[i] == 0 and last < ps_stop[i]]
+            if clear:
+                continue  # a table's run read every line of the group and found no problem
+            shown = [i for i in read if counts[i]] or [i for i in range(len(runs)) if counts[i]]
+            if shown:
+                best = min(shown, key=lambda i: counts[i])
+                out.extend(per_run[best][g])
+            if not any(counts[i] for i in read) or not shown:
+                out.append(f"{name}:{min(ps_lines[g])}: the rows of this `program_start` group (receiver `{g[1]}`) are read by no table's run: every run stops reading `program_start` at a group it cannot read "
+                           "(`array_global_group`: the rest of the rows are not read) before this group is complete, so none explains it (audit round L3, finding 1: a silent run is not an explanation)")
+            continue
+        if 0 in counts:
+            continue  # one table explains every line of the group
+        out.extend(per_run[counts.index(min(counts))][g])
+    return sorted(set(out), key=lambda x: (int(m.group(1)) if (m := prefix.match(x)) else 0, x))
+
+
+def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
+                   map_name: str | None = None) -> list[str]:
+    """One run of `lint_vpr` over the tables that `_ONLY_ALLOC` lets the readers see."""
     src = split_source(text)
     problems: list[str] = []
     decls = declarations(src)
     global _MATRIX_PAIRS
     _MATRIX_PAIRS = frozenset()  # the empty set first: the unit's own pairs are computed without the previous unit's
-    _MATRIX_PAIRS = frozenset((k[0], n, m, t) for per in matrix_member_shapes(src, decls).values() for k, (n, m, t) in per.items() if len(k) == 1)  # reset for every unit
+    _shapes = matrix_member_shapes(src, decls)  # a set of pairs: the union over the allocations, no collision (the table keyed by type is `_ONLY_ALLOC`'s, for the two readers that drop a collided key)
+    _MATRIX_PAIRS = frozenset((k[0], n, m, t) for per in _shapes.values() for k, (n, m, t) in per.items() if len(k) == 1)  # reset for every unit
     global _MATRIX_CHAIN_PAIRS
-    _MATRIX_CHAIN_PAIRS = frozenset((k, n, m, t) for per in matrix_member_shapes(src, decls).values() for k, (n, m, t) in per.items() if len(k) > 1)  # reset for every unit
+    _MATRIX_CHAIN_PAIRS = frozenset((k, n, m, t) for per in _shapes.values() for k, (n, m, t) in per.items() if len(k) > 1)  # reset for every unit
     global _SCALAR_ARRAY_COUNTS, _SCALAR_ARRAY_FIELDS
     _SCALAR_ARRAY_COUNTS, _SCALAR_ARRAY_FIELDS = {}, {}
     _scalar_members = scalar_array_members(src, decls)  # reset for every unit
     _SCALAR_ARRAY_COUNTS = {k: v[0] for k, v in _scalar_members.items()}
     _SCALAR_ARRAY_FIELDS = {k: v[1] for k, v in _scalar_members.items()}
+    global _GB_ARRAY_FIELDS
+    _GB_ARRAY_FIELDS = array_global_fields(src, decls)  # reset for every unit
     global _ELEM_ARRAYS, _ELEM_LEAVES
     _ELEM_ARRAYS, _ELEM_LEAVES = {}, {}
     _ELEM_ARRAYS, _ELEM_LEAVES = element_array_members(src, decls)  # reset for every unit
@@ -10670,6 +11311,11 @@ def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
     lint_range_length_facts(src, decls, add)
     lint_block_length_facts(src, decls, add)
     lint_index_length_facts(src, decls, add)
+    lint_contract_length_counts(src, decls, add)
+    lint_duplicate_quantified_clauses(src, decls, add)
+    lint_integer_range_consistency(src, decls, add)
+    lint_body_global_cells(src, decls, add)
+    lint_body_index_rows(src, decls, add)
     has_globals, global_facts = lint_globals(src, decls, add)
     quantified = classify_quantified_lines(src, decls)
     lint_ghost_amounts(src, decls, add, quantified.wildcard_rows | frozenset(n for n, (why, wild) in pf_requires.items() if wild and why is None))

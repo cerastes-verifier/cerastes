@@ -1,0 +1,148 @@
+32	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+33	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+34	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+35	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+36	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+37	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+38	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+39	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+40	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+40	postcondition.violated	internal	p8.c	18	11	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+41	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+41	postcondition.violated	internal	p8.c	18	11	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+42	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+42	postcondition.violated	internal	p8.c	18	11	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+43	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+43	postcondition.violated	internal	p8.c	18	11	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+44	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+44	postcondition.violated	internal	p8.c	18	11	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+45	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+45	postcondition.violated	internal	p8.c	18	11	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+46	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+46	postcondition.violated	internal	p8.c	18	11	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+47	not.wellformed	internal	p8.c	18	11	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+47	postcondition.violated	internal	p8.c	18	11	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+52	not.wellformed	internal	p8.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+52	postcondition.violated	internal	p8.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+53	not.wellformed	internal	p8.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+53	postcondition.violated	internal	p8.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+54	not.wellformed	internal	p8.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+54	postcondition.violated	internal	p8.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+55	not.wellformed	internal	p8.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+55	postcondition.violated	internal	p8.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+56	not.wellformed	internal	p8.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+56	postcondition.violated	internal	p8.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+57	not.wellformed	internal	p8.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+57	postcondition.violated	internal	p8.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+58	not.wellformed	internal	p8.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+58	postcondition.violated	internal	p8.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+63	not.wellformed	internal	p8.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+63	postcondition.violated	internal	p8.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+64	not.wellformed	internal	p8.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+64	postcondition.violated	internal	p8.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+65	not.wellformed	internal	p8.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+65	postcondition.violated	internal	p8.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+66	not.wellformed	internal	p8.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+66	postcondition.violated	internal	p8.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+67	not.wellformed	internal	p8.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+67	postcondition.violated	internal	p8.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+68	not.wellformed	internal	p8.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+68	postcondition.violated	internal	p8.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+69	not.wellformed	internal	p8.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+69	postcondition.violated	internal	p8.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+70	not.wellformed	internal	p8.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+70	postcondition.violated	internal	p8.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+71	not.wellformed	internal	p8.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+71	postcondition.violated	internal	p8.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+72	not.wellformed	internal	p8.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+72	postcondition.violated	internal	p8.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+73	not.wellformed	internal	p8.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+73	postcondition.violated	internal	p8.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+78	not.wellformed	internal	p8.c	13	17	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+78	postcondition.violated	internal	p8.c	13	17	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+79	not.wellformed	internal	p8.c	13	17	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+79	postcondition.violated	internal	p8.c	13	17	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+80	not.wellformed	internal	p8.c	13	17	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+80	postcondition.violated	internal	p8.c	13	17	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+81	not.wellformed	internal	p8.c	13	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+81	postcondition.violated	internal	p8.c	13	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+82	not.wellformed	internal	p8.c	13	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+82	postcondition.violated	internal	p8.c	13	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+83	not.wellformed	internal	p8.c	13	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+83	postcondition.violated	internal	p8.c	13	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+84	not.wellformed	internal	p8.c	13	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+84	postcondition.violated	internal	p8.c	13	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+85	not.wellformed	internal	p8.c	13	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+85	postcondition.violated	internal	p8.c	13	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+86	not.wellformed	internal	p8.c	13	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+86	postcondition.violated	internal	p8.c	13	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+87	not.wellformed	internal	p8.c	13	27	internal check: well-formedness of the trusted contract of program_start for `gq`
+87	postcondition.violated	internal	p8.c	13	27	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+88	not.wellformed	internal	p8.c	13	31	internal check: well-formedness of the trusted contract of program_start for `gq`
+88	postcondition.violated	internal	p8.c	13	31	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+89	not.wellformed	internal	p8.c	13	34	internal check: well-formedness of the trusted contract of program_start for `gq`
+89	postcondition.violated	internal	p8.c	13	34	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+90	not.wellformed	internal	p8.c	13	40	internal check: well-formedness of the trusted contract of program_start for `gq`
+90	postcondition.violated	internal	p8.c	13	40	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+91	not.wellformed	internal	p8.c	13	44	internal check: well-formedness of the trusted contract of program_start for `gq`
+91	postcondition.violated	internal	p8.c	13	44	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+92	not.wellformed	internal	p8.c	13	47	internal check: well-formedness of the trusted contract of program_start for `gq`
+92	postcondition.violated	internal	p8.c	13	47	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+93	not.wellformed	internal	p8.c	13	53	internal check: well-formedness of the trusted contract of program_start for `gq`
+93	postcondition.violated	internal	p8.c	13	53	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+94	not.wellformed	internal	p8.c	13	57	internal check: well-formedness of the trusted contract of program_start for `gq`
+94	postcondition.violated	internal	p8.c	13	57	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+95	not.wellformed	internal	p8.c	13	60	internal check: well-formedness of the trusted contract of program_start for `gq`
+95	postcondition.violated	internal	p8.c	13	60	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+96	not.wellformed	internal	p8.c	13	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+96	postcondition.violated	internal	p8.c	13	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+97	not.wellformed	internal	p8.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gh`
+97	postcondition.violated	internal	p8.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gh`
+98	not.wellformed	internal	p8.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gh.v`
+98	postcondition.violated	internal	p8.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gh.v`
+99	not.wellformed	internal	p8.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gh.v`
+99	postcondition.violated	internal	p8.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gh.v`
+100	not.wellformed	internal	p8.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gh.v`
+100	postcondition.violated	internal	p8.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gh.v`
+101	not.wellformed	internal	p8.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gh.v`
+101	postcondition.violated	internal	p8.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gh.v`
+102	not.wellformed	internal	p8.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gh.v`
+102	postcondition.violated	internal	p8.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gh.v`
+103	not.wellformed	internal	p8.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gh.v`
+103	postcondition.violated	internal	p8.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gh.v`
+104	not.wellformed	internal	p8.c	14	25	internal check: well-formedness of the trusted contract of program_start for `gh.v`
+104	postcondition.violated	internal	p8.c	14	25	internal check: Silicon's own check of the trusted contract of program_start for `gh.v`
+105	not.wellformed	internal	p8.c	14	29	internal check: well-formedness of the trusted contract of program_start for `gh.v`
+105	postcondition.violated	internal	p8.c	14	29	internal check: Silicon's own check of the trusted contract of program_start for `gh.v`
+106	not.wellformed	internal	p8.c	14	32	internal check: well-formedness of the trusted contract of program_start for `gh.v`
+106	postcondition.violated	internal	p8.c	14	32	internal check: Silicon's own check of the trusted contract of program_start for `gh.v`
+107	not.wellformed	internal	p8.c	14	38	internal check: well-formedness of the trusted contract of program_start for `gh.v`
+107	postcondition.violated	internal	p8.c	14	38	internal check: Silicon's own check of the trusted contract of program_start for `gh.v`
+108	not.wellformed	internal	p8.c	14	42	internal check: well-formedness of the trusted contract of program_start for `gh.v`
+108	postcondition.violated	internal	p8.c	14	42	internal check: Silicon's own check of the trusted contract of program_start for `gh.v`
+109	not.wellformed	internal	p8.c	14	45	internal check: well-formedness of the trusted contract of program_start for `gh.v`
+109	postcondition.violated	internal	p8.c	14	45	internal check: Silicon's own check of the trusted contract of program_start for `gh.v`
+114	not.wellformed	internal	p8.c	16	5	internal check: well-formedness of the contract of `main`
+114	postcondition.violated	internal	p8.c	16	5	internal check: Silicon's own check of the postcondition of `main`
+125	call.precondition	internal	p8.c	16	5	internal check: Silicon's own check of the call of program_start
+127	assert.failed	out-of-bounds	p8.c	18	11	reads `gq[2]`, whose index may be outside `gq`
+128	assert.failed	permission	p8.c	18	11	reads `gq[2].n` without owning it: the object it points to may have ended
+129	assert.failed	uninitialized	p8.c	18	11	`gq[2].n` may be read here before it is given a value
+131	assert.failed	out-of-bounds	p8.c	18	11	writes `gh.v[1]`, whose index may be outside `gh.v`
+133	assert.failed	permission	p8.c	18	11	writes `gh.v[1].n` without owning it: the object it points to may have ended
+136	assert.failed	out-of-bounds	p8.c	18	11	reads `gh.v[1]`, whose index may be outside `gh.v`
+137	assert.failed	out-of-bounds	p8.c	18	11	reads `gq[2]`, whose index may be outside `gq`
+143	assert.failed	permission	p8.c	18	11	copies `gq[2].a`, whose elements the function may not hold (a callee may have kept them)
+144	assert.failed[insufficient.permission]	permission	p8.c	18	11	copies `gq[2].a`, whose elements the function may not hold (a callee may have kept them)
+145	assert.failed[insufficient.permission]	permission	p8.c	18	11	copies `gq[2].a`, whose elements the function may not hold (a callee may have kept them)
+146	assert.failed	uninitialized	p8.c	18	11	copies `gq[2]`, whose member `gq[2].a` may hold an element without a value
+147	assert.failed[insufficient.permission]	permission	p8.c	18	11	writes `gh.v[1].a` without owning every element of it: the object it belongs to may have ended
+148	assert.failed[insufficient.permission]	permission	p8.c	18	11	writes `gh.v[1].a` without owning every element of it: the object it belongs to may have ended
+149	assert.failed	internal	p8.c	18	11	internal check: the two arrays of a copy are distinct blocks
+150	call.precondition	internal	p8.c	18	11	internal check: Silicon's own check of the copy of an array member
+151	assert.failed	out-of-bounds	p8.c	19	27	reads `gh.v[1]`, whose index may be outside `gh.v`
+152	assert.failed	out-of-bounds	p8.c	19	27	reads `a[0]`, whose index may be outside `gh.v[1].a`
+153	assert.failed	permission	p8.c	19	27	reads `a[0]` without owning it: the object it points to may have ended
+154	assert.failed	uninitialized	p8.c	19	27	`a[0]` may be read here before it is given a value
+155	assert.failed	check	p8.c	19	36	this `check` may not hold
+158	assert.failed	missing-return	p8.c	21	1	control may reach the end of `main` without returning a value

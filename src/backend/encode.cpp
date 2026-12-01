@@ -513,7 +513,7 @@ private:
         {
             r.ok = false;
             r.diag = Diag::unsupported_type;
-            r.name += " (" + value_depth_text() + ")";
+            r.name += " (" + value_depth_text(r.t) + ")";
         }
         else if (r.ok && vir_value_over_limit(r.t))
         {
@@ -577,7 +577,7 @@ private:
             r.name += " (" + why + ")";
             return r;
         }
-        const VType row {array_vtype(pointee, written_as_array_declarator(pointee), true)};
+        const VType row {array_vtype(pointee, written_as_array_declarator(pointee), true, DepthSite::RowParam)};
         if (!row.ok)
         {
             r.diag = row.diag;
@@ -592,13 +592,13 @@ private:
             r.name += matrix_of_structures_text();
             return r;
         }
-        if (vir_index_depth(row.t) + 1 > kOpenIndexDepth)
+        if (vir_index_depth(row.t) + 1 > open_index_depth(DepthSite::RowParam))
         {
             r.diag = Diag::unsupported_type;
             r.name += " (a pointer to a row whose leaf paths, with the pointer's own index, have " +
                       std::string(vir_index_depth(row.t) + 1 <= kMaxIndexDepth ? "three index steps"
                                                                                : "more than three index steps") +
-                      ": " + depth_limit_text(vir_index_depth(row.t) + 1) + ")";
+                      ": " + depth_limit_text(vir_index_depth(row.t) + 1, DepthSite::RowParam) + ")";
             return r;
         }
         r.ok = true;
@@ -644,8 +644,19 @@ private:
     // `rows_ok`: a row (an element that is itself an array) is read (decision 0064 items 2 and 13, Part E).  A computed type (a typedef declaration, `typeof`, `decltype`,
     // a type operand of `sizeof`, `_Alignof` or a static assertion: array_type_reason) is read by exactly the rules an object of that type is (the session's batch GATES):
     // check.cpp has nothing to refuse for a type with no object behind it, so what the encoder accepts here is what it accepts for an object (array_type_reason passes both
-    // flags true); a row of structures (question 363), a `const` array and a leaf path past `kOpenIndexDepth` are refused by those rules.
-    VType array_vtype(a_type_ptr type, bool aggregate_elements = false, bool rows_ok = true)
+    // flags true); a row of structures (question 363), a `const` array and a leaf path past `open_index_depth(site)` are refused by those rules.
+    // The position the array type is seen at (decision 0064 item 13, "Three dimensions": each position is opened or kept closed by its own switch, `depth3_open`).
+    enum class DepthSite
+    {
+        Local,
+        RowParam,
+        StructRange,
+        Static,
+        Member,
+        Literal
+    };
+    VType array_vtype(a_type_ptr type, bool aggregate_elements = false, bool rows_ok = true,
+                      DepthSite site = DepthSite::Local)
     {
         VType r;
         r.diag = Diag::unsupported_declaration;
@@ -711,7 +722,7 @@ private:
                     return r;
                 }
             }
-            const VType row {array_vtype(elem, aggregate_elements, rows_ok)};
+            const VType row {array_vtype(elem, aggregate_elements, rows_ok, site)};
             if (!row.ok)
             {
                 r.diag = row.diag;
@@ -728,11 +739,11 @@ private:
             }
             r.ok = true;
             r.t = prog_.array_of(row.t, static_cast<unsigned long long>(arr.variant.number_of_elements));
-            if (vir_index_depth(r.t) > kOpenIndexDepth)
+            if (vir_index_depth(r.t) > open_index_depth(site))
             {
                 r.ok = false;
                 r.diag = Diag::unsupported_type;
-                r.name += " (" + depth_limit_text(vir_index_depth(r.t)) + ")";
+                r.name += " (" + depth_limit_text(vir_index_depth(r.t), site) + ")";
             }
             return r;
         }
@@ -763,15 +774,15 @@ private:
             }
             r.ok = true;
             r.t = prog_.array_of(se.t, static_cast<unsigned long long>(arr.variant.number_of_elements));
-            if (vir_index_depth(r.t) > kOpenIndexDepth)
+            if (vir_index_depth(r.t) > open_index_depth(site))
             {
                 // Decision 0064 item 2 (S48 (m)): an element structure with an array member is depth 2 (`v[i].a[j]`), a member matrix depth 3 (slice 4); past three index steps
                 r.ok = false;
                 r.diag = Diag::unsupported_type;
-                r.name += " (" + depth_limit_text(vir_index_depth(r.t)) + ")";
+                r.name += " (" + depth_limit_text(vir_index_depth(r.t), site) + ")";
                 return r;
             }
-            if (se.t.struct_type != nullptr && vir_element_arrays_not_direct(*se.t.struct_type))
+            if (se.t.struct_type != nullptr && vir_element_arrays_not_direct(*se.t.struct_type, depth3_open(site)))
             {
                 // audit round E3a, finding 3 (question 382): the element's array member is not an array of scalars standing directly in it
                 r.ok = false;
@@ -1084,7 +1095,7 @@ private:
         }
         // an element that is a verified structure is accepted for an array written with an array declarator (decision 0064 items 1 and 9, Part C2); a typedef'd or
         // computed array of structures stays rejected (array_vtype's message)
-        return array_vtype(v->type, aggregate_elements_ok(v->type));
+        return array_vtype(v->type, aggregate_elements_ok(v->type), true, DepthSite::Static);
     }
     // Whether an element that is a structure is read for the array type `t` of an object: an array written with an array declarator, or one reached through a
     // typedef, `typeof` or `decltype` that array_type_reason accepts (an object declared through such a type is the array it names).
@@ -1787,14 +1798,15 @@ private:
         {
             return "an element of a pointer to a structure with an `owning` or `ref_to_uninit` member, at any depth (M4.8, decision 0064 item 2)";
         }
-        if (vir_index_depth(st) + 1 > kOpenIndexDepth)
+        if (vir_index_depth(st) + 1 > open_index_depth(DepthSite::StructRange))
         {
             // `p[i].a[j]` is depth 2 and `p[i].m[j][k]` depth 3 (Part E, slice 4); a structure that already has three index steps leaves none for the pointer's own
             return vir_index_depth(st) + 1 <= kMaxIndexDepth
-                       ? "an element of a pointer to a structure with a leaf path of two index steps, which the element index makes three: depth 3 is built by the next step of M4.5e1e2, decision 0064 item 2"
+                       ? "an element of a pointer to a structure with a leaf path of two index steps, which the element index makes three: not built, decision 0064 item 13 (\"Three dimensions\"), the planning that follows this session decides it"
                        : "an element of a pointer to a structure with a leaf path of three index steps, which the element index would make four (M8, decision 0064 item 2)";
         }
-        if (st.is_struct() && st.struct_type != nullptr && vir_element_arrays_not_direct(*st.struct_type))
+        if (st.is_struct() && st.struct_type != nullptr &&
+            vir_element_arrays_not_direct(*st.struct_type, depth3_open(DepthSite::StructRange)))
         {
             // audit round E3a, finding 3 (question 382)
             return "an element of a pointer to a structure whose array member does not stand directly in it as an array of scalars (a by-value member structure that has an array member, `p[i].p.a[j]`, or an array member of structures or of arrays: M4.5e2, decision 0064 item 2, question 382)";
@@ -1810,13 +1822,14 @@ private:
         {
             return "has an `owning` or `ref_to_uninit` member, at any depth (M4.8, decision 0064 items 2 and 7)";
         }
-        if (vir_index_depth(st) + 1 > kOpenIndexDepth)
+        if (vir_index_depth(st) + 1 > open_index_depth(DepthSite::StructRange))
         {
             return vir_index_depth(st) + 1 <= kMaxIndexDepth
-                       ? "has a leaf path of two index steps, which the range's own index makes three: depth 3 is built by the next step of M4.5e1e2 (decision 0064 items 2 and 7)"
+                       ? "has a leaf path of two index steps, which the range's own index makes three: not built, decision 0064 item 13 (\"Three dimensions\"), the planning that follows this session decides it"
                        : "has a leaf path of three index steps, which the range's own index would make four (M8, decision 0064 items 2 and 7)";
         }
-        if (st.is_struct() && st.struct_type != nullptr && vir_element_arrays_not_direct(*st.struct_type))
+        if (st.is_struct() && st.struct_type != nullptr &&
+            vir_element_arrays_not_direct(*st.struct_type, depth3_open(DepthSite::StructRange)))
         {
             // audit round E3a, finding 3 (question 382)
             return "has an array member that does not stand directly in it as an array of scalars (a by-value member structure that has an array member, `p[i].p.a[j]`, or an array member of structures or of arrays: M4.5e2, decision 0064 items 2 and 7, question 382)";
@@ -1908,6 +1921,8 @@ private:
         // the array of a local variable of this function, a global or `static` local array, or an array member (the arrays of structures a loop invariant or measure
         // may name an element of: the lowering frames each as the place the loop or the function holds, decision 0064 item 10)
         bool named_local {false};
+        // the base is a row `m[i]` of a matrix (the second or third index step): its text is this function's own, every `[0]` in it an index the user wrote
+        bool row_base {false};
         a_variable_ptr av {decayed_array_variable(base)};
         vir::Global* ag {av != nullptr ? global_of(av) : nullptr};
         if (av != nullptr && ag != nullptr && ag->type.is_array() && rejected_globals_.count(av) == 0U)
@@ -2020,6 +2035,7 @@ private:
             {
                 return nullptr;
             }
+            row_base = true;
             named_array = row_root_named(base_expr);
             named_local = named_array;
             name = base_expr->c_text.size() > 1U && base_expr->c_text[0U] == '&' ? base_expr->c_text.substr(1U)
@@ -2160,7 +2176,8 @@ private:
             m->c_text = "&" + name + "[" + t + "]";
             // Audit round E2a, finding 10: in C a constant-index access of a global or `static` array is folded by the front end to an address constant, whose
             // text is `&g[1][0]` (the row's decay `g[1]`) or `&ga[1]`; the element is spelled as it was written (`g[1][i]`, `ga[1]`), as C++ does
-            if (av == nullptr && !named_array)
+            // A row base (`a[i][0]` of a row parameter) has no folded decay: its trailing `[0]` is an index written (a third dimension's `a[i][0][0]`)
+            if (av == nullptr && !named_array && !row_base)
             {
                 const std::string& bt {base_expr->c_text};
                 // only a matrix's (two index steps: an existing program's one-dimensional spelling is unchanged, the .vpr.map is part of its output)
@@ -10345,16 +10362,29 @@ private:
         return vir_type_is_aggregate_array(t) ||
                (t.is_struct() && t.struct_type != nullptr && vir_struct_has_aggregate_array(*t.struct_type));
     }
+    // Whether `t` is a matrix of cells: an array whose element is an array whose element is a cell (a bool, an integer, an enumeration, a pointer).  `int m[2][3]` is one; an
+    // array of structures, a cube and an array of rows of structures are not.
+    static bool vir_type_is_scalar_matrix(const vir::Type& t)
+    {
+        return t.is_array() && t.element != nullptr && t.element->is_array() && t.element->element != nullptr &&
+               !t.element->element->is_array() && !t.element->element->is_struct();
+    }
     // Decision 0064 item 2 (audit round E3a, finding 3; question 382): whether the structure `st`, as the ELEMENT of an array or of a range, has an array member that does not stand
     // directly in it as an array of scalars (cells, pointers): a by-value member structure that has an array member at any depth (`struct N { struct P p; int k; }` with
     // `struct P { int n; int a[3]; }`, `v[i].p.a[j]`), or an array member of structures or of arrays (`struct X { struct Q v[2]; }`).  This is the refusal of the checker's
     // `element_arrays_direct_scalars`, said by the encoder at the declaration, the range atom or the index before the checker can.
-    static bool vir_element_arrays_not_direct(const vir::StructType& st)
+    static bool vir_element_arrays_not_direct(const vir::StructType& st, bool matrix_ok)
     {
         for (const vir::StructMember& m : st.members)
         {
             if (m.type.is_array())
             {
+                // Decision 0064 item 13, "Three dimensions", shape (ii): a MATRIX of scalars (`T m[R][C]`: an array whose element is an array of cells) stands directly in
+                // the element, `v[i].m[j][l]`, where the position opens depth 3 (`matrix_ok`).  Every other array member of aggregates is still the question 382 rejection.
+                if (matrix_ok && vir_type_is_scalar_matrix(m.type))
+                {
+                    continue;
+                }
                 if (vir_type_is_aggregate_array(m.type))
                 {
                     return true;
@@ -10471,32 +10501,114 @@ private:
     }
     static constexpr int kMaxIndexDepth {3};
     // Slice 4 of Part E (decision 0064 items 2 and 12; the session's batch GATES) is two switches, so that closing one of them again does not cost the other.
-    // kOpenDepth3: depth 3 (an array of arrays of arrays, a matrix member of an element, an element structure with a matrix member) in a declaration, a member, a
-    // row parameter or a range.  kOpenValueDepth2: a structure VALUE whose type has a leaf path of two or more index steps (a by-value parameter or result, a
-    // literal, an argument, `return u;`, a whole-structure copy).  While one is false the encoder rejects its shapes at their C line, whatever check.cpp would do
-    // with them; true gives the encoder the behaviour it had before the constant (the shapes reach check.cpp).
-    // Commit 6 (the fourth session of M4.5e1e2) opens kOpenValueDepth2; kOpenDepth3 stays closed: depth 3 is the next session's.
-    static constexpr bool kOpenDepth3 {false};
+    // Three dimensions (decision 0064 items 2, 3 and 13), opened BY POSITION, each its own switch, so that a position that is not built is rejected by the encoder at its C
+    // line with `unsupported_type` (the tag the staging pin registers), whatever check.cpp would do with it.  The positions are the places where an array type is seen:
+    // a depth-3 shape is an array of arrays of arrays, a matrix member of an element structure, or an element structure with a matrix member.
+    //   Local:       an automatic local array of either depth-3 shape (`int c[2][3][4]`, `struct W v[2]` with `int m[2][3]`): OPEN.
+    //   RowParam:    a row parameter whose row is a matrix (`int a[][2][3]`), its ranges and its contract reads: OPEN.
+    //   StructRange: an element or a range over structures that have a matrix member (`struct W *p`, `p[e].m[j][l]`, `owns_range(p, n)`): CLOSED.
+    //   Static:      a global or `static` local of either shape: CLOSED.
+    //   Member:      a member that is a cube, or an array of structures with a matrix member: CLOSED.
+    //   Literal:     the type of an array compound literal: CLOSED (the literal is none of the positions above).
+    // kOpenValueDepth2: a structure VALUE whose type has a leaf path of two or more index steps (a by-value parameter or result, a literal, an argument, `return u;`, a
+    // whole-structure copy).  While a switch is false the encoder rejects its shapes at their C line.
+    static constexpr bool kOpenDepth3Local {true};
+    static constexpr bool kOpenDepth3RowParam {true};
+    static constexpr bool kOpenDepth3StructRange {false};
+    static constexpr bool kOpenDepth3Static {false};
+    static constexpr bool kOpenDepth3Member {false};
+    static constexpr bool kOpenDepth3Literal {false};
     static constexpr bool kOpenValueDepth2 {true};
-    // The depth the encoder opens: three with kOpenDepth3, two before it.
-    static constexpr int kOpenIndexDepth {kOpenDepth3 ? 3 : 2};
-    // The words of a depth rejection: depth 3 is the next step of M4.5e1e2 while slice 4 is closed, anything deeper is M8's.
-    static std::string depth_limit_text(int depth)
+    static constexpr bool depth3_open(DepthSite site)
     {
-        return depth <= kMaxIndexDepth
-                   ? "a leaf path of three index steps: depth 3 is built by the next step of M4.5e1e2, decision 0064 item 2"
-                   : "a leaf path of more than three index steps: M8, decision 0064 item 2";
+        switch (site)
+        {
+            case DepthSite::Local:
+                return kOpenDepth3Local;
+            case DepthSite::RowParam:
+                return kOpenDepth3RowParam;
+            case DepthSite::StructRange:
+                return kOpenDepth3StructRange;
+            case DepthSite::Static:
+                return kOpenDepth3Static;
+            case DepthSite::Member:
+                return kOpenDepth3Member;
+            case DepthSite::Literal:
+                return kOpenDepth3Literal;
+        }
+        return false;
+    }
+    // The depth the encoder opens at a position: three where the position is open, two before it.
+    static constexpr int open_index_depth(DepthSite site)
+    {
+        return depth3_open(site) ? 3 : 2;
+    }
+    // The words of a depth rejection: depth 3 at a position that is not built is decision 0064 item 13's ("Three dimensions": which positions are built), the planning
+    // that follows the three-dimension session decides it; anything deeper is M8's.
+    static std::string depth_limit_text(int depth, DepthSite site = DepthSite::Local)
+    {
+        if (depth > kMaxIndexDepth)
+        {
+            return "a leaf path of more than three index steps: M8, decision 0064 item 2";
+        }
+        const char* where {site == DepthSite::Static    ? "in a global or `static` local"
+                           : site == DepthSite::Member  ? "in a member of a structure"
+                           : site == DepthSite::Literal ? "in an array compound literal's type"
+                           : site == DepthSite::StructRange
+                               ? "over a range of structures or a pointer to a structure with a matrix member"
+                               : "here"};
+        return std::string("a leaf path of three index steps ") + where +
+               ": not built; decision 0064 item 13 (\"Three dimensions\"), the planning that follows this session decides it";
     }
     // Whether the structure VALUE of type `t` (a by-value parameter or result, a literal's or an object's value, a whole-structure copy) is closed: its type has a
     // leaf path of two or more index steps (a matrix member, an array member of structures whose elements have an array member) and kOpenValueDepth2 is false.  The
     // element copy `v[i] = v[j]` of an element with a scalar array leaf is depth 1 and not under it.
     static bool value_depth_closed(const vir::Type& t)
     {
-        return !kOpenValueDepth2 && t.is_struct() && vir_index_depth(t) >= 2;
+        return t.is_struct() && ((!kOpenValueDepth2 && vir_index_depth(t) >= 2) || vir_index_depth(t) >= 3);
     }
-    static std::string value_depth_text()
+    static std::string value_depth_text(const vir::Type& t)
     {
+        if (vir_index_depth(t) >= 3)
+        {
+            // decision 0064 item 13, "Three dimensions", "Not built at this depth": a value of three index steps, whatever kOpenValueDepth2 opens
+            return "a structure value whose type has a leaf path of three or more index steps (a cube member, a matrix member of an array of structures, an array member of structures whose elements have a matrix) as a by-value parameter, result or argument, a literal, a whole-structure copy or an initializer from an object: not built, the planning that follows the three-dimension step takes it (decision 0064 item 13, \"Three dimensions\"; item 12 keeps depth two)";
+        }
         return "a structure value whose type has a leaf path of two or more index steps (a matrix member, an array member of structures whose elements have an array member) as a by-value parameter or result, a literal, a whole-structure copy or an initializer from an object: built by the next step of M4.5e1e2, decision 0064 item 12";
+    }
+    // Question 396 (record 0064 item 13, "Three dimensions"): ONE predicate for every position that reads or writes a structure as a whole: a structure is never read or
+    // written as a whole when a leaf path through it, counted from the root object of its place, has three index steps.  `place` is the structure's address (a `MemberAddr`/`ElemAddr`
+    // chain over the root object or a pointer); its index steps are the `ElemAddr` nodes on that chain (`v[i]`, `p[i]`, `z->v[0]`: one; `*p`, `t`, `u.w`: none).  The structure's own type
+    // has `vir_index_depth(t)` of them below it.  `struct W { int m[2][3]; }` is two, so `v[i]` of an array of `struct W` is three and `w = u;` of two locals is two.  The same
+    // predicate as value_depth_closed with a place (value_depth_closed is the type alone, for the positions that have no place: a signature, a literal).
+    static int vir_place_index_steps(const Expr* place)
+    {
+        int steps {0};
+        for (int guard {0}; place != nullptr && guard < 64; ++guard)
+        {
+            if (place->kind == Expr::Kind::ElemAddr)
+            {
+                ++steps;
+                place = place->a;
+            }
+            else if (place->kind == Expr::Kind::MemberAddr)
+            {
+                place = place->a;
+            }
+            else
+            {
+                break;
+            }
+        }
+        return steps;
+    }
+    static bool whole_value_too_deep(const vir::Type& t, const Expr* place)
+    {
+        return t.is_struct() && vir_index_depth(t) + vir_place_index_steps(place) >= 3;
+    }
+    static const char* whole_value_place_text()
+    {
+        return "a structure read or written as a whole (a copy, `v[i] = v[j]`, `t = v[i]`, `v[i] = t`, `struct W t = v[i];`, a by-value argument or result, `return p[0];`) when a leaf path through it, counted from the root object of its place, has three index steps (an element of an array of structures that have a matrix member, `v[i]`, `p[i]`, `z->v[0]`): not built, the planning that follows the three-dimension step takes it; copy the cells one by one instead (decision 0064 item 13, \"Three dimensions\", question 396)";
     }
     // Question 363 (record 0064 item 13): whether `row` (the type of a matrix's row, or of the row a parameter points to) is an array whose cells are structures, so
     // that the matrix, or the row parameter, is a matrix of structures.  An array of structures whose element has an array member (`v[i].a[j]`) is not one: its
@@ -15546,7 +15658,12 @@ private:
             // its pointee; a range atom on a pointer parameter (`owns_range(a, n)`: rows, structures) is not one of these
             const bool on_global {root != nullptr && root->kind == Expr::Kind::GlobalAddr && root->global != nullptr};
             const bool plain_atom {st.atom->atom == vir::AtomKind::Owns || st.atom->atom == vir::AtomKind::Reads};
-            if (!plain_atom && !(on_global && vir::is_range_atom(st.atom->atom)))
+            // Decision 0064 item 13 (question 397): a range atom on a pointer parameter (`owns_range(p, n)`, `owns_range(a, n)`) under a guard is the same shape when its
+            // range is over structures with a matrix member or over rows that are matrices, which only the three-dimension step lets the encoder read (a no-op below depth 3:
+            // such a range is refused earlier, and the branch is dead while both positions are closed)
+            const bool param_range {(kOpenDepth3RowParam || kOpenDepth3StructRange) && !on_global &&
+                                    vir::is_range_atom(st.atom->atom)};
+            if (!plain_atom && !param_range && !(on_global && vir::is_range_atom(st.atom->atom)))
             {
                 continue;
             }
@@ -15569,7 +15686,9 @@ private:
                         (on_global && vir::is_range_atom(st.atom->atom)
                              ? (st.atom->atom == vir::AtomKind::OwnsRange ? "owns" : "reads")
                              : spelling(st.atom)) +
-                        "\" under a guard (`c == 0 || ...`, an arm of `?:`) on a structure with a matrix member or with a member array of structures that have an array member, or on a whole matrix or array of structures that have an array member (the guarded well-formedness row of such an object: M4.5e2, decision 0064 item 13, question 384)");
+                        (param_range
+                             ? "\" under a guard (`c == 0 || ...`, an arm of `?:`) over structures with a matrix member or over rows that are matrices (the guarded well-formedness row of such a range: M4.5e2, decision 0064 item 13, question 397)"
+                             : "\" under a guard (`c == 0 || ...`, an arm of `?:`) on a structure with a matrix member or with a member array of structures that have an array member, or on a whole matrix or array of structures that have an array member (the guarded well-formedness row of such an object: M4.5e2, decision 0064 item 13, question 384)"));
             }
         }
         std::vector<const vir::AtomSite*> req;
@@ -17518,6 +17637,12 @@ private:
                    "a struct value whose object is not of the struct type the IL says");
             return nullptr;
         }
+        if (whole_value_too_deep(st, a))
+        {
+            // question 396: the by-value argument, the result, a copy's source read leaf by leaf, ... from an element of an array of structures with a matrix member
+            reject(Diag::unsupported_type, n->position, whole_value_place_text());
+            return nullptr;
+        }
         const Expr* root {vir::member_root(a)};
         // an element `v[i]`, `p[i]` (decision 0064 item 12): the root is the element's address over a local array or a pointer local, whose index reads no effect
         // (first_effect above); every leaf read repeats the index's own rows and takes the element's bound
@@ -17809,7 +17934,7 @@ private:
         {
             return no("an array compound literal whose type this version cannot read (" + why + ")");
         }
-        const VType vt {array_vtype(lit->type)};
+        const VType vt {array_vtype(lit->type, false, true, DepthSite::Literal)};
         if (!vt.ok)
         {
             reject_type(vt, at);
@@ -18101,7 +18226,7 @@ private:
     {
         if (value_depth_closed(st))
         {
-            reject(Diag::unsupported_type, at, value_depth_text());
+            reject(Diag::unsupported_type, at, value_depth_text(st));
             return true;
         }
         if (!vir_value_over_limit(st))
@@ -22815,7 +22940,13 @@ private:
         }
         if (value_depth_closed(*src->type.pointee))
         {
-            reject(Diag::unsupported_type, at, value_depth_text());
+            reject(Diag::unsupported_type, at, value_depth_text(*src->type.pointee));
+            return;
+        }
+        if (whole_value_too_deep(*src->type.pointee, src) || whole_value_too_deep(*src->type.pointee, dest))
+        {
+            // question 396 (the copy `v[i] = v[j]`, `t = v[i]`, `v[i] = t`, `p[i] = q[j]`, `z->v[0] = q->v[1]`): either side's place has an index step above a matrix member
+            reject(Diag::unsupported_type, at, whole_value_place_text());
             return;
         }
         auto simple_root = [&](const Expr* a)
@@ -29262,7 +29393,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
                 }
                 // an element that is a verified structure (decision 0064 items 1 and 9, Part C2) is read for a member written with an array declarator; a typedef'd
                 // member array of structures stays rejected (array_vtype's message)
-                mt = array_vtype(f->type, aggregate_elements_ok(f->type));
+                mt = array_vtype(f->type, aggregate_elements_ok(f->type), true, DepthSite::Member);
                 if (!mt.ok)
                 {
                     refuse(fp, "an array member this version cannot read (" + who + "; " + mt.name + ")");

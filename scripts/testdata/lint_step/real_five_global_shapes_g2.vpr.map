@@ -1,0 +1,129 @@
+37	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `U`
+37	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `U`
+38	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `U`
+38	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `U`
+39	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `U`
+39	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `U`
+40	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `U`
+40	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `U`
+41	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `U`
+41	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `U`
+42	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `U`
+42	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `U`
+43	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `U`
+43	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `U`
+44	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `U`
+44	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `U`
+49	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `P`
+49	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `P`
+50	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `P`
+50	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `P`
+51	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `P`
+51	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `P`
+52	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `P`
+52	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `P`
+53	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `P`
+53	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `P`
+54	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `P`
+54	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `P`
+55	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `P`
+55	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `P`
+60	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+60	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+61	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+61	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+62	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+62	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+63	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+63	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+64	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+64	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+65	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: well-formedness of the trusted contract of program_start for `gm`
+65	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: Silicon's own check of the trusted contract of program_start for `gm`
+66	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: well-formedness of the trusted contract of program_start for `gm`
+66	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: Silicon's own check of the trusted contract of program_start for `gm`
+67	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: well-formedness of the trusted contract of program_start for `gm`
+67	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: Silicon's own check of the trusted contract of program_start for `gm`
+68	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: well-formedness of the trusted contract of program_start for `gm`
+68	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: Silicon's own check of the trusted contract of program_start for `gm`
+69	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: well-formedness of the trusted contract of program_start for `gm`
+69	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	18	6	internal check: Silicon's own check of the trusted contract of program_start for `gm`
+70	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	19	3	internal check: well-formedness of the trusted contract of program_start for `gu`
+70	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	19	3	internal check: Silicon's own check of the trusted contract of program_start for `gu`
+71	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	19	3	internal check: well-formedness of the trusted contract of program_start for `gu.m`
+71	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	19	3	internal check: Silicon's own check of the trusted contract of program_start for `gu.m`
+72	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	19	3	internal check: well-formedness of the trusted contract of program_start for `gu.m`
+72	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	19	3	internal check: Silicon's own check of the trusted contract of program_start for `gu.m`
+73	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	19	3	internal check: well-formedness of the trusted contract of program_start for `gu.m`
+73	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	19	3	internal check: Silicon's own check of the trusted contract of program_start for `gu.m`
+74	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	19	3	internal check: well-formedness of the trusted contract of program_start for `gu.m`
+74	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	19	3	internal check: Silicon's own check of the trusted contract of program_start for `gu.m`
+75	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	20	3	internal check: well-formedness of the trusted contract of program_start for `gp`
+75	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	20	3	internal check: Silicon's own check of the trusted contract of program_start for `gp`
+76	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	20	3	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+76	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	20	3	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+77	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	20	3	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+77	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	20	3	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+78	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	20	3	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+78	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	20	3	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+79	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	20	3	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+79	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	20	3	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+80	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: well-formedness of the trusted contract of program_start for `gq`
+80	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+81	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: well-formedness of the trusted contract of program_start for `gq`
+81	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+82	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: well-formedness of the trusted contract of program_start for `gq`
+82	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+83	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: well-formedness of the trusted contract of program_start for `gq`
+83	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+84	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: well-formedness of the trusted contract of program_start for `gq`
+84	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+85	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: well-formedness of the trusted contract of program_start for `gq`
+85	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+86	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: well-formedness of the trusted contract of program_start for `gq`
+86	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+87	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: well-formedness of the trusted contract of program_start for `gq`
+87	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+88	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: well-formedness of the trusted contract of program_start for `gq`
+88	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	21	3	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+89	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: well-formedness of the trusted contract of program_start for `gpa`
+89	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: Silicon's own check of the trusted contract of program_start for `gpa`
+90	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: well-formedness of the trusted contract of program_start for `gpa`
+90	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: Silicon's own check of the trusted contract of program_start for `gpa`
+91	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: well-formedness of the trusted contract of program_start for `gpa`
+91	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: Silicon's own check of the trusted contract of program_start for `gpa`
+92	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: well-formedness of the trusted contract of program_start for `gpa`
+92	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: Silicon's own check of the trusted contract of program_start for `gpa`
+93	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: well-formedness of the trusted contract of program_start for `gpa`
+93	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: Silicon's own check of the trusted contract of program_start for `gpa`
+94	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: well-formedness of the trusted contract of program_start for `gpa`
+94	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: Silicon's own check of the trusted contract of program_start for `gpa`
+95	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: well-formedness of the trusted contract of program_start for `gpa`
+95	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: Silicon's own check of the trusted contract of program_start for `gpa`
+96	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: well-formedness of the trusted contract of program_start for `gpa`
+96	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: Silicon's own check of the trusted contract of program_start for `gpa`
+97	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: well-formedness of the trusted contract of program_start for `gpa`
+97	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	22	3	internal check: Silicon's own check of the trusted contract of program_start for `gpa`
+102	not.wellformed	internal	build/audit-A1/lintsrc/G2.cpp	24	5	internal check: well-formedness of the contract of `main`
+102	postcondition.violated	internal	build/audit-A1/lintsrc/G2.cpp	24	5	internal check: Silicon's own check of the postcondition of `main`
+108	call.precondition	internal	build/audit-A1/lintsrc/G2.cpp	24	5	internal check: Silicon's own check of the call of program_start
+112	assert.failed	out-of-bounds	build/audit-A1/lintsrc/G2.cpp	26	23	reads `gm[1][2]`, whose first index may be outside `gm`
+113	assert.failed	out-of-bounds	build/audit-A1/lintsrc/G2.cpp	26	23	reads `gm[1][2]`, whose second index may be outside `gm[1]`
+114	assert.failed	permission	build/audit-A1/lintsrc/G2.cpp	26	23	reads `gm[1][2]` without owning it: a callee may have kept its object
+115	assert.failed	uninitialized	build/audit-A1/lintsrc/G2.cpp	26	23	`gm[1][2]` may be read here before it is given a value
+116	assert.failed	out-of-bounds	build/audit-A1/lintsrc/G2.cpp	26	61	reads `gu.m[1][1]`, whose first index may be outside `gu.m`
+117	assert.failed	out-of-bounds	build/audit-A1/lintsrc/G2.cpp	26	61	reads `gu.m[1][1]`, whose second index may be outside `gu.m[1]`
+118	assert.failed	permission	build/audit-A1/lintsrc/G2.cpp	26	61	reads `gu.m[1][1]` without owning it: a callee may have kept its object
+119	assert.failed	uninitialized	build/audit-A1/lintsrc/G2.cpp	26	61	`gu.m[1][1]` may be read here before it is given a value
+120	assert.failed	out-of-bounds	build/audit-A1/lintsrc/G2.cpp	26	96	reads `gp.a[1]`, whose index may be outside `gp.a`
+121	assert.failed	permission	build/audit-A1/lintsrc/G2.cpp	26	96	reads `gp.a[1]` without owning it: `main` needs `reads(gp.a[1])` or `owns(gp.a[1])` in its contract
+122	assert.failed	uninitialized	build/audit-A1/lintsrc/G2.cpp	26	96	`gp.a[1]` may be read here before it is given a value
+123	assert.failed	out-of-bounds	build/audit-A1/lintsrc/G2.cpp	26	132	reads `gq[1]`, whose index may be outside `gq`
+124	assert.failed	permission	build/audit-A1/lintsrc/G2.cpp	26	132	reads `gq[1].y` without owning it: the object it points to may have ended
+125	assert.failed	uninitialized	build/audit-A1/lintsrc/G2.cpp	26	132	`gq[1].y` may be read here before it is given a value
+126	assert.failed	out-of-bounds	build/audit-A1/lintsrc/G2.cpp	26	170	reads `gpa[1]`, whose index may be outside `gpa`
+127	assert.failed	out-of-bounds	build/audit-A1/lintsrc/G2.cpp	26	170	reads `a[1]`, whose index may be outside `gpa[1].a`
+128	assert.failed	permission	build/audit-A1/lintsrc/G2.cpp	26	170	reads `a[1]` without owning it: the object it points to may have ended
+129	assert.failed	uninitialized	build/audit-A1/lintsrc/G2.cpp	26	170	`a[1]` may be read here before it is given a value
+130	assert.failed	check	build/audit-A1/lintsrc/G2.cpp	26	3	this `check` may not hold
+133	assert.failed	missing-return	build/audit-A1/lintsrc/G2.cpp	28	1	control may reach the end of `main` without returning a value

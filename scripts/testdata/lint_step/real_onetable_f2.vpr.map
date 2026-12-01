@@ -1,0 +1,82 @@
+34	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+34	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+35	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+35	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+36	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+36	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+37	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+37	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+38	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+38	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+39	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+39	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+40	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+40	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+45	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+45	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+46	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+46	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+47	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+47	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+48	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+48	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+49	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+49	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+50	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+50	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+51	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+51	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+52	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+52	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+53	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	3	27	internal check: well-formedness of the trusted contract of program_start for `gq`
+53	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	3	27	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+54	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	3	31	internal check: well-formedness of the trusted contract of program_start for `gq`
+54	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	3	31	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+55	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	3	34	internal check: well-formedness of the trusted contract of program_start for `gq`
+55	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	3	34	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+56	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	3	40	internal check: well-formedness of the trusted contract of program_start for `gq`
+56	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	3	40	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+57	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	3	44	internal check: well-formedness of the trusted contract of program_start for `gq`
+57	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	3	44	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+58	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	3	47	internal check: well-formedness of the trusted contract of program_start for `gq`
+58	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	3	47	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+59	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+59	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	3	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+60	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	4	12	internal check: well-formedness of the trusted contract of program_start for `plain`
+60	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	4	12	internal check: Silicon's own check of the trusted contract of program_start for `plain`
+61	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	4	12	internal check: well-formedness of the trusted contract of program_start for `plain`
+61	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	4	12	internal check: Silicon's own check of the trusted contract of program_start for `plain`
+62	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	4	12	internal check: well-formedness of the trusted contract of program_start for `plain`
+62	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	4	12	internal check: Silicon's own check of the trusted contract of program_start for `plain`
+63	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	4	24	internal check: well-formedness of the trusted contract of program_start for `plain`
+63	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	4	24	internal check: Silicon's own check of the trusted contract of program_start for `plain`
+64	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	4	27	internal check: well-formedness of the trusted contract of program_start for `plain`
+64	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	4	27	internal check: Silicon's own check of the trusted contract of program_start for `plain`
+65	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	4	30	internal check: well-formedness of the trusted contract of program_start for `plain`
+65	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	4	30	internal check: Silicon's own check of the trusted contract of program_start for `plain`
+66	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	4	33	internal check: well-formedness of the trusted contract of program_start for `plain`
+66	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	4	33	internal check: Silicon's own check of the trusted contract of program_start for `plain`
+67	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	4	12	internal check: well-formedness of the trusted contract of program_start for `plain`
+67	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	4	12	internal check: Silicon's own check of the trusted contract of program_start for `plain`
+68	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	5	12	internal check: well-formedness of the trusted contract of program_start for `x`
+68	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	5	12	internal check: Silicon's own check of the trusted contract of program_start for `x`
+69	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	6	12	internal check: well-formedness of the trusted contract of program_start for `y`
+69	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for `y`
+74	not.wellformed	internal	build/audit-L3/pf/f2_one_table_control.c	7	5	internal check: well-formedness of the contract of `main`
+74	postcondition.violated	internal	build/audit-L3/pf/f2_one_table_control.c	7	5	internal check: Silicon's own check of the postcondition of `main`
+79	call.precondition	internal	build/audit-L3/pf/f2_one_table_control.c	7	5	internal check: Silicon's own check of the call of program_start
+82	assert.failed	out-of-bounds	build/audit-L3/pf/f2_one_table_control.c	9	25	reads `gq[1]`, whose index may be outside `gq`
+83	assert.failed	out-of-bounds	build/audit-L3/pf/f2_one_table_control.c	9	25	reads `a[1]`, whose index may be outside `gq[1].a`
+84	assert.failed	permission	build/audit-L3/pf/f2_one_table_control.c	9	25	reads `a[1]` without owning it: the object it points to may have ended
+85	assert.failed	uninitialized	build/audit-L3/pf/f2_one_table_control.c	9	25	`a[1]` may be read here before it is given a value
+86	assert.failed	out-of-bounds	build/audit-L3/pf/f2_one_table_control.c	9	42	reads `plain[3]`, whose index may be outside `plain`
+87	assert.failed	permission	build/audit-L3/pf/f2_one_table_control.c	9	42	reads `plain[3]` without owning it: `main` needs `reads(plain)` or `owns(plain)` in its contract
+88	assert.failed	uninitialized	build/audit-L3/pf/f2_one_table_control.c	9	42	`plain[3]` may be read here before it is given a value
+89	assert.failed	null-dereference	build/audit-L3/pf/f2_one_table_control.c	9	54	dereferences `&x`, which may be null
+90	assert.failed	permission	build/audit-L3/pf/f2_one_table_control.c	9	54	reads `x` without owning it: `main` needs `reads(x)` or `owns(x)` in its contract
+91	assert.failed	uninitialized	build/audit-L3/pf/f2_one_table_control.c	9	54	`x` may be read here before it is given a value
+92	assert.failed	null-dereference	build/audit-L3/pf/f2_one_table_control.c	9	64	dereferences `&y`, which may be null
+93	assert.failed	permission	build/audit-L3/pf/f2_one_table_control.c	9	64	reads `y` without owning it: `main` needs `reads(y)` or `owns(y)` in its contract
+94	assert.failed	uninitialized	build/audit-L3/pf/f2_one_table_control.c	9	64	`y` may be read here before it is given a value
+95	assert.failed	check	build/audit-L3/pf/f2_one_table_control.c	9	71	this `check` may not hold
+98	assert.failed	missing-return	build/audit-L3/pf/f2_one_table_control.c	11	1	control may reach the end of `main` without returning a value

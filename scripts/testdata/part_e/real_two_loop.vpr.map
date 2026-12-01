@@ -1,0 +1,207 @@
+30	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+31	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+31	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+32	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+32	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+33	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+33	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+34	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+34	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+35	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+35	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+36	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+36	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+37	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+37	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+38	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+38	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+39	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+39	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+40	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+40	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+41	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+41	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+42	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+42	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+47	not.wellformed	internal	g2_two_loop.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+47	postcondition.violated	internal	g2_two_loop.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+48	not.wellformed	internal	g2_two_loop.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+48	postcondition.violated	internal	g2_two_loop.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+49	not.wellformed	internal	g2_two_loop.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+49	postcondition.violated	internal	g2_two_loop.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+50	not.wellformed	internal	g2_two_loop.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+50	postcondition.violated	internal	g2_two_loop.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+51	not.wellformed	internal	g2_two_loop.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+51	postcondition.violated	internal	g2_two_loop.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+52	not.wellformed	internal	g2_two_loop.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+52	postcondition.violated	internal	g2_two_loop.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+53	not.wellformed	internal	g2_two_loop.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+53	postcondition.violated	internal	g2_two_loop.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+54	not.wellformed	internal	g2_two_loop.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+54	postcondition.violated	internal	g2_two_loop.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+55	not.wellformed	internal	g2_two_loop.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+55	postcondition.violated	internal	g2_two_loop.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+56	not.wellformed	internal	g2_two_loop.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+56	postcondition.violated	internal	g2_two_loop.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+57	not.wellformed	internal	g2_two_loop.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+57	postcondition.violated	internal	g2_two_loop.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+58	not.wellformed	internal	g2_two_loop.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+58	postcondition.violated	internal	g2_two_loop.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+59	not.wellformed	internal	g2_two_loop.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+59	postcondition.violated	internal	g2_two_loop.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+64	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+65	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+66	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+67	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+68	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+69	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+70	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+71	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+71	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W2`
+72	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+72	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W2`
+73	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+73	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W2`
+74	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+74	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W2`
+75	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+75	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W2`
+76	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+76	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W2`
+77	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+77	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W2`
+78	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+78	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W2`
+79	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+79	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W2`
+80	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+80	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W2`
+81	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+81	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W2`
+82	not.wellformed	internal	g2_two_loop.c	8	13	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W2`
+82	postcondition.violated	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W2`
+87	not.wellformed	internal	g2_two_loop.c	5	5	internal check: well-formedness of the contract of `ok_inv_two_mats`
+87	postcondition.violated	internal	g2_two_loop.c	5	5	internal check: Silicon's own check of the postcondition of `ok_inv_two_mats`
+88	not.wellformed	internal	g2_two_loop.c	6	5	internal check: well-formedness of the contract of `ok_inv_two_mats`
+88	postcondition.violated	internal	g2_two_loop.c	6	5	internal check: Silicon's own check of the postcondition of `ok_inv_two_mats`
+96	call.precondition	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the allocation of `v`
+97	call.precondition	internal	g2_two_loop.c	8	13	internal check: Silicon's own check of the initialization of `v`
+99	assert.failed	out-of-bounds	g2_two_loop.c	10	17	reads `v[1]`, whose index may be outside `v`
+100	assert.failed	out-of-bounds	g2_two_loop.c	10	17	writes `m1[1][2]`, whose first index may be outside `v[1].m1`
+101	assert.failed	out-of-bounds	g2_two_loop.c	10	17	writes `m1[1][2]`, whose second index may be outside `m1[1]`
+103	assert.failed	permission	g2_two_loop.c	10	17	writes `m1[1][2]` without owning it: a callee may have kept its object
+106	assert.failed	out-of-bounds	g2_two_loop.c	11	17	reads `v[1]`, whose index may be outside `v`
+107	assert.failed	out-of-bounds	g2_two_loop.c	11	17	writes `m2[2][1]`, whose first index may be outside `v[1].m2`
+108	assert.failed	out-of-bounds	g2_two_loop.c	11	17	writes `m2[2][1]`, whose second index may be outside `m2[2]`
+110	assert.failed	permission	g2_two_loop.c	11	17	writes `m2[2][1]` without owning it: a callee may have kept its object
+113	assert.failed[insufficient.permission]	permission	g2_two_loop.c	14	3	this loop begins without the permission to the member `n` of every element of `v`
+114	assert.failed[insufficient.permission]	permission	g2_two_loop.c	14	3	this loop begins without the permission to the member `n` of every element of `v`
+116	assert.failed[insufficient.permission]	permission	g2_two_loop.c	14	3	this loop begins without the permission to every cell of every row of every matrix of `v`
+117	assert.failed[insufficient.permission]	permission	g2_two_loop.c	14	3	this loop begins without the permission to every cell of every row of every matrix of `v`
+118	assert.failed[insufficient.permission]	permission	g2_two_loop.c	14	3	this loop begins without the permission to every cell of every row of every matrix of `v`
+119	assert.failed[insufficient.permission]	permission	g2_two_loop.c	14	3	this loop begins without the permission to every cell of every row of every matrix of `v`
+120	assert.failed	permission	g2_two_loop.c	12	52	this loop invariant reads `m1[1][2]`, which this loop does not hold
+121	assert.failed	permission	g2_two_loop.c	12	74	this loop invariant reads `m2[2][1]`, which this loop does not hold
+122	assert.failed	permission	g2_two_loop.c	12	96	this loop invariant reads `m2[1][1]`, which this loop does not hold
+125	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: automatic range invariant of `i`
+125	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: automatic range invariant of `i`
+126	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+128	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+128	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+129	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+129	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+130	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+130	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+131	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+131	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+132	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+132	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+133	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+133	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.established	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.preserved	internal	g2_two_loop.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.established	out-of-bounds	g2_two_loop.c	12	46	forms `&v[1]`, whose index may be outside `v`
+142	invariant.not.preserved	out-of-bounds	g2_two_loop.c	12	46	forms `&v[1]`, whose index may be outside `v`
+143	invariant.not.established	out-of-bounds	g2_two_loop.c	12	52	this loop invariant reads `m1[1][2]`, whose first index may be outside `v[1].m1`
+143	invariant.not.preserved	out-of-bounds	g2_two_loop.c	12	52	this loop invariant reads `m1[1][2]`, whose first index may be outside `v[1].m1`
+144	invariant.not.established	out-of-bounds	g2_two_loop.c	12	52	this loop invariant reads `m1[1][2]`, whose second index may be outside `m1[1]`
+144	invariant.not.preserved	out-of-bounds	g2_two_loop.c	12	52	this loop invariant reads `m1[1][2]`, whose second index may be outside `m1[1]`
+145	invariant.not.established	uninitialized	g2_two_loop.c	12	52	this loop invariant reads `m1[1][2]` before it is given a value
+145	invariant.not.preserved	uninitialized	g2_two_loop.c	12	52	this loop invariant reads `m1[1][2]` before it is given a value
+146	invariant.not.established	out-of-bounds	g2_two_loop.c	12	68	forms `&v[1]`, whose index may be outside `v`
+146	invariant.not.preserved	out-of-bounds	g2_two_loop.c	12	68	forms `&v[1]`, whose index may be outside `v`
+147	invariant.not.established	out-of-bounds	g2_two_loop.c	12	74	this loop invariant reads `m2[2][1]`, whose first index may be outside `v[1].m2`
+147	invariant.not.preserved	out-of-bounds	g2_two_loop.c	12	74	this loop invariant reads `m2[2][1]`, whose first index may be outside `v[1].m2`
+148	invariant.not.established	out-of-bounds	g2_two_loop.c	12	74	this loop invariant reads `m2[2][1]`, whose second index may be outside `m2[2]`
+148	invariant.not.preserved	out-of-bounds	g2_two_loop.c	12	74	this loop invariant reads `m2[2][1]`, whose second index may be outside `m2[2]`
+149	invariant.not.established	uninitialized	g2_two_loop.c	12	74	this loop invariant reads `m2[2][1]` before it is given a value
+149	invariant.not.preserved	uninitialized	g2_two_loop.c	12	74	this loop invariant reads `m2[2][1]` before it is given a value
+150	invariant.not.established	out-of-bounds	g2_two_loop.c	12	90	forms `&v[1]`, whose index may be outside `v`
+150	invariant.not.preserved	out-of-bounds	g2_two_loop.c	12	90	forms `&v[1]`, whose index may be outside `v`
+151	invariant.not.established	out-of-bounds	g2_two_loop.c	12	96	this loop invariant reads `m2[1][1]`, whose first index may be outside `v[1].m2`
+151	invariant.not.preserved	out-of-bounds	g2_two_loop.c	12	96	this loop invariant reads `m2[1][1]`, whose first index may be outside `v[1].m2`
+152	invariant.not.established	out-of-bounds	g2_two_loop.c	12	96	this loop invariant reads `m2[1][1]`, whose second index may be outside `m2[1]`
+152	invariant.not.preserved	out-of-bounds	g2_two_loop.c	12	96	this loop invariant reads `m2[1][1]`, whose second index may be outside `m2[1]`
+153	invariant.not.established	uninitialized	g2_two_loop.c	12	96	this loop invariant reads `m2[1][1]` before it is given a value
+153	invariant.not.preserved	uninitialized	g2_two_loop.c	12	96	this loop invariant reads `m2[1][1]` before it is given a value
+154	invariant.not.established	invariant-entry	g2_two_loop.c	12	3	this loop invariant may not hold on entry
+154	invariant.not.preserved	invariant-preserved	g2_two_loop.c	12	3	this loop invariant may not be preserved by an iteration
+155	invariant.not.established	overflow	g2_two_loop.c	13	24	signed `int` subtraction may overflow
+155	invariant.not.preserved	overflow	g2_two_loop.c	13	24	signed `int` subtraction may overflow
+156	termination.failed	termination	g2_two_loop.c	13	3	the measure of this loop may not decrease, or may not be bounded below by zero
+158	assert.failed	overflow	g2_two_loop.c	15	11	signed `int` addition may overflow
+160	assert.failed[insufficient.permission]	permission	g2_two_loop.c	16	3	an iteration of this loop ends without the permission to the member `n` of every element of `v` that it began with
+161	assert.failed[insufficient.permission]	permission	g2_two_loop.c	16	3	an iteration of this loop ends without the permission to the member `n` of every element of `v` that it began with
+162	assert.failed	permission	g2_two_loop.c	16	3	an iteration of this loop ends without the permission to the member `n` of every element of `v` that it began with
+163	assert.failed[insufficient.permission]	permission	g2_two_loop.c	16	3	an iteration of this loop ends without the permission to every cell of every row of every matrix of `v` that it began with
+164	assert.failed[insufficient.permission]	permission	g2_two_loop.c	16	3	an iteration of this loop ends without the permission to every cell of every row of every matrix of `v` that it began with
+165	assert.failed[insufficient.permission]	permission	g2_two_loop.c	16	3	an iteration of this loop ends without the permission to every cell of every row of every matrix of `v` that it began with
+166	assert.failed[insufficient.permission]	permission	g2_two_loop.c	16	3	an iteration of this loop ends without the permission to every cell of every row of every matrix of `v` that it began with
+167	assert.failed	permission	g2_two_loop.c	12	52	this loop invariant reads `m1[1][2]`, which this loop does not hold
+168	assert.failed	permission	g2_two_loop.c	12	74	this loop invariant reads `m2[2][1]`, which this loop does not hold
+169	assert.failed	permission	g2_two_loop.c	12	96	this loop invariant reads `m2[1][1]`, which this loop does not hold
+171	assert.failed	out-of-bounds	g2_two_loop.c	17	20	reads `v[1]`, whose index may be outside `v`
+172	assert.failed	out-of-bounds	g2_two_loop.c	17	20	reads `m1[1][2]`, whose first index may be outside `v[1].m1`
+173	assert.failed	out-of-bounds	g2_two_loop.c	17	20	reads `m1[1][2]`, whose second index may be outside `m1[1]`
+174	assert.failed	permission	g2_two_loop.c	17	20	reads `m1[1][2]` without owning it: a callee may have kept its object
+175	assert.failed	uninitialized	g2_two_loop.c	17	20	`m1[1][2]` may be read here before it is given a value
+176	assert.failed	out-of-bounds	g2_two_loop.c	17	36	reads `v[1]`, whose index may be outside `v`
+177	assert.failed	out-of-bounds	g2_two_loop.c	17	36	reads `m2[2][1]`, whose first index may be outside `v[1].m2`
+178	assert.failed	out-of-bounds	g2_two_loop.c	17	36	reads `m2[2][1]`, whose second index may be outside `m2[2]`
+179	assert.failed	permission	g2_two_loop.c	17	36	reads `m2[2][1]` without owning it: a callee may have kept its object
+180	assert.failed	uninitialized	g2_two_loop.c	17	36	`m2[2][1]` may be read here before it is given a value
+181	assert.failed	overflow	g2_two_loop.c	17	24	signed `int` addition may overflow
+183	assert.failed[insufficient.permission]	lifetime	g2_two_loop.c	17	3	the address of an element of `v` may still be in use when its lifetime ends
+184	assert.failed[insufficient.permission]	lifetime	g2_two_loop.c	17	3	the address of an element of `v` may still be in use when its lifetime ends
+185	assert.failed[insufficient.permission]	lifetime	g2_two_loop.c	17	3	the address of an element of `v` may still be in use when its lifetime ends
+186	assert.failed[insufficient.permission]	lifetime	g2_two_loop.c	17	3	the address of an element of `v` may still be in use when its lifetime ends
+187	assert.failed[insufficient.permission]	lifetime	g2_two_loop.c	17	3	the address of an element of `v` may still be in use when its lifetime ends
+188	assert.failed[insufficient.permission]	lifetime	g2_two_loop.c	17	3	the address of an element of `v` may still be in use when its lifetime ends
+189	assert.failed	lifetime	g2_two_loop.c	17	3	the address of `v` may still be in use when its lifetime ends
+197	assert.failed	postcondition	g2_two_loop.c	17	3	the postcondition of `ok_inv_two_mats` may not hold	g2_two_loop.c:6:this is the postcondition
+199	assert.failed[insufficient.permission]	lifetime	g2_two_loop.c	18	1	the address of an element of `v` may still be in use when its lifetime ends
+200	assert.failed[insufficient.permission]	lifetime	g2_two_loop.c	18	1	the address of an element of `v` may still be in use when its lifetime ends
+201	assert.failed[insufficient.permission]	lifetime	g2_two_loop.c	18	1	the address of an element of `v` may still be in use when its lifetime ends
+202	assert.failed[insufficient.permission]	lifetime	g2_two_loop.c	18	1	the address of an element of `v` may still be in use when its lifetime ends
+203	assert.failed[insufficient.permission]	lifetime	g2_two_loop.c	18	1	the address of an element of `v` may still be in use when its lifetime ends
+204	assert.failed[insufficient.permission]	lifetime	g2_two_loop.c	18	1	the address of an element of `v` may still be in use when its lifetime ends
+205	assert.failed	lifetime	g2_two_loop.c	18	1	the address of `v` may still be in use when its lifetime ends
+213	assert.failed	missing-return	g2_two_loop.c	18	1	control may reach the end of `ok_inv_two_mats` without returning a value
+219	not.wellformed	internal	g2_two_loop.c	5	5	internal check: well-formedness of the contract of `ok_inv_two_mats (well-formedness)`

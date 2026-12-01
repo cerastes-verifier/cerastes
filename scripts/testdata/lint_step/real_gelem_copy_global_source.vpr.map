@@ -1,0 +1,98 @@
+31	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+32	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+33	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+34	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+35	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+36	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+37	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+38	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+39	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+39	postcondition.violated	internal	p7.c	12	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+40	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+40	postcondition.violated	internal	p7.c	12	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+41	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+41	postcondition.violated	internal	p7.c	12	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+42	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+42	postcondition.violated	internal	p7.c	12	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+43	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+43	postcondition.violated	internal	p7.c	12	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+44	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+44	postcondition.violated	internal	p7.c	12	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+45	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+45	postcondition.violated	internal	p7.c	12	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+46	not.wellformed	internal	p7.c	12	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+46	postcondition.violated	internal	p7.c	12	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+51	not.wellformed	internal	p7.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+51	postcondition.violated	internal	p7.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+52	not.wellformed	internal	p7.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+52	postcondition.violated	internal	p7.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+53	not.wellformed	internal	p7.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+53	postcondition.violated	internal	p7.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+54	not.wellformed	internal	p7.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+54	postcondition.violated	internal	p7.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+55	not.wellformed	internal	p7.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+55	postcondition.violated	internal	p7.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+56	not.wellformed	internal	p7.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+56	postcondition.violated	internal	p7.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+57	not.wellformed	internal	p7.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+57	postcondition.violated	internal	p7.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+62	not.wellformed	internal	p7.c	8	17	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+62	postcondition.violated	internal	p7.c	8	17	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+63	not.wellformed	internal	p7.c	8	17	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+63	postcondition.violated	internal	p7.c	8	17	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+64	not.wellformed	internal	p7.c	8	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+64	postcondition.violated	internal	p7.c	8	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+65	not.wellformed	internal	p7.c	8	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+65	postcondition.violated	internal	p7.c	8	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+66	not.wellformed	internal	p7.c	8	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+66	postcondition.violated	internal	p7.c	8	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+67	not.wellformed	internal	p7.c	8	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+67	postcondition.violated	internal	p7.c	8	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+68	not.wellformed	internal	p7.c	8	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+68	postcondition.violated	internal	p7.c	8	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+69	not.wellformed	internal	p7.c	8	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+69	postcondition.violated	internal	p7.c	8	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+70	not.wellformed	internal	p7.c	8	27	internal check: well-formedness of the trusted contract of program_start for `gq`
+70	postcondition.violated	internal	p7.c	8	27	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+71	not.wellformed	internal	p7.c	8	31	internal check: well-formedness of the trusted contract of program_start for `gq`
+71	postcondition.violated	internal	p7.c	8	31	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+72	not.wellformed	internal	p7.c	8	34	internal check: well-formedness of the trusted contract of program_start for `gq`
+72	postcondition.violated	internal	p7.c	8	34	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+73	not.wellformed	internal	p7.c	8	40	internal check: well-formedness of the trusted contract of program_start for `gq`
+73	postcondition.violated	internal	p7.c	8	40	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+74	not.wellformed	internal	p7.c	8	44	internal check: well-formedness of the trusted contract of program_start for `gq`
+74	postcondition.violated	internal	p7.c	8	44	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+75	not.wellformed	internal	p7.c	8	47	internal check: well-formedness of the trusted contract of program_start for `gq`
+75	postcondition.violated	internal	p7.c	8	47	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+76	not.wellformed	internal	p7.c	8	53	internal check: well-formedness of the trusted contract of program_start for `gq`
+76	postcondition.violated	internal	p7.c	8	53	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+77	not.wellformed	internal	p7.c	8	57	internal check: well-formedness of the trusted contract of program_start for `gq`
+77	postcondition.violated	internal	p7.c	8	57	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+78	not.wellformed	internal	p7.c	8	60	internal check: well-formedness of the trusted contract of program_start for `gq`
+78	postcondition.violated	internal	p7.c	8	60	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+79	not.wellformed	internal	p7.c	8	17	internal check: well-formedness of the trusted contract of program_start for `gq`
+79	postcondition.violated	internal	p7.c	8	17	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+84	not.wellformed	internal	p7.c	10	5	internal check: well-formedness of the contract of `main`
+84	postcondition.violated	internal	p7.c	10	5	internal check: Silicon's own check of the postcondition of `main`
+95	call.precondition	internal	p7.c	10	5	internal check: Silicon's own check of the call of program_start
+97	assert.failed	out-of-bounds	p7.c	12	9	reads `gq[1]`, whose index may be outside `gq`
+98	assert.failed	permission	p7.c	12	9	reads `gq[1].n` without owning it: the object it points to may have ended
+99	assert.failed	uninitialized	p7.c	12	9	`gq[1].n` may be read here before it is given a value
+101	assert.failed	out-of-bounds	p7.c	12	9	writes `gq[0]`, whose index may be outside `gq`
+103	assert.failed	permission	p7.c	12	9	writes `gq[0].n` without owning it: the object it points to may have ended
+106	assert.failed	out-of-bounds	p7.c	12	9	reads `gq[0]`, whose index may be outside `gq`
+107	assert.failed	out-of-bounds	p7.c	12	9	reads `gq[1]`, whose index may be outside `gq`
+113	assert.failed	permission	p7.c	12	9	copies `gq[1].a`, whose elements the function may not hold (a callee may have kept them)
+114	assert.failed[insufficient.permission]	permission	p7.c	12	9	copies `gq[1].a`, whose elements the function may not hold (a callee may have kept them)
+115	assert.failed[insufficient.permission]	permission	p7.c	12	9	copies `gq[1].a`, whose elements the function may not hold (a callee may have kept them)
+116	assert.failed	uninitialized	p7.c	12	9	copies `gq[1]`, whose member `gq[1].a` may hold an element without a value
+117	assert.failed[insufficient.permission]	permission	p7.c	12	9	writes `gq[0].a` without owning every element of it: the object it belongs to may have ended
+118	assert.failed[insufficient.permission]	permission	p7.c	12	9	writes `gq[0].a` without owning every element of it: the object it belongs to may have ended
+119	assert.failed	internal	p7.c	12	9	internal check: the two arrays of a copy are distinct blocks
+120	call.precondition	internal	p7.c	12	9	internal check: Silicon's own check of the copy of an array member
+121	assert.failed	out-of-bounds	p7.c	13	25	reads `gq[0]`, whose index may be outside `gq`
+122	assert.failed	out-of-bounds	p7.c	13	25	reads `a[1]`, whose index may be outside `gq[0].a`
+123	assert.failed	permission	p7.c	13	25	reads `a[1]` without owning it: the object it points to may have ended
+124	assert.failed	uninitialized	p7.c	13	25	`a[1]` may be read here before it is given a value
+125	assert.failed	check	p7.c	13	34	this `check` may not hold
+128	assert.failed	missing-return	p7.c	15	1	control may reach the end of `main` without returning a value

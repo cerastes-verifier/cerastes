@@ -570,6 +570,17 @@ private:
     {
         return t.is_ptr() && t.pointee != nullptr && t.pointee->is_array() && array_local_type(*t.pointee);
     }
+    // Decision 0064 item 13, "Three dimensions" (slice 2): the type of a MATRIX-ROW PARAMETER, a pointer to a matrix of scalars (`T (*a)[R][C]`, `T a[][R][C]`, `T a[N][R][C]`): `Ptr(Array(Array(scalar,
+    // C), R))`, the cell as in row_param_type.  Beside row_param_type, never in it: row_param_type itself gates nothing today; the range-atom rule (range_atom_operands) and the pure-function rule gate by any_row_param_type, which covers both.
+    bool matrix_param_type(const Type& t) const
+    {
+        return t.is_ptr() && t.pointee != nullptr && local_matrix_type(*t.pointee);
+    }
+    // a parameter that is a pointer to a row or to a matrix (the type of the parameter's own copy and of nothing else)
+    bool any_row_param_type(const Type& t) const
+    {
+        return row_param_type(t) || matrix_param_type(t);
+    }
     // The parameter's own copy of a row parameter, or its formal: the only two nodes whose value is a row pointer
     static bool row_param_node(const Expr& e)
     {
@@ -642,10 +653,16 @@ private:
             }
             if (struct_has_array(*t.element->struct_type))
             {
+                if (elem_arrays && local_matrix_member_array_type(t))
+                {
+                    // a refusal of the PLACE, not of the element: every array member of the element is an array or a matrix of scalars, and the element is built as an automatic local array only
+                    return "an array of " + t.element->str() +
+                           ", whose elements hold an array member that is a matrix of scalars (decision 0064 item 13, three dimensions: an array of structures with a matrix member is built as an automatic local only; as a global, a `static` local, a member of a structure or the range of a pointer it is not built yet)";
+                }
                 return "an array of " + t.element->str() +
                        (elem_arrays
-                            ? ", whose elements hold an array member that is not an array of scalars standing directly in the element (decision 0064 item 2, depth 3: M4.5e1e2 part E, slice 4)"
-                            : ", whose elements hold an array member (decision 0064 item 2, depth 2: M4.5e1e2 part E, slice 3c-3 and 3c-4)");
+                            ? ", whose elements hold an array member that is neither an array of scalars nor a matrix of scalars standing directly in the element, for example an array member of structures, or a nested structure that holds an array (decision 0064 items 2 and 13: not built yet)"
+                            : ", whose elements hold an array member (decision 0064 item 2)");
             }
         }
         return array_reason(t);
@@ -653,16 +670,53 @@ private:
 
     // Decision 0064 items 2, 5, 6 and 13 (Part E, slice 1): the type of an AUTOMATIC array of arrays of scalars (`int m[2][3]`): two dimensions of at least one element, the cell a bool, an
     // integer, an enumeration or an accepted pointer.  Only an automatic local has it: a member, a global, a `static` local, a parameter and every array of arrays of structures, a matrix of
-    // three dimensions (slice 4) and of four (M8) keep array_reason's refusal.
+    // three dimensions (only through local_cube_type and matrix_param_type) and of four (M8) keep array_reason's refusal.
     bool local_matrix_type(const Type& t) const
     {
         return t.is_array() && t.element != nullptr && t.count != 0U && t.element->is_array() &&
                array_local_type(*t.element);
     }
-    // the type of an automatic array local: array_local_type's, a structure element's or an array of rows of scalars
+    // Decision 0064 item 13, "Three dimensions" (slice 1): the type of an AUTOMATIC array of matrices of scalars (`int c[2][3][4]`): an array of at least one element whose element is a matrix
+    // (local_matrix_type).  Only an automatic local has it, through automatic_array_type: a member, a global, a `static` local, a parameter and every array of matrices of structures keep
+    // array_reason's refusal (decision 0064 item 13: not built yet).
+    bool local_cube_type(const Type& t) const
+    {
+        return t.is_array() && t.element != nullptr && t.count != 0U && local_matrix_type(*t.element);
+    }
+    // Decision 0064 item 13, "Three dimensions" (slice 1, shape (ii)): the type of an AUTOMATIC array of structures whose element has a MATRIX member of scalars (`struct W { int n; int m[2][3]; } v[2]`,
+    // a leaf path of one index step, a member step and two index steps).  Every array member of the element is an array of scalars or a matrix of scalars standing directly in it; no by-value nested
+    // structure has an array member and no member is `owning` or `ref_to_uninit`.  A cube member, a member array of structures and an array of matrices of structures keep the refusal.  Only an
+    // automatic local has it, through automatic_array_type: element_arrays_direct_scalars and local_array_type (a member, a global, a `static` local, the range atoms and `p[i]` of a pointer to a
+    // structure) are unchanged and refuse such an element at every other position (not built yet)
+    bool local_matrix_member_array_type(const Type& t) const
+    {
+        if (!t.is_array() || t.element == nullptr || t.count == 0U || !t.element->is_struct() ||
+            t.element->struct_type == nullptr || structs_.count(t.element->struct_type) == 0U ||
+            struct_has_marked(*t.element->struct_type))
+        {
+            return false;
+        }
+        for (const StructMember& m : t.element->struct_type->members)
+        {
+            if (m.type.is_array())
+            {
+                if (!array_local_type(m.type) && !local_matrix_type(m.type))
+                {
+                    return false;
+                }
+            }
+            else if (m.type.is_struct() && m.type.struct_type != nullptr && struct_has_array(*m.type.struct_type))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    // the type of an automatic array local: array_local_type's, a structure element's, an array of rows of scalars, an array of matrices of scalars or an array of structures with a matrix member
     bool automatic_array_type(const Type& t, bool elem_arrays = false) const
     {
-        return local_array_type(t, elem_arrays) || local_matrix_type(t);
+        return local_array_type(t, elem_arrays) || local_matrix_type(t) || local_cube_type(t) ||
+               local_matrix_member_array_type(t);
     }
     std::string automatic_array_reason(const Type& t, bool elem_arrays = false) const
     {
@@ -671,7 +725,7 @@ private:
             if (t.element->element != nullptr && t.element->element->is_array())
             {
                 return "an array of " + t.element->str() +
-                       " (decision 0064 item 2: depth 3, an array of arrays of arrays, is Part E's slice 4, and depth 4 or more is M8)";
+                       " (decision 0064 items 2 and 13: depth 3, an array of arrays of arrays, is built as an automatic local and as a row parameter and is not built yet in any other place, and depth 4 or more is M8)";
             }
             return "an array of " + t.element->str() +
                    " (decision 0064 item 2: the cell of an array of arrays is a bool, an integer, an enumeration or a pointer to an object type)";
@@ -1184,7 +1238,7 @@ private:
                 scopes_.back().insert(v->id);
             }
             if (v->type.is_ptr() && v->type.pointee != nullptr && v->type.pointee->is_array() && v->is_param_copy &&
-                (!row_param_type(v->type) || v->ref_to_uninit || v->owning || v->address_taken))
+                (!any_row_param_type(v->type) || v->ref_to_uninit || v->owning || v->address_taken))
             {
                 // decision 0064 item 13 (Part E, slice 2): a pointer to an array is the type of a row parameter's own copy and of nothing else, and that copy is no cell, owner or marked pointer
                 err(v->loc, "'" + v->name + "' is " + pointer_reason(v->type) +
@@ -1249,7 +1303,7 @@ private:
         {
             if (f.params[k].type.is_ptr())
             {
-                if (row_param_type(f.params[k].type))
+                if (any_row_param_type(f.params[k].type))
                 {
                     // decision 0064 item 13 (Part E, slice 2): a row parameter carries no marker (an array of aggregates takes none: item 2)
                     if (f.params[k].init != InitMarker::None || f.params[k].not_invalidating)
@@ -1627,7 +1681,7 @@ private:
             {
                 err(o.atom->loc,
                     "an `owns_block` atom beside a range over structures or rows in '" + f.c_name +
-                        "' that holds a cell of one of the same leaf fields (decision 0064 item 7: a heap block beside such a range is M4.5e1e2 part D, not yet lifted)");
+                        "' that holds a cell of one of the same leaf fields (decision 0064 item 7: a heap block beside such a range is not built yet)");
             }
         }
     }
@@ -1649,6 +1703,20 @@ private:
                 if (g.cond != nullptr && reads_heap(*g.cond))
                 {
                     err(a.atom->loc, "the guard of a range permission atom reads memory (record 0060 item 4)");
+                }
+            }
+            // decision 0064 item 13, "Three dimensions" (question 397): a range atom under a guard (`z == 0 || owns_range(a, n)`, an arm of `?:`) whose base is a matrix-row parameter, or a pointer
+            // to structures with an array member that is not an array of scalars (a matrix member), is refused by TYPE.  The encoder reports it first (`unsupported_annotation`); this is the
+            // backstop, since nothing else in the checker looks at the guard of such a range
+            if (!a.guards.empty() && a.atom->a != nullptr && a.atom->a->type.is_ptr() &&
+                a.atom->a->type.pointee != nullptr)
+            {
+                const Type& pointee {*a.atom->a->type.pointee};
+                if (matrix_param_type(a.atom->a->type) || (pointee.is_struct() && pointee.struct_type != nullptr &&
+                                                           !element_arrays_direct_scalars(*pointee.struct_type)))
+                {
+                    err(a.atom->loc,
+                        "a range permission atom under a guard (`||` or `?:`) over the matrices of a row parameter or over structures with a matrix member (decision 0064 item 13, question 397: not built yet)");
                 }
             }
             const PlaceKey pa {atom_place(*a.atom)};
@@ -1940,7 +2008,7 @@ private:
             mark_contract_place(e.a);
         }
         // decision 0064 items 7 and 13 (Part E, slice 2c): the base of a range atom may be a row parameter (the range of `n` rows, `owns_range(a, n)`), position (iv) of the node's uses
-        const bool row_atom {e.a->kind == Expr::Kind::Formal && row_param_type(e.a->type)};
+        const bool row_atom {e.a->kind == Expr::Kind::Formal && any_row_param_type(e.a->type)};
         if (row_atom)
         {
             array_addr_ok_.insert(e.a);
@@ -1980,7 +2048,7 @@ private:
                 struct_has_marked(*e.a->type.pointee->struct_type))
             {
                 err(e.loc,
-                    "a range permission atom over structures whose element holds an array member that is not an array of scalars standing directly in it, or an `owning` or `ref_to_uninit` member (decision 0064 item 7: M4.5e1e2 parts D and E)");
+                    "a range permission atom over structures whose element holds an array member that is not an array of scalars standing directly in it (a matrix member, an array member of structures), or an `owning` or `ref_to_uninit` member (decision 0064 items 7 and 13: not built yet)");
             }
         }
         if (!e.b->type.is_int() || e.b->type.is_bool() || is_enum(e.b->type))
@@ -3109,6 +3177,12 @@ private:
                 err(loc, "the hidden object of an array compound literal of arrays '" + v.name +
                              "' (decision 0064 item 13: an array compound literal of arrays is not built)");
             }
+            // decision 0064 item 13, "Three dimensions": an array compound literal of structures that have a matrix member is no array local of this shape either (its hidden object is not built)
+            if (v.compound_literal && !local_array_type(v.type, true) && local_matrix_member_array_type(v.type))
+            {
+                err(loc, "the hidden object of an array compound literal of structures with a matrix member '" +
+                             v.name + "' (decision 0064 item 13, three dimensions: not built yet)");
+            }
             if (!v.address_taken)
             {
                 err(loc,
@@ -3628,6 +3702,15 @@ private:
                         err(s.expr->loc, "a store of a " + s.expr->type.str() + " through a " + s.addr->type.str() +
                                              " (the pointee is " + s.addr->type.pointee->str() + ")");
                     }
+                    else if (type_index_depth(*s.addr->type.pointee) >= 2U && place_through_index(*s.addr))
+                    {
+                        // decision 0064 item 13, "Three dimensions" (question 396, shape (ii)): a structure whose type has two index steps (a matrix member) is never written as a whole into a place
+                        // reached through an index step (`v[i] = (struct W){...}`, `v[i] = f();`): the leaf path of its matrix would have three index steps from the root object.  The encoder writes
+                        // such a copy cell by cell and never produces this store; this is the backstop, by type and by path (a place through a pointer, `*p`, has no index step above it)
+                        err(s.loc,
+                            "a whole-structure write of " + s.addr->type.pointee->str() +
+                                ", whose type has a matrix member, into an element of an array of structures (decision 0064 item 13, three dimensions: a structure is never written as a whole when a leaf path through it, counted from the root object of its place, has three index steps)");
+                    }
                 }
                 else if (accepted_pointer(s.addr->type) && s.expr->type != *s.addr->type.pointee)
                 {
@@ -4074,11 +4157,23 @@ private:
                         // decision 0064 items 5 and 13 (Part E, slice 2b): `a[e][e2]` of a row parameter: the row `a[e]` is the base of the element read and nothing else
                         // decision 0064 items 7 and 13 (Part E, slice 3b-4; question 362): the row of a matrix MEMBER (`p->m[e][e2]`, `gt.m[e][e2]`, `r->m[e][e2]`) is that base too
                         if (const RowBase rb {row_base(e.a->a)};
-                            (rb.kind == RowBase::Kind::Param || rb.kind == RowBase::Kind::Global ||
-                             rb.kind == RowBase::Kind::Member) &&
+                            ((rb.kind == RowBase::Kind::Param && rb.root != nullptr &&
+                              !matrix_param_type(rb.root->type)) ||
+                             rb.kind == RowBase::Kind::Global || rb.kind == RowBase::Kind::Member) &&
                             rb.indexes.size() == 1U)
                         {
                             contract_elem_ok_.insert(e.a->a);
+                        }
+                        // decision 0064 item 13, "Three dimensions" (slice 2b): `a[e][e2][e3]` of a MATRIX-ROW parameter: the row `a[e][e2]` is the base of the element read and the matrix `a[e]` the base
+                        // of that row, nothing else; the chain must be exactly as long as the parameter's pointee is deep (a shorter chain is an array-valued read, which stays refused where it stands)
+                        else if (rb.kind == RowBase::Kind::Param && rb.root != nullptr &&
+                                 rb.root->kind == Expr::Kind::Formal && matrix_param_type(rb.root->type) &&
+                                 rb.indexes.size() == 2U)
+                        {
+                            for (const Expr* step : rb.indexes)
+                            {
+                                contract_elem_ok_.insert(step);
+                            }
                         }
                     }
                     if (const Expr* el {contract_struct_element(e.a)}; el != nullptr)
@@ -4693,7 +4788,7 @@ private:
                 // decision 0064 item 13 (Part E, slice 2), position (i): the row parameter (its own copy in code, its formal in a contract) is the base of an element address, whose type is the
                 // ROW's address; the element is a slot of the pointer's block, as `p[i]`'s is
                 const bool row_param_base {!array_base && e.a != nullptr && row_param_node(*e.a) &&
-                                           row_param_type(e.a->type)};
+                                           any_row_param_type(e.a->type)};
                 if (array_base || row_param_base)
                 {
                     array_addr_ok_.insert(e.a);
@@ -4749,7 +4844,7 @@ private:
                             struct_has_marked(*e.a->type.pointee->struct_type))
                         {
                             err(e.loc,
-                                "the element of a pointer to a structure with an array member that is not an array of scalars standing directly in it, or an `owning` or `ref_to_uninit` member (decision 0064 item 2: M4.5e1e2 part E, M4.8)");
+                                "the element of a pointer to a structure with an array member that is not an array of scalars standing directly in it (a matrix member, an array member of structures), or an `owning` or `ref_to_uninit` member (decision 0064 items 2 and 13: not built yet)");
                             break;
                         }
                     }
@@ -4779,6 +4874,17 @@ private:
         }
     }
 
+    // Whether the place `a` (an address) is reached through an index step: an `ElemAddr` on its chain of member steps (`v[i]`, `v[i].t`, `z.v[i]`); a pointer variable's own place `*p` is not
+    static bool place_through_index(const Expr& a)
+    {
+        // (a `ReportAt` node, which the encoder wraps around a macro's text, is looked through here as the walkers near it do)
+        const Expr* x {&a};
+        while (x != nullptr && (x->kind == Expr::Kind::MemberAddr || x->kind == Expr::Kind::ReportAt))
+        {
+            x = x->a;
+        }
+        return x != nullptr && x->kind == Expr::Kind::ElemAddr;
+    }
     // Whether a struct value is a legal source of a struct Store (decision 0044 item 2): a Call, an Aggregate, or a Field chain over one of them.
     static bool struct_source(const Expr& e)
     {
@@ -5632,6 +5738,20 @@ private:
     // it (the range places of item 10) and a `pure` function that holds one (Part F).  Its calls and returns are lifted (slice 2a: the call rows of item 8; the pairing rows of item 7
     // stay refused by `struct_range_neighbours` until 2b).
     // Whether `f`'s `requires` holds a range atom over structures on its parameter number `param` (the pointer is the formal itself)
+    // whether the contract of `f` holds a range atom over the matrices of a matrix-row parameter (decision 0064 item 13, three dimensions)
+    // UNUSED: nothing calls it since the loop refusal was lifted; it is kept for the planning that follows this session
+    bool holds_matrix_range(const Function& f) const
+    {
+        for (const AtomSite& s : contract_atoms(f))
+        {
+            if (s.atom != nullptr && is_range_atom(s.atom->atom) && s.atom->a != nullptr &&
+                s.atom->a->kind == Expr::Kind::Formal && matrix_param_type(s.atom->a->type))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
     static bool holds_struct_range_on(const Function& f, int param)
     {
         for (const AtomSite& s : contract_atoms(f))
@@ -5661,7 +5781,7 @@ private:
     // (`ElemAddr(AddrOf m, 0)`, the decay of the matrix `m`)
     bool row_whole_argument(const Expr& x) const
     {
-        if (x.kind == Expr::Kind::Local && x.var != nullptr && x.var->is_param_copy && row_param_type(x.type))
+        if (x.kind == Expr::Kind::Local && x.var != nullptr && x.var->is_param_copy && any_row_param_type(x.type))
         {
             return true;
         }
@@ -5681,6 +5801,15 @@ private:
         {
             return x.a->global != nullptr && x.a->global->type.is_array() && x.a->global->type.element != nullptr &&
                    x.a->global->type.element->is_array();
+        }
+        if (x.a->kind == Expr::Kind::ElemAddr)
+        {
+            // decision 0064 item 13, "Three dimensions" (slice 1c): the row 0 address of a MATRIX that is an element of an automatic local array of matrices (`g(c[i])` passes `el(c[i], 0)`):
+            // `x.a` is the matrix's address, an `ElemAddr` typed pointer to an array of arrays whose base chain ends in the address of the array local.  The matrices of a global, of a member and
+            // of a structure's element are later slices'.
+            return x.a->type.is_ptr() && x.a->type.pointee != nullptr && x.a->type.pointee->is_array() &&
+                   x.a->type.pointee->element != nullptr && x.a->type.pointee->element->is_array() &&
+                   row_base(x.a).kind == RowBase::Kind::Named;
         }
         return x.a->kind == Expr::Kind::MemberAddr && x.a->type.is_ptr() && x.a->type.pointee != nullptr &&
                x.a->type.pointee->is_array() && x.a->type.pointee->element != nullptr &&
@@ -5731,7 +5860,7 @@ private:
             }
             // decision 0064 item 13 (Part E, slice 2), position (iii): the WHOLE argument of a call whose parameter is a pointer to a row of the same row type: a local matrix's row 0 address
             // (`g(m)` passes `el(&m, 0)`) or a row parameter forwarded whole (`g(a)`, question 361).  Any other node typed pointer to an array stays refused.
-            if (k < f.params.size() && row_param_type(f.params[k].type) && e.args[k]->type == f.params[k].type &&
+            if (k < f.params.size() && any_row_param_type(f.params[k].type) && e.args[k]->type == f.params[k].type &&
                 row_whole_argument(*e.args[k]))
             {
                 array_addr_ok_.insert(e.args[k]);
@@ -6004,7 +6133,7 @@ private:
                 err(f.params[k].loc, "parameter " + std::to_string(k + 1U) + " of the `pure` function '" + f.c_name +
                                          "' is marked, `restrict` or owning (record 0062 item 3: M4.5f1)");
             }
-            if (row_param_type(f.params[k].type))
+            if (any_row_param_type(f.params[k].type))
             {
                 err(f.params[k].loc, "parameter " + std::to_string(k + 1U) + " of the `pure` function '" + f.c_name +
                                          "' is a pointer to a row (decision 0064 item 14: Part F)");

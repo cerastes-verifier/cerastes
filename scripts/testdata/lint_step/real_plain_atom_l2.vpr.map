@@ -1,0 +1,176 @@
+30	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+30	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+31	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+31	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+32	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+32	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+33	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+33	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+34	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+34	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+35	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+35	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+36	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+36	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+41	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	8	5	internal check: well-formedness of the contract of `fb`
+42	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	8	5	internal check: well-formedness of the contract of `fb`
+43	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+44	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+45	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+46	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+47	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+48	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+49	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+50	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+51	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+52	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+53	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+54	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+55	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+56	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+57	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+58	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+59	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	9	5	internal check: well-formedness of the contract of `fb`
+60	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	8	5	internal check: well-formedness of the contract of `fb`
+60	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	8	5	internal check: Silicon's own check of the postcondition of `fb`
+61	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+61	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+62	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+62	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+63	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+63	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+64	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+64	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+65	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+65	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+66	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+66	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+67	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+67	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+68	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+68	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+69	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+69	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+70	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+70	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+71	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+71	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+72	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+72	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+73	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+73	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+74	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+74	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+75	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+75	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+76	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+76	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+77	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+77	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+78	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: well-formedness of the contract of `fb`
+78	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	10	5	internal check: Silicon's own check of the postcondition of `fb`
+85	assert.failed	null-dereference	build/audit-A1/lintsrc/L2.c	12	11	dereferences `q`, which may be null
+86	assert.failed	out-of-bounds	build/audit-A1/lintsrc/L2.c	12	11	writes `q->a[3]`, whose index may be outside `q->a`
+88	assert.failed	permission	build/audit-A1/lintsrc/L2.c	12	11	writes `q->a[3]` without owning it: the object it points to may have ended
+91	assert.failed	null-dereference	build/audit-A1/lintsrc/L2.c	13	14	dereferences `q`, which may be null
+92	assert.failed	out-of-bounds	build/audit-A1/lintsrc/L2.c	13	14	reads `q->a[3]`, whose index may be outside `q->a`
+93	assert.failed	permission	build/audit-A1/lintsrc/L2.c	13	14	reads `q->a[3]` without owning it: the object it points to may have ended
+94	assert.failed	uninitialized	build/audit-A1/lintsrc/L2.c	13	14	`q->a[3]` may be read here before it is given a value
+96	assert.failed	permission	build/audit-A1/lintsrc/L2.c	13	3	returns without owning `*q`, which its contract promises	build/audit-A1/lintsrc/L2.c:10:this is the postcondition
+97	assert.failed	internal	build/audit-A1/lintsrc/L2.c	13	3	internal check: WF of a pointer parameter
+98	assert.failed	internal	build/audit-A1/lintsrc/L2.c	13	3	internal check: a pointer parameter points into its block
+99	assert.failed	permission	build/audit-A1/lintsrc/L2.c	13	3	returns without owning `*q`, which its contract promises	build/audit-A1/lintsrc/L2.c:10:this is the postcondition
+100	assert.failed	permission	build/audit-A1/lintsrc/L2.c	13	3	returns without owning `*q`, which its contract promises	build/audit-A1/lintsrc/L2.c:10:this is the postcondition
+101	assert.failed	permission	build/audit-A1/lintsrc/L2.c	13	3	returns without owning `*q`, which its contract promises	build/audit-A1/lintsrc/L2.c:10:this is the postcondition
+102	assert.failed	permission	build/audit-A1/lintsrc/L2.c	13	3	returns without owning `*q`, which its contract promises	build/audit-A1/lintsrc/L2.c:10:this is the postcondition
+103	assert.failed	permission	build/audit-A1/lintsrc/L2.c	13	3	returns without owning `*q`, which its contract promises	build/audit-A1/lintsrc/L2.c:10:this is the postcondition
+105	assert.failed[insufficient.permission]	permission	build/audit-A1/lintsrc/L2.c	13	3	returns without owning `q->a`, which its contract promises	build/audit-A1/lintsrc/L2.c:10:this is the postcondition
+106	assert.failed[insufficient.permission]	permission	build/audit-A1/lintsrc/L2.c	13	3	returns without owning `q->a`, which its contract promises	build/audit-A1/lintsrc/L2.c:10:this is the postcondition
+107	assert.failed	permission	build/audit-A1/lintsrc/L2.c	13	3	returns without owning `q->a`, which its contract promises	build/audit-A1/lintsrc/L2.c:10:this is the postcondition
+108	assert.failed	permission	build/audit-A1/lintsrc/L2.c	13	3	returns without owning `q->a`, which its contract promises	build/audit-A1/lintsrc/L2.c:10:this is the postcondition
+109	assert.failed	postcondition	build/audit-A1/lintsrc/L2.c	13	3	the postcondition of `fb` may not hold	build/audit-A1/lintsrc/L2.c:10:this is the postcondition
+111	assert.failed	missing-return	build/audit-A1/lintsrc/L2.c	14	1	control may reach the end of `fb` without returning a value
+117	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	16	5	internal check: well-formedness of the contract of `rb`
+118	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	16	5	internal check: well-formedness of the contract of `rb`
+119	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+120	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+121	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+122	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+123	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+124	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+125	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+126	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+127	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+128	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+129	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+130	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+131	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+132	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+133	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+134	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	17	5	internal check: well-formedness of the contract of `rb`
+135	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	16	5	internal check: well-formedness of the contract of `rb`
+135	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	16	5	internal check: Silicon's own check of the postcondition of `rb`
+136	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+136	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+137	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+137	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+138	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+138	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+139	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+139	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+140	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+140	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+141	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+141	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+142	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+142	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+143	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+143	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+144	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+144	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+145	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+145	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+146	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+146	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+147	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+147	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+148	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+148	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+149	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+149	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+150	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+150	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+151	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+151	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+152	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: well-formedness of the contract of `rb`
+152	postcondition.violated	internal	build/audit-A1/lintsrc/L2.c	18	5	internal check: Silicon's own check of the postcondition of `rb`
+158	assert.failed	null-dereference	build/audit-A1/lintsrc/L2.c	20	13	dereferences `q`, which may be null
+159	assert.failed	lifetime	build/audit-A1/lintsrc/L2.c	20	13	uses `q` after the object it points to may have ended
+160	assert.failed	out-of-bounds	build/audit-A1/lintsrc/L2.c	20	13	reads `q[1]` outside the object `q` points into
+161	assert.failed	out-of-bounds	build/audit-A1/lintsrc/L2.c	20	13	writes `a[3]`, whose index may be outside `q[1].a`
+163	assert.failed	permission	build/audit-A1/lintsrc/L2.c	20	13	writes `a[3]` without owning it: the object it points to may have ended
+166	assert.failed	null-dereference	build/audit-A1/lintsrc/L2.c	21	16	dereferences `q`, which may be null
+167	assert.failed	lifetime	build/audit-A1/lintsrc/L2.c	21	16	uses `q` after the object it points to may have ended
+168	assert.failed	out-of-bounds	build/audit-A1/lintsrc/L2.c	21	16	reads `q[1]` outside the object `q` points into
+169	assert.failed	out-of-bounds	build/audit-A1/lintsrc/L2.c	21	16	reads `a[3]`, whose index may be outside `q[1].a`
+170	assert.failed	permission	build/audit-A1/lintsrc/L2.c	21	16	reads `a[3]` without owning it: the object it points to may have ended
+171	assert.failed	uninitialized	build/audit-A1/lintsrc/L2.c	21	16	`a[3]` may be read here before it is given a value
+173	assert.failed[insufficient.permission]	permission	build/audit-A1/lintsrc/L2.c	21	3	returns without owning `q[0..2)`, which its contract promises	build/audit-A1/lintsrc/L2.c:18:this is the postcondition
+174	assert.failed[insufficient.permission]	permission	build/audit-A1/lintsrc/L2.c	21	3	returns without owning `q[0..2)`, which its contract promises	build/audit-A1/lintsrc/L2.c:18:this is the postcondition
+175	assert.failed[insufficient.permission]	permission	build/audit-A1/lintsrc/L2.c	21	3	returns without owning `q[0..2)`, which its contract promises	build/audit-A1/lintsrc/L2.c:18:this is the postcondition
+176	assert.failed[insufficient.permission]	permission	build/audit-A1/lintsrc/L2.c	21	3	returns without owning `q[0..2)`, which its contract promises	build/audit-A1/lintsrc/L2.c:18:this is the postcondition
+177	assert.failed	permission	build/audit-A1/lintsrc/L2.c	21	3	returns without owning `q[0..2)`, which its contract promises	build/audit-A1/lintsrc/L2.c:18:this is the postcondition
+178	assert.failed	permission	build/audit-A1/lintsrc/L2.c	21	3	returns without owning `q[0..2)`, which its contract promises	build/audit-A1/lintsrc/L2.c:18:this is the postcondition
+179	assert.failed	permission	build/audit-A1/lintsrc/L2.c	21	3	returns without owning `q[0..2)`, which its contract promises	build/audit-A1/lintsrc/L2.c:18:this is the postcondition
+180	assert.failed	permission	build/audit-A1/lintsrc/L2.c	21	3	returns without owning `q[0..2)`, which its contract promises	build/audit-A1/lintsrc/L2.c:18:this is the postcondition
+181	assert.failed	permission	build/audit-A1/lintsrc/L2.c	21	3	returns without owning `q[0..2)`, which its contract promises	build/audit-A1/lintsrc/L2.c:18:this is the postcondition
+182	assert.failed	permission	build/audit-A1/lintsrc/L2.c	21	3	returns without owning `q[0..2)`, which its contract promises	build/audit-A1/lintsrc/L2.c:18:this is the postcondition
+183	assert.failed	permission	build/audit-A1/lintsrc/L2.c	21	3	returns without owning `q[0..2)`, which its contract promises	build/audit-A1/lintsrc/L2.c:18:this is the postcondition
+184	assert.failed	postcondition	build/audit-A1/lintsrc/L2.c	21	3	the postcondition of `rb` may not hold	build/audit-A1/lintsrc/L2.c:18:this is the postcondition
+186	assert.failed	missing-return	build/audit-A1/lintsrc/L2.c	22	1	control may reach the end of `rb` without returning a value
+192	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	8	5	internal check: well-formedness of the contract of `fb (well-formedness)`
+193	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	8	5	internal check: well-formedness of the contract of `fb (well-formedness)`
+194	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	8	5	internal check: well-formedness of the contract of `fb (well-formedness)`
+202	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	16	5	internal check: well-formedness of the contract of `rb (well-formedness)`
+203	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	16	5	internal check: well-formedness of the contract of `rb (well-formedness)`
+204	not.wellformed	internal	build/audit-A1/lintsrc/L2.c	16	5	internal check: well-formedness of the contract of `rb (well-formedness)`

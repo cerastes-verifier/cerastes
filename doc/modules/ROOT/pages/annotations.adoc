@@ -972,7 +972,10 @@ parameter, to a scalar, to a structure
 (xref:memory.adoc#ranges-of-structures[Ranges of structures]: every member of
 every element) or to a row of a matrix (`int a[][3]`: every cell of `n` rows,
 after which a contract may read `a[i][j]`;
-xref:memory.adoc#matrix-parameters[Parameters that take a matrix]), and a count that reads no memory, in a function's `requires` and `ensures`
+xref:memory.adoc#matrix-parameters[Parameters that take a matrix]) or to a matrix of a
+three-dimensional array (`int a[][3][4]`: every cell of `n` matrices, with `a[i][j][l]`
+in the contract; xref:memory.adoc#three-dimensions[Three dimensions]: such a range is
+written unguarded), and a count that reads no memory, in a function's `requires` and `ensures`
 (an `ensures` range gives back the `requires` range of the same kind, parameter and
 count), as a conjunct, after a condition that reads no memory and `||`, or as an arm of
 `?:`; one parameter has one range and no other atom

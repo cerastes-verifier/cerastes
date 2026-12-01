@@ -1,0 +1,44 @@
+32	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int[4][3]`
+33	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int[4][3]`
+33	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[4][3]`
+34	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int[4][3]`
+34	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[4][3]`
+35	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int[4][3]`
+35	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[4][3]`
+36	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int[4][3]`
+36	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[4][3]`
+37	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int[4][3]`
+37	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[4][3]`
+38	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int[4][3]`
+38	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[4][3]`
+43	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f`
+44	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f`
+45	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f`
+46	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `f`
+47	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f`
+47	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `f`
+48	not.wellformed	internal	t.c	53	3	internal check: well-formedness of the contract of `f`
+48	postcondition.violated	internal	t.c	53	3	internal check: Silicon's own check of the postcondition of `f`
+59	call.precondition	internal	t.c	26	3	internal check: Silicon's own check of the allocation of `c`
+60	assert.failed	out-of-bounds	t.c	35	3	writes an element of the array, whose first index may be outside `c`
+61	assert.failed	out-of-bounds	t.c	35	3	writes an element of the array, whose second index may be outside the row
+62	assert.failed	out-of-bounds	t.c	35	3	writes an element of the array, whose third index may be outside the row
+64	assert.failed	permission	t.c	35	3	writes an element of the array without owning it: a callee may have kept its object
+67	assert.failed	out-of-bounds	t.c	44	3	reads an element of the array, whose first index may be outside `c`
+68	assert.failed	out-of-bounds	t.c	44	3	reads an element of the array, whose second index may be outside the row
+69	assert.failed	out-of-bounds	t.c	44	3	reads an element of the array, whose third index may be outside the row
+70	assert.failed	permission	t.c	44	3	reads an element of the array without owning it: a callee may have kept its object
+71	assert.failed	uninitialized	t.c	44	3	the object the pointer points to may be read here before it is given a value
+72	assert.failed	overflow	t.c	46	3	signed `int` addition may overflow
+74	assert.failed[insufficient.permission]	lifetime	t.c	47	3	the address of an element of `c` may still be in use when its lifetime ends
+75	assert.failed[insufficient.permission]	lifetime	t.c	47	3	the address of an element of `c` may still be in use when its lifetime ends
+76	assert.failed	lifetime	t.c	47	3	the address of `c` may still be in use when its lifetime ends
+80	assert.failed	postcondition	t.c	47	3	the postcondition of `f` may not hold	t.c:53:this is the postcondition
+82	assert.failed[insufficient.permission]	lifetime	t.c	49	3	the address of an element of `c` may still be in use when its lifetime ends
+83	assert.failed[insufficient.permission]	lifetime	t.c	49	3	the address of an element of `c` may still be in use when its lifetime ends
+84	assert.failed	lifetime	t.c	49	3	the address of `c` may still be in use when its lifetime ends
+88	assert.failed	missing-return	t.c	54	3	control may reach the end of `f` without returning a value
+94	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+95	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+96	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+97	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`

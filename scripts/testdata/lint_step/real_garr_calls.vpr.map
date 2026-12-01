@@ -1,0 +1,324 @@
+32	not.wellformed	internal	tests/memory/global_array_calls.c	8	12	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	tests/memory/global_array_calls.c	8	12	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	tests/memory/global_array_calls.c	8	12	internal check: well-formedness of the trusted contract of program_start for `g`
+33	postcondition.violated	internal	tests/memory/global_array_calls.c	8	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
+34	not.wellformed	internal	tests/memory/global_array_calls.c	8	12	internal check: well-formedness of the trusted contract of program_start for `g`
+34	postcondition.violated	internal	tests/memory/global_array_calls.c	8	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
+35	not.wellformed	internal	tests/memory/global_array_calls.c	8	12	internal check: well-formedness of the trusted contract of program_start for `g`
+35	postcondition.violated	internal	tests/memory/global_array_calls.c	8	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
+36	not.wellformed	internal	tests/memory/global_array_calls.c	8	20	internal check: well-formedness of the trusted contract of program_start for `g`
+36	postcondition.violated	internal	tests/memory/global_array_calls.c	8	20	internal check: Silicon's own check of the trusted contract of program_start for `g`
+37	not.wellformed	internal	tests/memory/global_array_calls.c	8	23	internal check: well-formedness of the trusted contract of program_start for `g`
+37	postcondition.violated	internal	tests/memory/global_array_calls.c	8	23	internal check: Silicon's own check of the trusted contract of program_start for `g`
+38	not.wellformed	internal	tests/memory/global_array_calls.c	8	26	internal check: well-formedness of the trusted contract of program_start for `g`
+38	postcondition.violated	internal	tests/memory/global_array_calls.c	8	26	internal check: Silicon's own check of the trusted contract of program_start for `g`
+39	not.wellformed	internal	tests/memory/global_array_calls.c	8	29	internal check: well-formedness of the trusted contract of program_start for `g`
+39	postcondition.violated	internal	tests/memory/global_array_calls.c	8	29	internal check: Silicon's own check of the trusted contract of program_start for `g`
+40	not.wellformed	internal	tests/memory/global_array_calls.c	8	12	internal check: well-formedness of the trusted contract of program_start for `g`
+40	postcondition.violated	internal	tests/memory/global_array_calls.c	8	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
+41	not.wellformed	internal	tests/memory/global_array_calls.c	9	12	internal check: well-formedness of the trusted contract of program_start for `x`
+41	postcondition.violated	internal	tests/memory/global_array_calls.c	9	12	internal check: Silicon's own check of the trusted contract of program_start for `x`
+46	not.wellformed	internal	tests/memory/global_array_calls.c	11	6	internal check: well-formedness of the contract of `bump`
+47	not.wellformed	internal	tests/memory/global_array_calls.c	11	6	internal check: well-formedness of the contract of `bump`
+48	not.wellformed	internal	tests/memory/global_array_calls.c	12	5	internal check: well-formedness of the contract of `bump`
+49	not.wellformed	internal	tests/memory/global_array_calls.c	12	5	internal check: well-formedness of the contract of `bump`
+50	not.wellformed	internal	tests/memory/global_array_calls.c	12	5	internal check: well-formedness of the contract of `bump`
+51	not.wellformed	internal	tests/memory/global_array_calls.c	12	5	internal check: well-formedness of the contract of `bump`
+52	not.wellformed	internal	tests/memory/global_array_calls.c	12	5	internal check: well-formedness of the contract of `bump`
+53	not.wellformed	internal	tests/memory/global_array_calls.c	12	5	internal check: well-formedness of the contract of `bump`
+54	not.wellformed	internal	tests/memory/global_array_calls.c	13	5	internal check: well-formedness of the contract of `bump`
+54	postcondition.violated	internal	tests/memory/global_array_calls.c	13	5	internal check: Silicon's own check of the postcondition of `bump`
+55	not.wellformed	internal	tests/memory/global_array_calls.c	13	5	internal check: well-formedness of the contract of `bump`
+55	postcondition.violated	internal	tests/memory/global_array_calls.c	13	5	internal check: Silicon's own check of the postcondition of `bump`
+56	not.wellformed	internal	tests/memory/global_array_calls.c	13	5	internal check: well-formedness of the contract of `bump`
+56	postcondition.violated	internal	tests/memory/global_array_calls.c	13	5	internal check: Silicon's own check of the postcondition of `bump`
+57	not.wellformed	internal	tests/memory/global_array_calls.c	13	5	internal check: well-formedness of the contract of `bump`
+57	postcondition.violated	internal	tests/memory/global_array_calls.c	13	5	internal check: Silicon's own check of the postcondition of `bump`
+58	not.wellformed	internal	tests/memory/global_array_calls.c	13	5	internal check: well-formedness of the contract of `bump`
+58	postcondition.violated	internal	tests/memory/global_array_calls.c	13	5	internal check: Silicon's own check of the postcondition of `bump`
+59	not.wellformed	internal	tests/memory/global_array_calls.c	13	5	internal check: well-formedness of the contract of `bump`
+59	postcondition.violated	internal	tests/memory/global_array_calls.c	13	5	internal check: Silicon's own check of the postcondition of `bump`
+60	not.wellformed	internal	tests/memory/global_array_calls.c	13	5	internal check: well-formedness of the contract of `bump`
+60	postcondition.violated	internal	tests/memory/global_array_calls.c	13	5	internal check: Silicon's own check of the postcondition of `bump`
+66	assert.failed	out-of-bounds	tests/memory/global_array_calls.c	15	8	writes `g[1]`, whose index may be outside `g`
+67	assert.failed	permission	tests/memory/global_array_calls.c	15	8	reads `g[1]` without owning it: `bump` needs `reads(g)` or `owns(g)` in its contract
+68	assert.failed	uninitialized	tests/memory/global_array_calls.c	15	8	`g[1]` may be read here before it is given a value
+69	assert.failed	overflow	tests/memory/global_array_calls.c	15	8	signed `int` addition may overflow
+71	assert.failed	permission	tests/memory/global_array_calls.c	15	8	writes `g[1]` without owning it: `bump` needs `owns(g)` in its contract
+74	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	16	1	returns without owning `g`, which its contract promises	tests/memory/global_array_calls.c:13:this is the postcondition
+75	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	16	1	returns without owning `g`, which its contract promises	tests/memory/global_array_calls.c:13:this is the postcondition
+76	assert.failed	permission	tests/memory/global_array_calls.c	16	1	returns without owning `g`, which its contract promises	tests/memory/global_array_calls.c:13:this is the postcondition
+77	assert.failed	permission	tests/memory/global_array_calls.c	16	1	returns without owning `g`, which its contract promises	tests/memory/global_array_calls.c:13:this is the postcondition
+78	assert.failed	permission	tests/memory/global_array_calls.c	16	1	returns without owning `g`, which its contract promises	tests/memory/global_array_calls.c:13:this is the postcondition
+79	assert.failed	postcondition	tests/memory/global_array_calls.c	16	1	the postcondition of `bump` may not hold	tests/memory/global_array_calls.c:13:this is the postcondition
+85	not.wellformed	internal	tests/memory/global_array_calls.c	18	5	internal check: well-formedness of the contract of `peek`
+86	not.wellformed	internal	tests/memory/global_array_calls.c	18	5	internal check: well-formedness of the contract of `peek`
+87	not.wellformed	internal	tests/memory/global_array_calls.c	19	5	internal check: well-formedness of the contract of `peek`
+88	not.wellformed	internal	tests/memory/global_array_calls.c	19	5	internal check: well-formedness of the contract of `peek`
+89	not.wellformed	internal	tests/memory/global_array_calls.c	19	5	internal check: well-formedness of the contract of `peek`
+90	not.wellformed	internal	tests/memory/global_array_calls.c	19	5	internal check: well-formedness of the contract of `peek`
+91	not.wellformed	internal	tests/memory/global_array_calls.c	19	5	internal check: well-formedness of the contract of `peek`
+92	not.wellformed	internal	tests/memory/global_array_calls.c	18	5	internal check: well-formedness of the contract of `peek`
+92	postcondition.violated	internal	tests/memory/global_array_calls.c	18	5	internal check: Silicon's own check of the postcondition of `peek`
+93	not.wellformed	internal	tests/memory/global_array_calls.c	20	5	internal check: well-formedness of the contract of `peek`
+93	postcondition.violated	internal	tests/memory/global_array_calls.c	20	5	internal check: Silicon's own check of the postcondition of `peek`
+94	not.wellformed	internal	tests/memory/global_array_calls.c	20	5	internal check: well-formedness of the contract of `peek`
+94	postcondition.violated	internal	tests/memory/global_array_calls.c	20	5	internal check: Silicon's own check of the postcondition of `peek`
+95	not.wellformed	internal	tests/memory/global_array_calls.c	20	5	internal check: well-formedness of the contract of `peek`
+95	postcondition.violated	internal	tests/memory/global_array_calls.c	20	5	internal check: Silicon's own check of the postcondition of `peek`
+96	not.wellformed	internal	tests/memory/global_array_calls.c	20	5	internal check: well-formedness of the contract of `peek`
+96	postcondition.violated	internal	tests/memory/global_array_calls.c	20	5	internal check: Silicon's own check of the postcondition of `peek`
+97	not.wellformed	internal	tests/memory/global_array_calls.c	20	5	internal check: well-formedness of the contract of `peek`
+97	postcondition.violated	internal	tests/memory/global_array_calls.c	20	5	internal check: Silicon's own check of the postcondition of `peek`
+98	not.wellformed	internal	tests/memory/global_array_calls.c	20	5	internal check: well-formedness of the contract of `peek`
+98	postcondition.violated	internal	tests/memory/global_array_calls.c	20	5	internal check: Silicon's own check of the postcondition of `peek`
+103	assert.failed	out-of-bounds	tests/memory/global_array_calls.c	22	11	reads `g[2]`, whose index may be outside `g`
+104	assert.failed	permission	tests/memory/global_array_calls.c	22	11	reads `g[2]` without owning it: `peek` needs `reads(g)` or `owns(g)` in its contract
+105	assert.failed	uninitialized	tests/memory/global_array_calls.c	22	11	`g[2]` may be read here before it is given a value
+107	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	22	3	returns without the permission to read `g` it borrowed	tests/memory/global_array_calls.c:20:this is the postcondition
+108	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	22	3	returns without the permission to read `g` it borrowed	tests/memory/global_array_calls.c:20:this is the postcondition
+109	assert.failed	permission	tests/memory/global_array_calls.c	22	3	returns without the permission to read `g` it borrowed	tests/memory/global_array_calls.c:20:this is the postcondition
+110	assert.failed	permission	tests/memory/global_array_calls.c	22	3	returns without the permission to read `g` it borrowed	tests/memory/global_array_calls.c:20:this is the postcondition
+111	assert.failed	permission	tests/memory/global_array_calls.c	22	3	returns without the permission to read `g` it borrowed	tests/memory/global_array_calls.c:20:this is the postcondition
+112	assert.failed	postcondition	tests/memory/global_array_calls.c	22	3	the postcondition of `peek` may not hold	tests/memory/global_array_calls.c:20:this is the postcondition
+114	assert.failed	missing-return	tests/memory/global_array_calls.c	23	1	control may reach the end of `peek` without returning a value
+120	not.wellformed	internal	tests/memory/global_array_calls.c	25	5	internal check: well-formedness of the contract of `pair`
+121	not.wellformed	internal	tests/memory/global_array_calls.c	25	5	internal check: well-formedness of the contract of `pair`
+122	not.wellformed	internal	tests/memory/global_array_calls.c	25	5	internal check: well-formedness of the contract of `pair`
+123	not.wellformed	internal	tests/memory/global_array_calls.c	25	5	internal check: well-formedness of the contract of `pair`
+124	not.wellformed	internal	tests/memory/global_array_calls.c	26	5	internal check: well-formedness of the contract of `pair`
+125	not.wellformed	internal	tests/memory/global_array_calls.c	26	5	internal check: well-formedness of the contract of `pair`
+126	not.wellformed	internal	tests/memory/global_array_calls.c	26	5	internal check: well-formedness of the contract of `pair`
+127	not.wellformed	internal	tests/memory/global_array_calls.c	26	5	internal check: well-formedness of the contract of `pair`
+128	not.wellformed	internal	tests/memory/global_array_calls.c	26	5	internal check: well-formedness of the contract of `pair`
+129	not.wellformed	internal	tests/memory/global_array_calls.c	26	5	internal check: well-formedness of the contract of `pair`
+130	not.wellformed	internal	tests/memory/global_array_calls.c	26	5	internal check: well-formedness of the contract of `pair`
+131	not.wellformed	internal	tests/memory/global_array_calls.c	26	5	internal check: well-formedness of the contract of `pair`
+132	not.wellformed	internal	tests/memory/global_array_calls.c	26	5	internal check: well-formedness of the contract of `pair`
+133	not.wellformed	internal	tests/memory/global_array_calls.c	26	5	internal check: well-formedness of the contract of `pair`
+134	not.wellformed	internal	tests/memory/global_array_calls.c	26	5	internal check: well-formedness of the contract of `pair`
+135	not.wellformed	internal	tests/memory/global_array_calls.c	26	5	internal check: well-formedness of the contract of `pair`
+136	not.wellformed	internal	tests/memory/global_array_calls.c	26	5	internal check: well-formedness of the contract of `pair`
+137	not.wellformed	internal	tests/memory/global_array_calls.c	26	5	internal check: well-formedness of the contract of `pair`
+138	not.wellformed	internal	tests/memory/global_array_calls.c	25	5	internal check: well-formedness of the contract of `pair`
+138	postcondition.violated	internal	tests/memory/global_array_calls.c	25	5	internal check: Silicon's own check of the postcondition of `pair`
+139	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+139	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+140	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+140	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+141	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+141	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+142	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+142	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+143	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+143	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+144	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+144	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+145	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+145	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+146	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+146	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+147	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+147	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+148	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+148	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+149	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+149	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+150	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+150	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+151	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+151	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+152	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+152	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+153	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+153	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+154	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+154	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+155	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
+155	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
+164	assert.failed	null-dereference	tests/memory/global_array_calls.c	29	6	dereferences `p`, which may be null
+165	assert.failed	permission	tests/memory/global_array_calls.c	29	6	writes `*p` without owning it: the object it points to may have ended
+168	assert.failed	out-of-bounds	tests/memory/global_array_calls.c	30	8	writes `g[0]`, whose index may be outside `g`
+170	assert.failed	permission	tests/memory/global_array_calls.c	30	8	writes `g[0]` without owning it: `pair` needs `owns(g)` in its contract
+174	assert.failed	permission	tests/memory/global_array_calls.c	31	3	returns without owning `*p`, which its contract promises	tests/memory/global_array_calls.c:27:this is the postcondition
+175	assert.failed	internal	tests/memory/global_array_calls.c	31	3	internal check: WF of a pointer parameter
+176	assert.failed	internal	tests/memory/global_array_calls.c	31	3	internal check: a pointer parameter points into its block
+177	assert.failed	permission	tests/memory/global_array_calls.c	31	3	returns without owning `*p`, which its contract promises	tests/memory/global_array_calls.c:27:this is the postcondition
+178	assert.failed	permission	tests/memory/global_array_calls.c	31	3	returns without owning `*p`, which its contract promises	tests/memory/global_array_calls.c:27:this is the postcondition
+179	assert.failed	permission	tests/memory/global_array_calls.c	31	3	returns without owning `*p`, which its contract promises	tests/memory/global_array_calls.c:27:this is the postcondition
+180	assert.failed	permission	tests/memory/global_array_calls.c	31	3	returns without owning `*p`, which its contract promises	tests/memory/global_array_calls.c:27:this is the postcondition
+181	assert.failed	permission	tests/memory/global_array_calls.c	31	3	returns without owning `*p`, which its contract promises	tests/memory/global_array_calls.c:27:this is the postcondition
+182	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	31	3	returns without owning `g`, which its contract promises	tests/memory/global_array_calls.c:27:this is the postcondition
+183	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	31	3	returns without owning `g`, which its contract promises	tests/memory/global_array_calls.c:27:this is the postcondition
+184	assert.failed	permission	tests/memory/global_array_calls.c	31	3	returns without owning `g`, which its contract promises	tests/memory/global_array_calls.c:27:this is the postcondition
+185	assert.failed	permission	tests/memory/global_array_calls.c	31	3	returns without owning `g`, which its contract promises	tests/memory/global_array_calls.c:27:this is the postcondition
+186	assert.failed	permission	tests/memory/global_array_calls.c	31	3	returns without owning `g`, which its contract promises	tests/memory/global_array_calls.c:27:this is the postcondition
+187	assert.failed	postcondition	tests/memory/global_array_calls.c	31	3	the postcondition of `pair` may not hold	tests/memory/global_array_calls.c:27:this is the postcondition
+189	assert.failed	missing-return	tests/memory/global_array_calls.c	32	1	control may reach the end of `pair` without returning a value
+195	not.wellformed	internal	tests/memory/global_array_calls.c	34	6	internal check: well-formedness of the contract of `down`
+196	not.wellformed	internal	tests/memory/global_array_calls.c	34	6	internal check: well-formedness of the contract of `down`
+197	not.wellformed	internal	tests/memory/global_array_calls.c	35	5	internal check: well-formedness of the contract of `down`
+198	not.wellformed	internal	tests/memory/global_array_calls.c	35	5	internal check: well-formedness of the contract of `down`
+199	not.wellformed	internal	tests/memory/global_array_calls.c	35	5	internal check: well-formedness of the contract of `down`
+200	not.wellformed	internal	tests/memory/global_array_calls.c	35	5	internal check: well-formedness of the contract of `down`
+201	not.wellformed	internal	tests/memory/global_array_calls.c	35	5	internal check: well-formedness of the contract of `down`
+202	not.wellformed	internal	tests/memory/global_array_calls.c	35	5	internal check: well-formedness of the contract of `down`
+203	not.wellformed	internal	tests/memory/global_array_calls.c	35	5	internal check: well-formedness of the contract of `down`
+204	not.wellformed	internal	tests/memory/global_array_calls.c	36	5	internal check: well-formedness of the contract of `down`
+204	postcondition.violated	internal	tests/memory/global_array_calls.c	36	5	internal check: Silicon's own check of the postcondition of `down`
+205	not.wellformed	internal	tests/memory/global_array_calls.c	36	5	internal check: well-formedness of the contract of `down`
+205	postcondition.violated	internal	tests/memory/global_array_calls.c	36	5	internal check: Silicon's own check of the postcondition of `down`
+206	not.wellformed	internal	tests/memory/global_array_calls.c	36	5	internal check: well-formedness of the contract of `down`
+206	postcondition.violated	internal	tests/memory/global_array_calls.c	36	5	internal check: Silicon's own check of the postcondition of `down`
+207	not.wellformed	internal	tests/memory/global_array_calls.c	36	5	internal check: well-formedness of the contract of `down`
+207	postcondition.violated	internal	tests/memory/global_array_calls.c	36	5	internal check: Silicon's own check of the postcondition of `down`
+208	not.wellformed	internal	tests/memory/global_array_calls.c	36	5	internal check: well-formedness of the contract of `down`
+208	postcondition.violated	internal	tests/memory/global_array_calls.c	36	5	internal check: Silicon's own check of the postcondition of `down`
+209	not.wellformed	internal	tests/memory/global_array_calls.c	36	5	internal check: well-formedness of the contract of `down`
+209	postcondition.violated	internal	tests/memory/global_array_calls.c	36	5	internal check: Silicon's own check of the postcondition of `down`
+210	termination.failed	termination	tests/memory/global_array_calls.c	37	5	the measure of `down` may not decrease at a recursive call, or may not be bounded below by zero
+217	assert.failed	out-of-bounds	tests/memory/global_array_calls.c	39	8	reads `g[0]`, whose index may be outside `g`
+218	assert.failed	permission	tests/memory/global_array_calls.c	39	8	reads `g[0]` without owning it: `down` needs `reads(g)` or `owns(g)` in its contract
+219	assert.failed	uninitialized	tests/memory/global_array_calls.c	39	8	`g[0]` may be read here before it is given a value
+221	assert.failed	out-of-bounds	tests/memory/global_array_calls.c	40	10	writes `g[0]`, whose index may be outside `g`
+222	assert.failed	permission	tests/memory/global_array_calls.c	40	10	reads `g[0]` without owning it: `down` needs `reads(g)` or `owns(g)` in its contract
+223	assert.failed	uninitialized	tests/memory/global_array_calls.c	40	10	`g[0]` may be read here before it is given a value
+224	assert.failed	overflow	tests/memory/global_array_calls.c	40	10	signed `int` subtraction may overflow
+226	assert.failed	permission	tests/memory/global_array_calls.c	40	10	writes `g[0]` without owning it: `down` needs `owns(g)` in its contract
+230	assert.failed	permission	tests/memory/global_array_calls.c	41	9	calls `down`, which needs to own `g`, without owning it
+232	assert.failed	permission	tests/memory/global_array_calls.c	41	9	calls `down`, which needs to own `g`, without owning it
+233	assert.failed	permission	tests/memory/global_array_calls.c	41	9	calls `down`, which needs to own `g`, without owning it
+234	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	41	9	calls `down`, which needs to own `g`, without owning it
+235	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	41	9	calls `down`, which needs to own `g`, without owning it
+236	assert.failed	uninitialized	tests/memory/global_array_calls.c	41	9	calls `down`, which needs every element of `g` to have a value; it may not have one here
+237	assert.failed	permission	tests/memory/global_array_calls.c	41	9	calls `down`, which needs to own `g`, without owning it
+238	assert.failed	permission	tests/memory/global_array_calls.c	41	9	calls `down`, which needs to own `g`, without owning it
+239	assert.failed	precondition	tests/memory/global_array_calls.c	41	9	the precondition of `down` may not hold	tests/memory/global_array_calls.c:35:this is the requirement of `down`
+240	call.precondition	internal	tests/memory/global_array_calls.c	41	9	internal check: Silicon's own check of the precondition of `down`
+240	termination.failed	termination	tests/memory/global_array_calls.c	41	9	the recursion through this call to `down` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/global_array_calls.c:37:this is the measure of `down`
+242	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	43	1	returns without owning `g`, which its contract promises	tests/memory/global_array_calls.c:36:this is the postcondition
+243	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	43	1	returns without owning `g`, which its contract promises	tests/memory/global_array_calls.c:36:this is the postcondition
+244	assert.failed	permission	tests/memory/global_array_calls.c	43	1	returns without owning `g`, which its contract promises	tests/memory/global_array_calls.c:36:this is the postcondition
+245	assert.failed	permission	tests/memory/global_array_calls.c	43	1	returns without owning `g`, which its contract promises	tests/memory/global_array_calls.c:36:this is the postcondition
+246	assert.failed	permission	tests/memory/global_array_calls.c	43	1	returns without owning `g`, which its contract promises	tests/memory/global_array_calls.c:36:this is the postcondition
+247	assert.failed	postcondition	tests/memory/global_array_calls.c	43	1	the postcondition of `down` may not hold	tests/memory/global_array_calls.c:36:this is the postcondition
+253	not.wellformed	internal	tests/memory/global_array_calls.c	45	5	internal check: well-formedness of the contract of `main`
+253	postcondition.violated	internal	tests/memory/global_array_calls.c	45	5	internal check: Silicon's own check of the postcondition of `main`
+269	call.precondition	internal	tests/memory/global_array_calls.c	45	5	internal check: Silicon's own check of the call of program_start
+271	assert.failed	out-of-bounds	tests/memory/global_array_calls.c	47	19	reads `g[1]`, whose index may be outside `g`
+272	assert.failed	permission	tests/memory/global_array_calls.c	47	19	reads `g[1]` without owning it: `main` needs `reads(g)` or `owns(g)` in its contract
+273	assert.failed	uninitialized	tests/memory/global_array_calls.c	47	19	`g[1]` may be read here before it is given a value
+274	assert.failed	check	tests/memory/global_array_calls.c	47	28	this `check` may not hold
+276	assert.failed	permission	tests/memory/global_array_calls.c	48	7	calls `bump`, which needs to own `g`, without owning it
+278	assert.failed	permission	tests/memory/global_array_calls.c	48	7	calls `bump`, which needs to own `g`, without owning it
+279	assert.failed	permission	tests/memory/global_array_calls.c	48	7	calls `bump`, which needs to own `g`, without owning it
+280	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	48	7	calls `bump`, which needs to own `g`, without owning it
+281	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	48	7	calls `bump`, which needs to own `g`, without owning it
+282	assert.failed	uninitialized	tests/memory/global_array_calls.c	48	7	calls `bump`, which needs every element of `g` to have a value; it may not have one here
+283	assert.failed	permission	tests/memory/global_array_calls.c	48	7	calls `bump`, which needs to own `g`, without owning it
+284	assert.failed	permission	tests/memory/global_array_calls.c	48	7	calls `bump`, which needs to own `g`, without owning it
+285	assert.failed	precondition	tests/memory/global_array_calls.c	48	7	the precondition of `bump` may not hold	tests/memory/global_array_calls.c:12:this is the requirement of `bump`
+286	call.precondition	internal	tests/memory/global_array_calls.c	48	7	internal check: Silicon's own check of the precondition of `bump`
+287	assert.failed	out-of-bounds	tests/memory/global_array_calls.c	49	19	reads `g[1]`, whose index may be outside `g`
+288	assert.failed	permission	tests/memory/global_array_calls.c	49	19	reads `g[1]` without owning it: `main` needs `reads(g)` or `owns(g)` in its contract
+289	assert.failed	uninitialized	tests/memory/global_array_calls.c	49	19	`g[1]` may be read here before it is given a value
+290	assert.failed	out-of-bounds	tests/memory/global_array_calls.c	49	32	reads `g[0]`, whose index may be outside `g`
+291	assert.failed	permission	tests/memory/global_array_calls.c	49	32	reads `g[0]` without owning it: `main` needs `reads(g)` or `owns(g)` in its contract
+292	assert.failed	uninitialized	tests/memory/global_array_calls.c	49	32	`g[0]` may be read here before it is given a value
+293	assert.failed	check	tests/memory/global_array_calls.c	49	41	this `check` may not hold
+295	assert.failed	permission	tests/memory/global_array_calls.c	50	15	calls `peek`, which needs to read `g`, without the permission to read it
+296	assert.failed	permission	tests/memory/global_array_calls.c	50	15	calls `peek`, which needs to read `g`, without the permission to read it
+298	assert.failed	permission	tests/memory/global_array_calls.c	50	15	calls `peek`, which needs to read `g`, without the permission to read it
+299	assert.failed	permission	tests/memory/global_array_calls.c	50	15	calls `peek`, which needs to read `g`, without the permission to read it
+300	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	50	15	calls `peek`, which needs to read `g`, without the permission to read it
+301	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	50	15	calls `peek`, which needs to read `g`, without the permission to read it
+302	assert.failed	uninitialized	tests/memory/global_array_calls.c	50	15	calls `peek`, which needs every element of `g` to have a value; it may not have one here
+303	assert.failed	permission	tests/memory/global_array_calls.c	50	15	calls `peek`, which needs to read `g`, without the permission to read it
+304	assert.failed	permission	tests/memory/global_array_calls.c	50	15	calls `peek`, which needs to read `g`, without the permission to read it
+305	call.precondition	internal	tests/memory/global_array_calls.c	50	15	internal check: Silicon's own check of the precondition of `peek`
+307	assert.failed	out-of-bounds	tests/memory/global_array_calls.c	51	24	reads `g[2]`, whose index may be outside `g`
+308	assert.failed	permission	tests/memory/global_array_calls.c	51	24	reads `g[2]` without owning it: `main` needs `reads(g)` or `owns(g)` in its contract
+309	assert.failed	uninitialized	tests/memory/global_array_calls.c	51	24	`g[2]` may be read here before it is given a value
+310	assert.failed	check	tests/memory/global_array_calls.c	51	28	this `check` may not hold
+312	assert.failed	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `x`, without owning it
+313	assert.failed	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `x`, without owning it
+314	assert.failed	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `x`, without owning it
+315	assert.failed	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `x`, without owning it
+316	assert.failed	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `x`, without owning it
+317	assert.failed	uninitialized	tests/memory/global_array_calls.c	53	7	passes `&x` to `pair`, whose parameter `p` needs `*p` to have a value; it may not have one here
+318	assert.failed	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `x`, without owning it
+319	assert.failed	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `x`, without owning it
+320	assert.failed	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `g`, without owning it
+321	assert.failed	permission	tests/memory/global_array_calls.c	53	7	passes `x` and `g` to `pair`, which may be one object, once to own it
+323	assert.failed	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `x`, without owning it
+324	assert.failed	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `x`, without owning it
+325	assert.failed	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `g`, without owning it
+326	assert.failed	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `g`, without owning it
+327	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `g`, without owning it
+328	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `g`, without owning it
+329	assert.failed	uninitialized	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs every element of `g` to have a value; it may not have one here
+330	assert.failed	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `g`, without owning it
+331	assert.failed	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `x`, without owning it
+332	assert.failed	permission	tests/memory/global_array_calls.c	53	7	calls `pair`, which needs to own `g`, without owning it
+333	call.precondition	internal	tests/memory/global_array_calls.c	53	7	internal check: Silicon's own check of the precondition of `pair`
+334	assert.failed	out-of-bounds	tests/memory/global_array_calls.c	54	19	reads `g[0]`, whose index may be outside `g`
+335	assert.failed	permission	tests/memory/global_array_calls.c	54	19	reads `g[0]` without owning it: `main` needs `reads(g)` or `owns(g)` in its contract
+336	assert.failed	uninitialized	tests/memory/global_array_calls.c	54	19	`g[0]` may be read here before it is given a value
+337	assert.failed	null-dereference	tests/memory/global_array_calls.c	54	31	dereferences `&x`, which may be null
+338	assert.failed	permission	tests/memory/global_array_calls.c	54	31	reads `x` without owning it: `main` needs `reads(x)` or `owns(x)` in its contract
+339	assert.failed	uninitialized	tests/memory/global_array_calls.c	54	31	`x` may be read here before it is given a value
+340	assert.failed	check	tests/memory/global_array_calls.c	54	38	this `check` may not hold
+341	assert.failed	out-of-bounds	tests/memory/global_array_calls.c	55	8	writes `g[0]`, whose index may be outside `g`
+343	assert.failed	permission	tests/memory/global_array_calls.c	55	8	writes `g[0]` without owning it: `main` needs `owns(g)` in its contract
+347	assert.failed	permission	tests/memory/global_array_calls.c	56	7	calls `down`, which needs to own `g`, without owning it
+349	assert.failed	permission	tests/memory/global_array_calls.c	56	7	calls `down`, which needs to own `g`, without owning it
+350	assert.failed	permission	tests/memory/global_array_calls.c	56	7	calls `down`, which needs to own `g`, without owning it
+351	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	56	7	calls `down`, which needs to own `g`, without owning it
+352	assert.failed[insufficient.permission]	permission	tests/memory/global_array_calls.c	56	7	calls `down`, which needs to own `g`, without owning it
+353	assert.failed	uninitialized	tests/memory/global_array_calls.c	56	7	calls `down`, which needs every element of `g` to have a value; it may not have one here
+354	assert.failed	permission	tests/memory/global_array_calls.c	56	7	calls `down`, which needs to own `g`, without owning it
+355	assert.failed	permission	tests/memory/global_array_calls.c	56	7	calls `down`, which needs to own `g`, without owning it
+356	assert.failed	precondition	tests/memory/global_array_calls.c	56	7	the precondition of `down` may not hold	tests/memory/global_array_calls.c:35:this is the requirement of `down`
+357	call.precondition	internal	tests/memory/global_array_calls.c	56	7	internal check: Silicon's own check of the precondition of `down`
+357	termination.failed	termination	tests/memory/global_array_calls.c	56	7	the recursion through this call to `down` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/global_array_calls.c:37:this is the measure of `down`
+358	assert.failed	out-of-bounds	tests/memory/global_array_calls.c	57	19	reads `g[0]`, whose index may be outside `g`
+359	assert.failed	permission	tests/memory/global_array_calls.c	57	19	reads `g[0]` without owning it: `main` needs `reads(g)` or `owns(g)` in its contract
+360	assert.failed	uninitialized	tests/memory/global_array_calls.c	57	19	`g[0]` may be read here before it is given a value
+361	assert.failed	check	tests/memory/global_array_calls.c	57	28	this `check` may not hold
+364	assert.failed	missing-return	tests/memory/global_array_calls.c	59	1	control may reach the end of `main` without returning a value
+370	not.wellformed	internal	tests/memory/global_array_calls.c	11	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+371	not.wellformed	internal	tests/memory/global_array_calls.c	11	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+372	not.wellformed	internal	tests/memory/global_array_calls.c	11	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+373	not.wellformed	internal	tests/memory/global_array_calls.c	11	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+374	not.wellformed	internal	tests/memory/global_array_calls.c	11	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+375	not.wellformed	internal	tests/memory/global_array_calls.c	11	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+376	not.wellformed	internal	tests/memory/global_array_calls.c	11	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+377	not.wellformed	internal	tests/memory/global_array_calls.c	11	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+380	assert.failed	permission	tests/memory/global_array_calls.c	12	44	the contract of `bump` reads `g[1]` without owning it
+381	assert.failed	permission	tests/memory/global_array_calls.c	13	43	the contract of `bump` reads `g[1]` without owning it
+382	assert.failed	permission	tests/memory/global_array_calls.c	13	5	the contract of `bump` reads `g[1]` without owning it
+383	assert.failed	overflow	tests/memory/global_array_calls.c	13	69	signed `int` addition may overflow
+384	assert.failed	permission	tests/memory/global_array_calls.c	13	77	the contract of `bump` reads `g[0]` without owning it
+385	assert.failed	permission	tests/memory/global_array_calls.c	13	5	the contract of `bump` reads `g[0]` without owning it
+390	not.wellformed	internal	tests/memory/global_array_calls.c	18	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+391	not.wellformed	internal	tests/memory/global_array_calls.c	18	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+392	not.wellformed	internal	tests/memory/global_array_calls.c	18	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+393	not.wellformed	internal	tests/memory/global_array_calls.c	18	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+396	assert.failed	permission	tests/memory/global_array_calls.c	20	52	the contract of `peek` reads `g[2]` without owning it
+401	not.wellformed	internal	tests/memory/global_array_calls.c	25	5	internal check: well-formedness of the contract of `pair (well-formedness)`
+402	not.wellformed	internal	tests/memory/global_array_calls.c	25	5	internal check: well-formedness of the contract of `pair (well-formedness)`
+403	not.wellformed	internal	tests/memory/global_array_calls.c	25	5	internal check: well-formedness of the contract of `pair (well-formedness)`
+404	not.wellformed	internal	tests/memory/global_array_calls.c	25	5	internal check: well-formedness of the contract of `pair (well-formedness)`
+405	not.wellformed	internal	tests/memory/global_array_calls.c	25	5	internal check: well-formedness of the contract of `pair (well-formedness)`
+406	not.wellformed	internal	tests/memory/global_array_calls.c	25	5	internal check: well-formedness of the contract of `pair (well-formedness)`
+407	not.wellformed	internal	tests/memory/global_array_calls.c	25	5	internal check: well-formedness of the contract of `pair (well-formedness)`
+408	not.wellformed	internal	tests/memory/global_array_calls.c	25	5	internal check: well-formedness of the contract of `pair (well-formedness)`
+411	assert.failed	permission	tests/memory/global_array_calls.c	27	78	the contract of `pair` reads `g[0]` without owning it
+416	not.wellformed	internal	tests/memory/global_array_calls.c	34	6	internal check: well-formedness of the contract of `down (well-formedness)`
+417	not.wellformed	internal	tests/memory/global_array_calls.c	34	6	internal check: well-formedness of the contract of `down (well-formedness)`
+418	not.wellformed	internal	tests/memory/global_array_calls.c	34	6	internal check: well-formedness of the contract of `down (well-formedness)`
+419	not.wellformed	internal	tests/memory/global_array_calls.c	34	6	internal check: well-formedness of the contract of `down (well-formedness)`
+422	assert.failed	permission	tests/memory/global_array_calls.c	35	49	the contract of `down` reads `g[0]` without owning it
+423	assert.failed	permission	tests/memory/global_array_calls.c	35	57	the contract of `down` reads `g[0]` without owning it
+424	assert.failed	permission	tests/memory/global_array_calls.c	36	43	the contract of `down` reads `g[0]` without owning it
+425	assert.failed	permission	tests/memory/global_array_calls.c	37	25	the termination measure of `down` reads `g[0]` without owning it

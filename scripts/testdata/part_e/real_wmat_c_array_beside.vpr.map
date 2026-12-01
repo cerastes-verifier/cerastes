@@ -1,0 +1,85 @@
+30	not.wellformed	internal	src/s07_array_beside.c	11	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WA`
+31	not.wellformed	internal	src/s07_array_beside.c	11	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WA`
+31	postcondition.violated	internal	src/s07_array_beside.c	11	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WA`
+32	not.wellformed	internal	src/s07_array_beside.c	11	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WA`
+32	postcondition.violated	internal	src/s07_array_beside.c	11	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WA`
+33	not.wellformed	internal	src/s07_array_beside.c	11	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WA`
+33	postcondition.violated	internal	src/s07_array_beside.c	11	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WA`
+34	not.wellformed	internal	src/s07_array_beside.c	11	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WA`
+34	postcondition.violated	internal	src/s07_array_beside.c	11	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WA`
+35	not.wellformed	internal	src/s07_array_beside.c	11	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WA`
+35	postcondition.violated	internal	src/s07_array_beside.c	11	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WA`
+36	not.wellformed	internal	src/s07_array_beside.c	11	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WA`
+36	postcondition.violated	internal	src/s07_array_beside.c	11	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WA`
+37	not.wellformed	internal	src/s07_array_beside.c	11	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WA`
+37	postcondition.violated	internal	src/s07_array_beside.c	11	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WA`
+38	not.wellformed	internal	src/s07_array_beside.c	11	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WA`
+38	postcondition.violated	internal	src/s07_array_beside.c	11	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WA`
+39	not.wellformed	internal	src/s07_array_beside.c	11	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct WA`
+39	postcondition.violated	internal	src/s07_array_beside.c	11	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct WA`
+44	not.wellformed	internal	src/s07_array_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WA`
+44	postcondition.violated	internal	src/s07_array_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WA`
+45	not.wellformed	internal	src/s07_array_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WA`
+45	postcondition.violated	internal	src/s07_array_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WA`
+46	not.wellformed	internal	src/s07_array_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WA`
+46	postcondition.violated	internal	src/s07_array_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WA`
+47	not.wellformed	internal	src/s07_array_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WA`
+47	postcondition.violated	internal	src/s07_array_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WA`
+48	not.wellformed	internal	src/s07_array_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WA`
+48	postcondition.violated	internal	src/s07_array_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WA`
+49	not.wellformed	internal	src/s07_array_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WA`
+49	postcondition.violated	internal	src/s07_array_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WA`
+50	not.wellformed	internal	src/s07_array_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WA`
+50	postcondition.violated	internal	src/s07_array_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WA`
+51	not.wellformed	internal	src/s07_array_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WA`
+51	postcondition.violated	internal	src/s07_array_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WA`
+52	not.wellformed	internal	src/s07_array_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WA`
+52	postcondition.violated	internal	src/s07_array_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WA`
+53	not.wellformed	internal	src/s07_array_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WA`
+53	postcondition.violated	internal	src/s07_array_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WA`
+54	not.wellformed	internal	src/s07_array_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct WA`
+54	postcondition.violated	internal	src/s07_array_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct WA`
+59	not.wellformed	internal	src/s07_array_beside.c	7	5	internal check: well-formedness of the contract of `f`
+60	not.wellformed	internal	src/s07_array_beside.c	7	5	internal check: well-formedness of the contract of `f`
+61	not.wellformed	internal	src/s07_array_beside.c	7	5	internal check: well-formedness of the contract of `f`
+62	not.wellformed	internal	src/s07_array_beside.c	7	5	internal check: well-formedness of the contract of `f`
+63	not.wellformed	internal	src/s07_array_beside.c	8	5	internal check: well-formedness of the contract of `f`
+64	not.wellformed	internal	src/s07_array_beside.c	7	5	internal check: well-formedness of the contract of `f`
+64	postcondition.violated	internal	src/s07_array_beside.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+65	not.wellformed	internal	src/s07_array_beside.c	9	5	internal check: well-formedness of the contract of `f`
+65	postcondition.violated	internal	src/s07_array_beside.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+79	call.precondition	internal	src/s07_array_beside.c	11	13	internal check: Silicon's own check of the allocation of `v`
+80	assert.failed	out-of-bounds	src/s07_array_beside.c	12	13	reads `v[i]`, whose index may be outside `v`
+81	assert.failed	out-of-bounds	src/s07_array_beside.c	12	13	writes `a[j]`, whose index may be outside `v[i].a`
+83	assert.failed	permission	src/s07_array_beside.c	12	13	writes `a[j]` without owning it: the object it points to may have ended
+86	assert.failed	out-of-bounds	src/s07_array_beside.c	13	16	reads `v[i]`, whose index may be outside `v`
+87	assert.failed	out-of-bounds	src/s07_array_beside.c	13	16	writes `m[k][l]`, whose first index may be outside `v[i].m`
+88	assert.failed	out-of-bounds	src/s07_array_beside.c	13	16	writes `m[k][l]`, whose second index may be outside `m[k]`
+90	assert.failed	permission	src/s07_array_beside.c	13	16	writes `m[k][l]` without owning it: a callee may have kept its object
+93	assert.failed	out-of-bounds	src/s07_array_beside.c	14	16	reads `v[i]`, whose index may be outside `v`
+94	assert.failed	out-of-bounds	src/s07_array_beside.c	14	16	reads `a[j]`, whose index may be outside `v[i].a`
+95	assert.failed	permission	src/s07_array_beside.c	14	16	reads `a[j]` without owning it: the object it points to may have ended
+96	assert.failed	uninitialized	src/s07_array_beside.c	14	16	`a[j]` may be read here before it is given a value
+97	assert.failed	out-of-bounds	src/s07_array_beside.c	14	31	reads `v[i]`, whose index may be outside `v`
+98	assert.failed	out-of-bounds	src/s07_array_beside.c	14	31	reads `m[k][l]`, whose first index may be outside `v[i].m`
+99	assert.failed	out-of-bounds	src/s07_array_beside.c	14	31	reads `m[k][l]`, whose second index may be outside `m[k]`
+100	assert.failed	permission	src/s07_array_beside.c	14	31	reads `m[k][l]` without owning it: a callee may have kept its object
+101	assert.failed	uninitialized	src/s07_array_beside.c	14	31	`m[k][l]` may be read here before it is given a value
+102	assert.failed	overflow	src/s07_array_beside.c	14	20	signed `int` addition may overflow
+104	assert.failed[insufficient.permission]	lifetime	src/s07_array_beside.c	14	3	the address of an element of `v` may still be in use when its lifetime ends
+105	assert.failed[insufficient.permission]	lifetime	src/s07_array_beside.c	14	3	the address of an element of `v` may still be in use when its lifetime ends
+106	assert.failed[insufficient.permission]	lifetime	src/s07_array_beside.c	14	3	the address of an element of `v` may still be in use when its lifetime ends
+107	assert.failed[insufficient.permission]	lifetime	src/s07_array_beside.c	14	3	the address of an element of `v` may still be in use when its lifetime ends
+108	assert.failed	lifetime	src/s07_array_beside.c	14	3	the address of `v` may still be in use when its lifetime ends
+114	assert.failed	postcondition	src/s07_array_beside.c	14	3	the postcondition of `f` may not hold	src/s07_array_beside.c:9:this is the postcondition
+116	assert.failed[insufficient.permission]	lifetime	src/s07_array_beside.c	15	1	the address of an element of `v` may still be in use when its lifetime ends
+117	assert.failed[insufficient.permission]	lifetime	src/s07_array_beside.c	15	1	the address of an element of `v` may still be in use when its lifetime ends
+118	assert.failed[insufficient.permission]	lifetime	src/s07_array_beside.c	15	1	the address of an element of `v` may still be in use when its lifetime ends
+119	assert.failed[insufficient.permission]	lifetime	src/s07_array_beside.c	15	1	the address of an element of `v` may still be in use when its lifetime ends
+120	assert.failed	lifetime	src/s07_array_beside.c	15	1	the address of `v` may still be in use when its lifetime ends
+126	assert.failed	missing-return	src/s07_array_beside.c	15	1	control may reach the end of `f` without returning a value
+132	not.wellformed	internal	src/s07_array_beside.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+133	not.wellformed	internal	src/s07_array_beside.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+134	not.wellformed	internal	src/s07_array_beside.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+135	not.wellformed	internal	src/s07_array_beside.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+136	not.wellformed	internal	src/s07_array_beside.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
