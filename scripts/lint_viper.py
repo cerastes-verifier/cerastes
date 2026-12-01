@@ -1286,6 +1286,16 @@ def first_statement(src: Source, d: Decl) -> tuple[str, int]:
     return "", 0
 
 
+def _own_int_range(suffix: str, lo: int, hi: int) -> bool:
+    """Whether `lo <= v <= hi` is the own range of an integer cell of field suffix `suffix`: the fixed range of `VIEW_INT_RANGES`, a standard range (8 to 128 bits) for another integer
+    field, `lo <= 0 <= hi` for an enumeration's field (`enum_<name>`, decision 0018), as `_std_type_range` reads a cell atom's range row."""
+    if suffix.startswith("enum_"):
+        return lo <= 0 <= hi
+    if suffix in VIEW_INT_RANGES:
+        return (lo, hi) == VIEW_INT_RANGES[suffix]
+    return (lo, hi) in VIEW_STANDARD_RANGES
+
+
 def leaf_value(fields: dict[str, str], suffix: str, c: str, mid: str,
                counts: dict[str, dict[tuple[int, ...], int]] | None = None) -> tuple[bool, str | None]:
     """The value part of a `program_start` row for the cell `c` (normalized text) of field suffix `suffix` (decision 0041 item 4):
@@ -1295,7 +1305,9 @@ def leaf_value(fields: dict[str, str], suffix: str, c: str, mid: str,
     if kind == "Int":
         good = re.fullmatch(re.escape(c) + rf"\.v_{suffix}==" + INT_LITERAL_RE, mid) is not None
         if not good and (r := re.fullmatch(rf"({INT_LITERAL_RE})<={re.escape(c)}\.v_{suffix}&&{re.escape(c)}\.v_{suffix}<=({INT_LITERAL_RE})", mid)):
-            good = int(r.group(1)) <= int(r.group(2))
+            # question 369: the range of an unknown value is the TYPE'S OWN, not any `lo <= v <= hi` (the lowering states the type's range; a narrower one in a trusted row is an assumption
+            # about the cell that nothing gave)
+            good = _own_int_range(suffix, int(r.group(1)), int(r.group(2)))
     elif kind == "Bool":
         good = mid in ("", f"{c}.v_{suffix}==true", f"{c}.v_{suffix}==false")
     elif kind == "Ref" and suffix.startswith("ptr_"):
@@ -1404,6 +1416,18 @@ def struct_array_counts(src: Source, decls: list[Decl]) -> dict[str, dict[tuple[
     return out
 
 
+# Question 391 / record 0064 item 17 (the table keyed by TYPE): the three number-keyed tables of a unit's structure allocations (`scalar_array_members`, `element_array_members`,
+# `matrix_member_shapes`) read every allocation of the unit, and a member key that two allocations state with two counts was left out (the "table collision": one added declaration
+# turned a clean file into many problems).  `lint_vpr` now judges a unit with two or more different allocation tables once PER TABLE, with `_ONLY_ALLOC` naming the allocations whose tables
+# the readers may see (`None`: all of them, the single run of a unit with one table); a line is a problem only when every run reports it.
+_ONLY_ALLOC: frozenset[str] | None = None
+
+
+def _alloc_selected(d: Decl) -> bool:
+    """Whether the allocation `d` is in the filter of this run (`_ONLY_ALLOC`)."""
+    return _ONLY_ALLOC is None or d.name[len(ALLOC_PREFIX):] in _ONLY_ALLOC
+
+
 def scalar_array_members(src: Source, decls: list[Decl]) -> dict[tuple[int, ...], tuple[int, str]]:
     """The array members OF SCALARS of the structure allocations `alloc_struct_<n>_<tag>` of the unit, as {member key: (N, the element's field suffix)} (decision 0063 item 15, decision 0064 items 3
     and 17): a clause `len(member(<chain>, k)) == N` directly followed by the quantified permission row `forall j :: {...} 0 <= j && j < N ==> acc(loc(member(<chain>, k), j).v_t)` of its
@@ -1411,6 +1435,7 @@ def scalar_array_members(src: Source, decls: list[Decl]) -> dict[tuple[int, ...]
     ambiguous and left out (fail closed)."""
     out: dict[tuple[int, ...], tuple[int, str]] = {}
     seen: dict[tuple[int, ...], set[tuple[int, str]]] = {}
+    chosen: dict[tuple[int, ...], set[tuple[int, str]]] = {}  # the pairs of the allocations that `_ONLY_ALLOC` selects (all of them without a filter)
     for d in decls:
         if d.kind != "method" or not d.name.startswith(ALLOC_PREFIX) or not STRUCT_ALLOC_RE.match(d.name[len(ALLOC_PREFIX):]):
             continue
@@ -1424,9 +1449,14 @@ def scalar_array_members(src: Source, decls: list[Decl]) -> dict[tuple[int, ...]
             if nxt is None or int(nxt.group("hi")) != int(m.group("n")) or nxt.group("b") != m.group("m"):
                 continue
             seen.setdefault(key, set()).add((int(m.group("n")), nxt.group("t")))
+            if _alloc_selected(d):
+                chosen.setdefault(key, set()).add((int(m.group("n")), nxt.group("t")))
     for key, pairs in seen.items():
+        # a key two allocations state with two pairs is the table collision: it is read only from the allocations the run selects (`_ONLY_ALLOC`), and left out when they do not decide it
         if len(pairs) == 1:
             out[key] = next(iter(pairs))
+        elif _ONLY_ALLOC is not None and len(chosen.get(key, ())) == 1:
+            out[key] = next(iter(chosen[key]))
     return out
 
 
@@ -6987,17 +7017,22 @@ def element_array_members(src: Source, decls: list[Decl]) -> tuple[dict[tuple[tu
     """(`_ELEM_ARRAYS`, `_ELEM_LEAVES`) of the unit: read from every `alloc_struct_<n>_<tag>` that `struct_allocation_problem` accepts; a key of the first stated with two triples is left out."""
     seen: dict[tuple[tuple[int, ...], tuple[int, ...]], set[tuple[int, int, str]]] = {}
     leaves: dict[str, dict[tuple[int, ...], tuple[int, dict[tuple[int, ...], tuple[int, str]]]]] = {}
+    chosen: dict[tuple[tuple[int, ...], tuple[int, ...]], set[tuple[int, int, str]]] = {}
     for d in decls:
         if d.kind != "method" or not d.name.startswith(ALLOC_PREFIX) or not STRUCT_ALLOC_RE.match(d.name[len(ALLOC_PREFIX):]):
             continue
         shape: dict = {}
         if struct_allocation_problem(src, d, d.name[len(ALLOC_PREFIX):], shape) is not None:
             continue
+        # `_ELEM_LEAVES` is keyed by the allocation's name (a place knows the allocation it came from) and is always read whole; only the table keyed by NUMBER can collide
         for kl, triple in shape.get("elem_arrays", {}).items():
             seen.setdefault(kl, set()).add(triple)
+            if _alloc_selected(d):
+                chosen.setdefault(kl, set()).add(triple)
         if shape.get("elem_leaves"):
             leaves[d.name[len(ALLOC_PREFIX):]] = shape["elem_leaves"]
-    return {kl: next(iter(v)) for kl, v in seen.items() if len(v) == 1}, leaves
+    return {kl: (next(iter(v)) if len(v) == 1 else next(iter(chosen[kl])))
+            for kl, v in seen.items() if len(v) == 1 or (_ONLY_ALLOC is not None and len(chosen.get(kl, ())) == 1)}, leaves
 
 
 def _slot_member_key(slot: str) -> tuple[int, ...] | None:
@@ -10555,17 +10590,132 @@ def lint_pf_rows(src: Source, decls: list[Decl], by_line: dict[int, list[MapEntr
                 add(n, f"a body line of `function {d.name}` that begins an application of itself needs the `termination.failed` entry of that call")
 
 
+def _allocation_variants(src: Source, decls: list[Decl]) -> list[frozenset[str]]:
+    """The groups of the unit's structure allocations (`struct_<n>_<tag>`) that give the same effective tables (`scalar_array_members`, `element_array_members`: a member key that two
+    allocations state with two pairs is read from the selected allocation only), one group per different table.  A unit with no such collision has one group: every allocation, selected
+    alone, gives the table the whole unit gives."""
+    global _ONLY_ALLOC
+    names = [d.name[len(ALLOC_PREFIX):] for d in decls
+             if d.kind == "method" and d.name.startswith(ALLOC_PREFIX) and STRUCT_ALLOC_RE.match(d.name[len(ALLOC_PREFIX):])]
+    groups: dict[str, set[str]] = {}
+    try:
+        for n in names:
+            _ONLY_ALLOC = frozenset({n})
+            sig = repr((sorted(scalar_array_members(src, decls).items()), sorted(element_array_members(src, decls)[0].items())))
+            groups.setdefault(sig, set()).add(n)
+    finally:
+        _ONLY_ALLOC = None
+    return [frozenset(g) for _sig, g in sorted(groups.items())]
+
+
+_RECEIVER_CALL_RE = re.compile(r"(?<![\w$'])(?:block_of|member|offset_of|lvloc)\(|(?=GB_[\w$']+\(\))")
+
+
+def _balanced_first_argument(text: str, start: int) -> str:
+    """The first argument of the call whose `(` is just before `start` in `text` (up to the top-level comma or the closing parenthesis)."""
+    depth = 0
+    for i in range(start, len(text)):
+        c = text[i]
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            if depth == 0:
+                return text[start:i]
+            depth -= 1
+        elif c == "," and depth == 0:
+            return text[start:i]
+    return text[start:]
+
+
+def _receiver_of_line(code: str) -> str:
+    """The RECEIVER a line of Viper speaks about, for `lint_vpr`'s tied groups: the first argument of the line's first `block_of(`, `member(`, `offset_of(` or `lvloc(`, reduced to its root: a
+    range's element slot `loc(block_of(X), k)` and a nested structure's slot `loc(member(X, k), 0)` to X, `loc(GB_g(), 0)` and `GB_g()` to `GB_g`, a pointer LOADED through a field
+    (`<term>.v_ptr_struct_<n>_<tag>`) stays whole (the field's suffix types it), a variable is itself.  A line with no such call has the empty receiver."""
+    norm = norm_viper(code)
+    m = _RECEIVER_CALL_RE.search(norm)
+    if m is None:
+        return ""
+    term = _balanced_first_argument(norm, m.end()) if not norm.startswith("GB_", m.end()) else norm[m.end():].split("()", 1)[0] + "()"
+    for _ in range(12):
+        if (r := re.fullmatch(r"loc\(block_of\((.*)\),[^()]*(?:\([^()]*\))?[^()]*\)", term)) is not None:
+            term = r.group(1)
+        elif (r := re.fullmatch(r"block_of\((.*)\)", term)) is not None:
+            term = r.group(1)
+        elif (r := re.fullmatch(r"loc\((member\(.*\)),[^,()]*\)", term)) is not None and ".v_ptr_" not in term:
+            term = _balanced_first_argument(r.group(1), len("member("))
+        elif (r := re.fullmatch(r"loc\((GB_[\w$']+)\(\),[^()]*\)", term)) is not None:
+            return r.group(1)
+        elif (r := re.fullmatch(r"(GB_[\w$']+)\(\)", term)) is not None:
+            return r.group(1)
+        elif (r := re.fullmatch(r"member\((.*)", term)) is not None:
+            term = _balanced_first_argument(term, len("member("))
+        else:
+            break
+    return term
+
+
 def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
              map_name: str | None = None) -> list[str]:
-    """Problems of one Viper file with its position map (None: the map is missing)."""
+    """Problems of one Viper file with its position map (None: the map is missing).  A unit whose structure allocations hold two or more
+    different tables of array members (the number-keyed tables `scalar_array_members`, `element_array_members`: a member key that two allocations state with two pairs) is judged once
+    per table (`_ONLY_ALLOC`), and the runs are combined by TIED GROUP, not by line (record 0064 item 17, the table keyed by type): a group is (the declaration, the RECEIVER of the line,
+    `_receiver_of_line`), every line of the declaration that speaks about that receiver, its length facts, its rows and its exit rows alike; a group is explained when ONE table's run
+    reports no problem on any line of it, and then none of its lines is a problem; a group that no table explains is reported as the run with the fewest problems in it reports it.  Two
+    receivers of one method (p: T*, q: T9*) are two groups, each cleared by its own table; one receiver whose requires state T's count and whose ensures state T9's is one group that no
+    table clears.  A unit with no collision is one run and the problems are that run's, as before."""
+    global _ONLY_ALLOC
+    src = split_source(text)
+    decls = declarations(src)
+    variants = _allocation_variants(src, decls)
+    if len(variants) < 2:
+        return _lint_vpr_once(text, map_text, name, map_name)
+    runs: list[list[str]] = []
+    try:
+        for v in variants:
+            _ONLY_ALLOC = v
+            runs.append(_lint_vpr_once(text, map_text, name, map_name))
+    finally:
+        _ONLY_ALLOC = None
+    prefix = re.compile(re.escape(name) + r":([0-9]+): ")
+
+    def decl_of(line: int) -> str:
+        for d in decls:
+            if d.line <= line <= (d.end_line or d.line):
+                return d.name
+        return ""
+
+    def group_of(line: int) -> tuple[str, str]:
+        return decl_of(line), _receiver_of_line(src.code[line - 1]) if 1 <= line <= len(src.code) else ""
+
+    # the groups with a problem in some run, and each run's problems per group
+    per_run: list[dict[tuple[str, str], list[str]]] = []
+    for r in runs:
+        d: dict[tuple[str, str], list[str]] = {}
+        for x in r:
+            m = prefix.match(x)
+            d.setdefault(group_of(int(m.group(1))) if m else ("", "<no line>"), []).append(x)
+        per_run.append(d)
+    out: list[str] = []
+    for g in sorted({g for d in per_run for g in d}):
+        counts = [len(d.get(g, [])) for d in per_run]
+        if 0 in counts:
+            continue  # one table explains every line of the group
+        out.extend(per_run[counts.index(min(counts))][g])
+    return sorted(out, key=lambda x: (int(m.group(1)) if (m := prefix.match(x)) else 0, x))
+
+
+def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
+                   map_name: str | None = None) -> list[str]:
+    """One run of `lint_vpr` over the tables that `_ONLY_ALLOC` lets the readers see."""
     src = split_source(text)
     problems: list[str] = []
     decls = declarations(src)
     global _MATRIX_PAIRS
     _MATRIX_PAIRS = frozenset()  # the empty set first: the unit's own pairs are computed without the previous unit's
-    _MATRIX_PAIRS = frozenset((k[0], n, m, t) for per in matrix_member_shapes(src, decls).values() for k, (n, m, t) in per.items() if len(k) == 1)  # reset for every unit
+    _shapes = matrix_member_shapes(src, decls)  # a set of pairs: the union over the allocations, no collision (the table keyed by type is `_ONLY_ALLOC`'s, for the two readers that drop a collided key)
+    _MATRIX_PAIRS = frozenset((k[0], n, m, t) for per in _shapes.values() for k, (n, m, t) in per.items() if len(k) == 1)  # reset for every unit
     global _MATRIX_CHAIN_PAIRS
-    _MATRIX_CHAIN_PAIRS = frozenset((k, n, m, t) for per in matrix_member_shapes(src, decls).values() for k, (n, m, t) in per.items() if len(k) > 1)  # reset for every unit
+    _MATRIX_CHAIN_PAIRS = frozenset((k, n, m, t) for per in _shapes.values() for k, (n, m, t) in per.items() if len(k) > 1)  # reset for every unit
     global _SCALAR_ARRAY_COUNTS, _SCALAR_ARRAY_FIELDS
     _SCALAR_ARRAY_COUNTS, _SCALAR_ARRAY_FIELDS = {}, {}
     _scalar_members = scalar_array_members(src, decls)  # reset for every unit

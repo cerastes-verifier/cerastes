@@ -1644,7 +1644,8 @@ class FlagTests(unittest.TestCase):
 
     def test_the_rule_runs_in_lint_vpr(self):
         import inspect
-        self.assertIn("lint_flags(src, add)", inspect.getsource(lv.lint_vpr))
+        self.assertIn("lint_flags(src, add)", inspect.getsource(lv._lint_vpr_once))
+        self.assertIn("_lint_vpr_once(", inspect.getsource(lv.lint_vpr))  # `lint_vpr` is the wrapper that runs it once per table of a unit with a table collision
         self.assertTrue(callable(lv.lint_flags))
 
     def test_a_file_without_flags_is_unaffected(self):
@@ -3256,9 +3257,20 @@ class GlobalsTests(unittest.TestCase):
             self.row("GB_b__2", "ptr_int", "(loc(GB_b__2(), 0).v_ptr_int == null)"),
             self.row("GB_c__3", "ptr_int", "((loc(GB_c__3(), 0).v_ptr_int == null) || (((loc(GB_c__3(), 0).v_ptr_int == loc(block_of(loc(GB_c__3(), 0).v_ptr_int), offset_of(loc(GB_c__3(), 0).v_ptr_int))) && (0 <= offset_of(loc(GB_c__3(), 0).v_ptr_int))) && (offset_of(loc(GB_c__3(), 0).v_ptr_int) <= len(block_of(loc(GB_c__3(), 0).v_ptr_int)))))"),
             self.row("GB_d__4", "int", "(loc(GB_d__4(), 0).v_int == 0)"),
-            self.row("GB_e__5", "int", "(((-128) <= loc(GB_e__5(), 0).v_int) && (loc(GB_e__5(), 0).v_int <= 127))"),
+            self.row("GB_e__5", "int", "(((-2147483648) <= loc(GB_e__5(), 0).v_int) && (loc(GB_e__5(), 0).v_int <= 2147483647))"),
         ])
         self.assertEqual(self.strict(lines), [])
+
+    def test_an_unknown_value_has_the_types_own_range_not_any_literal_range(self):
+        """Question 369 (the lint step of the fourth session): `leaf_value` took ANY literal range `lo <= v <= hi` as the range of an unknown initial value, so a row narrowed to `-128 <= v <= 127` on an
+        `int` (the old fixture of the test above) or an upper bound of 5 linted clean; the lowering states the type's own range, and a narrower one in the trusted `program_start` is an assumption about
+        the cell that nothing gave.  The range must be the type's own (`VIEW_INT_RANGES`; another standard range for another integer field; an enumeration's `lo <= 0 <= hi`)."""
+        def lines_with(lo, hi):
+            return self.fixture(names=["GB_e__5"], rows=[self.row("GB_e__5", "int", f"(({lo}) <= loc(GB_e__5(), 0).v_int) && (loc(GB_e__5(), 0).v_int <= {hi})")])
+        self.assertEqual(self.strict(lines_with(-2147483648, 2147483647)), [])
+        for label, lo, hi in (("the range of a signed char", -128, 127), ("the upper bound narrowed to 5", -2147483648, 5), ("the lower bound narrowed", -5, 2147483647), ("the unsigned range", 0, 4294967295)):
+            with self.subTest(label=label):
+                self.some(lines_with(lo, hi), "is not a literal of its type")
         # an unknown bool: no value row at all; a known one is `== true`
         bl = self.fixture(names=["GB_a__1", "GB_b__2"], rows=[
             "((acc(loc(GB_a__1(), 0).v_bool) && acc(loc(GB_a__1(), 0).d_bool)) && loc(GB_a__1(), 0).d_bool) && acc(lvloc(GB_a__1()).lv)",
@@ -15166,44 +15178,67 @@ class PartESrangeTests(unittest.TestCase):
                 added.append("\t".join(fields_of_line))
         return "\n".join(lines + [""] + extra), "\n".join(maplines + added) + "\n"
 
-    def test_two_allocations_that_state_one_member_with_two_pairs_refuse_every_range_over_either_and_nothing_wider(self):
-        """Instance 7's finding (report 15b, question 3 (a)): `scalar_array_members` leaves out a member key that two structure types state with two different (N, field) pairs, and the lint cannot
-        know a pointer's type, so EVERY length fact and every row over that member is refused, for a range over either type: a refusal of accepted Viper, fail closed, listed for the lint step with
-        questions 369, 373, 379 and 380.  This pins exactly that: the refusal stands on the range's length-facts and row lines (and the marked rows of the exit) and nowhere else, the allocations'
-        own lines stay clean, and a second allocation with the SAME pair, or at ANOTHER member key, collides with nothing."""
-        for label, args in (("another count", (4, "int")), ("another field", (3, "bool"))):
+    def test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states(self):
+        """Record 0064 item 17, the table keyed by TYPE (the lint step of the fourth session; it replaces instance 7's pin of the collision, report 15b, question 3 (a), which pinned that
+        `scalar_array_members` leaves out a member key that two structure types state with two different (N, field) pairs and so REFUSES every range over either).  `lint_vpr` judges a unit with
+        such a collision once per table (`_ONLY_ALLOC`) and reports the lines that every run reports: the right Viper of a range (or of a global array of structures) over either type is
+        clean beside the other declaration, and a length that NEITHER type states is still refused, at its own line."""
+        for label, args in (("another count", (4, "int")), ("another field", (3, "bool")), ("the same pair", (3, "int")), ("another member key", (4, "int", 2))):
             text, mp = self.with_second_allocation(*args)
             lines = text.split("\n")
-            probs = self.problems(text, mp)
-            at = sorted({int(p.split(":")[1]) for p in probs})
             with self.subTest(label=label):
-                self.assertTrue(probs, label)
+                self.assertEqual(self.problems(text, mp), [], label)
+                # nothing wider: a length of 5, which the second type does not state either, is refused at the length fact of the range (the exit's marked row and a contract's)
                 lens = self.lines_with(lines, "forall k: Int ::", self.LENS)
-                # the length facts (a contract's and the exit's marked row), the first cell row after those of a contract (reported with the group), and the contracts' rows over the member's cells
-                expected = set(lens) | {ln + 1 for ln in lens if lines[ln - 1].startswith(("  requires", "  ensures"))} | {ln for ln in self.lines_with(lines, self.ROWS) if lines[ln - 1].startswith(("  requires", "  ensures"))}
-                self.assertTrue(expected)
-                self.assertTrue(set(at) <= expected, (label, sorted(set(at) - expected)))
-                # every length-facts line and every row line of a range over the member is refused, in requires, ensures and the exit's marked rows
-                self.assertEqual(set(at), expected, label)
-                self.assertTrue(all(ln < next(i for i, l in enumerate(lines, start=1) if l.startswith("method alloc_struct_1_Q")) for ln in at), label)
-        for label, args in (("the same pair", (3, "int")), ("another member key", (4, "int", 2))):
-            with self.subTest(label=label):
-                self.assertEqual(self.problems(*self.with_second_allocation(*args)), [])
-        # the global half: the program_start group of a global array of structures with an array member (real_gsarr_main_read, `struct P g[...]`) is refused at its length facts and its first row,
-        # nothing else of the unit; the same pair and another member key leave it clean
+                self.assertTrue(lens)
+                n = lens[0]
+                probs = self.problems("\n".join(lines[:n - 1] + [lines[n - 1].replace("== 3", "== 5", 1)] + lines[n:]), mp)
+                self.assertTrue(any(p.startswith(f"t.vpr:{n}:") for p in probs), (label, probs[:2]))
+        # the global half: the program_start group of a global array of structures with an array member (real_gsarr_main_read, `struct P g[...]`) is clean beside the second type
         name = "real_gsarr_main_read"
-        lines = self.pair(name)[0].split("\n")
-        group = [i for i, l in enumerate(lines, start=1) if l.startswith("  ensures forall") and "GB_" in l][:1]
-        text, mp = self.with_second_allocation(4, "int", name=name)
-        probs = self.problems(text, mp)
-        self.assertEqual(sorted(int(p.split(":")[1]) for p in probs), [group[0], group[0] + 1], probs)
-        self.assertTrue(all("array global" in p or "array of structures" in p for p in probs), probs)
-        for label, args in (("the same pair", (3, "int")), ("another member key", (4, "int", 2))):
+        for label, args in (("another count", (4, "int")), ("the same pair", (3, "int")), ("another member key", (4, "int", 2))):
             with self.subTest(label=f"global: {label}"):
                 self.assertEqual(self.problems(*self.with_second_allocation(*args, name=name)), [])
         self.assertEqual(self.table(self.with_second_allocation(3, "int")[0]), {(1,): (3, "int")})
         self.assertEqual(self.table(self.with_second_allocation(4, "int")[0]), {})
         self.assertEqual(self.table(self.with_second_allocation(4, "int", 2)[0]), {(1,): (3, "int"), (2,): (4, "int")})
+
+    def test_one_receivers_requires_at_one_type_and_ensures_at_the_other_is_refused(self):
+        """The combination rule of `lint_vpr` (question 399, the coordinator's ruling): the runs over the tables of two structure types are combined by TIED GROUP (the declaration and the receiver of the line,
+        `_receiver_of_line`), not by line.  One receiver `p` whose `requires` state T's count (3) and whose `ensures` state T9's (4) is one group that no table clears: each run flags the other clause's lines, at
+        different lines, and a per-line intersection would be empty (the text lints clean).  Real text: the fixture of the test above with the second allocation of 4 cells; the `ensures` of `f_` edited to 4."""
+        text, mp = self.with_second_allocation(4, "int")
+        self.assertEqual(self.problems(text, mp), [])
+        lines = text.split("\n")
+        start = next(i for i, l in enumerate(lines) if l.startswith("method f_"))
+        edited = 0
+        for i in range(start, len(lines)):
+            if lines[i].startswith("method ") and i > start:
+                break
+            if lines[i].startswith("  ensures") and ("(j < 3)" in lines[i] or self.LENS in lines[i]):
+                lines[i] = lines[i].replace("(j < 3)", "(j < 4)").replace("== 3", "== 4")
+                edited += 1
+        self.assertGreater(edited, 2)
+        probs = self.problems("\n".join(lines), mp)
+        self.assertTrue(probs)
+        # the same edit to the `requires` instead (both clauses at T9's count) is the right Viper of a T9 range and is clean
+        both = text.split("\n")
+        for i in range(start, len(both)):
+            if both[i].startswith("method ") and i > start:
+                break
+            if "(j < 3)" in both[i] or self.LENS in both[i]:
+                both[i] = both[i].replace("(j < 3)", "(j < 4)").replace("== 3", "== 4")
+        self.assertEqual(self.problems("\n".join(both), mp), [])
+
+    def test_the_receiver_of_a_line_is_the_root_of_its_first_block_term(self):
+        for line, want in (("  requires forall k: Int, j: Int :: { loc(member(loc(block_of(p_p__0), k), 1), j) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(p_p__0), k), 1), j).v_int)", "p_p__0"),
+                           ("  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)", "r"),
+                           ("  ensures forall k: Int :: { loc(GB_g__0(), k) } ((0 <= k) && (k < 2)) ==> acc(loc(GB_g__0(), k).v_int)", "GB_g__0"),
+                           ("  ensures forall k: Int :: { loc(member(loc(member(loc(GB_gt__0(), 0), 0), k), 1), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(member(loc(GB_gt__0(), 0), 0), k), 1), 0).v_int)", "GB_gt__0"),
+                           ("  requires acc(loc(member(loc(member(p_p__0, 0), 0).v_ptr_struct_0_SA, 1), 0).v_int)", "loc(member(p_p__0,0),0).v_ptr_struct_0_SA"),
+                           ("  requires p_p__0 != null", "")):
+            with self.subTest(line=line[:60]):
+                self.assertEqual(lv._receiver_of_line(line), want)
 
     def table(self, text):
         src = lv.split_source(text)
@@ -15913,22 +15948,18 @@ class PartETsarrContractTests(unittest.TestCase):
                 added.append("\t".join(f))
         return lines + [""] + second + [""], mp.rstrip("\n") + "\n" + "\n".join(added) + "\n"
 
-    def test_two_allocations_that_state_one_leaf_with_two_triples_refuse_every_row_over_it_and_nothing_wider(self):
+    def test_two_allocations_that_state_one_leaf_with_two_triples_lint_clean_when_the_rows_are_right_and_refuse_a_count_neither_states(self):
+        """Record 0064 item 17, the table keyed by TYPE (it replaces the pin of the collision: `element_array_members` leaves out a (member, leaf) that two allocations state with two triples, and every
+        row over it was refused).  A unit with such a collision is judged once per table and a line is a problem only when every run reports it: the rows of the first type are clean beside a second
+        type with another count, and a count neither type states is refused at the row."""
         lines, mp = self.pair("real_tsarr_reads_write_fail")
         same_l, same_mp = self.second_allocation(lines, mp, 3)
         self.assertEqual(self.in_method(same_l, same_mp, self.PEEK), [])  # the same triple twice: clean
         diff_l, diff_mp = self.second_allocation(lines, mp, 4)
-        probs = self.in_method(diff_l, diff_mp, self.PEEK)
-        a, b = self.span(diff_l, self.PEEK)
-        rows = [self.row(diff_l, self.PEEK, kw, which, kind) for kw in ("requires", "ensures") for which in (0,) for kind in ("v", "d", "f", "r")]
-        for n in rows:
-            self.assertTrue(any(p.startswith(f"t.vpr:{n}:") for p in probs), (n, probs[:2]))
-        # nothing wider: the liveness token's amounts, the result's row and the null tests stay clean (the length facts that state the leaf's count are refused with the rows, and the one-binder rows of the
-        # cell leaf after them, which have no accepted length-facts row to stand on: fail closed)
-        other = [i for i in range(a, b + 1) if diff_l[i - 1].startswith(("  ensures res ==", "  requires acc(lvloc", "  ensures acc(lvloc", "  requires p_p__0 != null", "  ensures p_p__0 != null"))]
-        self.assertTrue(other)
-        for n in other:
-            self.assertFalse(any(p.startswith(f"t.vpr:{n}:") for p in probs), (n, [p for p in probs if p.startswith(f"t.vpr:{n}:")][:1]))
+        self.assertEqual(self.in_method(diff_l, diff_mp, self.PEEK), [])  # another count beside it: clean (was: every row refused)
+        n = self.row(diff_l, self.PEEK, "requires", 0, "v")
+        text = self.edit(diff_l, n, "(j < 3)", "(j < 5)")
+        self.assertTrue(any(p.startswith(f"t.vpr:{n}:") for p in self.in_method(text, diff_mp, self.PEEK)))  # a count neither type states
 
     def test_the_global_root_is_a_declared_global_and_the_counts_are_the_allocations(self):
         lines, mp = self.pair("real_gtsarr_call_owns")
@@ -16039,7 +16070,7 @@ class PartETsarrGlobalGroupTests(unittest.TestCase):
             with self.subTest(label=label):
                 self.refused(make(lines[:]), mp, label)
 
-    def test_a_second_allocation_that_states_the_leaf_with_other_counts_refuses_the_group_and_nothing_wider(self):
+    def test_a_second_allocation_that_states_the_leaf_with_other_counts_leaves_the_group_clean_and_refuses_a_count_neither_states(self):
         lines, mp = self.pair(self.LISTED)
         lines = lines[:]
         while lines and lines[-1] == "":
@@ -16060,10 +16091,13 @@ class PartETsarrGlobalGroupTests(unittest.TestCase):
         same_l, same_mp = with_second(3)
         self.assertEqual(self.in_start(same_l, same_mp), [])
         diff_l, diff_mp = with_second(4)
-        self.assertTrue(self.in_start(diff_l, diff_mp))
-        # nothing wider: the allocations' own lines are clean (they are no rows of the group)
-        probs = [p for p in self.problems(diff_l, diff_mp) if re.match(r"t\.vpr:(\d+):", p) and a0 + 1 <= int(re.match(r"t\.vpr:(\d+):", p).group(1)) <= a1 + 1]
-        self.assertEqual(probs, [])
+        # record 0064 item 17, the table keyed by TYPE: the group of the first type is clean beside a second type with other counts (it was refused: the key was left out)
+        self.assertEqual(self.in_start(diff_l, diff_mp), [])
+        self.assertEqual(self.problems(diff_l, diff_mp), [])
+        # nothing wider: a count that neither type states (5; the first type has 3, the second 4) is refused in the group
+        g0 = next(i for i, l in enumerate(diff_l) if "(j < 3)" in l and l.startswith("  ensures forall") and "GB_" in l)
+        bad = diff_l[:g0] + [diff_l[g0].replace("(j < 3)", "(j < 5)")] + diff_l[g0 + 1:]
+        self.assertTrue(self.in_start(bad, diff_mp))
 
 
 class PartETsarrPlaceTests(unittest.TestCase):
@@ -16205,16 +16239,17 @@ class PartETsarrPlaceTests(unittest.TestCase):
                 with self.subTest(name=name, cols=cols):
                     self.assertEqual(self.problems(*self.second_allocation(name, cols)), [])
 
-    def test_a_second_allocation_that_states_the_global_groups_leaf_with_other_counts_refuses_the_group_and_its_place(self):
-        # the global's group and place are read through the unit's table: a (member, leaf) stated by two allocations with two triples is left out, and the group, its leaves and its place go with it
+    def test_a_second_allocation_that_states_the_global_groups_leaf_with_other_counts_leaves_the_group_and_its_place_clean(self):
+        # record 0064 item 17, the table keyed by TYPE: the global's group and place are read through the table of the type that explains them (it was: a (member, leaf) stated by two allocations
+        # with two triples is left out, and the group, its leaves and its place went with it)
         lines, mp = self.second_allocation("real_gtsarr_loop_reads", 3)
         self.assertEqual(self.problems(lines, mp), [])  # the same triple twice: clean
         lines, mp = self.second_allocation("real_gtsarr_loop_reads", 4)
-        probs = self.problems(lines, mp)
-        a = next(i for i, l in enumerate(lines, start=1) if l.startswith("method program_start"))
+        self.assertEqual(self.problems(lines, mp), [])  # another count beside it: clean
+        # nothing wider: a count neither type states (5) in the loop invariant's row over the place is refused at that row
         row = next(i for i, l in enumerate(lines, start=1) if l.lstrip().startswith("invariant forall k: Int, j: Int") and "acc(loc(member(loc(block_of(t__0), k), 1), j).v_int)" in l)
-        self.assertTrue(any(re.match(rf"t\.vpr:{a + 1}:|t\.vpr:{a + 2}:|t\.vpr:{a + 3}:", p) for p in probs), probs[:3])
-        self.assertTrue(any(p.startswith(f"t.vpr:{row}:") for p in probs), probs[:3])
+        bad = lines[:row - 1] + [lines[row - 1].replace("(j < 3)", "(j < 5)")] + lines[row:]
+        self.assertTrue(any(p.startswith(f"t.vpr:{row}:") for p in self.problems(bad, mp)))
 
 
 class PartETsarrCopyTests(unittest.TestCase):
@@ -16306,7 +16341,7 @@ class PartETsarrCopyTests(unittest.TestCase):
             with self.subTest(label=label):
                 self.refused_at_row(self.edit(lines, d, old, new), mp, row, label)
 
-    def test_a_second_allocation_that_states_the_leaf_with_another_count_refuses_the_row(self):
+    def test_a_second_allocation_that_states_the_leaf_with_another_count_leaves_the_row_clean_and_refuses_a_count_neither_states(self):
         lines, mp = self.pair("real_tsarr_copy_between_two_structures")
         lines = lines[:]
         while lines and lines[-1] == "":
@@ -16327,7 +16362,11 @@ class PartETsarrCopyTests(unittest.TestCase):
         same_l, same_mp = with_second(3)
         self.assertEqual(self.problems(same_l, same_mp), [])
         diff_l, diff_mp = with_second(4)
-        self.refused_at_row(diff_l, diff_mp, self.flags_row(diff_l), "a second allocation with 4 cells")
+        # record 0064 item 17, the table keyed by TYPE: the copy's flags row over 3 cells is the first type's own beside a second type with 4 (it was refused: the key was left out)
+        self.assertEqual(self.problems(diff_l, diff_mp), [])
+        row = self.flags_row(diff_l)
+        bad = diff_l[:row - 1] + [diff_l[row - 1].replace("(k < 3)", "(k < 5)")] + diff_l[row:]
+        self.refused_at_row(bad, diff_mp, row, "a count that neither type states")
 
 
 class PartECopySourceRootTests(unittest.TestCase):
