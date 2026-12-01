@@ -2841,15 +2841,41 @@ session.** The full text of each is just above.
 
 1. **421** (no soundness content). The lowering is not refactored before the critical path; M4.5e4's planning
    decides how its shapes are built. *Alternative:* a refactoring session first.
+
+Concur
+
 2. **422** (no soundness content). Record 0065 is written by M4.5e2's planning session, the session after
    Part W. *Alternative:* a design session for the record alone.
+
+Concur
+
 3. **423** (no soundness content). The diagnostics that name M4.5e2 for forms that are M8's now are left until
    a session touches them. *Alternative:* re-point them all in the Part W session.
+
+Follow alternative
+
 4. **424** (no soundness content). M4.5e2 runs before M4.5f1. *Alternative:* predicates first.
+
+Concur
+
 5. **425** (no soundness content). The new names and the four rules against depth in `plan.md`.
+
+Concur
+
 6. **426** (no soundness content). The security evaluation is S10, once, before M4.8 closes. *What to answer:*
    only if a first pass should run earlier, or if someone other than a session of this repository runs it.
+
+Concur
+
 7. **427** (fail closed either way). M4.5e2 may be cut only between pointer arithmetic and heap arrays.
+
+These both need to be handled so no cutting either.
+
 8. **428** (no soundness content). §3's notes carry markers; a full consolidation of §3 and §8 is still owed.
+
+Concur
+
 9. **The merge** (§2, step 1) is unchanged: `main` stays red on macOS until the fourth session's branch is
    merged (question 395).
+
+Fixed
