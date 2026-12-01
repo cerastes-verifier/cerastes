@@ -33,7 +33,7 @@ block per session since the last consolidation.**
   to this file, which were uncommitted in the main checkout, committed as written) and `cd6ffb4` (a section
   of this file that a git client's auto-stash merge had dropped, restored; `internal/pending/m4.5e1e2d/`).
   Pushing and merging are the owner's (§2, step 1).
-- **The fourth session of M4.5e1e2's continuation** (2026-12-01, 00:30 to about 10:29 UTC; plan
+- **The fourth session of M4.5e1e2's continuation** (2026-12-01, 00:30 to 10:32 UTC; plan
   `.claude/plans/m4-5e1e2b-arrays-of-structures.md`, two steps of it by the owner's word in the session;
   record 0064, accepted for the items built) landed:
   - **Commit 8 `b4c4966a`**: the lint step's first two items (the Viper lint's table keyed by structure
@@ -46,7 +46,7 @@ block per session since the last consolidation.**
     spellings: ranges over matrices, contract reads, calls, returns, loops, two places in one contract);
     the encoder's depth-3 gate split by position; the rest of the lint step and the lint's rules for all
     of it; 106 test files; the pages.
-  - The closing commit after them changes only `internal/` and `plan.md`.
+  - The closing commit `b7e748a0` and a corrections commit after it change only `internal/` and `plan.md`.
   **The full check** (`CERASTES_LONG=1`, on the box, once, after the last code change, on Commit 9):
   **green**: started 09:12:06 UTC, `check.sh: all green` with exit 0 at 10:26:05 UTC; 18,557 tests passed, 0
   failed, 12 skipped (the VeriFast originals and eleven `platform: macos` files), `native-ok` runs clang 3,507

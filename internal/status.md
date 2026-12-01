@@ -47,7 +47,7 @@ and plan instead; asked which of two orders, the answer was "Build two steps, th
 17: "The lint step as built"). **Base:** local `main` `cd6ffb4` (= `origin/main` `58a6ca88` plus the two
 commits below); its `src/`, `include/`, `tests/`, `scripts/` and `doc/` equal `0a4eb26`, the commit the last
 full check passed on. Branch `m4.5e1e2e-arrays-of-structures`, worktree `.claude/worktrees/m4.5e1e2e`.
-Session from 2026-12-01 00:30 UTC to about 10:29 UTC (the closing commit; about ten and a quarter hours). **The owner gave the overnight rule at about 02:08 UTC** ("If
+Session from 2026-12-01 00:30 UTC to 10:32 UTC (the closing commit at 10:30 and a corrections commit after it; just over ten hours). **The owner gave the overnight rule at about 02:08 UTC** ("If
 you have questions default accept the recommended answer, but document the question in the handoff for my
 review tomorrow"): before it 395 and 400 went to the owner; after it every question went to the advisor
 first and then took the recommended, fail-closed answer.
@@ -206,7 +206,8 @@ shape now admitted were replaced, by name in the test-mutators' reports 2, 6 and
 8. Agents ran on the Mac, against the rule "run nothing there": `run_tests.py --check-headers` (python)
    twice, the system `clang` over 13 new positives once, the lint and its self-test over corpus copies
    once; I ran `run_tests.py` over question 395's files twice (the box cannot show a macOS outcome) and the
-   docs build three times (the plan puts the docs on the Mac). No consent prompt appeared.
+   docs build four times (the plan puts the docs on the Mac; the fourth by a stray command of mine in the
+   close, with `doc/` unchanged since Commit 9). No consent prompt appeared.
 9. Question 395: in two functions the `assert` line became a cell read, not a comment.
 10. Two test-mutator instances corrected `expect:` lines of brand-new files before reporting (the
     briefing said report first); both corrections are question 160's kind and are listed above.

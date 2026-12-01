@@ -925,3 +925,12 @@ dimensions with a planning session named as next.
 - 10:30 the docs build ran once more on the Mac by a stray command of mine in the close (`scripts/build_docs.sh`,
   output discarded; `doc/` is unchanged since Commit 9, so it tells nothing new and is not cited anywhere).
 - 10:30 the closing commit cut (only `internal/` and `plan.md`; no trailer; not pushed).
+- 10:30:11 the closing commit `b7e748a0` (the time is git's; the line above was stamped before the commit ran).
+- 10:31 advisor, the last checkpoint: not done until four points are checked. (1) The end time and length
+  in the status entry were wrong ("about ten and a quarter hours" for 00:30 to 10:29): corrected from
+  `date -u` and git. (2) Deviation 8 said the docs build ran three times; it ran four: corrected. (3)
+  `plan.md`'s row tail read in full: no stale start phrase; it agrees with the paragraph. (4) Record item
+  17's "1,722 of 4,662 mutants of that regrouping": R1 IS `(X && Y) ==> C` to `X && (Y ==> C)`
+  (`tools/audit-L3/regroup.py`, lines 3 and 51), so the wording stands. Commit times 02:56:38 and 09:08:21
+  agree with the entry; the handoff still ends inside "Questions for the owner".
+- 10:32 the corrections commit (only `internal/`; no trailer; not pushed). The session ends here.
