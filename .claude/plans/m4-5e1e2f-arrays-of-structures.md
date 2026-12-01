@@ -1,12 +1,37 @@
 # Plan: M4.5e1e2, what is left — the type witness, the rest of three dimensions, a matrix of structures, Part F (record 0064)
 
+> **AMENDED on 2026-12-01 by the re-plan of M4 (`.claude/plans/m4-replan-order-and-homes.md`; the owner's
+> answers are `internal/handoff.md` §8, question 420). Read this block first; where the text below differs
+> from it, this block holds.**
+>
+> - **One session runs from this plan: Step 0 (section 6), Part W (section 8) with audit round LW and
+>   Commit 1, then the close-out (section 9).** Its first message is `M4.5e1e2, Part W
+>   (.claude/plans/m4-5e1e2f-arrays-of-structures.md)`. It is the last session under the name M4.5e1e2.
+> - **Parts G and M are not built from this plan.** The owner moved them to the row M4.5e4 of `plan.md`
+>   (after the critical path, before M4.8). **Part F is not built from this plan either:** it is the row
+>   M4.5e3. Neither is cut; M4.8 needs both. Each gets a planning of its own, which re-surveys the tree:
+>   the text on them below (sections 5.2 to 5.4, 7, 8, 10, 11 and 12, and the probe and spike tables P85,
+>   S49 and S50) is the material those plannings start from, not instructions for this plan's session.
+>   No part of it is to be built, probed, measured, flipped or written into record 0064 by that session.
+> - **What changes for the Part W session,** each marked in place below with "the amendment of 2026-12-01":
+>   the records to read; Step 0's items 3 and 6; what the il-analyst does after sub-step W3; the order, the
+>   split points and the close-out of section 9; the test cap, the Flips and the pages that apply; the
+>   acceptance's last item; the briefings' common block. Questions the advisor settles are numbered from
+>   **429** (420 to 428 are the re-plan's).
+> - **What does not change:** the ensemble (section 2), the method (section 3), the box rule and the test
+>   budget for Step 0 and Part W (section 4), section 5.1, the witness's design in section 7, Part W's row,
+>   its proof and audit round LW in section 8, Flips W, the stop rules of section 13, and 357's boundary
+>   (no amount, guard or kept-flag rule of the lint is loosened).
+> - **At the close:** `plan.md`'s Done row for M4.5e1e2; record 0064 accepted for the items built; the
+>   handoff says that a planning session for M4.5e2 is next (`plan.md`, "The order of what is left").
+
 **Written on 2026-12-01 at a session that only planned** (the owner, 2026-11-30: "a short planning session is
 what is needed to move forward correctly"), after the fourth session of M4.5e1e2's continuation, **and
 approved by the owner that day** (this file: `.claude/plans/m4-5e1e2f-arrays-of-structures.md`). **It replaces
 `.claude/plans/m4-5e1e2b-arrays-of-structures.md` for everything not yet built**; that plan stays as the history
 of Parts R to E. **Record 0064 is the rule text**: this plan cites its items and carries what changes in them
-(section 7). This is one plan for several sessions under the twelve-hour rule (question 310): five are
-expected (section 9).
+(section 7). It was written as one plan for several sessions under the twelve-hour rule (question 310), five
+expected; **since the amendment of 2026-12-01 one session runs from it, Part W** (the block above; section 9).
 
 **Written for this ensemble** (the owner, 2026-12-01): an **Opus orchestrator at `xhigh`**, the main session,
 started with `claude --agent orchestrator --model opus --effort xhigh` (the flags are needed: a saved effort
@@ -18,11 +43,11 @@ and section 14 holds each agent's briefing, ready to send.
 
 **What the orchestrator reads before acting:** this plan, all of it; the entry "M4.5e1e2, the continuation's
 fourth session" of `internal/status.md`; `internal/handoff.md` §1, §2 and the rules of §4, §6 and §8; **record
-0064 items 1 to 5, 7, 9, 10, 13, 14 and 17** (item 13 in full: it is the design of Parts G and M), the other
-items when a part touches them; and, before the part named: 0061 items 1, 3 and 6 to 11 and 0062 items 4 and 7
-(Part F); 0043 item 4 and 0044 items 2 to 5 (Part M). **Execution starts at section 6** (Step 0). The first
-message of a session names this file: `M4.5e1e2, what is left
-(.claude/plans/m4-5e1e2f-arrays-of-structures.md)`, or `…, from Part <X>` in a later session.
+0064 items 1 to 5 and 17** (since the amendment of 2026-12-01: items 7, 9, 10, 13 and 14 and the records 0061, 0062,
+0043 and 0044 belong to Parts G, M and F and are read by the plannings of M4.5e4 and M4.5e3, not by this
+plan's session). **Execution starts at section 6** (Step 0). The first
+message of the session names this file: `M4.5e1e2, Part W
+(.claude/plans/m4-5e1e2f-arrays-of-structures.md)` (since the amendment of 2026-12-01; no later session runs from this plan).
 
 Branch `m4.5e1e2f-arrays-of-structures`, worktree `.claude/worktrees/m4.5e1e2f` (the planning commit creates
 both from local `main`), `build/m4.5e1e2f/`, the box lanes `~/cerastes-e1e2/{base,il,edg,work,lint,audit}`
@@ -30,7 +55,9 @@ both from local `main`), `build/m4.5e1e2f/`, the box lanes `~/cerastes-e1e2/{bas
 `internal/decisions/0064-arrays-of-structures-and-arrays-of-arrays.md` (no new record), probe **P85**, spikes
 **S49** and **S50**, self-test cases in `src/viper/selftest_cases39.inc` with the prefixes `e1e2w_`,
 `e1e2g1_`, `e1e2g2_`, `e1e2g3_`, `e1e2m_` and `e1e2q_` (`e1e2f_` is taken by the fourth session's cases),
-questions from **420** (407 to 419 are this planning's, section 15).
+questions from **429** (407 to 419 are this planning's, section 15; 420 to 428 are the re-plan's of
+2026-12-01, `internal/handoff.md` §8). Since the amendment of 2026-12-01 probe P85, spikes S49 and S50 and the self-test
+prefixes other than `e1e2w_` are not used by this plan's session.
 
 ## 1. Context
 
@@ -71,7 +98,9 @@ passed at `8bcf06d7`, and the commits after it touch only `internal/`, `plan.md`
   rows are all lifted is deleted); `check.sh` once per session, at its end, on the box; every test run on the
   box; no test runs while a fix is queued; no Claude trailer; commits stay local.
 
-**Scope, in this order** (record items in brackets).
+**Scope, in this order** (record items in brackets). **Since the amendment of 2026-12-01 only Part W is this plan's:
+Parts G and M are M4.5e4's and Part F is M4.5e3's (`plan.md`). Their entries stand below as written, for
+those plannings.**
 - **Part W — the type witness** [17]: the lowering names the structure type of every structure-pointer formal
   and result and of every structure global on the head line of the method; the lint reads each row group
   under its own type's table; the lint's mutation battery becomes a committed tool.
@@ -111,7 +140,8 @@ twice the old plan's figure.
 
 **3,800 to 6,850 `src/` lines and 1,850 to 3,650 of lint. Five sessions are expected** (W and G1; G2 and G3;
 M1 and M2; M3 and F1a; F1b, F2 and F3), four if the slices land low, six if high; section 9 has the rule that
-decides at each commit.
+decides at each commit. **Since the amendment of 2026-12-01: one session, Part W (80–200 `src/` lines; 400–800 of lint
+and 500–900 of tools).**
 
 ## 2. The ensemble
 
@@ -204,7 +234,8 @@ decides at each commit.
    the next round or by a short read of the fix's diff. **No lint change ends a session unread:** a lint
    round that covers every change to `scripts/lint_viper.py` since the previous lint round comes before each
    session's LAST commit (so a session that closes after G1 runs a lint round on W's and G1's lint, not
-   only round LW). A commit earlier in a session whose lint rules no round has read yet says so in its
+   only round LW; since the amendment of 2026-12-01 the session closes after Part W, and round LW is that round: every
+   change to the lint after round LW's snapshot is read again before Commit 1). A commit earlier in a session whose lint rules no round has read yet says so in its
    message and in the status entry ("lint of this commit read by round <name> at <commit>"): question 403's
    hole sat in exactly such a commit.
 9. **The commit is the joined tree exactly:** the tree of the final snapshot ref, whatever the worktree
@@ -266,8 +297,8 @@ makes is in the table below with its reason; a run that is not there is not made
 | baseline: `regen_vpr.py` and the VIR self-test output at the session's base | edg-backend, lane `base` | Step 0 (again at Commit 1) | the reference for rule 1 |
 | R1 (today's rows of every pin section 11 names) and R3 (`rejections.py`) on frozen binaries | test-mutator, lane `work` | Step 0 | the Flips' starting point |
 | the lint's corpora: the regeneration, the self-test output, the kept audit corpora of the earlier sessions | lint-owner, lane `lint` | Step 0 | the reference for the set differences |
-| P85 (front end only), S49, S50 (single `.vpr` files through Silicon, each alone) | il-analyst, lane `il` | before M1; before F1 | their decision tables |
-| the compiler cells for P85 (b)'s initializer spellings | test-mutator, lane `work` | before M1 | the rejection follows the compilers (item 16) |
+| P85 (front end only), S49, S50 (single `.vpr` files through Silicon, each alone): **not run since the amendment of 2026-12-01** | il-analyst, lane `il` | before M1; before F1 | their decision tables |
+| the compiler cells for P85 (b)'s initializer spellings: **not run since the amendment of 2026-12-01** | test-mutator, lane `work` | before M1 | the rejection follows the compilers (item 16) |
 | each sub-step's five conditions | il-analyst, lane `il` (the compile on the Mac) | each sub-step | method item 1 |
 | the encoder half's build and `rejections.py --base` | edg-backend, lane `edg` | each slice | method item 3 |
 | the end-to-end probe: six to ten single files | edg-backend, lane `edg` | each slice, before its tests are final | method item 4 |
@@ -529,8 +560,8 @@ E since).
      `base` lane's `build/e1e2f-base/`; frozen binaries kept in `work` (`build/e1e2f-frozen/`).
 3. **test-mutator, on the frozen build** (lane `work`, both modes): **R1**, today's rows of every pin file
    section 11 names (each must be what section 11 says; a difference goes to the orchestrator before anything
-   is flipped); **R3**, `scripts/rejections.py build/m4.5e1e2f/s0/rejected-base.txt`; and for G1's table the
-   depth-2 outcome of `owning(n)` on a pointer to structures with an array member of scalars. These are the
+   is flipped); **R3**, `scripts/rejections.py build/m4.5e1e2f/s0/rejected-base.txt`. (Since the amendment of 2026-12-01: R1 has no row to check,
+   because Flips W names no pin file, and the `owning(n)` measurement for Part G1's table is not made.) These are the
    only `run_tests.py` runs before Part W's joined proof.
 4. **lint-owner** (the first session only): **the tools.** `scripts/lint_mutate.py` (mutation classes over a
    `.vpr`: `ensures-false` in place of a row; a count restated at another declared type's count; a clause
@@ -546,8 +577,8 @@ E since).
    (section 7: no fallback for such a group).
 5. **il-analyst-1** starts Part W's sub-step 1 (section 8) at once; it needs nothing of items 2 to 4 but its
    lane.
-6. **In parallel:** the orchestrator writes record 0064's amendments for Part W and Part G from section 7
-   (invariant 6: before their code).
+6. **In parallel:** the orchestrator writes record 0064's amendment for Part W from section 7 (invariant 6:
+   before its code). Since the amendment of 2026-12-01 Part G's amendments are not written by this session.
 
 ## 7. Record 0064: what the orchestrator amends before each part's code
 
@@ -580,6 +611,10 @@ again. The header's status line says what this plan builds and names the owner's
   unit.
 - **Consequence:** the `.vpr` text of existing programs with such methods changes by that comment and by
   nothing else (Flips W, approved by the owner).
+
+**Since the amendment of 2026-12-01 the three blocks below (before Part G, before Part M, before Part F) are not
+written into record 0064 by this plan's session.** They are the drafts that the plannings of M4.5e4 and
+M4.5e3 start from. The record's status header says where those items are built.
 
 **Before Part G — item 13, "The rest of three dimensions, as planned on 2026-12-01".**
 - **The slices, in order:** G1 (the second half of (2)), G2 ((3)), G3 ((4)). Each opens its encoder switch and
@@ -693,13 +728,14 @@ structure global with no array member, a pointer to pointer: no entry); a method
 stripped comparison reproduced on a sample; the battery reproduced (mutants per class, clean counts) and
 extended to one class the lint-owner did not run; whether any admission got wider (every newly clean line of
 `lintcmp.py` explained); question 357's boundary (no guard, amount or kept-flag rule edited); the fixtures
-edited by hand. **Commit 1** (Part W, the tools, the record's item 17). **Split point 1.**
+edited by hand. **Commit 1** (Part W, the tools, the record's item 17). **Split point 1: since
+the amendment of 2026-12-01 the session goes to the close-out here.**
 
-**The lint is Part W's critical path, the lowering is not:** as soon as W3's snapshot is proved the
-il-analyst goes on to G1's sub-steps, on top of it. Commit 1's tree is composed from Part W's snapshots only
+**The lint is Part W's critical path, the lowering is not:** once W3's snapshot is proved the
+il-analyst stands by for the audit's fixes (since the amendment of 2026-12-01 it does not go on to G1's sub-steps). Commit 1's tree is composed from Part W's snapshots only
 (the il-analyst's W3, the lint-owner's, the test-mutator's), never from the worktree.
 
-### Part G1 — a range over structures with a matrix member
+### Part G1 — a range over structures with a matrix member (not run from this plan since the amendment of 2026-12-01: M4.5e4)
 
 | edg-backend | il-analyst | lint-owner | test-mutator |
 |---|---|---|---|
@@ -719,7 +755,7 @@ per leaf field (a loop that keeps a value such a callee wrote); the length facts
 discharged); the pairing of a matrix leaf against a scalar leaf of the same cell type; question 392's family;
 that 377, 383, 346, 381 and 397 still reject. **Commit 2. Split point 2.**
 
-### Part G2 — static storage · Part G3 — members
+### Part G2 — static storage · Part G3 — members (not run from this plan since the amendment of 2026-12-01: M4.5e4)
 
 | | edg-backend | il-analyst | lint-owner | test-mutator |
 |---|---|---|---|---|
@@ -736,7 +772,7 @@ beside a matrix passed whole; that neither structure can be a value; 348's posit
 family. L-G: every admission of Parts G against real text, the batteries reproduced, 357's boundary.
 **Commit 3 (G2). Split point 3. Commit 4 (G3). Split point 4.**
 
-### Part M — a matrix of structures
+### Part M — a matrix of structures (not run from this plan since the amendment of 2026-12-01: M4.5e4)
 
 **It starts with P85 and S49** (il-analyst, lane `il`; the test-mutator measures P85 (b)'s compiler cells).
 Each result is a paragraph in the chapter `## M4.5e1e2` of `internal/il-inventory.md`; S49's fixtures are
@@ -775,7 +811,7 @@ forwarded; the witness entry. A-M3: the trusted `program_start` group; trap 3 (a
 checked); the member's length facts against the allocation; that the holder is never a value. L-M: as L-G.
 **Commit 5 (M1). Split point 5. Commit 6 (M2). Split point 6. Commit 7 (M3). Split point 7.**
 
-### Part F — quantifiers and `pure` applications
+### Part F — quantifiers and `pure` applications (not run from this plan since the amendment of 2026-12-01: M4.5e3)
 
 **It starts with S50** (il-analyst, lane `il`; at most 8 fixtures; S48 (j)'s three are the base).
 
@@ -808,15 +844,23 @@ checks.
 
 ## 9. Order of work, split points, cuts, sessions
 
-**Order.** Step 0; Part W; G1; G2; G3; P85 and S49; M1; M2; M3; S50; F1a; F1b; F2 and F3. Within a slice the
+**Order, since the amendment of 2026-12-01:** Step 0; Part W; the close-out. (As written it went on: G1; G2; G3; P85 and
+S49; M1; M2; M3; S50; F1a; F1b; F2 and F3. Those are M4.5e4 and M4.5e3 now, each from a plan of its own.)
+Within a slice the
 il-analyst's sub-steps run in the order written; edg-backend and the test-mutator work ahead (section 2); the
 lint-owner follows each snapshot (section 3). **The close-out, whatever commit is the session's last:** the
 doc examples (test-mutator); the pages (orchestrator, drafted during the waits); `internal/encoding.md` and
 the developer guide's trusted-method list (edg-backend); the amendment lines in the records the built items
 amend; the last audit's fixes in one batch; the closing short read of what changed after the last round; the
 preflight; advisor checkpoint 5; the box check; the session's new tests once on the Mac; record 0064
-accepted for the items built; `internal/pending/m4.5e1e2f/`; status, handoff, `plan.md` (its Done row when
-Part F has landed, else its sessions row).
+accepted for the items built; `internal/pending/m4.5e1e2f/`; status, handoff, `plan.md` (since
+the amendment of 2026-12-01: M4.5e1e2's Done row, because Part W is its last session; the handoff says that a planning
+session for M4.5e2 is next).
+
+**Since the amendment of 2026-12-01 there is one commit and no split point to decide:** Step 0 (1 h), Part W (3.5 h),
+the close-out (3 h). The table and the rule below are kept as written for the plannings of M4.5e4 and
+M4.5e3. In this plan's session they decide nothing, except that the owner is asked if Part W itself would
+pass the cap, and that the orchestrator still logs the sizes and the hours after Commit 1.
 
 **Split points** (question 310). After each commit the orchestrator writes into its log `git diff --numstat
 <base> -- src/ include/` without the self-test cases against section 1's sizes, the hours used, and the next
@@ -848,13 +892,16 @@ dimensions; (3) the typedef'd row spellings of a matrix of structures; (4) a glo
 quantifier's argument (F3's second form); (5) nested member steps under the binder (`v[i].t.x`).
 **Not cut without the owner:** Part W; G1, G2 and G3 with calls, loops and the alias traps; a matrix of
 structures as a local, a row parameter, in static storage and as a member (411); F1a, F1b, F2 and F3 (Part F
-has moved through five sessions).
+has moved through five sessions). **Since the amendment of 2026-12-01: the owner moved Parts G and M to M4.5e4 and Part F
+to M4.5e3 (handoff §8, question 420). They are not cut, and M4.8 needs both rows. Of this list only Part W
+is this plan's.**
 
 ## 10. Tests
 
 In `tests/memory/`, negatives in `tests/memory/negative/`, `.c` in `c23, c++20` unless a row is one mode's;
 each positive has a twin failing for one reason at one line. **Caps** (audit-requested files on top): W 6, G1
-28, G2 32, G3 32, M1 32, M2 28, M3 28, F1a 16, F1b 14, F2 and F3 24: **240 in all.** The families and their models are
+28, G2 32, G3 32, M1 32, M2 28, M3 28, F1a 16, F1b 14, F2 and F3 24: **240 in all.** **Since
+the amendment of 2026-12-01 only W's cap of 6 applies.** The families and their models are
 in section 8's test-mutator column. For every slice:
 - one positive and one error twin per rule of the record's item, one pin row per rejected form of section 7;
 - the alias traps and the question-392 probes of the slice as tests where the audit round's probes pass;
@@ -872,6 +919,10 @@ Step 0's R1 checks each row on the frozen build before anything is touched. In a
 lifted row keeps its line with a comment in place of its lost `expect:` line, and the lifted construct gets a
 positive of its own with an error twin; **a pin file whose rows are all lifted is deleted** (404). Paths are in
 `tests/memory/negative/`.
+
+**Since the amendment of 2026-12-01 only Flips W is pre-approved for this plan's session.** The entries for G1 to G3, M1,
+M2 and F1a to F3 below are not flipped by it; they are the lists the plannings of M4.5e4 and M4.5e3 start
+from, to be checked against the tree again then.
 
 - **W (the owner, 413).** The `.vpr` of every existing program whose methods have a structure-pointer formal
   or result, or whose `program_start` holds a structure global, changes by the head-line comment; no `.map`
@@ -907,6 +958,10 @@ positive of its own with an error twin; **a pin file whose rows are all lifted i
 
 ## 12. Docs (invariant 8; every example is a test)
 
+**Since the amendment of 2026-12-01:** Part W adds no construct, so the user pages change only where they describe the
+lint's tags; `internal/encoding.md` and the developer guide gain the witness comment as a tag the lint
+reads. The page changes below for Parts G, M and F are those sessions'.
+
 - **`memory.adoc`:** `#three-dimensions` loses its not-yet items slice by slice (G1 to G3) and keeps the
   whole-value, guarded-range and compound-literal limits with their sessions; a new subsection "A matrix of
   structures" after `#matrix-storage` (M1 to M3: the rows, the row parameter, the storages, what is
@@ -938,7 +993,8 @@ block. Questions are batched (section 2).
   with no fail-closed fix (a wrong program verified; a trusted method the auditor does not accept); **any
   edit that would loosen an amount, guard or kept-flag rule of the lint** (357's boundary; the lint session's
   matter); a fifth agent; a slice already begun that would pass the cap.
-- **Each answer the advisor settles is logged** in `internal/handoff.md` §8, numbered from 420, the soundness
+- **Each answer the advisor settles is logged** in `internal/handoff.md` §8, numbered from 429 (since
+  the amendment of 2026-12-01: 420 to 428 are the re-plan's), the soundness
   statement first, the answer taken, the alternative. The status entry lists them.
 - **While the owner is away** a question that is the owner's waits and the session goes on with everything it
   does not block. The overnight rule (build the fail-closed recommendation and log it) applies only if the
@@ -955,14 +1011,16 @@ proof on the same cause; a denied permission (the action is not retried or worke
 - `CERASTES_LONG=1 scripts/check.sh` **once**, after the last code change, on the box (the branch as a git
   bundle into `~/cerastes-s8/p-ubuntu-26.04`; 24 jobs with the lanes idle, or 32 inside the window): green. If
   the owner ends the session before it, status says "not run" in its first line.
-- Record 0064 accepted for the items built, with P85's, S49's and S50's rows in its table when they ran.
+- Record 0064 accepted for the items built, with P85's, S49's and S50's rows in its table when they ran (since
+  the amendment of 2026-12-01 none of the three runs in this plan's session).
 - The status entry (sizes against section 1, the hours per step, the deviations, the corrections under
   question 160, each cut and split taken, each advisor-settled question, each case re-pointed, every run
   outside section 4's table, the number of advisor calls) and the handoff with its "Questions for the owner"
   section, each question saying first whether it is fail closed or unsound and naming the session that fixes
   it. Commits stay local; the owner pushes.
-- **When Part F has landed:** `plan.md`'s Done row for M4.5e1e2 and the next sessions (the lint session of
-  409 and 408; M4.5e1f; M4.5e2).
+- **When Part W has landed** (since the amendment of 2026-12-01; it read "When Part F has landed"): `plan.md`'s Done row
+  for M4.5e1e2, and in the handoff the next session: a planning session for M4.5e2 (`plan.md`, "The order of
+  what is left"; the lint session of 409 and 408 and M4.5e1f may run at any time).
 
 ## 14. Briefings (the orchestrator sends these; `<n>` is the report's number)
 
@@ -979,6 +1037,8 @@ You are one agent in an execution session of cerastes, a C/C++ verifier (EDG fro
 witness in the emitted Viper for the lint (Part W); three-dimensional arrays under a range over structures,
 in static storage and as members (Part G); a matrix of structures (Part M); quantifiers and pure applications
 over structure members, member arrays and global arrays (Part F). This session works on: [the slices].
+[Since the amendment of 2026-12-01 the slices are Part W only; Parts G, M and F are later sessions' with plans of their
+own, and nothing of them is built, probed or flipped here.]
 
 Work only in the worktree .claude/worktrees/m4.5e1e2f (branch m4.5e1e2f-arrays-of-structures); name it in every
 command, because a shell `cd` can leave it. The plan is .claude/plans/m4-5e1e2f-arrays-of-structures.md. The
@@ -1031,7 +1091,7 @@ guide's paragraphs. Never yours: tests/, scripts/lint_*, scripts/testdata/, src/
 ~/cerastes-e1e2/edg; you also build `work` for joined proofs, and nothing builds there during a run.
 
 Read: the plan's sections 1 to 6, the rows of section 8 for [the slices], sections 9 and 11; record 0064
-items 1, 2, 13 [and 14 for Part F; 17 for Part W].
+items 1, 2, 13 [and 14 for Part F; 17 for Part W]. [Since the amendment of 2026-12-01: items 1, 2 and 17.]
 
 Task 1, Step 0 (plan section 6, item 2): box.env; scripts/box_lane.sh with a job count per lane and
 `quota capped|window`, with its self-test; the lint lane; the base shipped to every lane; the baseline in

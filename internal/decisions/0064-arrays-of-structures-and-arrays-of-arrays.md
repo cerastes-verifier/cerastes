@@ -1,6 +1,11 @@
 # 0064 — Arrays of structures and arrays of arrays (M4.5e1e2)
 
-- **Status:** accepted for the items built so far. **By the continuation's fourth session (2026-12-01;
+- **Status:** accepted for the items built so far. **Where the unbuilt items are built, since the re-plan of
+  M4 (2026-12-01; `plan.md`, "The order of what is left"; the owner, `internal/handoff.md` §8, question 420):
+  item 13's rest of three dimensions and question 363's matrix of structures are M4.5e4's, item 14 (Part F) is
+  M4.5e3's, and item 17's type witness (question 405) is Part W, the last session under the name M4.5e1e2. That
+  re-plan changes no item's text; where an item below says a form is "M4.5e2's", `plan.md`'s table "Where each
+  form deferred to M4.5e2 lives now" says where it is built.** **By the continuation's fourth session (2026-12-01;
   its Commits 8 and 9): item 13's three dimensions for automatic locals of both shapes (`T c[N][R][C]`;
   `struct W { …; T m[R][C]; … } v[N]`) and for a parameter that takes matrices, with ranges over matrices,
   contract reads, loops and two places in one contract (item 13, "Three dimensions" and "As built in the
