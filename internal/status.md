@@ -19,6 +19,59 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 42880a1:internal/status.md`, and the third session of its continuation's
 `git show cd6ffb4:internal/status.md`.
 
+## Planning of what is left of M4.5e1e2 (2026-12-01): one plan for about five sessions, approved; no `src/`, no test, nothing run on the box
+
+**What a reader needs first.** The plan for the rest of M4.5e1e2 is
+`.claude/plans/m4-5e1e2f-arrays-of-structures.md`, approved by the owner on 2026-12-01. It replaces the
+continuation's plan (`m4-5e1e2b-…`) for everything not yet built. **Nothing was built or run in this
+session**: it read the handoff, record 0064 and the fourth session's reports, had three read-only surveys of
+the code made (their soundness-relevant claims were then checked against the tree by the planner: section 5
+of the plan marks which), asked the owner seven questions and wrote the plan. The entry below, of the fourth
+session, is still the last account of the tree.
+
+- **The order** (the owner's): **Part W**, the type witness of question 405 (a comment at the end of each
+  method's head line names the structure type of its pointer formals, results and globals; no line is
+  added, so no position map changes; the lint refuses a missing entry outright); **Part G**, the rest of
+  three dimensions (G1 a range over structures with a matrix member, G2 static storage, G3 members);
+  **Part M**, a matrix of structures in every storage, after probe P85 and spike S49; **Part F**, record
+  0064 item 14 as written (F1a, F1b, F2, F3), after spike S50.
+- **The owner's answers in the planning** (handoff §8, questions 407 to 413): a fourth Sonnet agent holds
+  the lint; question 357's amount is admitted, audited, in a lint session of its own after M4.5e1e2, which
+  also takes the lint's older weaknesses (`plan.md`, row S9); whole structure values at three dimensions
+  stay rejected until M4.5e2; a matrix of structures in every storage; Part F as item 14 has it; the
+  witness's change of existing Viper text approved as Part W. Before them, in the message that asked for
+  the plan: "I concur with each of the answers from last session"; the orchestrator and the
+  soundness-auditor are Opus at `xhigh`; on the box at most 24 jobs in all, or everything between 16:00 and
+  24:00 US Eastern (21:00 to 05:00 UTC), for the rest of the week.
+- **The planner's defaults, for the owner's review** (questions 414 to 419): an array compound literal of
+  arrays stays rejected at every depth (M8: it has no model at two dimensions either); "-j24" read as a
+  total across the session's lanes, by job count; three texts that name Part F for forms the record gives
+  to M4.5f1 and M4.5e2 are re-pointed; question 397 is measured in G1 with a table; five sessions are
+  expected; what Part M leaves rejected, and a global array of structures as a quantifier's argument built
+  only if its spike fixture passes.
+- **What the surveys found that matters most** (each is a trap the plan closes before its gate opens; none
+  is reachable today, since the constructs are rejected): the ghosts of a quantifier's reads are keyed per
+  formal, so two members under one binder would share a ghost and be assumed equal; an argument that is not
+  a formal would take parameter 0's ghost; the contract key of `p[e].m[j][l]` lacks the element index;
+  `row_whole_argument` never tests the root of a member or the cell type; for a global matrix of
+  structures the prologue would skip every cell's initializer check (by reading, to be confirmed first).
+- **Sizes:** 3,800 to 6,850 `src/` lines and 1,850 to 3,650 of lint for what is left; the fresh survey puts
+  Part F at 1,550 to 2,600 `src/` lines against the old plan's 600 to 1,100.
+- **Changed in this session's commit, all outside `src/`, `tests/` and `scripts/`:** the plan; this entry;
+  `internal/handoff.md` (§1 and §2 for an execution session, the consumed blocks of §3, §4's ensemble, §8's
+  answers and questions 407 to 419); `plan.md` (the M4.5 paragraph and the M4.5e1e2 row, row S9, what the
+  plan defers written into the rows of M4.5e1f, M4.5e2, M4.8 and M8, the start command); the descriptions
+  of `.claude/agents/orchestrator.md` and `soundness-auditor.md` (their `model:` and `effort:` lines are the
+  owner's commit `2e622c8f`). The branch `m4.5e1e2f-arrays-of-structures` and the worktree
+  `.claude/worktrees/m4.5e1e2f` (source only) were made from that commit.
+- **State of `origin`:** `origin/main` is `58a6ca88`; the fourth session's commits are on `origin` as the
+  branch `m4.5e1e2e-arrays-of-structures` and are in local `main`, which is ahead of `origin/main`.
+
+**The exact first step of the next session.** An execution session: `claude --agent orchestrator --model opus
+--effort xhigh`, first message `M4.5e1e2, what is left (.claude/plans/m4-5e1e2f-arrays-of-structures.md)`. It
+starts at the plan's section 6 (Step 0). Started near 17:00 UTC, its last eight hours fall inside the box's
+full-resources window.
+
 ## M4.5e1e2, the continuation's fourth session — the lint step, then three dimensions for automatic locals and for a parameter that takes matrices (2026-12-01): two commits; the full check green on the box (18,557 tests passed, 0 failed); three dimensions is NOT complete (static storage, members and a range over structures with a matrix member are not begun); a PLANNING session is next; for the owner: ten questions taken or settled without them, one of which concerns the lint change they accepted
 
 **What a reader needs first.** A three-dimensional array (`int c[2][3][4]`) is verified now as an automatic

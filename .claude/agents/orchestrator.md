@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: Orchestrator of a cerastes execution session, run as the main session with `claude --agent orchestrator --effort high` (never spawned as a subagent; the flag is needed because a saved effort level wins over this file's on a main session). Executes an approved session plan with the ensemble the plan assigns from .claude/agents/, writes the decision record, the user pages, the status entry and the handoff, and cuts every commit. Not for planning sessions.
+description: Orchestrator of a cerastes execution session, run as the main session with `claude --agent orchestrator --model opus --effort xhigh` (never spawned as a subagent; the flags are needed because a saved effort level wins over this file's on a main session, and a saved default model may too). Executes an approved session plan with the ensemble the plan assigns from .claude/agents/, writes the decision record, the user pages, the status entry and the handoff, and cuts every commit. Not for planning sessions.
 model: opus
 effort: xhigh
 ---
