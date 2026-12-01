@@ -249,12 +249,14 @@ chapter in the session that completes its concept (record 0049 item 4): arrays a
 the exact sum in M4.5e1d and by pointer arithmetic in M4.5e2, predicates and a linked list in M4.5f2, strings in M4.6,
 function pointers in M4.7.
 
-**Acceptance (checked in M4.8):** pass/fail pairs for every construct, including swap, a struct field update, a
+**Acceptance (checked in M4.8):** 
+
+pass/fail pairs for every construct, including swap, a struct field update, a
 linked list (push/pop/length with a recursive predicate), array sum/max with a quantifier (the exact sum, by a
 recursive `pure` function: question 227), and an aliasing trap that must fail; the ported VeriFast C examples and
 their outcomes in `internal/differential.md`; the mutation run over the M4 tests with zero unexplained survivors;
 lint clean; every error category documented with a must-fail example; self-framing diagnostics in source terms (for
-example "reads `c->val` without owning it").
+example "reads `c->val` without owning it"). We will also perform security evaluations using a Claude Mythos 5.2 agent since this is a security critical application. We must ensure that any analysis of pointers must be correct so that we do not introduce any vulnerabilities with memory management. Once we have completed the security evaluation of the entire application, and any bugfixes as required, we will be able to accept this work.
 
 ---
 
