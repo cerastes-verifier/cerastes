@@ -76,7 +76,9 @@ session consumes move into its plan's "Inputs". **A planning that consolidates t
    and the planning commit), so after the merge a push of `main` is a fast-forward (never reset or rebase).
    **If the git client auto-stashes on a merge, commit or discard any edit in the main checkout first:** an
    earlier merge's auto-stash silently dropped a section of this file.
-2. **Start the execution session:** `claude --agent orchestrator --model opus --effort xhigh`, first message
+2. **First decide the question you raised on 2026-12-01** (§8, last section, item 8: whether to re-evaluate the
+   order before more of M4.5e1e2 is built; the planner recommends a short re-planning first). **Then start the
+   execution session:** `claude --agent orchestrator --model opus --effort xhigh`, first message
    `M4.5e1e2, what is left (.claude/plans/m4-5e1e2f-arrays-of-structures.md)`. **The flags matter:** a saved
    effort level wins over the agent file's, and the saved default model is Fable since 2026-12-01; whether
    the file's `model: opus` wins over a saved default was not checked. **Started near 17:00 UTC (noon US
@@ -2621,10 +2623,12 @@ session.** The full text of each is just above.
 1. **419, last clause** (fail closed either way). Part F builds a global array of structures as a
    quantifier's argument only if its spike fixture passes. *Recommended:* let it stand (it is the same
    class key with the global's block term). *Alternative:* strike it; the form is then pinned for M4.5e2.
+   **The owner, 2026-12-01: "Follow recommendation for 419"** (it stands as the plan has it).
 2. **414** (fail closed: rejected). An array compound literal of arrays stays rejected at every depth; M8.
    *Alternative:* M4.5e2.
 3. **415** (no soundness content). "-j24" as a total across lanes, by job count. *What to answer:* only if
-   24 was meant per run, or if the rule ends before or after 2026-12-06.
+   24 was meant per run, or if the rule ends before or after 2026-12-06. **The owner, 2026-12-01: "-j24 is
+   the total."**
 4. **418** (no soundness content). Five sessions are expected, where the question dialog said "about one
    session" for Part M and "a session of its own, perhaps two" for Part F. Nothing to answer unless the
    order or the scope should change.
@@ -2633,3 +2637,23 @@ session.** The full text of each is just above.
 6. **The start command** (§2, step 2): `--model opus` is written explicitly because the saved default
    model is Fable since 2026-12-01 and it was not checked whether the agent file's `model:` line wins.
 7. **416 and 417** need no answer unless the record should be read otherwise.
+8. **Raised by the owner on 2026-12-01, after approving the plan; OPEN, and it comes before the execution
+   session** (no soundness content: everything the plan would build is rejected with a pin today). "It
+   seems like we are really working hard to get around things that have not been implemented from 4.5e2 and
+   so on. Should we re-evaluate where we are within our planning since we are deep into sub-steps of 4.5e1
+   at this point?" **The planner's answer: yes.** The facts: M4.5e1 was planned as five sub-sessions and has
+   taken ten sessions, with six more planned (five for what is left of e1e2, then e1f); none of the ports
+   §4.2 lists for the remaining sessions, and no item of M4's acceptance, needs a three-dimensional array in
+   static storage, a matrix of structures or a quantifier over a structure member; M4.5e2 is named as the
+   home of a deferred form 27 times in the plan of 2026-12-01 and 20 times in record 0064, has no decision
+   record, and is unblocked (§4.2: it "may run before e1e and e1f", and the arrays of structures its
+   `malloc(n * sizeof(struct S))` waits for are built); each new array shape costs a leaf type of its own
+   through about 20 sites of the lowering, with lint rules and an audit round. *Recommended:* before any
+   execution session, one short planning session that (a) designs M4.5e2 (its record) so the deferred forms
+   have a real home, (b) decides by a survey whether one general leaf-path walker in the lowering, and lint
+   rules generated from the type, should replace the leaf type per shape before more shapes are added, and
+   (c) re-orders what is left: Part W and Part F1 are the pieces of the approved plan worth keeping early;
+   Parts G and M are breadth that can wait behind M4.5e2 and the predicates. *Alternative:* run the
+   approved plan as it is (five sessions), then e1f, S9 and M4.5e2. **Until the owner answers, the
+   execution session of §2 step 2 is not started,** or is started for Part W only.
+
