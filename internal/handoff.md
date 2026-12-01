@@ -2255,11 +2255,10 @@ The next questions start at 395.
 **Still open from that session; nothing here blocks the next session.** Each item is explained above
 under its number.
 
-1. **Pushing** (§2, step 1): `origin/main` (`f07d80a`) still accepts every unsound `restrict` form; local `main`
-   has the merge the owner made and one commit of this session (the owner's handoff answers). **Recommended:**
-   push `main`, then `git merge --ff-only m4.5e1e2c-arrays-of-structures` and push again.
+(Its item 1, pushing, is §2 step 1 now: local `main` already holds that session's branch, and
+`origin/main` was still `f07d80a` when the third session started. The items below are still open.)
 
-Done
+**The owner, 2026-11-27, inline, under the older wording of this item ("1. Pushing … push `main`, then merge and push"): "Done"** (`origin/main` was `58a6ca88` on 2026-11-30: the merges of PRs #38 and #39).
 
 2. **354, the limit on `calloc`** (fail closed: a rejection with a diagnostic). A structure with an array
    member can be allocated with `calloc` only if it holds at most 24 values in all (each array element and
@@ -2308,3 +2307,81 @@ Follow recommendation. You also need to fix three dimensions such as `int c[2][3
    orchestrator took in a briefing and the advisor accepted only afterwards. 352 and 353 are rulings for Part E, taken from the encoder draft.
 
 Follow recommendation.
+
+**Restored on 2026-11-30.** The section below was dropped from this file by accident: the owner wrote the
+inline answers above on 2026-11-27 in the main checkout, on the file as it stood before the third session's
+branch was merged, and the git client's auto-stash merge kept that older text for this part of the file
+(commit `90d45d6` has the file as it came out of that merge). **The owner, 2026-11-30: "I did not intend to
+drop the third sessions question section."** It is back as the third session wrote it (`git show
+e181fb94:internal/handoff.md`), with two notes of 2026-11-30 added in brackets. Its questions are still
+open, but for the two the owner's sentence under 348 above answers: **three dimensions and a matrix of
+structures are to be built** ("You also need to fix three dimensions such as `int c[2][3][4]` as well as a
+matrix of structures e.g. `struct P m[2][2]` as they were not handled in the previous session."). A matrix
+of structures has no plan, spike or test list; **the owner, 2026-11-30: "I think a short planning session is
+what is needed to move forward correctly."**
+
+### Questions for the owner (after the third session of M4.5e1e2's continuation, 2026-11-27)
+
+Each says first whether the matter is fail closed or unsound; none is unsound; none blocks the next session.
+The full text of each is above in this section under its number.
+
+1. **392, three internal errors found after the first commit** (fail closed: exit 3, "the program was not
+   checked"; never a wrong proof). All three are fixed at the branch's tip; the first commit alone has
+   three and the second alone has one (§1). The first two were fixed without asking (the plan's stop rule
+   settles an exit 3 within its part) and the third with the advisor, in a commit of its own with its own
+   audit read. *Nothing to decide;* the handling is for review. *What would have been the alternative:*
+   close on the second commit and list the third for the next session.
+2. **363, a matrix of structures** (`struct P m[2][2]`; fail closed: rejected). Record 0064 item 2 admits the
+   type, but no spike fixture, trusted method or planned test covers it. *Recommended:* leave it rejected
+   and place it in M4.5e2 with the other shapes of structures inside arrays inside structures; *alternative:*
+   build it in the next session after three dimensions. **[Answered by the owner, 2026-11-27, under 348
+   above: it is to be built; 2026-11-30: a short planning session first.]**
+3. **374, with 385, 386, 389 and 391: the lint's guard-shaped branch and its second site** (nothing
+   unsound: the verifier's verdicts do not pass through the lint). A test-mutator lifted a guard-shaped
+   refusal against the stop rule of question 357; two audit rounds then tightened it to "the conjunct is
+   textually the same method's own well-formedness row", and round E3b judged it and its two later edits
+   "stand". In Commit 6 a second lift at the same site (391, "Rule A": a length fact for a scalar array
+   member beside a matrix, needed by the Viper of `*p = *q`) was judged "stands with a change" by the short
+   read: its table is keyed by the unit, not by the row's own structure type; the change is the next
+   session's lint step. *Recommended:* let both stand as built until that step; *alternative:* revert it, which makes an atom on a scalar member of a structure with
+   a matrix member an accepted program whose Viper the lint refuses.
+4. **382, 383, 384: three shapes rejected on audit findings** (fail closed). Each verified and was right in
+   the auditors' probes: an element structure that holds, by value, a structure with an array member; a
+   marker over a range of structures with an array member; an atom under a guard on a structure with a
+   matrix member (and on the other Part E objects). The first was in no record or test list; the other two
+   emit rows that only a kept-flag-shaped or guard-shaped lint rule could admit. *Recommended:* leave all
+   three rejected until M4.5e2; *alternative for 383 and 384:* give the word to write the two lint rules
+   (question 357's boundary) and accept them, in the lint step of the next session.
+5. **377 and 381: two listed rejections** (fail closed): a loop invariant that reads `p[e].a[e2]` under a
+   range, and `cerastes_old(g[e].a[e2])` of a global array (the lowering has both paths' cases for the
+   second). *Recommended:* M4.5e2 for both; *alternative:* open 381 in the next session with an audit read.
+6. **The next session's first step is the lint step** (already agreed: question 369; it now also covers
+   373, 379, 380, 390 and the table collision). Nothing to answer unless the order should change.
+7. **Three dimensions was left for the next session** (fail closed: rejected). The push asking for an
+   override had no answer by the close, so the default was taken. Nothing to answer unless Part F should come
+   first.
+8. **The macOS re-approval of rebuilt binaries** (§2, step 6): which of the three ways out, if any.
+9. **Four deletions agents were refused by the permission system** (§2, step 5): the owner's to make.
+   **And the owner's `plan.md` edit, which is in a stash of the main checkout** (§2, step 1): pop it
+   after the merge. **[2026-11-30: the edit was in the main checkout's working tree, uncommitted, with
+   no stash left; it is committed as written in `90d45d6`.]**
+10. **393, a segmentation fault** (fail closed, but with no diagnostic: the tool is killed, exit status
+   139, nothing is reported verified; older than this session, measured on its base's build). A structure
+   of about 4,095 scalar members passed by value crashes `cerastes verify` (stack exhaustion). Since this
+   session's third commit 4,096 cells or more end in an internal error with a message instead.
+   *Recommended:* in M4.8, the encoder rejects a by-value structure above a stated number of cells with a
+   diagnostic at its C line; *alternative:* the next session.
+11. **394, a false alarm at a call** (fail closed; the base's behaviour, on any structure): a function
+   that owns `*p` and `*y`, passes `y` to a declared function whose contract keeps `owns(*a)` and returns
+   `owns(*r)`, and returns under `ensures(owns(*p))` is told it "returns without owning `*p`". The cause
+   is the auditor's reading of the emitted Viper (the amount a call lends on a block's liveness cell), not
+   a trace. *Recommended:* M4.5e1f, which rewrites the amounts lent at a call; *alternative:* M4.8.
+12. **354, 357 and 348, as they stood** after the continuation's second session (the limit on `calloc`; the
+   denied lint edit and the two tests set aside under `internal/pending/m4.5e1e2c/`; the rejection for
+   structures whose array member holds structures or arrays, which this session extended to a matrix member
+   and found a seventh route for).
+13. **The advisor's rulings of this session, 358 to 394, for review**; those that are test mechanics only:
+    358, 360, 368, 370, 371, 387, 388. Under invariant 1, for the owner's eye: four `expect:` lines of the
+    staging pin `tests/memory/negative/matrix_reject_slice4_staging.c` were removed in Commit 6 when their
+    rejections were lifted (the plan's Flips for staging pins), and six staging pin files were deleted in
+    Commit 5 for positives (Flips A (E)).
