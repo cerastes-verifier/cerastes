@@ -1,37 +1,44 @@
-# Handoff after the planning of what is left of M4.5e1e2 (2026-12-01) — an EXECUTION session is next: Part W (the type witness), then the rest of three dimensions
+# Handoff after the re-plan of M4 (2026-12-01) — an EXECUTION session is next: Part W, the last session of M4.5e1e2; then a PLANNING session for M4.5e2
 
 The next session reads this file after `CLAUDE.md`. **It is an execution session** (`plan.md`, "Session
-protocol"): `claude --agent orchestrator --model opus --effort xhigh`, first message `M4.5e1e2, what is left
-(.claude/plans/m4-5e1e2f-arrays-of-structures.md)`. The plan is approved (the owner, 2026-12-01) and is the
-session's instructions; it starts at the plan's section 6 (Step 0). `status.md` has the planning's entry
-and, below it, the formal entry of the last session that changed the tree (the continuation's fourth). This
-file adds what a cold start would otherwise have to rediscover, and holds only what is live (owner,
-2026-10-26).
+protocol"): `claude --agent orchestrator --model opus --effort xhigh`, first message `M4.5e1e2, Part W
+(.claude/plans/m4-5e1e2f-arrays-of-structures.md)`. That plan was approved on 2026-12-01 and **amended the
+same day by the re-plan of M4** (`.claude/plans/m4-replan-order-and-homes.md`, approved by the owner): only
+its Step 0 and Part W run from it. Its head says so, and the session starts at its section 6. `status.md` has
+the re-plan's entry, below it the planning's, and below that the formal entry of the last session that
+changed the tree (the continuation's fourth). This file adds what a cold start would otherwise have to
+rediscover, and holds only what is live (owner, 2026-10-26).
 
-**What the execution needs here:** §1, §2, the rules of §4 and §6, and §8's last two sections (the owner's
-answers of 2026-12-01 with questions 407 to 419, and "Questions for the owner (after the planning …)").
-**The notes of the third and fourth sessions that the rest of M4.5e1e2 stands on have moved into the plan**
-(its sections 3, 5 and 15).
+**What the execution needs here:** §1, §2, the rules of §4 and §6, and §8's last three sections (the owner's
+answers of 2026-12-01 with questions 407 to 419; the re-plan's questions 420 to 428; "Questions for the owner
+(after the re-plan …)"). **What the planning session for M4.5e2 needs:** §4.2's brief for it, §3's notes that
+carry an M4.5e2 marker, `plan.md`'s table "Where each form deferred to M4.5e2 lives now", and
+`internal/pending/m4-replan/c-m4-5e2-inventory.md`.
 
 It was consolidated at M4.5d2b2b's planning (2026-11-09), at M4.5d2b2c's (2026-11-10), at M4.5e1's and at
 M4.5e1b's (both 2026-11-11), at M4.5e1c's (2026-11-23), at M4.5e1d's (2026-11-24), at M4.5e1e's and at M4.5e1e2's
 (both 2026-11-25), and at the planning of M4.5e1e2's continuation (2026-11-25), each at the owner's request; §1,
 §2 and the end of §8 were rewritten at the close of the continuation's first and second sessions (both
-2026-11-26), of its third (2026-11-27) and of its fourth (2026-12-01), **and at the planning of what is left
-(2026-12-01): §1, §2, the first two blocks of §3, §4's team rule and the end of §8.** The text that planning
-started from is `git show 2e622c8f:internal/handoff.md`; the texts before are named there. Each note below
-keeps its origin in brackets. Session plans approved from M4.5b1a on are in `.claude/plans/`; the notes a
-session consumes move into its plan's "Inputs". **A planning that consolidates this file should start with
-§3 and §8: both have grown by a block per session since the last full consolidation (2026-11-25).**
+2026-11-26), of its third (2026-11-27) and of its fourth (2026-12-01), at the planning of what is left
+(2026-12-01: §1, §2, the first two blocks of §3, §4's team rule and the end of §8), **and at the re-plan of M4
+(2026-12-01): this head, §1, §2, a marker on each note of §3 that names M4.5e2, §4's side sessions, §4.2 and
+§4.3 for the new order, and the end of §8.** The text the re-plan started from is `git show
+840576e6:internal/handoff.md`; the texts before are named there. Each note below keeps its origin in
+brackets. Session plans approved from M4.5b1a on are in `.claude/plans/`; the notes a session consumes move
+into its plan's "Inputs". **A planning that consolidates this file should start with §3 and §8: both have
+grown by a block per session since the last full consolidation (2026-11-25), and the re-plan did not
+consolidate them.**
 
 ## 1. State
 
-- **Local `main` holds everything; `origin/main` does not.** `origin/main` is `58a6ca88` (the merge of PR
-  #39). The fourth session's branch is on `origin` as `m4.5e1e2e-arrays-of-structures` (`4534fa52`), **not
-  merged into `origin/main`** (checked with `git ls-remote` on 2026-12-01). Local `main` is that branch,
-  then `2e622c8f` (the owner's "Revert agents back to Opus") and the planning commit, which is its tip.
-  The branch `m4.5e1e2f-arrays-of-structures` and the worktree `.claude/worktrees/m4.5e1e2f` (source only: no
-  submodules, no build) start at that tip. Pushing and merging are the owner's (§2, step 1).
+- **Local `main` holds everything; `origin/main` does not.** `origin/main` was `58a6ca88` (the merge of PR
+  #39) and the fourth session's branch was on `origin` as `m4.5e1e2e-arrays-of-structures` (`4534fa52`), not
+  merged into `origin/main`, when the planning checked with `git ls-remote` on 2026-12-01; the re-plan did not
+  check again. Local `main` is that branch, then `2e622c8f` (the owner's "Revert agents back to Opus"), the
+  planning's two commits (`f8c6e4c2`, `840576e6`) and the re-plan's commit, which is its tip. The branch
+  `m4.5e1e2f-arrays-of-structures` and the worktree `.claude/worktrees/m4.5e1e2f` (source only: no submodules,
+  no build) were fast-forwarded to that tip, so the worktree holds the amended plan. Pushing and merging are
+  the owner's (§2, step 1).
 - **The tree** is the one the last full check passed on (`8bcf06d7`, on the box, 2026-12-01: 18,557 tests
   passed, 0 failed, 12 skipped, the long tier included): every commit since changes only `internal/`,
   `plan.md` and `.claude/`. On macOS no full check ran; the fourth session's 110 new test files passed there
@@ -39,13 +46,21 @@ session consumes move into its plan's "Inputs". **A planning that consolidates t
 - **Built:** record 0064's Parts A to E through two dimensions in every storage; three dimensions for
   automatic locals of both shapes and for a parameter that takes matrices; the lint step. **Not built, each
   rejected with a diagnostic and a pin:** three dimensions under a range over structures, in static storage
-  and as members (question 402); a matrix of structures (question 363); Part F. **Nothing unsound is known.**
-- **The plan for all of it** (`.claude/plans/m4-5e1e2f-arrays-of-structures.md`; it replaces
-  `m4-5e1e2b-…` for what is not built): Part W (the type witness of question 405), Part G (G1 a range over
-  structures with a matrix member, G2 static storage, G3 members), Part M (a matrix of structures in every
-  storage, after probe P85 and spike S49), Part F (record item 14 as written: F1a, F1b, F2, F3, after spike
-  S50). **Five sessions are expected** under the twelve-hour rule: W and G1; G2 and G3; M1 and M2; M3 and
-  F1a; F1b, F2 and F3. A later session is started with the same command and `…, from Part <X>`.
+  and as members (question 402) and a matrix of structures (question 363), which are **M4.5e4's**; Part F,
+  which is **M4.5e3's**. **Nothing unsound is known.**
+- **The re-plan** (`.claude/plans/m4-replan-order-and-homes.md`; `plan.md`, "The order of what is left"). The
+  owner asked whether M4.5e1 had gone too deep: it was planned as five sub-sessions, took ten execution
+  sessions, and had five more planned, none of which an acceptance item, a port or a later session needs.
+  **The order now:** (1) M4.5e1e2's Part W, its last session; (2) M4.5e2 pointer arithmetic and heap arrays,
+  after a planning of its own; (3 to 5) M4.5f1, f2, f3; (6) M4.6; (7) M4.7; (8) M4.5e3, which is Part F; (9)
+  M4.5e4, which is Parts G and M; (10) S10, the security evaluation; (11) M4.8. M4.5e1f and S9 run at any
+  time. The forms deferred to M4.5e2 that are not pointer arithmetic are M8 entries unless a port, vlibc or
+  M4's acceptance needs one (`plan.md`'s table of homes). `plan.md`'s "Session protocol" has a rule against
+  depth.
+- **The plan for Part W** is `.claude/plans/m4-5e1e2f-arrays-of-structures.md` **as amended**: its head block
+  says what runs (Step 0, Part W with audit round LW and Commit 1, the close-out) and that its text on Parts
+  G, M and F is material for the plannings of M4.5e4 and M4.5e3, not instructions. Expected: Step 0 one
+  hour, Part W three and a half, the close-out three.
 - **The ensemble** (the owner, 2026-12-01): the orchestrator and the soundness-auditor are **Opus at
   `xhigh`**; **four** Sonnet agents may be alive at once, the fourth a lint-owner (a `test-mutator` instance
   that holds `scripts/lint_viper.py`; question 407); the advisor as before, its calls batched.
@@ -57,8 +72,8 @@ session consumes move into its plan's "Inputs". **A planning that consolidates t
   keyed by structure type and cannot tell which type a global's group or a pointer formal has (question
   405: Part W's subject). Still listed: the accepted shapes whose Viper the lint refuses, the regrouping
   weakness at `alloc_struct_*` and `copy_arr_*`, three older weaknesses at guard and amount sites, and the
-  amount of question 357: **all four are the lint session S9's** (`plan.md`; questions 408 and 409), not
-  this plan's, and no session of this plan loosens an amount, guard or kept-flag rule.
+  amount of question 357: **all four are the lint session S9's** (`plan.md`; questions 408 and 409), which
+  may run at any time after Part W. Part W's session loosens no amount, guard or kept-flag rule.
 - **The box:** the lanes `~/cerastes-e1e2/{base,il,edg,work,audit}` are as the fourth session left them
   (its `build/e1e2e-*` directories, the audit rounds' kept Viper among them; the plan's Step 0 leaves them
   alone and adds a sixth lane, `lint`). The check lane `~/cerastes-s8/p-ubuntu-26.04` sits detached at
@@ -72,38 +87,45 @@ session consumes move into its plan's "Inputs". **A planning that consolidates t
 
 1. **Merge the fourth session's branch into `origin/main`, then push local `main`; recommended before the
    execution session** (it removes the two failures of the last macOS CI run, question 395). The branch
-   `m4.5e1e2e-arrays-of-structures` is on `origin`; local `main` is that branch plus two commits (`2e622c8f`
-   and the planning commit), so after the merge a push of `main` is a fast-forward (never reset or rebase).
-   **If the git client auto-stashes on a merge, commit or discard any edit in the main checkout first:** an
-   earlier merge's auto-stash silently dropped a section of this file.
-2. **First decide the question you raised on 2026-12-01** (§8, last section, item 8: whether to re-evaluate the
-   order before more of M4.5e1e2 is built; the planner recommends a short re-planning first). **Then start the
-   execution session:** `claude --agent orchestrator --model opus --effort xhigh`, first message
-   `M4.5e1e2, what is left (.claude/plans/m4-5e1e2f-arrays-of-structures.md)`. **The flags matter:** a saved
-   effort level wins over the agent file's, and the saved default model is Fable since 2026-12-01; whether
-   the file's `model: opus` wins over a saved default was not checked. **Started near 17:00 UTC (noon US
-   Eastern), a session has its last eight hours, where the heavy runs fall, inside the box's
-   full-resources window.**
-3. **Review the planner's defaults** (§8, last section): 414 (an array compound literal of arrays stays
-   rejected at every depth: M8), 415 ("-j24" read as a total across the session's lanes), 416, 417, 418
-   (five sessions), and 419, whose last clause builds a global array of structures as a quantifier's
-   argument if its spike fixture passes (strike it to keep Part F to global arrays of scalars).
-4. **Say when the box rule ends or changes** (the plan assumes the cap through 2026-12-06 and keeps it
+   `m4.5e1e2e-arrays-of-structures` is on `origin`; local `main` is that branch plus four commits that touch
+   only `internal/`, `plan.md` and `.claude/`, so after the merge a push of `main` is a fast-forward (never
+   reset or rebase). **If the git client auto-stashes on a merge, commit or discard any edit in the main
+   checkout first:** an earlier merge's auto-stash silently dropped a section of this file.
+2. **Start the execution session for Part W:** `claude --agent orchestrator --model opus --effort xhigh`,
+   first message `M4.5e1e2, Part W (.claude/plans/m4-5e1e2f-arrays-of-structures.md)`. **The flags matter:** a
+   saved effort level wins over the agent file's, and the saved default model is Fable since 2026-12-01;
+   whether the file's `model: opus` wins over a saved default was not checked. It is a short session (about
+   eight hours); started near 17:00 UTC (noon US Eastern), its last hours, where the heavy runs fall, are
+   inside the box's full-resources window.
+3. **After it, a planning session for M4.5e2** (`plan.md`, "Session protocol": the opening prompt with
+   `M4.5e2`, in plan mode). It writes record 0065 and the session's plan; §4.2 has its brief.
+4. **Review the re-plan's defaults** (§8, last section, questions 421 to 428): no refactor of the lowering
+   now; record 0065 at M4.5e2's planning; no mass re-pointing of diagnostics; pointer arithmetic before
+   predicates; the names M4.5e3, M4.5e4, M4.5e5 and S10 with the rule against depth; the security evaluation
+   as S10; M4.5e2's scope and its one seam; the notes of §3 marked in place rather than moved.
+5. **Say when the box rule ends or changes** (the plan assumes the cap through 2026-12-06 and keeps it
    afterwards until told otherwise).
-5. **Remove, when convenient:** the worktrees `.claude/worktrees/m4.5e1e2e` (its reports are committed under
+6. **Remove, when convenient:** the worktrees `.claude/worktrees/m4.5e1e2e` (its reports are committed under
    `internal/pending/m4.5e1e2e/`), `m4.5e1e2e-audit` and `-audit3`, and the earlier sessions' leftovers
    (`m4.5e1e2-audit`, `m4.5e1e2b`, `m4.5e1e2c-audit`, `m4.5e1e2c-e`, `m4.5e1e2d-audit`); the refs `refs/tmp/e1e2c-*`,
    `e1e2d-*`, `e1e2e-*`, `il*` (874 refs); in the main checkout `build/m4.5e1e2d-recovered/` (28 MB). On the
    box: the fourth session's `build/e1e2e-*` directories in the lanes (848 MB of lint corpora among them;
-   the first execution session copies what it needs into its `lint` lane first), the bundles and
+   the Part W session copies what it needs into its `lint` lane first), the bundles and
    `/tmp/e1e2e-*.tgz`, `/tmp/e1e2d-probes.*`; the check container's defunct `z3` entries (a restart clears
    them).
-6. **CI** (question 176): unchanged.
+7. **CI** (question 176): unchanged.
 
 ## 3. Open notes, by the session that consumes them
 
 One line per note, its origin in brackets (session and audit item); the full wording is in the commit named above.
 Notes that a session consumes move into its plan's "Inputs".
+
+**The notes that name M4.5e2, since the re-plan of 2026-12-01.** `plan.md`'s table "Where each form deferred to
+M4.5e2 lives now" is the authority for where a form is built: M4.5e2 keeps pointer arithmetic, heap arrays and the
+pointer-shaped atoms and quantifier forms; the rest is M8 unless a port, vlibc or M4's acceptance needs it, and
+question 287 is M4.8's. Each such note below carries a marker "[Re-plan of 2026-12-01: …]" that says which of its
+forms went where. The notes were marked in place, not moved or reworded: several bullets hold forms with
+different homes in one sentence (question 428).
 
 **From the third and fourth sessions of M4.5e1e2's continuation: consumed by the plan of 2026-12-01**
 (`.claude/plans/m4-5e1e2f-arrays-of-structures.md`: the method in its section 3, the sites and the traps in
@@ -114,7 +136,8 @@ section 5, the rest in section 15). The two blocks as they stood are `git show
   the lowering's table of every site that can raise an internal error for a row
   (`internal/pending/m4.5e1e2d/recovered/il-analyst-report-10.md`) is a table by reading, and its group of 14
   sites for atoms written in loops rests on the encoder's rejections of question 348: **those 14 sites are
-  re-derived first.** [third session]
+  re-derived first.** [third session] [Re-plan of 2026-12-01: question 348 is M8 unless needed, theme (e); this note
+  goes with it.]
 - **Should-fix items of the fourth session's audits not taken:** sixteen rows of audit A3's table of probes
   are not tests (the cap; test-mutator report 11 lists them: ghosts per cell, `cerastes_old` and `decreases`,
   counts of zero, the forwarder pairings, amounts, loop callees, sequencing beside an access, `bool` cells,
@@ -188,7 +211,7 @@ section 5, the rest in section 15). The two blocks as they stood are `git show
     15's first wording refused every memory-reading guard (the short read D2b, finding 1): the shared
     predicate `vir::reads_heap` does not count a `Local` whose address is taken; changing it reaches other
     records' rules, so it was left, with the record saying what is built (M4.5e2, with the written `reads`
-    forms). An "internal check" exit 3 on a recursive function with a heap-read atom and no `p->q ==
+    forms; [Re-plan of 2026-12-01: both are M8 unless needed, theme (c), the rest]). An "internal check" exit 3 on a recursive function with a heap-read atom and no `p->q ==
     old(p->q)` (audit D1, note 7; the same on the base build: `build/m4.5e1e2c/audit-D1/h04b_decreases_load_cell.c`):
     M4.8's exit-3 list. `owns(r->a)` on a bodiless function's result is rejected by 0052 item 2a's check
     although 2a allows a place reached through the result (over-strict; M4.8). The on-owner erase of written
@@ -215,6 +238,9 @@ section 5, the rest in section 15). The two blocks as they stood are `git show
   arrays (question 348, unless the owner places it elsewhere); written `reads` atoms, a pointer read through
   memory and memory-reading guards on written atoms in loop invariants; a loop invariant that reads an
   element of an allocated structure or of a moved written atom (a false `permission` today).
+  [Re-plan of 2026-12-01: the zero line stays M4.5e2's, theme (b); question 348's positions and the written `reads`
+  forms are M8 unless needed, themes (e) and (c); the false `permission` is read by M4.5e2's planning with
+  question 237's false alarm, and is M4.8's if that work does not remove it.]
 - **M4.8** (with the earlier list below): the false alarms of record 0064 item 15's "Owners in loops" (a
   block the loop gives an owner reads `uninitialized`; an owning member's block freed and allocated again:
   six rows, also on the base; a marked member's block replaced; two owning globals swapped; a callee with a
@@ -276,6 +302,7 @@ log):
     (`length_binder`; record 0064 item 3). The next session's edg-backend adds them with its first part.
 - **M4.5e2:** `&g[e]` and `&p[e]` in a contract; an atom on one element of an array of structures
   (`owns(g[1].x)`); question 343's row, if the owner places it there (§8).
+  [Re-plan of 2026-12-01: all three stay M4.5e2's, theme (c), pointer-shaped.]
 - **M4.5f3:** a contract read of an element of a structure passed by value (`t.v[1].y` of a parameter `struct
   path t`, `f().v[i]`), with array values.
 - **M4.8:** `f__wf`'s missing tie between the two states of a member array's element, for scalars (record 0063
@@ -330,6 +357,9 @@ go with the session's worktree):
   leftovers of a structure with an array member, and member and global arrays under a quantifier.
 - **M4.5e2:** part of a global array or an array member in a contract (`owns_range(g, n)`, `owns_range(p->a, n)`,
   `&g[2]`), atoms on one element, `g + i`, `int *gp = s.a;` and `&g[k]` as global initializers.
+  [Re-plan of 2026-12-01: a range on part of a global array or of an array member is M8 unless needed, theme (c), the
+  rest; `&g[2]` in a contract, atoms on one element, `g + i` and the global initializers stay M4.5e2's, themes
+  (a) and (c).]
 - **M4.5e1f:** the first-slot amount of an array leaf or of `owns(g)` (question 238's limit applies to them).
 - **M4.5f3:** structure values with more than 7 array elements by value (question 309: the worst by-value shape took
   19 s at 6 elements, 25 s at 7, 35 s at 8, 129 s at 12, over 120 s at 16, on a quiet box lane — about 1.4 times
@@ -355,6 +385,9 @@ go with the session's worktree):
   reporting `uninitialized`; fail closed; il-analyst-3's report 8 found the `uninitialized` row itself fails in
   11 s and the time is Silicon going on past it; fixed with range atoms in loop invariants and the loop's flag
   rows).
+  [Re-plan of 2026-12-01: the pointer-argument forms `&a[1]` and `p + 1` stay M4.5e2's, theme (d), pointer-shaped;
+  questions 265 and 266, `old` of an application and R3-S2's rejection are M8 unless needed, theme (d), the
+  rest; question 287 (R4-S5) is M4.8's, with its other internal errors.]
 - **M4.5f1:** a `cerastes_forall` inside a called `pure` body, calls in a `decreases`, the atoms a `pure` function's
   contract refuses (`owns`, `owns_range`, `live`, conditional atoms; any atom in its `ensures`), pure functions over
   predicates.
@@ -453,6 +486,10 @@ worktree's `build/m4.5e1b/` and are gone with it; record 0060's header digests e
   member their whole-array atoms, and a range on part of one stays here); counts and guards of range atoms that read
   memory; partnerless `ensures` ranges and `ensures` ranges with another count; `owning(n)` beyond parameters; `&p[e]`
   and `p + i` in contracts. [record 0060 item 1]
+  [Re-plan of 2026-12-01: questions 236 and 237 with the assigned range parameter's false alarms, `owning(n)` beyond
+  parameters, `&p[e]` and `p + i` in contracts stay M4.5e2's; the range bases that are not a pointer parameter,
+  the counts and guards that read memory and the partnerless or re-counted `ensures` ranges are M8 unless
+  needed.]
 - M4.5e1f: questions 238 and 242, in the block below.
 - M4.8: `owns_range` and `reads_range` on one parameter in one list, and a range beside a cell atom of the same
   parameter; audit round 4's S1 — a write through a `reads_range` element in a loop beside a second, overlapping
@@ -523,7 +560,9 @@ section 10)
   (`-Wgnu-alignof-expression`), as before e1a; `register` without `&` stays accepted. Array designators wait for an EDG
   change that keeps the designator's expression (question 234). [round 3, item 1; round 1, B1]
 
-**M4.5e2 Pointer arithmetic** (needs e1a and e1b; e1e2 for arrays of structures on the heap)
+**M4.5e2 Pointer arithmetic and heap arrays** (needs e1a and e1b; e1e2 for arrays of structures on the heap).
+[Re-plan of 2026-12-01: this block's notes have three homes, and each bullet that mixes them says which; the first three
+bullets and the bullet "From M4.5e1's plan" are M4.5e2's whole.]
 - Signed/unsigned and enumeration variants through `void*` cannot be written [M4.5a]; accepted completeness gap for
   its relational comparisons: `&s.x < &s.y` is reported, since members are different blocks [M4.5a].
 - `vlibc_realloc`, `vlibc_aligned_alloc`, `vlibc_free_sized`, `vlibc_free_aligned_sized` get contracts with their
@@ -541,13 +580,21 @@ section 10)
   range whose base is `result`, a global, a member or a loaded pointer; a count that reads memory; a partnerless
   `ensures` range and one with another count than its `requires` partner; `&p[e]` and `p + i` in a contract.
   [e1b planning]
+  [Re-plan of 2026-12-01: an atom on one element, a range atom written in a loop invariant with its false alarm, `&p[e]`
+  and `p + i` in a contract stay M4.5e2's; a range whose base is `result`, a global, a member or a loaded
+  pointer, a count that reads memory and the partnerless or re-counted `ensures` ranges are M8 unless needed.
+  M4.5e2's planning searches vlibc for a function that returns an allocated array before it leaves the range
+  based at `result` in M8.]
 - From M4.5e1's plan: whether `*p` gains a bounds row (question 229: e1a reports a `*p` one past the end as
   `permission`); `owning(n)` on results, locals, fields and globals (e1b gives it to parameters only); the pins
   `reject_malloc_size_*.c`, `reject_calloc_size_count.c`, `reject_realloc.c`, `reject_struct_member_arith.c`,
   `global_address_arith_cpp.cpp`, `tests/vlibc/negative/reject_vlibc_realloc.c`; 0047 item 6's `offset_of(p) == 0`
   free row gets its C test (`free(p + 1)`). [e1 planning]
 
-- **From M4.5e1c** (record 0061; questions 253, 259, 260): `cerastes_old` in loop invariants (cut 1, question 260: e1c's
+- **From M4.5e1c** (record 0061; questions 253, 259, 260). [Re-plan of 2026-12-01: `cerastes_old` in loop invariants and
+  the base forms `&a[1]` and `p + 1` stay M4.5e2's, theme (d), pointer-shaped, with the tutorial example below;
+  the index forms, the memory-reading arguments and questions 253, 255, 259 and 261 are M8 unless needed.]
+  `cerastes_old` in loop invariants (cut 1, question 260: e1c's
   Part D; record 0061 item 12 has the design, P80 (f) the IL (the shapes of an `ensures`), S45 (g) the Viper (an
   unlabeled `old(…)` in a `while` invariant is the method's entry; an `OLDFRAME` obligation line; fixtures
   `s45_g_*`), audit round 1's N17 (exclude an address-taken parameter), Step 0 R2's five further shapes (a reassigned
@@ -911,8 +958,9 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 `internal/status.md` their results and the commits it names. The warning sweep (was M4.4e) is an M8 entry in
 `plan.md`.
 
-**Pending side sessions** (none blocks M4.5e1e2's continuation):
-- **The lint session S9** (owner, 2026-12-01, questions 408 and 409; `plan.md`'s row; after M4.5e1e2 closes): lint
+**Pending side sessions** (none blocks another session; `plan.md`, "The order of what is left"):
+- **The lint session S9** (owner, 2026-12-01, questions 408 and 409; `plan.md`'s row; at any time after Part W of
+  M4.5e1e2, since the re-plan of 2026-12-01: it needs Part W's tools, not the rest of M4.5e1e2): lint
   only, no `src/`. The three older weaknesses at guard and amount sites (audit L3 of the fourth session, finding 7),
   the regrouping weakness still open at `alloc_struct_*` and `copy_arr_*`, and the partner-sum amount of question 357
   admitted with refusing twins and an audit read (the two tests under `internal/pending/m4.5e1e2c/` restored). Its
@@ -990,8 +1038,13 @@ its own with its record, twins, docs, audits and one box `check.sh`:
 | **e1c** (done 2026-11-24, record 0061) | `cerastes_forall` in contracts, loop invariants and checks; the fill loop, max, the `carrays.c` port, the tutorial chapter; S45 (r) for e1f; Part D cut to M4.5e2 (question 260) | `.claude/plans/m4-5e1c-quantifiers.md`; `internal/status.md` |
 | **e1d** (done 2026-11-25, record 0062) | read `pure` functions as Viper functions with their contracts and definition checks, self-recursion with `decreases`, calls of `pure` functions in checks, contracts and loop invariants, the exact sum | `.claude/plans/m4-5e1d-pure-functions.md`; `internal/status.md` |
 | **e1e1** (done 2026-11-25, record 0063) | arrays of scalars as globals and `static` locals, as members of structures, as compound literals; 0024 item 6 lifted for array types of scalars; structure values with array members (question 291, its Part E) | `.claude/plans/m4-5e1e1-arrays-of-scalars.md`, complete: P82 and S47 with decision tables, a test budget, no second planning |
-| **e1e2** (record 0064; **Parts A and B done 2026-11-25; Parts R, C1, C2 and D done 2026-11-26**; Parts E and F next, from the same plan) | done: leaf paths with the traps closed, automatic local arrays of structures in code (`v[i].x`, `p[i].x`, copies, loops), question 304's rejection as measured; every `restrict` parameter rejected (question 326) with questions 322 and 325; ranges over structures in contracts; global, `static` and member arrays of structures; the tutorial section; the six leftovers of a structure with an array member of scalars (questions 292–294, 306, partnerless and written atoms, with loops; `calloc` up to 24 values, question 354; not for an array member of structures, question 348). To do: arrays of arrays (array-of-rows parameters in three spellings and the typedef'd ones, question 320; depth 3; the tutorial's matrix: Part E); quantifiers and `pure` applications over members and member arrays (Part F) | `.claude/plans/m4-5e1e2b-arrays-of-structures.md` for what is left (Parts E and F; its test budget, briefings and the 12-hour rule with split points; started with `M4.5e1e2 continuation, from Part E (…)`, §2 step 4; an unproved, unaudited encoder draft of Part E is on the branch `m4.5e1e2c-part-e-encoder-draft`, §3); `.claude/plans/m4-5e1e2-arrays-of-structures.md` is the history of Parts A and B, P83 and S48 |
+| **e1e2** (record 0064; first session 2026-11-25, the continuation's four sessions 2026-11-26 to 2026-12-01; **one session left, Part W**) | built: leaf paths with the traps closed, automatic local arrays of structures in code, question 304's rejection as measured (Parts A, B); every `restrict` parameter rejected (question 326), ranges over structures in contracts, global, `static` and member arrays of structures, the tutorial section (Parts R, C1, C2); the leftovers of a structure with an array member of scalars (Part D); arrays of arrays through two dimensions in every storage, `v[i].a[j]`, the element copy (Part E); the lint step and three dimensions for automatic locals and for a parameter that takes matrices. **Left under this name: Part W** (the type witness). **Moved by the re-plan of 2026-12-01:** Part F is M4.5e3; the rest of three dimensions and a matrix of structures (Parts G, M) are M4.5e4 (below) | `.claude/plans/m4-5e1e2f-arrays-of-structures.md` as amended on 2026-12-01 (Step 0 and Part W only; started with `M4.5e1e2, Part W (…)`, §2 step 2); `m4-5e1e2b-…` and `m4-5e1e2-…` are the history of Parts R to E and of Parts A and B |
 | **e1f** | range call rows: the minimum read amount over a range (238), `owns_range`'s row order D (242) | section 10: planned after e1c, from its spike S45 (r); §3 "M4.5e1f" |
+
+**Since the re-plan of 2026-12-01** M4.5e1e2 has one session left (Part W), e1f keeps its name and runs at any
+time, and no new name goes deeper than three levels (`plan.md`, "Session protocol", "Against depth"). The
+order of the sessions below is `plan.md`'s "The order of what is left": M4.5e2, then f1 to f3, then (in §4.3)
+M4.6 and M4.7, then M4.5e3 and M4.5e4, then S10 and M4.8.
 
 No sub-session plans again after its spikes any more: the owner had e1b, e1c, e1d, e1e1 and e1e2 each planned in
 full (2026-11-11, 2026-11-23, 2026-11-24 and twice on 2026-11-25), each probe and spike with a table of what is
@@ -1001,12 +1054,39 @@ M4.5e1e2's first session the owner had the rest planned again, since that sessio
 items, found a soundness hole outside its scope and left four owner questions; the continuation's sessions run
 from that second plan, with no third planning.
 
-**M4.5e2 Pointer arithmetic** (needs e1a and e1b; may run before e1e and e1f; its `malloc(n * sizeof(struct S))`
-waits for e1e2). `p + i`, `p - i`, `p - q`, relational
-comparisons within one object, `malloc(n * sizeof(T))`, `calloc(n, …)`, `realloc`; relational comparisons and
-`p - q` under `pointer-comparison` (the category and the `==` exception of 0028 item 3 landed in M4.5b1b);
-`out-of-bounds` and a one-past-the-end `&a[n]` are already e1a's. Port: an array insertion sort (in place of
-`insertion_sort.c`). §3 "M4.5e2" has what e1's plan leaves it.
+**M4.5e2 Pointer arithmetic and heap arrays** (needs e1a, e1b and d2a, all done; **a planning session for it is
+next after Part W**: it writes record 0065 and the session's plan). Scope, by the re-plan of 2026-12-01 (`plan.md`,
+"Where each form deferred to M4.5e2 lives now": themes (a), (b) and (f), and the pointer-shaped rows of (c) and
+(d)): `p + i`, `p - i`, `p - q`, relational comparisons within one object, `p++` and `p += i`, an address with an
+offset as a global initializer, the bounds row of `*p` (question 229); `malloc(n * sizeof(T))`, `calloc(n, …)` with
+the quantified zero line (question 354), `realloc` (question 120), vlibc's sized and aligned forms, `owning(n)`
+beyond parameters; an atom on one element, an element's address in a contract, a range atom written in a loop
+invariant (questions 236, 237), question 343's explicit `permission` row; `cerastes_old` in loop invariants
+(question 260) and the `forall` base forms `&a[1]` and `p + 1`. Relational comparisons and `p - q` are under
+`pointer-comparison` (the category and the `==` exception of 0028 item 3 landed in M4.5b1b); `out-of-bounds` and a
+one-past-the-end `&a[n]` are already e1a's. Port: an array insertion sort (in place of `insertion_sort.c`), with the
+tutorial's pointer arithmetic and its in-place loop (§3 has the example).
+- **What is already decided:** record 0028 items 2 and 3 fix the core semantics (`p ± i` is
+  `loc(block_of(p), offset_of(p) ± i)` after null, liveness and bounds checks; `p - q` and the relational operators
+  need one block). In code `p + i` has the shape `&p[i]` has today (an `ElemAddr` node; VIR has no pointer add or
+  difference node), and a pointer parameter is not assumed to be at offset 0 (record 0060 items 4, 5 and 11).
+- **What its planning decides, with a survey of the lowering and spike tables** (each is new semantics or new
+  trusted text, so record 0065): heap blocks of n slots (`len(b) == 1` is in `owns_block`, the free rows, the typed
+  views' tag and a lint rule); a view with a parameter, and `calloc`'s quantified zero line; an owner that holds an
+  interior pointer, and the `offset_of == 0` backstops; what `owns_block(&p[1])` means; a loop place for a pointer
+  the function assigns; the bounds row for `*p`; what `realloc` says about contents; question 343's row, which
+  changes the Viper of existing programs (the owner's approval). Not measured by any probe so far:
+  `eok_padd_assign`, `eok_psubtract_assign` and a pointer `++`. The planner's own note, from no survey: the product
+  `n * sizeof(T)` must not wrap (record 0022), and the accepted spellings of the size expression want a table.
+- **Where to start reading:** `internal/pending/m4-replan/c-m4-5e2-inventory.md` (the rejection sites, the pins and
+  `src/` lines per theme, the nine facts of the current model to re-argue, the fixtures
+  `tests/viper-smoke/memory/e2_*.vpr` and the probes P51, P63, P79 (d), S24, S26, S43 (f), S44 (b)); §3's notes that
+  carry an M4.5e2 marker.
+- **Its seam, named in advance** (question 427): if the planning sizes it above two sessions, heap arrays with the
+  backstops become the flat sibling row M4.5e5, directly after it. It is cut nowhere else; there is no "M4.5e2b".
+- **One search its planning owes** (`plan.md`'s table, row "(c) Atoms, the rest"): vlibc's sources for a function
+  that returns an allocated array. A range based at `result` is pulled back from M8 only if one is found.
+- **The port sources** are in `~/Documents/verifast` (`internal/pending/m4-replan/d-port-sources.md`).
 
 **M4.5f1 Predicates and pure functions.** Predicate bodies encoded (0011 item 4 lifted), `fold`/`unfold`,
 non-recursive predicates, pure functions over predicates; e1d encodes read `pure` functions and their calls
@@ -1020,6 +1100,24 @@ predicates (0028 item 6). Ports: `stack.c`, `sum.c`, `popn.c`.
 are needed for content specifications: `strlen`'s zero-terminated string, `memcpy`'s and `memcmp`'s contents).
 `internal/upstream/attribute-registration.md` Appendix A lists the open design points. Ports: `reverse.c`, `sum_full.c`,
 `push_all.c`.
+
+**M4.5e3 Quantifiers over structure members** (was Part F of M4.5e1e2; the owner, 2026-12-01: after the critical
+path, first of the breadth sessions; M4.8 needs it). Record 0064 item 14 as written (question 412): F1a, F1b, F2
+and F3, after spike S50. Its material is in `.claude/plans/m4-5e1e2f-arrays-of-structures.md` (section 5.4: the
+site list and eight traps, the first two unsound if a gate is lifted before they are closed; section 7's "Before
+Part F"; section 8's tables; its Flips), read at the tree of 2026-12-01. **Its planning re-surveys before it
+relies on a line:** Part F's survey of 2026-12-01 was over twice the estimate of the plan before it. Estimate 2
+sessions, likely 3.
+
+**M4.5e4 Array shapes** (was Parts G and M of M4.5e1e2; the owner, 2026-12-01: after the critical path; M4.8 needs
+it). The rest of three dimensions (G1 a range over structures with a matrix member, with question 397's
+measurement; G2 static storage; G3 members) and a matrix of structures in every storage (M1 to M3, after probe
+P85 and spike S49; the owner, question 411). Material: the same plan's sections 5.2, 5.3, 7 and 8 and its Flips,
+re-surveyed. **Its planning first decides, with a measurement, between one more leaf type per shape and building
+the new shapes on `vir::LeafPath` beside the existing code** (question 421):
+`internal/pending/m4-replan/b-per-shape-code.md` has the 49 per-shape sites of `lower.cpp`, the lowering's share
+of what a shape costs (about 39% of the growth of lowering, encoder and lint over M4.5e1e2's five sessions) and the
+five obstacles to a behaviour-neutral refactor. Estimate 3 sessions, likely 4 to 6.
 
 ### 4.3 M4.6–M4.8
 
@@ -1041,7 +1139,15 @@ come with it.
 **M4.7 Function pointers:** contracts on function types, calls through pointers; ports of `tutorial_solutions/byref.c`,
 `examples/functions/functions.c` (without its predicate families, an M8 entry).
 
-**M4.8 C parity close-out:** the VeriFast C differential set (the ports above, run with VeriFast in Docker as M5c
+**S10 Security evaluation** (the owner's addition to M4's acceptance, 2026-11-27; a session of its own by the
+re-plan of 2026-12-01, question 426): a Claude Mythos 5.2 agent evaluates the whole application, the analysis of
+pointers and memory management first; after every other session of M4 and before M4.8 closes. Its findings are
+fixed in M4.8, or in a session of their own if they do not fit there. Its planning decides the method and who
+runs the agent; nothing about it is designed yet.
+
+**M4.8 C parity close-out** (needs, since the re-plan of 2026-12-01: M4.5e2, with M4.5e5 if its seam is taken,
+M4.5f1 to f3, M4.6, M4.7, M4.5e3, M4.5e4, M4.5e1f, S9 and S10; it also takes question 287's internal error)**:**
+the VeriFast C differential set (the ports above, run with VeriFast in Docker as M5c
 sets up, or recorded outcomes), the full mutation run over the M4 tests and the verified doc examples never mutated
 before (owner, 2026-10-27, §8 question 10), the mask positives with mutants of a mask constant counted as "undecided"
 (§8 question 49), the cost of aliasing `reads`/`live` parameters (§8 question 66: fix it here, e.g. Silicon's joins
@@ -2656,4 +2762,94 @@ session.** The full text of each is just above.
    Parts G and M are breadth that can wait behind M4.5e2 and the predicates. *Alternative:* run the
    approved plan as it is (five sessions), then e1f, S9 and M4.5e2. **Until the owner answers, the
    execution session of §2 step 2 is not started,** or is started for Part W only.
+   **Answered by the owner on 2026-12-01: re-plan first** ("Based on our previous conversation we need to replan
+   where we are at since we are too many substeps deep right now"). The re-plan ran the same day; its answers
+   and defaults are the next section.
 
+
+### The re-plan of M4 (2026-12-01): the owner's answers and the planner's defaults (questions 420 to 428)
+
+The re-plan is `.claude/plans/m4-replan-order-and-homes.md`, approved by the owner on 2026-12-01; the findings of
+its three read-only surveys are `internal/pending/m4-replan/`. **No item below is unsound.** Every form named is
+rejected with a diagnostic and a pin today, except the two internal errors (questions 343 and 287, each fail
+closed, exit 3) and the false alarm of question 237, which `plan.md`'s table marks.
+
+- **420, the owner's three answers in the re-plan's question dialog** (fail closed in each: the forms are
+  rejected today). Each answer was the recommended option.
+  - **(a) Parts G and M** (the rest of three dimensions; a matrix of structures; asked for by the owner on
+    2026-11-27). **The owner: "After the critical path (Recommended)":** they stay in M4 as the flat row M4.5e4,
+    built after pointer arithmetic, predicates, strings and function pointers and before M4.8, which names them
+    as a need. *Alternatives:* move them to M8; keep them next, as the approved plan had it.
+  - **(b) Part F** (`forall` and `pure` applications over members of an array element). **The owner: "After the
+    critical path (Recommended)":** the flat row M4.5e3, first of the breadth sessions, ahead of M4.5e4; the
+    next session is Part W alone. The planner had suggested keeping its first slice early and changed that
+    recommendation on the surveys: no port uses a quantifier over a member, its survey lists eight traps in the
+    quantifier ghosts, and it delays pointer arithmetic by two to three sessions. *Alternatives:* now, with
+    Part W; M8.
+  - **(c) The tail** (the forms deferred to M4.5e2 that are not pointer arithmetic: about 215 pin rows of
+    array-shape positions, about 47 of quantifier forms, about 15 of atom and range forms; 9 rows test pointer
+    arithmetic itself). **The owner: "M8 unless needed (Recommended)":** each is an M8 entry with its reason in
+    `plan.md`'s table; a planning pulls one back only when a port, vlibc or M4's acceptance needs it.
+    *Alternatives:* build it all in M4 (an estimated 5 to 8 more sessions); decide per theme later.
+- **421, the lowering is not refactored now** (no soundness content; the planner's default). The planner had
+  put to the owner that one path-driven walker in the lowering might replace the leaf type per shape. The
+  survey found about 49 per-shape sites in `lower.cpp` (not 20), that the lowering was about 39% of what the
+  shapes of M4.5e1e2 cost (the encoder's gates, `check.cpp`'s predicates and the lint's readers are the rest),
+  and that a byte-identical refactor is hard to prove (binder names and clause packing differ by site and the
+  lint pins them). No shape is added and nothing is refactored before the critical path is done; M4.5e4's
+  planning decides, with a measurement, between one more leaf type and building the new shapes on
+  `vir::LeafPath` beside the existing code. *Alternative:* a refactoring session before M4.5e2.
+- **422, record 0065 is written at M4.5e2's planning, not at the re-plan** (no soundness content; the planner's
+  default, against its own earlier recommendation to "design M4.5e2 now"). Record 0028 items 2 and 3 already
+  fix the core semantics and fixtures pass for them; what is undecided (heap blocks of n slots, interior
+  owners, `realloc`'s contents, the bounds row of `*p`, question 343's row) needs a survey of the lowering and
+  spike tables. §4.2 has the brief that planning starts from. *Alternative:* a design session of its own for
+  the record, before the planning.
+- **423, no mass re-pointing of diagnostics** (no soundness content: the texts are messages of rejections; the
+  planner's default). 107 message strings in `src/` and 88 pin files name M4.5e2, many for forms that are M8's
+  now. `plan.md`'s table is the authority, and a session re-points the texts it touches under the standing
+  pre-approval for messages and `Pins:` comments. *Alternative:* one mechanical step in the Part W session
+  (an edit of `encode.cpp` and `check.cpp` with an audit read, proved by `rejections.py`).
+- **424, pointer arithmetic before predicates** (no soundness content; the planner's default). Both are
+  unblocked; M4.6 needs both; the rejections are worded against M4.5e2 and its evidence is in the tree.
+  *Alternative:* M4.5f1 first, since the chain f1, f2, f3, M4.6 is the longest.
+- **425, the names and the rule against depth** (no soundness content; the planner's default). New rows
+  M4.5e3, M4.5e4 and (only if M4.5e2's seam is taken) M4.5e5; the security evaluation is S10; existing names
+  stay, M4.5e1f among them. `plan.md`'s "Session protocol" gains four rules: new names stop at three levels; a
+  form is deferred only to a row whose scope covers it or to M8 with a reason, and a row that took in more
+  than ten forms is planned again; each status entry states sessions used against sessions planned, and at
+  twice the plan the owner is asked; each part of a plan names what needs it. *Alternative:* the names only.
+- **426, the security evaluation is the session S10** (no soundness content; the planner's default). The
+  owner's addition to M4's acceptance (2026-11-27) had no owning session. S10 runs after every other session
+  of M4 and before M4.8 closes; M4.8 takes its fixes. *Alternatives:* a first pass now, on the memory model
+  as built, before M4.5e2 re-argues the facts it rests on; inside M4.8.
+- **427, M4.5e2's scope and its one seam** (fail closed either way; the planner's default). It keeps 23 forms
+  (themes (a), (b) and (f) and the pointer-shaped rows of (c) and (d)) and has never been surveyed, so its
+  estimate of two sessions is a guess. If its planning sizes it above two sessions, heap arrays with the
+  `offset_of == 0` backstops become the flat sibling row M4.5e5, directly after it; no owed port calls `malloc`
+  with a product, so M4.6 does not wait for it. *Alternative:* leave the cut to M4.5e2's planning.
+- **428, the notes of §3 were marked in place, not moved** (no soundness content; a deviation from the re-plan's
+  own text, which said "moved, not rewritten"). Several bullets name forms with different homes in one
+  sentence, so moving them would have meant rewording them. Each note that names M4.5e2 carries a marker
+  with the home of each of its forms; nothing else in §3 was touched, and §3 and §8 are still owed a full
+  consolidation. *Alternative:* a consolidation of §3 and §8 at M4.5e2's planning.
+
+### Questions for the owner (after the re-plan of 2026-12-01)
+
+Each says first whether the matter is fail closed or unsound. **None is unsound; none blocks the Part W
+session.** The full text of each is just above.
+
+1. **421** (no soundness content). The lowering is not refactored before the critical path; M4.5e4's planning
+   decides how its shapes are built. *Alternative:* a refactoring session first.
+2. **422** (no soundness content). Record 0065 is written by M4.5e2's planning session, the session after
+   Part W. *Alternative:* a design session for the record alone.
+3. **423** (no soundness content). The diagnostics that name M4.5e2 for forms that are M8's now are left until
+   a session touches them. *Alternative:* re-point them all in the Part W session.
+4. **424** (no soundness content). M4.5e2 runs before M4.5f1. *Alternative:* predicates first.
+5. **425** (no soundness content). The new names and the four rules against depth in `plan.md`.
+6. **426** (no soundness content). The security evaluation is S10, once, before M4.8 closes. *What to answer:*
+   only if a first pass should run earlier, or if someone other than a session of this repository runs it.
+7. **427** (fail closed either way). M4.5e2 may be cut only between pointer arithmetic and heap arrays.
+8. **428** (no soundness content). §3's notes carry markers; a full consolidation of §3 and §8 is still owed.
+9. **The merge** (§2, step 1) is unchanged: `main` stays red on macOS until the fourth session's branch is
+   merged (question 395).

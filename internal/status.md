@@ -19,6 +19,69 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 42880a1:internal/status.md`, and the third session of its continuation's
 `git show cd6ffb4:internal/status.md`.
 
+## Re-plan of M4 (2026-12-01): the order of what is left changed, every form deferred to M4.5e2 has a home, and `plan.md` has a rule against depth; documents only, nothing built or run
+
+**What a reader needs first.** The owner asked whether M4.5e1 had gone too deep, and answered the planner's
+recommendation with "we need to replan where we are at since we are too many substeps deep right now". This
+session re-planned what is left of M4 (`.claude/plans/m4-replan-order-and-homes.md`, approved). **One session
+is left under the name M4.5e1e2: Part W, from the approved plan as amended. A planning session for M4.5e2
+follows it.** The five sessions the plan of this morning expected are not next. The entry below, of that
+planning, is superseded in its order and its first step; the entry of the fourth session below it is still
+the last account of the tree.
+
+- **What three read-only surveys measured** (`internal/pending/m4-replan/`; the planner checked the claims its
+  README names, and the rest is the surveys' reading). M4.5e1 was planned as five sub-sessions and took ten
+  execution sessions and eight plannings, about 97 hours, 196 questions and 43 audit reads; M4.5e1e2 alone
+  took five sessions and about 14,000 `src/` lines against an estimate of 4,700 to 8,450. No acceptance item,
+  no stated input of a later session and none of the 14 candidate sources of the owed VeriFast ports
+  (searched in `~/Documents/verifast`) needs three dimensions in static storage, a matrix of structures or a
+  quantifier over a structure member. About 60 forms were deferred to M4.5e2, held by 306 pin rows; 9 of
+  those rows test pointer arithmetic and 215 test array-shape positions.
+- **The owner's three answers** (handoff §8, question 420; each the recommended option): Parts G and M stay in
+  M4 and are built after the critical path (the row M4.5e4); Part F likewise, first of the breadth sessions
+  (the row M4.5e3); the forms deferred to M4.5e2 that are not pointer arithmetic are M8 entries unless a
+  port, vlibc or M4's acceptance needs one.
+- **The order now** (`plan.md`, "The order of what is left"): M4.5e1e2's Part W; M4.5e2 pointer arithmetic
+  and heap arrays; M4.5f1, f2, f3; M4.6; M4.7; M4.5e3; M4.5e4; S10, the security evaluation; M4.8. M4.5e1f
+  and S9 at any time. **The re-order does not shrink what stays in M4:** M4.5e3 and M4.5e4 are the same five
+  sessions, later. What leaves M4 is the tail. What changes now is that the critical path starts after one
+  short session and one planning.
+- **The planner's defaults, for the owner's review** (questions 421 to 428): the lowering is not refactored
+  now (the survey found about 49 per-shape sites in `lower.cpp`, the lowering about 39% of what a shape
+  costs, and a byte-identical refactor hard to prove; M4.5e4's planning decides); record 0065 is written at
+  M4.5e2's planning (record 0028 items 2 and 3 already fix the core semantics); the diagnostics that name
+  M4.5e2 are not re-pointed in one step; pointer arithmetic before predicates; the names M4.5e3, M4.5e4,
+  M4.5e5 (only if M4.5e2's seam is taken) and S10; the security evaluation as S10; M4.5e2's one seam, between
+  pointer arithmetic and heap arrays; the handoff's notes marked in place.
+- **Two recommendations the planner gave the owner earlier and changed on the surveys:** "keep the first
+  slice of Part F early" (it is two to three sessions in the quantifier ghosts, with eight listed traps, and
+  no port needs it) and "write M4.5e2's record now" (the core is decided; what is open needs a survey of the
+  lowering).
+- **One deviation from the re-plan's own text** (question 428): it said the M4.5e2 notes of handoff §3 would
+  be "moved, not rewritten". Several bullets hold forms with different homes in one sentence, so each note
+  was marked in place with the home of each of its forms and none was moved.
+- **Changed in this session's commit, all outside `src/`, `tests/`, `scripts/` and `doc/`:** the re-plan and
+  its survey files (`internal/pending/m4-replan/`); `plan.md` (the order, M4.5's paragraph cut to what is
+  live, the rows M4.5e3, M4.5e4 and S10, M4.5e2's row with its seam, S9's and M4.8's needs, the table of
+  homes, M8's entry for the tail, the rule against depth); the approved plan
+  `.claude/plans/m4-5e1e2f-arrays-of-structures.md` (a block at its head and 30 passages marked "the amendment
+  of 2026-12-01": only Step 0 and Part W run from it); `internal/handoff.md` (its head, §1, §2, the markers
+  in §3, §4's side sessions, §4.2 and §4.3, questions 420 to 428); record 0064's status header (where the
+  unbuilt items are built); this entry.
+- **Sessions used against sessions planned** (the new rule's third item): M4.5e1, five planned, ten used.
+  M4.5e1e2, one planned (as half of e1e), five used, one more to come.
+- **Not done, not checked.** Nothing was built or run, on the box or the Mac; no full check ran, since the
+  tree's `src/`, `tests/` and `scripts/` are those of `8bcf06d7`. The surveys' counts (the session ledger,
+  the 306 pin rows by theme, the 49 sites, the 124 `src/` lines that name M4.5e2) were not re-counted.
+  `origin` was not looked at. §3 and §8 of the handoff were not consolidated. The advisor was called twice.
+  The three surveys were started without a model override (about 980,000 tokens in all); which model they
+  ran on was not checked.
+
+**The exact first step of the next session.** An execution session: `claude --agent orchestrator --model opus
+--effort xhigh`, first message `M4.5e1e2, Part W (.claude/plans/m4-5e1e2f-arrays-of-structures.md)`. It reads
+the plan's head block first and starts at its section 6 (Step 0). The session after it is a planning session
+for M4.5e2 (`internal/handoff.md` §4.2 has its brief).
+
 ## Planning of what is left of M4.5e1e2 (2026-12-01): one plan for about five sessions, approved; no `src/`, no test, nothing run on the box
 
 **What a reader needs first.** The plan for the rest of M4.5e1e2 is
