@@ -7423,7 +7423,12 @@ class RangeAtomQuantifierTests(unittest.TestCase):
         t = "enum_1_color"
         rows = [self.quant(self.typed_range(t, 0, 2)), self.quant(self.typed_range(t, 0, 2, flagged=False)),
                 self.quant(self.typed_range(t, -1, 3)), self.quant(self.acc(f"v_{t}")), self.quant(self.flag(t=t))]
-        self.clean(self.method(requires=rows, ensures=rows))
+        # the fourth session's Task C (audit round A1, finding 4): the unit states ONE range per enumeration field, so each range is clean in a unit of its own (the cell row reads `lo <= 0 <= hi`) and
+        # the three rows together are not (`lint_integer_range_consistency`; the earlier text of this test mixed `0..2` and `-1..3` in one unit)
+        for rng in ((0, 2), (-1, 3)):
+            alone = [self.quant(self.typed_range(t, *rng)), self.quant(self.typed_range(t, *rng, flagged=False)), self.quant(self.acc(f"v_{t}")), self.quant(self.flag(t=t))]
+            self.clean(self.method(requires=alone, ensures=alone))
+        self.assertTrue(any("finding 4" in x for x in lint_vpr_other(*build(self.method(requires=rows, ensures=rows)), "t.vpr", "t.vpr.map")))
         self.clean(self.method(body=[Check(f"  assert {self.quant(self.typed_range(t, 0, 2))}", A, "permission")]))
         mutants = {
             "a range that excludes zero": self.quant(self.typed_range(t, 1, 2)),
@@ -12910,8 +12915,10 @@ class PartDWrittenPartTests(unittest.TestCase):
         probs = no_map(entry)
         self.assertTrue(self.refused(probs, "no loop invariant of the method states"), probs)
         self.assertFalse(self.refused(probs, "states no `len("), "the method does state a count of 5: the row's count is the invariant's, 4")
-        # twin: the same row at the invariant's count is clean
-        self.assertEqual(no_map(text), [])
+        # twin: the same row at the invariant's count is clean (the decoy fact `len(member(v_p__0, 0)) == 5` is no count of any allocation of the unit, which the fourth session's question 380 rule refuses at
+        # its own line, and nothing else is: the test's text is a hand-built decoy, edited at the fourth session's Task C)
+        self.assertEqual([x for x in no_map(text) if "question 380" not in x], [])
+        self.assertTrue(any("question 380" in x for x in no_map(text)))
 
     def test_a_branch_of_the_program_around_the_rows_is_not_the_atoms_guard(self):
         # an unguarded atom whose loop stands in a branch of the program: the block that holds the rows holds other statements too, so it is no guard
@@ -13614,6 +13621,1046 @@ class PartEMatrixTests(unittest.TestCase):
             cell = "loc(member(loc(block_of(a), i), 0), j)"
             bad[req - 1] = f"  requires forall i: Int, j: Int :: {{ {cell} }} (((offset_of(a) <= i) && (i < (offset_of(a) + n))) && ((0 <= j) && (j < 3)) && old({cell}.d_int)) ==> {cell}.d_int"
             self.assertTrue(self.refused(self.problems("\n".join(bad), mp), "a `kept_flag` row stands in no `requires`"), self.problems("\n".join(bad), mp))
+
+
+class PartECubeTests(unittest.TestCase):
+    """Decision 0064 item 13, "Three dimensions" (the continuation's fourth session, slice 1): a local `T c[N][R][C]`.  The trusted allocation `alloc_arr_mat_<t>_<R>_<C>` and its zero fill
+    `zero_arr_mat_<t>_<R>_<C>` are pinned by their NAME as the row allocations are, with the length facts written NESTED (one `forall` over the slots whose body holds the matrix's length and, under
+    a second `forall`, each row's length); the rows over a cell (three bound variables), the scope exit and the call rows are the older rules' (`index_row_problem`, `lint_scope_exits`).  The fixtures
+    `scripts/testdata/part_e/real_cube_*` are the VIR self-test's output of snapshot il11 (`e1e2f_cube_zero_fill`, `_rw`, `_loop_nested_reads`, `_row_to_a_range_callee`,
+    `_matrix_to_a_reads_callee`, `_row_kept_fail`): REAL output of the lowering, not yet of the C level (`cerastes verify`); a rule is checked against the C-level text of the joined build too."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_e"
+    FILTER = ("`decreases` clause", "`decreases _`", "without a `decreases`")
+    NAMES = ("real_cube_zero_fill", "real_cube_rw", "real_cube_loop_nested_reads", "real_cube_row_to_a_range_callee", "real_cube_matrix_to_a_reads_callee", "real_cube_row_kept_fail")
+    ALLOC = "method alloc_arr_mat_int_3_4"
+    ZERO = "method zero_arr_mat_int_3_4"
+    LEAF = "loc(member(loc(member(loc(block_of(r), k), 0), j), 0), l)"
+    RANGES = "((((0 <= k) && (k < n)) && ((0 <= j) && (j < 3))) && ((0 <= l) && (l < 4)))"
+    LENS = ("forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> ((len(member(loc(block_of(r), k), 0)) == 3) && (forall k1: Int :: { loc(member(loc(block_of(r), k), 0), k1) } "
+            "((0 <= k1) && (k1 < 3)) ==> (len(member(loc(member(loc(block_of(r), k), 0), k1), 0)) == 4)))")
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, text, map_text):
+        return [p for p in lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map") if not any(t in p for t in self.FILTER)]
+
+    def refused(self, probs, reason):
+        return any(reason in p for p in probs)
+
+    def in_method(self, text, header, old, new, count=1):
+        """`text` with `old` replaced by `new` inside the method whose header starts `header` (up to its `decreases _`)."""
+        s = text.index(header)
+        e = text.index("  decreases _", s) + len("  decreases _")
+        seg = text[s:e]
+        self.assertIn(old, seg)
+        return text[:s] + seg.replace(old, new, count) + text[e:]
+
+    def test_the_real_fixtures_are_clean(self):
+        for name in self.NAMES:
+            with self.subTest(name=name):
+                self.assertEqual(self.problems(*self.pair(name)), [])
+
+    def test_the_spelling_of_an_array_of_matrices_is_two_bounds(self):
+        ft = {"v_int": "Int", "d_int": "Bool"}
+        self.assertEqual(lv.row_array_spelling("alloc_arr_mat_int_3_4", ft), ("int", [3, 4]))
+        self.assertEqual(lv.row_array_spelling("zero_arr_mat_int_3_4", ft), ("int", [3, 4]))
+        for name in ("alloc_arr_mat_int_3", "alloc_arr_mat_int_3_4_5", "zero_arr_mat_int_3"):
+            with self.subTest(name=name):
+                self.assertIn("an array of matrices has two", lv.row_array_spelling(name, ft))
+
+    def test_every_clause_of_the_allocation_is_the_names(self):
+        text, mp = self.pair("real_cube_zero_fill")
+        flag = f"  ensures forall k: Int, j: Int, l: Int :: {{ {self.LEAF} }} {self.RANGES} ==> (!{self.LEAF}.d_int)\n"
+        for label, bad, reason in (
+                ("the third range is 5", self.in_method(text, self.ALLOC, "(l < 4)", "(l < 5)"), "its clauses are not the ones"),
+                ("the third range is 3 in a flag clause", self.in_method(text, self.ALLOC, "(l < 4)", "(l < 3)"), "its clauses are not the ones"),
+                ("the matrix's length is 2", self.in_method(text, self.ALLOC, "k), 0)) == 3", "k), 0)) == 2"), "its clauses are not the ones"),
+                ("a row's length is 5", self.in_method(text, self.ALLOC, "k1), 0)) == 4", "k1), 0)) == 5"), "its clauses are not the ones"),
+                ("the inner range is 2", self.in_method(text, self.ALLOC, "(k1 < 3)", "(k1 < 2)"), "its clauses are not the ones"),
+                ("the inner length fact is missing", self.in_method(text, self.ALLOC, f" && ({self.LENS.split(' && (', 1)[1]}", ")"), "its clauses are not the ones"),
+                ("the first range is not n", self.in_method(text, self.ALLOC, "(k < n)", "(k < 2)"), "its clauses are not the ones"),
+                ("the third step is dropped from a receiver", self.in_method(text, self.ALLOC, f"acc({self.LEAF}.d_int)", "acc(loc(member(loc(block_of(r), k), 0), j).d_int)"), "its clauses are not the ones"),
+                ("a member step is 1", self.in_method(text, self.ALLOC, f"acc({self.LEAF}.d_int)", f"acc({self.LEAF.replace('k), 0), j)', 'k), 1), j)')}.d_int)"), "its clauses are not the ones"),
+                ("the flag clause is missing", self.in_method(text, self.ALLOC, flag, ""), "its clauses are not the ones")):
+            with self.subTest(mutant=label):
+                self.assertTrue(self.refused(self.problems(bad, mp), reason), label)
+
+    def test_a_clause_given_twice_is_refused(self):
+        text, mp = self.pair("real_cube_zero_fill")
+        line = f"  ensures forall k: Int, j: Int, l: Int :: {{ {self.LEAF} }} {self.RANGES} ==> acc({self.LEAF}.v_int)\n"
+        bad = self.in_method(text, self.ALLOC, line, line + line)
+        self.assertTrue(self.refused(self.problems(bad, mp), "twice"))
+
+    def test_the_length_facts_are_nested_and_the_flat_form_is_not_emitted(self):
+        text, mp = self.pair("real_cube_zero_fill")
+        flat = ("forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> (len(member(loc(block_of(r), k), 0)) == 3)\n"
+                "  ensures forall k: Int, k1: Int :: { loc(member(loc(block_of(r), k), 0), k1) } (((0 <= k) && (k < n)) && ((0 <= k1) && (k1 < 3))) ==> (len(member(loc(member(loc(block_of(r), k), 0), k1), 0)) == 4)")
+        bad = self.in_method(text, self.ALLOC, self.LENS, flat)
+        self.assertTrue(self.refused(self.problems(bad, mp), "its clauses are not the ones"))
+
+    def test_the_nested_bound_variable_is_no_outer_name_and_no_formal(self):
+        text, mp = self.pair("real_cube_zero_fill")
+        inner = "forall k1: Int :: { loc(member(loc(block_of(r), k), 0), k1) } ((0 <= k1) && (k1 < 3)) ==> (len(member(loc(member(loc(block_of(r), k), 0), k1), 0)) == 4)"
+        for label, name, reason in (("it shadows the outer binder", "k", "its clauses are not the ones"),
+                                    ("it is named like a formal", "n", "named like a formal")):
+            with self.subTest(mutant=label):
+                bad = self.in_method(text, self.ALLOC, inner, inner.replace("k1", name))
+                self.assertTrue(self.refused(self.problems(bad, mp), reason), label)
+
+    def test_the_name_spells_the_clauses(self):
+        text, mp = self.pair("real_cube_zero_fill")
+        for label, old, new, reason in (("the bounds are swapped", "alloc_arr_mat_int_3_4", "alloc_arr_mat_int_4_3", "its clauses are not the ones"),
+                                        ("one bound", "alloc_arr_mat_int_3_4", "alloc_arr_mat_int_3", "an array of matrices has two"),
+                                        ("three bounds", "alloc_arr_mat_int_3_4", "alloc_arr_mat_int_3_4_5", "an array of matrices has two")):
+            with self.subTest(mutant=label):
+                self.assertTrue(self.refused(self.problems(text.replace(old, new), mp), reason), label)
+
+    def test_every_clause_of_the_zero_fill_is_the_names(self):
+        text, mp = self.pair("real_cube_zero_fill")
+        zero = f"  ensures forall k: Int, j: Int, l: Int :: {{ {self.LEAF} }} {self.RANGES} ==> ({self.LEAF}.v_int == 0)\n"
+        for label, bad in (("the zero value is missing", self.in_method(text, self.ZERO, zero, "")),
+                           ("the value is 1", self.in_method(text, self.ZERO, ".v_int == 0)", ".v_int == 1)")),
+                           ("the third range is 5", self.in_method(text, self.ZERO, "(l < 4)", "(l < 5)"))):
+            with self.subTest(mutant=label):
+                self.assertTrue(self.refused(self.problems(bad, mp), "its clauses are not the ones"), label)
+
+    def test_the_scope_exit_is_the_allocations_rows(self):
+        text, mp = self.pair("real_cube_zero_fill")
+        head = "exhale forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l) } "
+        full = head + "((((0 <= k) && (k < 2)) && ((0 <= j) && (j < 3))) && ((0 <= l) && (l < 4)))"
+        for label, bad, reason in (
+                ("an exhale's third range is 5", text.replace(full, head + "((((0 <= k) && (k < 2)) && ((0 <= j) && (j < 3))) && ((0 <= l) && (l < 5)))", 1), "are not the rows of its allocation"),
+                ("an exhale's second range is 2", text.replace(full, head + "((((0 <= k) && (k < 2)) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 4)))", 1), "are not the rows of its allocation"),
+                ("an exhale's first range is 1", text.replace(full, head + "((((0 <= k) && (k < 1)) && ((0 <= j) && (j < 3))) && ((0 <= l) && (l < 4)))", 1), "range over"),
+                ("the liveness exhale is missing", text.replace("  exhale acc(lvloc(block_of(v_c__0)).lv)\n", "", 1), "liveness cell is missing")):
+            with self.subTest(mutant=label):
+                self.assertNotEqual(bad, text)
+                self.assertTrue(self.refused(self.problems(bad, mp), reason), label)
+
+    def test_the_rows_of_a_cell_are_tied_to_the_allocation_in_a_loop_and_a_call(self):
+        # the loop's invariant rows and the call's rows over a cube cell: a range other than the allocation's is refused (the older rules, on three bound variables)
+        for name in ("real_cube_loop_nested_reads", "real_cube_row_to_a_range_callee", "real_cube_matrix_to_a_reads_callee"):
+            text, mp = self.pair(name)
+            quantified = [i for i, l in enumerate(text.split("\n")) if "forall k: Int, j: Int, l: Int" in l and "v_c__0" in l and "(l < 4)" in l]
+            self.assertTrue(quantified, name)
+            lines = text.split("\n")
+            for i in quantified:
+                with self.subTest(name=name, line=i + 1):
+                    mutant = list(lines)
+                    mutant[i] = lines[i].replace("(l < 4)", "(l < 5)", 1)
+                    self.assertTrue(self.problems("\n".join(mutant), mp), f"{name}:{i + 1} a cube row with the third range 5 is accepted")
+
+
+class PartEWmatTests(unittest.TestCase):
+    """Decision 0064 item 13, "Three dimensions", shape (ii) (the continuation's fourth session, slice 1): a local `struct W { ...; T m[R][C]; ... } v[N]`, `v[i].m[j][l]`.  The trusted allocation
+    `alloc_arr_struct_<n>_<tag>` and its zero fill state, for the MATRIX leaf, the three quantifiers over three bound variables (`k, j, l`) at the member's OWN index, and the length facts
+    `len(member(slot, m)) == R` with, as one nested quantifier, each row's length `C` (`aggregate_array_problem`, `agg_lens_nested_parts`); the scope exit and the loop rows are the older rules',
+    tied to the allocation's leaf key.  The fixtures `scripts/testdata/part_e/real_wmat_*` are REAL output: `real_wmat_zero_fill`, `real_wmat_first_zero_fill` and `real_wmat_invariant_keeps_a_cell`
+    are the VIR self-test's of snapshot il47 (`e1e2f_wmat_zero_fill`, `_first_zero_fill`, `_invariant_keeps_a_cell`; `int m[2][3]`, the matrix at member 1 and at member 0), and
+    `real_wmat_c_array_beside`, `real_wmat_c_init_zero_fill` and `real_wmat_c_loop_kept` are the kept Viper of `cerastes verify` of the end-to-end probes s07, s04 and i1v on the joined build e2e2
+    (a scalar array member beside the matrix; an initializer; a loop with the kept rows), all of which verify."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_e"
+    FILTER = ("`decreases` clause", "`decreases _`", "without a `decreases`")
+    NAMES = ("real_wmat_zero_fill", "real_wmat_first_zero_fill", "real_wmat_invariant_keeps_a_cell", "real_wmat_c_array_beside", "real_wmat_c_init_zero_fill", "real_wmat_c_loop_kept")
+    ALLOC = "method alloc_arr_struct_0_W"
+    ZERO = "method zero_arr_struct_0_W"
+    ROW = "forall k: Int, j: Int, l: Int :: "
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, text, map_text):
+        return [p for p in lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map") if not any(t in p for t in self.FILTER)]
+
+    def refused(self, probs, reason):
+        return any(reason in p for p in probs)
+
+    def in_method(self, text, header, old, new, count=1):
+        s = text.index(header)
+        e = text.index("  decreases _", s) + len("  decreases _")
+        seg = text[s:e]
+        self.assertIn(old, seg)
+        return text[:s] + seg.replace(old, new, count) + text[e:]
+
+    def row_lines(self, text, header):
+        """The (start, end) offsets and the text of each three-binder clause line of the method `header` (`ensures`/`requires` lines)."""
+        s = text.index(header)
+        e = text.index("  decreases _", s)
+        out, at = [], s
+        for line in text[s:e].split("\n"):
+            if self.ROW in line:
+                out.append((at, at + len(line), line))
+            at += len(line) + 1
+        return out
+
+    def with_line(self, text, span, new):
+        return text[:span[0]] + new + text[span[1]:]
+
+    def test_the_real_text_is_clean(self):
+        for name in self.NAMES:
+            with self.subTest(name=name):
+                self.assertEqual(self.problems(*self.pair(name)), [])
+
+    def test_the_matrix_rows_state_the_members_own_index_and_counts(self):
+        # the matrix at member 1 (`real_wmat_zero_fill`, 2 rows of 3) and at member 0 (`real_wmat_first_zero_fill`): the rows move to the other member, or to a member the element does not have
+        for name, mem, others in (("real_wmat_zero_fill", 1, (0, 2)), ("real_wmat_first_zero_fill", 0, (1, 2))):
+            text, mp = self.pair(name)
+            for head in (self.ALLOC, self.ZERO):
+                spans = self.row_lines(text, head)
+                self.assertTrue(spans, (name, head))
+                for other in others:
+                    with self.subTest(name=name, method=head, member=other, scope="one row"):
+                        bad = self.with_line(text, spans[0][:2], spans[0][2].replace(f"k), {mem}), j)", f"k), {other}), j)"))
+                        self.assertTrue(self.problems(bad, mp), "a matrix row at another member's index is accepted")
+                    with self.subTest(name=name, method=head, member=other, scope="every row"):
+                        bad = self.in_method(text, head, f"k), {mem}), j)", f"k), {other}), j)", 99)
+                        self.assertTrue(self.problems(bad, mp), "the matrix rows at another member's index are accepted")
+
+    def test_a_count_that_is_not_the_allocations_is_refused_in_every_clause(self):
+        text, mp = self.pair("real_wmat_zero_fill")   # int m[2][3] at member 1
+        lens = next(l for l in text.split("\n") if l.startswith("  ensures forall k: Int :: { loc(block_of(r), k) }") and "forall k1" in l)
+        cases = [("one row's third range", self.in_method(text, self.ALLOC, "(l < 3)", "(l < 4)"), "alloc"),
+                 ("every row's third range", self.in_method(text, self.ALLOC, "(l < 3)", "(l < 4)", 99), "nested"),
+                 ("one row's second range", self.in_method(text, self.ALLOC, "(j < 2)", "(j < 3)"), "alloc"),
+                 ("every row's second range", self.in_method(text, self.ALLOC, "(j < 2)", "(j < 3)", 99), "outer"),
+                 ("the rows' length", text.replace(lens, lens.replace("== 3)))", "== 4)))")), "nested"),
+                 ("the nested range", text.replace(lens, lens.replace("(k1 < 2)", "(k1 < 3)")), "nested"),
+                 ("the matrix's length", text.replace(lens, lens.replace("(len(member(loc(block_of(r), k), 1)) == 2)", "(len(member(loc(block_of(r), k), 1)) == 3)")), "outer"),
+                 ("the zero fill's third range", self.in_method(text, self.ZERO, "(l < 3)", "(l < 4)", 99), "zero"),
+                 ("one zero row's third range", self.in_method(text, self.ZERO, "(l < 3)", "(l < 4)"), "zero")]
+        for label, bad, _where in cases:
+            with self.subTest(mutant=label):
+                self.assertNotEqual(bad, text)
+                self.assertTrue(self.problems(bad, mp), label)
+
+    def test_a_receiver_and_field_given_twice_is_refused(self):
+        text, mp = self.pair("real_wmat_zero_fill")
+        for head, kw in ((self.ALLOC, "ensures"), (self.ZERO, "requires")):
+            span = self.row_lines(text, head)[0]
+            bad = text[:span[1]] + "\n" + span[2] + text[span[1]:]
+            with self.subTest(method=head):
+                self.assertTrue(self.refused(self.problems(bad, mp), "twice"), self.problems(bad, mp)[:2])
+
+    def test_a_matrix_leaf_the_allocation_does_not_state_is_refused(self):
+        text, mp = self.pair("real_wmat_zero_fill")
+        rows = self.row_lines(text, self.ALLOC)
+        self.assertEqual(len(rows), 3)
+        # the three rows of the matrix leaf are gone: the nested length facts have no leaf
+        bad = text
+        for span in reversed(rows):
+            bad = bad[:span[0]] + bad[span[1] + 1:]
+        self.assertTrue(self.problems(bad, mp), "the allocation without its matrix leaf is accepted")
+        # the nested length facts are gone: the rows have no facts
+        lens = next(l for l in text.split("\n") if l.startswith("  ensures forall k: Int :: { loc(block_of(r), k) }") and "forall k1" in l)
+        flat = lens.split(" && (forall k1")[0] + ")"
+        bad = text.replace(lens, flat)
+        self.assertTrue(self.refused(self.problems(bad, mp), "nested length facts"), self.problems(bad, mp)[:2])
+        # the same rows over a member the element holds as a cell
+        bad = self.in_method(text, self.ALLOC, "k), 1), j)", "k), 0), j)", 99)
+        self.assertTrue(self.problems(bad, mp), "matrix rows over a cell member are accepted")
+
+    def test_the_third_index_dropped_or_a_fourth_added_is_refused(self):
+        text, mp = self.pair("real_wmat_zero_fill")
+        cell = "loc(member(loc(member(loc(block_of(r), k), 1), j), 0), l)"
+        two = "loc(member(loc(block_of(r), k), 1), j)"
+        three_ranges = "((((0 <= k) && (k < n)) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3)))"
+        # ONLY the allocation's rows are written with two bound variables (the zero fill stays the real text, so the refusal is the allocation's)
+        s = text.index(self.ALLOC)
+        e = text.index("  decreases _", s)
+        seg = text[s:e].replace(self.ROW, "forall k: Int, j: Int :: ").replace(cell, two).replace(three_ranges, "(((0 <= k) && (k < n)) && ((0 <= j) && (j < 2)))")
+        bad = text[:s] + seg + text[e:]
+        probs = self.problems(bad, mp)
+        self.assertTrue(self.refused(probs, "nested length facts") and self.refused(probs, "method alloc_arr_struct_0_W"), probs[:2])
+        self.assertFalse(self.refused(probs, "method zero_arr_struct_0_W"), "the zero fill is the real text")
+        four = self.in_method(text, self.ALLOC, self.ROW, "forall k: Int, j: Int, l: Int, m: Int :: ")
+        self.assertTrue(self.refused(self.problems(four, mp), "is not one of the clauses"), self.problems(four, mp)[:2])
+
+    def test_a_scalar_array_members_rows_with_the_matrixs_counts_are_refused(self):
+        # `struct WA { int a[3]; int m[2][2]; }`: the array's rows say 3 and the matrix's say 2; the array's rows written with the matrix's 2 (or the matrix's with 3) are refused
+        text, mp = self.pair("real_wmat_c_array_beside")
+        alloc = "method alloc_arr_struct_0_WA"
+        start = text.index(alloc)
+        two = [l for l in text[start:text.index("  decreases _", start)].split("\n") if l.startswith("  ensures forall k: Int, j: Int :: ")]
+        self.assertEqual(len(two), 3)
+        bad = text
+        for line in two:
+            bad = bad.replace(line, line.replace("(j < 3)", "(j < 2)"))
+        self.assertTrue(self.problems(bad, mp), "the scalar array's rows at the matrix's count are accepted")
+        bad = self.in_method(text, alloc, "(j < 2))) && ((0 <= l) && (l < 2))", "(j < 3))) && ((0 <= l) && (l < 2))", 99)
+        self.assertTrue(self.problems(bad, mp), "the matrix's rows at the scalar array's count are accepted")
+        # the lens facts of the array and of the matrix traded
+        lens = next(l for l in text.split("\n") if l.startswith("  ensures forall k: Int :: { loc(block_of(r), k) }") and "forall k1" in l)
+        bad = text.replace(lens, lens.replace("== 3)", "== 2)", 1))
+        self.assertTrue(self.problems(bad, mp), "the array's length fact at the matrix's count is accepted")
+
+    def test_a_matrix_below_a_nested_member_is_refused(self):
+        text, mp = self.pair("real_wmat_zero_fill")
+        deep = "loc(member(loc(member(loc(block_of(r), k), 0), 0), 1), j)"
+        span = self.row_lines(text, self.ALLOC)[0]
+        bad = self.with_line(text, span[:2], span[2].replace("loc(member(loc(block_of(r), k), 1), j)", deep))
+        self.assertTrue(self.refused(self.problems(bad, mp), "three-binder row"), self.problems(bad, mp)[:2])
+
+    def test_the_nested_bound_variable_is_no_outer_name_and_no_formal(self):
+        text, mp = self.pair("real_wmat_zero_fill")
+        lens = next(l for l in text.split("\n") if l.startswith("  ensures forall k: Int :: { loc(block_of(r), k) }") and "forall k1" in l)
+        for label, name in (("it shadows the outer binder", "k"), ("it is named like a formal", "n"), ("another name", "q")):
+            bad = text.replace(lens, lens.replace("k1", name))
+            with self.subTest(mutant=label):
+                probs = self.problems(bad, mp)
+                if name == "q":
+                    self.assertEqual(probs, [])   # any other name is the same fact: the rename is by position
+                else:
+                    self.assertTrue(self.refused(probs, "nested quantifier"), label)
+
+    def test_the_nested_quantifier_names_one_member_in_its_trigger_and_its_fact(self):
+        text, mp = self.pair("real_wmat_zero_fill")
+        lens = next(l for l in text.split("\n") if l.startswith("  ensures forall k: Int :: { loc(block_of(r), k) }") and "forall k1" in l)
+        self.assertIn("len(member(loc(member(loc(block_of(r), k), 1), k1), 0)) == 3", lens)
+        for label, bad_lens in (("the fact is about the other member's rows", lens.replace("len(member(loc(member(loc(block_of(r), k), 1), k1), 0)) == 3", "len(member(loc(member(loc(block_of(r), k), 0), k1), 0)) == 3")),
+                                ("the trigger is the other member's", lens.replace("{ loc(member(loc(block_of(r), k), 1), k1) }", "{ loc(member(loc(block_of(r), k), 0), k1) }"))):
+            with self.subTest(mutant=label):
+                self.assertNotEqual(bad_lens, lens)
+                self.assertTrue(self.refused(self.problems(text.replace(lens, bad_lens), mp), "over a matrix member of the element"), label)
+
+    def test_the_nested_quantifiers_grouping_is_the_real_texts(self):
+        # the nested fact is matched on its exact parentheses: `(0 <= k1) && ((k1 < 2) ==> F)` is a different formula (it asserts `0 <= k1` for every k1) that `norm_viper` reads as the real fact
+        text, mp = self.pair("real_wmat_zero_fill")
+        lens = next(l for l in text.split("\n") if l.startswith("  ensures forall k: Int :: { loc(block_of(r), k) }") and "forall k1" in l)
+        fact = "len(member(loc(member(loc(block_of(r), k), 1), k1), 0)) == 3"
+        real = f"((0 <= k1) && (k1 < 2)) ==> ({fact})"
+        self.assertIn(real, lens)
+        for label, form in (("the implication regrouped under the first conjunct", f"((0 <= k1) && ((k1 < 2) ==> ({fact})))"),
+                            ("no parentheses on the antecedent", f"(0 <= k1) && (k1 < 2) ==> ({fact})"),
+                            ("the antecedent's conjuncts swapped", f"((k1 < 2) && (0 <= k1)) ==> ({fact})"),
+                            ("the consequent unparenthesized", f"((0 <= k1) && (k1 < 2)) ==> {fact}")):
+            with self.subTest(mutant=label):
+                self.assertTrue(self.refused(self.problems(text.replace(lens, lens.replace(real, form)), mp), "the length facts"), label)
+
+    def test_the_trailing_length_fact_is_outside_the_nested_quantifier(self):
+        # the matrix first (`real_wmat_first_zero_fill`): `... (forall k1 :: ...)) && (len(member(slot, 1)) == 1))`; pulled inside, the fact would be one of the nested quantifier's conjuncts
+        text, mp = self.pair("real_wmat_first_zero_fill")
+        lens = next(l for l in text.split("\n") if l.startswith("  ensures forall k: Int :: { loc(block_of(r), k) }") and "forall k1" in l)
+        self.assertTrue(lens.endswith(" && (len(member(loc(block_of(r), k), 1)) == 1))"), lens[-80:])
+        # the conjunct that belongs outside moved into the quantifier's consequent
+        moved = lens.replace(" && (len(member(loc(block_of(r), k), 1)) == 1))", ")")
+        moved = moved.replace("== 3)))", "== 3) && (len(member(loc(block_of(r), k), 1)) == 1)))")
+        self.assertNotEqual(moved, lens)
+        bad = text.replace(lens, moved)
+        self.assertTrue(self.problems(bad, mp), "a length fact moved into the nested quantifier is accepted")
+
+    def test_the_scope_exit_is_the_allocations_rows(self):
+        text, mp = self.pair("real_wmat_zero_fill")
+        for head in ("  exhale forall k: Int, j: Int, l: Int :: ", "  assert forall k: Int, j: Int, l: Int :: "):
+            lines = [l for l in text.split("\n") if l.startswith(head)]
+            self.assertTrue(lines, head)
+            for label, old, new in (("third range +1", "(l < 3)", "(l < 4)"), ("second range +1", "(j < 2)", "(j < 3)"), ("first range", "(k < 2)", "(k < 1)"),
+                                    ("member index", "k), 1), j)", "k), 0), j)")):
+                with self.subTest(row=head.split()[0], mutant=label):
+                    bad = text.replace(lines[0], lines[0].replace(old, new))
+                    self.assertNotEqual(bad, text)
+                    self.assertTrue(self.problems(bad, mp), f"{head.split()[0]} {label} is accepted")
+        gone = next(l for l in text.split("\n") if l.startswith("  exhale forall k: Int, j: Int, l: Int :: ") and ".d_int)" in l)
+        self.assertTrue(self.problems(text.replace(gone + "\n", "", 1), mp), "an exit without its matrix flag row is accepted")
+
+    def test_the_kept_rows_of_a_loop_are_tied_to_the_allocation(self):
+        # question 401: the loop's kept rows over a matrix leaf pass with no rule of their own once the allocation is known; each wrong kept row is refused by the older rules
+        for name, count in (("real_wmat_invariant_keeps_a_cell", "(l < 3)"), ("real_wmat_c_loop_kept", "(l < 2)")):
+            text, mp = self.pair(name)
+            lines = text.split("\n")
+            kept = [i for i, l in enumerate(lines) if l.lstrip().startswith("invariant") and self.ROW in l and "old[" in l]
+            self.assertTrue(kept, name)
+            for i in kept:
+                for label, old, new in (("a kept row at member index 0 when the matrix is member 1", "k), 1), j)", "k), 0), j)"),
+                                        ("a kept row with a wrong count", count, count.replace(count[-2], str(int(count[-2]) + 1))),
+                                        ("a kept row over a leaf the allocation does not state", "k), 1), j)", "k), 2), j)")):
+                    with self.subTest(name=name, line=i + 1, mutant=label):
+                        mutant = list(lines)
+                        mutant[i] = lines[i].replace(old, new)
+                        self.assertNotEqual(mutant[i], lines[i])
+                        self.assertTrue(self.problems("\n".join(mutant), mp), f"{name}:{i + 1} {label} is accepted")
+
+    def test_the_zero_fill_has_the_allocations_leaves(self):
+        text, mp = self.pair("real_wmat_c_init_zero_fill")
+        zero = "method zero_arr_struct_0_W"
+        for label, bad in (("another third range", self.in_method(text, zero, "(l < 2)", "(l < 3)", 99)),
+                           ("the zero value is 1", self.in_method(text, zero, ".v_int == 0)", ".v_int == 1)", 99)),
+                           ("the member's index", self.in_method(text, zero, "k), 1), j)", "k), 0), j)", 99))):
+            with self.subTest(mutant=label):
+                self.assertNotEqual(bad, text)
+                self.assertTrue(self.problems(bad, mp), label)
+
+
+class PartETwoMatrixTests(unittest.TestCase):
+    """Decision 0064 item 13, shape (ii) with SEVERAL matrix members in one element (the continuation's fourth session, G2): `struct W2 { int n; int m1[2][3]; int m2[3][2]; } v[2]`.  Each matrix member is a
+    leaf of its own: its three-binder rows stand at ITS member index with ITS counts, its rows' length fact is one nested quantifier of its own in the allocation's length facts, and every row of the zero
+    fill, the scope exit and the loop's kept rows is tied to the allocation's leaf of that member (`aggregate_array_problem`).  Until this session the lint refused an element with two matrix members for want of
+    real text.  The fixtures `scripts/testdata/part_e/real_two_*` are the kept Viper of `cerastes verify` on the joined build j2 of three accepted programs (all verify): `real_two_init` (`W2 { n; m1[2][3];
+    m2[2][3] }`, an initializer, EQUAL counts), `real_two_loop` (`W2 { n; m1[2][3]; m2[3][2] }`, a zero fill, a loop whose invariant keeps cells of both) and `real_two_mid` (`WM2 { m1[2][3]; k; m2[3][2] }`, a cell
+    between the matrices); the audit round A2's `a_init` and `c_inv_wmat_3` (shapes `{n, m1, m2}` and `{n, m1[2][3], m2[3][2]}`) were the first sight of the text and also lint clean."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_e"
+    FILTER = ("`decreases` clause", "`decreases _`", "without a `decreases`")
+    ROW = "forall k: Int, j: Int, l: Int :: "
+    # name -> (tag, {member: (rows, columns)}, the members in order with their lengths: ("cell", member) or ("mat", member))
+    FIX = {"real_two_init": ("W2", {1: (2, 3), 2: (2, 3)}, (("cell", 0), ("mat", 1), ("mat", 2))),
+           "real_two_loop": ("W2", {1: (2, 3), 2: (3, 2)}, (("cell", 0), ("mat", 1), ("mat", 2))),
+           "real_two_mid": ("WM2", {0: (2, 3), 2: (3, 2)}, (("mat", 0), ("cell", 1), ("mat", 2)))}
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, text, map_text):
+        return [p for p in lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map") if not any(t in p for t in self.FILTER)]
+
+    def refused(self, probs, reason):
+        return any(reason in p for p in probs)
+
+    def heads(self, name):
+        tag = self.FIX[name][0]
+        return f"method alloc_arr_struct_0_{tag}(", f"method zero_arr_struct_0_{tag}("
+
+    def span(self, text, header):
+        s = text.index(header)
+        return s, text.index("  decreases _", s) + len("  decreases _")
+
+    def in_method(self, text, header, old, new, count=1):
+        s, e = self.span(text, header)
+        seg = text[s:e]
+        self.assertIn(old, seg)
+        return text[:s] + seg.replace(old, new, count) + text[e:]
+
+    def member_rows(self, text, member):
+        """(start, end, line) of every three-binder line of the member `member`'s matrix leaf in the whole text (clauses, exits, loop rows)."""
+        out, at = [], 0
+        for line in text.split("\n"):
+            if self.ROW in line and f"k), {member}), j)" in line:
+                out.append((at, at + len(line), line))
+            at += len(line) + 1
+        return out
+
+    def edit_rows(self, text, member, fn, only=None, header=None):
+        """`text` with `fn` applied to the member's rows: all of them, or the `only`-th (counting inside `header`'s method when given, else in the whole text)."""
+        lo, hi = (0, len(text)) if header is None else self.span(text, header)
+        spans = [sp for sp in self.member_rows(text, member) if lo <= sp[0] < hi]
+        self.assertTrue(spans, (member, header))
+        chosen = spans if only is None else [spans[only]]
+        for start, end, line in reversed(chosen):
+            new = fn(line)
+            self.assertNotEqual(new, line)
+            text = text[:start] + new + text[end:]
+        return text
+
+    def counts_text(self, rc):
+        return f"(j < {rc[0]}))) && ((0 <= l) && (l < {rc[1]})"
+
+    def lens_line(self, text, header):
+        s, e = self.span(text, header)
+        return next(l for l in text[s:e].split("\n") if l.startswith("  ensures forall k: Int :: { loc(block_of(r), k) }"))
+
+    def lens_text(self, name, parts_filter=None, counts=None, outer=None, nested_at=None, dup=None):
+        """The allocation's length-facts line as the lowering writes it, rebuilt from the members: left-nested `(a && b)` of `(len(member(slot, m)) == R)` and, for a matrix, `(forall k1 ...)`; the
+        knobs change one fact (`counts`: member -> (R, C) used in the facts, `outer`: member -> the outer length, `nested_at`: member -> the member the nested quantifier names, `parts_filter`: drops conjuncts)."""
+        _tag, spec, order = self.FIX[name]
+        parts = []
+        for kind, m in order:
+            if kind == "cell":
+                parts.append(("len", m, f"(len(member(loc(block_of(r), k), {m})) == 1)"))
+                continue
+            r, c = (counts or {}).get(m, spec[m])
+            o = (outer or {}).get(m, spec[m][0])
+            n = (nested_at or {}).get(m, m)
+            parts.append(("len", m, f"(len(member(loc(block_of(r), k), {m})) == {o})"))
+            parts.append(("forall", m, f"(forall k1: Int :: {{ loc(member(loc(block_of(r), k), {n}), k1) }} ((0 <= k1) && (k1 < {r})) ==> "
+                                       f"(len(member(loc(member(loc(block_of(r), k), {n}), k1), 0)) == {c}))"))
+        parts = [p for p in parts if parts_filter is None or parts_filter(p)]
+        if dup is not None:
+            parts = parts + [p for p in parts if p[0] == "forall" and p[1] == dup]
+        nest = parts[0][2]
+        for p in parts[1:]:
+            nest = f"({nest} && {p[2]})"
+        return f"  ensures forall k: Int :: {{ loc(block_of(r), k) }} ((0 <= k) && (k < n)) ==> {nest}"
+
+    def test_the_real_text_is_clean(self):
+        for name in self.FIX:
+            with self.subTest(name=name):
+                self.assertEqual(self.problems(*self.pair(name)), [])
+
+    def test_the_rebuilt_length_facts_are_the_real_ones(self):
+        # the helper that writes the length facts for the twins reproduces the real line, so a twin that changes ONE fact is a one-fact change
+        for name in self.FIX:
+            text, _mp = self.pair(name)
+            with self.subTest(name=name):
+                self.assertEqual(self.lens_line(text, self.heads(name)[0]), self.lens_text(name))
+
+    def test_one_matrixs_rows_at_the_others_member_index_are_refused(self):
+        # every method that holds the rows (the allocation, the zero fill, the scope exit's `assert` and `exhale`, the loop's rows): the member's rows moved to the OTHER matrix member's index
+        # leave that (receiver, field) given twice
+        for name in self.FIX:
+            text, mp = self.pair(name)
+            (a, _), (b, _) = ((m, rc) for m, rc in sorted(self.FIX[name][1].items()))
+            alloc, zero = self.heads(name)
+            for src, dst in ((a, b), (b, a)):
+                for header in (alloc, zero):
+                    if header not in text:
+                        continue
+                    for label, only in (("one row", 0), ("every row", None)):
+                        with self.subTest(name=name, member=f"{src}->{dst}", method=header, scope=label):
+                            bad = self.edit_rows(text, src, lambda l: l.replace(f"k), {src}), j)", f"k), {dst}), j)"), only=only, header=header)
+                            probs = self.problems(bad, mp)
+                            self.assertTrue(self.refused(probs, "twice"), probs[:2])
+
+    def test_both_matrices_rows_traded_are_refused_when_their_counts_differ(self):
+        # the allocation's rows of m1 at m2's index and of m2 at m1's, the facts as they were: with unequal counts the nested facts no longer name the leaves the rows state
+        for name in ("real_two_loop", "real_two_mid"):
+            text, mp = self.pair(name)
+            (a, _), (b, _) = ((m, rc) for m, rc in sorted(self.FIX[name][1].items()))
+            alloc, _zero = self.heads(name)
+            s, e = self.span(text, alloc)
+            seg = text[s:e].replace(f"k), {a}), j)", "k), @), j)").replace(f"k), {b}), j)", f"k), {a}), j)").replace("k), @), j)", f"k), {b}), j)")
+            bad = text[:s] + seg + text[e:]
+            with self.subTest(name=name):
+                self.assertNotEqual(bad, text)
+                probs = self.problems(bad, mp)
+                self.assertTrue(self.refused(probs, alloc.rstrip("(") + "`"), probs[:2])
+
+    def test_one_matrixs_rows_with_the_others_counts_are_refused(self):
+        # m1 [2][3] against m2 [3][2]: a member's rows written with the other member's rows and columns, in the allocation, the zero fill, the exits and the loop's rows; one row and every row
+        for name in ("real_two_loop", "real_two_mid"):
+            text, mp = self.pair(name)
+            (a, rca), (b, rcb) = ((m, rc) for m, rc in sorted(self.FIX[name][1].items()))
+            alloc, zero = self.heads(name)
+            for src, mine, theirs in ((a, rca, rcb), (b, rcb, rca)):
+                for header in (alloc, zero, None):
+                    for label, only in (("one row", 0), ("every row", None)):
+                        with self.subTest(name=name, member=src, method=header, scope=label):
+                            bad = self.edit_rows(text, src, lambda l: l.replace(self.counts_text(mine), self.counts_text(theirs)), only=only, header=header)
+                            self.assertTrue(self.problems(bad, mp), "a matrix's rows with the other matrix's counts are accepted")
+
+    def test_the_allocations_every_row_with_the_others_counts_is_refused_at_the_allocation(self):
+        for name in ("real_two_loop", "real_two_mid"):
+            text, mp = self.pair(name)
+            (a, rca), (b, rcb) = ((m, rc) for m, rc in sorted(self.FIX[name][1].items()))
+            alloc, _zero = self.heads(name)
+            bad = self.edit_rows(text, a, lambda l: l.replace(self.counts_text(rca), self.counts_text(rcb)), header=alloc)
+            with self.subTest(name=name):
+                probs = self.problems(bad, mp)
+                self.assertTrue(self.refused(probs, alloc.rstrip("(") + "`"), probs[:2])
+
+    def test_each_matrixs_nested_length_fact_is_required_and_is_its_own(self):
+        for name in self.FIX:
+            text, mp = self.pair(name)
+            spec = self.FIX[name][1]
+            alloc = self.heads(name)[0]
+            real = self.lens_line(text, alloc)
+            (a, _), (b, _) = ((m, rc) for m, rc in sorted(spec.items()))
+            cases = [("the first matrix's nested fact missing", self.lens_text(name, parts_filter=lambda p: not (p[0] == "forall" and p[1] == a))),
+                     ("the second matrix's nested fact missing", self.lens_text(name, parts_filter=lambda p: not (p[0] == "forall" and p[1] == b))),
+                     ("both nested facts missing", self.lens_text(name, parts_filter=lambda p: p[0] != "forall")),
+                     ("the second matrix's nested fact about the first's rows", self.lens_text(name, nested_at={b: a})),
+                     ("the first matrix's nested fact about the second's rows", self.lens_text(name, nested_at={a: b}))]
+            for label, bad_line in cases:
+                with self.subTest(name=name, mutant=label):
+                    self.assertNotEqual(bad_line, real)
+                    probs = self.problems(text.replace(real, bad_line), mp)
+                    self.assertTrue(probs, label)
+                    if "missing" in label:
+                        self.assertTrue(self.refused(probs, "nested length facts"), probs[:2])
+
+    def test_a_nested_fact_stated_twice_is_refused(self):
+        for name in self.FIX:
+            text, mp = self.pair(name)
+            real = self.lens_line(text, self.heads(name)[0])
+            for m in self.FIX[name][1]:
+                with self.subTest(name=name, member=m):
+                    probs = self.problems(text.replace(real, self.lens_text(name, dup=m)), mp)
+                    self.assertTrue(self.refused(probs, "twice"), probs[:2])
+
+    def test_the_rows_of_a_cell_member_are_required_beside_two_matrices(self):
+        # `W2 { n; m1; m2 }`: the allocation without the cell `n`'s rows (its three quantifiers) states no leaf for it: refused, though both matrices are complete
+        for name in ("real_two_loop", "real_two_init"):
+            text, mp = self.pair(name)
+            alloc = self.heads(name)[0]
+            s, e = self.span(text, alloc)
+            seg = text[s:e]
+            cell_rows = [l for l in seg.split("\n") if l.startswith("  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 0), 0) }")]
+            self.assertEqual(len(cell_rows), 3)
+            bad = seg
+            for l in cell_rows:
+                bad = bad.replace(l + "\n", "")
+            with self.subTest(name=name):
+                probs = self.problems(text[:s] + bad + text[e:], mp)
+                self.assertTrue(self.refused(probs, "not the leaves"), probs[:2])
+
+    def test_a_regrouped_antecedent_of_either_matrixs_rows_is_refused(self):
+        # audit round A2's finding 5, for the two-matrix element: `(((k) && (j)) && (l))` regrouped as `((k) && ((j) && (l)))` is another formula to read, and is not the lowering's text
+        for name in ("real_two_loop", "real_two_mid"):
+            text, mp = self.pair(name)
+            alloc, zero = self.heads(name)
+            for m, (r, c) in self.FIX[name][1].items():
+                real = f"((((0 <= k) && (k < n)) && ((0 <= j) && (j < {r}))) && ((0 <= l) && (l < {c})))"
+                regrouped = f"(((0 <= k) && (k < n)) && (((0 <= j) && (j < {r})) && ((0 <= l) && (l < {c}))))"
+                for header in (alloc, zero):
+                    with self.subTest(name=name, member=m, method=header):
+                        bad = self.edit_rows(text, m, lambda l: l.replace(real, regrouped), header=header)
+                        self.assertTrue(self.problems(bad, mp), "a regrouped antecedent is accepted")
+
+    def test_a_nested_fact_with_the_others_counts_is_refused(self):
+        for name in ("real_two_loop", "real_two_mid"):
+            text, mp = self.pair(name)
+            (a, rca), (b, rcb) = ((m, rc) for m, rc in sorted(self.FIX[name][1].items()))
+            real = self.lens_line(text, self.heads(name)[0])
+            for label, counts in (("the first's rows and columns are the second's", {a: rcb}), ("the second's are the first's", {b: rca}), ("traded", {a: rcb, b: rca})):
+                with self.subTest(name=name, mutant=label):
+                    bad = self.lens_text(name, counts=counts)
+                    self.assertNotEqual(bad, real)
+                    probs = self.problems(text.replace(real, bad), mp)
+                    self.assertTrue(self.refused(probs, "nested length facts"), probs[:2])
+
+    def test_a_nested_fact_one_count_off_is_refused(self):
+        for name in self.FIX:
+            text, mp = self.pair(name)
+            spec = self.FIX[name][1]
+            real = self.lens_line(text, self.heads(name)[0])
+            for m, (r, c) in spec.items():
+                for label, counts in (("rows +1", {m: (r + 1, c)}), ("columns +1", {m: (r, c + 1)})):
+                    with self.subTest(name=name, member=m, mutant=label):
+                        probs = self.problems(text.replace(real, self.lens_text(name, counts=counts)), mp)
+                        self.assertTrue(self.refused(probs, "nested length facts"), probs[:2])
+
+    def test_the_outer_length_of_each_matrix_is_its_own(self):
+        # `len(member(slot, m)) == R` stated with the other matrix's R, or off by one: refused (the counts of the rows are the leaf's)
+        for name in ("real_two_loop", "real_two_mid"):
+            text, mp = self.pair(name)
+            (a, rca), (b, rcb) = ((m, rc) for m, rc in sorted(self.FIX[name][1].items()))
+            real = self.lens_line(text, self.heads(name)[0])
+            for label, outer in (("the first's length is the second's", {a: rcb[0]}), ("the second's length is the first's", {b: rca[0]}), ("the first's length +1", {a: rca[0] + 1})):
+                with self.subTest(name=name, mutant=label):
+                    bad = self.lens_text(name, outer=outer)
+                    self.assertNotEqual(bad, real)
+                    self.assertTrue(self.problems(text.replace(real, bad), mp), label)
+
+    def test_a_third_matrix_the_element_lacks_or_a_row_set_of_a_cell_member_is_refused(self):
+        name = "real_two_loop"
+        text, mp = self.pair(name)
+        alloc = self.heads(name)[0]
+        # the first matrix's rows over the cell member 0
+        bad = self.edit_rows(text, 1, lambda l: l.replace("k), 1), j)", "k), 0), j)"), header=alloc)
+        self.assertTrue(self.problems(bad, mp), "matrix rows over a cell member are accepted")
+        # a third matrix leaf (member 3) that the element does not have
+        bad = self.edit_rows(text, 2, lambda l: l.replace("k), 2), j)", "k), 3), j)"), header=alloc)
+        self.assertTrue(self.problems(bad, mp), "matrix rows over a member the element lacks are accepted")
+
+    def test_the_zero_fill_has_both_matrices_leaves(self):
+        for name in ("real_two_loop", "real_two_mid"):
+            text, mp = self.pair(name)
+            alloc, zero = self.heads(name)
+            for m in self.FIX[name][1]:
+                s, e = self.span(text, zero)
+                seg = text[s:e]
+                gone = [l for l in seg.split("\n") if self.ROW in l and f"k), {m}), j)" in l]
+                self.assertEqual(len(gone), 6, (name, m))
+                bad = seg
+                for l in gone:
+                    bad = bad.replace(l + "\n", "")
+                with self.subTest(name=name, member=m, mutant="the zero fill lacks the matrix's rows"):
+                    probs = self.problems(text[:s] + bad + text[e:], mp)
+                    self.assertTrue(self.refused(probs, "its leaves are not the leaves of"), probs[:2])
+                with self.subTest(name=name, member=m, mutant="the zero fill's zero value is 1"):
+                    zero_row = next(l for l in gone if ".v_int == 0)" in l)
+                    self.assertTrue(self.problems(text.replace(zero_row, zero_row.replace(".v_int == 0)", ".v_int == 1)")), mp))
+
+    def test_the_scope_exit_is_each_matrixs_own_rows(self):
+        text, mp = self.pair("real_two_loop")
+        for kw in ("exhale", "assert"):
+            for m, rc in self.FIX["real_two_loop"][1].items():
+                lines = [l for l in text.split("\n") if l.startswith(f"  {kw} forall k: Int, j: Int, l: Int :: ") and f"k), {m}), j)" in l]
+                self.assertTrue(lines, (kw, m))
+                other = 2 if m == 1 else 1
+                orc = self.FIX["real_two_loop"][1][other]
+                for label, new in (("member index at the other matrix", lambda l: l.replace(f"k), {m}), j)", f"k), {other}), j)")),
+                                    ("the other matrix's counts", lambda l: l.replace(self.counts_text(rc), self.counts_text(orc))),
+                                    ("rows +1", lambda l: l.replace(f"(j < {rc[0]})", f"(j < {rc[0] + 1})"))):
+                    with self.subTest(row=kw, member=m, mutant=label):
+                        bad = text.replace(lines[0], new(lines[0]))
+                        self.assertNotEqual(bad, text)
+                        self.assertTrue(self.problems(bad, mp), f"{kw} {label} is accepted")
+                gone = [l for l in lines if ".d_int)" in l][0]
+                with self.subTest(row=kw, member=m, mutant="the flag row gone"):
+                    self.assertTrue(self.problems(text.replace(gone + "\n", "", 1), mp), "an exit without a matrix's flag row is accepted")
+
+    def test_the_kept_rows_of_a_loop_are_tied_to_each_matrixs_leaf(self):
+        # question 357's boundary: no kept-row rule is touched; the allocation's two leaves are what the kept rows are tied to.  Each member's kept rows at the other member's index, with the other's counts, and
+        # over a member the allocation does not state
+        text, mp = self.pair("real_two_loop")
+        lines = text.split("\n")
+        for m, rc in self.FIX["real_two_loop"][1].items():
+            other = 2 if m == 1 else 1
+            orc = self.FIX["real_two_loop"][1][other]
+            kept = [i for i, l in enumerate(lines) if l.lstrip().startswith("invariant") and self.ROW in l and "old[" in l and f"k), {m}), j)" in l]
+            self.assertEqual(len(kept), 2, (m, kept))   # the kept flag row and the kept value row (the bound row has no `old`)
+            for i in kept:
+                for label, new in (("a kept row at the other matrix's member index", lambda l: l.replace(f"k), {m}), j)", f"k), {other}), j)")),
+                                   ("a kept row with the other matrix's counts", lambda l: l.replace(self.counts_text(rc), self.counts_text(orc))),
+                                   ("a kept row over a member the allocation does not state", lambda l: l.replace(f"k), {m}), j)", "k), 3), j)"))):
+                    with self.subTest(member=m, line=i + 1, mutant=label):
+                        mutant = list(lines)
+                        mutant[i] = new(lines[i])
+                        self.assertNotEqual(mutant[i], lines[i])
+                        self.assertTrue(self.problems("\n".join(mutant), mp), f"line {i + 1}: {label} is accepted")
+
+    def test_the_local_structures_allocation_states_each_matrix_with_its_own_counts(self):
+        # `alloc_struct_<n>_<tag>` of the element type (a local of the element type): the second matrix's rows with the first's counts are refused, the first's with the second's
+        text, mp = self.pair("real_two_loop")
+        head = "method alloc_struct_0_W2("
+        s, e = self.span(text, head)
+        seg = text[s:e]
+        for label, old, new in (("the second matrix's rows with the first's columns", "((0 <= j) && (j < 2))) ==> acc(loc(member(loc(member(r, 2), k), 0), j).v_int)", "((0 <= j) && (j < 3))) ==> acc(loc(member(loc(member(r, 2), k), 0), j).v_int)"),
+                                ("the first matrix's rows with the second's columns", "((0 <= j) && (j < 3))) ==> acc(loc(member(loc(member(r, 1), k), 0), j).v_int)", "((0 <= j) && (j < 2))) ==> acc(loc(member(loc(member(r, 1), k), 0), j).v_int)")):
+            with self.subTest(mutant=label):
+                self.assertIn(old, seg)
+                self.assertTrue(self.problems(text[:s] + seg.replace(old, new) + text[e:], mp), label)
+
+
+class PartEMatrixRowTests(unittest.TestCase):
+    """Decision 0064 item 13, three dimensions, SLICE 2 (the continuation's fourth session, G3): a row parameter whose row is a matrix, `int a[][2][3]`, with `cerastes_owns_range(a, n)` or
+    `reads_range`.  The element at the slot `loc(block_of(a), k)` is a matrix: the range's clauses state, in ONE quantifier over the slots, its rows block `len(member(slot, 0)) == R` AND the nested
+    quantifier `forall k1 :: { loc(member(slot, 0), k1) } ((0 <= k1) && (k1 < R)) ==> (len(member(loc(member(slot, 0), k1), 0)) == C)` (`nested_row_length_fact`, taken by `range_lens_members`
+    only for the four sites that read a range's length facts: `lint_range_length_facts`, `range_atom_row_problem`, `lint_index_length_facts` and `lint_body_index_rows`); each three-binder row `k, j, l`
+    over the range is tied to those facts (j to R, l to C), exactly the tie of the two-binder rows.  Fixtures (`scripts/testdata/part_e/real_mrow_*`, REAL): `real_mrow_draft` and `real_mrow_loop`
+    are the kept Viper of `cerastes verify` (the slice's end-to-end probes bp3, the row-parameter draft `put(int a[][2][3], ...)` called with a local cube, and c07, a loop whose invariant keeps a
+    cell) on the joined build; `real_mrow_reads` is the VIR self-test's `e1e2f_mprange_call_forward_reads` of snapshot il110 (`reads` rows that carry an amount, a forwarding call)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_e"
+    FILTER = ("`decreases` clause", "`decreases _`", "without a `decreases`")
+    ROW = "forall k: Int, j: Int, l: Int :: "
+    NAMES = ("real_mrow_draft", "real_mrow_loop", "real_mrow_reads")
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, text, map_text):
+        return [p for p in lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map") if not any(t in p for t in self.FILTER)]
+
+    def refused(self, probs, reason):
+        return any(reason in p for p in probs)
+
+    def lines(self, text, kw, base, three=True, lens=False):
+        """The indexes of the lines of the clause kind `kw` over the pointer `base` that are three-binder rows (`three`) or the slot's length-facts line (`lens`)."""
+        out = []
+        for i, line in enumerate(text.split("\n")):
+            if not line.lstrip().startswith(kw + " forall") or f"block_of({base}), k)" not in line:
+                continue
+            if lens and "forall k1: Int" in line:
+                out.append(i)
+            elif three and self.ROW in line:
+                out.append(i)
+        return out
+
+    def edit(self, text, idx, fn):
+        ls = text.split("\n")
+        for i in idx:
+            new = fn(ls[i])
+            self.assertNotEqual(new, ls[i], (i + 1, ls[i][:80]))
+            ls[i] = new
+        return "\n".join(ls)
+
+    def test_the_real_text_is_clean(self):
+        for name in self.NAMES:
+            with self.subTest(name=name):
+                self.assertEqual(self.problems(*self.pair(name)), [])
+
+    # (kw, base) of the clauses and asserts of `real_mrow_draft` that hold three-binder rows over a range and are tied to its length facts: the callee's `requires` and `ensures` and the callee's marked
+    # `assert` rows (the exit's and the entry's copies of the atom).  NOT here: the caller's call-site `assert` rows over the argument temporary `t__12`: no clause of the caller gives its range facts, and
+    # `range_atom_row_problem` takes that length-facts line as a range atom's without a tie to the rows (measured: any count in those asserts is accepted; the same at two dimensions, a limit of the
+    # design that this slice leaves: Silicon checks the callee's `requires` itself at the call)
+    SITES = (("requires", "p_a__0"), ("ensures", "p_a__0"), ("assert", "p_a__0"))
+
+    def test_the_rows_of_every_site_are_tied_to_the_two_level_length_fact(self):
+        text, mp = self.pair("real_mrow_draft")
+        for kw, base in self.SITES:
+            rows = self.lines(text, kw, base)
+            self.assertTrue(rows, (kw, base))
+            for label, old, new in (("the third range one more than the length fact's", "(l < 3)", "(l < 4)"), ("the second range one more than the rows' count", "(j < 2)", "(j < 3)"),
+                                    ("the third range the second's count", "(l < 3)", "(l < 2)"), ("the two counts traded", None, None)):
+                for scope, idx in (("one row", rows[:1]), ("every row", rows)):
+                    with self.subTest(site=f"{kw} {base}", mutant=label, scope=scope):
+                        if old is None:
+                            bad = self.edit(text, idx, lambda l: l.replace("(j < 2)", "(j < @)").replace("(l < 3)", "(l < 2)").replace("(j < @)", "(j < 3)"))
+                        else:
+                            bad = self.edit(text, idx, lambda l: l.replace(old, new))
+                        self.assertTrue(self.problems(bad, mp), "a three-binder row with a count that is not its length fact's is accepted")
+
+    def test_the_inner_counts_of_a_row_must_be_those_of_the_facts_in_a_reads_row_too(self):
+        # the VIR self-test's reads rows carry an amount: the same tie
+        text, mp = self.pair("real_mrow_reads")
+        for kw, base in (("requires", "p_b__0"), ("ensures", "p_b__0"), ("requires", "p_a__0"), ("ensures", "p_a__0")):
+            rows = self.lines(text, kw, base)
+            self.assertTrue(rows, (kw, base))
+            for label, old, new in (("third range +1", "(l < 3)", "(l < 4)"), ("second range +1", "(j < 2)", "(j < 3)")):
+                with self.subTest(site=f"{kw} {base}", mutant=label):
+                    self.assertTrue(self.problems(self.edit(text, rows[:1], lambda l: l.replace(old, new)), mp), label)
+        amounts = [i for i in self.lines(text, "requires", "p_b__0") if "amt_0)" in text.split("\n")[i]]
+        self.assertTrue(amounts)
+        self.assertTrue(self.problems(self.edit(text, amounts[:1], lambda l: l.replace("(l < 3)", "(l < 4)")), mp), "a reads row with a third range one too many is accepted")
+
+    def lens_edit(self, name, kw, base, fn):
+        text, mp = self.pair(name)
+        idx = self.lines(text, kw, base, three=False, lens=True)
+        self.assertEqual(len(idx), 1, (name, kw, base))
+        return self.edit(text, idx, fn), mp
+
+    def test_the_length_fact_must_have_its_nested_quantifier_and_its_own_counts(self):
+        text, mp = self.pair("real_mrow_draft")
+        for kw, base in self.SITES[:2]:   # the contract's clauses: the length-facts line of a body `assert` is a check, read by no tie (measured: its count is accepted whatever it says)
+            slot = f"loc(block_of({base}), k)"
+            fact = f"(forall k1: Int :: {{ loc(member({slot}, 0), k1) }} ((0 <= k1) && (k1 < 2)) ==> (len(member(loc(member({slot}, 0), k1), 0)) == 3))"
+            cases = [("the nested quantifier missing", lambda l: l.replace(" && " + fact + ")", ")")),
+                     ("the nested row length one more", lambda l: l.replace("== 3)))", "== 4)))")),
+                     ("the nested row count not the rows block's", lambda l: l.replace("(k1 < 2)", "(k1 < 3)")),
+                     ("the rows block's length not the nested row count", lambda l: l.replace(f"(len(member({slot}, 0)) == 2)", f"(len(member({slot}, 0)) == 3)")),
+                     ("the whole fact (outer length and nested quantifier) at the member 1", lambda l: l.replace(f"member({slot}, 0)", f"member({slot}, 1)")),
+                     ("the nested quantifier at the member 1", lambda l: l.replace(f"member({slot}, 0)", f"member({slot}, 1)", 4).replace(f"(len(member({slot}, 1)) == 2)", f"(len(member({slot}, 0)) == 2)")),
+                     ("the nested fact about the member 1's rows", lambda l: l.replace(f"len(member(loc(member({slot}, 0), k1), 0))", f"len(member(loc(member({slot}, 1), k1), 0))")),
+                     ("the nested trigger over the member 1", lambda l: l.replace(f"{{ loc(member({slot}, 0), k1) }}", f"{{ loc(member({slot}, 1), k1) }}")),
+                     ("the nested quantifier twice", lambda l: l[:-1] + " && " + fact + ")"),
+                     ("the nested binder is the slot's own", lambda l: l.replace("k1", "k")),
+                     ("the nested quantifier regrouped under its first conjunct", lambda l: l.replace("((0 <= k1) && (k1 < 2)) ==> (len(member(loc(member(" + slot + ", 0), k1), 0)) == 3)",
+                                                                                                    "(0 <= k1) && ((k1 < 2) ==> (len(member(loc(member(" + slot + ", 0), k1), 0)) == 3))")),
+                     ("the nested antecedent without its parentheses", lambda l: l.replace("((0 <= k1) && (k1 < 2)) ==>", "(0 <= k1) && (k1 < 2) ==>")),
+                     ("the nested antecedent's conjuncts swapped", lambda l: l.replace("((0 <= k1) && (k1 < 2))", "((k1 < 2) && (0 <= k1))")),
+                     ("the nested rows from one, not zero", lambda l: l.replace("(0 <= k1)", "(1 <= k1)")),
+                     ("the nested consequent unparenthesized", lambda l: l.replace("==> (len(member(loc(member(" + slot + ", 0), k1), 0)) == 3)", "==> len(member(loc(member(" + slot + ", 0), k1), 0)) == 3")),
+                     ("the nested fact over cells deeper", lambda l: l.replace("k1), 0)) == 3", "k1), 1)) == 3"))]
+            for label, fn in cases:
+                with self.subTest(site=f"{kw} {base}", mutant=label):
+                    bad, mp = self.lens_edit("real_mrow_draft", kw, base, fn)
+                    self.assertNotEqual(bad, text)
+                    self.assertTrue(self.problems(bad, mp), f"{label} is accepted")
+
+    def test_the_nested_binders_name_is_free_but_the_fact_is_the_same(self):
+        # a rename of the nested bound variable is the same formula: it stays clean
+        for kw, base in self.SITES[:2]:
+            bad, mp = self.lens_edit("real_mrow_draft", kw, base, lambda l: l.replace("k1", "q"))
+            self.assertEqual(self.problems(bad, mp), [], (kw, base))
+
+    def test_the_missing_nested_quantifier_is_refused_where_the_range_clauses_read_it(self):
+        # the callee's `requires`: with the nested quantifier gone, the rows' second and third ranges have no length fact to be tied to: a REASON that names the length fact (not only some other rule)
+        text, mp = self.pair("real_mrow_draft")
+        slot = "loc(block_of(p_a__0), k)"
+        fact = f"(forall k1: Int :: {{ loc(member({slot}, 0), k1) }} ((0 <= k1) && (k1 < 2)) ==> (len(member(loc(member({slot}, 0), k1), 0)) == 3))"
+        bad, _ = self.lens_edit("real_mrow_draft", "requires", "p_a__0", lambda l: l.replace(" && " + fact + ")", ")"))
+        probs = self.problems(bad, mp)
+        self.assertTrue(self.refused(probs, "is not `len(member(<chain>, <literal>)) == 1`") or self.refused(probs, "no length fact of this"), probs[:2])
+
+    def test_a_row_at_the_other_member_is_refused(self):
+        # the facts are about the member 0: three-binder rows over the member 1 of the element have no facts
+        text, mp = self.pair("real_mrow_draft")
+        for kw, base in self.SITES[:2]:
+            rows = self.lines(text, kw, base)
+            with self.subTest(site=f"{kw} {base}"):
+                bad = self.edit(text, rows[:1], lambda l: l.replace("k), 0), j)", "k), 1), j)"))
+                self.assertTrue(self.problems(bad, mp), "a row over the member 1 of a matrix element is accepted")
+
+    def test_the_third_binder_dropped_or_a_fourth_added_is_refused(self):
+        text, mp = self.pair("real_mrow_draft")
+        for kw, base in self.SITES[:2]:
+            rows = self.lines(text, kw, base)
+            with self.subTest(site=f"{kw} {base}", mutant="a free third bound variable"):
+                # the rows of the atom with the third binder removed from the quantifier but not from the row: not an index row at all
+                bad = self.edit(text, rows[:1], lambda l: l.replace("forall k: Int, j: Int, l: Int ::", "forall k: Int, j: Int ::"))
+                self.assertTrue(self.problems(bad, mp))
+            with self.subTest(site=f"{kw} {base}", mutant="a fourth bound variable"):
+                bad = self.edit(text, rows[:1], lambda l: l.replace("forall k: Int, j: Int, l: Int ::", "forall k: Int, j: Int, l: Int, m: Int ::"))
+                self.assertTrue(self.problems(bad, mp))
+
+    def test_the_loops_kept_and_range_rows_are_tied_to_the_same_facts(self):
+        # real_mrow_loop: `int a[][2][2]`, the invariant's three-binder rows over the range; a wrong count in the rows is refused (question 379's tie, now with the two-level fact)
+        text, mp = self.pair("real_mrow_loop")
+        rows = self.lines(text, "invariant", "p_a__0")
+        self.assertTrue(rows)
+        for label, old, new in (("third range +1", "(l < 2)", "(l < 3)"), ("second range +1", "(j < 2)", "(j < 3)")):
+            with self.subTest(mutant=label):
+                self.assertTrue(self.problems(self.edit(text, rows[:1], lambda l: l.replace(old, new)), mp), label)
+                self.assertTrue(self.problems(self.edit(text, rows, lambda l: l.replace(old, new)), mp), label)
+
+    def test_the_nested_fact_is_not_admitted_outside_a_range_clause(self):
+        # the nested quantifier is taken by `range_lens_members` for the four range sites only: a call's argument facts (`struct_lens_conjuncts_problem`, `range_lens_members` without `nested_out`)
+        # keep refusing it
+        text = "forall k: Int :: { loc(block_of(p), k) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> ((len(member(loc(block_of(p), k), 0)) == 2) && (forall k1: Int :: { loc(member(loc(block_of(p), k), 0), k1) } ((0 <= k1) && (k1 < 2)) ==> (len(member(loc(member(loc(block_of(p), k), 0), k1), 0)) == 3)))"
+        cons = text.split("==> ", 1)[1]
+        slot = "loc(block_of(p),k)"
+        self.assertIsNotNone(lv.range_lens_members(cons.replace(" ", ""), slot)[1])
+        out: dict = {}
+        keys, why = lv.range_lens_members(cons.replace(" ", ""), slot, nested_out=out)
+        self.assertIsNone(why, why)
+        self.assertEqual(out, {(0,): (2, 3)})
+
+    def test_the_helper_reads_exactly_one_fact(self):
+        slot = "loc(block_of(p),k)"
+        good = f"forallk1:Int::{{loc(member({slot},0),k1)}}((0<=k1)&&(k1<2))==>(len(member(loc(member({slot},0),k1),0))==3)"
+        self.assertEqual(lv.nested_row_length_fact(good, slot), (0, 2, 3))
+        for label, bad in (("the member 1", good.replace(f"member({slot},0)", f"member({slot},1)")), ("the binder in the slot", good.replace("k1", "k")), ("zero columns", good.replace("==3", "==0")),
+                           ("a different slot", good.replace("block_of(p)", "block_of(q)")), ("a trailing conjunct", good + "&&true")):
+            with self.subTest(mutant=label):
+                self.assertIsInstance(lv.nested_row_length_fact(bad, slot), str)
+
+
+class AuditL3TwoTableTests(unittest.TestCase):
+    """Audit round L3, finding 1 (BLOCKING; the lint step's item 1, Commit 8): in a unit with TWO allocation tables `lint_vpr` judges the unit once per table and combines the runs by tied group.  A run
+    stops reading the rows of `program_start` at the first group it cannot read under its table (`array_global_group`: "one report: the rest of the rows are not read") and so reports nothing below it,
+    and the wrapper took that silence as an explanation: `ensures false` in place of a later row of a trusted `program_start` linted clean, and Silicon then verified the file.  Now a group of
+    `program_start` is cleared only by a run that READ every line of it (all before that run's first problem in `program_start`) and found no problem; a group no run reads and clears is reported.
+    REAL text (the auditor's pf/f1_sarr_then_others.c: `struct Q { int n; int a[2]; }` as the array of structures `gq`, `static int plain[4]`, `x`, `y`, and a local `struct R { int n; int a[5]; }` that
+    gives the second table; it verifies) with the one-table control f2.  Consequence, listed (finding 2): a unit with two GLOBAL arrays of structures of two element types (`real_twotypes_e1`, `_e2`: they
+    verify) is refused, because no single table's run reads both groups."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "lint_step"
+    FILTER = ("`decreases` clause", "`decreases _`", "without a `decreases`")
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, text, map_text):
+        return [p for p in lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map") if not any(t in p for t in self.FILTER)]
+
+    def rows(self, text):
+        ls = text.split("\n")
+        start = next(i for i, l in enumerate(ls) if l.startswith("method program_start"))
+        end = next(i for i in range(start, len(ls)) if ls[i].strip() == "decreases _")
+        return ls, [i for i in range(start + 1, end) if ls[i].lstrip().startswith("ensures")]
+
+    def line_with(self, ls, needle, rows):
+        hits = [i for i in rows if needle in ls[i]]
+        self.assertEqual(len(hits), 1, (needle, hits))
+        return hits[0]
+
+    def test_the_real_two_table_unit_and_its_one_table_control_are_clean(self):
+        for name in ("real_twotable_f1", "real_onetable_f2"):
+            with self.subTest(name=name):
+                self.assertEqual(self.problems(*self.pair(name)), [])
+
+    def test_ensures_false_in_every_program_start_row_is_refused_in_both(self):
+        for name in ("real_twotable_f1", "real_onetable_f2"):
+            text, mp = self.pair(name)
+            ls, rows = self.rows(text)
+            self.assertGreaterEqual(len(rows), 20)
+            for i in rows:
+                with self.subTest(name=name, line=i + 1):
+                    mut = list(ls)
+                    mut[i] = "  ensures false"
+                    self.assertTrue(self.problems("\n".join(mut), mp), f"`ensures false` at line {i + 1} lints clean")
+
+    def test_the_auditors_other_mutants_are_refused(self):
+        for name in ("real_twotable_f1", "real_onetable_f2"):
+            text, mp = self.pair(name)
+            ls, rows = self.rows(text)
+            x, y = self.line_with(ls, "acc(loc(GB_x__2(), 0).v_int)", rows), self.line_with(ls, "acc(loc(GB_y__3(), 0).v_int)", rows)
+            cases = []
+            m = list(ls); m[y] = ls[x]; cases.append(("a second full permission of x in place of y's row", m))
+            m = list(ls); m[y] = ls[y].replace("&& acc(lvloc(GB_y__3()).lv)", "&& (false && acc(lvloc(GB_y__3()).lv))"); cases.append(("`false &&` before y's liveness conjunct", m))
+            m = list(ls); m[x] = ls[x].replace("(loc(GB_x__2(), 0).v_int == 7)", "((loc(GB_x__2(), 0).v_int == 7) || true)"); cases.append(("`|| true` after x's value", m))
+            quantified = [i for i in rows if "GB_plain__1(), k)" in ls[i] and "(k < 4)" in ls[i]]
+            self.assertEqual(len(quantified), 3)
+            for i in quantified:
+                m = list(ls); m[i] = ls[i].replace("(k < 4)", "(k < 5)"); cases.append((f"`k < 5` on plain's row at line {i + 1}", m))
+            first = next(i for i in quantified if "acc(loc(GB_plain__1(), k).v_int)" in ls[i])
+            m = list(ls); m[first] = ls[first].replace(".v_int)", ".d_int)"); cases.append(("plain's value permission turned into a flag permission", m))
+            for label, mut in cases:
+                self.assertNotEqual(mut, ls, label)
+                with self.subTest(name=name, mutant=label):
+                    self.assertTrue(self.problems("\n".join(mut), mp), f"{label} lints clean")
+
+    def test_a_unit_with_two_global_arrays_of_structures_of_two_types_is_refused_until_each_group_is_read_under_its_own_table(self):
+        for name in ("real_twotypes_e1", "real_twotypes_e2"):
+            with self.subTest(name=name):
+                probs = self.problems(*self.pair(name))
+                self.assertTrue(probs)
+                self.assertTrue(any("are not followed by its row group" in p or "read by no table's run" in p for p in probs), probs[:2])
+
+
+class TrustedClauseGroupingTests(unittest.TestCase):
+    """Audit round A2, finding 5 (the continuation's fourth session, after Task E): `norm_viper` drops every grouping parenthesis, and the trusted-allocation rules compared normalized text, so a clause
+    regrouped from `(R1 && R2 && (0 <= l && l < 3)) ==> F` to `(R1 && R2 && (0 <= l)) && ((l < 3) ==> F)` (the same tokens in the same order, a different formula: it holds for every `l` with
+    `0 <= l` and says nothing about the range) lints clean.  The allocations and zero fills of arrays of rows and of matrices (`row_array_problem`), of arrays of scalars (`array_allocation_problem`) and
+    of arrays of structures (`aggregate_array_problem`: every row of every leaf) now compare their clauses by whitespace-free RAW text, the emitter's own grouping.  The twin is the auditor's mutant
+    (`regroup.py`) applied to every quantified clause of every trusted method of five REAL fixtures; each regrouped clause is refused, and each fixture is clean as it stands."""
+
+    DATA = Path(__file__).resolve().parent / "testdata"
+    FIXTURES = ("part_e/real_cube_zero_fill", "part_e/real_wmat_zero_fill", "part_e/real_wmat_c_array_beside", "part_e/real_mmember_zero_fill", "part_e/real_loop_matrix_nested_reads")
+    FILTER = ("`decreases` clause", "`decreases _`", "without a `decreases`")
+    ANTE_END = re.compile(r"&& \(\((0 <= (\w+))\) && \((\2 < \w+)\)\)\)(?= ==> )")
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, text, map_text):
+        return [p for p in lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map") if not any(t in p for t in self.FILTER)]
+
+    def regroupable(self, text):
+        """(line index, the regrouped line) for every quantified clause of a trusted `alloc_arr_`/`zero_arr_` method whose antecedent ends `&& ((0 <= x) && (x < N)))`."""
+        lines = text.split("\n")
+        inside = False
+        out = []
+        for i, l in enumerate(lines):
+            if l.startswith("method "):
+                inside = l.startswith(("method alloc_arr_", "method zero_arr_"))
+            if not inside or not l.lstrip().startswith(("ensures forall", "requires forall")):
+                continue
+            head, sep, cons = l.rpartition(" ==> ")
+            m = self.ANTE_END.search(head + " ==> ")
+            if not sep or m is None:
+                continue
+            new = head[:m.start()] + "&& (" + m.group(1) + ")) && ((" + m.group(3) + ")" + " ==> " + cons + ")"
+            out.append((i, new))
+        return lines, out
+
+    def test_the_fixtures_are_clean(self):
+        for name in self.FIXTURES:
+            with self.subTest(name=name):
+                self.assertEqual(self.problems(*self.pair(name)), [])
+
+    def test_a_regrouped_clause_of_a_trusted_allocation_or_zero_fill_is_refused(self):
+        total = 0
+        for name in self.FIXTURES:
+            text, mp = self.pair(name)
+            lines, cases = self.regroupable(text)
+            self.assertTrue(cases, name)
+            for i, new in cases:
+                total += 1
+                with self.subTest(name=name, line=i + 1):
+                    mutant = "\n".join(lines[:i] + [new] + lines[i + 1:])
+                    self.assertNotEqual(mutant, text)
+                    self.assertTrue(self.problems(mutant, mp), f"{name}:{i + 1} a regrouped clause is accepted")
+        self.assertGreater(total, 20)
+
+    def test_a_regrouped_clause_of_an_array_of_scalars_is_refused(self):
+        # `alloc_arr_int` (REAL, the VIR self-test's `alit_main`): `forall k :: { T } (0 <= k && k < n) ==> (!T.d_int)` regrouped as `(0 <= k) && ((k < n) ==> (!T.d_int))`, which holds for every `k >= 0`
+        text, mp = self.pair("part_e/real_alit_main")
+        self.assertEqual(self.problems(text, mp), [])
+        lines = text.split("\n")
+        done = 0
+        for i, l in enumerate(lines):
+            if l.startswith("  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> "):
+                head, _, cons = l.rpartition(" ==> ")
+                new = head[:-len("((0 <= k) && (k < n))")] + "(0 <= k) && ((k < n) ==> " + cons + ")"
+                done += 1
+                with self.subTest(line=i + 1):
+                    self.assertTrue(self.problems("\n".join(lines[:i] + [new] + lines[i + 1:]), mp), "a regrouped scalar-array clause is accepted")
+        self.assertEqual(done, 3)
+
+    def test_the_antecedents_nesting_is_compared_too(self):
+        # the ranges of a cube's rows nest to the left, one pair per bound variable; `(R0 && (R1 && R2))` is the same tokens, another grouping
+        text, mp = self.pair("part_e/real_cube_zero_fill")
+        old = "((((0 <= k) && (k < n)) && ((0 <= j) && (j < 3))) && ((0 <= l) && (l < 4)))"
+        new = "(((0 <= k) && (k < n)) && (((0 <= j) && (j < 3)) && ((0 <= l) && (l < 4))))"
+        s = text.index("method alloc_arr_mat_int_3_4")
+        e = text.index("  decreases _", s)
+        mutant = text[:s] + text[s:e].replace(old, new, 1) + text[e:]
+        self.assertNotEqual(mutant, text)
+        self.assertTrue(self.problems(mutant, mp))
 
 
 class PartEGlobalMatrixTests(unittest.TestCase):
@@ -15230,6 +16277,57 @@ class PartESrangeTests(unittest.TestCase):
                 both[i] = both[i].replace("(j < 3)", "(j < 4)").replace("== 3", "== 4")
         self.assertEqual(self.problems("\n".join(both), mp), [])
 
+    def test_two_receivers_of_two_types_in_one_method_each_clear_by_their_own_types_table(self):
+        """Record 0064 item 17, the legitimate two-receiver case of the table keyed by type (the fourth session's Task C; question 400): REAL text of `real_srange_two_receivers` (build/m4.5e1e2e/lint3/probes/p1.c,
+        `int two(struct P *p, int n, struct Q *q, int m)` over `owns_range(p, n) && owns_range(q, m)` with `struct P { int n; int a[3]; }` and `struct Q { int n; int a[2]; }`, a caller beside it).  The unit
+        has two tables (P: member 1 has 3 cells, Q: member 1 has 2) and the receiver `p` is right at P's count while the receiver `q` is right at Q's.  No ONE table explains the whole method (each run alone
+        reports the other receiver's lines), and the unit lints clean because `lint_vpr` combines the runs per (declaration, receiver).  Beside it the refused single-receiver twins: one receiver whose
+        `requires` state P's count and whose `ensures` state Q's; and a count that neither type states."""
+        name = "real_srange_two_receivers"
+        text, mp = self.pair(name)
+        self.assertEqual(self.problems(text, mp), [])
+        # no single table explains the method: each table alone (the run `lint_vpr` makes per variant) reports lines of the other receiver
+        src = lv.split_source(text)
+        decls = lv.declarations(src)
+        variants = lv._allocation_variants(src, decls)
+        self.assertEqual(len(variants), 2)
+        try:
+            for v in variants:
+                lv._ONLY_ALLOC = v
+                alone = [p for p in lv._lint_vpr_once(text, mp, "t.vpr", "t.vpr.map") if not any(t in p for t in self.FILTER)]
+                self.assertTrue(alone, v)
+        finally:
+            lv._ONLY_ALLOC = None
+        lines = text.split("\n")
+        start = next(i for i, l in enumerate(lines) if l.startswith("method f_two__0"))
+        end = next(i for i in range(start + 1, len(lines)) if lines[i].startswith("method "))
+
+        def edited(receiver, keywords, count):
+            out = list(lines)
+            n = 0
+            for i in range(start, end):
+                if receiver in out[i] and out[i].lstrip().split(" ", 1)[0] in keywords and ("== 3" in out[i] or "(j < 3)" in out[i]):
+                    out[i] = out[i].replace("== 3", f"== {count}").replace("(j < 3)", f"(j < {count})")
+                    n += 1
+            self.assertGreater(n, 2, (receiver, keywords))
+            return "\n".join(out)
+
+        # p's ensures state Q's count while its requires state P's: one group no table explains
+        self.assertTrue(self.problems(edited("p_p__0", ("ensures",), 2), mp))
+        # q's requires (it is Q's receiver, at 2 cells in the fixture: the fixture's q rows say 2) edited to P's count while its ensures state Q's
+        qlines = [i for i in range(start, end) if "p_q__2" in lines[i] and ("== 2" in lines[i] or "(j < 2)" in lines[i])]
+        self.assertGreater(len(qlines), 4)
+        both = list(lines)
+        for i in qlines:
+            if both[i].lstrip().startswith("requires"):
+                both[i] = both[i].replace("== 2", "== 3").replace("(j < 2)", "(j < 3)")
+        self.assertTrue(self.problems("\n".join(both), mp))
+        # a count neither type states, in both clauses of one receiver: refused
+        both = edited("p_p__0", ("requires", "ensures"), 4)
+        self.assertTrue(self.problems(both, mp))
+        # every row of p (the clauses and the body's marked rows) at Q's count is the right Viper of a Q range named p, and is clean
+        self.assertEqual(self.problems(edited("p_p__0", ("requires", "ensures", "assert", "exhale"), 2), mp), [])
+
     def test_the_receiver_of_a_line_is_the_root_of_its_first_block_term(self):
         for line, want in (("  requires forall k: Int, j: Int :: { loc(member(loc(block_of(p_p__0), k), 1), j) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(p_p__0), k), 1), j).v_int)", "p_p__0"),
                            ("  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)", "r"),
@@ -16733,6 +17831,362 @@ class Slice4PointerWfTests(unittest.TestCase):
         n = self.wf_line(lines, "p_p__0")
         self.assertTrue(any(p.startswith(f"t.vpr:{n}:") for p in self.problems("\n".join(edited), mp)))
 
+
+class LintStepTaskCTests(unittest.TestCase):
+    """The fourth session's lint step, Task C (record 0064 item 17's first bullet; questions 373, 379 and 380).  Each rule is a TIGHTENING: it refuses text that no rule refused, and every test here pairs
+    the clean real text with the nearest wrong text (one edit to REAL emitted Viper) that the rule refuses at the edited line.  The fixtures are real output: `part_d/load_array_read` (a pointer to a
+    structure with a pointer member to a structure with an array member), `part_e/real_srange_loop_keeps_the_range` (a loop under a range over structures with an array member),
+    `lint_step/real_garr_calls` (an array global of `int`, from `tests/memory/global_array_calls.c`) and `part_e/real_gsarr_call_owns` (an array global of structures)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata"
+    FILTER = ("`decreases` clause", "`decreases _`", "without a `decreases`")
+
+    def pair(self, rel):
+        return (self.DATA / f"{rel}.vpr").read_text(), (self.DATA / f"{rel}.vpr.map").read_text()
+
+    def problems(self, text, mp):
+        return [p for p in lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map") if not any(t in p for t in self.FILTER)]
+
+    def edited(self, rel, edits):
+        """`edits`: (1-based line, old, new); `old` None replaces the whole line.  Returns the problems of the edited text."""
+        text, mp = self.pair(rel)
+        lines = text.split("\n")
+        for ln, old, new in edits:
+            if old is None:
+                lines[ln - 1] = new
+            else:
+                self.assertIn(old, lines[ln - 1], (rel, ln, old))
+                lines[ln - 1] = lines[ln - 1].replace(old, new)
+        return self.problems("\n".join(lines), mp)
+
+    def refused_at(self, rel, edits, line=None, containing=None):
+        probs = self.edited(rel, edits)
+        at = f"t.vpr:{line if line is not None else edits[0][0]}:"
+        mine = [p for p in probs if p.startswith(at) and (containing is None or containing in p)]
+        self.assertTrue(mine, (rel, edits, probs[:3]))
+
+    def test_the_real_fixtures_are_clean(self):
+        for rel in ("part_d/load_array_read", "part_e/real_srange_loop_keeps_the_range", "lint_step/real_garr_calls", "part_e/real_gsarr_call_owns",
+                    "lint_step/real_enum_ranges_g1", "lint_step/real_five_global_shapes_g2",
+                    "lint_step/real_plain_atom_l2", "lint_step/real_garr_loops"):
+            with self.subTest(rel=rel):
+                self.assertEqual(self.problems(*self.pair(rel)), [])
+
+    def test_question_380_an_unquantified_length_fact_is_a_count_an_allocation_states(self):
+        """Question 380: `len(member(p, k)) == N` of a contract was not inspected (`== 4` -> `== 5` and `== 1` -> `== 2` lint clean on this fixture before the rule).  The tie is to the counts of the unit's
+        pinned allocations (`alloc_*`, `zero_arr_*`): a count no allocation states for the member index is refused, and the allocation's own count (4) and 1 stay clean."""
+        rel = "part_d/load_array_read"
+        for ln, old, new in ((73, "== 4", "== 5"), (111, "== 4", "== 5"), (51, "== 1)", "== 2)"), (89, "== 1)", "== 2)"), (54, "== 1", "== 7"), (91, "== 1", "== 3")):
+            with self.subTest(line=ln, new=new):
+                self.refused_at(rel, [(ln, old, new)], containing="question 380")
+
+    def test_question_380_the_count_of_a_member_is_the_member_indexs_not_any_members(self):
+        """A count that an allocation states for ANOTHER member index is refused too (the tie is by member index and count): line 73's member 1 stated as 4 is right, as member 0 it is not."""
+        self.refused_at("part_d/load_array_read", [(73, "len(member(loc(member(p_p__0, 0), 0).v_ptr_struct_0_SA, 1))", "len(member(loc(member(p_p__0, 0), 0).v_ptr_struct_0_SA, 0))")],
+                        containing="question 380")
+
+    def test_question_379_the_rows_of_a_loop_and_of_the_bodys_marked_rows_are_tied_to_the_ranges_facts(self):
+        """Question 379: the two-binder rows of a loop invariant and of a body's marked `assert` rows over a range are tied to the length facts of the range in the method's `requires` and `ensures` (a row over
+        `j < 4` for a member array of three cells was accepted)."""
+        rel = "part_e/real_srange_loop_keeps_the_range"
+        text = self.pair(rel)[0].split("\n")
+        for ln in (95, 96, 103, 104, 107, 108, 126, 127, 146, 147, 151, 153):
+            with self.subTest(line=ln):
+                self.assertIn("(j < 3)", text[ln - 1])
+                self.refused_at(rel, [(ln, "(j < 3)", "(j < 4)")], containing="question 379")
+        # the same edit to the rows over fewer cells than the facts state is refused too
+        self.refused_at(rel, [(103, "(j < 3)", "(j < 2)")], containing="question 379")
+
+    def test_question_373_a_one_binder_row_over_the_slots_of_an_array_of_structures_is_refused(self):
+        """Question 373 (a): the slots of an array-of-structures global's block are not cells: a one-binder row `acc(loc(GB_g(), k).v_int)` in a contract was accepted (the auditor's Z1)."""
+        row = "  requires forall k: Int :: { loc(GB_g__0(), k) } ((0 <= k) && (k < 2)) ==> acc(loc(GB_g__0(), k).v_int)"
+        self.refused_at("part_e/real_gsarr_call_owns", [(68, None, row)])
+
+    def test_question_373_b_a_row_over_an_array_global_is_of_the_arrays_own_field(self):
+        """Question 373 (b): a one-binder row over the block of an array global of `int` with another field (`v_bool`, `d_bool`) was accepted (the auditor's Z2 and Z3)."""
+        rel = "lint_step/real_garr_calls"
+        for ln, old, new in ((48, ".v_int)", ".v_bool)"), (49, ".d_int)", ".d_bool)"), (50, ".d_int", ".d_bool"), (54, ".v_int)", ".v_bool)")):
+            with self.subTest(line=ln, new=new):
+                self.refused_at(rel, [(ln, old, new)])
+
+    def test_question_373_c_a_quantified_row_is_stated_once_per_clause_kind(self):
+        """Question 373 (c): the permission row of the value stated as the flag's (`acc(F.d_int)` twice and no `acc(F.v_int)`, the auditor's A5) was accepted: the row is the same row as the next one, a method
+        states each quantified row of a kind once.  A row with a length fact is not read (a second atom of one global states them again, as the real text does)."""
+        rel = "lint_step/real_garr_calls"
+        self.refused_at(rel, [(48, ".v_int)", ".d_int)")], line=49, containing="question 373 (c)")
+        self.refused_at(rel, [(54, ".v_int)", ".d_int)")], line=55, containing="question 373 (c)")
+        text = self.pair("part_e/real_gsarr_call_owns")[0].split("\n")
+        self.assertEqual(text[64].strip(), text[66].strip())  # the real text states the length facts twice and is clean
+
+
+    def test_question_390_shape_1_is_listed_an_element_copy_from_a_global_array_is_refused(self):
+        """Question 390's first shape (`g[0] = g[1]` of an element with an array member; `gh.v[1] = gq[2]`) was admitted by rooting the decay local `ga_g := loc(GB_g(), 0)` in `bound_locals` (the fourth session's
+        lint step, Task C).  Audit round L3 (finding 3) showed that the admission made kept-flag-shaped `assert` rows over a chain of two member steps below a slot of a global array clean that were refused
+        before, so the owner's boundary (question 357) did not hold by effect, and the admission is TAKEN BACK WHOLE.  The two REAL texts (the probes p7 and p8, both verify on the frozen build) are accepted
+        programs whose Viper the lint REFUSES again, at exactly the copy source's flags row; listed (the shape is lifted only with a rule that has its own audit read)."""
+        for rel, ln in (("lint_step/real_gelem_copy_global_source", 116), ("lint_step/real_gelem_copy_member_from_global", 146)):
+            with self.subTest(rel=rel):
+                probs = self.problems(*self.pair(rel))
+                self.assertEqual([p for p in probs if not p.startswith(f"t.vpr:{ln}:")], [], probs[:3])
+                self.assertTrue(any(p.startswith(f"t.vpr:{ln}:") for p in probs), probs[:3])
+
+    def test_audit_l3_finding_3_the_two_grafts_below_a_slot_of_a_global_array_are_refused(self):
+        """Audit round L3, finding 3 (a) and (b): rows grafted after the copy call of the real text `real_gmatrix_beside_a4` (the auditor's pa/a4: `struct S { int a[5]; int n; }`, `static struct S gs[2]`,
+        `static int gm[3][2]`), with the slot rooted at the array of structures (a: a chain of two member steps below it, the kept-flag row and the flags row) or at the matrix global (b: the flags row
+        at the count 5 of `struct S`'s first member and at the matrix's own 2).  The admission took them clean; with it taken back each graft's assert is refused at its own line."""
+        text, mp = self.pair("lint_step/real_gmatrix_beside_a4")
+        ls = text.split("\n")
+        self.assertEqual(ls[95].strip(), "var ga_gs__1: Ref")
+        self.assertTrue(ls[172].strip().startswith("copy_arr_int("), ls[172])
+
+        def grafted(vars_, body):
+            l = list(ls)
+            l[172] = l[172] + "\n" + "\n".join(body)
+            l[95] = l[95] + "\n" + "\n".join(vars_)
+            at = 172 + len(vars_) + 1 + len(body)   # the graft's last line (its assert), 1-based
+            return [p for p in self.problems("\n".join(l), mp) if p.startswith(f"t.vpr:{at}:")]
+        va = ["  var x__9: Ref", "  var w__9: Ref", "  var u__9: Ref"]
+        ga = ["  x__9 := loc(block_of(ga_gs__1), offset_of(ga_gs__1) + 1)", "  w__9 := loc(member(x__9, 1), 0)", "  u__9 := loc(member(w__9, 0), 0)"]
+        for name, row in (("the kept-flag row", "(old(loc(block_of(u__9), k).d_int) ==> loc(block_of(u__9), k).d_int)"), ("the flags row", "loc(block_of(u__9), k).d_int")):
+            with self.subTest(graft="a", row=name):
+                self.assertTrue(grafted(va, ga + [f"  assert forall k: Int :: {{ loc(block_of(u__9), k) }} ((0 <= k) && (k < 5)) ==> {row}"]))
+        vb = ["  var x__9: Ref", "  var w__9: Ref"]
+        gb = ["  x__9 := loc(block_of(ga_gm__0), offset_of(ga_gm__0) + 1)", "  w__9 := loc(member(x__9, 0), 0)"]
+        for count in (5, 2):
+            with self.subTest(graft="b", count=count):
+                self.assertTrue(grafted(vb, gb + [f"  assert forall k: Int :: {{ loc(block_of(w__9), k) }} ((0 <= k) && (k < {count})) ==> loc(block_of(w__9), k).d_int"]))
+
+    def test_question_390_the_one_cell_array_leaf_stays_listed(self):
+        """Question 390, the shape NOT taken: `struct P1 { int n; int a[1]; }` in the member array of `struct T1`.  The lowering writes two bound variables for an array leaf of any count, the lint reads a count of 1
+        as a cell (`len(member(slot, 1)) == 1` is the same fact for a cell and for an array of one), so the allocation's rows over `j < 1` are refused.  REAL text (p4.c); this pins that it is still refused, so that
+        admitting it has to be done on purpose, at every rule that reads these rows (the allocation, the scope exit, the contract rows, the loops, the copy rows)."""
+        probs = self.problems(*self.pair("lint_step/real_one_cell_array_leaf_unadmitted"))
+        self.assertTrue(any("alloc_struct_1_T1" in p for p in probs), probs[:2])
+
+
+    def test_audit_a1_finding_4_an_enumerations_range_is_the_one_the_rest_of_the_unit_states(self):
+        """Audit round A1, finding 4 (lint item 2's residue).  REAL text `real_enum_ranges_g1` (the auditor's G1.cpp: `enum color { RED, GREEN, BLUE }` as a scalar global, an array and a structure leaf).  The
+        witness of an enumeration's own range is the unit's other rows of the same field (`0 <= v <= 3`): a row with another range (`0 <= v <= 0`, `0 <= v <= 1`) on any of the places is refused at its
+        line.  A field stated once has no witness (the old `lo <= 0 <= hi` stays: listed)."""
+        rel = "lint_step/real_enum_ranges_g1"
+        text = self.pair(rel)[0].split("\n")
+        rows = [i + 1 for i, l in enumerate(text) if "<= 3)" in l and "v_enum_1_color" in l]
+        self.assertGreaterEqual(len(rows), 2)
+        for ln in rows:
+            for new_hi in ("0", "1"):
+                with self.subTest(line=ln, hi=new_hi):
+                    self.refused_at(rel, [(ln, "<= 3)", f"<= {new_hi})")], containing="finding 4")
+
+    def test_audit_a1_finding_4_a_listed_value_is_a_value_of_the_type(self):
+        """Audit round A1, finding 4: `v_schar == 5000` passed.  The field's own fixed range is the witness (`leaf_value`)."""
+        c = "loc(GB_g__0(),0)"
+        for suffix, ok, bad in (("schar", ("-128", "0", "127"), ("128", "-129", "5000")), ("uchar", ("0", "255"), ("256", "-1")), ("int", ("-2147483648", "2147483647"), ("2147483648", "-2147483649"))):
+            for v in ok:
+                with self.subTest(suffix=suffix, v=v):
+                    self.assertTrue(lv.leaf_value({suffix: "Int"}, suffix, c, f"{c}.v_{suffix}=={v}")[0])
+            for v in bad:
+                with self.subTest(suffix=suffix, v=v):
+                    self.assertFalse(lv.leaf_value({suffix: "Int"}, suffix, c, f"{c}.v_{suffix}=={v}")[0])
+
+    def test_audit_a1_finding_5_a_cell_row_over_a_global_arrays_decay_local_is_of_the_arrays_own_field(self):
+        """Question 373 (a), (b) in the body (audit round A1's read of finding 5): a loop invariant, an `assert` or an `exhale` row over `block_of(ga_g)` of an array global.  Real text
+        `real_garr_loops` (an `int` array: another field is refused, in the invariant and in the marked rows) and `part_e/real_gsarr_loop_reads` (an array of structures: a one-binder cell row is refused)."""
+        rel = "lint_step/real_garr_loops"
+        for ln, old, new in ((56, ".v_int)", ".v_bool)"), (57, ".d_int)", ".d_bool)"), (64, ".v_int)", ".v_bool)"), (65, ".d_int)", ".d_bool)"), (81, ".v_int)", ".v_bool)")):
+            with self.subTest(line=ln):
+                self.refused_at(rel, [(ln, old, new)], containing="in the body")
+        row = "  assert forall k: Int :: { loc(block_of(ga_g__0), k) } ((0 <= k) && (k < 2)) ==> acc(loc(block_of(ga_g__0), k).v_int)"
+        self.refused_at("part_e/real_gsarr_loop_reads", [(73, None, row)], containing="in the body")
+
+    def test_audit_a1_finding_10b_five_global_shapes_in_one_unit_are_clean_and_each_group_keeps_its_count(self):
+        """Audit round A1, finding 10 (b): `G2.cpp` (a `long` matrix, a structure with a matrix member, one with an array member, an array of structures, an array of structures with an array member as
+        external globals) verifies and its Viper drew 5 lint problems: the length facts of all five are emitted first, then each group, and the first group's row was read as the LAST pending facts'
+        (a sarr's).  A pending sarr no longer claims a row that names another global.  The nearest wrong text is refused: the array of structures' value row over another count."""
+        rel = "lint_step/real_five_global_shapes_g2"
+        self.assertEqual(self.problems(*self.pair(rel)), [])
+        text = self.pair(rel)[0].split("\n")
+        row = next(i + 1 for i, l in enumerate(text) if l.startswith("  ensures forall k: Int :: { loc(member(loc(GB_gq__3(), k), 0), 0) }") and ".v_int)" in l and "acc(" in l)
+        self.assertIn("(k < 2)", text[row - 1])
+        self.refused_at(rel, [(row, "(k < 2)", "(k < 3)")], line=row)
+
+    def test_audit_a1_finding_10a_the_plain_atoms_length_facts_are_the_allocations_counts(self):
+        """Audit round A1, finding 10 (a): in the one-type unit `real_plain_atom_l2` (`struct B { int n; int a[4]; }`, `owns(*q)`), `ensures` rows at 3 against `requires` at 4 (N4), 3 throughout (N5) and 7
+        (N6) all linted clean.  Question 380's rule refuses each at the unnumbered facts."""
+        rel = "lint_step/real_plain_atom_l2"
+        both = [(46, "== 4", "== 3"), (49, "== 4", "== 3"), (64, "== 4", "== 3"), (67, "== 4", "== 3")] + [(n, "(k < 4)", "(k < 3)") for n in (55, 56, 57, 58, 73, 74, 75, 76)]
+        n4 = [(64, "== 4", "== 3"), (67, "== 4", "== 3")] + [(n, "(k < 4)", "(k < 3)") for n in (73, 74, 75, 76)]
+        for label, edits in (("N4: ensures at 3, requires at 4", n4), ("N5: 3 throughout", both), ("N6: 7 throughout", [(a, b, c.replace("3", "7")) for a, b, c in both])):
+            with self.subTest(label=label):
+                probs = self.edited(rel, edits)
+                self.assertTrue(any("question 380" in p for p in probs), (label, probs[:2]))
+
+
+class AuditL3RegroupTests(unittest.TestCase):
+    """Audit round L3, finding 4 (the regrouping weakness; the lint step's last tightening): a quantified row whose tokens are regrouped, `(A && B) ==> C` as `A && (B ==> C)` or `X ==> (Y && Z)` as
+    `(X ==> Y) && Z`, has the same normalized text and another meaning (the auditor's sil/ps_acc_row_R1.vpr and sil/alloc_arr_struct_lens_R1.vpr lint clean and Silicon then verified a check that
+    must fail).  `one_top_implication` reads the row as written: exactly one `==>` outside every parenthesis after the trigger.  REAL text: the auditor's unit pf/f2 (`real_onetable_f2`, a
+    one-table unit whose `program_start` has the one-binder rows of the array global `plain` and of the array of structures `gq`, and whose `alloc_arr_struct_*` has the non-nested length facts)
+    and the two-table f1.  Every regrouped variant of every such row is refused; the base units stay clean."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "lint_step"
+    FILTER = ("`decreases` clause", "`decreases _`", "without a `decreases`")
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, text, map_text):
+        return [p for p in lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map") if not any(t in p for t in self.FILTER)]
+
+    @staticmethod
+    def regroups(line):
+        """The regrouped variants of one `ensures forall k: Int :: { T } ANTE ==> CONS` line: (a) `(A && B) ==> C` as `A && (B ==> C)`, (b) `A ==> (B && C)` as `(A ==> B) && C`."""
+        close = line.index("}")
+        head, rest = line[:close + 1], line[close + 1:].strip()
+        pieces = lv._split_top(rest, "==>")
+        if len(pieces) != 2:
+            return []
+        ante, cons = lv._strip_wrap(pieces[0]), lv._strip_wrap(pieces[1])
+        out = []
+        conj = lv._split_top(ante, "&&")
+        if len(conj) == 2:
+            out.append(f"{head} {conj[0].strip()} && ({conj[1].strip()} ==> {cons})")
+        parts = lv._split_top(cons, "&&")
+        if len(parts) >= 2:
+            out.append(f"{head} (({ante}) ==> ({parts[0].strip()})) && ({' && '.join(p.strip() for p in parts[1:])})")
+        return out
+
+    def mutants(self, name, only_start=False):
+        text, mp = self.pair(name)
+        ls = text.split("\n")
+        start = next(i for i, l in enumerate(ls) if l.startswith("method program_start"))
+        end = next(i for i in range(start, len(ls)) if ls[i].strip() == "decreases _")
+        out = []
+        for i, l in enumerate(ls):
+            s = l.lstrip()
+            if not s.startswith("ensures forall k: Int ::"):
+                continue
+            if only_start and not (start < i < end):
+                continue
+            for v in self.regroups(s):
+                m = list(ls)
+                m[i] = l[:len(l) - len(s)] + v
+                out.append((i + 1, "\n".join(m)))
+        return out
+
+    def test_the_base_units_are_clean(self):
+        for name in ("real_onetable_f2", "real_twotable_f1"):
+            with self.subTest(name=name):
+                self.assertEqual(self.problems(*self.pair(name)), [])
+
+    def test_every_regrouped_one_binder_row_is_refused(self):
+        for name in ("real_onetable_f2", "real_twotable_f1"):
+            text, mp = self.pair(name)
+            ms = self.mutants(name)
+            self.assertGreaterEqual(len(ms), 6, name)
+            for line, m in ms:
+                with self.subTest(name=name, line=line):
+                    self.assertNotEqual(self.problems(m, mp), [])
+
+    def test_the_reading_of_a_row_as_written(self):
+        q = "forall k: Int :: { loc(B, k) } "
+        ok = [q + "((0 <= k) && (k < 4)) ==> acc(loc(B, k).v_int)", q + "0 <= k && k < 4 ==> acc(loc(B, k).v_int)",
+              q + "((0 <= k) && (k < 4)) ==> old(f(k)) ==> g(k)", q + "((0 <= k) && (k < 4)) ==> (old(f(k)) ==> g(k))"]
+        bad = [q + "(0 <= k) && ((k < 4) ==> acc(loc(B, k).v_int))", q + "(((0 <= k) && (k < 4)) ==> (a)) && (b)", q + "(0 <= k) && ((k < 4) ==> acc(c)) ==> acc(d)", q + "0 <= k && k < 4"]
+        for t in ok:
+            with self.subTest(t=t):
+                self.assertTrue(lv.one_top_implication(t))
+        for t in bad:
+            with self.subTest(t=t):
+                self.assertFalse(lv.one_top_implication(t))
+
+    def test_the_audits_two_mutants_are_refused(self):
+        # the auditor's two verdict-flipping rows (report L3, finding 4), as written there
+        text, mp = self.pair("real_onetable_f2")
+        a = "ensures forall k: Int :: { loc(member(loc(GB_gq__0(), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(GB_gq__0(), k), 0), 0).v_int)"
+        a2 = "ensures forall k: Int :: { loc(member(loc(GB_gq__0(), k), 0), 0) } (0 <= k) && ((k < 2) ==> acc(loc(member(loc(GB_gq__0(), k), 0), 0).v_int))"
+        self.assertIn(a, text)
+        self.assertNotEqual(self.problems(text.replace(a, a2), mp), [])
+
+
+class AuditC4OneRowTests(unittest.TestCase):
+    """Audit round C4, finding 3: a matrix-row parameter whose matrix has ONE row (`void w13(int a[][1][3], int n)` with `owns_range(a, n)` in both clauses and `a[1][0][2] = 9;`) verifies and its
+    Viper was refused: `lint_index_length_facts` and its body twin dropped a length fact of count 1 (the one-cell array leaf's `len(member(slot, m)) == 1`, `lcount != 1`), so the row over `j` in `[0, 1)`
+    found no fact of its block.  The two-level fact of a matrix member states R (the row count) and C: R is now a fact of the block like any count.  REAL text: build/cerastes verify of the auditor's
+    ph/h3c_rowparam_r1_only.c on j5 (`real_rowparam_one_row`; exit 0).  The count is tied to the fact as stated: a fact of 2 under rows over `[0, 1)`, and rows over `[0, 2)` under a fact of 1, are refused."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "lint_step"
+    FILTER = ("`decreases` clause", "`decreases _`", "without a `decreases`")
+
+    def pair(self):
+        return (self.DATA / "real_rowparam_one_row.vpr").read_text(), (self.DATA / "real_rowparam_one_row.vpr.map").read_text()
+
+    def problems(self, text, map_text):
+        return [p for p in lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map") if not any(t in p for t in self.FILTER)]
+
+    def test_the_real_text_of_the_one_row_parameter_is_clean(self):
+        self.assertEqual(self.problems(*self.pair()), [])
+
+    def test_a_fact_of_two_under_rows_over_one_is_refused(self):
+        text, mp = self.pair()
+        old = "(len(member(loc(block_of(p_a__0), k), 0)) == 1)"
+        self.assertGreaterEqual(text.count(old), 2)
+        self.assertNotEqual(self.problems(text.replace(old, old.replace("== 1", "== 2")), mp), [])
+
+    def test_rows_over_two_under_a_fact_of_one_are_refused(self):
+        text, mp = self.pair()
+        old = "(j < 1)"
+        self.assertGreaterEqual(text.count(old), 8)
+        self.assertNotEqual(self.problems(text.replace(old, "(j < 2)"), mp), [])
+
+    def test_one_edited_row_is_refused(self):
+        text, mp = self.pair()
+        ls = text.split("\n")
+        hits = [i for i, l in enumerate(ls) if l.lstrip().startswith("requires forall k: Int, j: Int, l: Int") and "(j < 1)" in l]
+        self.assertGreaterEqual(len(hits), 4)
+        for i in hits:
+            with self.subTest(line=i + 1):
+                m = list(ls)
+                m[i] = ls[i].replace("(j < 1)", "(j < 2)", 1)
+                self.assertNotEqual(self.problems("\n".join(m), mp), [])
+
+    # Audit round H5, finding 1: the one-row fact is a fact of the block AND ties the block to its allocation's receiver and field, as the R >= 2 fact does.  A two-binder row over the matrix
+    # member's rows block (`j` in `[0, 1)`, the block `member(slot, 0)` of length 1) with a value, a flag-permission or a flag row is no row of the allocation: it was clean at R = 1 only.
+    TWO_BINDER_RANGE = "((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1)))"
+    TWO_BINDER_PLACE = "loc(member(loc(block_of(p_a__0), k), 0), j)"
+    TWO_BINDER_ROWS = {"value permission": "acc({loc}.v_int)", "flag permission": "acc({loc}.d_int)", "flag": "{loc}.d_int"}
+
+    def with_two_binder_row(self, kw, tail):
+        """The fixture with a two-binder row of `tail` as a new line of the `kw` clause (the map renumbered); the new line's number."""
+        text, mp = self.pair()
+        lines = text.split("\n")
+        anchor = f"  {kw} acc(lvloc(block_of(p_a__0)).lv, amt_0)"
+        self.assertEqual(lines.count(anchor), 1)
+        after = lines.index(anchor)
+        row = (f"  {kw} forall k: Int, j: Int :: {{ {self.TWO_BINDER_PLACE} }} ({self.TWO_BINDER_RANGE} && ((0 <= j) && (j < 1))) ==> "
+               + tail.format(loc=self.TWO_BINDER_PLACE))
+        bad, bad_map = PartEGlobalMatrixTests.insert_line(self, text, mp, after, row)
+        self.assertEqual(bad.split("\n")[after], row)
+        return bad, bad_map, after + 1
+
+    def refused_at(self, kw, what):
+        bad, bad_map, n = self.with_two_binder_row(kw, self.TWO_BINDER_ROWS[what])
+        return [p for p in self.problems(bad, bad_map) if p.startswith(f"t.vpr:{n}:")]
+
+    def test_a_two_binder_row_over_the_matrix_members_rows_block_is_refused(self):
+        for kw in ("requires", "ensures"):
+            for what in self.TWO_BINDER_ROWS:
+                with self.subTest(clause=kw, row=what):
+                    found = self.refused_at(kw, what)
+                    self.assertNotEqual(found, [])
+                    self.assertTrue(all("the row over the array member 0" in p and "allocation's own array member" in p for p in found), found)
+
+    def test_the_two_binder_rows_without_the_added_line_stay_clean(self):
+        # the fixture itself (above) is clean; the same renumbering with a harmless line added keeps it clean, so the refusals above are the row's and not the renumbering's
+        text, mp = self.pair()
+        lines = text.split("\n")
+        after = lines.index("  requires acc(lvloc(block_of(p_a__0)).lv, amt_0)")
+        bad, bad_map = PartEGlobalMatrixTests.insert_line(self, text, mp, after, "  requires p_a__0 != null")
+        self.assertEqual(self.problems(bad, bad_map), [])
 
 if __name__ == "__main__":
     unittest.main()

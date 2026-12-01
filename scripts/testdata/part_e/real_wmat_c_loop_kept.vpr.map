@@ -1,0 +1,150 @@
+30	not.wellformed	internal	src/i1v_kept.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+31	not.wellformed	internal	src/i1v_kept.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+31	postcondition.violated	internal	src/i1v_kept.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+32	not.wellformed	internal	src/i1v_kept.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+32	postcondition.violated	internal	src/i1v_kept.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+33	not.wellformed	internal	src/i1v_kept.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+33	postcondition.violated	internal	src/i1v_kept.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+34	not.wellformed	internal	src/i1v_kept.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+34	postcondition.violated	internal	src/i1v_kept.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+35	not.wellformed	internal	src/i1v_kept.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+35	postcondition.violated	internal	src/i1v_kept.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+36	not.wellformed	internal	src/i1v_kept.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+36	postcondition.violated	internal	src/i1v_kept.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+37	not.wellformed	internal	src/i1v_kept.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+37	postcondition.violated	internal	src/i1v_kept.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+38	not.wellformed	internal	src/i1v_kept.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+38	postcondition.violated	internal	src/i1v_kept.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+39	not.wellformed	internal	src/i1v_kept.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+39	postcondition.violated	internal	src/i1v_kept.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+44	not.wellformed	internal	src/i1v_kept.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+44	postcondition.violated	internal	src/i1v_kept.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+45	not.wellformed	internal	src/i1v_kept.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+45	postcondition.violated	internal	src/i1v_kept.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+46	not.wellformed	internal	src/i1v_kept.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+46	postcondition.violated	internal	src/i1v_kept.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+47	not.wellformed	internal	src/i1v_kept.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+47	postcondition.violated	internal	src/i1v_kept.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+48	not.wellformed	internal	src/i1v_kept.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+48	postcondition.violated	internal	src/i1v_kept.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+49	not.wellformed	internal	src/i1v_kept.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+49	postcondition.violated	internal	src/i1v_kept.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+50	not.wellformed	internal	src/i1v_kept.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+50	postcondition.violated	internal	src/i1v_kept.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+51	not.wellformed	internal	src/i1v_kept.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+51	postcondition.violated	internal	src/i1v_kept.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+56	not.wellformed	internal	src/i1v_kept.c	7	5	internal check: well-formedness of the contract of `f`
+56	postcondition.violated	internal	src/i1v_kept.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+57	not.wellformed	internal	src/i1v_kept.c	8	5	internal check: well-formedness of the contract of `f`
+57	postcondition.violated	internal	src/i1v_kept.c	8	5	internal check: Silicon's own check of the postcondition of `f`
+75	call.precondition	internal	src/i1v_kept.c	10	12	internal check: Silicon's own check of the allocation of `v`
+76	assert.failed	out-of-bounds	src/i1v_kept.c	10	21	writes `v[0]`, whose index may be outside `v`
+78	assert.failed	permission	src/i1v_kept.c	10	21	writes `v[0].n` without owning it: the object it points to may have ended
+81	assert.failed	out-of-bounds	src/i1v_kept.c	10	26	reads `v[0]`, whose index may be outside `v`
+82	assert.failed	out-of-bounds	src/i1v_kept.c	10	26	writes `v[0].m[0][0]`, whose first index may be outside `v[0].m`
+83	assert.failed	out-of-bounds	src/i1v_kept.c	10	26	writes `v[0].m[0][0]`, whose second index may be outside `v[0].m[0]`
+85	assert.failed	permission	src/i1v_kept.c	10	26	writes `v[0].m[0][0]` without owning it: a callee may have kept its object
+88	assert.failed	out-of-bounds	src/i1v_kept.c	10	29	reads `v[0]`, whose index may be outside `v`
+89	assert.failed	out-of-bounds	src/i1v_kept.c	10	29	writes `v[0].m[0][1]`, whose first index may be outside `v[0].m`
+90	assert.failed	out-of-bounds	src/i1v_kept.c	10	29	writes `v[0].m[0][1]`, whose second index may be outside `v[0].m[0]`
+92	assert.failed	permission	src/i1v_kept.c	10	29	writes `v[0].m[0][1]` without owning it: a callee may have kept its object
+95	assert.failed	out-of-bounds	src/i1v_kept.c	10	34	reads `v[0]`, whose index may be outside `v`
+96	assert.failed	out-of-bounds	src/i1v_kept.c	10	34	writes `v[0].m[1][0]`, whose first index may be outside `v[0].m`
+97	assert.failed	out-of-bounds	src/i1v_kept.c	10	34	writes `v[0].m[1][0]`, whose second index may be outside `v[0].m[1]`
+99	assert.failed	permission	src/i1v_kept.c	10	34	writes `v[0].m[1][0]` without owning it: a callee may have kept its object
+102	assert.failed	out-of-bounds	src/i1v_kept.c	10	37	reads `v[0]`, whose index may be outside `v`
+103	assert.failed	out-of-bounds	src/i1v_kept.c	10	37	writes `v[0].m[1][1]`, whose first index may be outside `v[0].m`
+104	assert.failed	out-of-bounds	src/i1v_kept.c	10	37	writes `v[0].m[1][1]`, whose second index may be outside `v[0].m[1]`
+106	assert.failed	permission	src/i1v_kept.c	10	37	writes `v[0].m[1][1]` without owning it: a callee may have kept its object
+109	assert.failed	out-of-bounds	src/i1v_kept.c	10	44	writes `v[1]`, whose index may be outside `v`
+111	assert.failed	permission	src/i1v_kept.c	10	44	writes `v[1].n` without owning it: the object it points to may have ended
+114	assert.failed	out-of-bounds	src/i1v_kept.c	10	49	reads `v[1]`, whose index may be outside `v`
+115	assert.failed	out-of-bounds	src/i1v_kept.c	10	49	writes `v[1].m[0][0]`, whose first index may be outside `v[1].m`
+116	assert.failed	out-of-bounds	src/i1v_kept.c	10	49	writes `v[1].m[0][0]`, whose second index may be outside `v[1].m[0]`
+118	assert.failed	permission	src/i1v_kept.c	10	49	writes `v[1].m[0][0]` without owning it: a callee may have kept its object
+121	assert.failed	out-of-bounds	src/i1v_kept.c	10	52	reads `v[1]`, whose index may be outside `v`
+122	assert.failed	out-of-bounds	src/i1v_kept.c	10	52	writes `v[1].m[0][1]`, whose first index may be outside `v[1].m`
+123	assert.failed	out-of-bounds	src/i1v_kept.c	10	52	writes `v[1].m[0][1]`, whose second index may be outside `v[1].m[0]`
+125	assert.failed	permission	src/i1v_kept.c	10	52	writes `v[1].m[0][1]` without owning it: a callee may have kept its object
+128	assert.failed	out-of-bounds	src/i1v_kept.c	10	57	reads `v[1]`, whose index may be outside `v`
+129	assert.failed	out-of-bounds	src/i1v_kept.c	10	57	writes `v[1].m[1][0]`, whose first index may be outside `v[1].m`
+130	assert.failed	out-of-bounds	src/i1v_kept.c	10	57	writes `v[1].m[1][0]`, whose second index may be outside `v[1].m[1]`
+132	assert.failed	permission	src/i1v_kept.c	10	57	writes `v[1].m[1][0]` without owning it: a callee may have kept its object
+135	assert.failed	out-of-bounds	src/i1v_kept.c	10	60	reads `v[1]`, whose index may be outside `v`
+136	assert.failed	out-of-bounds	src/i1v_kept.c	10	60	writes `v[1].m[1][1]`, whose first index may be outside `v[1].m`
+137	assert.failed	out-of-bounds	src/i1v_kept.c	10	60	writes `v[1].m[1][1]`, whose second index may be outside `v[1].m[1]`
+139	assert.failed	permission	src/i1v_kept.c	10	60	writes `v[1].m[1][1]` without owning it: a callee may have kept its object
+142	assert.failed	out-of-bounds	src/i1v_kept.c	11	16	reads `v[0]`, whose index may be outside `v`
+143	assert.failed	out-of-bounds	src/i1v_kept.c	11	16	writes `m[1][1]`, whose first index may be outside `v[0].m`
+144	assert.failed	out-of-bounds	src/i1v_kept.c	11	16	writes `m[1][1]`, whose second index may be outside `m[1]`
+146	assert.failed	permission	src/i1v_kept.c	11	16	writes `m[1][1]` without owning it: a callee may have kept its object
+150	assert.failed[insufficient.permission]	permission	src/i1v_kept.c	16	3	this loop begins without the permission to the member `n` of every element of `v`
+151	assert.failed[insufficient.permission]	permission	src/i1v_kept.c	16	3	this loop begins without the permission to the member `n` of every element of `v`
+153	assert.failed[insufficient.permission]	permission	src/i1v_kept.c	16	3	this loop begins without the permission to every cell of every row of every matrix of `v`
+154	assert.failed[insufficient.permission]	permission	src/i1v_kept.c	16	3	this loop begins without the permission to every cell of every row of every matrix of `v`
+155	assert.failed	permission	src/i1v_kept.c	14	31	this loop invariant reads `m[1][1]`, which this loop does not hold
+158	invariant.not.established	internal	src/i1v_kept.c	16	3	internal check: automatic range invariant of `i`
+158	invariant.not.preserved	internal	src/i1v_kept.c	16	3	internal check: automatic range invariant of `i`
+159	invariant.not.established	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.preserved	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.established	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.preserved	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.established	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.preserved	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.established	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.preserved	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.established	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.preserved	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.established	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.preserved	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.established	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.preserved	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+166	invariant.not.established	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+166	invariant.not.preserved	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+167	invariant.not.established	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+167	invariant.not.preserved	internal	src/i1v_kept.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+168	invariant.not.established	invariant-entry	src/i1v_kept.c	13	3	this loop invariant may not hold on entry
+168	invariant.not.preserved	invariant-preserved	src/i1v_kept.c	13	3	this loop invariant may not be preserved by an iteration
+169	invariant.not.established	out-of-bounds	src/i1v_kept.c	14	26	forms `&v[0]`, whose index may be outside `v`
+169	invariant.not.preserved	out-of-bounds	src/i1v_kept.c	14	26	forms `&v[0]`, whose index may be outside `v`
+170	invariant.not.established	out-of-bounds	src/i1v_kept.c	14	31	this loop invariant reads `m[1][1]`, whose first index may be outside `v[0].m`
+170	invariant.not.preserved	out-of-bounds	src/i1v_kept.c	14	31	this loop invariant reads `m[1][1]`, whose first index may be outside `v[0].m`
+171	invariant.not.established	out-of-bounds	src/i1v_kept.c	14	31	this loop invariant reads `m[1][1]`, whose second index may be outside `m[1]`
+171	invariant.not.preserved	out-of-bounds	src/i1v_kept.c	14	31	this loop invariant reads `m[1][1]`, whose second index may be outside `m[1]`
+172	invariant.not.established	uninitialized	src/i1v_kept.c	14	31	this loop invariant reads `m[1][1]` before it is given a value
+172	invariant.not.preserved	uninitialized	src/i1v_kept.c	14	31	this loop invariant reads `m[1][1]` before it is given a value
+173	invariant.not.established	invariant-entry	src/i1v_kept.c	14	3	this loop invariant may not hold on entry
+173	invariant.not.preserved	invariant-preserved	src/i1v_kept.c	14	3	this loop invariant may not be preserved by an iteration
+174	invariant.not.established	overflow	src/i1v_kept.c	15	24	signed `int` subtraction may overflow
+174	invariant.not.preserved	overflow	src/i1v_kept.c	15	24	signed `int` subtraction may overflow
+175	termination.failed	termination	src/i1v_kept.c	15	3	the measure of this loop may not decrease, or may not be bounded below by zero
+177	assert.failed	out-of-bounds	src/i1v_kept.c	17	18	reads `v[1]`, whose index may be outside `v`
+178	assert.failed	out-of-bounds	src/i1v_kept.c	17	18	writes `m[0][i]`, whose first index may be outside `v[1].m`
+179	assert.failed	out-of-bounds	src/i1v_kept.c	17	18	writes `m[0][i]`, whose second index may be outside `m[0]`
+181	assert.failed	permission	src/i1v_kept.c	17	18	writes `m[0][i]` without owning it: a callee may have kept its object
+184	assert.failed	overflow	src/i1v_kept.c	18	11	signed `int` addition may overflow
+186	assert.failed[insufficient.permission]	permission	src/i1v_kept.c	19	3	an iteration of this loop ends without the permission to the member `n` of every element of `v` that it began with
+187	assert.failed[insufficient.permission]	permission	src/i1v_kept.c	19	3	an iteration of this loop ends without the permission to the member `n` of every element of `v` that it began with
+188	assert.failed	permission	src/i1v_kept.c	19	3	an iteration of this loop ends without the permission to the member `n` of every element of `v` that it began with
+189	assert.failed[insufficient.permission]	permission	src/i1v_kept.c	19	3	an iteration of this loop ends without the permission to every cell of every row of every matrix of `v` that it began with
+190	assert.failed[insufficient.permission]	permission	src/i1v_kept.c	19	3	an iteration of this loop ends without the permission to every cell of every row of every matrix of `v` that it began with
+191	assert.failed	permission	src/i1v_kept.c	14	31	this loop invariant reads `m[1][1]`, which this loop does not hold
+193	assert.failed	out-of-bounds	src/i1v_kept.c	20	19	reads `v[0]`, whose index may be outside `v`
+194	assert.failed	out-of-bounds	src/i1v_kept.c	20	19	reads `m[1][1]`, whose first index may be outside `v[0].m`
+195	assert.failed	out-of-bounds	src/i1v_kept.c	20	19	reads `m[1][1]`, whose second index may be outside `m[1]`
+196	assert.failed	permission	src/i1v_kept.c	20	19	reads `m[1][1]` without owning it: a callee may have kept its object
+197	assert.failed	uninitialized	src/i1v_kept.c	20	19	`m[1][1]` may be read here before it is given a value
+198	assert.failed	overflow	src/i1v_kept.c	20	23	signed `int` subtraction may overflow
+200	assert.failed[insufficient.permission]	lifetime	src/i1v_kept.c	20	3	the address of an element of `v` may still be in use when its lifetime ends
+201	assert.failed[insufficient.permission]	lifetime	src/i1v_kept.c	20	3	the address of an element of `v` may still be in use when its lifetime ends
+202	assert.failed[insufficient.permission]	lifetime	src/i1v_kept.c	20	3	the address of an element of `v` may still be in use when its lifetime ends
+203	assert.failed[insufficient.permission]	lifetime	src/i1v_kept.c	20	3	the address of an element of `v` may still be in use when its lifetime ends
+204	assert.failed	lifetime	src/i1v_kept.c	20	3	the address of `v` may still be in use when its lifetime ends
+210	assert.failed	postcondition	src/i1v_kept.c	20	3	the postcondition of `f` may not hold	src/i1v_kept.c:8:this is the postcondition
+212	assert.failed[insufficient.permission]	lifetime	src/i1v_kept.c	21	1	the address of an element of `v` may still be in use when its lifetime ends
+213	assert.failed[insufficient.permission]	lifetime	src/i1v_kept.c	21	1	the address of an element of `v` may still be in use when its lifetime ends
+214	assert.failed[insufficient.permission]	lifetime	src/i1v_kept.c	21	1	the address of an element of `v` may still be in use when its lifetime ends
+215	assert.failed[insufficient.permission]	lifetime	src/i1v_kept.c	21	1	the address of an element of `v` may still be in use when its lifetime ends
+216	assert.failed	lifetime	src/i1v_kept.c	21	1	the address of `v` may still be in use when its lifetime ends
+222	assert.failed	missing-return	src/i1v_kept.c	21	1	control may reach the end of `f` without returning a value
+228	not.wellformed	internal	src/i1v_kept.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`

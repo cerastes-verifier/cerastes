@@ -1,0 +1,154 @@
+32	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+33	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+34	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+35	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+36	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+37	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+38	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+39	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+40	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+40	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+41	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+41	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+42	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+42	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+43	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+43	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+44	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+44	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+45	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+45	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+46	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+46	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+47	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+47	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+52	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+52	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+53	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+53	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+54	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+54	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+55	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+55	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+56	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+56	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+57	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+57	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+58	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+58	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+63	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	12	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+63	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+64	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	12	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+64	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+65	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	12	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+65	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+66	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	12	internal check: well-formedness of the trusted contract of program_start for `gm`
+66	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `gm`
+67	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	12	internal check: well-formedness of the trusted contract of program_start for `gm`
+67	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `gm`
+68	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	12	internal check: well-formedness of the trusted contract of program_start for `gm`
+68	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `gm`
+69	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	25	internal check: well-formedness of the trusted contract of program_start for `gm`
+69	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	25	internal check: Silicon's own check of the trusted contract of program_start for `gm`
+70	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	28	internal check: well-formedness of the trusted contract of program_start for `gm`
+70	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	28	internal check: Silicon's own check of the trusted contract of program_start for `gm`
+71	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	33	internal check: well-formedness of the trusted contract of program_start for `gm`
+71	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	33	internal check: Silicon's own check of the trusted contract of program_start for `gm`
+72	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	36	internal check: well-formedness of the trusted contract of program_start for `gm`
+72	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	36	internal check: Silicon's own check of the trusted contract of program_start for `gm`
+73	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	41	internal check: well-formedness of the trusted contract of program_start for `gm`
+73	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	41	internal check: Silicon's own check of the trusted contract of program_start for `gm`
+74	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	44	internal check: well-formedness of the trusted contract of program_start for `gm`
+74	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	44	internal check: Silicon's own check of the trusted contract of program_start for `gm`
+75	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	12	internal check: well-formedness of the trusted contract of program_start for `gm`
+75	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `gm`
+76	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gs`
+76	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+77	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gs`
+77	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+78	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gs`
+78	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+79	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gs`
+79	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+80	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gs`
+80	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+81	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gs`
+81	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+82	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gs`
+82	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+83	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gs`
+83	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+84	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gs`
+84	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+89	not.wellformed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	5	5	internal check: well-formedness of the contract of `main`
+89	postcondition.violated	internal	build/audit-L3/pa/a4_gmatrix_beside.c	5	5	internal check: Silicon's own check of the postcondition of `main`
+117	call.precondition	internal	build/audit-L3/pa/a4_gmatrix_beside.c	5	5	internal check: Silicon's own check of the call of program_start
+120	call.precondition	internal	build/audit-L3/pa/a4_gmatrix_beside.c	7	12	internal check: Silicon's own check of the allocation of `s`
+121	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	7	18	writes `s.a[0]`, whose index may be outside `s.a`
+123	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	7	18	writes `s.a[0]` without owning it: a callee may have kept its object
+126	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	7	21	writes `s.a[1]`, whose index may be outside `s.a`
+128	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	7	21	writes `s.a[1]` without owning it: a callee may have kept its object
+131	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	7	24	writes `s.a[2]`, whose index may be outside `s.a`
+133	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	7	24	writes `s.a[2]` without owning it: a callee may have kept its object
+136	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	7	27	writes `s.a[3]`, whose index may be outside `s.a`
+138	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	7	27	writes `s.a[3]` without owning it: a callee may have kept its object
+141	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	7	30	writes `s.a[4]`, whose index may be outside `s.a`
+143	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	7	30	writes `s.a[4]` without owning it: a callee may have kept its object
+147	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	7	34	writes `s.n` without owning it: the object it points to may have ended
+150	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	reads `gs[1]`, whose index may be outside `gs`
+151	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	reads `gs[1].n` without owning it: the object it points to may have ended
+152	assert.failed	uninitialized	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	`gs[1].n` may be read here before it is given a value
+154	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	writes `gs[0]`, whose index may be outside `gs`
+156	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	writes `gs[0].n` without owning it: the object it points to may have ended
+159	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	reads `gs[0]`, whose index may be outside `gs`
+160	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	reads `gs[1]`, whose index may be outside `gs`
+166	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	copies `gs[1].a`, whose elements the function may not hold (a callee may have kept them)
+167	assert.failed[insufficient.permission]	permission	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	copies `gs[1].a`, whose elements the function may not hold (a callee may have kept them)
+168	assert.failed[insufficient.permission]	permission	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	copies `gs[1].a`, whose elements the function may not hold (a callee may have kept them)
+169	assert.failed	uninitialized	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	copies `gs[1]`, whose member `gs[1].a` may hold an element without a value
+170	assert.failed[insufficient.permission]	permission	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	writes `gs[0].a` without owning every element of it: the object it belongs to may have ended
+171	assert.failed[insufficient.permission]	permission	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	writes `gs[0].a` without owning every element of it: the object it belongs to may have ended
+172	assert.failed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: the two arrays of a copy are distinct blocks
+173	call.precondition	internal	build/audit-L3/pa/a4_gmatrix_beside.c	8	9	internal check: Silicon's own check of the copy of an array member
+174	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	9	9	reads `s.n` without owning it: the object it points to may have ended
+175	assert.failed	uninitialized	build/audit-L3/pa/a4_gmatrix_beside.c	9	9	`s.n` may be read here before it is given a value
+177	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	9	9	writes `gs[1]`, whose index may be outside `gs`
+179	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	9	9	writes `gs[1].n` without owning it: the object it points to may have ended
+182	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	9	9	reads `gs[1]`, whose index may be outside `gs`
+187	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	9	9	copies `s.a`, whose elements the function may not hold (a callee may have kept them)
+188	assert.failed[insufficient.permission]	permission	build/audit-L3/pa/a4_gmatrix_beside.c	9	9	copies `s.a`, whose elements the function may not hold (a callee may have kept them)
+189	assert.failed[insufficient.permission]	permission	build/audit-L3/pa/a4_gmatrix_beside.c	9	9	copies `s.a`, whose elements the function may not hold (a callee may have kept them)
+190	assert.failed	uninitialized	build/audit-L3/pa/a4_gmatrix_beside.c	9	9	copies `s`, whose member `s.a` may hold an element without a value
+191	assert.failed[insufficient.permission]	permission	build/audit-L3/pa/a4_gmatrix_beside.c	9	9	writes `gs[1].a` without owning every element of it: the object it belongs to may have ended
+192	assert.failed[insufficient.permission]	permission	build/audit-L3/pa/a4_gmatrix_beside.c	9	9	writes `gs[1].a` without owning every element of it: the object it belongs to may have ended
+193	assert.failed	internal	build/audit-L3/pa/a4_gmatrix_beside.c	9	9	internal check: the two arrays of a copy are distinct blocks
+194	call.precondition	internal	build/audit-L3/pa/a4_gmatrix_beside.c	9	9	internal check: Silicon's own check of the copy of an array member
+195	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	10	12	writes `gm[1][0]`, whose first index may be outside `gm`
+196	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	10	12	writes `gm[1][0]`, whose second index may be outside `gm[1]`
+197	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	10	19	reads `gm[2][1]`, whose first index may be outside `gm`
+198	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	10	19	reads `gm[2][1]`, whose second index may be outside `gm[2]`
+199	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	10	19	reads `gm[2][1]` without owning it: a callee may have kept its object
+200	assert.failed	uninitialized	build/audit-L3/pa/a4_gmatrix_beside.c	10	19	`gm[2][1]` may be read here before it is given a value
+201	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	10	28	reads `s.a[4]`, whose index may be outside `s.a`
+202	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	10	28	reads `s.a[4]` without owning it: a callee may have kept its object
+203	assert.failed	uninitialized	build/audit-L3/pa/a4_gmatrix_beside.c	10	28	`s.a[4]` may be read here before it is given a value
+204	assert.failed	overflow	build/audit-L3/pa/a4_gmatrix_beside.c	10	23	signed `int` addition may overflow
+206	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	10	12	writes `gm[1][0]` without owning it: a callee may have kept its object
+209	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	11	23	reads `gm[1][0]`, whose first index may be outside `gm`
+210	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	11	23	reads `gm[1][0]`, whose second index may be outside `gm[1]`
+211	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	11	23	reads `gm[1][0]` without owning it: a callee may have kept its object
+212	assert.failed	uninitialized	build/audit-L3/pa/a4_gmatrix_beside.c	11	23	`gm[1][0]` may be read here before it is given a value
+213	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	11	43	reads `gs[1]`, whose index may be outside `gs`
+214	assert.failed	out-of-bounds	build/audit-L3/pa/a4_gmatrix_beside.c	11	43	reads `a[4]`, whose index may be outside `gs[1].a`
+215	assert.failed	permission	build/audit-L3/pa/a4_gmatrix_beside.c	11	43	reads `a[4]` without owning it: the object it points to may have ended
+216	assert.failed	uninitialized	build/audit-L3/pa/a4_gmatrix_beside.c	11	43	`a[4]` may be read here before it is given a value
+217	assert.failed	check	build/audit-L3/pa/a4_gmatrix_beside.c	11	52	this `check` may not hold
+219	assert.failed	lifetime	build/audit-L3/pa/a4_gmatrix_beside.c	12	3	the address of `s.n` may still be in use when its lifetime ends
+221	assert.failed[insufficient.permission]	lifetime	build/audit-L3/pa/a4_gmatrix_beside.c	12	3	the address of an element of `s.a` may still be in use when its lifetime ends
+222	assert.failed[insufficient.permission]	lifetime	build/audit-L3/pa/a4_gmatrix_beside.c	12	3	the address of an element of `s.a` may still be in use when its lifetime ends
+223	assert.failed	lifetime	build/audit-L3/pa/a4_gmatrix_beside.c	12	3	the address of `s` may still be in use when its lifetime ends
+229	assert.failed	lifetime	build/audit-L3/pa/a4_gmatrix_beside.c	13	1	the address of `s.n` may still be in use when its lifetime ends
+231	assert.failed[insufficient.permission]	lifetime	build/audit-L3/pa/a4_gmatrix_beside.c	13	1	the address of an element of `s.a` may still be in use when its lifetime ends
+232	assert.failed[insufficient.permission]	lifetime	build/audit-L3/pa/a4_gmatrix_beside.c	13	1	the address of an element of `s.a` may still be in use when its lifetime ends
+233	assert.failed	lifetime	build/audit-L3/pa/a4_gmatrix_beside.c	13	1	the address of `s` may still be in use when its lifetime ends
+238	assert.failed	missing-return	build/audit-L3/pa/a4_gmatrix_beside.c	13	1	control may reach the end of `main` without returning a value

@@ -416,7 +416,11 @@ that no line of the test moves. It is for a test that names what only one C libr
 `__nothrow__` changes): every other test must give the same outcome on both platforms. The eight
 tagged in S5 are `platform: macos`: `tests/scalar/negative/reject_assert_shape_{no_not,second_arg,third}.c`,
 `reject_enum_system.c`, `reject_enum_system_use.c`, `reject_global_system_const.c`,
-`reject_noreturn_not_first.c` and `reject_quick_exit_user_declared.c`.
+`reject_noreturn_not_first.c` and `reject_quick_exit_user_declared.c`. Four more (M4.5e1e2, question 395)
+are the `assert` rows of `tests/memory/negative/matrix_row_truth_const{,_c}`, in
+`matrix_row_truth_const_assert_{linux,macos}.cpp` and `matrix_row_truth_const_assert_c_{linux,macos}.c`: `assert` is
+the platform's own macro, so what the front end folds from it (and the tag of the rejection, which both platforms
+give) differs between macOS and glibc, and each platform has its own file with its own tags.
 
 ### Categories for C and C++ tests
 

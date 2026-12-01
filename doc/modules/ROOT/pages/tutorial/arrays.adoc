@@ -247,7 +247,8 @@ the bounds `i < 2` and `j < 3` make both index checks hold. With `+j <= 3+` as t
 loop's condition the read is reported (`out-of-bounds`: the message reads `m[i][j]`,
 whose second index may be outside `m[i]`), although `m[0][3]` would land on `m[1][0]` in memory:
 a row ends where its type says it does. xref:memory.adoc#arrays-of-arrays[Arrays of
-arrays] has the rules, and how a function takes a matrix as a parameter.
+arrays] has the rules, how a function takes a matrix as a parameter, and what a third
+dimension adds (`int c[2][3][4]`, checked one index at a time in the same way).
 
 == What is next
 

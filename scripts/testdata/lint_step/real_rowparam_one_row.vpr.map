@@ -1,0 +1,55 @@
+30	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	2	6	internal check: well-formedness of the contract of `w13`
+31	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	2	6	internal check: well-formedness of the contract of `w13`
+32	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	2	6	internal check: well-formedness of the contract of `w13`
+33	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	3	5	internal check: well-formedness of the contract of `w13`
+34	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	3	5	internal check: well-formedness of the contract of `w13`
+35	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	3	5	internal check: well-formedness of the contract of `w13`
+36	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	3	5	internal check: well-formedness of the contract of `w13`
+37	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	3	5	internal check: well-formedness of the contract of `w13`
+38	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	3	5	internal check: well-formedness of the contract of `w13`
+39	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	3	5	internal check: well-formedness of the contract of `w13`
+40	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	3	5	internal check: well-formedness of the contract of `w13`
+41	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	3	5	internal check: well-formedness of the contract of `w13`
+42	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	3	5	internal check: well-formedness of the contract of `w13`
+43	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	3	5	internal check: well-formedness of the contract of `w13`
+44	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: well-formedness of the contract of `w13`
+44	postcondition.violated	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: Silicon's own check of the postcondition of `w13`
+45	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: well-formedness of the contract of `w13`
+45	postcondition.violated	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: Silicon's own check of the postcondition of `w13`
+46	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: well-formedness of the contract of `w13`
+46	postcondition.violated	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: Silicon's own check of the postcondition of `w13`
+47	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: well-formedness of the contract of `w13`
+47	postcondition.violated	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: Silicon's own check of the postcondition of `w13`
+48	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: well-formedness of the contract of `w13`
+48	postcondition.violated	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: Silicon's own check of the postcondition of `w13`
+49	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: well-formedness of the contract of `w13`
+49	postcondition.violated	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: Silicon's own check of the postcondition of `w13`
+50	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: well-formedness of the contract of `w13`
+50	postcondition.violated	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: Silicon's own check of the postcondition of `w13`
+51	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: well-formedness of the contract of `w13`
+51	postcondition.violated	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: Silicon's own check of the postcondition of `w13`
+52	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: well-formedness of the contract of `w13`
+52	postcondition.violated	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: Silicon's own check of the postcondition of `w13`
+53	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: well-formedness of the contract of `w13`
+53	postcondition.violated	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: Silicon's own check of the postcondition of `w13`
+54	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: well-formedness of the contract of `w13`
+54	postcondition.violated	internal	build/e1e2e-g4/h3/h3c.c	4	5	internal check: Silicon's own check of the postcondition of `w13`
+62	assert.failed	null-dereference	build/e1e2e-g4/h3/h3c.c	6	14	dereferences `a`, which may be null
+63	assert.failed	lifetime	build/e1e2e-g4/h3/h3c.c	6	14	uses `a` after the object it points to may have ended
+64	assert.failed	out-of-bounds	build/e1e2e-g4/h3/h3c.c	6	14	writes `a[1][0][2]`, whose first index may be outside the object `a` points into
+65	assert.failed	out-of-bounds	build/e1e2e-g4/h3/h3c.c	6	14	writes `a[1][0][2]`, whose second index may be outside `a[1]`
+66	assert.failed	out-of-bounds	build/e1e2e-g4/h3/h3c.c	6	14	writes `a[1][0][2]`, whose third index may be outside `a[1][0]`
+68	assert.failed	permission	build/e1e2e-g4/h3/h3c.c	6	14	writes `a[1][0][2]` without owning it: the object it points to may have ended
+71	assert.failed[insufficient.permission]	permission	build/e1e2e-g4/h3/h3c.c	7	1	returns without owning `a[0..n)`, which its contract promises	build/e1e2e-g4/h3/h3c.c:4:this is the postcondition
+72	assert.failed[insufficient.permission]	permission	build/e1e2e-g4/h3/h3c.c	7	1	returns without owning `a[0..n)`, which its contract promises	build/e1e2e-g4/h3/h3c.c:4:this is the postcondition
+73	assert.failed	permission	build/e1e2e-g4/h3/h3c.c	7	1	returns without owning `a[0..n)`, which its contract promises	build/e1e2e-g4/h3/h3c.c:4:this is the postcondition
+74	assert.failed	permission	build/e1e2e-g4/h3/h3c.c	7	1	returns without owning `a[0..n)`, which its contract promises	build/e1e2e-g4/h3/h3c.c:4:this is the postcondition
+75	assert.failed	permission	build/e1e2e-g4/h3/h3c.c	7	1	returns without owning `a[0..n)`, which its contract promises	build/e1e2e-g4/h3/h3c.c:4:this is the postcondition
+76	assert.failed	permission	build/e1e2e-g4/h3/h3c.c	7	1	returns without owning `a[0..n)`, which its contract promises	build/e1e2e-g4/h3/h3c.c:4:this is the postcondition
+77	assert.failed	permission	build/e1e2e-g4/h3/h3c.c	7	1	returns without owning `a[0..n)`, which its contract promises	build/e1e2e-g4/h3/h3c.c:4:this is the postcondition
+78	assert.failed	postcondition	build/e1e2e-g4/h3/h3c.c	7	1	the postcondition of `w13` may not hold	build/e1e2e-g4/h3/h3c.c:4:this is the postcondition
+84	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	2	6	internal check: well-formedness of the contract of `w13 (well-formedness)`
+85	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	2	6	internal check: well-formedness of the contract of `w13 (well-formedness)`
+86	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	2	6	internal check: well-formedness of the contract of `w13 (well-formedness)`
+87	not.wellformed	internal	build/e1e2e-g4/h3/h3c.c	2	6	internal check: well-formedness of the contract of `w13 (well-formedness)`
+90	assert.failed	permission	build/e1e2e-g4/h3/h3c.c	4	58	the contract of `w13` reads `a[1][0][2]` without owning it

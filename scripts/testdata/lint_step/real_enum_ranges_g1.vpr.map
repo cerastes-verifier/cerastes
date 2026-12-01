@@ -1,0 +1,93 @@
+50	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	11	5	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+50	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	11	5	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+51	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	11	5	internal check: well-formedness of the trusted contract of program_start for `gi`
+51	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	11	5	internal check: Silicon's own check of the trusted contract of program_start for `gi`
+52	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	12	11	internal check: well-formedness of the trusted contract of program_start for `gll`
+52	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	12	11	internal check: Silicon's own check of the trusted contract of program_start for `gll`
+53	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	13	6	internal check: well-formedness of the trusted contract of program_start for `gc`
+53	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	13	6	internal check: Silicon's own check of the trusted contract of program_start for `gc`
+54	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	14	16	internal check: well-formedness of the trusted contract of program_start for `gus`
+54	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	14	16	internal check: Silicon's own check of the trusted contract of program_start for `gus`
+55	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	15	7	internal check: well-formedness of the trusted contract of program_start for `ge`
+55	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	15	7	internal check: Silicon's own check of the trusted contract of program_start for `ge`
+56	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	16	6	internal check: well-formedness of the trusted contract of program_start for `gb`
+56	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	16	6	internal check: Silicon's own check of the trusted contract of program_start for `gb`
+57	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	17	5	internal check: well-formedness of the trusted contract of program_start for `ga`
+57	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	17	5	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+58	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	17	5	internal check: well-formedness of the trusted contract of program_start for `ga`
+58	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	17	5	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+59	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	17	5	internal check: well-formedness of the trusted contract of program_start for `ga`
+59	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	17	5	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+60	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	17	5	internal check: well-formedness of the trusted contract of program_start for `ga`
+60	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	17	5	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+61	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	17	5	internal check: well-formedness of the trusted contract of program_start for `ga`
+61	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	17	5	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+62	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	18	11	internal check: well-formedness of the trusted contract of program_start for `gla`
+62	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	18	11	internal check: Silicon's own check of the trusted contract of program_start for `gla`
+63	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	18	11	internal check: well-formedness of the trusted contract of program_start for `gla`
+63	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	18	11	internal check: Silicon's own check of the trusted contract of program_start for `gla`
+64	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	18	11	internal check: well-formedness of the trusted contract of program_start for `gla`
+64	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	18	11	internal check: Silicon's own check of the trusted contract of program_start for `gla`
+65	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	18	11	internal check: well-formedness of the trusted contract of program_start for `gla`
+65	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	18	11	internal check: Silicon's own check of the trusted contract of program_start for `gla`
+66	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	18	11	internal check: well-formedness of the trusted contract of program_start for `gla`
+66	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	18	11	internal check: Silicon's own check of the trusted contract of program_start for `gla`
+67	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	19	7	internal check: well-formedness of the trusted contract of program_start for `gea`
+67	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	19	7	internal check: Silicon's own check of the trusted contract of program_start for `gea`
+68	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	19	7	internal check: well-formedness of the trusted contract of program_start for `gea`
+68	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	19	7	internal check: Silicon's own check of the trusted contract of program_start for `gea`
+69	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	19	7	internal check: well-formedness of the trusted contract of program_start for `gea`
+69	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	19	7	internal check: Silicon's own check of the trusted contract of program_start for `gea`
+70	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	19	7	internal check: well-formedness of the trusted contract of program_start for `gea`
+70	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	19	7	internal check: Silicon's own check of the trusted contract of program_start for `gea`
+71	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	19	7	internal check: well-formedness of the trusted contract of program_start for `gea`
+71	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	19	7	internal check: Silicon's own check of the trusted contract of program_start for `gea`
+72	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	20	3	internal check: well-formedness of the trusted contract of program_start for `gs`
+72	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	20	3	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+77	not.wellformed	internal	build/audit-A1/lintsrc/G1.cpp	22	5	internal check: well-formedness of the contract of `main`
+77	postcondition.violated	internal	build/audit-A1/lintsrc/G1.cpp	22	5	internal check: Silicon's own check of the postcondition of `main`
+83	call.precondition	internal	build/audit-A1/lintsrc/G1.cpp	22	5	internal check: Silicon's own check of the call of program_start
+87	assert.failed	null-dereference	build/audit-A1/lintsrc/G1.cpp	24	18	dereferences `&gi`, which may be null
+88	assert.failed	permission	build/audit-A1/lintsrc/G1.cpp	24	18	reads `gi` without owning it: `main` needs `reads(gi)` or `owns(gi)` in its contract
+89	assert.failed	uninitialized	build/audit-A1/lintsrc/G1.cpp	24	18	`gi` may be read here before it is given a value
+90	assert.failed	null-dereference	build/audit-A1/lintsrc/G1.cpp	24	38	dereferences `&gll`, which may be null
+91	assert.failed	permission	build/audit-A1/lintsrc/G1.cpp	24	38	reads `gll` without owning it: `main` needs `reads(gll)` or `owns(gll)` in its contract
+92	assert.failed	uninitialized	build/audit-A1/lintsrc/G1.cpp	24	38	`gll` may be read here before it is given a value
+93	assert.failed	overflow	build/audit-A1/lintsrc/G1.cpp	24	45	negating the smallest value of `long long` overflows
+94	assert.failed	overflow	build/audit-A1/lintsrc/G1.cpp	24	68	signed `long long` subtraction may overflow
+95	assert.failed	null-dereference	build/audit-A1/lintsrc/G1.cpp	24	75	dereferences `&gus`, which may be null
+96	assert.failed	permission	build/audit-A1/lintsrc/G1.cpp	24	75	reads `gus` without owning it: `main` needs `reads(gus)` or `owns(gus)` in its contract
+97	assert.failed	uninitialized	build/audit-A1/lintsrc/G1.cpp	24	75	`gus` may be read here before it is given a value
+98	assert.failed	out-of-bounds	build/audit-A1/lintsrc/G1.cpp	24	93	reads `ga[1]`, whose index may be outside `ga`
+99	assert.failed	permission	build/audit-A1/lintsrc/G1.cpp	24	93	reads `ga[1]` without owning it: `main` needs `reads(ga)` or `owns(ga)` in its contract
+100	assert.failed	uninitialized	build/audit-A1/lintsrc/G1.cpp	24	93	`ga[1]` may be read here before it is given a value
+101	assert.failed	permission	build/audit-A1/lintsrc/G1.cpp	24	116	reads `gs.x` without owning it: `main` needs `reads(gs.x)` or `owns(gs.x)` in its contract
+102	assert.failed	uninitialized	build/audit-A1/lintsrc/G1.cpp	24	116	`gs.x` may be read here before it is given a value
+103	assert.failed	out-of-bounds	build/audit-A1/lintsrc/G1.cpp	24	150	reads `gla[1]`, whose index may be outside `gla`
+104	assert.failed	permission	build/audit-A1/lintsrc/G1.cpp	24	150	reads `gla[1]` without owning it: `main` needs `reads(gla)` or `owns(gla)` in its contract
+105	assert.failed	uninitialized	build/audit-A1/lintsrc/G1.cpp	24	150	`gla[1]` may be read here before it is given a value
+106	assert.failed	check	build/audit-A1/lintsrc/G1.cpp	24	3	this `check` may not hold
+107	assert.failed	null-dereference	build/audit-A1/lintsrc/G1.cpp	25	18	dereferences `&ge`, which may be null
+108	assert.failed	permission	build/audit-A1/lintsrc/G1.cpp	25	18	reads `ge` without owning it: `main` needs `reads(ge)` or `owns(ge)` in its contract
+109	assert.failed	uninitialized	build/audit-A1/lintsrc/G1.cpp	25	18	`ge` may be read here before it is given a value
+110	assert.failed	null-dereference	build/audit-A1/lintsrc/G1.cpp	25	31	dereferences `&ge`, which may be null
+111	assert.failed	permission	build/audit-A1/lintsrc/G1.cpp	25	31	reads `ge` without owning it: `main` needs `reads(ge)` or `owns(ge)` in its contract
+112	assert.failed	uninitialized	build/audit-A1/lintsrc/G1.cpp	25	31	`ge` may be read here before it is given a value
+113	assert.failed	null-dereference	build/audit-A1/lintsrc/G1.cpp	25	46	dereferences `&ge`, which may be null
+114	assert.failed	permission	build/audit-A1/lintsrc/G1.cpp	25	46	reads `ge` without owning it: `main` needs `reads(ge)` or `owns(ge)` in its contract
+115	assert.failed	uninitialized	build/audit-A1/lintsrc/G1.cpp	25	46	`ge` may be read here before it is given a value
+116	assert.failed	null-dereference	build/audit-A1/lintsrc/G1.cpp	25	60	dereferences `&gb`, which may be null
+117	assert.failed	permission	build/audit-A1/lintsrc/G1.cpp	25	60	reads `gb` without owning it: `main` needs `reads(gb)` or `owns(gb)` in its contract
+118	assert.failed	uninitialized	build/audit-A1/lintsrc/G1.cpp	25	60	`gb` may be read here before it is given a value
+119	assert.failed	null-dereference	build/audit-A1/lintsrc/G1.cpp	25	66	dereferences `&gc`, which may be null
+120	assert.failed	permission	build/audit-A1/lintsrc/G1.cpp	25	66	reads `gc` without owning it: `main` needs `reads(gc)` or `owns(gc)` in its contract
+121	assert.failed	uninitialized	build/audit-A1/lintsrc/G1.cpp	25	66	`gc` may be read here before it is given a value
+122	assert.failed	out-of-bounds	build/audit-A1/lintsrc/G1.cpp	25	80	reads `gea[1]`, whose index may be outside `gea`
+123	assert.failed	permission	build/audit-A1/lintsrc/G1.cpp	25	80	reads `gea[1]` without owning it: `main` needs `reads(gea)` or `owns(gea)` in its contract
+124	assert.failed	uninitialized	build/audit-A1/lintsrc/G1.cpp	25	80	`gea[1]` may be read here before it is given a value
+125	assert.failed	permission	build/audit-A1/lintsrc/G1.cpp	25	96	reads `gs.e` without owning it: `main` needs `reads(gs.e)` or `owns(gs.e)` in its contract
+126	assert.failed	uninitialized	build/audit-A1/lintsrc/G1.cpp	25	96	`gs.e` may be read here before it is given a value
+127	assert.failed	permission	build/audit-A1/lintsrc/G1.cpp	25	111	reads `gs.c` without owning it: `main` needs `reads(gs.c)` or `owns(gs.c)` in its contract
+128	assert.failed	uninitialized	build/audit-A1/lintsrc/G1.cpp	25	111	`gs.c` may be read here before it is given a value
+129	assert.failed	check	build/audit-A1/lintsrc/G1.cpp	25	3	this `check` may not hold
+132	assert.failed	missing-return	build/audit-A1/lintsrc/G1.cpp	27	1	control may reach the end of `main` without returning a value

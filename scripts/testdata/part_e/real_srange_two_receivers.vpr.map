@@ -1,0 +1,312 @@
+30	not.wellformed	internal	p1.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	not.wellformed	internal	p1.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	postcondition.violated	internal	p1.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+32	not.wellformed	internal	p1.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+32	postcondition.violated	internal	p1.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+33	not.wellformed	internal	p1.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	postcondition.violated	internal	p1.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+34	not.wellformed	internal	p1.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+34	postcondition.violated	internal	p1.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+35	not.wellformed	internal	p1.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+35	postcondition.violated	internal	p1.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+36	not.wellformed	internal	p1.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+36	postcondition.violated	internal	p1.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+37	not.wellformed	internal	p1.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+37	postcondition.violated	internal	p1.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+38	not.wellformed	internal	p1.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+38	postcondition.violated	internal	p1.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+39	not.wellformed	internal	p1.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+39	postcondition.violated	internal	p1.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+44	not.wellformed	internal	p1.c	28	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct Q`
+45	not.wellformed	internal	p1.c	28	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct Q`
+45	postcondition.violated	internal	p1.c	28	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct Q`
+46	not.wellformed	internal	p1.c	28	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct Q`
+46	postcondition.violated	internal	p1.c	28	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct Q`
+47	not.wellformed	internal	p1.c	28	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct Q`
+47	postcondition.violated	internal	p1.c	28	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct Q`
+48	not.wellformed	internal	p1.c	28	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct Q`
+48	postcondition.violated	internal	p1.c	28	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct Q`
+49	not.wellformed	internal	p1.c	28	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct Q`
+49	postcondition.violated	internal	p1.c	28	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct Q`
+50	not.wellformed	internal	p1.c	28	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct Q`
+50	postcondition.violated	internal	p1.c	28	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct Q`
+51	not.wellformed	internal	p1.c	28	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct Q`
+51	postcondition.violated	internal	p1.c	28	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct Q`
+52	not.wellformed	internal	p1.c	28	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct Q`
+52	postcondition.violated	internal	p1.c	28	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct Q`
+53	not.wellformed	internal	p1.c	28	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct Q`
+53	postcondition.violated	internal	p1.c	28	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct Q`
+58	not.wellformed	internal	p1.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+58	postcondition.violated	internal	p1.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+59	not.wellformed	internal	p1.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+59	postcondition.violated	internal	p1.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+60	not.wellformed	internal	p1.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+60	postcondition.violated	internal	p1.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+61	not.wellformed	internal	p1.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+61	postcondition.violated	internal	p1.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+62	not.wellformed	internal	p1.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+62	postcondition.violated	internal	p1.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+63	not.wellformed	internal	p1.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+63	postcondition.violated	internal	p1.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+64	not.wellformed	internal	p1.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+64	postcondition.violated	internal	p1.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+69	not.wellformed	internal	p1.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+69	postcondition.violated	internal	p1.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+70	not.wellformed	internal	p1.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+70	postcondition.violated	internal	p1.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+71	not.wellformed	internal	p1.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+71	postcondition.violated	internal	p1.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+72	not.wellformed	internal	p1.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+72	postcondition.violated	internal	p1.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+73	not.wellformed	internal	p1.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+73	postcondition.violated	internal	p1.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+74	not.wellformed	internal	p1.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+74	postcondition.violated	internal	p1.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+75	not.wellformed	internal	p1.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+75	postcondition.violated	internal	p1.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+80	not.wellformed	internal	p1.c	13	5	internal check: well-formedness of the contract of `two`
+81	not.wellformed	internal	p1.c	13	5	internal check: well-formedness of the contract of `two`
+82	not.wellformed	internal	p1.c	13	5	internal check: well-formedness of the contract of `two`
+83	not.wellformed	internal	p1.c	13	5	internal check: well-formedness of the contract of `two`
+84	not.wellformed	internal	p1.c	13	5	internal check: well-formedness of the contract of `two`
+85	not.wellformed	internal	p1.c	13	5	internal check: well-formedness of the contract of `two`
+86	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+87	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+88	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+89	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+90	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+91	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+92	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+93	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+94	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+95	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+96	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+97	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+98	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+99	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+100	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+101	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+102	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+103	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+104	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+105	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+106	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+107	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+108	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+109	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+110	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+111	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+112	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+113	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+114	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+115	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+116	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+117	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+118	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+119	not.wellformed	internal	p1.c	14	5	internal check: well-formedness of the contract of `two`
+120	not.wellformed	internal	p1.c	13	5	internal check: well-formedness of the contract of `two`
+120	postcondition.violated	internal	p1.c	13	5	internal check: Silicon's own check of the postcondition of `two`
+121	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+121	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+122	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+122	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+123	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+123	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+124	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+124	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+125	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+125	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+126	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+126	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+127	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+127	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+128	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+128	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+129	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+129	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+130	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+130	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+131	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+131	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+132	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+132	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+133	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+133	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+134	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+134	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+135	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+135	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+136	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+136	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+137	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+137	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+138	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+138	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+139	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+139	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+140	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+140	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+141	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+141	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+142	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+142	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+143	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+143	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+144	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+144	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+145	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+145	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+146	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+146	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+147	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+147	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+148	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+148	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+149	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+149	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+150	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+150	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+151	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+151	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+152	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+152	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+153	not.wellformed	internal	p1.c	15	5	internal check: well-formedness of the contract of `two`
+153	postcondition.violated	internal	p1.c	15	5	internal check: Silicon's own check of the postcondition of `two`
+167	assert.failed	null-dereference	p1.c	19	13	dereferences `p`, which may be null
+168	assert.failed	lifetime	p1.c	19	13	uses `p` after the object it points to may have ended
+169	assert.failed	out-of-bounds	p1.c	19	13	reads `p[0]` outside the object `p` points into
+170	assert.failed	out-of-bounds	p1.c	19	13	writes `a[2]`, whose index may be outside `p[0].a`
+172	assert.failed	permission	p1.c	19	13	writes `a[2]` without owning it: the object it points to may have ended
+175	assert.failed	null-dereference	p1.c	20	13	dereferences `q`, which may be null
+176	assert.failed	lifetime	p1.c	20	13	uses `q` after the object it points to may have ended
+177	assert.failed	out-of-bounds	p1.c	20	13	reads `q[0]` outside the object `q` points into
+178	assert.failed	out-of-bounds	p1.c	20	13	writes `a[1]`, whose index may be outside `q[0].a`
+180	assert.failed	permission	p1.c	20	13	writes `a[1]` without owning it: the object it points to may have ended
+183	assert.failed	null-dereference	p1.c	21	16	dereferences `p`, which may be null
+184	assert.failed	lifetime	p1.c	21	16	uses `p` after the object it points to may have ended
+185	assert.failed	out-of-bounds	p1.c	21	16	reads `p[0]` outside the object `p` points into
+186	assert.failed	out-of-bounds	p1.c	21	16	reads `a[2]`, whose index may be outside `p[0].a`
+187	assert.failed	permission	p1.c	21	16	reads `a[2]` without owning it: the object it points to may have ended
+188	assert.failed	uninitialized	p1.c	21	16	`a[2]` may be read here before it is given a value
+189	assert.failed	null-dereference	p1.c	21	28	dereferences `q`, which may be null
+190	assert.failed	lifetime	p1.c	21	28	uses `q` after the object it points to may have ended
+191	assert.failed	out-of-bounds	p1.c	21	28	reads `q[0]` outside the object `q` points into
+192	assert.failed	out-of-bounds	p1.c	21	28	reads `a[1]`, whose index may be outside `q[0].a`
+193	assert.failed	permission	p1.c	21	28	reads `a[1]` without owning it: the object it points to may have ended
+194	assert.failed	uninitialized	p1.c	21	28	`a[1]` may be read here before it is given a value
+195	assert.failed	overflow	p1.c	21	20	signed `int` addition may overflow
+197	assert.failed[insufficient.permission]	permission	p1.c	21	3	returns without owning `p[0..n)`, which its contract promises	p1.c:15:this is the postcondition
+198	assert.failed[insufficient.permission]	permission	p1.c	21	3	returns without owning `p[0..n)`, which its contract promises	p1.c:15:this is the postcondition
+199	assert.failed[insufficient.permission]	permission	p1.c	21	3	returns without owning `p[0..n)`, which its contract promises	p1.c:15:this is the postcondition
+200	assert.failed[insufficient.permission]	permission	p1.c	21	3	returns without owning `p[0..n)`, which its contract promises	p1.c:15:this is the postcondition
+201	assert.failed	permission	p1.c	21	3	returns without owning `p[0..n)`, which its contract promises	p1.c:15:this is the postcondition
+202	assert.failed	permission	p1.c	21	3	returns without owning `p[0..n)`, which its contract promises	p1.c:15:this is the postcondition
+203	assert.failed	permission	p1.c	21	3	returns without owning `p[0..n)`, which its contract promises	p1.c:15:this is the postcondition
+204	assert.failed	permission	p1.c	21	3	returns without owning `p[0..n)`, which its contract promises	p1.c:15:this is the postcondition
+205	assert.failed	permission	p1.c	21	3	returns without owning `p[0..n)`, which its contract promises	p1.c:15:this is the postcondition
+206	assert.failed	permission	p1.c	21	3	returns without owning `p[0..n)`, which its contract promises	p1.c:15:this is the postcondition
+207	assert.failed	permission	p1.c	21	3	returns without owning `p[0..n)`, which its contract promises	p1.c:15:this is the postcondition
+208	assert.failed[insufficient.permission]	permission	p1.c	21	3	returns without owning `q[0..m)`, which its contract promises	p1.c:15:this is the postcondition
+209	assert.failed[insufficient.permission]	permission	p1.c	21	3	returns without owning `q[0..m)`, which its contract promises	p1.c:15:this is the postcondition
+210	assert.failed[insufficient.permission]	permission	p1.c	21	3	returns without owning `q[0..m)`, which its contract promises	p1.c:15:this is the postcondition
+211	assert.failed[insufficient.permission]	permission	p1.c	21	3	returns without owning `q[0..m)`, which its contract promises	p1.c:15:this is the postcondition
+212	assert.failed	permission	p1.c	21	3	returns without owning `q[0..m)`, which its contract promises	p1.c:15:this is the postcondition
+213	assert.failed	permission	p1.c	21	3	returns without owning `q[0..m)`, which its contract promises	p1.c:15:this is the postcondition
+214	assert.failed	permission	p1.c	21	3	returns without owning `q[0..m)`, which its contract promises	p1.c:15:this is the postcondition
+215	assert.failed	permission	p1.c	21	3	returns without owning `q[0..m)`, which its contract promises	p1.c:15:this is the postcondition
+216	assert.failed	permission	p1.c	21	3	returns without owning `q[0..m)`, which its contract promises	p1.c:15:this is the postcondition
+217	assert.failed	permission	p1.c	21	3	returns without owning `q[0..m)`, which its contract promises	p1.c:15:this is the postcondition
+218	assert.failed	permission	p1.c	21	3	returns without owning `q[0..m)`, which its contract promises	p1.c:15:this is the postcondition
+219	assert.failed	postcondition	p1.c	21	3	the postcondition of `two` may not hold	p1.c:15:this is the postcondition
+221	assert.failed	missing-return	p1.c	22	1	control may reach the end of `two` without returning a value
+227	not.wellformed	internal	p1.c	24	5	internal check: well-formedness of the contract of `caller`
+227	postcondition.violated	internal	p1.c	24	5	internal check: Silicon's own check of the postcondition of `caller`
+228	not.wellformed	internal	p1.c	25	5	internal check: well-formedness of the contract of `caller`
+228	postcondition.violated	internal	p1.c	25	5	internal check: Silicon's own check of the postcondition of `caller`
+247	call.precondition	internal	p1.c	27	12	internal check: Silicon's own check of the allocation of `v`
+248	call.precondition	internal	p1.c	28	12	internal check: Silicon's own check of the allocation of `w`
+249	assert.failed	out-of-bounds	p1.c	27	21	writes `v[0]`, whose index may be outside `v`
+251	assert.failed	permission	p1.c	27	21	writes `v[0].n` without owning it: the object it points to may have ended
+254	assert.failed	out-of-bounds	p1.c	27	25	reads `v[0]`, whose index may be outside `v`
+255	assert.failed	out-of-bounds	p1.c	27	25	writes `v[0].a[0]`, whose index may be outside `v[0].a`
+257	assert.failed	permission	p1.c	27	25	writes `v[0].a[0]` without owning it: the object it points to may have ended
+260	assert.failed	out-of-bounds	p1.c	27	28	reads `v[0]`, whose index may be outside `v`
+261	assert.failed	out-of-bounds	p1.c	27	28	writes `v[0].a[1]`, whose index may be outside `v[0].a`
+263	assert.failed	permission	p1.c	27	28	writes `v[0].a[1]` without owning it: the object it points to may have ended
+266	assert.failed	out-of-bounds	p1.c	27	31	reads `v[0]`, whose index may be outside `v`
+267	assert.failed	out-of-bounds	p1.c	27	31	writes `v[0].a[2]`, whose index may be outside `v[0].a`
+269	assert.failed	permission	p1.c	27	31	writes `v[0].a[2]` without owning it: the object it points to may have ended
+272	assert.failed	out-of-bounds	p1.c	28	21	writes `w[0]`, whose index may be outside `w`
+274	assert.failed	permission	p1.c	28	21	writes `w[0].n` without owning it: the object it points to may have ended
+277	assert.failed	out-of-bounds	p1.c	28	25	reads `w[0]`, whose index may be outside `w`
+278	assert.failed	out-of-bounds	p1.c	28	25	writes `w[0].a[0]`, whose index may be outside `w[0].a`
+280	assert.failed	permission	p1.c	28	25	writes `w[0].a[0]` without owning it: the object it points to may have ended
+283	assert.failed	out-of-bounds	p1.c	28	28	reads `w[0]`, whose index may be outside `w`
+284	assert.failed	out-of-bounds	p1.c	28	28	writes `w[0].a[1]`, whose index may be outside `w[0].a`
+286	assert.failed	permission	p1.c	28	28	writes `w[0].a[1]` without owning it: the object it points to may have ended
+289	assert.failed	out-of-bounds	p1.c	29	14	forms `&v[0]` beyond one past the end of `v`
+290	assert.failed	out-of-bounds	p1.c	29	20	forms `&w[0]` beyond one past the end of `w`
+295	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `v[0..1)`, without owning it
+296	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `v[0..1)`, without owning it
+297	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `w[0..1)`, without owning it
+298	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `w[0..1)`, without owning it
+299	assert.failed	permission	p1.c	29	13	passes `v[0..1)` and `w[0..1)` to `two`, which may be one object, once to own it
+300	assert.failed	permission	p1.c	29	13	passes `v[0..1)` and `w[0..1)` to `two`, which may be one object, once to own it
+301	assert.failed	permission	p1.c	29	13	passes `v[0..1)` and `w[0..1)` to `two`, which may be one object, once to own it
+302	assert.failed	permission	p1.c	29	13	passes `v[0..1)` and `w[0..1)` to `two`, which may be one object, once to own it
+305	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `v[0..1)`, without owning it
+306	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `v[0..1)`, without owning it
+307	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `w[0..1)`, without owning it
+308	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `w[0..1)`, without owning it
+309	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `v[0..1)`, without owning it
+310	assert.failed[insufficient.permission]	permission	p1.c	29	13	calls `two`, which needs to own `v[0..1)`, without owning it (the member `n` of every element)
+311	assert.failed[insufficient.permission]	permission	p1.c	29	13	calls `two`, which needs to own `v[0..1)`, without owning it (the member `n` of every element)
+312	assert.failed	uninitialized	p1.c	29	13	passes `v` to `two`, whose parameter `p` needs the member `n` of every element of `p[0..n)` to have a value; it may not have one here
+313	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `v[0..1)`, without owning it (the member `n` of every element)
+314	assert.failed[insufficient.permission]	permission	p1.c	29	13	calls `two`, which needs to own `v[0..1)`, without owning it (the member `a` of every element)
+315	assert.failed[insufficient.permission]	permission	p1.c	29	13	calls `two`, which needs to own `v[0..1)`, without owning it (the member `a` of every element)
+316	assert.failed	uninitialized	p1.c	29	13	passes `v` to `two`, whose parameter `p` needs the member `a` of every element of `p[0..n)` to have a value; it may not have one here
+317	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `v[0..1)`, without owning it (the member `a` of every element)
+318	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `w[0..1)`, without owning it
+319	assert.failed[insufficient.permission]	permission	p1.c	29	13	calls `two`, which needs to own `w[0..1)`, without owning it (the member `n` of every element)
+320	assert.failed[insufficient.permission]	permission	p1.c	29	13	calls `two`, which needs to own `w[0..1)`, without owning it (the member `n` of every element)
+321	assert.failed	uninitialized	p1.c	29	13	passes `w` to `two`, whose parameter `q` needs the member `n` of every element of `q[0..m)` to have a value; it may not have one here
+322	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `w[0..1)`, without owning it (the member `n` of every element)
+323	assert.failed[insufficient.permission]	permission	p1.c	29	13	calls `two`, which needs to own `w[0..1)`, without owning it (the member `a` of every element)
+324	assert.failed[insufficient.permission]	permission	p1.c	29	13	calls `two`, which needs to own `w[0..1)`, without owning it (the member `a` of every element)
+325	assert.failed	uninitialized	p1.c	29	13	passes `w` to `two`, whose parameter `q` needs the member `a` of every element of `q[0..m)` to have a value; it may not have one here
+326	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `w[0..1)`, without owning it (the member `a` of every element)
+327	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `v[0..1)`, without owning it
+328	assert.failed	permission	p1.c	29	13	calls `two`, which needs to own `w[0..1)`, without owning it
+329	assert.failed	precondition	p1.c	29	13	the precondition of `two` may not hold	p1.c:14:this is the requirement of `two`
+330	call.precondition	internal	p1.c	29	13	internal check: Silicon's own check of the precondition of `two`
+332	assert.failed[insufficient.permission]	lifetime	p1.c	29	3	the address of an element of `w` may still be in use when its lifetime ends
+333	assert.failed[insufficient.permission]	lifetime	p1.c	29	3	the address of an element of `w` may still be in use when its lifetime ends
+334	assert.failed[insufficient.permission]	lifetime	p1.c	29	3	the address of an element of `w` may still be in use when its lifetime ends
+335	assert.failed[insufficient.permission]	lifetime	p1.c	29	3	the address of an element of `w` may still be in use when its lifetime ends
+336	assert.failed	lifetime	p1.c	29	3	the address of `w` may still be in use when its lifetime ends
+342	assert.failed[insufficient.permission]	lifetime	p1.c	29	3	the address of an element of `v` may still be in use when its lifetime ends
+343	assert.failed[insufficient.permission]	lifetime	p1.c	29	3	the address of an element of `v` may still be in use when its lifetime ends
+344	assert.failed[insufficient.permission]	lifetime	p1.c	29	3	the address of an element of `v` may still be in use when its lifetime ends
+345	assert.failed[insufficient.permission]	lifetime	p1.c	29	3	the address of an element of `v` may still be in use when its lifetime ends
+346	assert.failed	lifetime	p1.c	29	3	the address of `v` may still be in use when its lifetime ends
+352	assert.failed	postcondition	p1.c	29	3	the postcondition of `caller` may not hold	p1.c:25:this is the postcondition
+354	assert.failed[insufficient.permission]	lifetime	p1.c	30	1	the address of an element of `w` may still be in use when its lifetime ends
+355	assert.failed[insufficient.permission]	lifetime	p1.c	30	1	the address of an element of `w` may still be in use when its lifetime ends
+356	assert.failed[insufficient.permission]	lifetime	p1.c	30	1	the address of an element of `w` may still be in use when its lifetime ends
+357	assert.failed[insufficient.permission]	lifetime	p1.c	30	1	the address of an element of `w` may still be in use when its lifetime ends
+358	assert.failed	lifetime	p1.c	30	1	the address of `w` may still be in use when its lifetime ends
+364	assert.failed[insufficient.permission]	lifetime	p1.c	30	1	the address of an element of `v` may still be in use when its lifetime ends
+365	assert.failed[insufficient.permission]	lifetime	p1.c	30	1	the address of an element of `v` may still be in use when its lifetime ends
+366	assert.failed[insufficient.permission]	lifetime	p1.c	30	1	the address of an element of `v` may still be in use when its lifetime ends
+367	assert.failed[insufficient.permission]	lifetime	p1.c	30	1	the address of an element of `v` may still be in use when its lifetime ends
+368	assert.failed	lifetime	p1.c	30	1	the address of `v` may still be in use when its lifetime ends
+374	assert.failed	missing-return	p1.c	30	1	control may reach the end of `caller` without returning a value
+380	not.wellformed	internal	p1.c	13	5	internal check: well-formedness of the contract of `two (well-formedness)`
+381	not.wellformed	internal	p1.c	13	5	internal check: well-formedness of the contract of `two (well-formedness)`
+382	not.wellformed	internal	p1.c	13	5	internal check: well-formedness of the contract of `two (well-formedness)`
+383	not.wellformed	internal	p1.c	13	5	internal check: well-formedness of the contract of `two (well-formedness)`
+384	not.wellformed	internal	p1.c	13	5	internal check: well-formedness of the contract of `two (well-formedness)`
+385	not.wellformed	internal	p1.c	13	5	internal check: well-formedness of the contract of `two (well-formedness)`
+386	not.wellformed	internal	p1.c	13	5	internal check: well-formedness of the contract of `two (well-formedness)`
+394	not.wellformed	internal	p1.c	24	5	internal check: well-formedness of the contract of `caller (well-formedness)`

@@ -1,0 +1,116 @@
+30	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+31	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+31	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+32	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+32	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+33	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+33	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+34	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+34	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+35	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+35	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+36	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+36	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+37	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+37	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+38	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+38	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+39	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+39	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+44	not.wellformed	internal	src/s04_init.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+44	postcondition.violated	internal	src/s04_init.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+45	not.wellformed	internal	src/s04_init.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+45	postcondition.violated	internal	src/s04_init.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+46	not.wellformed	internal	src/s04_init.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+46	postcondition.violated	internal	src/s04_init.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+47	not.wellformed	internal	src/s04_init.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+47	postcondition.violated	internal	src/s04_init.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+48	not.wellformed	internal	src/s04_init.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+48	postcondition.violated	internal	src/s04_init.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+49	not.wellformed	internal	src/s04_init.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+49	postcondition.violated	internal	src/s04_init.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+50	not.wellformed	internal	src/s04_init.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+50	postcondition.violated	internal	src/s04_init.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+51	not.wellformed	internal	src/s04_init.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+51	postcondition.violated	internal	src/s04_init.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+56	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+57	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+58	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+59	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+60	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+61	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+61	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+62	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+62	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+63	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+63	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+64	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+64	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+65	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+65	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+66	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+66	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+67	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+67	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+68	not.wellformed	internal	src/s04_init.c	10	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+68	postcondition.violated	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+73	not.wellformed	internal	src/s04_init.c	7	5	internal check: well-formedness of the contract of `f`
+73	postcondition.violated	internal	src/s04_init.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+74	not.wellformed	internal	src/s04_init.c	8	5	internal check: well-formedness of the contract of `f`
+74	postcondition.violated	internal	src/s04_init.c	8	5	internal check: Silicon's own check of the postcondition of `f`
+84	call.precondition	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the allocation of `v`
+85	call.precondition	internal	src/s04_init.c	10	12	internal check: Silicon's own check of the initialization of `v`
+86	assert.failed	out-of-bounds	src/s04_init.c	10	21	writes `v[0]`, whose index may be outside `v`
+88	assert.failed	permission	src/s04_init.c	10	21	writes `v[0].n` without owning it: the object it points to may have ended
+91	assert.failed	out-of-bounds	src/s04_init.c	10	26	reads `v[0]`, whose index may be outside `v`
+92	assert.failed	out-of-bounds	src/s04_init.c	10	26	writes `v[0].m[0][0]`, whose first index may be outside `v[0].m`
+93	assert.failed	out-of-bounds	src/s04_init.c	10	26	writes `v[0].m[0][0]`, whose second index may be outside `v[0].m[0]`
+95	assert.failed	permission	src/s04_init.c	10	26	writes `v[0].m[0][0]` without owning it: a callee may have kept its object
+98	assert.failed	out-of-bounds	src/s04_init.c	10	29	reads `v[0]`, whose index may be outside `v`
+99	assert.failed	out-of-bounds	src/s04_init.c	10	29	writes `v[0].m[0][1]`, whose first index may be outside `v[0].m`
+100	assert.failed	out-of-bounds	src/s04_init.c	10	29	writes `v[0].m[0][1]`, whose second index may be outside `v[0].m[0]`
+102	assert.failed	permission	src/s04_init.c	10	29	writes `v[0].m[0][1]` without owning it: a callee may have kept its object
+105	assert.failed	out-of-bounds	src/s04_init.c	10	34	reads `v[0]`, whose index may be outside `v`
+106	assert.failed	out-of-bounds	src/s04_init.c	10	34	writes `v[0].m[1][0]`, whose first index may be outside `v[0].m`
+107	assert.failed	out-of-bounds	src/s04_init.c	10	34	writes `v[0].m[1][0]`, whose second index may be outside `v[0].m[1]`
+109	assert.failed	permission	src/s04_init.c	10	34	writes `v[0].m[1][0]` without owning it: a callee may have kept its object
+112	assert.failed	out-of-bounds	src/s04_init.c	10	37	reads `v[0]`, whose index may be outside `v`
+113	assert.failed	out-of-bounds	src/s04_init.c	10	37	writes `v[0].m[1][1]`, whose first index may be outside `v[0].m`
+114	assert.failed	out-of-bounds	src/s04_init.c	10	37	writes `v[0].m[1][1]`, whose second index may be outside `v[0].m[1]`
+116	assert.failed	permission	src/s04_init.c	10	37	writes `v[0].m[1][1]` without owning it: a callee may have kept its object
+119	assert.failed	out-of-bounds	src/s04_init.c	10	44	writes `v[1]`, whose index may be outside `v`
+121	assert.failed	permission	src/s04_init.c	10	44	writes `v[1].n` without owning it: the object it points to may have ended
+124	assert.failed	out-of-bounds	src/s04_init.c	11	27	reads `v[0]`, whose index may be outside `v`
+125	assert.failed	out-of-bounds	src/s04_init.c	11	27	reads `m[1][0]`, whose first index may be outside `v[0].m`
+126	assert.failed	out-of-bounds	src/s04_init.c	11	27	reads `m[1][0]`, whose second index may be outside `m[1]`
+127	assert.failed	permission	src/s04_init.c	11	27	reads `m[1][0]` without owning it: a callee may have kept its object
+128	assert.failed	uninitialized	src/s04_init.c	11	27	`m[1][0]` may be read here before it is given a value
+129	assert.failed	check	src/s04_init.c	11	36	this `check` may not hold
+130	assert.failed	out-of-bounds	src/s04_init.c	12	22	reads `v[1]`, whose index may be outside `v`
+131	assert.failed	permission	src/s04_init.c	12	22	reads `v[1].n` without owning it: the object it points to may have ended
+132	assert.failed	uninitialized	src/s04_init.c	12	22	`v[1].n` may be read here before it is given a value
+133	assert.failed	check	src/s04_init.c	12	30	this `check` may not hold
+134	assert.failed	out-of-bounds	src/s04_init.c	13	27	reads `v[1]`, whose index may be outside `v`
+135	assert.failed	out-of-bounds	src/s04_init.c	13	27	reads `m[1][1]`, whose first index may be outside `v[1].m`
+136	assert.failed	out-of-bounds	src/s04_init.c	13	27	reads `m[1][1]`, whose second index may be outside `m[1]`
+137	assert.failed	permission	src/s04_init.c	13	27	reads `m[1][1]` without owning it: a callee may have kept its object
+138	assert.failed	uninitialized	src/s04_init.c	13	27	`m[1][1]` may be read here before it is given a value
+139	assert.failed	check	src/s04_init.c	13	36	this `check` may not hold
+140	assert.failed	out-of-bounds	src/s04_init.c	14	19	reads `v[1]`, whose index may be outside `v`
+141	assert.failed	out-of-bounds	src/s04_init.c	14	19	reads `m[0][0]`, whose first index may be outside `v[1].m`
+142	assert.failed	out-of-bounds	src/s04_init.c	14	19	reads `m[0][0]`, whose second index may be outside `m[0]`
+143	assert.failed	permission	src/s04_init.c	14	19	reads `m[0][0]` without owning it: a callee may have kept its object
+144	assert.failed	uninitialized	src/s04_init.c	14	19	`m[0][0]` may be read here before it is given a value
+146	assert.failed[insufficient.permission]	lifetime	src/s04_init.c	14	3	the address of an element of `v` may still be in use when its lifetime ends
+147	assert.failed[insufficient.permission]	lifetime	src/s04_init.c	14	3	the address of an element of `v` may still be in use when its lifetime ends
+148	assert.failed[insufficient.permission]	lifetime	src/s04_init.c	14	3	the address of an element of `v` may still be in use when its lifetime ends
+149	assert.failed[insufficient.permission]	lifetime	src/s04_init.c	14	3	the address of an element of `v` may still be in use when its lifetime ends
+150	assert.failed	lifetime	src/s04_init.c	14	3	the address of `v` may still be in use when its lifetime ends
+156	assert.failed	postcondition	src/s04_init.c	14	3	the postcondition of `f` may not hold	src/s04_init.c:8:this is the postcondition
+158	assert.failed[insufficient.permission]	lifetime	src/s04_init.c	15	1	the address of an element of `v` may still be in use when its lifetime ends
+159	assert.failed[insufficient.permission]	lifetime	src/s04_init.c	15	1	the address of an element of `v` may still be in use when its lifetime ends
+160	assert.failed[insufficient.permission]	lifetime	src/s04_init.c	15	1	the address of an element of `v` may still be in use when its lifetime ends
+161	assert.failed[insufficient.permission]	lifetime	src/s04_init.c	15	1	the address of an element of `v` may still be in use when its lifetime ends
+162	assert.failed	lifetime	src/s04_init.c	15	1	the address of `v` may still be in use when its lifetime ends
+168	assert.failed	missing-return	src/s04_init.c	15	1	control may reach the end of `f` without returning a value
+174	not.wellformed	internal	src/s04_init.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`

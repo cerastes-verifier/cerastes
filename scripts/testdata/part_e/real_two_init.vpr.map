@@ -1,0 +1,211 @@
+30	not.wellformed	internal	g2_two_init.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+31	not.wellformed	internal	g2_two_init.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+31	postcondition.violated	internal	g2_two_init.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+32	not.wellformed	internal	g2_two_init.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+32	postcondition.violated	internal	g2_two_init.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+33	not.wellformed	internal	g2_two_init.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+33	postcondition.violated	internal	g2_two_init.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+34	not.wellformed	internal	g2_two_init.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+34	postcondition.violated	internal	g2_two_init.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+35	not.wellformed	internal	g2_two_init.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+35	postcondition.violated	internal	g2_two_init.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+36	not.wellformed	internal	g2_two_init.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+36	postcondition.violated	internal	g2_two_init.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+37	not.wellformed	internal	g2_two_init.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+37	postcondition.violated	internal	g2_two_init.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+38	not.wellformed	internal	g2_two_init.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+38	postcondition.violated	internal	g2_two_init.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+39	not.wellformed	internal	g2_two_init.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+39	postcondition.violated	internal	g2_two_init.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+40	not.wellformed	internal	g2_two_init.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+40	postcondition.violated	internal	g2_two_init.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+41	not.wellformed	internal	g2_two_init.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+41	postcondition.violated	internal	g2_two_init.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+42	not.wellformed	internal	g2_two_init.c	8	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W2`
+42	postcondition.violated	internal	g2_two_init.c	8	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W2`
+47	not.wellformed	internal	g2_two_init.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+47	postcondition.violated	internal	g2_two_init.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+48	not.wellformed	internal	g2_two_init.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+48	postcondition.violated	internal	g2_two_init.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+49	not.wellformed	internal	g2_two_init.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+49	postcondition.violated	internal	g2_two_init.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+50	not.wellformed	internal	g2_two_init.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+50	postcondition.violated	internal	g2_two_init.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+51	not.wellformed	internal	g2_two_init.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+51	postcondition.violated	internal	g2_two_init.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+52	not.wellformed	internal	g2_two_init.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+52	postcondition.violated	internal	g2_two_init.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+53	not.wellformed	internal	g2_two_init.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+53	postcondition.violated	internal	g2_two_init.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+54	not.wellformed	internal	g2_two_init.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+54	postcondition.violated	internal	g2_two_init.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+55	not.wellformed	internal	g2_two_init.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+55	postcondition.violated	internal	g2_two_init.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+56	not.wellformed	internal	g2_two_init.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+56	postcondition.violated	internal	g2_two_init.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+57	not.wellformed	internal	g2_two_init.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+57	postcondition.violated	internal	g2_two_init.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+58	not.wellformed	internal	g2_two_init.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+58	postcondition.violated	internal	g2_two_init.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+59	not.wellformed	internal	g2_two_init.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W2`
+59	postcondition.violated	internal	g2_two_init.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W2`
+64	not.wellformed	internal	g2_two_init.c	5	5	internal check: well-formedness of the contract of `ok_init_two`
+64	postcondition.violated	internal	g2_two_init.c	5	5	internal check: Silicon's own check of the postcondition of `ok_init_two`
+65	not.wellformed	internal	g2_two_init.c	6	5	internal check: well-formedness of the contract of `ok_init_two`
+65	postcondition.violated	internal	g2_two_init.c	6	5	internal check: Silicon's own check of the postcondition of `ok_init_two`
+95	call.precondition	internal	g2_two_init.c	8	13	internal check: Silicon's own check of the allocation of `v`
+96	assert.failed	out-of-bounds	g2_two_init.c	8	22	writes `v[0]`, whose index may be outside `v`
+98	assert.failed	permission	g2_two_init.c	8	22	writes `v[0].n` without owning it: the object it points to may have ended
+101	assert.failed	out-of-bounds	g2_two_init.c	8	27	reads `v[0]`, whose index may be outside `v`
+102	assert.failed	out-of-bounds	g2_two_init.c	8	27	writes `v[0].m1[0][0]`, whose first index may be outside `v[0].m1`
+103	assert.failed	out-of-bounds	g2_two_init.c	8	27	writes `v[0].m1[0][0]`, whose second index may be outside `v[0].m1[0]`
+105	assert.failed	permission	g2_two_init.c	8	27	writes `v[0].m1[0][0]` without owning it: a callee may have kept its object
+108	assert.failed	out-of-bounds	g2_two_init.c	8	30	reads `v[0]`, whose index may be outside `v`
+109	assert.failed	out-of-bounds	g2_two_init.c	8	30	writes `v[0].m1[0][1]`, whose first index may be outside `v[0].m1`
+110	assert.failed	out-of-bounds	g2_two_init.c	8	30	writes `v[0].m1[0][1]`, whose second index may be outside `v[0].m1[0]`
+112	assert.failed	permission	g2_two_init.c	8	30	writes `v[0].m1[0][1]` without owning it: a callee may have kept its object
+115	assert.failed	out-of-bounds	g2_two_init.c	8	33	reads `v[0]`, whose index may be outside `v`
+116	assert.failed	out-of-bounds	g2_two_init.c	8	33	writes `v[0].m1[0][2]`, whose first index may be outside `v[0].m1`
+117	assert.failed	out-of-bounds	g2_two_init.c	8	33	writes `v[0].m1[0][2]`, whose second index may be outside `v[0].m1[0]`
+119	assert.failed	permission	g2_two_init.c	8	33	writes `v[0].m1[0][2]` without owning it: a callee may have kept its object
+122	assert.failed	out-of-bounds	g2_two_init.c	8	38	reads `v[0]`, whose index may be outside `v`
+123	assert.failed	out-of-bounds	g2_two_init.c	8	38	writes `v[0].m1[1][0]`, whose first index may be outside `v[0].m1`
+124	assert.failed	out-of-bounds	g2_two_init.c	8	38	writes `v[0].m1[1][0]`, whose second index may be outside `v[0].m1[1]`
+126	assert.failed	permission	g2_two_init.c	8	38	writes `v[0].m1[1][0]` without owning it: a callee may have kept its object
+129	assert.failed	out-of-bounds	g2_two_init.c	8	41	reads `v[0]`, whose index may be outside `v`
+130	assert.failed	out-of-bounds	g2_two_init.c	8	41	writes `v[0].m1[1][1]`, whose first index may be outside `v[0].m1`
+131	assert.failed	out-of-bounds	g2_two_init.c	8	41	writes `v[0].m1[1][1]`, whose second index may be outside `v[0].m1[1]`
+133	assert.failed	permission	g2_two_init.c	8	41	writes `v[0].m1[1][1]` without owning it: a callee may have kept its object
+136	assert.failed	out-of-bounds	g2_two_init.c	8	44	reads `v[0]`, whose index may be outside `v`
+137	assert.failed	out-of-bounds	g2_two_init.c	8	44	writes `v[0].m1[1][2]`, whose first index may be outside `v[0].m1`
+138	assert.failed	out-of-bounds	g2_two_init.c	8	44	writes `v[0].m1[1][2]`, whose second index may be outside `v[0].m1[1]`
+140	assert.failed	permission	g2_two_init.c	8	44	writes `v[0].m1[1][2]` without owning it: a callee may have kept its object
+143	assert.failed	out-of-bounds	g2_two_init.c	8	51	reads `v[0]`, whose index may be outside `v`
+144	assert.failed	out-of-bounds	g2_two_init.c	8	51	writes `v[0].m2[0][0]`, whose first index may be outside `v[0].m2`
+145	assert.failed	out-of-bounds	g2_two_init.c	8	51	writes `v[0].m2[0][0]`, whose second index may be outside `v[0].m2[0]`
+147	assert.failed	permission	g2_two_init.c	8	51	writes `v[0].m2[0][0]` without owning it: a callee may have kept its object
+150	assert.failed	out-of-bounds	g2_two_init.c	8	54	reads `v[0]`, whose index may be outside `v`
+151	assert.failed	out-of-bounds	g2_two_init.c	8	54	writes `v[0].m2[0][1]`, whose first index may be outside `v[0].m2`
+152	assert.failed	out-of-bounds	g2_two_init.c	8	54	writes `v[0].m2[0][1]`, whose second index may be outside `v[0].m2[0]`
+154	assert.failed	permission	g2_two_init.c	8	54	writes `v[0].m2[0][1]` without owning it: a callee may have kept its object
+157	assert.failed	out-of-bounds	g2_two_init.c	8	57	reads `v[0]`, whose index may be outside `v`
+158	assert.failed	out-of-bounds	g2_two_init.c	8	57	writes `v[0].m2[0][2]`, whose first index may be outside `v[0].m2`
+159	assert.failed	out-of-bounds	g2_two_init.c	8	57	writes `v[0].m2[0][2]`, whose second index may be outside `v[0].m2[0]`
+161	assert.failed	permission	g2_two_init.c	8	57	writes `v[0].m2[0][2]` without owning it: a callee may have kept its object
+164	assert.failed	out-of-bounds	g2_two_init.c	8	63	reads `v[0]`, whose index may be outside `v`
+165	assert.failed	out-of-bounds	g2_two_init.c	8	63	writes `v[0].m2[1][0]`, whose first index may be outside `v[0].m2`
+166	assert.failed	out-of-bounds	g2_two_init.c	8	63	writes `v[0].m2[1][0]`, whose second index may be outside `v[0].m2[1]`
+168	assert.failed	permission	g2_two_init.c	8	63	writes `v[0].m2[1][0]` without owning it: a callee may have kept its object
+171	assert.failed	out-of-bounds	g2_two_init.c	8	67	reads `v[0]`, whose index may be outside `v`
+172	assert.failed	out-of-bounds	g2_two_init.c	8	67	writes `v[0].m2[1][1]`, whose first index may be outside `v[0].m2`
+173	assert.failed	out-of-bounds	g2_two_init.c	8	67	writes `v[0].m2[1][1]`, whose second index may be outside `v[0].m2[1]`
+175	assert.failed	permission	g2_two_init.c	8	67	writes `v[0].m2[1][1]` without owning it: a callee may have kept its object
+178	assert.failed	out-of-bounds	g2_two_init.c	8	71	reads `v[0]`, whose index may be outside `v`
+179	assert.failed	out-of-bounds	g2_two_init.c	8	71	writes `v[0].m2[1][2]`, whose first index may be outside `v[0].m2`
+180	assert.failed	out-of-bounds	g2_two_init.c	8	71	writes `v[0].m2[1][2]`, whose second index may be outside `v[0].m2[1]`
+182	assert.failed	permission	g2_two_init.c	8	71	writes `v[0].m2[1][2]` without owning it: a callee may have kept its object
+185	assert.failed	out-of-bounds	g2_two_init.c	9	22	writes `v[1]`, whose index may be outside `v`
+187	assert.failed	permission	g2_two_init.c	9	22	writes `v[1].n` without owning it: the object it points to may have ended
+190	assert.failed	out-of-bounds	g2_two_init.c	9	28	reads `v[1]`, whose index may be outside `v`
+191	assert.failed	out-of-bounds	g2_two_init.c	9	28	writes `v[1].m1[0][0]`, whose first index may be outside `v[1].m1`
+192	assert.failed	out-of-bounds	g2_two_init.c	9	28	writes `v[1].m1[0][0]`, whose second index may be outside `v[1].m1[0]`
+194	assert.failed	permission	g2_two_init.c	9	28	writes `v[1].m1[0][0]` without owning it: a callee may have kept its object
+197	assert.failed	out-of-bounds	g2_two_init.c	9	32	reads `v[1]`, whose index may be outside `v`
+198	assert.failed	out-of-bounds	g2_two_init.c	9	32	writes `v[1].m1[0][1]`, whose first index may be outside `v[1].m1`
+199	assert.failed	out-of-bounds	g2_two_init.c	9	32	writes `v[1].m1[0][1]`, whose second index may be outside `v[1].m1[0]`
+201	assert.failed	permission	g2_two_init.c	9	32	writes `v[1].m1[0][1]` without owning it: a callee may have kept its object
+204	assert.failed	out-of-bounds	g2_two_init.c	9	36	reads `v[1]`, whose index may be outside `v`
+205	assert.failed	out-of-bounds	g2_two_init.c	9	36	writes `v[1].m1[0][2]`, whose first index may be outside `v[1].m1`
+206	assert.failed	out-of-bounds	g2_two_init.c	9	36	writes `v[1].m1[0][2]`, whose second index may be outside `v[1].m1[0]`
+208	assert.failed	permission	g2_two_init.c	9	36	writes `v[1].m1[0][2]` without owning it: a callee may have kept its object
+211	assert.failed	out-of-bounds	g2_two_init.c	9	42	reads `v[1]`, whose index may be outside `v`
+212	assert.failed	out-of-bounds	g2_two_init.c	9	42	writes `v[1].m1[1][0]`, whose first index may be outside `v[1].m1`
+213	assert.failed	out-of-bounds	g2_two_init.c	9	42	writes `v[1].m1[1][0]`, whose second index may be outside `v[1].m1[1]`
+215	assert.failed	permission	g2_two_init.c	9	42	writes `v[1].m1[1][0]` without owning it: a callee may have kept its object
+218	assert.failed	out-of-bounds	g2_two_init.c	9	46	reads `v[1]`, whose index may be outside `v`
+219	assert.failed	out-of-bounds	g2_two_init.c	9	46	writes `v[1].m1[1][1]`, whose first index may be outside `v[1].m1`
+220	assert.failed	out-of-bounds	g2_two_init.c	9	46	writes `v[1].m1[1][1]`, whose second index may be outside `v[1].m1[1]`
+222	assert.failed	permission	g2_two_init.c	9	46	writes `v[1].m1[1][1]` without owning it: a callee may have kept its object
+225	assert.failed	out-of-bounds	g2_two_init.c	9	50	reads `v[1]`, whose index may be outside `v`
+226	assert.failed	out-of-bounds	g2_two_init.c	9	50	writes `v[1].m1[1][2]`, whose first index may be outside `v[1].m1`
+227	assert.failed	out-of-bounds	g2_two_init.c	9	50	writes `v[1].m1[1][2]`, whose second index may be outside `v[1].m1[1]`
+229	assert.failed	permission	g2_two_init.c	9	50	writes `v[1].m1[1][2]` without owning it: a callee may have kept its object
+232	assert.failed	out-of-bounds	g2_two_init.c	9	58	reads `v[1]`, whose index may be outside `v`
+233	assert.failed	out-of-bounds	g2_two_init.c	9	58	writes `v[1].m2[0][0]`, whose first index may be outside `v[1].m2`
+234	assert.failed	out-of-bounds	g2_two_init.c	9	58	writes `v[1].m2[0][0]`, whose second index may be outside `v[1].m2[0]`
+236	assert.failed	permission	g2_two_init.c	9	58	writes `v[1].m2[0][0]` without owning it: a callee may have kept its object
+239	assert.failed	out-of-bounds	g2_two_init.c	9	62	reads `v[1]`, whose index may be outside `v`
+240	assert.failed	out-of-bounds	g2_two_init.c	9	62	writes `v[1].m2[0][1]`, whose first index may be outside `v[1].m2`
+241	assert.failed	out-of-bounds	g2_two_init.c	9	62	writes `v[1].m2[0][1]`, whose second index may be outside `v[1].m2[0]`
+243	assert.failed	permission	g2_two_init.c	9	62	writes `v[1].m2[0][1]` without owning it: a callee may have kept its object
+246	assert.failed	out-of-bounds	g2_two_init.c	9	66	reads `v[1]`, whose index may be outside `v`
+247	assert.failed	out-of-bounds	g2_two_init.c	9	66	writes `v[1].m2[0][2]`, whose first index may be outside `v[1].m2`
+248	assert.failed	out-of-bounds	g2_two_init.c	9	66	writes `v[1].m2[0][2]`, whose second index may be outside `v[1].m2[0]`
+250	assert.failed	permission	g2_two_init.c	9	66	writes `v[1].m2[0][2]` without owning it: a callee may have kept its object
+253	assert.failed	out-of-bounds	g2_two_init.c	9	72	reads `v[1]`, whose index may be outside `v`
+254	assert.failed	out-of-bounds	g2_two_init.c	9	72	writes `v[1].m2[1][0]`, whose first index may be outside `v[1].m2`
+255	assert.failed	out-of-bounds	g2_two_init.c	9	72	writes `v[1].m2[1][0]`, whose second index may be outside `v[1].m2[1]`
+257	assert.failed	permission	g2_two_init.c	9	72	writes `v[1].m2[1][0]` without owning it: a callee may have kept its object
+260	assert.failed	out-of-bounds	g2_two_init.c	9	76	reads `v[1]`, whose index may be outside `v`
+261	assert.failed	out-of-bounds	g2_two_init.c	9	76	writes `v[1].m2[1][1]`, whose first index may be outside `v[1].m2`
+262	assert.failed	out-of-bounds	g2_two_init.c	9	76	writes `v[1].m2[1][1]`, whose second index may be outside `v[1].m2[1]`
+264	assert.failed	permission	g2_two_init.c	9	76	writes `v[1].m2[1][1]` without owning it: a callee may have kept its object
+267	assert.failed	out-of-bounds	g2_two_init.c	9	80	reads `v[1]`, whose index may be outside `v`
+268	assert.failed	out-of-bounds	g2_two_init.c	9	80	writes `v[1].m2[1][2]`, whose first index may be outside `v[1].m2`
+269	assert.failed	out-of-bounds	g2_two_init.c	9	80	writes `v[1].m2[1][2]`, whose second index may be outside `v[1].m2[1]`
+271	assert.failed	permission	g2_two_init.c	9	80	writes `v[1].m2[1][2]` without owning it: a callee may have kept its object
+274	assert.failed	out-of-bounds	g2_two_init.c	10	28	reads `v[0]`, whose index may be outside `v`
+275	assert.failed	out-of-bounds	g2_two_init.c	10	28	reads `m1[0][0]`, whose first index may be outside `v[0].m1`
+276	assert.failed	out-of-bounds	g2_two_init.c	10	28	reads `m1[0][0]`, whose second index may be outside `m1[0]`
+277	assert.failed	permission	g2_two_init.c	10	28	reads `m1[0][0]` without owning it: a callee may have kept its object
+278	assert.failed	uninitialized	g2_two_init.c	10	28	`m1[0][0]` may be read here before it is given a value
+279	assert.failed	out-of-bounds	g2_two_init.c	10	50	reads `v[0]`, whose index may be outside `v`
+280	assert.failed	out-of-bounds	g2_two_init.c	10	50	reads `m1[1][2]`, whose first index may be outside `v[0].m1`
+281	assert.failed	out-of-bounds	g2_two_init.c	10	50	reads `m1[1][2]`, whose second index may be outside `m1[1]`
+282	assert.failed	permission	g2_two_init.c	10	50	reads `m1[1][2]` without owning it: a callee may have kept its object
+283	assert.failed	uninitialized	g2_two_init.c	10	50	`m1[1][2]` may be read here before it is given a value
+284	assert.failed	out-of-bounds	g2_two_init.c	10	72	reads `v[0]`, whose index may be outside `v`
+285	assert.failed	out-of-bounds	g2_two_init.c	10	72	reads `m2[0][0]`, whose first index may be outside `v[0].m2`
+286	assert.failed	out-of-bounds	g2_two_init.c	10	72	reads `m2[0][0]`, whose second index may be outside `m2[0]`
+287	assert.failed	permission	g2_two_init.c	10	72	reads `m2[0][0]` without owning it: a callee may have kept its object
+288	assert.failed	uninitialized	g2_two_init.c	10	72	`m2[0][0]` may be read here before it is given a value
+289	assert.failed	out-of-bounds	g2_two_init.c	10	94	reads `v[0]`, whose index may be outside `v`
+290	assert.failed	out-of-bounds	g2_two_init.c	10	94	reads `m2[1][2]`, whose first index may be outside `v[0].m2`
+291	assert.failed	out-of-bounds	g2_two_init.c	10	94	reads `m2[1][2]`, whose second index may be outside `m2[1]`
+292	assert.failed	permission	g2_two_init.c	10	94	reads `m2[1][2]` without owning it: a callee may have kept its object
+293	assert.failed	uninitialized	g2_two_init.c	10	94	`m2[1][2]` may be read here before it is given a value
+294	assert.failed	check	g2_two_init.c	10	104	this `check` may not hold
+295	assert.failed	out-of-bounds	g2_two_init.c	11	28	reads `v[1]`, whose index may be outside `v`
+296	assert.failed	out-of-bounds	g2_two_init.c	11	28	reads `m2[1][0]`, whose first index may be outside `v[1].m2`
+297	assert.failed	out-of-bounds	g2_two_init.c	11	28	reads `m2[1][0]`, whose second index may be outside `m2[1]`
+298	assert.failed	permission	g2_two_init.c	11	28	reads `m2[1][0]` without owning it: a callee may have kept its object
+299	assert.failed	uninitialized	g2_two_init.c	11	28	`m2[1][0]` may be read here before it is given a value
+300	assert.failed	check	g2_two_init.c	11	38	this `check` may not hold
+301	assert.failed	out-of-bounds	g2_two_init.c	12	20	reads `v[0]`, whose index may be outside `v`
+302	assert.failed	out-of-bounds	g2_two_init.c	12	20	reads `m1[0][0]`, whose first index may be outside `v[0].m1`
+303	assert.failed	out-of-bounds	g2_two_init.c	12	20	reads `m1[0][0]`, whose second index may be outside `m1[0]`
+304	assert.failed	permission	g2_two_init.c	12	20	reads `m1[0][0]` without owning it: a callee may have kept its object
+305	assert.failed	uninitialized	g2_two_init.c	12	20	`m1[0][0]` may be read here before it is given a value
+306	assert.failed	out-of-bounds	g2_two_init.c	12	36	reads `v[0]`, whose index may be outside `v`
+307	assert.failed	out-of-bounds	g2_two_init.c	12	36	reads `m1[1][2]`, whose first index may be outside `v[0].m1`
+308	assert.failed	out-of-bounds	g2_two_init.c	12	36	reads `m1[1][2]`, whose second index may be outside `m1[1]`
+309	assert.failed	permission	g2_two_init.c	12	36	reads `m1[1][2]` without owning it: a callee may have kept its object
+310	assert.failed	uninitialized	g2_two_init.c	12	36	`m1[1][2]` may be read here before it is given a value
+311	assert.failed	overflow	g2_two_init.c	12	24	signed `int` addition may overflow
+313	assert.failed[insufficient.permission]	lifetime	g2_two_init.c	12	3	the address of an element of `v` may still be in use when its lifetime ends
+314	assert.failed[insufficient.permission]	lifetime	g2_two_init.c	12	3	the address of an element of `v` may still be in use when its lifetime ends
+315	assert.failed[insufficient.permission]	lifetime	g2_two_init.c	12	3	the address of an element of `v` may still be in use when its lifetime ends
+316	assert.failed[insufficient.permission]	lifetime	g2_two_init.c	12	3	the address of an element of `v` may still be in use when its lifetime ends
+317	assert.failed[insufficient.permission]	lifetime	g2_two_init.c	12	3	the address of an element of `v` may still be in use when its lifetime ends
+318	assert.failed[insufficient.permission]	lifetime	g2_two_init.c	12	3	the address of an element of `v` may still be in use when its lifetime ends
+319	assert.failed	lifetime	g2_two_init.c	12	3	the address of `v` may still be in use when its lifetime ends
+327	assert.failed	postcondition	g2_two_init.c	12	3	the postcondition of `ok_init_two` may not hold	g2_two_init.c:6:this is the postcondition
+329	assert.failed[insufficient.permission]	lifetime	g2_two_init.c	13	1	the address of an element of `v` may still be in use when its lifetime ends
+330	assert.failed[insufficient.permission]	lifetime	g2_two_init.c	13	1	the address of an element of `v` may still be in use when its lifetime ends
+331	assert.failed[insufficient.permission]	lifetime	g2_two_init.c	13	1	the address of an element of `v` may still be in use when its lifetime ends
+332	assert.failed[insufficient.permission]	lifetime	g2_two_init.c	13	1	the address of an element of `v` may still be in use when its lifetime ends
+333	assert.failed[insufficient.permission]	lifetime	g2_two_init.c	13	1	the address of an element of `v` may still be in use when its lifetime ends
+334	assert.failed[insufficient.permission]	lifetime	g2_two_init.c	13	1	the address of an element of `v` may still be in use when its lifetime ends
+335	assert.failed	lifetime	g2_two_init.c	13	1	the address of `v` may still be in use when its lifetime ends
+343	assert.failed	missing-return	g2_two_init.c	13	1	control may reach the end of `ok_init_two` without returning a value
+349	not.wellformed	internal	g2_two_init.c	5	5	internal check: well-formedness of the contract of `ok_init_two (well-formedness)`

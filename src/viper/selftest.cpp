@@ -1558,6 +1558,7 @@ void define_quantifier_loops();
 #include "selftest_cases35.inc"
 #include "selftest_cases36.inc"
 #include "selftest_cases37.inc"
+#include "selftest_cases38.inc"
 
 namespace {
 
@@ -1912,6 +1913,27 @@ int main(int argc, char** argv)
     define_part_e_deep_copy_cases();
     define_part_e_reads_reads_call_cases();
     define_part_e_split_matrix_cases();
+    define_three_dim_local_cube_cases();
+    define_three_dim_local_cube_call_cases();
+    define_three_dim_local_cube_loop_cases();
+    define_three_dim_local_cube_sequencing_cases();
+    define_three_dim_local_wmat_cases();
+    define_three_dim_local_wmat_call_cases();
+    define_three_dim_wmat_refusals();
+    define_three_dim_wmat_value_refusals();
+    define_three_dim_matrix_parameter_code_cases();
+    define_three_dim_matrix_parameter_contract_cases();
+    define_three_dim_matrix_parameter_range_cases();
+    define_three_dim_matrix_parameter_loop_cases();
+    define_three_dim_wmat_other_shape_cases();
+    define_three_dim_matrix_parameter_pairing_cases();
+    define_three_dim_matrices_against_rows_cases();
+    define_three_dim_local_wmat_loop_cases();
+    define_three_dim_cell_in_loop_invariant_cases();
+    define_three_dim_cell_type_cases();
+    define_three_dim_wmat_family_cases();
+    define_three_dim_wmat_sequencing_cases();
+    define_three_dim_wmat_use_refusals();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

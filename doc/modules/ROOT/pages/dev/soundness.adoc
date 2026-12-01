@@ -54,6 +54,7 @@ one is recorded and linted:
   a `cerastes:axiom-ok` tag naming its record. A fifth axiom, or a changed one, fails the lint until it has a record.
 * The trusted methods that create or end objects (`alloc_<type>` for an address-taken local, `alloc_arr_<type>` and
   `zero_arr_<type>` for an array and its zero fill, `alloc_struct_<n>_<tag>` for a structure local, which carries the rows of an array member's block and is emitted for every structure type with an array member whether or not it is called,
+  `alloc_arr_row_<type>_<M>` and `alloc_arr_mat_<type>_<R>_<C>` for an array of rows and an array of matrices (their names hold the cell type and every inner bound, so two shapes never share one method), `alloc_arr_struct_<n>_<tag>` for an array of structures, each with its `zero_arr_` twin,
   `copy_arr_<type>` for the copy of an array member between two structures, `program_start` for the
   globals, and the typed views of vlibc's `malloc`, `calloc` and `free` and of `vlibc_malloc`, `vlibc_calloc` and
   `vlibc_free`, which for a structure with an array member hold each array member by quantified permissions and, for `calloc`, state the zero values one clause per element, up to 24 values) are assumptions too: the lint pins the text of each one's contract to the shape its decision record

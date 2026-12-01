@@ -679,15 +679,6 @@ void define_part_e_row_guard_cases()
 // ---- the refusals of what slice 1 does not lift ----
 void define_part_e_local_matrix_rejections()
 {
-    rc("e1e2e_rej_matrix_depth3_local", "variable 'c' is an array of",
-       [=](Kit& k)
-       {
-           // int c[2][3][4]: depth 3 is slice 4's
-           Function* f {k.fn("f", k.vd)};
-           Var* c {k.cell(f, "c", k.prog.array_of(k.prog.array_of(k.prog.array_of(k.i32, 4U), 3U), 2U))};
-           f->body = k.blkc({k.decl(c, nullptr)});
-           k.done(f);
-       });
     rc("e1e2e_rej_matrix_global_depth3", "depth 3, an array of arrays of arrays",
        [=](Kit& k)
        {
@@ -717,16 +708,6 @@ void define_part_e_local_matrix_rejections()
            // struct W { int m[2][2]; }; struct T { struct W v[2]; }: v[i].m[j][k] is depth 3 (slice 4c), so the structure W is refused as an element
            StructType* W {k.strukt("W", {{"m", k.prog.array_of(k.prog.array_of(k.i32, 2U), 2U)}})};
            k.strukt("T", {{"v", k.prog.array_of(k.st(W), 2U)}});
-       });
-    rc("e1e2e_rej_local_array_of_structures_with_a_matrix_member", "variable 'v' is an array of",
-       [=](Kit& k)
-       {
-           // struct W { int m[2][2]; } v[2]; as a local
-           StructType* W {k.strukt("W", {{"m", k.prog.array_of(k.prog.array_of(k.i32, 2U), 2U)}})};
-           Function* f {k.fn("f", k.vd)};
-           Var* v {k.cell(f, "v", k.prog.array_of(k.st(W), 2U))};
-           f->body = k.blkc({k.decl(v, nullptr)});
-           k.done(f);
        });
     rc("e1e2e_rej_matrix_of_structures_local", "an array of struct P[3]",
        [=](Kit& k)
@@ -10439,19 +10420,39 @@ void define_part_e_split_matrix_cases()
             k.text_checks.push_back(
                 [=](const std::string& vpr) -> std::string
                 {
-                    // the result is split against the first cells of each of the two structures: `if (t__n == <cell>) { }` for the scalar's cell `loc(member(v_u__m, s), 0)` and the matrix's
-                    // first cell `loc(member(loc(member(v_u__m, k), 0), 0), 0)`: four distinct splits
-                    static const std::regex split {
-                        R"(if \(t__[0-9]+ == (loc\(member\((?:loc\(member\()?v_[a-z]+__[0-9]+, [01]\)(?:, 0\), 0\))?, 0\))\) \{ \})"};
-                    std::set<std::string> seen;
-                    for (std::sregex_iterator it {vpr.begin(), vpr.end(), split}, end; it != end; ++it)
+                    // the result is split against the first cells of each of the two structures: `if (t__n == <cell>) { }` for the scalar's cell `loc(member(v_u__m, s), 0)` (its own member
+                    // index `s`) and the matrix's first cell `loc(member(loc(member(v_u__m, k), 0), 0), 0)` (the matrix's member index `k`): two distinct splits of each form, and none against the
+                    // matrix's first ROW's slot `loc(member(v_u__m, k), 0)`, which names a row's block and is never a cell (audit round S5, finding 1: the old pin took either form for either
+                    // member index, so a candidate that dropped the row step passed it)
+                    const std::string si {shape == 0 ? "0" : "1"};
+                    const std::string mi {shape == 0 ? "1" : "0"};
+                    const std::regex scalar_split {"if \\(t__[0-9]+ == (loc\\(member\\(v_[a-z]+__[0-9]+, " + si +
+                                                   "\\), 0\\))\\) \\{ \\}"};
+                    const std::regex matrix_split {
+                        "if \\(t__[0-9]+ == (loc\\(member\\(loc\\(member\\(v_[a-z]+__[0-9]+, " + mi +
+                        "\\), 0\\), 0\\), 0\\))\\) \\{ \\}"};
+                    const std::regex row_slot_split {"if \\(t__[0-9]+ == (loc\\(member\\(v_[a-z]+__[0-9]+, " + mi +
+                                                     "\\), 0\\))\\) \\{ \\}"};
+                    auto distinct = [&](const std::regex& re)
                     {
-                        seen.insert((*it)[1].str());
+                        std::set<std::string> seen;
+                        for (std::sregex_iterator it {vpr.begin(), vpr.end(), re}, end; it != end; ++it)
+                        {
+                            seen.insert((*it)[1].str());
+                        }
+                        return seen.size();
+                    };
+                    const size_t scalars {distinct(scalar_split)};
+                    const size_t cells {distinct(matrix_split)};
+                    const size_t slots {distinct(row_slot_split)};
+                    if (scalars == 2U && cells == 2U && slots == 0U)
+                    {
+                        return "";
                     }
-                    return seen.size() == 4U
-                               ? ""
-                               : "expected four case splits of the result (the scalar's cell and the matrix's first cell of each structure), found " +
-                                     std::to_string(seen.size());
+                    return "expected two case splits of the result against the scalar's cell (member index " + si +
+                           ") and two against the matrix's first cell (member index " + mi +
+                           ") and none against a row's slot, found " + std::to_string(scalars) + ", " +
+                           std::to_string(cells) + " and " + std::to_string(slots);
                 });
             return c;
         };

@@ -80,11 +80,12 @@ void define_arrays_rejected_until_part_b()
            f->body = k.blk({k.decl(q, nullptr)});
            k.done(f);
        });
-    // (Part E, slice 2 lifts `int (*q)[3]` as a parameter, record 0064 item 13; the case now holds the parameter that stays refused until slice 4: a pointer to an array of arrays, `int (*q)[2][3]`)
+    // (Part E, slice 2 lifts `int (*q)[3]` as a parameter, record 0064 item 13; the case held the parameter `int (*q)[2][3]`, a pointer to an array of arrays, until three dimensions' slice 2a lifted it
+    // (il60: re-pointed, same expected text); it now holds the parameter that stays refused to M8: a pointer to an array of arrays of arrays, `int (*q)[2][2][3]`)
     rc("arr_rej_pointer_to_array_parameter", "a pointer to int[3]",
        [=](Kit& k)
        {
-           Function* f {k.fn("f", k.vd, {{"q", k.ptr(k.prog.array_of(A3(k), 2U))}})};
+           Function* f {k.fn("f", k.vd, {{"q", k.ptr(k.prog.array_of(k.prog.array_of(A3(k), 2U), 2U))}})};
            f->body = k.blk({});
            k.done(f);
        });
@@ -182,9 +183,10 @@ void define_arrays_rejected_until_part_b()
     rc("arr_rej_array_of_arrays_local", "is an array",
        [=](Kit& k)
        {
-           // int a[2][3][4]: built as is, refused.  (M4.5e1e2 Part E slice 1 lifts `int a[2][3]` for an automatic local: that matrix is the case e1e2e_matrix_*; a depth-3 array of arrays is slice 4's.)
+           // int a[2][4][2][3]: built as is, refused.  (M4.5e1e2 Part E slice 1 lifts `int a[2][3]` for an automatic local: that matrix is the case e1e2e_matrix_*; the fourth session's slice 1 lifts the
+           // depth-3 `int a[4][2][3]` (the cases e1e2f_cube_*): this case, which held that depth-3 type, is re-pointed to depth 4, which stays M8's)
            Function* f {k.fn("f", k.vd)};
-           Var* a {k.cell(f, "a", k.prog.array_of(k.prog.array_of(A3(k), 2U), 4U))};
+           Var* a {k.cell(f, "a", k.prog.array_of(k.prog.array_of(k.prog.array_of(A3(k), 2U), 4U), 2U))};
            f->body = k.blkc({k.decl(a, nullptr)});
            k.done(f);
        });

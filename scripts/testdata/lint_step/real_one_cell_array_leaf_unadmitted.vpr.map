@@ -1,0 +1,126 @@
+30	not.wellformed	internal	p4.c	23	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P1`
+31	not.wellformed	internal	p4.c	23	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P1`
+31	postcondition.violated	internal	p4.c	23	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P1`
+32	not.wellformed	internal	p4.c	23	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P1`
+32	postcondition.violated	internal	p4.c	23	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P1`
+33	not.wellformed	internal	p4.c	23	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P1`
+33	postcondition.violated	internal	p4.c	23	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P1`
+34	not.wellformed	internal	p4.c	23	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P1`
+34	postcondition.violated	internal	p4.c	23	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P1`
+35	not.wellformed	internal	p4.c	23	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P1`
+35	postcondition.violated	internal	p4.c	23	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P1`
+36	not.wellformed	internal	p4.c	23	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P1`
+36	postcondition.violated	internal	p4.c	23	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P1`
+37	not.wellformed	internal	p4.c	23	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P1`
+37	postcondition.violated	internal	p4.c	23	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P1`
+38	not.wellformed	internal	p4.c	23	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P1`
+38	postcondition.violated	internal	p4.c	23	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P1`
+39	not.wellformed	internal	p4.c	23	13	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P1`
+39	postcondition.violated	internal	p4.c	23	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P1`
+44	not.wellformed	internal	p4.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P1`
+44	postcondition.violated	internal	p4.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P1`
+45	not.wellformed	internal	p4.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P1`
+45	postcondition.violated	internal	p4.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P1`
+46	not.wellformed	internal	p4.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P1`
+46	postcondition.violated	internal	p4.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P1`
+47	not.wellformed	internal	p4.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P1`
+47	postcondition.violated	internal	p4.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P1`
+48	not.wellformed	internal	p4.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P1`
+48	postcondition.violated	internal	p4.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P1`
+49	not.wellformed	internal	p4.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P1`
+49	postcondition.violated	internal	p4.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P1`
+50	not.wellformed	internal	p4.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P1`
+50	postcondition.violated	internal	p4.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P1`
+55	not.wellformed	internal	p4.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T1`
+55	postcondition.violated	internal	p4.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T1`
+56	not.wellformed	internal	p4.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T1`
+56	postcondition.violated	internal	p4.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T1`
+57	not.wellformed	internal	p4.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T1`
+57	postcondition.violated	internal	p4.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T1`
+58	not.wellformed	internal	p4.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T1`
+58	postcondition.violated	internal	p4.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T1`
+59	not.wellformed	internal	p4.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T1`
+59	postcondition.violated	internal	p4.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T1`
+60	not.wellformed	internal	p4.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T1`
+60	postcondition.violated	internal	p4.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T1`
+61	not.wellformed	internal	p4.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T1`
+61	postcondition.violated	internal	p4.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T1`
+62	not.wellformed	internal	p4.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T1`
+62	postcondition.violated	internal	p4.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T1`
+63	not.wellformed	internal	p4.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T1`
+63	postcondition.violated	internal	p4.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T1`
+64	not.wellformed	internal	p4.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T1`
+64	postcondition.violated	internal	p4.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T1`
+65	not.wellformed	internal	p4.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T1`
+65	postcondition.violated	internal	p4.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T1`
+70	not.wellformed	internal	p4.c	13	5	internal check: well-formedness of the contract of `f`
+70	postcondition.violated	internal	p4.c	13	5	internal check: Silicon's own check of the postcondition of `f`
+71	not.wellformed	internal	p4.c	14	5	internal check: well-formedness of the contract of `f`
+71	postcondition.violated	internal	p4.c	14	5	internal check: Silicon's own check of the postcondition of `f`
+83	call.precondition	internal	p4.c	16	13	internal check: Silicon's own check of the allocation of `t`
+84	assert.failed	out-of-bounds	p4.c	16	20	writes `t.v[0]`, whose index may be outside `t.v`
+86	assert.failed	permission	p4.c	16	20	writes `t.v[0].n` without owning it: the object it points to may have ended
+89	assert.failed	out-of-bounds	p4.c	16	24	reads `t.v[0]`, whose index may be outside `t.v`
+90	assert.failed	out-of-bounds	p4.c	16	24	writes `t.v[0].a[0]`, whose index may be outside `t.v[0].a`
+92	assert.failed	permission	p4.c	16	24	writes `t.v[0].a[0]` without owning it: the object it points to may have ended
+95	assert.failed	out-of-bounds	p4.c	16	30	writes `t.v[1]`, whose index may be outside `t.v`
+97	assert.failed	permission	p4.c	16	30	writes `t.v[1].n` without owning it: the object it points to may have ended
+100	assert.failed	out-of-bounds	p4.c	16	34	reads `t.v[1]`, whose index may be outside `t.v`
+101	assert.failed	out-of-bounds	p4.c	16	34	writes `t.v[1].a[0]`, whose index may be outside `t.v[1].a`
+103	assert.failed	permission	p4.c	16	34	writes `t.v[1].a[0]` without owning it: the object it points to may have ended
+107	assert.failed	permission	p4.c	16	40	writes `t.k` without owning it: the object it points to may have ended
+110	assert.failed	out-of-bounds	p4.c	17	15	reads `t.v[1]`, whose index may be outside `t.v`
+111	assert.failed	out-of-bounds	p4.c	17	15	writes `a[0]`, whose index may be outside `t.v[1].a`
+113	assert.failed	permission	p4.c	17	15	writes `a[0]` without owning it: the object it points to may have ended
+116	assert.failed	out-of-bounds	p4.c	18	18	reads `t.v[1]`, whose index may be outside `t.v`
+117	assert.failed	out-of-bounds	p4.c	18	18	reads `a[0]`, whose index may be outside `t.v[1].a`
+118	assert.failed	permission	p4.c	18	18	reads `a[0]` without owning it: the object it points to may have ended
+119	assert.failed	uninitialized	p4.c	18	18	`a[0]` may be read here before it is given a value
+121	assert.failed	lifetime	p4.c	18	3	the address of `t.k` may still be in use when its lifetime ends
+123	assert.failed[insufficient.permission]	lifetime	p4.c	18	3	the address of an element of `t.v` may still be in use when its lifetime ends
+124	assert.failed[insufficient.permission]	lifetime	p4.c	18	3	the address of an element of `t.v` may still be in use when its lifetime ends
+125	assert.failed[insufficient.permission]	lifetime	p4.c	18	3	the address of an element of `t.v` may still be in use when its lifetime ends
+126	assert.failed[insufficient.permission]	lifetime	p4.c	18	3	the address of an element of `t.v` may still be in use when its lifetime ends
+127	assert.failed	lifetime	p4.c	18	3	the address of `t` may still be in use when its lifetime ends
+134	assert.failed	postcondition	p4.c	18	3	the postcondition of `f` may not hold	p4.c:14:this is the postcondition
+136	assert.failed	lifetime	p4.c	19	1	the address of `t.k` may still be in use when its lifetime ends
+138	assert.failed[insufficient.permission]	lifetime	p4.c	19	1	the address of an element of `t.v` may still be in use when its lifetime ends
+139	assert.failed[insufficient.permission]	lifetime	p4.c	19	1	the address of an element of `t.v` may still be in use when its lifetime ends
+140	assert.failed[insufficient.permission]	lifetime	p4.c	19	1	the address of an element of `t.v` may still be in use when its lifetime ends
+141	assert.failed[insufficient.permission]	lifetime	p4.c	19	1	the address of an element of `t.v` may still be in use when its lifetime ends
+142	assert.failed	lifetime	p4.c	19	1	the address of `t` may still be in use when its lifetime ends
+149	assert.failed	missing-return	p4.c	19	1	control may reach the end of `f` without returning a value
+155	not.wellformed	internal	p4.c	21	5	internal check: well-formedness of the contract of `main`
+155	postcondition.violated	internal	p4.c	21	5	internal check: Silicon's own check of the postcondition of `main`
+165	call.precondition	internal	p4.c	23	13	internal check: Silicon's own check of the allocation of `w`
+166	assert.failed	out-of-bounds	p4.c	23	22	writes `w[0]`, whose index may be outside `w`
+168	assert.failed	permission	p4.c	23	22	writes `w[0].n` without owning it: the object it points to may have ended
+171	assert.failed	out-of-bounds	p4.c	23	26	reads `w[0]`, whose index may be outside `w`
+172	assert.failed	out-of-bounds	p4.c	23	26	writes `w[0].a[0]`, whose index may be outside `w[0].a`
+174	assert.failed	permission	p4.c	23	26	writes `w[0].a[0]` without owning it: the object it points to may have ended
+177	assert.failed	out-of-bounds	p4.c	23	32	writes `w[1]`, whose index may be outside `w`
+179	assert.failed	permission	p4.c	23	32	writes `w[1].n` without owning it: the object it points to may have ended
+182	assert.failed	out-of-bounds	p4.c	23	36	reads `w[1]`, whose index may be outside `w`
+183	assert.failed	out-of-bounds	p4.c	23	36	writes `w[1].a[0]`, whose index may be outside `w[1].a`
+185	assert.failed	permission	p4.c	23	36	writes `w[1].a[0]` without owning it: the object it points to may have ended
+188	assert.failed	out-of-bounds	p4.c	24	13	reads `w[0]`, whose index may be outside `w`
+189	assert.failed	out-of-bounds	p4.c	24	13	writes `a[0]`, whose index may be outside `w[0].a`
+191	assert.failed	permission	p4.c	24	13	writes `a[0]` without owning it: the object it points to may have ended
+194	assert.failed	out-of-bounds	p4.c	25	24	reads `w[0]`, whose index may be outside `w`
+195	assert.failed	out-of-bounds	p4.c	25	24	reads `a[0]`, whose index may be outside `w[0].a`
+196	assert.failed	permission	p4.c	25	24	reads `a[0]` without owning it: the object it points to may have ended
+197	assert.failed	uninitialized	p4.c	25	24	`a[0]` may be read here before it is given a value
+198	assert.failed	check	p4.c	25	33	this `check` may not hold
+199	call.precondition	internal	p4.c	26	11	internal check: Silicon's own check of the precondition of `f`
+201	assert.failed[insufficient.permission]	lifetime	p4.c	26	3	the address of an element of `w` may still be in use when its lifetime ends
+202	assert.failed[insufficient.permission]	lifetime	p4.c	26	3	the address of an element of `w` may still be in use when its lifetime ends
+203	assert.failed[insufficient.permission]	lifetime	p4.c	26	3	the address of an element of `w` may still be in use when its lifetime ends
+204	assert.failed[insufficient.permission]	lifetime	p4.c	26	3	the address of an element of `w` may still be in use when its lifetime ends
+205	assert.failed	lifetime	p4.c	26	3	the address of `w` may still be in use when its lifetime ends
+212	assert.failed[insufficient.permission]	lifetime	p4.c	27	1	the address of an element of `w` may still be in use when its lifetime ends
+213	assert.failed[insufficient.permission]	lifetime	p4.c	27	1	the address of an element of `w` may still be in use when its lifetime ends
+214	assert.failed[insufficient.permission]	lifetime	p4.c	27	1	the address of an element of `w` may still be in use when its lifetime ends
+215	assert.failed[insufficient.permission]	lifetime	p4.c	27	1	the address of an element of `w` may still be in use when its lifetime ends
+216	assert.failed	lifetime	p4.c	27	1	the address of `w` may still be in use when its lifetime ends
+222	assert.failed	missing-return	p4.c	27	1	control may reach the end of `main` without returning a value
+228	not.wellformed	internal	p4.c	13	5	internal check: well-formedness of the contract of `f (well-formedness)`

@@ -1,0 +1,274 @@
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:trusted-contract allocation of an automatic array of int[3][2] with n matrices (n >= 1): a fresh block of n slots whose elements are matrices, the length of every matrix's block and of every row's block, every cell of every row uninitialized with full permission (each field's permission a quantifier of its own over three bound variables), the block's liveness token (decision 0064 item 13, three dimensions)
+method alloc_arr_mat_int_2_3(n: Int) returns (r: Ref)
+  requires 1 <= n
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == n)
+  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> ((len(member(loc(block_of(r), k), 0)) == 2) && (forall k1: Int :: { loc(member(loc(block_of(r), k), 0), k1) } ((0 <= k1) && (k1 < 2)) ==> (len(member(loc(member(loc(block_of(r), k), 0), k1), 0)) == 3)))
+  ensures forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(r), k), 0), j), 0), l) } ((((0 <= k) && (k < n)) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(r), k), 0), j), 0), l).v_int)
+  ensures forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(r), k), 0), j), 0), l) } ((((0 <= k) && (k < n)) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(r), k), 0), j), 0), l).d_int)
+  ensures forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(r), k), 0), j), 0), l) } ((((0 <= k) && (k < n)) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> (!loc(member(loc(member(loc(block_of(r), k), 0), j), 0), l).d_int)
+  decreases _
+
+// C/C++ function `put`
+method f_put__0(p_a__0: Ref, p_n__1: Int, p_i__2: Int, p_j__3: Int, p_l__4: Int, amt_0: Perm)
+  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
+  requires ((-2147483648) <= p_i__2) && (p_i__2 <= 2147483647)
+  requires ((-2147483648) <= p_j__3) && (p_j__3 <= 2147483647)
+  requires ((-2147483648) <= p_l__4) && (p_l__4 <= 2147483647)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
+  requires p_a__0 != null
+  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
+  requires 0 <= p_n__1
+  requires (offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))
+  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> ((len(member(loc(block_of(p_a__0), k), 0)) == 2) && (forall k1: Int :: { loc(member(loc(block_of(p_a__0), k), 0), k1) } ((0 <= k1) && (k1 < 2)) ==> (len(member(loc(member(loc(block_of(p_a__0), k), 0), k1), 0)) == 3)))
+  requires forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l) } ((((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l).v_int)
+  requires forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l) } ((((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l).d_int)
+  requires forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l) } ((((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l).d_int
+  requires forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l) } ((((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> (((-2147483648) <= loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l).v_int) && (loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l).v_int <= 2147483647))
+  requires acc(lvloc(block_of(p_a__0)).lv, amt_0)
+  requires ((0 <= p_i__2) ? 1 : 0) != 0
+  requires ((p_i__2 < p_n__1) ? 1 : 0) != 0
+  requires ((0 <= p_j__3) ? 1 : 0) != 0
+  requires ((p_j__3 < 2) ? 1 : 0) != 0
+  requires ((0 <= p_l__4) ? 1 : 0) != 0
+  requires ((p_l__4 < 3) ? 1 : 0) != 0
+  ensures p_a__0 != null
+  ensures (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
+  ensures 0 <= p_n__1
+  ensures (offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))
+  ensures forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> ((len(member(loc(block_of(p_a__0), k), 0)) == 2) && (forall k1: Int :: { loc(member(loc(block_of(p_a__0), k), 0), k1) } ((0 <= k1) && (k1 < 2)) ==> (len(member(loc(member(loc(block_of(p_a__0), k), 0), k1), 0)) == 3)))
+  ensures forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l) } ((((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l).v_int)
+  ensures forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l) } ((((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l).d_int)
+  ensures forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l) } ((((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l).d_int
+  ensures forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l) } ((((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> (((-2147483648) <= loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l).v_int) && (loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l).v_int <= 2147483647))
+  ensures acc(lvloc(block_of(p_a__0)).lv, amt_0)
+  ensures ((((((offset_of(p_a__0) <= offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))))))) && (offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4)))))) < (offset_of(p_a__0) + p_n__1))) && ((0 <= offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))))) && (offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4)))) < 2))) && ((0 <= offset_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))) && (offset_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4)) < 3))) && (loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4) == loc(member(loc(member(loc(block_of(p_a__0), offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))))))), 0), offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))))), 0), offset_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))))) ? loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4).v_int : 0) == 5
+  decreases
+{
+  var v_a__0: Ref
+  var v_n__1: Int
+  var v_i__2: Int
+  var v_j__3: Int
+  var v_l__4: Int
+  var t__0: Ref
+  v_a__0 := p_a__0
+  v_n__1 := p_n__1
+  v_i__2 := p_i__2
+  v_j__3 := p_j__3
+  v_l__4 := p_l__4
+  assert v_a__0 != null
+  assert (v_a__0 != null) ==> (perm(lvloc(block_of(v_a__0)).lv) > none)
+  assert !(((offset_of(v_a__0) + v_i__2) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + v_i__2)))
+  assert !((v_j__3 < 0) || (len(member(loc(block_of(v_a__0), offset_of(v_a__0) + v_i__2), 0)) <= v_j__3))
+  assert !((v_l__4 < 0) || (len(member(loc(member(loc(block_of(v_a__0), offset_of(v_a__0) + v_i__2), 0), v_j__3), 0)) <= v_l__4))
+  t__0 := loc(member(loc(member(loc(block_of(v_a__0), offset_of(v_a__0) + v_i__2), 0), v_j__3), 0), v_l__4)
+  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
+  t__0.v_int := 5
+  t__0.d_int := true
+  assert forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l) } ((((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l).v_int)
+  assert forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l) } ((((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l).d_int)
+  assert (((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0)))
+  assert forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> ((len(member(loc(block_of(p_a__0), k), 0)) == 2) && (forall k1: Int :: { loc(member(loc(block_of(p_a__0), k), 0), k1) } ((0 <= k1) && (k1 < 2)) ==> (len(member(loc(member(loc(block_of(p_a__0), k), 0), k1), 0)) == 3)))
+  assert forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l) } ((((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l).d_int
+  assert forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l) } ((((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> (((-2147483648) <= loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l).v_int) && (loc(member(loc(member(loc(block_of(p_a__0), k), 0), j), 0), l).v_int <= 2147483647))
+  assert perm(lvloc(block_of(p_a__0)).lv) >= amt_0
+  assert ((((((offset_of(p_a__0) <= offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))))))) && (offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4)))))) < (offset_of(p_a__0) + p_n__1))) && ((0 <= offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))))) && (offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4)))) < 2))) && ((0 <= offset_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))) && (offset_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4)) < 3))) && (loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4) == loc(member(loc(member(loc(block_of(p_a__0), offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))))))), 0), offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))))), 0), offset_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))))) ? loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4).v_int : 0) == 5
+  label l_end
+}
+
+// C/C++ function `use`
+method f_use__1() returns (res: Int)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures ((res == 5) ? 1 : 0) != 0
+  decreases
+{
+  var v_c__0: Ref
+  var t__0: Ref
+  var t__1: Ref
+  var t__2: Ref
+  var t__3: Ref
+  var t__4: Ref
+  var t__5: Ref
+  var t__6: Ref
+  var t__7: Ref
+  var t__8: Ref
+  var t__9: Ref
+  var t__10: Ref
+  var t__11: Ref
+  var t__12: Ref
+  var t__13: Int
+  var t__14: Perm
+  v_c__0 := alloc_arr_mat_int_2_3(2)
+  assert !(((offset_of(v_c__0) + 0) < 0) || (len(block_of(v_c__0)) <= (offset_of(v_c__0) + 0)))
+  assert !((0 < 0) || (len(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0)) <= 0))
+  assert !((0 < 0) || (len(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0), 0), 0)) <= 0))
+  t__0 := loc(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0), 0), 0), 0)
+  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
+  t__0.v_int := 0
+  t__0.d_int := true
+  assert !(((offset_of(v_c__0) + 0) < 0) || (len(block_of(v_c__0)) <= (offset_of(v_c__0) + 0)))
+  assert !((0 < 0) || (len(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0)) <= 0))
+  assert !((1 < 0) || (len(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0), 0), 0)) <= 1))
+  t__1 := loc(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0), 0), 0), 1)
+  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
+  t__1.v_int := 0
+  t__1.d_int := true
+  assert !(((offset_of(v_c__0) + 0) < 0) || (len(block_of(v_c__0)) <= (offset_of(v_c__0) + 0)))
+  assert !((0 < 0) || (len(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0)) <= 0))
+  assert !((2 < 0) || (len(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0), 0), 0)) <= 2))
+  t__2 := loc(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0), 0), 0), 2)
+  assert !((perm(t__2.v_int) != write) || (perm(t__2.d_int) != write))
+  t__2.v_int := 0
+  t__2.d_int := true
+  assert !(((offset_of(v_c__0) + 0) < 0) || (len(block_of(v_c__0)) <= (offset_of(v_c__0) + 0)))
+  assert !((1 < 0) || (len(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0)) <= 1))
+  assert !((0 < 0) || (len(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0), 1), 0)) <= 0))
+  t__3 := loc(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0), 1), 0), 0)
+  assert !((perm(t__3.v_int) != write) || (perm(t__3.d_int) != write))
+  t__3.v_int := 0
+  t__3.d_int := true
+  assert !(((offset_of(v_c__0) + 0) < 0) || (len(block_of(v_c__0)) <= (offset_of(v_c__0) + 0)))
+  assert !((1 < 0) || (len(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0)) <= 1))
+  assert !((1 < 0) || (len(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0), 1), 0)) <= 1))
+  t__4 := loc(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0), 1), 0), 1)
+  assert !((perm(t__4.v_int) != write) || (perm(t__4.d_int) != write))
+  t__4.v_int := 0
+  t__4.d_int := true
+  assert !(((offset_of(v_c__0) + 0) < 0) || (len(block_of(v_c__0)) <= (offset_of(v_c__0) + 0)))
+  assert !((1 < 0) || (len(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0)) <= 1))
+  assert !((2 < 0) || (len(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0), 1), 0)) <= 2))
+  t__5 := loc(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 0), 0), 1), 0), 2)
+  assert !((perm(t__5.v_int) != write) || (perm(t__5.d_int) != write))
+  t__5.v_int := 0
+  t__5.d_int := true
+  assert !(((offset_of(v_c__0) + 1) < 0) || (len(block_of(v_c__0)) <= (offset_of(v_c__0) + 1)))
+  assert !((0 < 0) || (len(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0)) <= 0))
+  assert !((0 < 0) || (len(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 0), 0)) <= 0))
+  t__6 := loc(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 0), 0), 0)
+  assert !((perm(t__6.v_int) != write) || (perm(t__6.d_int) != write))
+  t__6.v_int := 0
+  t__6.d_int := true
+  assert !(((offset_of(v_c__0) + 1) < 0) || (len(block_of(v_c__0)) <= (offset_of(v_c__0) + 1)))
+  assert !((0 < 0) || (len(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0)) <= 0))
+  assert !((1 < 0) || (len(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 0), 0)) <= 1))
+  t__7 := loc(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 0), 0), 1)
+  assert !((perm(t__7.v_int) != write) || (perm(t__7.d_int) != write))
+  t__7.v_int := 0
+  t__7.d_int := true
+  assert !(((offset_of(v_c__0) + 1) < 0) || (len(block_of(v_c__0)) <= (offset_of(v_c__0) + 1)))
+  assert !((0 < 0) || (len(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0)) <= 0))
+  assert !((2 < 0) || (len(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 0), 0)) <= 2))
+  t__8 := loc(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 0), 0), 2)
+  assert !((perm(t__8.v_int) != write) || (perm(t__8.d_int) != write))
+  t__8.v_int := 0
+  t__8.d_int := true
+  assert !(((offset_of(v_c__0) + 1) < 0) || (len(block_of(v_c__0)) <= (offset_of(v_c__0) + 1)))
+  assert !((1 < 0) || (len(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0)) <= 1))
+  assert !((0 < 0) || (len(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 1), 0)) <= 0))
+  t__9 := loc(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 1), 0), 0)
+  assert !((perm(t__9.v_int) != write) || (perm(t__9.d_int) != write))
+  t__9.v_int := 0
+  t__9.d_int := true
+  assert !(((offset_of(v_c__0) + 1) < 0) || (len(block_of(v_c__0)) <= (offset_of(v_c__0) + 1)))
+  assert !((1 < 0) || (len(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0)) <= 1))
+  assert !((1 < 0) || (len(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 1), 0)) <= 1))
+  t__10 := loc(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 1), 0), 1)
+  assert !((perm(t__10.v_int) != write) || (perm(t__10.d_int) != write))
+  t__10.v_int := 0
+  t__10.d_int := true
+  assert !(((offset_of(v_c__0) + 1) < 0) || (len(block_of(v_c__0)) <= (offset_of(v_c__0) + 1)))
+  assert !((1 < 0) || (len(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0)) <= 1))
+  assert !((2 < 0) || (len(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 1), 0)) <= 2))
+  t__11 := loc(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 1), 0), 2)
+  assert !((perm(t__11.v_int) != write) || (perm(t__11.d_int) != write))
+  t__11.v_int := 0
+  t__11.d_int := true
+  assert !(((offset_of(v_c__0) + 0) < 0) || (len(block_of(v_c__0)) < (offset_of(v_c__0) + 0)))
+  t__12 := loc(block_of(v_c__0), offset_of(v_c__0) + 0)
+  t__13 := 2
+  assert (((t__12 != null) && ((t__12 == null) || (((t__12 == loc(block_of(t__12), offset_of(t__12))) && (0 <= offset_of(t__12))) && (offset_of(t__12) <= len(block_of(t__12)))))) && (0 <= t__13)) && ((offset_of(t__12) + t__13) <= len(block_of(t__12)))
+  assert perm(lvloc(block_of(t__12)).lv) > none
+  t__14 := perm(lvloc(block_of(t__12)).lv) / 2
+  assert none < t__14
+  assert t__14 < write
+  assert forall k: Int :: { loc(block_of(t__12), k) } ((offset_of(t__12) <= k) && (k < (offset_of(t__12) + t__13))) ==> ((len(member(loc(block_of(t__12), k), 0)) == 2) && (forall k1: Int :: { loc(member(loc(block_of(t__12), k), 0), k1) } ((0 <= k1) && (k1 < 2)) ==> (len(member(loc(member(loc(block_of(t__12), k), 0), k1), 0)) == 3)))
+  assert forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(t__12), k), 0), j), 0), l) } ((((offset_of(t__12) <= k) && (k < (offset_of(t__12) + t__13))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(t__12), k), 0), j), 0), l).v_int)
+  assert forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(t__12), k), 0), j), 0), l) } ((((offset_of(t__12) <= k) && (k < (offset_of(t__12) + t__13))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(t__12), k), 0), j), 0), l).d_int)
+  assert forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(t__12), k), 0), j), 0), l) } ((((offset_of(t__12) <= k) && (k < (offset_of(t__12) + t__13))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> loc(member(loc(member(loc(block_of(t__12), k), 0), j), 0), l).d_int
+  assert forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(t__12), k), 0), j), 0), l) } ((((offset_of(t__12) <= k) && (k < (offset_of(t__12) + t__13))) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> (loc(member(loc(member(loc(block_of(t__12), k), 0), j), 0), l).d_int ==> (((-2147483648) <= loc(member(loc(member(loc(block_of(t__12), k), 0), j), 0), l).v_int) && (loc(member(loc(member(loc(block_of(t__12), k), 0), j), 0), l).v_int <= 2147483647)))
+  assert perm(lvloc(block_of(t__12)).lv) >= t__14
+  assert (((((((0 <= 1) ? 1 : 0) != 0) && (((1 < 2) ? 1 : 0) != 0)) && (((0 <= 1) ? 1 : 0) != 0)) && (((1 < 2) ? 1 : 0) != 0)) && (((0 <= 2) ? 1 : 0) != 0)) && (((2 < 3) ? 1 : 0) != 0)
+  f_put__0(t__12, t__13, 1, 1, 2, t__14)
+  assert !(((offset_of(v_c__0) + 1) < 0) || (len(block_of(v_c__0)) <= (offset_of(v_c__0) + 1)))
+  assert !((1 < 0) || (len(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0)) <= 1))
+  assert !((2 < 0) || (len(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 1), 0)) <= 2))
+  assert perm(loc(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 1), 0), 2).v_int) > none
+  assert loc(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 1), 0), 2).d_int
+  res := loc(member(loc(member(loc(block_of(v_c__0), offset_of(v_c__0) + 1), 0), 1), 0), 2).v_int
+  assert forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l) } ((((0 <= k) && (k < 2)) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l).v_int)
+  assert forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l) } ((((0 <= k) && (k < 2)) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l).d_int)
+  assert perm(lvloc(block_of(v_c__0)).lv) == write
+  exhale forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l) } ((((0 <= k) && (k < 2)) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l).v_int)
+  exhale forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l) } ((((0 <= k) && (k < 2)) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l).d_int)
+  exhale acc(lvloc(block_of(v_c__0)).lv)
+  assert ((res == 5) ? 1 : 0) != 0
+  goto l_end
+  assert forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l) } ((((0 <= k) && (k < 2)) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l).v_int)
+  assert forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l) } ((((0 <= k) && (k < 2)) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l).d_int)
+  assert perm(lvloc(block_of(v_c__0)).lv) == write
+  exhale forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l) } ((((0 <= k) && (k < 2)) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l).v_int)
+  exhale forall k: Int, j: Int, l: Int :: { loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l) } ((((0 <= k) && (k < 2)) && ((0 <= j) && (j < 2))) && ((0 <= l) && (l < 3))) ==> acc(loc(member(loc(member(loc(block_of(v_c__0), k), 0), j), 0), l).d_int)
+  exhale acc(lvloc(block_of(v_c__0)).lv)
+  assert false
+  label l_end
+}
+
+// well-formedness of the contract of C/C++ function `put`
+method f_put__0__wf(p_a__0: Ref, p_n__1: Int, p_i__2: Int, p_j__3: Int, p_l__4: Int, amt_0: Perm, hv_e0_post: Int)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
+  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
+  requires ((-2147483648) <= p_i__2) && (p_i__2 <= 2147483647)
+  requires ((-2147483648) <= p_j__3) && (p_j__3 <= 2147483647)
+  requires ((-2147483648) <= p_l__4) && (p_l__4 <= 2147483647)
+  requires ((-2147483648) <= hv_e0_post) && (hv_e0_post <= 2147483647)
+  decreases
+{
+  assert (((((((((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0)))) && (((0 <= p_i__2) ? 1 : 0) != 0)) && (((p_i__2 < p_n__1) ? 1 : 0) != 0)) && (((0 <= p_j__3) ? 1 : 0) != 0)) && (((p_j__3 < 2) ? 1 : 0) != 0)) && (((0 <= p_l__4) ? 1 : 0) != 0)) && (((p_l__4 < 3) ? 1 : 0) != 0)) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (((((offset_of(p_a__0) <= offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))))))) && (offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4)))))) < (offset_of(p_a__0) + p_n__1))) && ((0 <= offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))))) && (offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4)))) < 2))) && ((0 <= offset_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))) && (offset_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4)) < 3))) && (loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4) == loc(member(loc(member(loc(block_of(p_a__0), offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))))))), 0), offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4))))), 0), offset_of(loc(member(loc(member(loc(block_of(p_a__0), offset_of(p_a__0) + p_i__2), 0), p_j__3), 0), p_l__4)))))
+}
+
+// well-formedness of the contract of C/C++ function `use`
+method f_use__1__wf(res: Int)
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}

@@ -1283,8 +1283,10 @@ The constructs that are rejected in this version are:
   those xref:memory.adoc#arrays[Arrays] describes (arrays of scalars as locals,
   parameters, globals, `static` locals, structure members and compound literals in
   C, and arrays of structures and arrays of arrays as locals, globals, `static`
-  locals and structure members: an array of three or more dimensions and an array
-  of arrays of structures are not supported yet), a global
+  locals and structure members; three dimensions as locals and as a parameter that
+  takes matrices, xref:memory.adoc#three-dimensions[Three dimensions]: an array of
+  four or more dimensions, a three-dimensional global, `static` local or member, and
+  an array of arrays of structures are not supported yet), a global
   array declared without a bound (`int a[];`), designators in
   array initializers (`{[2] = 5}`), an unused array typedef in a function (both
   compilers warn about it), classes
@@ -1326,7 +1328,7 @@ The constructs that are rejected in this version are:
   bound is not checked here. An array of structures or of arrays in a type
   (`sizeof(struct point[3])`, `sizeof(int[2][3])`, `typedef int grid[2][3];`) is
   accepted where an object of that type is, with every bound checked as written;
-  a type of three or more dimensions and an array of arrays of structures are
+  a type of four or more dimensions and an array of arrays of structures are
   rejected, as their objects are. Also rejected:
   `_BitInt`, vector types and class templates with a constant argument
   (`std::array<char, 4>`), as the operand of `sizeof`, `_Alignof`, `typeof` or
