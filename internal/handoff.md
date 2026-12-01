@@ -1,147 +1,199 @@
-# Handoff after the third session of M4.5e1e2's continuation (2026-11-26/27) — a lint step, three dimensions, then Part F, run next, from the same plan
+# Handoff after the fourth session of M4.5e1e2's continuation (2026-12-01) — a PLANNING session is next: the rest of three dimensions, a matrix of structures, and Part F refreshed
 
-The next session reads this file after `CLAUDE.md` and its plan. `status.md` has the formal entry of the last finished
-session (the continuation's third: Part E of the continuation plan, through two dimensions) and what happened
-in it. This file adds what a cold start would otherwise have to rediscover, and holds only what is live (owner,
-2026-10-26).
+The next session reads this file after `CLAUDE.md`. **It is a planning session, not an execution session**
+(`plan.md`, "Session protocol": the planning prompt, not `claude --agent orchestrator`). `status.md` has the
+formal entry of the session that just ended (the continuation's fourth: the lint step, then three
+dimensions for automatic locals and for a parameter that takes matrices). This file adds what a cold start
+would otherwise have to rediscover, and holds only what is live (owner, 2026-10-26).
 
-**What the next session needs here:** §1, §2, the rules of §4 and §6, and §8 (**for the owner, none blocking
-the next session:** question 363, a matrix of structures; the lint branch of question 374 with 385, 386,
-389 and 391; the three rejections of 382, 383 and 384; the listed rejections 377 and 381; the three internal
-errors of question 392; two older defects the last audit read met, 393 and 394; the questions that stood
-before: 354, 357, 348; the advisor's rulings 358–394 are for the owner's review). What the next session needs
-from §3 is under "From the third session of M4.5e1e2's continuation": **its first step is a lint step, its
-second is three dimensions, and only then Part F.**
+**What the planning needs here:** §1, §2, the block of §3 "From the fourth session of M4.5e1e2's
+continuation", the rules of §4 and §6, and §8's last section, "Questions for the owner (after the fourth
+session …)" (**none blocks the planning; three bear on it:** 402, three dimensions stopped at its second
+slice; 363, a matrix of structures, which the owner wants built; 405, what the lint's type-keyed table
+cannot tell, whose proper repair is a change of the lowering that a plan should place).
 
 It was consolidated at M4.5d2b2b's planning (2026-11-09), at M4.5d2b2c's (2026-11-10), at M4.5e1's and at
 M4.5e1b's (both 2026-11-11), at M4.5e1c's (2026-11-23), at M4.5e1d's (2026-11-24), at M4.5e1e's and at M4.5e1e2's
 (both 2026-11-25), and at the planning of M4.5e1e2's continuation (2026-11-25), each at the owner's request; §1,
 §2 and the end of §8 were rewritten at the close of the continuation's first and second sessions (both
-2026-11-26) and of its third (2026-11-27). **The text before that planning is `git show
-f313023:internal/handoff.md`, the text the continuation's first session started from is `git show
-ae622e5:internal/handoff.md`, the text its second session started from is `git show
-493a923:internal/handoff.md`, and the text this session started from is `git show
-42880a1:internal/handoff.md`**; the ones before are named there. Each note below keeps its origin in brackets.
+2026-11-26), of its third (2026-11-27) and of its fourth (2026-12-01). **The text before that planning is `git
+show f313023:internal/handoff.md`, the text the continuation's first session started from is `git show
+ae622e5:internal/handoff.md`, its second session's `git show 493a923:internal/handoff.md`, its third's `git
+show 42880a1:internal/handoff.md`, and the text this session started from is `git show
+cd6ffb4:internal/handoff.md`**; the ones before are named there. Each note below keeps its origin in brackets.
 Session plans approved from M4.5b1a on are in `.claude/plans/`; the notes a session consumes move into its
-plan's "Inputs".
+plan's "Inputs". **A planning that consolidates this file should start with §3 and §8: both have grown by a
+block per session since the last consolidation.**
 
 ## 1. State
 
-- **Nothing of this session is pushed or merged.** It is on the branch `m4.5e1e2d-arrays-of-structures`
-  (worktree `.claude/worktrees/m4.5e1e2d`), which started at `42880a1` (local `main` then, and the tip of
-  `origin/m4.5e1e2c-arrays-of-structures`). **`origin/main` was still `f07d80a` when the session started**,
-  which accepts every unsound `restrict` form; local `main` rejects them. Pushing and merging are the
-  owner's (§2, step 1).
-- **The third session of M4.5e1e2's continuation** (2026-11-26 20:17 UTC to 2026-11-27 17:06 UTC; plan
-  `.claude/plans/m4-5e1e2b-arrays-of-structures.md`; record 0064, accepted for the items built) landed
-  **Part E through two dimensions** in three commits: **Commit 5 `670ae10`** (matrices as locals, row
-  parameters, globals, `static` locals and members; ranges over rows; contract reads; loops; an element
-  structure with an array member of scalars, `v[i].a[j]`, in every storage; the whole-element copy;
-  computed types of arrays of arrays and of structures), **Commit 6 `68146c6`** (structure values
-  of depth 2: a structure with a matrix member, or with a member array of structures that have an array
-  member, passed, returned and copied as a whole under the limit of 7; and the fix of two internal errors
-  that Commit 5's tree has: below) and **Commit 7 `0a4eb26`** (the fix of a third internal error of the same family, with its tests). The closing commit after them changes only `internal/` and `plan.md`.
-  Six audit readings (a fresh Fable auditor each: E1, E2a, E3a, E3b, a short read of slice 4, and a shorter one of Commit 7's fix) found no
-  wrong program that verifies; what they did not read is in the status entry, "Audits". **The full check
-  (`CERASTES_LONG=1`, on the box, run once, after the last code change): green at Commit 7 `0a4eb26`: 18,190
-  tests passed, 0 failed, 10 skipped as before (log `build/m4.5e1e2d/check-c7-0a4eb26.log`).**
-- **Three internal errors of one family were found after Commit 5** (question 392; each fail closed: exit
-  3, "the program was not checked", never a wrong proof; each asks a row of a matrix for what only a
-  structure element or a cell has): (1) a structure whose FIRST member is a matrix under `owns(*p)` beside
-  `reads(*q)` or `owns(*q)` of two pointers; (2) a CALL of a function whose contract has two `reads` atoms
-  of a structure with a matrix member; (3) a structure with a matrix member in a function that needs a
-  pointer split, for example beside an `int *q` parameter that no atom covers. **Commit 5 `670ae10` has all
-  three (measured on its build); Commit 6 `68146c6` fixes (1) and (2) and has (3); Commit 7 `0a4eb26` fixes (3).** So only the branch's tip is
-  free of them: never build or bisect on `670ae10` or `68146c6` alone and read an exit 3 there as new.
-- **What is left of M4.5e1e2, in this order:** (1) **the lint step** the owner agreed to (question 369; §2,
-  step 4, and §3); (2) **three dimensions** (`int c[2][3][4]`: record 0064 item
-  2 admits depth 3; nothing of its lowering is built; rejected by the encoder behind the constant
-  `kOpenDepth3` with staging rows; the plan's Part E row and spike S48 (m) describe it; §3 has the first
-  step); (3) **Part F**: `forall` and `pure` applications over structure members, member arrays and
-  contract-position global arrays. All from the same plan, without a new planning. A matrix of structures
-  is not planned anywhere (question 363).
-- **Listed limits this session added** (record 0064 items 7, 10, 12, 13 and 17; each fail closed): the
-  rejections of questions 363, 377 and 381 to 384; no tie of a member matrix's cell or of `p->v[e].a[e2]`
-  across a call (question 345's false alarm); the costs (several loops over global matrices in one
-  function; a copy between two elements at symbolic indexes with a failing claim; the two-pointer copy's
-  failing twin); `sizeof(a[0])` of a row parameter in a contract; a pointer initialized with `&g.m[1][0]` in
-  C; the message texts. **The Viper lint has known gaps** (record item 17), which is why the next session
-  opens with a lint step (§2, step 4).
-- **The box:** the lanes `~/cerastes-e1e2/{base,il,edg,work,audit}` (containers `cerastes-e1e2-<lane>`, image
-  `cerastes-e1d:26.04`) are reused by the next session; `base` holds the baseline at `42880a1` (the next
-  session's Step 0 takes a new one at its own base); the others hold this session's last builds and the
-  auditors' probe directories (`build/audit-E1`, `-E2a`, `-E3a`, `-E3b`, `-S4`, `-S5` in lane `audit`). The check
-  lane `~/cerastes-s8/p-ubuntu-26.04` sits detached at `0a4eb26`, with this session's log beside the
-  earlier ones. **The box's local time is UTC+1** (`uptime`, `ls`; its `date -u` agrees with the Mac's). Its load was 16 to 100 for most of the
-  session, from this session's own lanes: times measured there are upper bounds.
-- **The Mac:** every rebuilt `cerastes` or `cerastes-vir-selftest` is a new application to macOS's consent
-  system (ad hoc linker signature), and while its prompt waits every open of `~/Documents` blocks; this
-  session lost 45 minutes to it and then ran binaries only in the lanes (§6). Its disk had 27 GiB free.
-- **CI:** unchanged (question 176 the owner's). **vlibc** `6e41fbe`, **vlibm** `1e6982e`, the website and
-  **the EDG pin** `f0ed5525af` are unchanged.
+- **Nothing of this session is pushed.** It is on the branch `m4.5e1e2e-arrays-of-structures` (worktree
+  `.claude/worktrees/m4.5e1e2e`), which started at local `main` `cd6ffb4`. **Local `main` is itself two
+  commits ahead of `origin/main` (`58a6ca88`)**: `90d45d6` (the owner's edits of 2026-11-27 to `plan.md` and
+  to this file, which were uncommitted in the main checkout, committed as written) and `cd6ffb4` (a section
+  of this file that a git client's auto-stash merge had dropped, restored; `internal/pending/m4.5e1e2d/`).
+  Pushing and merging are the owner's (§2, step 1).
+- **The fourth session of M4.5e1e2's continuation** (2026-12-01, 00:30 to about 10:29 UTC; plan
+  `.claude/plans/m4-5e1e2b-arrays-of-structures.md`, two steps of it by the owner's word in the session;
+  record 0064, accepted for the items built) landed:
+  - **Commit 8 `b4c4966a`**: the lint step's first two items (the Viper lint's table keyed by structure
+    type, question 400; an unknown initial value takes its type's own range) and the fix of two Part E
+    pins that failed on macOS (question 395). No `src/`. **Commit 8 alone has the lint hole of question
+    403** (in a file with two structure types a trusted `program_start` row can be replaced unnoticed);
+    only Commit 9 closes it: never take the lint from `b4c4966a`.
+  - **Commit 9 `8bcf06d7`**: three dimensions for automatic locals of both shapes (`T c[N][R][C]`; `struct W { …;
+    T m[R][C]; … } v[N]` with `v[i].m[j][l]`) and for a parameter that takes matrices (`T a[][R][C]` and its
+    spellings: ranges over matrices, contract reads, calls, returns, loops, two places in one contract);
+    the encoder's depth-3 gate split by position; the rest of the lint step and the lint's rules for all
+    of it; 106 test files; the pages.
+  - The closing commit after them changes only `internal/` and `plan.md`.
+  **The full check** (`CERASTES_LONG=1`, on the box, once, after the last code change, on Commit 9):
+  **green**: started 09:12:06 UTC, `check.sh: all green` with exit 0 at 10:26:05 UTC; 18,557 tests passed, 0
+  failed, 12 skipped (the VeriFast originals and eleven `platform: macos` files), `native-ok` runs clang 3,507
+  and GCC 3,507; the Viper lint 7,631 files clean; the VIR self-test 3,631 cases, 0 failed, its lint clean;
+  the long tier ran. **On macOS no full check ran**; the session's 110 new test files ran there once at
+  Commit 9 (373 passed, 0 failed, 2 skipped).
+- **Three dimensions is NOT complete** (question 402, taken on the owner's overnight rule; fail closed).
+  **Not begun, each rejected by the encoder at its C line and, behind it, by `check.cpp`, with a pin:** a
+  range over structures with a matrix member (`struct W *p`, `owns_range(p, n)`, `p[e].m[j][l]`); a
+  three-dimensional array or an array of structures with a matrix member as a global or a `static` local;
+  the same as a member of a structure; a three-dimensional array compound literal. Rejected by decision
+  (record 0064 item 13): whole structure values at this depth (question 396), a range atom under a guard
+  at this depth (397), four dimensions (M8).
+- **The owner asked for a planning session next** (2026-11-30: "I think a short planning session is what is
+  needed to move forward correctly"; then, asked which order, "Build two steps, then plan"). It plans what
+  is left of M4.5e1e2: (1) the rest of three dimensions (the three unbegun pieces; §3 has what exists for
+  each); (2) **a matrix of structures** (`struct P m[2][2]`; question 363; the owner, 2026-11-27, inline: "You
+  also need to fix three dimensions such as `int c[2][3][4]` as well as a matrix of structures e.g. `struct P
+  m[2][2]` as they were not handled in the previous session"; no spike fixture, trusted method or test list
+  exists for it); (3) **Part F** (the continuation plan's Part F row and site lists were read at `f313023`,
+  five sessions ago; `lower.cpp` has grown from 25,453 to 30,601 lines since).
+- **The Viper lint after the lint step** (`scripts/lint_viper.py`; record 0064 item 17, "The lint step as
+  built"): its table is keyed by structure type; **an audit round found a hole in that change after the
+  owner had accepted it, and it was closed in the session** (question 403); what the type key still cannot
+  tell is question 405. Still listed there: the accepted shapes whose Viper the lint refuses, the regrouping
+  weakness at `alloc_struct_*` and `copy_arr_*`, and three older weaknesses at guard and amount sites that
+  are the owner's under question 357.
+- **The box:** the lanes `~/cerastes-e1e2/{base,il,edg,work,audit}` hold this session's builds: `base` the
+  baseline at `cd6ffb4` (`build/e1e2e-base/`), `edg` the final joined build j6 with its proof
+  (`build/e1e2e-j6/`), `audit` and `edg` the auditors' probe directories (`build/audit-A1`, `-A2`, `-L3`,
+  `-C4`, `-H5` and `build/audit-A3`), `work` the lint corpora (`build/e1e2e-lintcorpus/`, 848 MB). The check
+  lane `~/cerastes-s8/p-ubuntu-26.04` sits detached at Commit 9 with this session's log beside the earlier
+  ones. The box's local time is UTC+1.
+- **The Mac:** rebuilt binaries ran without a consent prompt in this session (three `run_tests.py` runs: two of
+  question 395's files, one of the session's 110 new test files at Commit 9); the rule "compile on the Mac, run in the lanes" was kept for the agents anyway.
+- **CI:** the push run of PR #39's merge failed on `macos-27` (question 395: fixed on this branch, so
+  `main` stays red on macOS until the branch is merged); the nightlies of 11-28 and 11-29 were cancelled at
+  six hours (question 176, the owner's). **vlibc** `6e41fbe`, **vlibm** `1e6982e`, the website and **the EDG
+  pin** `f0ed5525af` are unchanged.
 
 ## 2. Owner steps
 
-1. **Push `main`, then merge and push this session's branch; recommended now.** The branch
-   `m4.5e1e2d-arrays-of-structures` is a fast-forward of local `main` (`42880a1`): `git merge --ff-only
-   m4.5e1e2d-arrays-of-structures` on `main`, then push (never reset or rebase). **A change of the owner's to `plan.md` is in a stash of the main checkout**
-   (`/Users/mattborland/Documents/cerastes/cerastes`): at 14:21 UTC on 2026-11-27 that checkout had an
-   uncommitted edit of `plan.md` (M4's "Acceptance": sentences on security evaluations by a Claude Mythos
-   5.2 agent before the work is accepted); at 17:03 UTC it was clean, with `stash@{0}` ("On main: WIP on
-   main", made at 14:24 UTC) holding exactly that edit, and `main` still at `42880a1`. No command of this
-   session or of its agents made the stash (a search of the session's transcript and of its 32 agent
-   transcripts finds no stash command), and nothing here applied, popped or dropped it. So the
-   fast-forward merge goes through as it is; afterwards `git stash pop` in the main checkout brings the
-   edit back: it applies cleanly to this branch's `plan.md` (`git apply --check`, one trailing-whitespace
-   warning), whose close-out edits are in other paragraphs. The full check is green at the branch's last code commit (`0a4eb26`); the commit after it changes only
-   `internal/` and `plan.md`.
-2. **Answer, when convenient (none blocks the next session; §8, "Questions for the owner"):** 392 (the three internal errors: nothing to decide, the handling to review); 363 (a matrix
-   of structures); 374 with 391 (the lint's guard-shaped branch and its second site: let them stand as
-   built, or have them reverted); 382, 383, 384 (three shapes rejected that verified in the auditors'
-   probes); 377 and 381 (two listed rejections); 354, 357 and 348 as they stood; 393 and 394 (two older
-   defects the last audit read met: where each is fixed); the depth-3 default (it was left for the next
-   session; the push of 10:19 UTC had no answer by the close).
-3. **Review, when convenient:** the advisor's rulings of this session, 358–394 (§8), and the deviations in
-   `internal/status.md`.
-4. **Start the next session:** `claude --agent orchestrator --effort high`, first message `M4.5e1e2
-   continuation, from the lint step and three dimensions (.claude/plans/m4-5e1e2b-arrays-of-structures.md)`.
-   It runs from the same plan, without a planning: a new branch `m4.5e1e2e-arrays-of-structures` from the tip
-   of `m4.5e1e2d-arrays-of-structures` (or from `main` once that is merged), the worktree
-   `.claude/worktrees/m4.5e1e2e`, the session directory `build/m4.5e1e2e/`, the same lanes. It runs the plan's
-   Step 0 again on the new base (the worktree with submodules and build, the lanes, the baseline, R1 and R3;
-   no P84), copies this session's reports from `.claude/worktrees/m4.5e1e2d/build/m4.5e1e2d/` to its `prev/`,
-   and then, in this order: **(a) the lint step the owner agreed to** (questions 369, 373, 379, 380, 390, Rule
-   A's change of question 391 and the table collision: record 0064 item 17 has the list; the test-mutator tightens and extends
-   `scripts/lint_viper.py` against the WHOLE regeneration and the self-test output, with one audit read of
-   the lint diff); **(b) three dimensions** (the rest of Part E: §3 has the first step and what is
-   prepared); **(c) Part F** from its line in the plan's section 7. Its questions start at 395.
-5. **Remove, when convenient:** the earlier sessions' worktrees and merged branches (as before, and now also
-   `.claude/worktrees/m4.5e1e2c`, `m4.5e1e2c-audit`, `m4.5e1e2c-e`, the branch
-   `m4.5e1e2c-part-e-encoder-draft`, whose content this session re-read, proved and committed, and the refs
-   `refs/tmp/e1e2c-*`); this session's `.claude/worktrees/m4.5e1e2d-audit` and the refs `refs/tmp/e1e2d-*` and
-   `refs/tmp/il*`. **Keep `.claude/worktrees/m4.5e1e2d/build/m4.5e1e2d/` until the next session's Step 0 has
-   copied it** (every agent report, the audit reports and the auditors' probes under
-   `audit-<round>/`, the briefings as sent, the orchestrator's state log and status draft). **Four
-   deletions that agents were refused by the permission system and that nobody made in their place:**
-   `tm9/il-vir.tar` (a broken copy), files matched by a glob under `tm10/` (test-mutator-10's report 20 names
-   them), scratch files of auditor S4 in lane `audit` on the box (its report names the directory), and an
-   `rm -f` of a probe directory that did not exist yet (edg-backend's report 21; nothing to remove):
-   harmless, the owner's to remove. On the
-   box, `~/cerastes-e1d/` and `~/cerastes-e1e1/` may go, and two leftovers of this session: the bundle
-   `~/cerastes-s8/e1e2d-c7.bundle` (the branch as shipped to the check lane) and `/tmp/orc393` inside the
-   container `cerastes-e1e2-base` (two probe files for question 393). The check container
-   `cerastes-s8-ubuntu-26.04` shows 342 defunct `z3` entries left by earlier check runs (zombies; not this
-   session's, untouched; a restart of the container clears them).
-6. **The macOS re-approval of rebuilt binaries** (three ways out, the owner's choice): move the repository
-   out of `~/Documents`; give the launching application Full Disk Access; or sign the binaries with a stable
-   identity in a post-link step. Until one is done, the rule of §6 stands: compile on the Mac, run in the
-   lanes.
-7. **CI** (question 176): unchanged.
+1. **Push `main`, then merge and push this session's branch; recommended now** (it removes the two
+   failures of the last macOS CI run, question 395; this session's 110 new test files passed on the Mac at
+   Commit 9: 373 passed, 0 failed, 2 skipped; a FULL check has not run on macOS). `main` is two commits ahead of `origin/main`; the branch is a fast-forward of local `main`: `git
+   merge --ff-only m4.5e1e2e-arrays-of-structures` on `main`, then push (never reset or rebase). **If the git
+   client auto-stashes on a merge, commit or discard any edit in the main checkout first:** the last
+   merge's auto-stash silently dropped a section of this file.
+2. **Review the questions of this session** (§8, last section). The ones with a choice in them: **402**
+   (three dimensions stopped at its second slice under the twelve-hour rule), **403** and **405** (the hole
+   an audit found in the lint change of question 400, closed; and what that change still cannot tell),
+   **396** and **397** (two rejections at three dimensions), **404** (a staging pin deleted when both its
+   forms were built). And the third session's questions, never answered because their section had been
+   dropped: 374 with 391, 382 to 384, 377, 381, 393, 394 (restored below; in each the recommended default
+   is what is built).
+3. **Start the planning session**: the planning prompt of `plan.md`'s "Session protocol", with the milestone
+   named `M4.5e1e2, what is left: three dimensions in static storage, as members and under a range over
+   structures; a matrix of structures; Part F`. It writes `.claude/plans/m4-5e1e2f-<topic>.md` (the name of
+   the next execution session's branch, `m4.5e1e2f-…`, with `.` as `-`). §3's first block says what to read.
+4. **Remove, when convenient:** the worktrees `.claude/worktrees/m4.5e1e2e-audit` and `-audit3`; the refs
+   `refs/tmp/e1e2e-*`; the earlier sessions' leftovers the last handoff listed (the worktrees
+   `m4.5e1e2-audit`, `m4.5e1e2b`, `m4.5e1e2c-audit`, `m4.5e1e2c-e`, `m4.5e1e2d-audit`; the refs `refs/tmp/e1e2c-*`,
+   `e1e2d-*`, `il*`). **`.claude/worktrees/m4.5e1e2e` may go once the branch is merged:** its
+   `build/m4.5e1e2e/` (every report, briefing and log of this session) is also committed under
+   `internal/pending/m4.5e1e2e/`, because the last session's was lost with its worktree. In the main
+   checkout, `build/m4.5e1e2d-recovered/` (what was read back of the third session's reports; 28 MB) may go
+   when it is no longer wanted. On the box: this session's `build/e1e2e-*` directories in the lanes, the
+   bundles and `/tmp/e1e2e-*.tgz`, `/tmp/e1e2d-probes.*`; the check container still shows defunct `z3`
+   entries from earlier runs (a restart clears them).
+5. **One deletion an agent was refused by the permission system** (an `rm -f` of a marker file that did not
+   exist; nothing to remove): for the record only.
+6. **CI** (question 176): unchanged.
 
 ## 3. Open notes, by the session that consumes them
 
 One line per note, its origin in brackets (session and audit item); the full wording is in the commit named above.
 Notes that a session consumes move into its plan's "Inputs".
+
+**From the fourth session of M4.5e1e2's continuation (2026-12-01; what the planning must know):**
+- **Read first:** record 0064 item 13 (its bullets "Three dimensions" and "As built in the continuation's
+  fourth session"), item 14 (Part F) and item 17 ("The lint step as built"); `internal/pending/m4.5e1e2e/`
+  (its README lists this session's reports: the lowering owners' state file and reports 1 to 8, the encoder
+  owners' 1 to 13, the test-mutators' 1 to 13, the six audit reports with their probe sources).
+- **What exists for the rest of three dimensions.**
+  - *The encoder* accepts and rejects depth 3 by POSITION (`DepthSite` in `array_vtype`; six switches in
+    `src/backend/encode.cpp`: Local and RowParam open; StructRange, Static, Member and Literal closed).
+    Opening a position is one constant; what the encoder then lacks for it is unknown beyond the last
+    session's draft, which accepted all positions behind one gate (edg-backend report 2 has its re-read
+    position by position, and report 10 Part B the split).
+  - *The lowering* has a distinct leaf type per shape (`MatLeaf` for an array of matrices,
+    `ElemMat`/`elem_leaves_deep` for an element's matrix member, `RLeaf` for a range over matrices), so that
+    no older walker can read a matrix as a row; every walker not taught stops loudly. `check.cpp` refuses
+    the unbuilt forms: the table of 19 refusals by form, with file, line, text and pinning case, is
+    il-analyst report 6 (corrected in 7).
+  - *A range over structures with a matrix member:* design notes in the lowering's state file ("2i"): open
+    only the range and `p[e]` positions of `element_arrays_direct_scalars` (it also gates members and
+    globals); take `range_rleaves` through `elem_leaves_deep`; give `p[e].m[e2][e3]` a contract key
+    (`member_of_param_elem` handles one index after the member). Questions 377, 383, 346, 381 and 397 stay
+    rejected for it.
+  - *Globals, `static` locals and members:* nothing beyond the refusals. **Two branches of `check.cpp`'s
+    `row_whole_argument` (`GlobalAddr`, `MemberAddr`) would accept a three-dimensional global or member
+    passed whole to a row parameter today and are unreachable only because the declarations are refused:
+    re-argue them before the declarations open.** `holds_matrix_range` is unused, kept for this.
+- **What does not exist:** anything for a matrix of structures (question 363); a long-tier test for the
+  whole copy through a pointer into an array of structures with a matrix member; a type witness in the
+  emitted Viper (question 405).
+- **How this session built it** (the third session's method held; plan for it, not for "one agent, one
+  proof, one audit round per part"): proved sub-steps of 15 to 45 minutes, each a snapshot ref with five
+  conditions run; a lowering instance replaced at 340k to 500k tokens (five instances for two slices); an
+  end-to-end probe of the encoder's real output through each slice BEFORE its tests are written; the lint
+  MEASURED over each lowering snapshot's self-test output as it lands; an audit round per half slice, each
+  on a snapshot composed from the agents' refs (five rounds and a short read; one of them on the lint
+  alone). **The lint and the tests were the critical path, not the lowering:** seven test-mutator instances
+  against five il-analysts, and the role is one holder of one file (`scripts/lint_viper.py`). A plan that
+  gave the tests and the lint to two roles with disjoint files would have saved about two hours here; this
+  session did not do so, because adding agents is not the orchestrator's to decide.
+- **What the audits teach about the lint** (record item 17 has each): a rule proved "clean on everything we
+  have" can still be vacuous (the per-type runs' silence; found only by mutating trusted rows in two-table
+  files, which neither the suite nor the self-test contains); an admission written from one real text can
+  be wider than that text (the copy from a global array); a clause comparison that drops grouping can pass
+  text that flips a Silicon verdict. **For any plan that touches the lint: a mutation battery over the
+  trusted methods of the audit corpora is part of each rule's proof, and at least one two-table unit
+  belongs in the self-test's regenerated output** (today none of its 3,631 cases is one).
+- **Costs measured** (record item 13, "Costs measured, listed"): a row or matrix of a fully initialized
+  24-cell cube passed to a range callee 125 to 190 s; one function holding an initialized array of
+  structures with a matrix member beside an initialized structure of the element type 273 to 408 s; a
+  whole copy through a pointer with a read back: no verdict in 300 s (532 s with a longer limit). The
+  tests use `[2][2][2]` cubes, zero-filled arrays and one initialized object per function. The slowest new
+  test took 98 s at a load of 20 (`negative/array_rows_param_depth3_pairing_matrices_wrong.c`).
+- **Listed limits this session added** (each fail closed; record item 13): an invariant read through a
+  matrix parameter with any index outside is reported as `permission`, not `out-of-bounds`; an element
+  index outside the array in a loop invariant reports two rows; after a loop that passes `c[i]` to a range
+  callee a true claim about another cube fails (reach by field; pinned as a false alarm); a write of an
+  element's scalar member in a loop reaches its `int` matrix cells; a fill loop followed by a read is
+  `uninitialized` (as at two dimensions: it needs a quantifier, Part F); the checker's text for
+  `p[e].m[j][l]` in a contract is an older one about heap reads (misleading; the encoder rejects first).
+- **Should-fix items of the audits not taken, with their reasons:** sixteen rows of audit A3's table of
+  probes are not tests (the cap; test-mutator report 11 lists them: ghosts per cell, `cerastes_old` and
+  `decreases`, counts of zero, the forwarder pairings, amounts, loop callees, sequencing beside an access,
+  `bool` cells, C++); the new `check.cpp` Store rule for a whole-structure store through an index step and
+  the guarded-range backstop cannot be reached from C (the encoder rejects first) and are pinned by
+  self-test cases only; `--strict-init` cannot declare a local array of structures with a matrix member
+  without an initializer (an older rule: `uninit` on an array of aggregates is M4.8's).
+- **The session's tools** are scratch, under `internal/pending/m4.5e1e2e/tools/` for the ones worth
+  keeping (the lint's set-diff and mutation scripts `shardlint.sh`, `lintcmp.sh`, the auditors' `mutlint.py`
+  and `variant_check.py`, the encoder owner's `lintmeas.sh`): a plan that gives the lint a mutation battery
+  as a standing proof should promote them to `scripts/` with a self-test (question 193's rule).
 
 **From the third session of M4.5e1e2's continuation (2026-11-27; what the next session must know before it
 briefs anyone):**
@@ -1441,6 +1493,11 @@ Each session's acceptance commands are in its plan (`.claude/plans/`); the resul
 
 ## 8. Questions for the owner
 
+**After the fourth session of M4.5e1e2's continuation (2026-12-01): the live list is the LAST section of
+this file, "Questions for the owner (after the fourth session …)"; its questions 395 to 406 are written out
+under "Questions of the fourth session …" further down. The paragraphs between here and there are the
+earlier sessions' and are kept as they were.**
+
 **Three things are for the owner** ("Questions for the owner" at the end of this section): 354 (the limit
 on `calloc`), 357 (a lint edit the permission system denied; two tests set aside) and 348 (a rejection kept
 for structures whose array member holds structures). **343 was answered by the owner on 2026-11-26, inline:
@@ -2250,6 +2307,147 @@ owner's review** (written as each was settled; 363 is the owner's):
 
 The next questions start at 395.
 
+**Questions of the fourth session of M4.5e1e2's continuation (2026-12-01), for the owner's review.** Each says
+first whether the matter is fail closed or unsound; none is unsound. 395 and 400 were answered by the owner
+in the session; 396 to 399 were settled with the advisor before the owner's overnight rule; from 401 on the
+owner's overnight rule applied ("If you have questions default accept the recommended answer, but document
+the question in the handoff for my review tomorrow", about 02:08 UTC): the advisor first, then the
+recommended answer, the fail-closed one wherever soundness is in play.
+
+- **395, two Part E pins failed on macOS** (fail closed: both platforms reject all twelve programs; only the
+  rejection tag differs). `tests/memory/negative/matrix_row_truth_const.cpp` and `matrix_row_truth_const_c.c`
+  failed in GitHub's `macos-27` job on `main` after PR #39 and on the Mac, and passed on Linux; the last
+  session's full check ran on Linux only. The twelve failing rows are the files' `assert(...)` lines, and
+  `assert` is the platform's macro. **The owner, 2026-12-01: "Follow recommendation for 395."** *Taken:* the
+  twelve rows moved into four platform-tagged files (decision 0031's `platform:` lines); in the originals a
+  comment stands in place of each lost `expect:` row and no line moved. *Alternative:* one tag on both
+  platforms, by reading through the macro's expansion in the encoder. *As built* (Commit 8): the two
+  originals pass on both platforms, the Linux pair on the box, the macOS pair on the Mac. One departure: in
+  the two functions over a `static` local matrix the `assert` line became a cell read, since an unreferenced
+  `static` matrix adds two front-end warnings.
+- **396, whole structure values at three dimensions** (fail closed; it would be unsound only if the lowering
+  read such a value without its matrix cells, which it does not: see the measurement). Record 0064 item
+  13 as first written listed only the element copy `v[i] = v[j]` as not built; the encoder also accepted
+  `f(v[i])` and `return p[0];` of an element with a matrix member. *Taken (advisor):* one predicate, not a
+  list of forms: a structure is never read or written as a whole when a leaf path through it, counted from
+  the root object of its place, has three index steps; the encoder rejects every whole-value position at
+  its C line (`unsupported_type`). *Alternative:* reject only the copy statements. *Measured:* every such
+  position reaches the VIR cell by cell or as an `Aggregate` of cell reads, which `check.cpp` cannot see, so
+  the encoder's rejection is the only one and is a matter of scope, not a guard of soundness. Through a
+  pointer the predicate does not apply (`struct W *p = &v[i]; t = *p;` stays accepted, with a pair).
+- **397, a range atom under a guard at three dimensions** (fail closed: rejected). `z == 0 || owns_range(p,
+  n)` over structures with a matrix member or over rows that are matrices is rejected by question 384's
+  rule (`unsupported_annotation`). **Not measured:** guarded ranges over rows and over structures are
+  accepted at two dimensions, and whether the guarded form's Viper at this depth passes the lint as it
+  stands was not run. *Alternative:* accept it if a slice shows the guarded form lints clean. For the owner
+  beside 384.
+- **398, three choices of the three-dimension lowering** (no soundness content beyond the record). The
+  trusted `alloc_arr_mat_<t>_<R>_<C>` states its length facts nested, as the record's layout paragraph has
+  them (*alternative:* the spike's two flat quantifiers); the three bound rows say first, second and third
+  index and name `c`, `c[i]`, `c[i][j]`; one past the end is allowed only at the last index of an address
+  taken as a value. The words and the one-past rule entered the record after the first lowering snapshots
+  had been built on them as their owner's stated defaults (a deviation from invariant 6's order; both are
+  the stricter reading).
+- **399, how the lint's per-type runs are combined** (lint only: no verdict passes through the lint). The
+  first cut of the type-keyed table reported a problem line only when every per-type run reported that
+  line, which let a receiver stated at one type's count in one clause and at the other's in another pass.
+  *Taken (advisor):* the runs are combined per (declaration, receiver) group; a refusing twin was written
+  first and is in the self-test. Also settled: fixtures under `scripts/testdata/`; up to ten single-file
+  probes on the frozen build for real text. *Residue, listed:* a bare formal cannot be typed from the text,
+  so a row stated wholly at another declared structure's shape passes.
+- **400, the lint's type-keyed table and question 357's boundary** (lint only; nothing unsound). With the
+  table keyed by type, a unit that declares two structure types with array members at one member index is
+  no longer refused wholesale; with that, about 3,650 lines at guard, amount and kept-flag sites of the
+  earlier audit rounds' kept Viper are no longer refused, by the same unedited rules that admit them in a
+  unit with one such type. **The owner, 2026-12-01: "400: accept as built".** Audit round A1 afterwards:
+  "stands" (6,262 newly clean line numbers in 228 files, each left clean by the unchanged lint on the unit
+  cut down to one type; 0 unexplained). *Alternative:* revert, and keep "one such structure type per test
+  unit".
+- **401, the lint's kept rows on loops over an array of structures with a matrix member** (lint only; no
+  verdict passes through the lint; taken on the overnight rule, with the advisor). Every loop over such an
+  array emits "values kept / flags kept" rows over the matrix leaf, and the lint first refused them
+  ("`old[label]` outside item 8's loop conjuncts"): a kept-flag site, so question 357's boundary. The
+  advisor held the ruling until it was measured. *Measured:* once the lint has the ordinary rule for that
+  shape's allocation (tied to the allocation's own clauses), every loop file is clean, with no edit in any
+  kept-flag, guard or amount function; three refusing twins on real loop text (a kept row at the wrong
+  member index, with a wrong count, over a leaf the allocation does not state) are in the self-test. So
+  nothing was loosened and there was nothing to rule. *The alternative that was held ready:* the checker
+  refuses a loop in a function that holds such an array. (Question 375 of the last session, which this
+  resembles, is still an unreviewed exception of that session, not an answer of the owner's.)
+- **402, three dimensions is not completed in this session** (fail closed: what is not built is rejected
+  with a diagnostic and a pin; taken on the overnight rule, with the advisor, at 05:06 UTC, 4 h 36 in). The
+  plan's rule starts the next part unless the remaining work would pass twelve hours, and sends a stop
+  INSIDE a part already begun to the owner. Three dimensions was begun and is built for automatic locals of
+  both shapes and for a row parameter whose row is a matrix (ranges, contract reads, calls, returns, loops,
+  two places in one contract). *Taken:* the lowering stops there; a range over structures with a matrix
+  member (`struct W *p`, `p[e].m[j][l]`), globals and `static` locals, and members are not begun and nothing
+  of them is built ahead; they go to the planning session with a matrix of structures and Part F.
+  *Reason:* what the built part still owed at that hour (lint rules, tests, a joined proof, two audit
+  rounds and their fixes, the pages, the preflight, the full check, status and handoff) was reckoned at
+  six to seven hours. *Alternative, the one the owner took in the third session:* go past twelve hours
+  while the orchestrator's context holds, and build the three pieces here.
+- **403, what the lint audit found, and what was done with it** (lint only: no verdict passes through the
+  lint; taken on the overnight rule; the first item concerns what the owner accepted in question 400).
+  Audit round L3 read the lint changes made after round A1. **(a) A hole in the type-keyed table of Commit
+  8** (blocking; round A1 had judged that table "stands" and did not find it): in a file with two structure
+  types that have array members, each per-type run stopped reading the trusted `program_start` at the
+  first group it could not read, and the lint took a run's silence about the rows below as an explanation.
+  So in such a file `ensures false` in place of a later `program_start` row linted clean, and Silicon then
+  verified the file. The session's base lint refused such files whole. No test of the suite and no
+  self-test case is a two-table file, so nothing was wrongly passed in practice; the auditor showed it on
+  kept Viper of its earlier probes (1,841 of 2,417 `program_start` lines in 130 files). *Taken:* closed
+  fail closed (a row a run did not read is never explained); a file with two global arrays of structures
+  of two element types is refused again, as on the base. *Alternative:* revert the type-keyed table whole.
+  **(b) One admission broke question 357's boundary by effect** (an element copy whose source is an element
+  of a global array of structures, question 390's first shape): it made kept-flag-shaped rows clean that
+  were refused before, on text the lowering does not emit. *Taken:* the admission is removed whole; the
+  shape is again an accepted program whose Viper the lint refuses, listed. *Alternative:* the auditor's
+  narrower rule, untested and unaudited. **(c) An older weakness, with a verdict flip shown:** several
+  trusted clause sets are compared with their grouping parentheses dropped, so a clause regrouped from
+  `(X && Y) ==> C` to `X && (Y ==> C)` lints clean, and with such a `program_start` row Silicon verifies a
+  check that must fail. The lowering does not emit such text; the lint would not notice if a printer change
+  made it. Tightened this session for the array allocations, for `program_start`'s one-binder rows and
+  for `alloc_arr_struct_*`'s length facts (audit read H5: of the regrouped mutants that were clean before,
+  none is clean now); **still open, listed:** `alloc_struct_*` (1,722 of 4,662 mutants of one regrouping still
+  lint clean) and `copy_arr_*` (780 of 780).
+  **(d) For the owner's eye, at guard and amount sites, older than this session and unchanged by it:** the
+  row grammar admits a guard that holds no permission before a loop conjunct, a heap-free amount on a
+  marked `assert` row, and a pair of permission rows that gives one field twice (round L3, finding 7).
+- **404, a staging pin retired** (invariant 1, for the owner's eye; taken on the overnight rule).
+  `tests/memory/negative/matrix_reject_slice4_staging.c` was the third session's pin for "three dimensions
+  are rejected", with two rows left: a local `int c[2][3][4]` (L20) and a row parameter `int a[][2][3]`
+  (L25). This session builds both forms, each with a positive and an error twin
+  (`tests/memory/matrix_depth3.c`, `array_rows_param_depth3.c` and their twins), so both rows were lifted
+  and the file, left with no row, was deleted, as the third session's six staging pins were at its Commit
+  5. Audit round A3 noted that it found no line for this file among the plan's listed flips. *Alternative:*
+  keep the file with comments in place of its rows.
+- **405, what the type-keyed lint table cannot tell** (lint only: no verdict passes through the lint;
+  listed on the overnight rule, nothing changed; it concerns what the owner accepted in question 400). The
+  closing audit read showed the table's residue on a TRUSTED method. In a file that declares two structure
+  types with array members (`struct Q { int n; int a[2]; }`, `struct R { int n; int a[5]; }`), the
+  `program_start` rows of a zero-filled global `struct Q gq[2]` restated wholly with 5, the other type's
+  count, lint clean; so do a declared function's `owns_range` rows over `struct Q` restated with 5. In a
+  file with one such type each is refused, and a count neither type states is always refused. The cause:
+  the emitted text holds no witness of the structure type of a global's group or of a pointer formal, so
+  the lint can only ask that ONE declared type explain the whole group. Before this session the lint
+  refused such two-type files whole. The lowering emits no such text; the lint would not notice if it did,
+  and nothing else checks a trusted or bodiless method. *Recommended, for the planning:* the lowering names
+  the type in the emitted text (a witness per global group and per pointer formal), and the lint ties each
+  group to its own type; that also lets a file with two global arrays of two element types lint clean,
+  which is refused today (fail closed). *Alternative:* revert the type-keyed table, with "one such
+  structure type per test unit" as before.
+- **406, a late lint admission that skipped a tie** (lint only; taken on the overnight rule; fail closed).
+  The closing audit read found that the lint refused the Viper of a verifying program with a parameter
+  whose matrix has one row (`int a[][1][3]`). The rule added for it (after that read) was itself read by a
+  last short round (H5), which found it wider than stated: at a row count of 1 it added the count without
+  the receiver-and-field tie that every other row count gets, so a permission row over that block could be
+  stated twice and stay clean: an admission with an amount consequence, i.e. question 357's boundary.
+  *Taken:* the auditor's own one-line change, which it had tested, made before the commit, with refusing
+  twins on real text. *Alternative:* remove the one-row admission and list the shape as one the lint
+  refuses.
+
+The next questions start at 407.
+
 ### Questions for the owner (after the second session of M4.5e1e2's continuation, 2026-11-26)
 
 **Still open from that session; nothing here blocks the next session.** Each item is explained above
@@ -2385,3 +2583,72 @@ The full text of each is above in this section under its number.
     staging pin `tests/memory/negative/matrix_reject_slice4_staging.c` were removed in Commit 6 when their
     rejections were lifted (the plan's Flips for staging pins), and six staging pin files were deleted in
     Commit 5 for positives (Flips A (E)).
+
+### Questions for the owner (after the fourth session of M4.5e1e2's continuation, 2026-12-01)
+
+Each says first whether the matter is fail closed or unsound. **None is unsound: no wrong program is known
+to verify.** None blocks the planning session. The full text of each is above in this section under its
+number ("Questions of the fourth session …"). After 02:08 UTC the owner's overnight rule applied: each
+question went to the advisor, then took the recommended answer; they are here for review.
+
+1. **402, three dimensions is not complete** (fail closed: what is not built is rejected with a diagnostic
+   and a pin). A three-dimensional array, and an array of structures with a matrix member, work as
+   automatic locals; a parameter may take matrices. Not begun: the same shapes as globals, `static` locals
+   and members, and a range over structures with a matrix member. The session stopped there because what
+   was built still owed about six hours of tests, lint rules, audits and the full check, and the plan
+   closes a session at twelve hours. *Taken:* stop, and give the rest to the planning session. *The
+   alternative, which the owner chose in the third session:* run past twelve hours and build them here.
+   *What to answer:* nothing, unless the next session should build these before a matrix of structures or
+   after it; the planning needs to know the order.
+2. **403, an audit round found a hole in the lint change accepted in question 400** (lint only: the
+   verifier's verdicts do not pass through the lint). The owner accepted the lint's table keyed by structure
+   type "as built", after audit round A1 had judged it "stands". A later round (L3) found that in a file
+   with two structure types that have array members, a row of the trusted `program_start` method could be
+   replaced by `ensures false` and the lint stayed clean; Silicon then verified the file. No test of the
+   suite and no self-test case is such a file, so nothing was wrongly passed in practice. *Taken:* closed
+   fail closed in the same session (the closing read confirmed it on 2,349 mutants: none clean). A file
+   with two global arrays of structures of two element types is refused by the lint again, as it was
+   before the session. *Alternative:* revert the type-keyed table whole.
+3. **405, what that table still cannot tell** (lint only; listed, nothing changed). In a file with two such
+   structure types, a trusted group restated WHOLLY at the other type's counts lints clean (a global
+   `struct Q gq[2]` with `int a[2]` whose `program_start` rows say 5, the count of a second declared type; a
+   declared function's range rows likewise). The emitted Viper holds no witness of which type a global's
+   group or a pointer parameter has. Before the session the lint refused two-type files whole.
+   *Recommended:* the planning places a change of the lowering that names the type in the emitted text, and
+   the lint then ties each group to its own type. *Alternative:* revert the type-keyed table and keep "one
+   such structure type per test unit".
+4. **396, whole structure values at three dimensions** (fail closed: rejected). An element with a matrix
+   member cannot be read or written as a whole (`t = v[i];`, `v[i] = v[j];`, `f(v[i])`, `return v[i];`); cell
+   by cell, and through a pointer to the element (`t = *p;`), it can. The encoder's rejection is the only
+   one and is a matter of scope (measured). *Recommended:* leave it for the planning. *Alternative:* none
+   needed now.
+5. **397, a range atom under a guard at three dimensions** (fail closed: rejected; NOT measured whether its
+   Viper would pass the lint). `z == 0 || owns_range(a, n)` over matrices, or over structures with a matrix
+   member, is rejected by question 384's rule; at two dimensions guarded ranges are accepted.
+   *Recommended:* leave rejected until a session measures it. *Alternative:* have the next session measure
+   it and accept it if the lint passes its Viper unchanged.
+6. **404, a staging pin deleted** (invariant 1, for the owner's eye). `tests/memory/negative/
+   matrix_reject_slice4_staging.c` pinned "three dimensions are rejected" in two rows; both forms are built
+   now, each with a positive and an error twin, so both rows were lifted and the empty file deleted, as the
+   third session did with six such pins. *Alternative:* restore the file with comments in place of rows.
+7. **406, a late lint admission that skipped a tie** (lint only; closed before the commit). The rule added
+   late in the session for a parameter whose matrix has one row (`int a[][1][3]`) skipped, at a row count
+   of 1, the receiver-and-field tie every other count gets, so a permission row could be stated twice and
+   lint clean. A last short audit read found it and gave a tested one-line change, which was made and is
+   byte-identical to the auditor's copy; it was not read again as applied. *Alternative:* remove the
+   one-row rule and list the shape as one the lint refuses.
+8. **Three things at guard and amount sites of the lint, older than this session and unchanged by it** (lint
+   only; audit L3, finding 7; the owner's under question 357): the row grammar admits a guard that holds no
+   permission before a loop conjunct, a heap-free amount on a marked `assert` row, and a pair of permission
+   rows that gives one field twice. *Recommended:* a lint session tightens them with the regrouping
+   weakness that is still open at `alloc_struct_*` and `copy_arr_*`. *Alternative:* list them.
+9. **The third session's questions were never answered** (their section had been dropped from this file by
+   a git client's merge; it is restored above): 374 with 391 (the lint's guard-shaped branch), 382, 383, 384
+   (three shapes rejected that verified in audit probes), 377 and 381 (two listed rejections), 393 (a
+   segmentation fault on a by-value structure of about 4,095 members: fail closed, no diagnostic), 394 (a
+   false alarm at a call). In each the recommended default is what is built today.
+10. **395 and 400 were answered in the session** ("Follow recommendation for 395"; "400: accept as built");
+   398, 399 and 401 need no answer (two wording choices; how the lint's per-type runs are combined; a
+   question that measurement dissolved).
+11. **Pushing and merging** (§2, step 1): `main` is two commits ahead of `origin/main`, and this branch
+    fast-forwards it. Merging removes the two failures of the last macOS CI run.

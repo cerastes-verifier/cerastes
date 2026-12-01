@@ -1593,8 +1593,8 @@ doc example holds.
       refused. Without the rule the previous commit's lint refuses the Viper of a plain `owns(*p)` on
       such a structure (by the auditor's inference from that commit's lint on this commit's text).
     - **The lint step as built** (the continuation's fourth session, 2026-12-01; the owner agreed to
-      the step, question 369; the test-mutators' reports 1 to 11 of that session and audit rounds A1
-      and L3 say what each rule checks and does not; every change was proved by set difference of the
+      the step, question 369; the test-mutators' reports 1 to 13 of that session and audit rounds A1,
+      L3, C4 and H5 say what each rule checks and does not; every change was proved by set difference of the
       lint's problem lines over the whole regeneration, the self-test's output and the earlier audit
       rounds' kept Viper).
       - **The table is keyed by structure type** (the collision; question 400, the owner: "accept as
@@ -1634,7 +1634,12 @@ doc example holds.
         its zero fill and its scope exit, for any number of matrix members; the two-level length fact
         of a matrix row parameter and the three-binder range rows that hang on it; a pending
         array-of-structures group of `program_start` claims a row only if the row names its global
-        (the five-globals unit of audit A1's finding 10). **No amount, guard or kept-flag rule was
+        (the five-globals unit of audit A1's finding 10); a matrix row parameter whose matrix has ONE
+        row (`int a[][1][3]`): the row count that the nested length fact states is taken also when it
+        is 1 (question 406: as first written the rule skipped, at that count, the receiver-and-field
+        tie every other count gets, so a permission row could be stated twice and lint clean; audit
+        read H5 found it and gave the one-line change, made before the commit with six refusing
+        twins on real text). **No amount, guard or kept-flag rule was
         edited** (question 357's boundary): the kept rows of loops over the new shapes pass through the
         unchanged rules once the allocation is known (question 401; audit L3 reproduced it by three
         ablations). **One admission was taken back on audit L3's finding 3:** an element copy whose
@@ -1649,11 +1654,13 @@ doc example holds.
         rule for a structure local's scope exit; an `ensures` amount is not tied to its `requires`';
         call-site `assert` rows over an argument temporary are tied to nothing (Silicon checks the
         callee's precondition itself); **the regrouping weakness where it is still open** (audit L3,
-        finding 4: `program_start`'s one-binder rows, the non-nested length facts of
-        `alloc_arr_struct_*`, `alloc_struct_*` and `copy_arr_*` are compared with grouping dropped, and a
-        clause regrouped from `(X && Y) ==> C` to `X && (Y ==> C)` lints clean; with such a
-        `program_start` row Silicon verifies a check that must fail: the lowering does not emit such
-        text, and the lint would not notice if it did); and, at guard and amount sites, older than the
+        finding 4: clause sets compared with grouping dropped, so that a clause regrouped from `(X &&
+        Y) ==> C` to `X && (Y ==> C)` lints clean; with such a `program_start` row Silicon verified a
+        check that must fail: the lowering does not emit such text, and the lint would not have
+        noticed if it did. Closed in the session, after L3, for `program_start`'s one-binder rows and
+        for the non-nested length facts of `alloc_arr_struct_*`: audit read H5 found none of the
+        regrouped mutants clean there. **Still open:** `alloc_struct_*`, where 1,722 of 4,662 mutants
+        of that regrouping lint clean, and `copy_arr_*`, 780 of 780); and, at guard and amount sites, older than the
         step and unchanged by it (audit L3, finding 7; the owner's under question 357): a guard that
         holds no permission before a loop conjunct, a heap-free amount on a marked `assert` row, and a
         pair of permission rows that gives one field twice.
