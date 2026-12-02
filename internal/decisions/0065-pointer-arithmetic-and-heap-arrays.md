@@ -76,8 +76,8 @@ known; every form this record builds is rejected with a diagnostic, except quest
 The value is `loc(block_of(p), offset_of(p) + i)` (`- i` for `Sub`: exact subtraction, never a negation).
 It is accepted exactly where `&p[i]` is accepted as a value, with the same rows in the same order: for a
 base that is not a named array, `null-dereference` ("adds to `p`, which may be null"), `lifetime`, then
-`out-of-bounds` with one past the end allowed ("forms `p + i` beyond one past the end of the object `p`
-points into"). `a + i` on a named array is built over the array's address and draws the bound row only. The
+`out-of-bounds` with one past the end allowed ("forms `p + i` before the start or beyond one past the end of the
+object `p` points into": audit round A2's note 4, so an offset before the start is not described as past the end). `a + i` on a named array is built over the array's address and draws the bound row only. The
 integer operand is any integer type, its value the offset (no conversion; a plain `char` operand is not
 `char_subscripts`: no compiler warns); an enumeration or `bool` operand follows the subscript's rule. **C++'s
 `null + 0`** (0028 item 2) is S51 (b)'s row: built as 0028 says if the conditional value costs nothing
@@ -87,7 +87,13 @@ value verifies, and its twin fails once; its cost was measured under a box load 
 re-timed inside the box's window on interleaved C and C++ pairs (other tenants load the box inside the window too),
 before Part A's commit. **The lowering builds the non-null form first** (both modes require `p != null`); 0028's
 conditional form for C++ is a sub-step of its own, built only if the re-timing shows no more than 10% (question
-468).* Other choices of the lowering (question 476): the null row of `p - i` says "subtracts from `p`, which may be
+468). **The re-timing** (2026-12-02, 21:01 to 21:05 UTC, inside the window but at the capped 4 jobs, interleaved, five rounds, a
+spread of up to 28% between rounds of one language) gave medians
+of C++ against C of 1.127 (`b1_loop`), 1.076 (`b2_writes`) and 0.977 (`b3_walk`) at a box load of 24 to 45 from
+another tenant: one program over the line, on a measurement that is not clean. So the non-null form stays in both
+modes and C++'s `null + 0` and `null - null` are reported (`null-dereference`), a listed limit (M8's entry; the owner's
+458: "Keep for now, but we should address this later"); whoever lifts it re-times on a quiet box first (question
+481).* Other choices of the lowering (question 476): the null row of `p - i` says "subtracts from `p`, which may be
 null"; a null constant operand of an ordering or a difference is also refused by `check.cpp` (a variable holding
 null is accepted and fails the one-object row); a `PtrDiff` result has a signed integer type that is not an
 enumeration; an annotation's refusal names item 7 (Part C). The text and rows of an
@@ -149,7 +155,12 @@ existing `&p[i]` do not change in either mode.
   offset_of(..) ± k)` beside the member copy, with a minus sign or a nested base) is correct (audit round A: the
   program verifies and its wrong twin fails) but outside the shapes the Viper lint admits, and no accepted shape may be
   one no test can hold (invariant 2). A copy whose structure has no array leaf, a `q[-k]` subscript source and a form
-  destination are built.
+  destination are built. **What the guard covers** (question 484): the place steps of the source (a member, a macro's
+  wrapper, a subscript), not a source whose root is a value: a copy through a pointer local (`r = p - 1; t = *r;`, and
+  the older `r = &p[-1]`) and through a comma (`*((void)0, p - 1)`, C23) verify correctly and their Viper is refused
+  by the lint (listed for S9 with question 442; no test may hold them); a copy through `?:` (`*(c ? p - 1 : &v[0])`)
+  verifies and lints clean only because the copy's base local is opaque to the lint (a lint admission, S9's; pinned
+  as a test).
 - **Shapes the compilers warn about** (the compiler cells of Step 0: clang 21 and GCC 16, both modes, three
   tiers; record 0020 item 5's union of the first two tiers; the stricter compiler where they differ): `p + i` and
   `a + i` in a truth test or compared with a null constant (`if (a + 1)`, `p + 1 != NULL`, `!(p + 1)`: GCC's
@@ -210,12 +221,16 @@ lvalues, and the encoder's value is the new pointer (`+=`, `++p`) or the old one
 += p`** (C++ only: `padd_assign` with a `bool` target, P86 (a) R-a2) is rejected (`unsupported_expression`, M8): the
 encoder tests the target's type. **A marked pointer that is not a parameter** (a `ref_to_uninit` local, global or
 member) follows its assignment rule (record 0052 item 3: only a null pointer, a marked call, `&x` of an `uninit`
-local or another marked pointer): a step is none of these, so under `--strict-init` it is `uninit_ref_initialized`
-at the update (question 475). **An owning
-pointer cannot be stepped:** the update is reported at its line. As built (Part B's lowering), the first row to fail
-is the owner's ending row, `leak` (the block the owner held is lost by the update), which comes before the value
-row's `permission` ("owning `v` receives a pointer that is not the start of a block the function holds"): one
-fault, one report (question 160 for the test). A `ref_to_uninit` or `must_init`
+local or another marked pointer): a step BY NAME is none of these, so under `--strict-init` it is
+`uninit_ref_initialized` at the update (question 475). A marked local stepped through an alias (`int **qq = &q;
+(*qq)++; init(q);`) is not refused, as `*qq = &y;` was not before this record: `--strict-init` only adds rejections
+(record 0042 item 8, where the route is listed; M4.8), so no verification outcome depends on it (audit round B,
+finding 4; question 482). **An owning
+pointer cannot be stepped:** the update is reported at its line. As built (Part B's lowering), for an owning local, a
+cell, a global and a local structure's member the first row to fail is the owner's ending row, `leak` (the block the
+owner held is lost by the update), which comes before the value row; for an owning member reached through a pointer
+(`p->q++`) it is the value row, `permission` ("owning field `p->q` receives a pointer that is not the start of a block
+the function holds"). One fault, one report, at the update (question 160 for the tests). A `ref_to_uninit` or `must_init`
 parameter that is stepped and then passed on is `uninit_ref_initialized` under `--strict-init`.
 
 **7. Annotations: values.** In a `requires`, an `ensures`, a loop invariant, a `check` and a measure:
@@ -351,7 +366,23 @@ rule: a value stored into an owning local, global or member is null or the start
 function holds. The record lists every write path to an owner (an assignment, an initializer, a compound
 assignment and `++`/`--` of item 6, a store through a cell, an assignment inside an expression, a call
 result, `p = realloc(p, …)`, a structure copy) and names the function in which each reaches a value row;
-the audit round checks the list against the code. On that rule the loop exemption terms without an offset
+the audit round checks the list against the code. **As built after session 1 (audit round B, finding 3; question 483):
+the list is not complete.** A store through an `int **` alias into an owning MEMBER (`&s.q`, `&p->q`) or an owning
+GLOBAL (`&g`), the step `(*pp)++` included and the older `*pp = &(*pp)[1]` too, reaches no value row at the update
+(`owner_alias_rows` covers address-taken owning locals only; the `Store`/`StoreE` paths recognise owners by a
+`MemberAddr` or `GlobalAddr` address). In straight-line code every consumer of the interior value reports it: the
+hand-back (`permission`), an `owns_block` callee, `free` (`invalid-free`), the end of scope and `main`'s end (`leak`).
+**The loop probe (short read B2, question 485) found no missed leak, for a reason other than the one this record and
+record 0059 item 10 gave:** each loop-carried exemption term without an offset conjunct exempts exactly the token the
+loop's invariant carries, under the same guard and slot (owners against `owner_invariants`, written sites against
+`wblock_invariants`, places against their `acc` conjunct), so these terms carry a token and never drop one; and every
+row where a token leaves the function's accounting (the leak exemption at an `ensures` site or at `main`'s end, the
+hand-back by `ensures`, the entry and back-edge rows of synthetic and written sites, `owner_invariants`) carries
+`offset_of == 0`. So an interior value in an owner is reported wherever its block would leave, in a loop as in
+straight-line code (B2: `cm3`, `cg3`, `cp3`, `mn_null` and their twins). The premise "every owner update passes a value
+row" is false as built (an alias store keeps the held ghosts stale), and the conclusion stands on the argument above;
+a stale held ghost only adds false alarms (a correct free-then-`malloc` through the alias is reported). **This is a
+trap for Part H1's re-argument (session 4):** the argument must be re-checked for n-slot blocks. On that rule the loop exemption terms without an offset
 conjunct, `flag_follows`' premise and the ending leak rows stay as they are, each with a C test that an
 interior value is refused at the store. **`owns_block(&p[i])` and `owns_block(p + i)` are rejected at the
 annotation** ("an element is never the start of an allocation"). So is `owns_block` of the address of a local object (a local array's
@@ -416,6 +447,12 @@ defines it (listed). S54 (a) is its row.
   `cerastes_resized` and `cerastes_aligned`, which exist only in the cerastes commit that declares them in
   `<cerastes.h>`. cerastes is pushed first; then vlibc's CI moves its `CERASTES_COMMIT` to that commit and
   vlibc is pushed; until then the pin is reported `NOT YET PUSHED` through the `local` remote.
+
+**Self-test expectations changed by the wording fix** (question 486): six cases committed in Commit 2
+(`e2a_a3_add_named_past_fail`, `e2a_a3_sub_named_before_fail`, `e2a_a3_add_param_beyond_fail`,
+`e2a_a3_sub_param_before_fail`, `e2a_a2c_return_sum_beyond_fail`, `e2a_a2c_return_difference_before_fail`) assert the
+bound row's message; with item 2's wording fix their expected text gains "before the start or", and nothing else
+changes (category, line and count; checked by the inverse rewrite). A re-point by name, not an `expect:` change.
 
 **25. The lint.** New admitted shapes, each pinned exactly with twins and its mutation classes: the rows of
 items 4, 5 and 11; an offset in a range atom's bounds; `program_start`'s pointer facts with a slot; the

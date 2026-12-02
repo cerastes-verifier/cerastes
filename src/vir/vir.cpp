@@ -1659,10 +1659,17 @@ const Stmt* Builder::inc_dec_store(const Expr* addr, bool increment, SrcLoc loc)
 
 const Expr* Builder::compound_value(const Type& xt, const Expr* xval, BinaryOp op, const Expr* rhs, SrcLoc loc)
 {
-    // Record 0065 trap 2 (M4.5e2 Part A, sub-step A0): a pointer target is NOT given the right-hand side (`p++` would be `p = 1`).  It is built as the ill-typed `Binary`
-    // `p op rhs`, which check_program refuses by name and lowering reports as an internal error: until Part B builds pointer updates, none reaches the encoder.
+    // Record 0065 trap 2 (M4.5e2 Part A, sub-step A0): a pointer target is NOT given the right-hand side (`p++` would be `p = 1`).  Record 0065 item 6 (Part B, sub-step B1): the value of
+    // `p += i`, `p -= i`, `p++`, `p--` is item 2's, the element address `p + i` or `p - i` of the current value, built over the very node `xval` that the caller shares with the node's
+    // old value (a postfix form yields it): an `ElemAddr` of the form `Add` or `Sub`, the offset the operand as it is (no usual arithmetic conversion, no conversion back).  Every
+    // other operator on a pointer, and an operand that is no integer, stays the ill-typed `Binary` (check_program refuses it by name and lowering reports an internal error): such a
+    // node is built loud.  The caller wraps the value as an `Assign`, an `AssignE`, a `Store` or a `StoreE` and nothing else (trap 6: `assigned_params` sees no other kind).
     if (xt.is_ptr())
     {
+        if ((op == BinaryOp::Add || op == BinaryOp::Sub) && rhs->type.is_int())
+        {
+            return elem_addr(xval, rhs, loc, op == BinaryOp::Add ? ElemForm::Add : ElemForm::Sub);
+        }
         return binary(op, xval, rhs, loc);
     }
     if (!xt.is_int() || !rhs->type.is_int())
@@ -1703,6 +1710,10 @@ const Stmt* Builder::compound_assign(const Var* x, BinaryOp op, const Expr* rhs,
     }
     // An enumeration operand: compound_value gives the ill-typed `x op rhs`, which check_program rejects.
     const Expr* xval {local(x, loc)};
+    if (x->type.is_ptr())
+    {
+        text(xval, x->name); // the pointer's name, for the rows of `p + i` (`adds to `p`, which may be null`)
+    }
     return assign(x, compound_value(x->type, xval, op, rhs, loc), loc);
 }
 
@@ -1724,6 +1735,10 @@ const Expr* Builder::assign_expr(const Var* v, const Expr* value, SrcLoc loc)
 const Expr* Builder::compound_assign_expr(const Var* x, BinaryOp op, const Expr* rhs, SrcLoc loc)
 {
     const Expr* xval {local(x, loc)};
+    if (x->type.is_ptr())
+    {
+        text(xval, x->name);
+    }
     // The value first, in its own statement: as one argument list beside `std::move(loc)`, the order is unspecified, and
     // GCC moved `loc` out before the value's nodes copied it (their positions lost the file; decision 0053 item 10).
     const Expr* value {compound_value(x->type, xval, op, rhs, loc)};
@@ -1735,6 +1750,10 @@ const Expr* Builder::inc_dec_expr(const Var* x, bool increment, bool post, SrcLo
     const IntType* c_int {p_.int_type_of(p_.c_int_bits(), true)};
     const Expr* one {int_const(Type::integer(c_int), "1", loc)};
     const Expr* old_value {local(x, loc)}; // one node: the stored value and (for x++) the node's value share it
+    if (x->type.is_ptr())
+    {
+        text(old_value, x->name);
+    }
     const Expr* value {compound_value(x->type, old_value, increment ? BinaryOp::Add : BinaryOp::Sub, one, loc)};
     Expr* e {const_cast<Expr*>(assign_expr(x, value, std::move(loc)))};
     if (post)

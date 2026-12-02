@@ -20,7 +20,7 @@
 57	assert.failed	permission	tests/memory/ptr_arith_sub.c	11	18	writes `a[1]` without owning it: a callee may have kept its object
 60	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	11	21	writes `a[2]`, whose index may be outside `a`
 62	assert.failed	permission	tests/memory/ptr_arith_sub.c	11	21	writes `a[2]` without owning it: a callee may have kept its object
-65	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	12	14	forms `a + 3` beyond one past the end of `a`
+65	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	12	14	forms `a + 3` before the start or beyond one past the end of `a`
 67	assert.failed	null-dereference	tests/memory/ptr_arith_sub.c	13	10	dereferences `e`, which may be null
 68	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	13	10	uses `e` after the object it points to may have ended
 69	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	13	10	reads `*(e - 1)` outside the object `e` points into
@@ -47,10 +47,10 @@
 115	assert.failed	permission	tests/memory/ptr_arith_sub.c	20	18	writes `a[1]` without owning it: a callee may have kept its object
 118	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	20	21	writes `a[2]`, whose index may be outside `a`
 120	assert.failed	permission	tests/memory/ptr_arith_sub.c	20	21	writes `a[2]` without owning it: a callee may have kept its object
-123	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	21	14	forms `a + 2` beyond one past the end of `a`
+123	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	21	14	forms `a + 2` before the start or beyond one past the end of `a`
 125	assert.failed	null-dereference	tests/memory/ptr_arith_sub.c	22	31	subtracts from `e`, which may be null
 126	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	22	31	uses `e` after the object it points to may have ended
-127	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	22	31	forms `e - i` beyond one past the end of the object `e` points into
+127	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	22	31	forms `e - i` before the start or beyond one past the end of the object `e` points into
 128	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	22	31	uses `e - i` after the object it points to may have ended
 130	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	23	11	reads `a[0]`, whose index may be outside `a`
 131	assert.failed	permission	tests/memory/ptr_arith_sub.c	23	11	reads `a[0]` without owning it: a callee may have kept its object
@@ -103,11 +103,11 @@
 180	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: Silicon's own check of the postcondition of `round_trip`
 191	assert.failed	null-dereference	tests/memory/ptr_arith_sub.c	31	14	adds to `p`, which may be null
 192	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	31	14	uses `p` after the object it points to may have ended
-193	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	31	14	forms `p + k` beyond one past the end of the object `p` points into
+193	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	31	14	forms `p + k` before the start or beyond one past the end of the object `p` points into
 194	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	31	14	uses `p + k` after the object it points to may have ended
 196	assert.failed	null-dereference	tests/memory/ptr_arith_sub.c	32	14	subtracts from `q`, which may be null
 197	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	32	14	uses `q` after the object it points to may have ended
-198	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	32	14	forms `q - k` beyond one past the end of the object `q` points into
+198	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	32	14	forms `q - k` before the start or beyond one past the end of the object `q` points into
 199	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	32	14	uses `q - k` after the object it points to may have ended
 201	assert.failed	null-dereference	tests/memory/ptr_arith_sub.c	33	10	dereferences `s`, which may be null
 202	assert.failed	permission	tests/memory/ptr_arith_sub.c	33	10	reads `*s` without owning it: the object it points to may have ended, or `s` may be one past the end of its object

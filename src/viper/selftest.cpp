@@ -1561,6 +1561,7 @@ void define_quantifier_loops();
 #include "selftest_cases38.inc"
 #include "selftest_cases39.inc"
 #include "selftest_cases40.inc"
+#include "selftest_cases41.inc"
 
 namespace {
 
@@ -1938,6 +1939,7 @@ int main(int argc, char** argv)
     define_three_dim_wmat_use_refusals();
     define_part_w_witness_cases();
     define_e2a_cases();
+    define_e2b_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {
@@ -2038,6 +2040,7 @@ int main(int argc, char** argv)
     bad += check_array_views();
     bad += check_leaf_paths();
     bad += check_value_cells();
+    bad += check_pointer_update_assigned_params();
     std::printf("cerastes-vir-selftest: %zu lowering cases written to %s, %zu rejection cases checked, %d problems\n",
                 lowering_cases().size(), dir.c_str(), reject_cases().size(), bad);
     return bad == 0 ? 0 : 1;

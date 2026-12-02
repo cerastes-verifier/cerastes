@@ -5,7 +5,7 @@
 35	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the postcondition of `f`
 41	assert.failed	null-dereference	t.c	12	3	subtracts from `p`, which may be null
 42	assert.failed	lifetime	t.c	12	3	uses `p` after the object it points to may have ended
-43	assert.failed	out-of-bounds	t.c	12	3	forms `p - 1` beyond one past the end of the object `p` points into
+43	assert.failed	out-of-bounds	t.c	12	3	forms `p - 1` before the start or beyond one past the end of the object `p` points into
 44	assert.failed	lifetime	t.c	12	3	uses `p - 1` after the object it points to may have ended
 46	assert.failed	permission	t.c	15	3	returns without owning `*p`, which its contract promises	t.c:8:this is the postcondition
 47	assert.failed	internal	t.c	15	3	internal check: WF of a pointer parameter

@@ -14150,6 +14150,9 @@ private:
         // record 0065 item 2: an address used as a value is spelled `&p[i]` for a subscript and `p + i` or `p - i` as written
         const bool arith {e.elem_form != ElemForm::Subscript};
         const std::string addr_text {arith ? e.c_text : "&" + spelling};
+        // the bound row of a `p + i` or `p - i` also fails for an offset before the start: its words say so (a `&p[i]` keeps its text byte for byte)
+        const std::string span_words {arith ? " before the start or beyond one past the end of "
+                                            : " beyond one past the end of "};
         const std::string object {named ? (e.a->kind == Expr::Kind::GlobalAddr
                                                ? "`" + e.a->global->c_name + "`"
                                                : (row_elem      ? quoted(place_text(*e.a), "the row")
@@ -14198,8 +14201,7 @@ private:
                                ", whose " + nth + " index may be outside " + object
                    : strict_value ? "forms " + quoted(addr_text, "the address of an element") + ", whose " + nth +
                                         " index may be outside " + object
-                                  : "forms " + quoted(addr_text, "the address of an element") +
-                                        " beyond one past the end of " + object)
+                                  : "forms " + quoted(addr_text, "the address of an element") + span_words + object)
                 : std::string()};
         obl(full, guard, gdep, low::not_(outside), dep,
             meta("out-of-bounds", strict_value ? strict_at : at,
@@ -14211,9 +14213,7 @@ private:
                                         object
                                   : std::string(writing ? "writes " : "reads ") + quoted(spelling, "an element") +
                                         " outside " + object)
-                         : "forms " + quoted(addr_text, "the address of an element") +
-                               (named ? " beyond one past the end of " + object
-                                      : " beyond one past the end of " + object)));
+                         : "forms " + quoted(addr_text, "the address of an element") + span_words + object));
         return {low::dom("loc", {mblock != nullptr ? mblock : block_of(b.e), offset}), dep};
     }
     // `member(X, k)` of the first slot `loc(member(X, k), 0)` of an array member, null for any other term

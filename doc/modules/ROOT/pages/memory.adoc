@@ -1316,7 +1316,7 @@ which may be null"), that the object has not ended
 (xref:error-messages.adoc#_lifetime[`lifetime`]), and that the result lies
 between the start of the object and one past its end
 (xref:error-messages.adoc#_out_of_bounds[`out-of-bounds`]: "forms `p + i`
-beyond one past the end of the object `p` points into"). `a + i` of an array
+before the start or beyond one past the end of the object `p` points into"). `a + i` of an array
 is `&a[i]` and needs only the last check. The integer may have any integer
 type, signed or unsigned: its value is the number of elements, so `p - u` with
 an `unsigned` `u` of 2 steps back two elements.
@@ -1359,6 +1359,26 @@ and works); a structure copied from a pointer formed by arithmetic
 `null + 0`, which pass:[C++] allows and cerastes reports as `null-dereference`. A
 comparison or difference of two addresses that the compiler computes to a
 constant (`&ga[1] < &ga[2]` of a global array) is rejected.
+
+`pass:[p++]`, `pass:[++p]`, `p--`, `--p`, `p += i` and `p -= i` move a pointer
+held in a local variable, a parameter or a memory cell (`pass:[*pp]`, `s->p`, a global
+pointer, an element of an array of pointers) with the checks of `p + i` on the
+new value; `pass:[*p++ = v]` writes through the old one. A loop that walks a pointer through an
+array says where the pointer is with an equality in its invariant
+(`q == &a[i]`):
+
+[source,c]
+----
+include::example$memory/pointer_step.c[tag=source]
+----
+
+A pointer whose variable owns a block (`CERASTES_OWNING`) cannot be moved: it
+must point to the start of the block it owns, so stepping it is reported at the
+step (as `leak`: the block it held is lost; for an owning member reached through
+a pointer, as `permission`). `pass:[*p++ = *p]` is rejected, as the compilers warn
+about it, and so is the update of a `pass:[void *]`, of a function pointer and of a pointer to
+a row of an array of arrays. A pointer marked `CERASTES_REF_TO_UNINIT` that is
+moved is reported under `--strict-init`.
 
 Pointer arithmetic in contracts, loop invariants and `CERASTES_CHECK`
 (`result == p + i`, `cerastes_owns_range(p + 1, n - 1)`), and a loop whose

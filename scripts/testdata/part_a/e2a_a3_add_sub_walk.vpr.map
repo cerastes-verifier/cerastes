@@ -22,16 +22,16 @@
 48	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
 60	call.precondition	internal	t.c	2	3	internal check: Silicon's own check of the allocation of `a`
 61	call.precondition	internal	t.c	7	3	internal check: Silicon's own check of the initialization of `a`
-62	assert.failed	out-of-bounds	t.c	10	3	forms `a + 1` beyond one past the end of `a`
+62	assert.failed	out-of-bounds	t.c	10	3	forms `a + 1` before the start or beyond one past the end of `a`
 64	assert.failed	null-dereference	t.c	14	3	adds to `p`, which may be null
 65	assert.failed	lifetime	t.c	14	3	uses `p` after the object it points to may have ended
-66	assert.failed	out-of-bounds	t.c	14	3	forms `p + 2` beyond one past the end of the object `p` points into
+66	assert.failed	out-of-bounds	t.c	14	3	forms `p + 2` before the start or beyond one past the end of the object `p` points into
 67	assert.failed	lifetime	t.c	14	3	uses `p + 2` after the object it points to may have ended
 69	assert.failed	null-dereference	t.c	18	3	subtracts from `q`, which may be null
 70	assert.failed	lifetime	t.c	18	3	uses `q` after the object it points to may have ended
-71	assert.failed	out-of-bounds	t.c	18	3	forms `q - 3` beyond one past the end of the object `q` points into
+71	assert.failed	out-of-bounds	t.c	18	3	forms `q - 3` before the start or beyond one past the end of the object `q` points into
 72	assert.failed	lifetime	t.c	18	3	uses `q - 3` after the object it points to may have ended
-74	assert.failed	out-of-bounds	t.c	22	3	forms `a + 4` beyond one past the end of `a`
+74	assert.failed	out-of-bounds	t.c	22	3	forms `a + 4` before the start or beyond one past the end of `a`
 76	assert.failed	out-of-bounds	t.c	27	3	forms `&a[0]` beyond one past the end of `a`
 77	assert.failed	lifetime	t.c	24	3	uses `r` after the object it points to may have ended
 78	assert.failed	pointer-comparison	t.c	28	3	compares `r` and `&a[0]`, which may point into different objects, one of them one past its end

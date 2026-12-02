@@ -2339,7 +2339,7 @@ private:
     // `pointer_update_position()` holds (code: not a contract, a `check`, a loop clause or a folded constant, which `assignment_value` refuses anyway),
     // as an Assign, an AssignE, a Store or a StoreE and nothing else (trap 6: `assigned_params` and `settle_strict_init` see only those).
     struct AssignParts;
-    static constexpr bool kPointerUpdates {false};
+    static constexpr bool kPointerUpdates {true};
     bool pointer_update_position() const
     {
         return kPointerUpdates && !cx_.contract && !cx_.annotation && cx_.forall == nullptr && !cx_.pure_body &&
@@ -23405,16 +23405,29 @@ private:
         // or `Sub` at any depth (`*(q - k)`, `*(q + 1)`, `d[i] = *(q - k)`, `*(&(*(q + 1))...)`) is refused here: a structure copy from a pointer formed by arithmetic.
         // A `q[-k]` subscript source, a structure with no array leaf and a destination of either form are built as before.
         {
-            const Expr* sroot {vir::member_root(src)};
+            // the place is read through member steps and through `ReportAt`, the one wrapper a place carries that is no step: a macro's body reports at the use
+            // (`#define PREV(p) (*((p) - 1))`: macro_site), and `stable()` below would hoist such a root into a `copy_base` local the lowering cannot see through
+            const Expr* sroot {src};
             bool by_arithmetic {false};
-            for (int guard {0}; sroot != nullptr && sroot->kind == Expr::Kind::ElemAddr && guard < 16; ++guard)
+            for (int guard {0}; sroot != nullptr && guard < 32; ++guard)
             {
-                if (sroot->elem_form != vir::ElemForm::Subscript)
+                if (sroot->kind == Expr::Kind::MemberAddr || sroot->kind == Expr::Kind::ReportAt)
                 {
-                    by_arithmetic = true;
+                    sroot = sroot->a;
+                }
+                else if (sroot->kind == Expr::Kind::ElemAddr)
+                {
+                    if (sroot->elem_form != vir::ElemForm::Subscript)
+                    {
+                        by_arithmetic = true;
+                        break;
+                    }
+                    sroot = sroot->a;
+                }
+                else
+                {
                     break;
                 }
-                sroot = vir::member_root(sroot->a);
             }
             if (by_arithmetic)
             {

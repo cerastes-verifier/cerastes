@@ -754,8 +754,8 @@ An index may be outside its array: `a[i]` read or written with `i` below 0 or
 not below the number of elements, or `&a[i]` formed with `i` below 0 or above
 the number of elements. It is reported at the subscript. Pointer arithmetic is
 checked the same way: `p + i` and `p - i` must stay inside the object `p` points
-into or one past its end ("forms `p + i` beyond one past the end of the object
-`p` points into"), and `*(p + i)` is `p[i]`
+into or one past its end ("forms `p + i` before the start or beyond one past the end of
+the object `p` points into"), and `*(p + i)` is `p[i]`
 (xref:memory.adoc#pointer-arithmetic[Pointer arithmetic]). `&a[n]` for an array
 of `n` elements is a pointer one past the end: C lets a program form it and
 compare it, never read or write through it (reading through such a pointer is

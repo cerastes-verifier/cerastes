@@ -264,3 +264,5 @@ session's re-run on the real registration) and S32, in `internal/il-inventory.md
 *2026-11-12, amended by 0060 (M4.5e1b): items 4–8 — a marker's atom may be `owns_range(p, n)`: `ref_to_uninit` drops the flags on entry and keeps `old(flag) ==> flag` per element, `must_init` promises every element's flag (`postcondition`), a marked range has no flags row at the call, and `--strict-init` reads an `uninit` array argument as `&x` (0060 item 12).*
 
 *2026-11-24, amended by 0062 (M4.5e1d): item 4 — a marker on a parameter of a read `pure` function is rejected, its message naming M4.5f1 (0062 item 1).*
+
+*2026-12-02, amended by 0065 (M4.5e2, session 1; audit round B, finding 4; question 482): item 8 — under `--strict-init` a marked local reached through an alias (`int **qq = &q;`) can be moved (`(*qq)++`, as `*qq = &y;` could before) and then passed on without `uninit_ref_initialized`: the rule is decided by name. `--strict-init` only adds rejections, so no verification outcome depends on it; refusing `&q` of a marked local under `--strict-init` is M4.8's (listed).*

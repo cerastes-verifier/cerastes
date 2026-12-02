@@ -391,7 +391,7 @@ void define_e2a_address_cases()
            const Expr* ea {add_of(k, k.addr(a), N(k, "5"))};
            f->body = k.blkc({k.decl(a, nullptr), k.decl(p, ea)});
            k.done(f);
-           k.fail("out-of-bounds", ea->loc, 1U, "", "forms `a + 5` beyond one past the end of `a`");
+           k.fail("out-of-bounds", ea->loc, 1U, "", "forms `a + 5` before the start or beyond one past the end of `a`");
        });
     lc("e2a_a3_sub_named_before_fail",
        "int *p = a - 1 over int a[4]: before the start, reported at the address, in the words of the difference",
@@ -403,7 +403,7 @@ void define_e2a_address_cases()
            const Expr* ea {sub_of(k, k.addr(a), N(k, "1"))};
            f->body = k.blkc({k.decl(a, nullptr), k.decl(p, ea)});
            k.done(f);
-           k.fail("out-of-bounds", ea->loc, 1U, "", "forms `a - 1` beyond one past the end of `a`");
+           k.fail("out-of-bounds", ea->loc, 1U, "", "forms `a - 1` before the start or beyond one past the end of `a`");
        });
     // void f(int *p) requires(owns(*p)) ensures(owns(*p)) { int *q = p + 1; }   the object may end at p + 1 (one past the end is formed)
     lc("e2a_a3_add_param_one_past_ok",
@@ -425,7 +425,7 @@ void define_e2a_address_cases()
            f->body = k.blk({k.decl(q, ea)});
            k.done(f);
            k.fail("out-of-bounds", ea->loc, 1U, "",
-                  "forms `p + 2` beyond one past the end of the object `p` points into");
+                  "forms `p + 2` before the start or beyond one past the end of the object `p` points into");
        });
     lc("e2a_a3_sub_param_before_fail",
        "p - 1 of a parameter that owns *p: p may be the first element, so p - 1 is before the start (out-of-bounds, the words of the difference)",
@@ -437,7 +437,7 @@ void define_e2a_address_cases()
            f->body = k.blk({k.decl(q, ea)});
            k.done(f);
            k.fail("out-of-bounds", ea->loc, 1U, "",
-                  "forms `p - 1` beyond one past the end of the object `p` points into");
+                  "forms `p - 1` before the start or beyond one past the end of the object `p` points into");
        });
     // void f(int *p) { int *q = p + 0; }   p may be null (null-dereference) or dangle (lifetime): the first row is the null row, in the words of the sum
     lc("e2a_a3_add_null_fail",
@@ -848,76 +848,61 @@ void define_e2a_trap_cases()
         f->body = k.blkc({k.decl(c, k.nul(PI(k))), mk(k, k.addr(c))});
         k.done(f);
     };
-    rc("e2a_a0_inc_dec_pointer_refused", named,
-       [=](Kit& k)
-       {
-           on_local(k,
-                    [](Kit& k2, Var* q)
-                    {
-                        return k2.incS(q);
-                    });
-       });
-    rc("e2a_a0_compound_assign_pointer_refused", named,
+    // Part B (record 0065 item 6) builds `p++`, `p--`, `p += i` and `p -= i` as pointer updates (the e2b_* cases); every OTHER operator on a pointer target stays the ill-typed `Binary`
+    // that check_program refuses by name (these cases were the eight Builders' refusals of Part A's trap 2 until sub-step B1)
+    rc("e2a_a0_compound_assign_multiply_pointer_refused", named,
        [=](Kit& k)
        {
            on_local(k,
                     [=](Kit& k2, Var* q)
                     {
-                        return k2.b.compound_assign(q, BinaryOp::Add, N(k2, "2"), k2.at());
+                        return k2.b.compound_assign(q, BinaryOp::Mul, N(k2, "2"), k2.at());
                     });
        });
-    rc("e2a_a0_inc_dec_expr_pointer_refused", named,
-       [=](Kit& k)
-       {
-           on_local(k,
-                    [](Kit& k2, Var* q)
-                    {
-                        return k2.es(k2.incE(q));
-                    });
-       });
-    rc("e2a_a0_compound_assign_expr_pointer_refused", named,
+    rc("e2a_a0_compound_assign_shift_pointer_refused", named,
        [=](Kit& k)
        {
            on_local(k,
                     [=](Kit& k2, Var* q)
                     {
-                        return k2.es(k2.cmpE(q, BinaryOp::Sub, N(k2, "2")));
+                        return k2.b.compound_assign(q, BinaryOp::Shl, N(k2, "1"), k2.at());
                     });
        });
-    rc("e2a_a0_cell_inc_dec_refused", named,
+    rc("e2a_a0_compound_assign_pointer_operand_refused", named,
        [=](Kit& k)
        {
-           on_cell(k,
-                   [](Kit& k2, const Expr* a)
-                   {
-                       return k2.idstore(a, true);
-                   });
+           Function* f {k.fn("f", k.vd)};
+           Var* q {k.local(f, "q", PI(k))};
+           Var* r {k.local(f, "r", PI(k))};
+           f->body = k.blk({k.decl(q, k.nul(PI(k))), k.decl(r, k.nul(PI(k))),
+                            k.b.compound_assign(q, BinaryOp::Add, k.pn(r), k.at())});
+           k.done(f);
        });
-    rc("e2a_a0_cell_compound_store_refused", named,
+    rc("e2a_a0_compound_assign_expr_divide_pointer_refused", named,
+       [=](Kit& k)
+       {
+           on_local(k,
+                    [=](Kit& k2, Var* q)
+                    {
+                        return k2.es(k2.cmpE(q, BinaryOp::Div, N(k2, "2")));
+                    });
+       });
+    rc("e2a_a0_cell_compound_store_bitand_refused", named,
        [=](Kit& k)
        {
            on_cell(k,
                    [=](Kit& k2, const Expr* a)
                    {
-                       return k2.cstore(a, BinaryOp::Add, N(k2, "1"));
+                       return k2.cstore(a, BinaryOp::BitAnd, N(k2, "1"));
                    });
        });
-    rc("e2a_a0_cell_inc_dec_expr_refused", named,
-       [=](Kit& k)
-       {
-           on_cell(k,
-                   [](Kit& k2, const Expr* a)
-                   {
-                       return k2.es(k2.b.inc_dec_store_expr(a, false, true, k2.at()));
-                   });
-       });
-    rc("e2a_a0_cell_compound_store_expr_refused", named,
+    rc("e2a_a0_cell_compound_store_expr_multiply_refused", named,
        [=](Kit& k)
        {
            on_cell(k,
                    [=](Kit& k2, const Expr* a)
                    {
-                       return k2.es(k2.b.compound_store_expr(a, BinaryOp::Add, N(k2, "3"), k2.at()));
+                       return k2.es(k2.b.compound_store_expr(a, BinaryOp::Mul, N(k2, "3"), k2.at()));
                    });
        });
     // a hand-built `p + 1`, `p * 2` and `p - q` as a Binary (what an encoder mistake would build)
@@ -1337,14 +1322,14 @@ void define_e2a_gap_cases()
        [=](Kit& k)
        {
            k.fail("out-of-bounds", return_form(k, ElemForm::Add, "2")->loc, 1U, "",
-                  "forms `p + 2` beyond one past the end of the object `p` points into");
+                  "forms `p + 2` before the start or beyond one past the end of the object `p` points into");
        });
     lc("e2a_a2c_return_difference_before_fail",
        "return p - 1 with owns(*p): before the start, reported at the returned address",
        [=](Kit& k)
        {
            k.fail("out-of-bounds", return_form(k, ElemForm::Sub, "1")->loc, 1U, "",
-                  "forms `p - 1` beyond one past the end of the object `p` points into");
+                  "forms `p - 1` before the start or beyond one past the end of the object `p` points into");
        });
 }
 
