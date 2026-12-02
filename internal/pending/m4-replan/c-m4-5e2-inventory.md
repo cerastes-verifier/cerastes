@@ -1,3 +1,9 @@
+> **Superseded on 2026-12-02** by section 5 of `.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md` (three
+> fresh surveys of the tree at `d3438ec6`). Its section 5.7 lists what this inventory had wrong: fact 1 (the lint's
+> `alloc_contract` pins an address-taken local, not the heap), fact 9 (`owns_block(&p[1])` is rejected earlier, at
+> `encode.cpp` 18778), `ptr_offset` (the field is `variant.address.offset`, in bytes), and the `s43_d_heap_array`
+> fixtures (a one-slot block beside an automatic array). Kept as the re-plan's record.
+
 ## C. The M4.5e2 inventory and what it builds on (for M4.5e2's planning)
 
 **Where pointer arithmetic is rejected today.** `encode.cpp`: `describe_operation` 177–182 (`p ± i`, `p -
