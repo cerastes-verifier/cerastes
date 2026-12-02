@@ -31,7 +31,8 @@ and §8: both have grown by a block per session since the last full consolidatio
   (worktree `.claude/worktrees/m4.5e1e2f`) is `8ae0d0f2` (local `main` merged in) plus Part W's commits:
   Commit 1 `352bd50c` (the witness, the lint's reading of it, `lint_mutate.py` and `lintcmp.py`, the six
   tests, record 0064 item 17), Commit 2 `2a7f2463` (question 429's re-pointed diagnostics), and the closing commit
-  (record 0064's status line, `status.md`, this file, `plan.md`, `internal/pending/m4.5e1e2f/`).
+  (`b573ca98`: record 0064's status line, `status.md`, this file, `plan.md`, `internal/pending/m4.5e1e2f/`), and a
+  corrections commit after it (this file's §3 and §4.2, `status.md`'s advisor count and end time).
   It contains local `main`, so `main` fast-forwards to it. Pushing and merging are the owner's (§2, step 1).
 - **The tree:** the full check passed on the box (`CERASTES_LONG=1 CERASTES_JOBS=32`, 2026-12-02 02:01 to 03:15
   UTC: 18,577 tests passed, 0 failed, 12 skipped, the long tier included; 7,643 regenerated files and 3,644 VIR
@@ -135,8 +136,9 @@ section 5, the rest in section 15). The two blocks as they stood are `git show
 - **Listed limits and measured costs at three dimensions** are in record 0064 item 13 ("As built in the
   continuation's fourth session", "Costs measured, listed") and stand. [fourth session]
 - **Tools:** the committed ones are `scripts/box_lane.sh`, `regen_vpr.py`, `vprdiff.py`, `rejections.py`; the
-  fourth session's scratch is under `internal/pending/m4.5e1e2e/tools/`, and Part W promotes the lint's
-  mutation and set-difference tools to `scripts/lint_mutate.py` and `scripts/lintcmp.py` (question 193).
+  fourth session's scratch is under `internal/pending/m4.5e1e2e/tools/`, and Part W promoted the lint's
+  mutation and set-difference tools to `scripts/lint_mutate.py` and `scripts/lintcmp.py` (question 193; done
+  2026-12-02).
   **The scripts behind the audit reports' headline counts were not saved** (`twotable_battery.py`,
   `h1_serial.py`, `regroup2.py`). [fourth session; the planning's survey]
 
@@ -1037,11 +1039,11 @@ its own with its record, twins, docs, audits and one box `check.sh`:
 | **e1c** (done 2026-11-24, record 0061) | `cerastes_forall` in contracts, loop invariants and checks; the fill loop, max, the `carrays.c` port, the tutorial chapter; S45 (r) for e1f; Part D cut to M4.5e2 (question 260) | `.claude/plans/m4-5e1c-quantifiers.md`; `internal/status.md` |
 | **e1d** (done 2026-11-25, record 0062) | read `pure` functions as Viper functions with their contracts and definition checks, self-recursion with `decreases`, calls of `pure` functions in checks, contracts and loop invariants, the exact sum | `.claude/plans/m4-5e1d-pure-functions.md`; `internal/status.md` |
 | **e1e1** (done 2026-11-25, record 0063) | arrays of scalars as globals and `static` locals, as members of structures, as compound literals; 0024 item 6 lifted for array types of scalars; structure values with array members (question 291, its Part E) | `.claude/plans/m4-5e1e1-arrays-of-scalars.md`, complete: P82 and S47 with decision tables, a test budget, no second planning |
-| **e1e2** (record 0064; first session 2026-11-25, the continuation's four sessions 2026-11-26 to 2026-12-01; **one session left, Part W**) | built: leaf paths with the traps closed, automatic local arrays of structures in code, question 304's rejection as measured (Parts A, B); every `restrict` parameter rejected (question 326), ranges over structures in contracts, global, `static` and member arrays of structures, the tutorial section (Parts R, C1, C2); the leftovers of a structure with an array member of scalars (Part D); arrays of arrays through two dimensions in every storage, `v[i].a[j]`, the element copy (Part E); the lint step and three dimensions for automatic locals and for a parameter that takes matrices. **Left under this name: Part W** (the type witness). **Moved by the re-plan of 2026-12-01:** Part F is M4.5e3; the rest of three dimensions and a matrix of structures (Parts G, M) are M4.5e4 (below) | `.claude/plans/m4-5e1e2f-arrays-of-structures.md` as amended on 2026-12-01 (Step 0 and Part W only; started with `M4.5e1e2, Part W (…)`, §2 step 2); `m4-5e1e2b-…` and `m4-5e1e2-…` are the history of Parts R to E and of Parts A and B |
+| **e1e2** (record 0064; first session 2026-11-25, the continuation's four sessions 2026-11-26 to 2026-12-01, Part W 2026-12-01/02; **done**) | built: leaf paths with the traps closed, automatic local arrays of structures in code, question 304's rejection as measured (Parts A, B); every `restrict` parameter rejected (question 326), ranges over structures in contracts, global, `static` and member arrays of structures, the tutorial section (Parts R, C1, C2); the leftovers of a structure with an array member of scalars (Part D); arrays of arrays through two dimensions in every storage, `v[i].a[j]`, the element copy (Part E); the lint step and three dimensions for automatic locals and for a parameter that takes matrices. **Left under this name: Part W** (the type witness). **Moved by the re-plan of 2026-12-01:** Part F is M4.5e3; the rest of three dimensions and a matrix of structures (Parts G, M) are M4.5e4 (below) | `.claude/plans/m4-5e1e2f-arrays-of-structures.md` as amended on 2026-12-01 (Step 0 and Part W only; started with `M4.5e1e2, Part W (…)`, §2 step 2); `m4-5e1e2b-…` and `m4-5e1e2-…` are the history of Parts R to E and of Parts A and B |
 | **e1f** | range call rows: the minimum read amount over a range (238), `owns_range`'s row order D (242) | section 10: planned after e1c, from its spike S45 (r); §3 "M4.5e1f" |
 
-**Since the re-plan of 2026-12-01** M4.5e1e2 has one session left (Part W), e1f keeps its name and runs at any
-time, and no new name goes deeper than three levels (`plan.md`, "Session protocol", "Against depth"). The
+**Since the re-plan of 2026-12-01** M4.5e1e2 had one session left, Part W, which is done (2026-12-02); e1f keeps
+its name and runs at any time, and no new name goes deeper than three levels (`plan.md`, "Session protocol", "Against depth"). The
 order of the sessions below is `plan.md`'s "The order of what is left": M4.5e2, then f1 to f3, then (in §4.3)
 M4.6 and M4.7, then M4.5e3 and M4.5e4, then S10 and M4.8.
 
@@ -1054,7 +1056,7 @@ items, found a soundness hole outside its scope and left four owner questions; t
 from that second plan, with no third planning.
 
 **M4.5e2 Pointer arithmetic and heap arrays** (needs e1a, e1b and d2a, all done; **a planning session for it is
-next after Part W**: it writes record 0065 and the session's plan). Scope, by the re-plan of 2026-12-01 (`plan.md`,
+next**, Part W being done: it writes record 0065 and the session's plan). Scope, by the re-plan of 2026-12-01 (`plan.md`,
 "Where each form deferred to M4.5e2 lives now": themes (a), (b) and (f), and the pointer-shaped rows of (c) and
 (d)): `p + i`, `p - i`, `p - q`, relational comparisons within one object, `p++` and `p += i`, an address with an
 offset as a global initializer, the bounds row of `*p` (question 229); `malloc(n * sizeof(T))`, `calloc(n, …)` with

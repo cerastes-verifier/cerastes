@@ -49,7 +49,7 @@ Plan: `.claude/plans/m4-5e1e2f-arrays-of-structures.md` as amended on 2026-12-01
 LW and Commit 1, the close-out). The owner's first message was "M4.5e1e2W". Record 0064 item 17 ("The type
 witness", written before its code and amended before each lint change), accepted for the items built. Branch
 `m4.5e1e2f-arrays-of-structures`, worktree `.claude/worktrees/m4.5e1e2f`. Session from 2026-12-01 16:25:55 UTC to
-2026-12-02 03:17 UTC (10 hours 52 minutes). **Sessions used against planned for this row: one of one, at about 1.4 times the plan's
+2026-12-02 03:21 UTC (10 hours 56 minutes). **Sessions used against planned for this row: one of one, at about 1.4 times the plan's
 eight hours** (Step 0 planned 1 h, took 22 minutes; Part W planned 3.5 h, took about ten and a quarter hours (16:31 to the commits at 02:50, three of them a wait on one agent) including three audit
 readings; the close-out planned 3 h). M4.5e1e2 as a whole took six execution sessions under its name (the first, the continuation's four, and Part W)
 and three plannings.
@@ -68,7 +68,9 @@ last section; main's text taken, since it holds the answers). `8ae0d0f2` is the 
   `src/vir/check.cpp` 14). Its tree is `refs/tmp/e1e2f-j5q`.
 - the closing commit: record 0064's status line, this entry, `internal/handoff.md`, `plan.md` (M4.5e1e2's Done row,
   M4.5e2 without a seam, S9's row), `internal/pending/m4.5e1e2f/` (the session's reports, briefings, state log,
-  tools and the audit probes' sources).
+  tools and the audit probes' sources): `b573ca98`.
+- a corrections commit after it: the handoff's §3 and §4.2 still named Part W as to come; this entry's advisor
+  count, a section title and its end time.
 
 **What was built, by size.** `src/`: `src/vir/lower.cpp` +59, `src/vir/lowered.h` +3, `src/viper/emit.cpp` +5
 (the plan estimated 80 to 200 lines), and 13 VIR self-test cases `e1e2w_*` (`selftest_cases39.inc` +410,
@@ -159,11 +161,11 @@ one run.
 **Cuts:** none of Part W's scope. Not met: Part W's proof item that a dropped entry is refused, for units with a
 row or matrix allocation of scalars at the same member key (question 440).
 
-**Questions settled with the advisor** (handoff §8, "Part W (2026-12-01)"): 429 (how 423's re-pointing runs),
+**Questions settled with the advisor** (handoff §8, "Part W (2026-12-01/02)"): 429 (how 423's re-pointing runs),
 430 (no witness on a Viper `function`'s head; M4.5f1's), 431 (which roots carry an entry), 432 (an entry whose
 type has no allocation), 433 (how the lint combines its runs when two types' tables collide: settled three times,
 after two audit readings), 434 (the stale audit corpora), 435 (the slow twin), 436 (the bound local's count),
-437 (an entry on a formal that is not a structure pointer). Advisor calls: eight (one of them checkpoint 5).
+437 (an entry on a formal that is not a structure pointer). Advisor calls: nine (checkpoint 5 the eighth; the ninth read the close).
 
 **For the owner** (handoff §8, "Questions for the owner (after Part W, 2026-12-02)"): 439 first (a structure
 global's group in `program_start`, restated consistently, lints clean; `program_start`'s facts are assumed),

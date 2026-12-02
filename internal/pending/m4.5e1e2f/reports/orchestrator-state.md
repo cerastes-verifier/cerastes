@@ -692,3 +692,10 @@ build dir `build/m4.5e1e2f/`. Every time below is from `date -u`.
   stage-pending.sh rerun (6.7 MB, with check-summary.txt and auditor-report-LW3.md). Idle agents (il-analyst-1,
   test-mutator-1, edg-backend-2) have nothing running; none resumed.
 - 03:17 UTC: the closing commit (record 0064's status line, status.md, handoff.md, plan.md, internal/pending/m4.5e1e2f/).
+- 03:18 UTC: **advisor call 9** (the close): fix the handoff body where Part W is still future (§3 tools note, §4.2
+  table row, its paragraph, M4.5e2's brief: done); verified read-only: no check.sh walker covers internal/ (shellcheck
+  and py_compile on scripts/ only; --check-headers and run_tests on tests/ and doc examples), the checked tree had
+  no .c under internal/ and the closing commit adds 107 (not run by anything); the 12 skips = the VeriFast directory
+  + 11 platform:macos files (grep ^SKIP); question 310 opens M4.5e1e2 (§8); `git fetch`: origin/main c84e5c12, local
+  main 1 ahead; advisor calls nine; a section title "(2026-12-01/02)".
+- 03:21 UTC: **corrections commit** (handoff §1, §3, §4.2; status.md's advisor count, title, end time, Done list).
