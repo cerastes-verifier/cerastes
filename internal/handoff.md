@@ -2997,6 +2997,9 @@ admission below was accepted by the lint before Part W too. None blocks the plan
    that 405's mutants are refused holds for every group but this one. Pinned as an admission test (`g1_gp_at_4`). *Recommended:* S9 builds the rule first among its items (the entry now names the
    type, so the fact can be read against that type's `alloc_struct_` method). *Alternative:* a short session of its
    own before M4.5e2.
+
+Follow recommendation
+
 2. **438, rows over a bound local that no rule ties to a count** (unsound in kind, a lint admission equal to the lint
    before Part W; S9 by default). A method body writes rows over a local bound to a member of a structure formal
    (`v := loc(member(p, 1), 0)`) in the pointer form (`offset_of(v) <= k && k < offset_of(v) + N`) or as marked `acc`
@@ -3005,6 +3008,9 @@ admission below was accepted by the lint before Part W too. None blocks the plan
    rows): `assert` and loop-`invariant` rows only, none an `inhale`, `assume` or `exhale`, so a wrong count costs a false
    alarm or an error category, never a verdict. *Recommended:* S9 (the method's own `len(member(p, k)) == N` facts and
    the local's binding give N). *Alternative:* a session of its own.
+
+Follow reocmmendation
+
 3. **440, a dropped entry that the lint does not refuse** (unsound in kind, equal to the lint before Part W; Part W's
    stated proof item "an entry dropped … refused" is NOT met for these units). In a unit with a local matrix of
    scalars (`int m2[2][2]`) beside a structure formal whose member array has the same length at the same member key,
@@ -3014,6 +3020,9 @@ admission below was accepted by the lint before Part W too. None blocks the plan
    it cannot have, so the advisor sent it to you rather than try a second fix. Pinned as an admission test.
    *Recommended:* S9 (it needs the lint to tell a scalar matrix's group from a structure's without reading shapes).
    *Alternative:* the lowering writes a witness for scalar matrices too (a new comment form; a later session).
+
+Follow recommendation
+
 4. **441, the lint's other residue after Part W** (unsound in kind, each equal to the lint before Part W; S9 by
    default). (a) Question 380's reader keys an allocation's length facts by (member index, count) without the member
    path, so a nested structure's counts are read among the outer type's; (b) a rename between two structure types whose
@@ -3022,6 +3031,9 @@ admission below was accepted by the lint before Part W too. None blocks the plan
    no typed pointer is read under the run that clears its group (question 431 gives ghost formals no entry); (e) an
    entry on a ghost formal is accepted and ignored. Record 0064 item 17's "What it does not do" lists them.
    *Recommended:* add them to S9's row. *Alternative:* leave them listed only.
+
+Follow recommendation
+
 5. **442, verified programs the lint refuses** (fail closed: `check.sh` would be red on such a program, not wrong).
    Audit round LW's `x6_garr_contract.c` and `x7_range.c` (a global array of structures in a contract; a range over
    one) verify in both modes, and the lint refuses their Viper ("`forall` outside the shapes of decision 0059"), before
@@ -3031,11 +3043,17 @@ admission below was accepted by the lint before Part W too. None blocks the plan
    keyed by member index keep S's array at member 1, and the array-global reader takes A's cell at member 1 for it.
    No test holds these shapes. *Recommended:* S9, with the shapes the fourth session listed as refused.
    *Alternative:* M8.
+
+Follow recommendation
+
 6. **443, question 429's two choices for your review** (no soundness content). (a) The 88 test files whose `Pins:`
    comments name M4.5e2 were not re-pointed (`plan.md`'s rule: the session that touches a pin re-points it).
    (b) The quantifier-argument diagnostics at `src/vir/check.cpp` 3107 and `src/backend/encode.cpp` 15359 now say M8,
    read as `plan.md`'s "memory-reading arguments"; if question 260's design (`cerastes_old` in a loop invariant, M4.5e2)
    is meant to lift a `cerastes_old` argument too, they should say M4.5e2 again. *Recommended:* both as done.
+
+Follow recommendation
+
 7. **Questions 429 to 437** (above) were settled with the advisor while you were away; each says what was taken and
    its alternative. The ones that changed what was built: 433 (the lint's reading of a unit whose tables collide,
    changed twice after two audit readings), 436 (the bound local), 435 (a slow error twin withdrawn and replaced).
