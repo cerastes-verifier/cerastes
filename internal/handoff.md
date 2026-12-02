@@ -1602,53 +1602,101 @@ sessions are numbered from 468.
    no row, so `!(p < q)` there does not give `q <= p`**; a must-fail test and the Annotations page say so. In
    code the comparison keeps record 0028's rows. *Alternative:* a row for the ordering in annotations too, and
    a new specification function to say that two pointers point into one object.
+
+Follow recommendation
+
 2. **451** (fail closed: rejected, M8). Pointer arithmetic, differences and ordering inside a `pure`
    function's body stay rejected: one Viper function serves code and annotations, and the two meanings of 450
    differ. *Alternative:* decided in M4.5f1.
+
+Decide in M4.5f1
+
 3. **452** (fail closed; the owner's answer 466 confirms its deferrals). An atom on one element is the range
    of one element at that address, under the rules of a range atom.
 4. **453** (fail closed; no existing Viper changes). A structure that `calloc` accepts today (at most 24
    values) keeps its per-element zero clauses; the quantified zero line is written for arrays on the heap and
    for an array member above the cap. *Alternative:* one shape for all, which changes the Viper of the
    existing `calloc` programs (your approval).
+
+I want calloc to be able to represent more than 24 values so if the alternative is that path than take it.
+
 5. **454** (fail closed; no existing Viper changes). A program with no array allocation of a type keeps its
    heap Viper byte for byte; the length-generic `free` rows are written only for a type that is
    array-allocated in the unit. *Alternative:* one length-generic form for every heap program, a change to
    the Viper of all of them.
+
+This is discussed in: https://pm.inf.ethz.ch/publications/EilersSchwerhoffMueller24.pdf. We should make ourselves the most efficient, even if it requires us to go back and rework
+
 6. **455** (fail closed). An owner never holds an interior pointer: a store of `p + 1` into an owning pointer
    and a step of one (`p++`) are `permission`; `owns_block(&p[i])` is rejected at the annotation.
+
+Keep
+
 7. **456** (fail closed; the owner's answer 466 confirms the member and global case). `owning(n)`'s count:
    parameters on a function; a constant on a member and a global; a constant or an unassigned parameter on a
    local. *Alternative:* a ghost count per owner (M8).
+
+Keep as is
+
 8. **457** (fail closed). The accepted allocation sizes are a product of the element size and a count, in
    either order, and `calloc`'s two arguments; a bare constant that is not `sizeof(T)`, a bare variable and a
    bare zero stay rejected; `malloc(n)` for a `char` buffer is M4.6's.
+
+Concur
+
 9. **458** (fail closed). C++'s `null + 0` is accepted as record 0028 item 2 has it if the plan's spike passes;
    otherwise both modes require a non-null pointer, a listed false alarm in C++.
+
+Keep for now, but we should address this later
+
 10. **459** (fail closed: a correct call of vlibc's function is reported). `realloc(p, 0)` is `precondition`
     (C23 makes it undefined), also for `vlibc_realloc`, which defines it, because the two carry one contract
     token for token. *Alternative:* an exception to the pairing rule.
+
+Keep as is
+
 11. **460** (fail closed; no existing Viper changes). What a walking pointer's dereference needs beyond the
     user's invariant is given without changing any existing loop's Viper. *Alternative:* a well-formedness
     conjunct for every pointer a loop assigns, in every program (your approval; M4.8).
+
+We need to disucss this further as I'm not sure what you are asking or presenting here.
+
 12. **461** (no soundness content). The tutorial gains sections in its arrays and heap chapters, as `plan.md`
     says; `tutorial/index.adoc`'s "gets its chapter" is corrected.
+
+Keep
+
 13. **462** (no soundness content). The array insertion sort is written for cerastes (VeriFast has none, so
     there is no line map); `mergesort_and_binarysearch.c`, `quicksort.c` and `array_of_struct.c` of VeriFast's
     examples are listed as candidates for M4.8's differential set, not owed.
+
+If we are able to do sorting by the end of this milestone I would like to pull it here rather than in M4.8
+
 14. **463** (fail closed). `aligned_alloc`'s alignment argument must be a constant power of two not below the
     type's alignment; the alignment fact exists only in programs that use the sized and aligned forms; a block
     received through a user's `owns_block` has no known alignment, so `free_sized` of it is reported (listed;
     an annotation for it is an M8 entry).
+
+Concur
+
 15. **464** (no soundness content). The eight message strings in `src/` that name M4.5e2 and have no row in
     `plan.md`'s table are re-pointed to M8 by the part that touches their function; the 55 test files whose
     `Pins:` comments name M4.5e2 for forms with other homes are re-pointed when touched.
+
+Ok
+
 16. **465** (no soundness content). Question 343's row is the first part of the second session, not of the
     first; the change to the `*p` row's message (Flips P) alters the position maps of existing programs and
     nothing else.
+
+Ok
+
 17. **The size, against "Against depth"** (no soundness content). M4.5e2 is five sessions expected against the
     two `plan.md` had; every status entry reports sessions used against five, and at the close of a tenth the
     next step is a question to you.
+
+5 sessions is fine for now. The problem was we were 3 layers of subsessions deep before
+
 18. **Reviews outstanding from earlier sessions** (no decision is waiting; each item is fail closed or has no
     soundness content, except 436, which is "unsound in kind": a lint admission equal to the lint before Part W,
     S9's). Found by the consolidation: the advisor's rulings 358 to 362, 364 to 368, 370 to 372, 375, 376, 378,
@@ -1657,3 +1705,7 @@ sessions are numbered from 468.
     subsection "Reviews still outstanding from before this planning" above. Each stands unless you write
     otherwise. Two of them left work behind that §3 now lists: 378 (a sequencing sub-step never built: M4.8)
     and 416 (rejection texts that still name "Part F": M4.5e3).
+
+Keep as is unless it's problamatic
+
+These questions are getting way more terse than they have been. Write out the complete question with the options rather than a one sentence statement as some of these are difficult for me to understand what you are asking.
