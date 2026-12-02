@@ -1,0 +1,83 @@
+// expect: verified
+// S51 (b) program 3 (C++ (null + 0 is null: the conditional value)): p, q in one block with p + 3 <= q; r = p + 1, s = q - 1, u = r + 1, their difference and ordering rows.
+// (hand-written spike fixture of record 0065 (draft), not emitted by the tool and not checked by lint_viper.py; no `define`: every row is expanded as lowering will write it; no inhale or assume)
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:trusted-contract allocation of an automatic array of int with n elements (n >= 1): a fresh block of n slots, every element uninitialized, the block's liveness token; full permission to both fields of every slot in [0, n), each its own quantifier over the absolute slot (decision 0059 item 3)
+method alloc_arr_int(n: Int) returns (r: Ref)
+  requires 1 <= n
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == n)
+  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).v_int)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).d_int)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> (!loc(block_of(r), k).d_int)
+  decreases _
+
+method m(p: Ref, q: Ref)
+  requires p != null && q != null && block_of(p) == block_of(q) && offset_of(p) + 3 <= offset_of(q) && offset_of(q) <= len(block_of(q)) && len(block_of(q)) <= 1000000
+  requires (p == loc(block_of(p), offset_of(p))) && 0 <= offset_of(p)
+  requires (q == loc(block_of(q), offset_of(q))) && 0 <= offset_of(q)
+  requires acc(lvloc(block_of(p)).lv, wildcard)
+{
+  var r: Ref
+  var s: Ref
+  var u: Ref
+  var d: Int
+  var e: Int
+  var x: Bool
+  var y: Bool
+  assert (p == null) ==> (1 == 0)
+  assert (p != null) ==> (perm(lvloc(block_of(p)).lv) > none)
+  assert (p != null) ==> !(((offset_of(p) + 1) < 0) || (len(block_of(p)) < (offset_of(p) + 1)))
+  r := (p == null) ? null : loc(block_of(p), offset_of(p) + 1)
+  assert (q == null) ==> (1 == 0)
+  assert (q != null) ==> (perm(lvloc(block_of(q)).lv) > none)
+  assert (q != null) ==> !(((offset_of(q) - 1) < 0) || (len(block_of(q)) < (offset_of(q) - 1)))
+  s := (q == null) ? null : loc(block_of(q), offset_of(q) - 1)
+  assert (r == null) ==> (1 == 0)
+  assert (r != null) ==> (perm(lvloc(block_of(r)).lv) > none)
+  assert (r != null) ==> !(((offset_of(r) + 1) < 0) || (len(block_of(r)) < (offset_of(r) + 1)))
+  u := (r == null) ? null : loc(block_of(r), offset_of(r) + 1)
+  assert (s != null) ==> (perm(lvloc(block_of(s)).lv) > none)
+  assert (r != null) ==> (perm(lvloc(block_of(r)).lv) > none)
+  assert ((s != null) && (r != null)) && (block_of(s) == block_of(r))
+  assert !(((offset_of(s) - offset_of(r)) < (-9223372036854775808)) || (9223372036854775807 < (offset_of(s) - offset_of(r))))
+  d := offset_of(s) - offset_of(r)
+  assert (r != null) ==> (perm(lvloc(block_of(r)).lv) > none)
+  assert (s != null) ==> (perm(lvloc(block_of(s)).lv) > none)
+  assert ((r != null) && (s != null)) && (block_of(r) == block_of(s))
+  x := offset_of(r) <= offset_of(s)
+  assert (u != null) ==> (perm(lvloc(block_of(u)).lv) > none)
+  assert (s != null) ==> (perm(lvloc(block_of(s)).lv) > none)
+  assert ((u != null) && (s != null)) && (block_of(u) == block_of(s))
+  y := offset_of(u) <= offset_of(s)
+  assert (q != null) ==> (perm(lvloc(block_of(q)).lv) > none)
+  assert (p != null) ==> (perm(lvloc(block_of(p)).lv) > none)
+  assert ((q != null) && (p != null)) && (block_of(q) == block_of(p))
+  assert !(((offset_of(q) - offset_of(p)) < (-9223372036854775808)) || (9223372036854775807 < (offset_of(q) - offset_of(p))))
+  e := offset_of(q) - offset_of(p)
+  assert d >= 1 && e >= 3 && x && y
+}

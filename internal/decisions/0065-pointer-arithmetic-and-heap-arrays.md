@@ -1,0 +1,465 @@
+# 0065 — Pointer arithmetic and heap arrays (M4.5e2)
+
+- **Status:** filed (Commit 1 of M4.5e2's first session, after advisor checkpoint 1); accepted for the items built
+  at each session's close. Written on 2026-12-02 by the orchestrator of M4.5e2's first execution session, before any code
+  (invariant 6), from the rule text in section 7 of the approved plan
+  `.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md` (the owner, question 444: "Plan carries it"). It is
+  revised by probe P86 and spike S51 before the first `src/` change is briefed, and becomes "accepted for the items
+  built" at each session's close. **From its filing this record is the rule text: where it and the plan's section
+  7 differ, this record wins.**
+- **Sessions:** one plan for every session of the row M4.5e2, five expected, six to seven likely (the owner,
+  question 446: "One row, consecutive"). Session 1: Step 0, Parts A and B. The plan's section 9 has the order.
+- **The owner's answers at the planning** (2026-12-02, question dialogs; `internal/handoff.md` §8):
+  444 "Plan carries it"; 445 "Keep the lint-owner"; 446 "One row, consecutive"; **447** (question 229) "Keep
+  `permission`" for a plain `*p` one past the end, while `*(p + i)` and `p[i]` get `out-of-bounds` (item 3);
+  **448** (question 343) "Uniform, narrow fallback" (item 11); **449** "All four now" (`realloc`, `free_sized`,
+  `aligned_alloc`, `free_aligned_sized`: items 23 and 24); **466** "All four as planned" (item 1's deferrals);
+  **467** (question 237) "Pre-approve, narrow fallback" (item 12). Standing: 236 (an atom on one element: item 9),
+  260 (`cerastes_old` in loop invariants: item 14), 354 (the `calloc` cap: item 16), 427 (no seam), 420 (c) ("M8
+  unless needed"), 443 (b).
+- **The planner's defaults 450 to 465, and the owner's inline answers of 2026-12-02** (committed as written in
+  `b9a35f5c`): **450** "Follow recommendation" (item 7: an ordering in an annotation is a statement); **451**
+  "Decide in M4.5f1" (the alternative: pointer arithmetic, differences and ordering in a `pure` body stay rejected,
+  and their home is M4.5f1, not M8: item 1); **452** no answer, stands (item 9); **453** "I want calloc to be able to
+  represent more than 24 values so if the alternative is that path than take it." (**open**: both the default and
+  the alternative lift the cap of 24 for counted views and array members above it, so the condition does not
+  choose between them; re-asked in full, item 16); **454** the owner points to Eilers, Schwerhoff and Müller (2024)
+  and asks for the most efficient encoding "even if it requires us to go back and rework" (**open**: re-asked in
+  full, items 17 and 19); **455** "Keep" (item 18); **456** "Keep as is" (item 22); **457** "Concur" (item 16);
+  **458** "Keep for now, but we should address this later" (item 2, S51 (b)); **459** "Keep as is" (item 23);
+  **460** "We need to discuss this further as I'm not sure what you are asking or presenting here." (**open**:
+  re-asked in full with S51 (c)'s facts, item 13); **461** "Keep"; **462** "If we are able to do sorting by the end
+  of this milestone I would like to pull it here rather than in M4.8." (the sorting ports of VeriFast's
+  `mergesort_and_binarysearch.c` and `quicksort.c` join the row's close if what they need is built by then);
+  **463** "Concur" (item 24); **464** "Ok"; **465** "Ok". The owner also asked that questions be written out in
+  full with their options.
+- **Facts:** P86 and S51 (session 1), S52 (the session that starts Part C), S53 (before H1), S54 (before H4);
+  `internal/il-inventory.md`, chapter "M4.5e2"; the tables at the end of this record.
+- **Amends** (each with a dated amendment line in the amended record when its part lands): 0028 (items 2, 3, 6,
+  11), 0032 (item 7), 0037 (item 12), 0038 (item 3), 0039 (items 3, 5), 0047 (items 1, 2, 4, 6, 7, 10, 11), 0050
+  (items 3, 6), 0052 (item 3), 0054, 0059 (items 1, 4, 10), 0060 (items 1, 3, 11, 13), 0061 (items 3, 12), 0063
+  (items 1, 9), 0064 (items 7, 15).
+
+## Context
+
+cerastes rejects every `p + i`, `p - q`, ordering comparison of pointers, `p++` and `p += i`, and allocates only one
+object per `malloc`. M4.6 (strings) cannot start without pointer arithmetic in code and in contracts, and M4's goal
+("every C23 construct that VeriFast verifies in C") includes `malloc(n * sizeof(T))`. Record 0028 decided the core
+semantics in M4.5a (items 2, 3 and 6: `p + i` is `loc(block_of(p), offset_of(p) + i)` after a null, liveness and
+bounds check; ordering and difference need one block; a heap block's token and `free`) and pinned them with
+hand-written fixtures. This record builds them and decides what 0028 left open: how the forms are spelled in VIR
+and in messages, what they mean in annotations, how a pointer that moves is specified in a loop, global
+initializers with an offset, heap blocks of n slots, `free` of one, `calloc`'s zeros, `realloc`, the sized and
+aligned frees, and counted ownership. Before it (the tree at `d3438ec6`): `a[i]`, `&a[i]` and `p[i]` are VIR
+`ElemAddr` nodes; VIR has no pointer add or difference; a heap block has exactly one slot. Nothing unsound is
+known; every form this record builds is rejected with a diagnostic, except question 343's internal error (exit
+3), question 237's false alarm, and `p++`/`p += i`, whose rejections name no session.
+
+## Decision
+
+**1. Scope.** In: the parts of the plan's section 1 table (A, B, X, C, D, E, H1 to H4). Rejected, each with a diagnostic naming its home and a pin:
+
+| Construct | Home |
+|---|---|
+| two range atoms, or a range atom and a cell atom, on one parameter (so `owns(a[i]) && owns(a[j])`, `owns_range(p, k) && owns_range(p + k, n - k)`) | M4.8 (record 0060 item 1) |
+| an element atom or a range whose base is the result, a global, a member or a loaded pointer; an atom on a member of an element (`owns(p[i].x)`); a base offset that reads memory | M8, theme (c), the rest |
+| pointer arithmetic, a pointer difference or an ordering comparison inside a `pure` function's body, or in a function a quantifier names other than as the read's index (such a function is a `pure` function) | **M4.5f1** (the owner, 2026-12-02, question 451: "Decide in M4.5f1") |
+| arithmetic or ordering on `void *`, on a function pointer, on a pointer to an array other than a row parameter (item 2); a comparison of a pointer with an integer other than a null constant (P86 (a), R-a1: C23's front end accepts `void *` and function-pointer arithmetic with warning #1143-D only, so the IL reaches the encoder and the rejection is the encoder's; C++'s front end refuses it, #852) | M8 |
+| `malloc(n)` and `calloc(n, 1)` for a `char` type | M4.6 |
+| a heap array of structures with an array member, an `owning` member or a marked member; a heap array of owning pointers; `owns_block` of an element's value (`owns_block(pp[i])`) | M4.8 |
+| an `owning(n)` count that reads memory or names a local or an assigned parameter; `owning(n)` on a member or a global with a count that is not a constant | M8 |
+| a non-constant alignment argument | M8 |
+| the theme (d) and (e) forms of `plan.md`'s table | M8 (M4.5e4 for question 397) |
+
+**2. `p + i`, `i + p`, `p - i` in code** (0028 item 2). VIR's `ElemAddr` gains a form (`Subscript`, `Add`,
+`Sub`) that says how the offset is computed and how the place is spelled; no other node is added for them.
+The value is `loc(block_of(p), offset_of(p) + i)` (`- i` for `Sub`: exact subtraction, never a negation).
+It is accepted exactly where `&p[i]` is accepted as a value, with the same rows in the same order: for a
+base that is not a named array, `null-dereference` ("adds to `p`, which may be null"), `lifetime`, then
+`out-of-bounds` with one past the end allowed ("forms `p + i` beyond one past the end of the object `p`
+points into"). `a + i` on a named array is built over the array's address and draws the bound row only. The
+integer operand is any integer type, its value the offset (no conversion; a plain `char` operand is not
+`char_subscripts`: no compiler warns); an enumeration or `bool` operand follows the subscript's rule. **C++'s
+`null + 0`** (0028 item 2) is S51 (b)'s row: built as 0028 says if the conditional value costs nothing
+measurable; otherwise both modes require a non-null pointer and the limit is listed. *S51 (b): the conditional
+value verifies, and its twin fails once; its cost was measured under a box load of 5 to 67 from another tenant
+(medians of C++ against C: 0.94 to 1.07, a spread of ±25% between rounds), which does not decide the branch. It is
+re-timed inside the box's window on interleaved C and C++ pairs (other tenants load the box inside the window too),
+before Part A's commit. **The lowering builds the non-null form first** (both modes require `p != null`); 0028's
+conditional form for C++ is a sub-step of its own, built only if the re-timing shows no more than 10% (question
+468).* The text and rows of an
+existing `&p[i]` do not change in either mode.
+- **What the front end gives** (P86 (b) to (f), the expected branch of each row): `p + i` is `eok_padd(p, i)`,
+  `i + p` is `eok_padd(i, p)` (operands as written, `pointer_operand_is_second`), `p - i` is `eok_psubtract`; **no
+  conversion is inserted on the integer operand** whatever its type (`unsigned`, `long`, `char`, `short`, `bool`,
+  an enumeration, a constant), so the operand's own value is the offset and the encoder strips nothing. `a + i` on
+  a named array, an array member or a row is `padd(array_to_pointer(a), i)` with no folding, and is built over the
+  array's address (`AddrOf(a)`, never over the decay `ElemAddr(AddrOf(a), 0)`), so a named array draws the bound
+  row only; `(a + i) + j` composes the offsets, the second step a value with item 2's rows. A row parameter
+  (`int m[][3]`, `int (*m)[3]`) and a pointer to structures reach `padd` and `pdiff` as bare variables, as an
+  `int *` does (P86 (d)): `m + i` is `&m[i]` and `p + i` over structures is `&p[i]`, with their rows.
+- **Folded forms** (P86 (c) R-c1, R-c2 and (f) R-f1). C folds `&*(p + i)` to the `padd` (C++ keeps
+  `address_of(indirect(padd))`, which is `&*e`, the same value). A global array plus a constant (`ga + 2`) is a
+  `ck_address` constant with a byte offset, and the front end folds a difference or an ordering of two addresses
+  inside one global object (`&ga[3] - ga`, `&ga[1] < &ga[2]`, `&gs.x < &gs.y`) to an integer constant. **What
+  today's encoder does with each folded form is read first** (Part A's first step: whether the folded constant's
+  original expression is encoded, rejected or taken as the constant), and the rule is written here then; until
+  then each folded form keeps exactly today's behaviour. If a fold verifies today as a plain constant, any rule
+  that changes its Viper or its outcome is the owner's question before it is built.
+- **The pointee is tested** (P86 (a), R-a1; record 0028 item 1, soundness): C23's front end accepts arithmetic
+  on `void *` and on a function pointer with only warning #1143-D, so `padd`, `psubtract`, `pdiff`, an ordering and
+  item 6's updates over such a pointer reach the encoder. Once these kinds have cases, the default rejection no
+  longer stops them: every case tests the pointer operand's type and rejects `void *`, a function pointer and a
+  pointer to an array other than a row parameter (`unsupported_expression`, M8), with a must-reject pin for each
+  kind. (C++'s front end refuses them, #852.)
+- **Shapes the compilers warn about** (the compiler cells of Step 0: clang 21 and GCC 16, both modes, three
+  tiers; record 0020 item 5's union of the first two tiers; the stricter compiler where they differ): `p + i` and
+  `a + i` in a truth test or compared with a null constant (`if (a + 1)`, `p + 1 != NULL`, `!(p + 1)`: GCC's
+  `-Waddress` at `-Wall`, both modes) are rejected exactly as `&p[i]` is there (`array_address_null_test`, record
+  0064 item 5, question 322); `return a + 1;` and `return &a[0] + 1;` of a local array are `return_local_address`
+  in both modes (clang's `-Wreturn-stack-address` in both, GCC's `-Wreturn-local-addr` in C); a comparison of a
+  pointer expression with itself (`p + 1 == p + 1`, GCC's `-Wtautological-compare` at `-Wall`; `p < p`, clang's
+  `-Wtautological-compare` by default) is `self_comparison`, as `x == x` is. Accepted, since no compiler warns:
+  `i + p` with a `char` or `bool` `i`, `p - p`, `&a[1] + 1`, `(a + 1) + 1`, `(p + i)->x`, `p + u` and `p - u`
+  with an `unsigned u`. (`i - p` is refused by clang and GCC; what cerastes' front end does with it is pinned by a
+test.)
+
+**3. `*(p ± i)`** is `p[±i]`: one node, the place rows of record 0059 item 4 (`out-of-bounds` with `len <=
+off`), spelled as written; `(p ± i)->m` is `p[±i].m` (record 0064's element member, its rows and its limits).
+**A plain `*p` keeps its rows** (the owner, 447): one past the end it is `permission`, and the message of that
+row gains "…, or `p` may be one past the end of its object" (Flips P), where `p` is the pointer expression
+whose dereference the place is, spelled as the row's message spells it: "`p->q` may be one past the end of its
+object" for `p->q->m`, and "the pointer may be one past the end of its object" for an unnamed object. The choice
+is keyed on the VIR node (the place is a dereference of a pointer value with no bound row before it), never on
+the message text (the map's counts by message group `s.x` with `p->x`). **Which rows** (Step 0's count over the
+baseline's maps; settled at checkpoint 1): the `permission` row of a place reached by dereferencing a pointer
+value with no bound row before it, at `deref`, `store` and `cell_write` (and the leaf-store loop beside them): `*p`,
+`p->m` (and the last step of `p->q->m`), and an unnamed object (`*f()`). Not a `p[i]` place (its `out-of-bounds` row
+comes first, so one past the end is reported there), and not a place by name (a cell, a named array, a global:
+their rows say "a callee may have kept its object" or "`f` needs … in its contract", and the place cannot be one
+past the end). Settled with the advisor (question 469).
+
+**4. `p - q`** (0028 items 2 and 3). A new VIR node, `PtrDiff`, of the IL's result type. Both operands have
+one pointer type. Rows: `lifetime` for each operand; `pointer-comparison`, "subtracts `q` from `p`, which
+may not point into one object" (`p != null && q != null && block_of(p) == block_of(q)`); `overflow` for the
+result type. Value `offset_of(p) - offset_of(q)`. C++'s `null - null` follows item 2's branch. The front end gives
+`eok_pdiff`, minuend first, of type `long` (P86 (f)); the row order that gives one error per twin is lifetime of
+`p`, lifetime of `q`, one object, overflow (S51 (a)): a null operand and two different blocks share the
+one-object row.
+
+**5. Ordering** (`<`, `<=`, `>`, `>=`; 0028 item 3). In code: `lifetime` for each operand; `pointer-comparison`,
+"compares `p` and `q` for order, which may not point into one object" (both non-null, one block); value the
+comparison of the offsets; the rows in that order (S51 (a)). The front end gives `eok_lt`, `le`, `gt`, `ge` over two
+pointer operands (C++ wraps the result in a generated conversion to `int`: P86 (e)). An ordering against a null
+constant (`p < NULL`, `p <= NULL`, `NULL < p`, `p < (int *)0`) is rejected by the encoder in both modes
+(`unsupported_expression`): cerastes' front end accepts it in both modes with no diagnostic, the null constant
+being `const[integer 0]{int *}` (P86 (e)); clang and GCC warn by default in C (`-Wcompare-distinct-pointer-types`)
+and refuse it in C++. `&s.x < &s.y` is reported
+(members are different blocks: 0028 item 16's listed gap). `==` and `!=` are unchanged.
+
+**6. Updates** (0039 items 3 and 5). `p++`, `++p`, `p--`, `--p`, `p += i`, `p -= i` on a pointer that is a
+Viper local, a parameter's copy or a cell (an address-taken pointer, `*pp`, `s->p`, a global pointer, an
+element of an array of pointers) are the assignment of item 2's value, built as `Assign`, `AssignE`, `Store`
+or `StoreE` and nothing else; the postfix value is the old pointer. Sequencing is the integer forms': `*p++
+= v` is accepted (the address is the old value); `*p++ = *p`, `p = p++` and `*q++ + *q` are rejected in both modes
+(`unsequenced_modification`, record 0039 item 3: GCC's `-Wsequence-point` at `-Wall` in both modes, clang's
+`-Wunsequenced` in C). The front end gives `eok_padd_assign` and `eok_psubtract_assign` with the target first and
+the four increment kinds with the target alone, on every target (P86 (a)); C++ makes the compound and prefix forms
+lvalues, and the encoder's value is the new pointer (`+=`, `++p`) or the old one (`p++`) by the node's kind. **`bool
++= p`** (C++ only: `padd_assign` with a `bool` target, P86 (a) R-a2) is rejected (`unsupported_expression`, M8): the
+encoder tests the target's type. **An owning
+pointer cannot be stepped:** the update reaches the owner's value row and is `permission` ("owning `v`
+receives a pointer that is not the start of a block the function holds"). A `ref_to_uninit` or `must_init`
+parameter that is stepped and then passed on is `uninit_ref_initialized` under `--strict-init`.
+
+**7. Annotations: values.** In a `requires`, an `ensures`, a loop invariant, a `check` and a measure:
+- `p ± i` and `&p[e]` as values are item 2's term, with **the null and bound rows as obligations of the
+  position**: rows of `f__wf` under the clauses before them for a contract (as a conversion's row is), an
+  obligation line for an invariant ("this loop invariant forms `p + i` beyond …"), check rows for a `check`.
+  No liveness row (a contract has no heap: 0037 item 7).
+- **An ordering comparison in an annotation is a statement, not a check:** `p < q` means "both non-null, in
+  one object, and `p` before `q`", and draws no row. So `p <= q && q <= p + n` says that `q` points into
+  `p`'s range, **and `!(p < q)` does not give `q <= p`** (a must-fail test and a sentence on the page say so).
+  `==` stays identity (0037 item 12).
+- `p - q` in an annotation is the offsets' difference with the one-object row as an obligation of the
+  position (`pointer-comparison`), so `q - p == k` is written after `p <= q`.
+- The front end gives the code's operation kinds in every position, unfolded; a contract's parameters are
+  `enk_param_ref`, a loop clause's and a `check`'s are `enk_variable` (P86 (j)).
+- Rejected in a `pure` function's body and in the function a quantifier names (item 1; home M4.5f1, question 451).
+- Until Part C lifts it (item 10), `p + c` and `&p[c]` stay refused as the pointer argument of a quantifier and of a
+  `pure` function's application, in code as in annotations, whether or not the function reads through the
+  argument (today's guards refuse `p + 1` only when the callee reads through it: Part A extends them).
+
+**8. Annotations: a range based at an offset.** `owns_range(p + k, n)`, `owns_range(&p[k], n)` and the
+`reads_range` forms, `p` a pointer parameter and `k` an expression that reads no memory, in the positions of
+record 0060 item 3. Meaning: record 0060 item 4 with the bounds `offset_of(p) + k` and `offset_of(p) + k +
+n` and the trigger unchanged (`loc(block_of(p), slot)`); the shape line gains `0 <= k`. One range atom per
+parameter stays (item 1): the key is the parameter. Partners need the same `k` and `n`. Call rows, return
+rows, `f__wf` framing, the loop's range place (bounds at their entry values) and markers follow the bounds.
+
+**9. Annotations: an atom on one element.** `owns(p[i])`, `reads(p[i])`, `owns(*(p + i))` are
+`owns_range(&p[i], 1)` and `reads_range(&p[i], 1)`: the range of one element, under item 8's rules, with the
+place spelled as written in every message. For a pointer to structures it is a range over one structure
+(record 0064 item 7). It is accepted exactly where item 8's atom is.
+
+**10. Quantifier and pure-application bases.** The pointer argument of `cerastes_forall` and of a `pure`
+application may be `&a[c]`, `&p[c]`, `a + c`, `p + c` over a base the position already accepts, `c` reading
+no memory; the read class's base is the root and the offset joins `i = q0 − offset_of(base) − c`.
+
+**11. Question 343: the explicit row** (the owner, 448; 0028 item 11). Before a call, for each argument of
+structure-pointer type, and before a `return` of a structure pointer: `permission`, "passes `&p[n]`, which
+may point outside the structures this function holds" ("returns …"), asserting the `WF_S` that the callee's
+`requires` (the function's `ensures`) states. **Uniform form first.** The narrow form (the row only in a
+function whose body forms a structure pointer by an `ElemAddr` in value position) is built instead if the
+uniform trial changes an existing test's outcome or takes one past 120 s (Flips X's table).
+
+**12. A function that assigns its range parameter** (question 237; the owner, 467). *(S51 (d), the expected branch:
+a loop that steps the body copy of a range parameter verifies with the range place over the formal, `old(p)` in
+the invariant, and a twin whose pointer leaves the range fails once at the access.)* Every `requires` range
+atom of a pointer parameter is a range place, assigned or not: its base is the formal, which never moves. A
+read or write through the moved copy is framed by the interval test and by nothing else. **This changes the
+Viper of existing programs** whose function assigns a range parameter and has a loop (they verify today
+when the loop does not use the parameter): Flips D1, its own commit. The narrow form (a range place for an
+assigned parameter only in a function with a loop that reads or writes through that parameter's copy) is
+built instead if the uniform trial changes an existing test's outcome or takes one past 120 s.
+
+**13. A walking pointer.** *(Open with the owner: question 460 is re-asked in full with S51 (c)'s facts; the
+rule below is the planner's default and is not built before the answer, Part D.)* **S51 (c), the expected branch:**
+the user's invariant `p <= q && q <= p + n` in item 7's meaning (one block, ordered) with the loop's guard places
+`q` inside the range, but does not carry `*q`: Silicon also needs `q == loc(block_of(q), offset_of(q))`, which an
+automatic `WF(q)` conjunct for a pointer the loop assigns gives (about 8 s alone; a twin without it fails once at
+the permission row). Stating that fact as part of an ordering's meaning works too; the lower bound is needed, the
+upper bound comes from the guard. A pointer local or parameter copy that a loop steps is related to its range by
+the user's invariant (`a <= q && q <= a + n`; `cerastes_old(p) <= p && …` for a stepped parameter). What a
+dereference `*q` then needs beyond that invariant (that `q` is the cell at its block and offset) comes from
+the place S51 (c) names, **without changing the Viper of any existing loop**: by default a `WF` conjunct in
+the automatic invariant for a pointer the loop assigns through item 2's or item 6's forms (the heap-only
+conjunct of record 0047 item 10 already covers heap programs).
+
+**14. `cerastes_old` in a loop invariant, and a range atom written in one.**
+- `cerastes_old` (question 260): record 0061 item 12's design as written: a place `old` accepts in an
+  `ensures`, rooted in a pointer parameter the function never assigns and never takes the address of, or a
+  by-value parameter (its entry value, the pointer parameter's own entry value included: `cerastes_old(p)`);
+  lowered as Viper's unlabeled `old(…)`; its framing an obligation line (`permission`: "this loop invariant
+  reads the entry value of `p[i]`, which the function's `requires` does not own"); under a quantifier's
+  binder inside the function the quantifier names; not in a measure, not in a `check`; each refused shape
+  with a message of its own. As a quantifier's *argument* it stays rejected (M8, question 443 (b)).
+- A written range atom (`owns_range(q, m)`, `reads_range(q, m)`, an element atom) in a `CERASTES_INVARIANT`,
+  `q` a pointer local, a parameter copy or item 8's base: S52 (c)'s row. Expected branch: the conjuncts of a
+  range place under the atom's guard (the `WArr` shape), the amount taken from the first slot at loop entry,
+  an empty range holding the liveness fraction only. **Fallback, by the table:** it stays rejected, its text
+  re-pointed to M4.8 with question 79's written atoms on moved pointers.
+
+**15. Global initializers with an offset.** *(P86 (h), the expected branch: a `ck_address` with a byte offset and a
+non-null subobject path for `&g[k]`, `g + k`, `&s.a[k]`, `&g[N]` and a member's decay, alike in both modes; `&g[-1]`
+is the front end's #175; a cast keeps the offset.)* A pointer global, `static` local, array element or structure
+leaf may be initialized with `&g[k]`, `g + k`, `&s.a[k]` or the decay of a member array, `k` a constant with
+`0 <= k <= N`; `program_start` states the cell's value as `loc(B, k)` of the target's block (the member's
+block for a member array). The byte offset is converted by the element size the front end reports, and an
+offset that is not a multiple of it is rejected.
+
+**16. Heap arrays: the size and the view** (amends 0047 items 2 and 11). *(The `calloc` sentence on structures of at
+most 24 values is open with the owner: question 453 is re-asked in full; Part H1.)*
+- **Accepted sizes** for a `T *` target (`T` not a character type): a product of exactly two factors, one of
+  them the element size (`sizeof(T)`, `sizeof *p`, or a constant equal to it) and the other the count, in
+  either order, each encoded through its original expression with every existing check kept; `calloc(n,
+  sizeof(T))` and `calloc(sizeof(T), n)`; and today's one-object forms. The count is any integer expression
+  whose value is non-negative; its conversion to `size_t` and the product keep record 0022's checks (P86 (g)
+  names the row a negative count draws). Still rejected: a bare constant that is not `sizeof(T)`, a bare
+  variable, a count of more than one factor, a size that is not syntactically a multiple of the element
+  size.
+- **The view** of a counted call takes the count: `(n: Int) returns (res: Ref)`, `requires 0 <= n`, and its
+  block part states `len(block_of(res)) == n`, the token, the liveness cell and, **quantified over `0 <= k <
+  n`**, each cell's permissions and `flag ==> range`; `malloc`'s flags stay unknown; `calloc`'s add **the
+  quantified zero line** (flag set and value zero over the same range), which lifts the limit of 24 values
+  (question 354) for a counted view and for an array member above the cap. A structure accepted today with
+  at most 24 values keeps its per-element clauses (no existing Viper changes: question 453). The view's
+  reason text says "an array of `T`", and the cache key tells a counted view from a one-object view. A count
+  of zero gives a block of length zero (C23 7.24.3: null, or a pointer that is not used to access an object).
+- **The front end's trees** (P86 (g)): every spelling of the table has a tree; a constant keeps its original
+  expression (`enk_sizeof`, `enk_alignof`, `multiply`, `cast`); `2 * sizeof(int)` is one constant whose `expr` is
+  the `multiply`; `malloc(n * 4)` is an `int` product then a `cast`. **A negative `int` count already draws record
+  0022's `conversion` row** at its conversion to `size_t`, so no `0 <= n` row is added.
+- **Sound because** the model of 0028 item 2 interprets a fresh block of `len` n; the count is the
+  mathematical value of the count expression, and a wrapped product was an error before the view was called.
+
+**17. `free` of an array block, and the rows that become reachable** (amends 0047 items 4 and 6). *("Array-allocated
+ per type" against one length-generic form for every heap program is open with the owner: question 454 is
+ re-asked in full; Part H1.)*
+- **A pointee type is array-allocated in a unit** when the unit holds a counted view call, a `realloc` or
+  an aligned form for it, or a counted block site of it, called or not; the test is on the VIR type that
+  names the value fields (record 0032: `long` and `long long` share one). For such a type, in that unit, the
+  deallocation view and the free rows are **length-generic**: the token and offset rows as today, then one
+  marked range row per field over `[0, len(block_of(p)))` ("frees `p` without owning all of it",
+  `invalid-free`) in place of `len == 1` and the per-cell rows. **Every other program keeps its Viper byte
+  for byte.**
+- An uncounted `owns_block(p)` keeps meaning one object. In a unit where the type is array-allocated, the
+  rows that state `len == 1` for it are user rows: at a call or a return through an uncounted block site,
+  `permission`, "passes `p`, which may be an array of objects, where one object is owned"; at a store into
+  an uncounted owner, `permission`, "owning `v` receives the start of an array; write `owning(n)`".
+- **Sequencing** beside a call that holds an array block uses the range form of 0028 item 13. **Leaks** are
+  unchanged (one token per block). **`free(p + 1)`** is `invalid-free` at the offset row, with its C test.
+
+**18. An owner never holds an interior pointer** (re-argues 0059 item 10). The three owner value rows are the
+rule: a value stored into an owning local, global or member is null or the start of a block whose token the
+function holds. The record lists every write path to an owner (an assignment, an initializer, a compound
+assignment and `++`/`--` of item 6, a store through a cell, an assignment inside an expression, a call
+result, `p = realloc(p, …)`, a structure copy) and names the function in which each reaches a value row;
+the audit round checks the list against the code. On that rule the loop exemption terms without an offset
+conjunct, `flag_follows`' premise and the ending leak rows stay as they are, each with a C test that an
+interior value is refused at the store. **`owns_block(&p[i])` and `owns_block(p + i)` are rejected at the
+annotation** ("an element is never the start of an allocation"). So is `owns_block` of the address of a local object (a local array's
+decay, `&s.q` of a local structure's member): no allocation starts there, and the rejection names no session
+(question 471). `owns_block` of an element's value (`owns_block(a[1])` of a local array of pointers,
+`owns_block(a[1].q)`) is item 1's M4.8 row.
+
+**19. Loops over an array block.** *(Follows item 17's open question 454.)* A loop that touches memory takes a block the function holds through a
+pointer local or an owner as a range place over `[0, len)` of the block at the holder's loop-entry value,
+with record 0059 item 8's rows (the marked entry rows, the conjuncts, the back-edge rows) beside the token
+and liveness carriers of 0047 item 10. **Whether a holder holds one object or an array is not known
+statically, so in a unit where the type is array-allocated every holder of that type takes the
+length-generic place** (item 17's test); elsewhere the one-cell place stays as it is. S53 (e) is its row.
+
+**20. Heap arrays of structures.** `malloc(n * sizeof(struct S))` and `calloc(n, sizeof(struct S))` for a
+structure whose leaves are scalars and pointers: the block part quantifies each leaf over the slots, with
+the member-length facts per slot (the shape of `alloc_arr_<struct>`, with the token, `0 <= n` and the flags
+of the routine). A structure with an array member, an `owning` member or a marked member is rejected (M4.8).
+
+**21. `owns_block(p, n)`** (a counted block site). In user code the two-argument form names a whole
+allocation of `n` objects of `p`'s pointee type (in vlibc's own contracts, on `void *`, the second argument
+stays a size in bytes). Positions and rules are 0047 item 4's; its block part is item 16's with `len ==
+n`; `n` reads no memory. An uncounted and a counted site never partner.
+
+**22. `owning(n)` beyond parameters** *(P86 (i), the expected branch: the count is on the entity's attribute list for
+a member, a global, a `static` local, a function and a local; a member's count that names a sibling is the front
+end's error #20 in both modes; a function's count names a parameter only in the trailing attribute position,
+`enk_param_ref` with `levels_up` 0, which today's back end reports as "a parameter reference that is not
+understood"; a local's count is visible to the walker only.)* (amends 0060 item 13, 0052 item 3). On a function: `ensures(result ==
+NULL || owns_block(result, n))`, `n` over the parameters' entry values. On a local, a `static` local, a
+global and a member: the owner holds `owns_block(v, n)`; `n` is a constant, or for a local a parameter the
+function never assigns. The owner's value row gains `len(block_of(nv)) == n` (`permission`). P86 (i) names
+where the front end keeps the argument for each target; a target for which it keeps none stays rejected.
+
+**23. `realloc`** (amends 0047 items 1 and 2; question 120). A third shape, **(R)**: a `void *` result, a
+`void *` parameter and an integer parameter, `requires(S != 0 && (P == NULL || owns_block(P)))`, and one
+`ensures` that is either the old block untouched with a null result, or `owns_block(B, S) && resized(B,
+P)`. `cerastes_resized` is a spec function for library contracts only, as `cerastes_zeroed` is. The typed
+view takes the pointer and the count; a null result leaves the old block as it was; otherwise the old block
+is consumed (any later use of the old pointer is `lifetime`), the new block has `len == n`, the cells below
+the lesser of the two lengths keep their values and flags, and the rest are as `malloc` leaves them. The
+result's type is its argument's (0028 item 1). `realloc(p, 0)` is `precondition` (C23 makes it undefined);
+`vlibc_realloc` carries the contract token for token, so it is `precondition` there too although vlibc
+defines it (listed). S54 (a) is its row.
+
+**24. The sized and aligned forms** (the owner, 449; amends 0050 item 6).
+- **The alignment fact.** In a unit that uses `aligned_alloc`, `free_sized` or `free_aligned_sized` (or
+  their `vlibc_` twins), called or not, every block part carries a ghost cell beside the token holding the
+  alignment the block was requested with: 0 from `malloc`, `calloc` and `realloc`, the argument from
+  `aligned_alloc`. No other program's Viper changes.
+- **`aligned_alloc(a, S)`**: shape (A) with `aligned(B, A)` (a library-only spec function). The alignment
+  argument is a constant power of two not below `_Alignof(T)`, or the call is rejected.
+- **`free_sized(p, S)`**: a deallocation with a size: `requires(P == NULL || owns_block(P, S))`; its rows
+  add `invalid-free`, "frees `p` with a size that may not be the size it was allocated with" (the size
+  against `len * sizeof(T)`), and "… which may have been allocated by `aligned_alloc`" (the alignment fact
+  is 0). **`free_aligned_sized(p, a, S)`** the same with the alignment equal to the block's.
+- The `vlibc_` twins carry the contracts token for token (0048 item 2). S54 (b) is their row.
+- **Listed limit, fail closed:** a block that reaches a function through a user's `owns_block` has no known
+  alignment fact (no annotation states one), so `free_sized` and `free_aligned_sized` of it are reported
+  (`invalid-free`); plain `free` takes it. An annotation for the fact is an M8 entry.
+- **The push order** (for the owner; handoff §2 of the session that lands H4): vlibc's header then uses
+  `cerastes_resized` and `cerastes_aligned`, which exist only in the cerastes commit that declares them in
+  `<cerastes.h>`. cerastes is pushed first; then vlibc's CI moves its `CERASTES_COMMIT` to that commit and
+  vlibc is pushed; until then the pin is reported `NOT YET PUSHED` through the `local` remote.
+
+**25. The lint.** New admitted shapes, each pinned exactly with twins and its mutation classes: the rows of
+items 4, 5 and 11; an offset in a range atom's bounds; `program_start`'s pointer facts with a slot; the
+counted view and its quantified lines; the length-generic free rows; the counted block site; `realloc`'s
+view; the alignment cell. The offset-zero rules and the loop-carry exemption are not loosened.
+
+**26. Categories:** none new. `pointer-comparison` gains the ordering and difference messages,
+`out-of-bounds` the arithmetic messages, `invalid-free` the array, size and alignment messages,
+`permission` the rows of items 11, 17 and 22. **Tags:** none new unless a compiler cell needs one.
+**Facts:** P86, S51 to S54.
+
+## Facts and the branches taken
+
+Each row is filled when its probe or spike runs, with the branch its table took and the file that shows it
+(`internal/il-inventory.md`, chapter "M4.5e2"). Until a row is filled, the item it governs is not briefed.
+
+The probe and the spikes (il-analyst; every claim cites the file and an excerpt it produced; anything outside a
+table goes to the orchestrator and is not built on). The column "Taken" is filled as each row lands.
+
+| P86 (front end only, both modes) | Expected | Otherwise |
+|---|---|---|
+| (a) `p += i`, `p -= i`, `p++`, `++p`, `p--`, `--p` on a local, a parameter, `*pp`, `s->p`, a global pointer, an element of a pointer array: node kinds, operand order, result type | `eok_padd_assign`/`eok_psubtract_assign` and the four increment kinds, the target first | the form whose IL differs is rejected with a pin and its own text; the advisor |
+| (b) `i + p`, `p - i` with `unsigned`, `long`, `char` and enumeration `i`: conversions on `i` | none inserted | the encoder strips exactly the conversions the probe shows, each named in the record |
+| (c) `*(p + i)`, `*(i + p)`, `(p + i)[j]`, `&*(p + i)`, `&p[i] + j`, `a + i` on a named array, a member array, a row | no folding; a decay under the `padd` | a folded form is encoded from its original expression, or rejected |
+| (d) `p + i` on a row pointer and on a pointer to structures | the base reaches `subscript_address`'s row and pointer branches unchanged | row pointers are rejected (item 1) |
+| (e) `p < q` with a decay, `&a[n]`, a cast, a null constant | `eok_lt` and its kin over two pointer operands | the operand shape is rejected |
+| (f) `p - q`: result type, its conversion to `int` | `eok_pdiff` of type `long` | the record names the type the probe shows |
+| (g) `malloc(n * sizeof(T))`, `sizeof(T) * n`, `(size_t)n * sizeof *p`, `2 * sizeof(int)`, `calloc(n, sizeof(T))` and transposed, `realloc`, `aligned_alloc`, `free_sized`, `free_aligned_sized`: the argument trees; a negative `int` count | `multiply(cast(n), const)` keeping `constant.expr`; the cast draws record 0022's row | item 16's table lists exactly the spellings the probe shows a tree for; a count with no existing row gets an explicit `0 <= n` row (`overflow`) |
+| (h) global initializers `&g[k]`, `g + k`, `&s.a[k]`, `&g[N]`, in C and C++ | a `ck_address` with a byte offset and a non-null subobject path | a form with no recoverable target stays rejected |
+| (i) `owning(n)` on a function, a local, a global, a member: where the argument is kept, which names resolve | on the entity's attribute list, as for a parameter (P52) | a target with no argument kept stays rejected (M8) |
+| (j) `p + 1` and `p < q` in each annotation position | the code's kinds, parameters as `enk_param_ref` in contracts and `enk_variable` in loop clauses | the position is rejected with a pin |
+
+| S51 (Silicon; on the kept Viper of `array_sum_two.c`, `range_loop_search.c` and their kin) | Expected | Otherwise |
+|---|---|---|
+| (a) item 4's and item 5's rows: positives verify, each twin fails at its one row | as written | the row order that gives one error per twin is taken; the advisor if none does |
+| (b) C++'s conditional value for `null + 0` | verifies, no time difference above 10% on three programs | non-null in both modes, listed (question 458) |
+| (c) a walking-pointer loop over a parameter's range with `a <= q && q <= a + n` in item 7's meaning: what `*q` needs | the `WF(q)` conjunct of item 13; under 30 s alone | if the comparison's own meaning must carry it, item 7's meaning gains `q == loc(block_of(q), offset_of(q))` for both operands; if neither verifies: the advisor, and Part D's walking loops are specified by an index (`q == a + i`) |
+| (d) the same loop over a stepped parameter with its range place present and `old(p)` in the invariant | verifies; a twin whose pointer leaves the range fails at the access | item 12 is built with the exclusion kept for cell places; the advisor |
+
+| S52 (Silicon; on the kept Viper of `range_call_*.c` and `forall_*.c` tests) | Expected | Otherwise |
+|---|---|---|
+| (a) a range atom with the bounds `offset_of(p) + k`: callee, caller, return, `f__wf`, a loop place | verify; each twin one error | the advisor; the default is to bind the offset base to a ghost formal |
+| (b) an element atom as a range of one: call rows, a read `p[i]` in the same clause, time against a cell atom | within twice the cell atom's time | if slower, the element atom is still the range of one and the time is listed |
+| (c) a written range atom in an invariant (the `WArr` shape): entry, back edge, an empty range, a stepped base | verifies; twins fail at marked rows, never at Silicon's own invariant check | it stays rejected (item 14's fallback); the advisor |
+| (d) `old(…)` under a quantifier in an invariant, on as-built text (the tutorial's `inc_all`) | verifies; the off-by-one twin fails at `invariant-entry` | the advisor |
+| (e) a quantifier whose base has an offset | verifies with the trigger over the root | the base is bound to a ghost formal; the advisor |
+
+| S53 (before H1; on the kept Viper of `heap_*.c` tests) | Expected | Otherwise |
+|---|---|---|
+| (a) a counted view and the length-generic free rows; a one-object block of the same type freed in the same unit | verify; double free, `free(p + 1)`, a partly owned block and use after free each fail at one row | the advisor; nothing of H1's gate opens |
+| (b) vacuity: `assert false` after each trusted call and at each method's start and end | each is reported | the trusted text is wrong: stop, the owner |
+| (c) `calloc`'s quantified zero line at a symbolic `n`, and for an array member above 24 values; the `__wf` stack overflow that set the cap | verifies; no overflow at `n` symbolic and at 1,000 | the line is restated until it does; if none does, the cap stays for array members and the owner is asked |
+| (d) sequencing beside `free` in the range form | the `unsequenced` twin fails at its row | the advisor |
+| (e) a loop over an array block held through a local and through an owner | verifies under 30 s; the leak twin and the kept-element twin fail at marked rows | the loop place is listed as a false alarm with a pin (M4.8) only by the advisor's word |
+| (f) heap arrays of two-leaf structures (for H2) | verify under 60 s | H2 is specified by the cost-shaped subset the spike shows; the advisor |
+
+| S54 (before H4) | Expected | Otherwise |
+|---|---|---|
+| (a) `realloc`'s view: grow, shrink, a null result, `p = realloc(p, …)` into a local and into an owner, a use of the old pointer | verify; the use of the old pointer is `lifetime`; vacuity runs reported | the advisor; a contract the auditor does not accept is the owner's |
+| (b) the alignment cell: `aligned_alloc` then `free`, `free_aligned_sized`, `free_sized` (must fail), a `malloc` block to `free_aligned_sized` (must fail) | as written, one row each | the advisor |
+
+
+### Taken
+
+| Row | Branch | Evidence |
+|---|---|---|
+| P86 (a) | Expected (with R-a1: C23 accepts `void *` and function-pointer arithmetic with a warning, so the encoder rejects it; R-a2: C++'s `bool += p`) | `build/m4.5e2/p86/out/a1.c.*.il`, il-inventory "M4.5e2", R1 |
+| P86 (b) | Expected: no conversion on the integer operand | `b1.c.*.il` |
+| P86 (c) | Expected, with two folds: C's `&*(p + i)`; a global array plus a constant as `ck_address` | `c1.c.*.il` |
+| P86 (d) | Expected: row and structure pointers as bare variables | `d1.c.*.il` |
+| P86 (e) | Expected: `eok_lt` and kin over two pointer operands; a null constant `const[integer 0]{int *}` | `e1.c.*.il` |
+| P86 (f) | Expected: `eok_pdiff` of type `long`; R-f1: same-object differences and comparisons of globals folded | `f1.c.*.il` |
+| P86 (g) | Expected: every spelling has a tree; a negative count draws the `conversion` row | `g1.c.*.il`; one `cerastes verify` |
+| P86 (h) | Expected: `ck_address` with a byte offset and a non-null path | `h1.c.*.il` |
+| P86 (i) | Expected: the count on the attribute list of every target (with the limits in item 22) | `i1.c.*.il`; the walker |
+| P86 (j) | Expected: the code's kinds; `enk_param_ref` in contracts, `enk_variable` in loop clauses | `j1.c.*.il`; the walker |
+| S51 (a) | Expected: positives verify, each twin one error, in the order of items 2, 4 and 5 | `tests/viper-smoke/memory/s51_a_*.vpr` |
+| S51 (b) | Verifies; **the cost is not decided under load**: re-timed alone in the window | `s51_b_*.vpr`; `build/m4.5e2/s51/timeb.out` |
+| S51 (c) | Expected: the `WF(q)` conjunct carries `*q` (about 8 s); the meaning of the ordering alone does not | `s51_c_*.vpr` |
+| S51 (d) | Expected: the stepped parameter's loop verifies over the formal's range place; the leaving twin fails once | `s51_d_*.vpr` |
+| S52 (a) to (e) | the session that starts Part C | |
+| S53 (a) to (f) | before H1 | |
+| S54 (a), (b) | before H4 | |
+
+## Consequences
+
+- Pointer arithmetic, differences, ordering and updates are verified in code with the rows of 0028 items 2 and 3;
+  in annotations an ordering is a statement (item 7), and its negation is not the opposite ordering.
+- Three changes to existing programs' Viper or maps are pre-approved, each its own commit: Flips P (the `*p`
+  row's message, maps only), Flips X (question 343's row) and Flips D1 (question 237's range place). Any other
+  change to an existing program's Viper or map is the owner's.
+- What this record leaves rejected has a home in item 1's table; `plan.md`'s M8 entry "From M4.5e2's plan" and
+  M4.5f1's row (question 451) list them.
