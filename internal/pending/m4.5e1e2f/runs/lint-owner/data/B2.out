@@ -1,0 +1,18 @@
+=== sets 23:10:59
+wit-vir 738
+wit-regen 1449
+twotype/vir 12
+twotype/regen 4
+twotype/regen_neg 8
+box_lane: run 8s
+=== lintcmp-j2 23:11:07
+=== lintcmp-stale 23:11:38
+=== plain-lint-j2 23:21:04
+=== R1 23:21:23
+=== R2b 23:26:27
+=== R3b 23:27:53
+=== selftests 23:41:20
+=== done 23:43:47
+=== R1c 23:43:47
+=== R2c 23:48:54
+=== done 23:50:20

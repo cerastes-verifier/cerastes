@@ -1,0 +1,7 @@
+corpus build/e1e2f-j2-regen: files 7643; base 0 problem lines, new 0; new-not-in-base 0; gone 0 (none); files newly refused 0; files newly clean 0
+corpus build/e1e2f-j2-vir: files 3644; base 0 problem lines, new 0; new-not-in-base 0; gone 0 (none); files newly refused 0; files newly clean 0
+corpus build/e1e2f-lw-probes: files 23; base 43 problem lines, new 39; new-not-in-base 2; gone 6 (other 6); files newly refused 2; files newly clean 4
+    NEWLY REFUSED FILE build/e1e2f-lw-probes/y/M0_dropped.vpr: build/e1e2f-lw-probes/y/M0_dropped.vpr:81: the rows of `p_p__0` in `f_fa__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f
+    NEWLY REFUSED FILE build/e1e2f-lw-probes/y/M2_restated_dropped.vpr: build/e1e2f-lw-probes/y/M2_restated_dropped.vpr:81: the rows of `p_p__0` in `f_fa__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the h
+corpus build/e1e2f-lw-shapes: files 8; base 8 problem lines, new 0; new-not-in-base 0; gone 8 (guard 2, other 6); files newly refused 0; files newly clean 6
+lintcmp: TOTAL files 11318, newly refused files 2, new-not-in-base lines 2, gone lines 14

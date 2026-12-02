@@ -1,119 +1,106 @@
-# Handoff after the re-plan of M4 (2026-12-01) — an EXECUTION session is next: Part W, the last session of M4.5e1e2; then a PLANNING session for M4.5e2
+# Handoff after M4.5e1e2's Part W (2026-12-02) — M4.5e1e2 is done; a PLANNING session for M4.5e2 is next
 
-The next session reads this file after `CLAUDE.md`. **It is an execution session** (`plan.md`, "Session
-protocol"): `claude --agent orchestrator --model opus --effort xhigh`, first message `M4.5e1e2, Part W
-(.claude/plans/m4-5e1e2f-arrays-of-structures.md)`. That plan was approved on 2026-12-01 and **amended the
-same day by the re-plan of M4** (`.claude/plans/m4-replan-order-and-homes.md`, approved by the owner): only
-its Step 0 and Part W run from it. Its head says so, and the session starts at its section 6. `status.md` has
-the re-plan's entry, below it the planning's, and below that the formal entry of the last session that
-changed the tree (the continuation's fourth). This file adds what a cold start would otherwise have to
-rediscover, and holds only what is live (owner, 2026-10-26).
+The next session reads this file after `CLAUDE.md`. **It is a planning session** (`plan.md`, "Session protocol":
+the opening prompt with `M4.5e2`, in plan mode). It writes record 0065 and the session's plan, saved as
+`.claude/plans/m4-5e2-<topic>.md` with its planning commit. `status.md` has Part W's entry first, then the
+re-plan's and the planning's of 2026-12-01. This file adds what a cold start would otherwise have to rediscover,
+and holds only what is live (owner, 2026-10-26).
 
-**What the execution needs here:** §1, §2, the rules of §4 and §6, and §8's last three sections (the owner's
-answers of 2026-12-01 with questions 407 to 419; the re-plan's questions 420 to 428; "Questions for the owner
-(after the re-plan …)"). **What the planning session for M4.5e2 needs:** §4.2's brief for it, §3's notes that
-carry an M4.5e2 marker, `plan.md`'s table "Where each form deferred to M4.5e2 lives now", and
-`internal/pending/m4-replan/c-m4-5e2-inventory.md`.
+**What the planning needs here:** §1, §2, §4.2's brief for M4.5e2 (with the owner's answer to question 427: no
+seam), §3's notes that carry an M4.5e2 marker, `plan.md`'s table "Where each form deferred to M4.5e2 lives now",
+`internal/pending/m4-replan/c-m4-5e2-inventory.md`, the rules of §4 and §6, and §8's last two sections (Part W's
+settled questions 429 to 437; "Questions for the owner (after Part W, 2026-12-02)").
 
 It was consolidated at M4.5d2b2b's planning (2026-11-09), at M4.5d2b2c's (2026-11-10), at M4.5e1's and at
 M4.5e1b's (both 2026-11-11), at M4.5e1c's (2026-11-23), at M4.5e1d's (2026-11-24), at M4.5e1e's and at M4.5e1e2's
 (both 2026-11-25), and at the planning of M4.5e1e2's continuation (2026-11-25), each at the owner's request; §1,
 §2 and the end of §8 were rewritten at the close of the continuation's first and second sessions (both
 2026-11-26), of its third (2026-11-27) and of its fourth (2026-12-01), at the planning of what is left
-(2026-12-01: §1, §2, the first two blocks of §3, §4's team rule and the end of §8), **and at the re-plan of M4
-(2026-12-01): this head, §1, §2, a marker on each note of §3 that names M4.5e2, §4's side sessions, §4.2 and
-§4.3 for the new order, and the end of §8.** The text the re-plan started from is `git show
-840576e6:internal/handoff.md`; the texts before are named there. Each note below keeps its origin in
-brackets. Session plans approved from M4.5b1a on are in `.claude/plans/`; the notes a session consumes move
-into its plan's "Inputs". **A planning that consolidates this file should start with §3 and §8: both have
-grown by a block per session since the last full consolidation (2026-11-25), and the re-plan did not
-consolidate them.**
+(2026-12-01), at the re-plan of M4 (2026-12-01: the text it started from is `git show
+840576e6:internal/handoff.md`), **and at the close of Part W (2026-12-02): this head, §1, §2, §4.2's briefs of
+M4.5e2 (no seam) and M4.5f1 (question 430), §4's S9 brief and §4.3's M4.8 needs, and the end of §8.** Each note
+below keeps its origin in brackets. Session plans approved from M4.5b1a on are in `.claude/plans/`; the notes a
+session consumes move into its plan's "Inputs". **A planning that consolidates this file should start with §3
+and §8: both have grown by a block per session since the last full consolidation (2026-11-25).**
 
 ## 1. State
 
-- **Local `main` holds everything; `origin/main` does not.** `origin/main` was `58a6ca88` (the merge of PR
-  #39) and the fourth session's branch was on `origin` as `m4.5e1e2e-arrays-of-structures` (`4534fa52`), not
-  merged into `origin/main`, when the planning checked with `git ls-remote` on 2026-12-01; the re-plan did not
-  check again. Local `main` is that branch, then `2e622c8f` (the owner's "Revert agents back to Opus"), the
-  planning's two commits (`f8c6e4c2`, `840576e6`) and the re-plan's commit, which is its tip. The branch
-  `m4.5e1e2f-arrays-of-structures` and the worktree `.claude/worktrees/m4.5e1e2f` (source only: no submodules,
-  no build) were fast-forwarded to that tip, so the worktree holds the amended plan. Pushing and merging are
-  the owner's (§2, step 1).
-- **The tree** is the one the last full check passed on (`8bcf06d7`, on the box, 2026-12-01: 18,557 tests
-  passed, 0 failed, 12 skipped, the long tier included): every commit since changes only `internal/`,
-  `plan.md` and `.claude/`. On macOS no full check ran; the fourth session's 110 new test files passed there
-  once.
-- **Built:** record 0064's Parts A to E through two dimensions in every storage; three dimensions for
-  automatic locals of both shapes and for a parameter that takes matrices; the lint step. **Not built, each
-  rejected with a diagnostic and a pin:** three dimensions under a range over structures, in static storage
-  and as members (question 402) and a matrix of structures (question 363), which are **M4.5e4's**; Part F,
-  which is **M4.5e3's**. **Nothing unsound is known.**
-- **The re-plan** (`.claude/plans/m4-replan-order-and-homes.md`; `plan.md`, "The order of what is left"). The
-  owner asked whether M4.5e1 had gone too deep: it was planned as five sub-sessions, took ten execution
-  sessions, and had five more planned, none of which an acceptance item, a port or a later session needs.
-  **The order now:** (1) M4.5e1e2's Part W, its last session; (2) M4.5e2 pointer arithmetic and heap arrays,
-  after a planning of its own; (3 to 5) M4.5f1, f2, f3; (6) M4.6; (7) M4.7; (8) M4.5e3, which is Part F; (9)
-  M4.5e4, which is Parts G and M; (10) S10, the security evaluation; (11) M4.8. M4.5e1f and S9 run at any
-  time. The forms deferred to M4.5e2 that are not pointer arithmetic are M8 entries unless a port, vlibc or
-  M4's acceptance needs one (`plan.md`'s table of homes). `plan.md`'s "Session protocol" has a rule against
-  depth.
-- **The plan for Part W** is `.claude/plans/m4-5e1e2f-arrays-of-structures.md` **as amended**: its head block
-  says what runs (Step 0, Part W with audit round LW and Commit 1, the close-out) and that its text on Parts
-  G, M and F is material for the plannings of M4.5e4 and M4.5e3, not instructions. Expected: Step 0 one
-  hour, Part W three and a half, the close-out three.
-- **The ensemble** (the owner, 2026-12-01): the orchestrator and the soundness-auditor are **Opus at
-  `xhigh`**; **four** Sonnet agents may be alive at once, the fourth a lint-owner (a `test-mutator` instance
-  that holds `scripts/lint_viper.py`; question 407); the advisor as before, its calls batched.
-- **The box rule** (the owner, 2026-12-01; the plan's section 4): outside 21:00 to 05:00 UTC (16:00 to 24:00
+- **Git.** At Part W's start `origin/main` was `c84e5c12` (PR #40 merged as `c9815c10`, then the planning's and the
+  re-plan's commits), equal to local `main`. Local `main` is now `8a323319` (the owner's inline answers to
+  questions 421 to 428, committed as written; not pushed). The branch `m4.5e1e2f-arrays-of-structures`
+  (worktree `.claude/worktrees/m4.5e1e2f`) is `8ae0d0f2` (local `main` merged in) plus Part W's commits:
+  Commit 1 `352bd50c` (the witness, the lint's reading of it, `lint_mutate.py` and `lintcmp.py`, the six
+  tests, record 0064 item 17), Commit 2 `2a7f2463` (question 429's re-pointed diagnostics), and the closing commit
+  (record 0064's status line, `status.md`, this file, `plan.md`, `internal/pending/m4.5e1e2f/`).
+  It contains local `main`, so `main` fast-forwards to it. Pushing and merging are the owner's (§2, step 1).
+- **The tree:** the full check passed on the box (`CERASTES_LONG=1 CERASTES_JOBS=32`, 2026-12-02 02:01 to 03:15
+  UTC: 18,577 tests passed, 0 failed, 12 skipped, the long tier included; 7,643 regenerated files and 3,644 VIR
+  self-test files lint clean) on tree `69b92060`, which is Commit 2's but for record 0064's text (a correction after
+  the last audit; `check.sh` reads that file only by its name). Every later commit changes only `internal/`,
+  `plan.md` and `.claude/`. On macOS no full check ran; the session's six new test files passed there once (24 runs).
+- **Built:** record 0064's Parts A to E through two dimensions in every storage; three dimensions for automatic
+  locals of both shapes and for a parameter that takes matrices; the lint step; **and Part W: the type witness**
+  (item 17): the head line of every method built from a C function and of `program_start` names, in a comment,
+  the structure type of each structure-pointer formal and result and of each structure global or `static`
+  local (`// cerastes:struct-types p_p__0=struct_0_S …`); the lint reads each such group under its own type's
+  table; `scripts/lint_mutate.py` and `scripts/lintcmp.py` are committed tools with self-tests. **Not built, each
+  rejected with a diagnostic and a pin:** three dimensions under a range over structures, in static storage and
+  as members (question 402) and a matrix of structures (question 363), which are **M4.5e4's**; Part F, which is
+  **M4.5e3's**. **No wrong program that verifies is known.** The lint has three admissions found by Part W's
+  audits, each equal to the lint before Part W and pinned as a test (questions 439, 438 and 440 in §8).
+- **The order** (`plan.md`, "The order of what is left"): Part W is done, so (2) M4.5e2 pointer arithmetic and
+  heap arrays is next, after its planning; then (3 to 5) M4.5f1, f2, f3; (6) M4.6; (7) M4.7; (8) M4.5e3, which
+  is Part F; (9) M4.5e4, which is Parts G and M; (10) S10, the security evaluation; (11) M4.8. M4.5e1f and S9
+  run at any time. **M4.5e2 has no seam** (the owner, question 427): pointer arithmetic and heap arrays are one
+  row; if its planning sizes it above one session, the further sessions are "session 2 of the same plan" under
+  the same name.
+- **The Viper lint** (`scripts/lint_viper.py`; record 0064 item 17, "The lint step as built" and "The type
+  witness"): **everything listed for it is the lint session S9's** (`plan.md`'s row, which Part W extended with
+  questions 438 to 442 by default): the three older weaknesses at guard and amount sites, the regrouping weakness
+  at `alloc_struct_*` and `copy_arr_*`, the amount of question 357, and Part W's admissions and residue. S9 has
+  taken in more than ten forms, so it is planned again before it runs.
+- **The ensemble** (the owner, 2026-12-01): the orchestrator and the soundness-auditor are **Opus at `xhigh`**;
+  four Sonnet agents may be alive at once, the fourth a lint-owner (a `test-mutator` instance that holds
+  `scripts/lint_viper.py`); the advisor as before, its calls batched.
+- **The box rule** (the owner, 2026-12-01; Part W's plan, section 4): outside 21:00 to 05:00 UTC (16:00 to 24:00
   US Eastern) everything a session runs on `clang4.cpp.al` together uses at most 24 jobs; inside that window
-  there is no cap. "For the rest of the week": through Sunday 2026-12-06; a later session keeps the cap
-  until the owner says otherwise.
-- **The Viper lint** (`scripts/lint_viper.py`; record 0064 item 17, "The lint step as built"): its table is
-  keyed by structure type and cannot tell which type a global's group or a pointer formal has (question
-  405: Part W's subject). Still listed: the accepted shapes whose Viper the lint refuses, the regrouping
-  weakness at `alloc_struct_*` and `copy_arr_*`, three older weaknesses at guard and amount sites, and the
-  amount of question 357: **all four are the lint session S9's** (`plan.md`; questions 408 and 409), which
-  may run at any time after Part W. Part W's session loosens no amount, guard or kept-flag rule.
-- **The box:** the lanes `~/cerastes-e1e2/{base,il,edg,work,audit}` are as the fourth session left them
-  (its `build/e1e2e-*` directories, the audit rounds' kept Viper among them; the plan's Step 0 leaves them
-  alone and adds a sixth lane, `lint`). The check lane `~/cerastes-s8/p-ubuntu-26.04` sits detached at
-  `8bcf06d7`. The box's local time is UTC+1. The lane containers were created with `CERASTES_JOBS=32` in
-  their environment: Step 0 makes `scripts/box_lane.sh` override it per lane.
-- **CI:** `origin/main` is red on `macos-27` since PR #39 (question 395; fixed in the unmerged branch); the
-  nightlies do not finish (question 176, the owner's). **vlibc** `6e41fbe`, **vlibm** `1e6982e`, the website
-  and **the EDG pin** `f0ed5525af` are unchanged.
+  there is no cap. "For the rest of the week": through Sunday 2026-12-06; a later session keeps the cap until
+  the owner says otherwise. `scripts/box_lane.sh` (Part W) enforces it per lane (`quota capped|window`); the session ran on the window's table from 21:09:29 UTC and switched its `box.env` back to the capped
+  table at 03:16:31 UTC, with nothing of it running.
+- **The box:** six lanes `~/cerastes-e1e2/{base,il,edg,work,lint,audit}`, each a container with its own clean
+  checkout of a Part W snapshot (`base` the session's base `8ae0d0f2`; `il` the lowering `f773713b`; `edg` question
+  429's `encode.cpp` `5b10ba89`; `work` question 429's trial tree `b8c7c82c`; `lint` the last lint `fea772c1`;
+  `audit` the last audit's tree `00c5611b`); their `build/e1e2f-*` directories hold Part W's corpora, probes and
+  the audit rounds' reports (`build/audit-LW*/` in `audit`). The check lane
+  `~/cerastes-s8/p-ubuntu-26.04` is detached at `09f4922d` (tree `69b92060`: Commit 2's but for record 0064's text). The box's own clock
+  reads UTC+1.
+- **CI:** at Part W's start three runs were in progress on `origin` (the pushes of `c84e5c12` and of PR #40's
+  merge, and PR #40's branch) and the two nightlies before were cancelled (question 176, the owner's); recorded
+  only. **vlibc** `6e41fbe`, **vlibm** `1e6982e`, the website and **the EDG pin** `f0ed5525af` are unchanged.
 
 ## 2. Owner steps
 
-1. **Merge the fourth session's branch into `origin/main`, then push local `main`; recommended before the
-   execution session** (it removes the two failures of the last macOS CI run, question 395). The branch
-   `m4.5e1e2e-arrays-of-structures` is on `origin`; local `main` is that branch plus four commits that touch
-   only `internal/`, `plan.md` and `.claude/`, so after the merge a push of `main` is a fast-forward (never
-   reset or rebase). **If the git client auto-stashes on a merge, commit or discard any edit in the main
-   checkout first:** an earlier merge's auto-stash silently dropped a section of this file.
-2. **Start the execution session for Part W:** `claude --agent orchestrator --model opus --effort xhigh`,
-   first message `M4.5e1e2, Part W (.claude/plans/m4-5e1e2f-arrays-of-structures.md)`. **The flags matter:** a
-   saved effort level wins over the agent file's, and the saved default model is Fable since 2026-12-01;
-   whether the file's `model: opus` wins over a saved default was not checked. It is a short session (about
-   eight hours); started near 17:00 UTC (noon US Eastern), its last hours, where the heavy runs fall, are
-   inside the box's full-resources window.
-3. **After it, a planning session for M4.5e2** (`plan.md`, "Session protocol": the opening prompt with
-   `M4.5e2`, in plan mode). It writes record 0065 and the session's plan; §4.2 has its brief.
-4. **Review the re-plan's defaults** (§8, last section, questions 421 to 428): no refactor of the lowering
-   now; record 0065 at M4.5e2's planning; no mass re-pointing of diagnostics; pointer arithmetic before
-   predicates; the names M4.5e3, M4.5e4, M4.5e5 and S10 with the rule against depth; the security evaluation
-   as S10; M4.5e2's scope and its one seam; the notes of §3 marked in place rather than moved.
-5. **Say when the box rule ends or changes** (the plan assumes the cap through 2026-12-06 and keeps it
-   afterwards until told otherwise).
-6. **Remove, when convenient:** the worktrees `.claude/worktrees/m4.5e1e2e` (its reports are committed under
-   `internal/pending/m4.5e1e2e/`), `m4.5e1e2e-audit` and `-audit3`, and the earlier sessions' leftovers
-   (`m4.5e1e2-audit`, `m4.5e1e2b`, `m4.5e1e2c-audit`, `m4.5e1e2c-e`, `m4.5e1e2d-audit`); the refs `refs/tmp/e1e2c-*`,
-   `e1e2d-*`, `e1e2e-*`, `il*` (874 refs); in the main checkout `build/m4.5e1e2d-recovered/` (28 MB). On the
-   box: the fourth session's `build/e1e2e-*` directories in the lanes (848 MB of lint corpora among them;
-   the Part W session copies what it needs into its `lint` lane first), the bundles and
-   `/tmp/e1e2e-*.tgz`, `/tmp/e1e2d-probes.*`; the check container's defunct `z3` entries (a restart clears
-   them).
-7. **CI** (question 176): unchanged.
+1. **Push local `main` and the branch, and merge Part W** (`m4.5e1e2f-arrays-of-structures`; it contains local
+   `main`, so after the merge `main` fast-forwards; never reset or rebase). **If the git client auto-stashes on a
+   merge, commit or discard any edit in the main checkout first:** an earlier merge's auto-stash silently dropped
+   a section of this file.
+2. **Answer §8's "Questions for the owner (after Part W, 2026-12-02)"**: 439 first (a lint admission over
+   assumed text), then 438, 440, 441, 442 and 443; and review the nine questions the advisor settled while you
+   were away (429 to 437, the section above it).
+3. **Start the planning session for M4.5e2** (`plan.md`, "Session protocol": the opening prompt with `M4.5e2`, in
+   plan mode). It writes record 0065 and the plan; §4.2 has its brief.
+4. **Say when the box rule ends or changes** (assumed through 2026-12-06 and kept afterwards until told otherwise).
+5. **Remove, when convenient** (none of it is needed by the next session):
+   - Part W's: the worktree `.claude/worktrees/m4.5e1e2f-audit` (and `m4.5e1e2f` once the branch is merged; its
+     `build/` holds a Mac build); the refs `refs/tmp/e1e2f-*` (82); on the box the lanes' `build/e1e2f-*`
+     directories and the bundles in `~/cerastes-e1e2/` and `~/cerastes-s8/` (`e1e2f-w-j4q.bundle`).
+   - Earlier sessions' (listed since the fourth session; still present on 2026-12-02): the worktrees
+     `.claude/worktrees/m4.5e1e2e`, `m4.5e1e2e-audit` and `-audit3`, `m4.5e1e2-audit`, `m4.5e1e2b`,
+     `m4.5e1e2c-audit`, `m4.5e1e2c-e`, `m4.5e1e2d-audit`; the refs `refs/tmp/e1e2-*`, `e1e2b-*` to `e1e2e-*`,
+     `e1e1-*`, `mut*` (874 of the 956 refs under `refs/tmp`); in the main checkout `build/m4.5e1e2d-recovered/`
+     (28 MB); on the box the fourth session's `build/e1e2e-*` directories, `/tmp/e1e2e-*.tgz`,
+     `/tmp/e1e2d-probes.*`, and the check container's defunct `z3` entries (a restart clears them).
+6. **CI** (question 176): unchanged.
 
 ## 3. Open notes, by the session that consumes them
 
@@ -964,7 +951,19 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   only, no `src/`. The three older weaknesses at guard and amount sites (audit L3 of the fourth session, finding 7),
   the regrouping weakness still open at `alloc_struct_*` and `copy_arr_*`, and the partner-sum amount of question 357
   admitted with refusing twins and an audit read (the two tests under `internal/pending/m4.5e1e2c/` restored). Its
-  tools are the ones Part W promotes (`scripts/lint_mutate.py`, `scripts/lintcmp.py`).
+  tools are the ones Part W promotes (`scripts/lint_mutate.py`, `scripts/lintcmp.py`). **Part W added** (by default,
+  until the owner answers questions 438 to 442 in §8): question 439 first (a structure global's group in
+  `program_start` restated consistently lints clean, and `program_start`'s facts are assumed), then 438, 440, 441 and
+  442; `plan.md`'s row lists them. With them the row has taken in more than ten forms, so it is planned again before
+  it runs (`plan.md`, "Against depth", rule 2). Its admission tests are named `test_admission_*` in
+  `scripts/test_lint_viper.py`, so a fix sees which test to turn into a refusal. **Not taken in Part W, because its
+  code was frozen for the one full check before the last audit's verdict** (the advisor; audit round LW3, a
+  should-fix that is text only): the docstring of `test_433_the_combine_clears_a_witnessed_group_by_the_run_of_its_entrys_type_only`
+  says "ten fixtures" (nine yielded twins) and that no real text decides the pinned run (the real-text
+  `PartESrangeTests.test_one_receivers_requires_at_one_type_and_ensures_at_the_other_is_refused` does; record 0064
+  item 17 has it right); LW3's optional additions: a twin of that partial restatement on fully emitted two-type text
+  (the auditor's `restate-q` of `e1e2f_lw2_r3d_no_cross_c23`, built by `pinmut.py` in `internal/pending/m4.5e1e2f/audit-probes/LW3/`) and a
+  `lint_mutate.py` class for it (no class generates it today).
 - **The EDG box session** (§4.1, pending since M4.2c).
 - **The vlibc `<stdlib.h>` shim session** (owner, 2026-11-09, question 170: "Follow recommendation using a vlibc
   session"). With clang 20 and 18, vlibc's `<stdlib.h>` shim meets glibc's declarations with an incompatible linkage
@@ -1082,8 +1081,10 @@ tutorial's pointer arithmetic and its in-place loop (§3 has the example).
   `src/` lines per theme, the nine facts of the current model to re-argue, the fixtures
   `tests/viper-smoke/memory/e2_*.vpr` and the probes P51, P63, P79 (d), S24, S26, S43 (f), S44 (b)); §3's notes that
   carry an M4.5e2 marker.
-- **Its seam, named in advance** (question 427): if the planning sizes it above two sessions, heap arrays with the
-  backstops become the flat sibling row M4.5e5, directly after it. It is cut nowhere else; there is no "M4.5e2b".
+- **No seam** (the owner, 2026-12-01, question 427: "These both need to be handled so no cutting either."): pointer
+  arithmetic and heap arrays are one row, planned and built together. If its planning sizes it above one session,
+  the further sessions run as "session 2 of the same plan" under the same name (`plan.md`, "Against depth", rule 1);
+  there is no M4.5e5 and no "M4.5e2b".
 - **One search its planning owes** (`plan.md`'s table, row "(c) Atoms, the rest"): vlibc's sources for a function
   that returns an allocated array. A range based at `result` is pulled back from M8 only if one is found.
 - **The port sources** are in `~/Documents/verifast` (`internal/pending/m4-replan/d-port-sources.md`).
@@ -1091,7 +1092,10 @@ tutorial's pointer arithmetic and its in-place loop (§3 has the example).
 **M4.5f1 Predicates and pure functions.** Predicate bodies encoded (0011 item 4 lifted), `fold`/`unfold`,
 non-recursive predicates, pure functions over predicates; e1d encodes read `pure` functions and their calls
 (question 227) and leaves M4.5f1 the rows of its plan's section 1 table. Port: `cell.c`. R1–R13 and the
-static-assertion cross-check reach a read `pure` body from e1d, and `predicate` bodies here.
+static-assertion cross-check reach a read `pure` body from e1d, and `predicate` bodies here. **From Part W
+(question 430):** when it lifts `pure` functions over structures, it writes the type witness on Viper `function`
+heads and makes the lint read a `function`'s clauses against the structure types' tables (record 0064 item 17;
+today no C program reaches such a function, and a `pf_…` definition check takes no witness: fail closed).
 
 **M4.5f2 Recursive predicates.** A linked list (push, pop, length), recursive owning fields (`next`), leaks inside
 predicates (0028 item 6). Ports: `stack.c`, `sum.c`, `popn.c`.
@@ -1145,7 +1149,7 @@ pointers and memory management first; after every other session of M4 and before
 fixed in M4.8, or in a session of their own if they do not fit there. Its planning decides the method and who
 runs the agent; nothing about it is designed yet.
 
-**M4.8 C parity close-out** (needs, since the re-plan of 2026-12-01: M4.5e2, with M4.5e5 if its seam is taken,
+**M4.8 C parity close-out** (needs, since the re-plan of 2026-12-01: M4.5e2 (no seam: question 427),
 M4.5f1 to f3, M4.6, M4.7, M4.5e3, M4.5e4, M4.5e1f, S9 and S10; it also takes question 287's internal error)**:**
 the VeriFast C differential set (the ports above, run with VeriFast in Docker as M5c
 sets up, or recorded outcomes), the full mutation run over the M4 tests and the verified doc examples never mutated
@@ -2879,3 +2883,157 @@ Concur
    merged (question 395).
 
 Fixed
+
+### Part W (2026-12-01/02): the owner's answers of 2026-12-01 and the questions the advisor settled (429 to 437)
+
+**The owner's inline answers to the re-plan's questions** (written into the main checkout's handoff and committed as
+written in `8a323319` at the start of the Part W session): 421, 422, 424, 425, 426 and 428: "Concur". **423: "Follow
+alternative"**: the diagnostics that name M4.5e2 for forms `plan.md`'s table sends elsewhere are re-pointed in the Part
+W session (question 429 says how). **427: "These both need to be handled so no cutting either."**: M4.5e2 has no
+seam; pointer arithmetic and heap arrays are one row, planned and built together (`plan.md`'s M4.5e2 row says so since
+the Part W close). The merge (§2, step 1): "Fixed" (`origin/main` holds PR #40's merge, `c9815c10`).
+
+- **429, how question 423's alternative runs** (no soundness content: the texts of rejections only; the advisor, Part W
+  session). Only string literals in `src/backend/encode.cpp` and `src/vir/check.cpp`; the session token swapped and
+  nothing else; a literal that forms with two homes reach is left and listed; nothing to "M4.5e5" (427); comments and
+  other stale names ("Part F", "M4.5e1e2c") not swept. Each owner classified its strings (string → theme of `plan.md`'s
+  table → home) into `build/m4.5e1e2f/repoint-table.md`, checked by the orchestrator against the table before any edit
+  (three encode.cpp rows moved to "two homes": 13792, 13807, 2303, which `&p[1]` and `p + 1` reach). Its own commit on
+  top of Part W's. Proof: every changed line differs from its base line only in the token inside a literal; the lines
+  that still name M4.5e2 are exactly the "stays", "two homes" and "no row" sets; `vprdiff` empty; `rejections.py
+  --base` empty; the VIR self-test output unchanged. **Alternative, for the owner's review:** the 88 test files whose
+  `Pins:` comments name M4.5e2 were NOT re-pointed (`plan.md`'s rule: the session that touches a pin re-points it);
+  re-pointing them is a test-only change any later session can make.
+  Audit round LW read the re-pointing as a separate subject and found it holds (each of the 49 + 14 lines differs in
+  one token inside a string: 62 to M8, one to M4.5e4, question 397; no condition changed). **One reading for the owner
+  to check:** two literals, `src/vir/check.cpp` 3107 and `src/backend/encode.cpp` 15359, refuse a quantifier argument
+  that reads memory or holds `cerastes_old`; they now say M8, because the argument is read as `plan.md`'s "(d)
+  Quantifiers, the rest: … memory-reading arguments" (question 248), not as question 260's `cerastes_old` in a loop
+  invariant, which stays M4.5e2's. If question 260's design is meant to lift them, they belong to two homes and
+  should say M4.5e2 again.
+- **430, no witness on `function` heads** (fail closed; the advisor). No C program reaches a `pure` function with a
+  structure-pointer formal: `pure_function_rules` refuses a structure leaf (`pure_function`, "a structure: M4.5f1");
+  only the VIR self-test kit bypasses it. Measured over the VIR self-test output and the regeneration of every test's
+  Viper: 0 groups rooted at a `function`'s formal read a type table (6 and 3 bodied functions with a `Ref` formal in units
+  with a structure allocation, none with a `member(` chain). No rule of the lint reads a table inside a `function`'s
+  clauses, so the refusal first ruled ("a table-reading group rooted at a `function` formal is refused") could never fire
+  and was not built (the advisor withdrew it). Until M4.5f1 a `pure` function's definition check (the `pf_…` method) takes no witness either:
+  a witness on its head is refused and its table-reading groups are refused for want of one (fail closed; the first
+  wording of this answer said it was "read like the others", which audit round LW found false against the lint, finding
+  3). The witness on function heads, and the lint's reading of function clauses against the tables, are M4.5f1's (its
+  row in `plan.md` says so). *Alternative:* write it now (no existing text would change).
+- **431, which roots carry an entry** (fail closed; the advisor). The typed views of `malloc`, `calloc` and `free`
+  (bodiless declarations) keep their entries; a pointer leaf of a by-value structure parameter or result keeps its
+  entry; a `__wf` method's ghost formals get none. In record 0064 item 17.
+- **432, an entry whose type has no `alloc_struct_` method** (fail closed; the advisor). On the lowering's first
+  snapshot 740 of 1,787 entries named a structure that is never a local and has no array member, so no allocation is
+  emitted for it. Such an entry is refused only where its group reads a type table (measured by perturbing the
+  allocations); elsewhere it is checked for form, a declared root and no duplicate. Condition: on the regeneration no
+  table-reading group has such an entry (measured: 0; the message fires 0 times over 11,286 files). In record 0064
+  item 17.
+- **433, the lint's combination of runs** (fail closed; the advisor, three times). A unit whose structure types'
+  tables collide is linted once per allocation variant. The first version cleared a witnessed group's loaded-pointer
+  lines under any run, which is weaker than the lint before Part W: not accepted. The second required ONE run holding
+  the root entry's type and every type the group loads; audit round LW found verified programs it refused (a row that
+  only states a pointer's value counted as a load: fixed), and the re-audit LW2 found more (a range over one structure
+  beside an atom over a loaded pointer to another): since colliding types never share a run, the clause refused every
+  judged group with such a load. **Taken:** a witnessed group is cleared when the run of the variant holding its root
+  entry's type finds no problem on any line of the group: the condition of the lint before Part W (one run, any run)
+  with the run pinned, so never weaker than it. Loaded pointers' lines are read under that run (they are outside Part
+  W); a length fact on a loaded pointer's term is still read at its field's type. Measured on the final lint (audit
+  round LW3, finding 1): where the rows and every length fact are restated at the other type's counts, the per-fact
+  reader refuses in every run and the pinned run is a second refusal (88 of 88); where the root's own unquantified
+  fact is left at its entry type's count, the pinned run is the only refusal, pinned by the real-text
+  `PartESrangeTests.test_one_receivers_requires_at_one_type_and_ensures_at_the_other_is_refused` and a test over
+  scripted runs. No emitted text measured is decided by the pinning. The earlier twin of a row that loads a pointer of a colliding
+  type lints clean under the base lint too (each fact is stated at its own term's type) and is now a listed
+  admission test. *Alternative:* a per-line rule
+  (each loading line clean in its loaded type's run), which the advisor declined as outside Part W.
+- **434, the stale audit corpora** (no soundness content; the advisor). The kept Viper of earlier audit rounds has no
+  witness, so the new lint refuses its table-reading groups; "no real file newly refused" is shown over the
+  regeneration and the self-test output only, and "nothing newly clean" over all twelve stale corpora.
+- **435, a slow error twin** (fail closed: an undecided test is not a pass; the advisor).
+  `tests/memory/negative/lint_two_types_atoms_call.c` (`error precondition @ L49`) ran past 120 s in c23 (killed at
+  2:19; c++20 never started) and was withdrawn as undecided, not edited (kept as
+  `internal/pending/m4.5e1e2f/withdrawn/`). A new twin under a new name, `lint_two_types_atoms_one_call.c`
+  (`error precondition @ L46`, registered before its one run), keeps both globals of both types in the unit and fails at
+  a call whose callee holds one atom (`reads(gq)`, the positive's own callee, so the twin is one edit from a program
+  that verifies): both modes passed in 43 s. Had it run over 120 s it would have been dropped (`atoms_post` twins
+  `atoms.c`). *Alternative:* `tests/long/` with a short twin.
+- **436, the bound local's count** (unsound in kind: a lint admission equal to the base lint; the advisor). The reader of
+  record 0063 item 15's bound local (`v := loc(member(p, 1), 0)` in a body) took the count of its rows from the union of
+  the unit's allocations, so a witnessed `struct S *p` (4 cells) with body rows at 8, another structure's count, linted
+  clean. The plan's sentence "every reader of a formal-, result- or global-rooted group takes its table from the
+  entry" covers it (only the witness can fix that count), so it was built in one bounded slice: a local whose binding
+  chain ends at a root with an entry (or at a plain copy of such a formal) takes its count from that type's own
+  `alloc_struct_` method at that path and index; every other chain keeps the union. It turned out that the count is
+  read only for rows of the form that starts at 0, and no real row of that form stands over such a local (211 bound
+  locals get another count, none is read): the rule changes no real file, and its proof is twins on hand-built text
+  (`lint_mutate.py` mutates `requires`/`ensures` rows, not body rows). The real rows are in the pointer form, which no
+  rule ties to a count: question 438, for the owner. *Alternative:* leave it to S9.
+- **437, an entry on a formal that is not a structure pointer** (an admission that clears nothing the base lint refused;
+  the advisor). An entry for a pointer-to-scalar or pointer-to-pointer formal is accepted (394 of 395 such mutants lint
+  clean): the lint cannot know the C type, and an entry only narrows the runs and counts a group is read at. A witness on
+  any other head (`alloc_*`, `zero_arr_*`, `copy_arr_*`, a `function`) is refused (0 of 96 mutants clean). In record 0064
+  item 17's "What it does not do". *Alternative:* none without the C type in the file.
+
+### Questions for the owner (after Part W, 2026-12-02)
+
+Each says first whether the matter is fail closed or unsound. **Nothing found is a wrong program that verifies:
+three audit readings (round LW, its re-audit LW2 and the third reading LW3) found none.** The lint questions concern the second line
+of defence: a lint admission is Viper text the lint accepts although only a lowering bug could write it; every
+admission below was accepted by the lint before Part W too. None blocks the planning of M4.5e2.
+
+1. **439, a structure global's group in `program_start` restated consistently** (unsound in kind, in assumed text;
+   equal to the lint before Part W; the lint session S9 by default). The lint ties a structure global's rows in
+   `program_start` to the global's own length fact (decision 0063 item 9), but no rule compares that fact with the
+   structure type's table: the auditor's `g1_one_type_global.c` (`struct P { int n; int a[3]; }`, a zero-filled
+   `static struct P gp;`) with the fact and its four rows restated at 4 cells lints clean, entry intact. `program_start`'s
+   `ensures` are ASSUMED, so if the lowering ever wrote such text an out-of-bounds `gp.a[3]` would verify. The same
+   holds in a two-type unit, among them the group restated wholly at the other declared type's count with its entry
+   intact (the re-audit's `x4_gp_at_Q2`): that is question 405's own shape on a structure global, so Part W's claim
+   that 405's mutants are refused holds for every group but this one. Pinned as an admission test (`g1_gp_at_4`). *Recommended:* S9 builds the rule first among its items (the entry now names the
+   type, so the fact can be read against that type's `alloc_struct_` method). *Alternative:* a short session of its
+   own before M4.5e2.
+2. **438, rows over a bound local that no rule ties to a count** (unsound in kind, a lint admission equal to the lint
+   before Part W; S9 by default). A method body writes rows over a local bound to a member of a structure formal
+   (`v := loc(member(p, 1), 0)`) in the pointer form (`offset_of(v) <= k && k < offset_of(v) + N`) or as marked `acc`
+   rows, and no rule compares N with the structure type's count: restating `+ 2` as `+ 4` lints clean (pinned as an
+   admission test). Audit round LW surveyed every such row in the regeneration and the VIR self-test output (4,590
+   rows): `assert` and loop-`invariant` rows only, none an `inhale`, `assume` or `exhale`, so a wrong count costs a false
+   alarm or an error category, never a verdict. *Recommended:* S9 (the method's own `len(member(p, k)) == N` facts and
+   the local's binding give N). *Alternative:* a session of its own.
+3. **440, a dropped entry that the lint does not refuse** (unsound in kind, equal to the lint before Part W; Part W's
+   stated proof item "an entry dropped … refused" is NOT met for these units). In a unit with a local matrix of
+   scalars (`int m2[2][2]`) beside a structure formal whose member array has the same length at the same member key,
+   the count is pinned from `alloc_arr_row_int_2`, which the lint's perturbation does not move, so the group "reads no
+   table" and its entry can be dropped with its rows restated at another structure's count (the re-audit's `y3`).
+   Perturbing the row and matrix allocations too would make a scalar matrix's own group read a table and need an entry
+   it cannot have, so the advisor sent it to you rather than try a second fix. Pinned as an admission test.
+   *Recommended:* S9 (it needs the lint to tell a scalar matrix's group from a structure's without reading shapes).
+   *Alternative:* the lowering writes a witness for scalar matrices too (a new comment form; a later session).
+4. **441, the lint's other residue after Part W** (unsound in kind, each equal to the lint before Part W; S9 by
+   default). (a) Question 380's reader keys an allocation's length facts by (member index, count) without the member
+   path, so a nested structure's counts are read among the outer type's; (b) a rename between two structure types whose
+   tables do not collide is seen only by facts with a count above 1; (c) a bound local reached through a copy of a copy,
+   another local or a load keeps the union of the unit's counts; (d) a ghost value's row in a `__wf` method that loads
+   no typed pointer is read under the run that clears its group (question 431 gives ghost formals no entry); (e) an
+   entry on a ghost formal is accepted and ignored. Record 0064 item 17's "What it does not do" lists them.
+   *Recommended:* add them to S9's row. *Alternative:* leave them listed only.
+5. **442, verified programs the lint refuses** (fail closed: `check.sh` would be red on such a program, not wrong).
+   Audit round LW's `x6_garr_contract.c` and `x7_range.c` (a global array of structures in a contract; a range over
+   one) verify in both modes, and the lint refuses their Viper ("`forall` outside the shapes of decision 0059"), before
+   Part W and after. Audit round LW3 found a third: `p6_garray_a_and_s.c` (`static struct A gaa[2]` with `struct A {
+   int a[2]; int n; }` beside `static struct S gs` with `struct S { int n; int s[5]; }`) verifies in both modes and
+   every lint refuses it ("the row after the length facts is not the value permission of the leaf (1,)"): the tables
+   keyed by member index keep S's array at member 1, and the array-global reader takes A's cell at member 1 for it.
+   No test holds these shapes. *Recommended:* S9, with the shapes the fourth session listed as refused.
+   *Alternative:* M8.
+6. **443, question 429's two choices for your review** (no soundness content). (a) The 88 test files whose `Pins:`
+   comments name M4.5e2 were not re-pointed (`plan.md`'s rule: the session that touches a pin re-points it).
+   (b) The quantifier-argument diagnostics at `src/vir/check.cpp` 3107 and `src/backend/encode.cpp` 15359 now say M8,
+   read as `plan.md`'s "memory-reading arguments"; if question 260's design (`cerastes_old` in a loop invariant, M4.5e2)
+   is meant to lift a `cerastes_old` argument too, they should say M4.5e2 again. *Recommended:* both as done.
+7. **Questions 429 to 437** (above) were settled with the advisor while you were away; each says what was taken and
+   its alternative. The ones that changed what was built: 433 (the lint's reading of a unit whose tables collide,
+   changed twice after two audit readings), 436 (the bound local), 435 (a slow error twin withdrawn and replaced).

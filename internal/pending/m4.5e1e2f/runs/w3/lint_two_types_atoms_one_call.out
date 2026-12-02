@@ -1,0 +1,6 @@
+build/vpr: run 20261201T211905Z-888a8621, 2 files expected
+PASS  tests/memory/negative/lint_two_types_atoms_one_call.c [c23]
+PASS  tests/memory/negative/lint_two_types_atoms_one_call.c [c++20]
+
+2 passed, 0 failed, 0 skipped
+box_lane: run 43s

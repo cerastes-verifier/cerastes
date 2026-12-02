@@ -1,0 +1,5 @@
+"build/audit-LW/x/x2_body_load.c", line 19: warning #550-D: variable "q" was set but never used
+    struct Q *q = p->q;
+              ^
+
+build/audit-LW/x/x2_body_load.c:19: error: lifetime: uses `p->q` after the object it points to may have ended

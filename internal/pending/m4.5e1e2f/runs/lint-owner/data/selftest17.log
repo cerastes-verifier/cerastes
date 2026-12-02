@@ -1,0 +1,160 @@
+........................................................................................................................................................................................F..F..FFFF.........................................................F..................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................F..........F................................................................................................................................................................................................................................................................................................................................
+======================================================================
+FAIL: test_a_declaration_with_its_value_is_an_assignment (__main__.BoundLocalRowTests.test_a_declaration_with_its_value_is_an_assignment)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/cerastes/scripts/test_lint_viper.py", line 10484, in test_a_declaration_with_its_value_is_an_assignment
+    self.assertEqual(self.strict(self.member_case(body)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:76: the rows of `p` in `f_mem__3` [182 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:76: the rows of `p` in `f_mem__3` are read under a structure type's table, and no type witness entry names `p` (`// cerastes:struct-types p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:76: the rows of `p` in `f_mem__3` are read under a structure type's "
+-  'table, and no type witness entry names `p` (`// cerastes:struct-types '
+-  'p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 '
+-  'item 17)']
+
+======================================================================
+FAIL: test_a_local_bound_to_a_member_of_a_formal_has_the_rows_over_zero_to_the_count (__main__.BoundLocalRowTests.test_a_local_bound_to_a_member_of_a_formal_has_the_rows_over_zero_to_the_count)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/cerastes/scripts/test_lint_viper.py", line 10458, in test_a_local_bound_to_a_member_of_a_formal_has_the_rows_over_zero_to_the_count
+    self.assertEqual(self.strict(self.member_case(body)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:76: the rows of `p` in `f_mem__3` [182 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:76: the rows of `p` in `f_mem__3` are read under a structure type's table, and no type witness entry names `p` (`// cerastes:struct-types p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:76: the rows of `p` in `f_mem__3` are read under a structure type's "
+-  'table, and no type witness entry names `p` (`// cerastes:struct-types '
+-  'p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 '
+-  'item 17)']
+
+======================================================================
+FAIL: test_a_members_bound_local_is_rooted_at_a_viper_variable_only (__main__.BoundLocalRowTests.test_a_members_bound_local_is_rooted_at_a_viper_variable_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/cerastes/scripts/test_lint_viper.py", line 10542, in test_a_members_bound_local_is_rooted_at_a_viper_variable_only
+    self.assertEqual(self.strict(mem(["  t := p"], "t")), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:76: the rows of `p` in `f_mem__3` [182 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:76: the rows of `p` in `f_mem__3` are read under a structure type's table, and no type witness entry names `p` (`// cerastes:struct-types p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:76: the rows of `p` in `f_mem__3` are read under a structure type's "
+-  'table, and no type witness entry names `p` (`// cerastes:struct-types '
+-  'p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 '
+-  'item 17)']
+
+======================================================================
+FAIL: test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there (__main__.BoundLocalRowTests.test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there) (n=4)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/cerastes/scripts/test_lint_viper.py", line 10568, in test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there
+    self.assertEqual(self.strict(self.member_case(body(n), alloc=both)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:86: the rows of `p` in `f_mem__3` [182 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:86: the rows of `p` in `f_mem__3` are read under a structure type's table, and no type witness entry names `p` (`// cerastes:struct-types p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:86: the rows of `p` in `f_mem__3` are read under a structure type's "
+-  'table, and no type witness entry names `p` (`// cerastes:struct-types '
+-  'p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 '
+-  'item 17)']
+
+======================================================================
+FAIL: test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there (__main__.BoundLocalRowTests.test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there) (n=8)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/cerastes/scripts/test_lint_viper.py", line 10568, in test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there
+    self.assertEqual(self.strict(self.member_case(body(n), alloc=both)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:86: the rows of `p` in `f_mem__3` [182 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:86: the rows of `p` in `f_mem__3` are read under a structure type's table, and no type witness entry names `p` (`// cerastes:struct-types p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:86: the rows of `p` in `f_mem__3` are read under a structure type's "
+-  'table, and no type witness entry names `p` (`// cerastes:struct-types '
+-  'p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 '
+-  'item 17)']
+
+======================================================================
+FAIL: test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there (__main__.BoundLocalRowTests.test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/cerastes/scripts/test_lint_viper.py", line 10577, in test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there
+    self.assertEqual(self.strict(self.member_case(["  var ma_0: Ref", "  ma_0 := loc(member(p, 0), 0)", *self.rows("ma_0", hi=5)], alloc=[*self.ALLOC_S, *v5])), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:86: the rows of `p` in `f_mem__3` [182 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:86: the rows of `p` in `f_mem__3` are read under a structure type's table, and no type witness entry names `p` (`// cerastes:struct-types p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:86: the rows of `p` in `f_mem__3` are read under a structure type's "
+-  'table, and no type witness entry names `p` (`// cerastes:struct-types '
+-  'p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 '
+-  'item 17)']
+
+======================================================================
+FAIL: test_the_rule_runs_in_lint_vpr (__main__.FlagTests.test_the_rule_runs_in_lint_vpr)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/cerastes/scripts/test_lint_viper.py", line 1648, in test_the_rule_runs_in_lint_vpr
+    self.assertIn("_lint_vpr_once(", inspect.getsource(lv.lint_vpr))  # `lint_vpr` is the wrapper that runs it once per table of a unit with a table collision
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '_lint_vpr_once(' not found in 'def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",\n             map_name: str | None = None) -> list[str]:\n    """Problems of one Viper file with its position map (None: the map is missing): the rules of `_lint_vpr_variants` and the type witness\'s (record 0064 item 17,\n    `lint_struct_witness`: the comment is well formed; `lint_witness_needs`: every row group that reads a structure type\'s table has its entry)."""\n    problems = _lint_vpr_variants(text, map_text, name, map_name)\n    src = split_source(text)\n    decls = declarations(src)\n    extra: list[str] = []\n\n    def add_witness(lineno: int, why: str) -> None:\n        extra.append(f"{name}:{lineno}: {why}")\n\n    lint_struct_witness(src, decls, add_witness)\n    lint_witness_needs(text, map_text, name, map_name, src, decls, problems, add_witness)\n    if not extra:\n        return problems\n    prefix = re.compile(re.escape(name) + r":([0-9]+): ")\n    return sorted(set(problems) | set(extra), key=lambda x: (int(m.group(1)) if (m := prefix.match(x)) else 0, x))\n'
+
+======================================================================
+FAIL: test_one_receivers_requires_at_one_type_and_ensures_at_the_other_is_refused (__main__.PartESrangeTests.test_one_receivers_requires_at_one_type_and_ensures_at_the_other_is_refused)
+The combination rule of `lint_vpr` (question 399, the coordinator's ruling): the runs over the tables of two structure types are combined by TIED GROUP (the declaration and the receiver of the line,
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/cerastes/scripts/test_lint_viper.py", line 16278, in test_one_receivers_requires_at_one_type_and_ensures_at_the_other_is_refused
+    self.assertEqual(self.problems("\n".join(both), mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:52: `forall` outside the shapes of[3969 chars]k)`"] != []
+
+First list contains 13 additional elements.
+First extra element 0:
+"t.vpr:52: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the range `exhale` and item 8's loop conjuncts (and `domain Block`'s axioms) and decision 0060 item 16's range-atom rows (the quantifiers of a method's `requires` and `ensures` and their pure `assert` rows): `len(member(loc(block_of(p_p__0),k),1))==4` is not `len(member(<chain>, <literal>)) == 1` with a chain rooted at the slot `loc(block_of(p_p__0),k)`"
+
+Diff is 4336 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_two_receivers_of_two_types_in_one_method_each_clear_by_their_own_types_table (__main__.PartESrangeTests.test_two_receivers_of_two_types_in_one_method_each_clear_by_their_own_types_table)
+Record 0064 item 17, the legitimate two-receiver case of the table keyed by type (the fourth session's Task C; question 400): REAL text of `real_srange_two_receivers` (build/m4.5e1e2e/lint3/probes/p1.c,
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/cerastes/scripts/test_lint_viper.py", line 16329, in test_two_receivers_of_two_types_in_one_method_each_clear_by_their_own_types_table
+    self.assertEqual(self.problems(edited("p_p__0", ("requires", "ensures", "assert", "exhale"), 2), mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:84: `len(member(<term>, 1)) == 2`:[4994 chars]k)`"] != []
+
+First list contains 17 additional elements.
+First extra element 0:
+"t.vpr:84: `len(member(<term>, 1)) == 2`: no allocation of the unit states 2 elements for a member 1 of the type `struct_0_P` its root's type witness names (question 380: a length fact of a contract is one of the unit's pinned allocations' own counts)"
+
+Diff is 5445 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1448 tests in 143.614s
+
+FAILED (failures=9)

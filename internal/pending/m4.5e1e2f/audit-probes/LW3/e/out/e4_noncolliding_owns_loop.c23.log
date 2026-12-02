@@ -1,0 +1,1 @@
+build/audit-LW3/e/e4_noncolliding_owns_loop.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

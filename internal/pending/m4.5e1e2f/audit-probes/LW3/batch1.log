@@ -1,0 +1,6 @@
+twoedit wvir 77s
+twoedit y1 85s
+twoedit y3 32s
+lintcmp rc=0 29s
+diffw corpora 21s
+DONE

@@ -1,0 +1,783 @@
+build/audit-LW/vir/e1e2d_loop_heap_kept_element_fail.vpr	f_take__2	p_q__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_heap_kept_element_fail.vpr	f_take__2__wf	p_q__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_row_kept_fail.vpr	f_keep__0	p_p__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_row_kept_fail.vpr	f_keep__0__wf	p_p__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_too_many_rows_fail.vpr	f_zz__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_too_many_rows_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:71: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_too_many_rows_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:71: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_too_many_rows_fail.vpr	f_zz__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_forall_beside_member_alone_fail.vpr	f_f__0	p_a__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_forall_beside_member_alone_fail.vpr	f_f__0__wf	p_a__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_forall_beside_member_framed_by_scalar_range.vpr	f_f__0	p_a__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_forall_beside_member_framed_by_scalar_range.vpr	f_f__0__wf	p_a__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_forall_beside_member_framed_by_scalar_range_vacuity.vpr	f_f__0	p_a__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_forall_beside_member_framed_by_scalar_range_vacuity.vpr	f_f__0__wf	p_a__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_pair_disjoint_cell.vpr	f_pairf__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_pair_disjoint_cell.vpr	f_pairf__0	p_a__0	struct_0_U	f_pairf__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:73: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_gumatrix_pair_disjoint_cell.vpr	f_pairf__0	p_a__0	struct_0_U	f_pairf__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:73: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_gumatrix_pair_disjoint_cell.vpr	f_pairf__0	p_q__2	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_pair_disjoint_cell.vpr	f_pairf__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_pair_disjoint_cell.vpr	f_pairf__0__wf	p_q__2	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_member_cell_alias_fail.vpr	f_h2__0	p_q__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_member_cell_alias_fail.vpr	f_h2__0__wf	p_q__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_member_cell_beside_array_distinct.vpr	f_h2__0	p_q__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_member_cell_beside_array_distinct.vpr	f_h2__0__wf	p_q__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_member_cell_beside_array_distinct_vacuity.vpr	f_h2__0	p_q__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_member_cell_beside_array_distinct_vacuity.vpr	f_h2__0__wf	p_q__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_write_wrong_fail.vpr	f_g__0__wf	hv_0_m0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_write_wrong_fail.vpr	f_g__0__wf	hv_0_m0_pre	struct_0_SA	f_g__0__wf [hv_0_m0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:202: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_write_wrong_fail.vpr	f_g__0__wf	hv_0_m0_pre	struct_0_SA	f_g__0__wf [hv_0_m0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_load_array_write_wrong_fail.vpr	f_g__0__wf	hv_0_m0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_write_wrong_fail.vpr	f_g__0__wf	hv_0_m0_post	struct_0_SA	f_g__0__wf [hv_0_m0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:203: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_write_wrong_fail.vpr	f_g__0__wf	hv_0_m0_post	struct_0_SA	f_g__0__wf [hv_0_m0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2c2c_binder_reads_range_of_pointers_to_T.vpr	f_f__0	p_pp__0	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2c_binder_reads_range_of_pointers_to_T.vpr	f_f__0	p_pp__0	struct_1_T	f_f__0 [p_pp__0]: counts 1 restated as 2 in 2 rows	Arefused	Brefused	F:60: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the ran
+build/audit-LW/vir/e1e2c2c_binder_reads_range_of_pointers_to_T.vpr	f_f__0	p_pp__0	struct_1_T	f_f__0 [p_pp__0]: counts 2 restated as 1 in 2 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2c2c_binder_reads_range_of_pointers_to_T.vpr	f_f__0__wf	p_pp__0	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2c_binder_reads_range_of_pointers_to_T_false_check_fail.vpr	f_f__0	p_pp__0	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2c_binder_reads_range_of_pointers_to_T_false_check_fail.vpr	f_f__0	p_pp__0	struct_1_T	f_f__0 [p_pp__0]: counts 1 restated as 2 in 2 rows	Arefused	Brefused	F:61: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the ran
+build/audit-LW/vir/e1e2c2c_binder_reads_range_of_pointers_to_T_false_check_fail.vpr	f_f__0	p_pp__0	struct_1_T	f_f__0 [p_pp__0]: counts 2 restated as 1 in 2 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2c2c_binder_reads_range_of_pointers_to_T_false_check_fail.vpr	f_f__0__wf	p_pp__0	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2c_binder_reads_range_of_pointers_to_T_vacuity.vpr	f_f__0	p_pp__0	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2c_binder_reads_range_of_pointers_to_T_vacuity.vpr	f_f__0	p_pp__0	struct_1_T	f_f__0 [p_pp__0]: counts 1 restated as 2 in 2 rows	Arefused	Brefused	F:60: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the ran
+build/audit-LW/vir/e1e2c2c_binder_reads_range_of_pointers_to_T_vacuity.vpr	f_f__0	p_pp__0	struct_1_T	f_f__0 [p_pp__0]: counts 2 restated as 1 in 2 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2c2c_binder_reads_range_of_pointers_to_T_vacuity.vpr	f_f__0__wf	p_pp__0	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_sarr_cells_given_and_returned.vpr	f_fill__0	p_p__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_sarr_cells_given_and_returned.vpr	f_fill__0__wf	p_p__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_sarr_cells_kept_fail.vpr	f_keep__0	p_p__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_sarr_cells_kept_fail.vpr	f_keep__0__wf	p_p__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_cell_address_to_unatomed_q.vpr	f_g__0	p_q__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_cell_address_to_unatomed_q.vpr	f_g__0__wf	p_q__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_loaded_pointer_compared_fail.vpr	f_f__0	p_pp__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_loaded_pointer_compared_fail.vpr	f_f__0__wf	p_pp__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_owns_param_unatomed_q_write_fail.vpr	f_f__0	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_owns_param_unatomed_q_write_fail.vpr	f_f__0__wf	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_reads_param_unatomed_q_compared_fail.vpr	f_f__0	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_reads_param_unatomed_q_compared_fail.vpr	f_f__0__wf	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_apply_beside_member_alone_fail.vpr	f_f__1	p_a__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_apply_beside_member_alone_fail.vpr	f_f__1__wf	p_a__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_apply_beside_member_framed_by_scalar_range.vpr	f_f__1	p_a__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_apply_beside_member_framed_by_scalar_range.vpr	f_f__1__wf	p_a__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_apply_beside_member_framed_by_scalar_range_vacuity.vpr	f_f__1	p_a__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2c2_apply_beside_member_framed_by_scalar_range_vacuity.vpr	f_f__1__wf	p_a__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_rrcall_u2_meet_kept_fail.vpr	f_keep_cell__1	p_x__0	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_rrcall_u2_meet_kept_fail.vpr	f_keep_cell__1__wf	p_x__0	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_member_and_cell_alias_fail.vpr	f_mix__0	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_member_and_cell_alias_fail.vpr	f_mix__0__wf	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_member_and_cell_disjoint.vpr	f_mix__0	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_member_and_cell_disjoint.vpr	f_mix__0__wf	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_overlapping_cell_fail.vpr	f_pairf__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_overlapping_cell_fail.vpr	f_pairf__0	p_a__0	struct_0_U	f_pairf__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:77: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_pair_overlapping_cell_fail.vpr	f_pairf__0	p_a__0	struct_0_U	f_pairf__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:77: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_pair_overlapping_cell_fail.vpr	f_pairf__0	p_q__2	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_overlapping_cell_fail.vpr	f_pairf__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_overlapping_cell_fail.vpr	f_pairf__0__wf	p_q__2	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_rrcall_u_meet_kept_fail.vpr	f_keep_cell__1	p_x__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_rrcall_u_meet_kept_fail.vpr	f_keep_cell__1__wf	p_x__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_last_cell_kept_fail.vpr	f_keep__0	p_p__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_last_cell_kept_fail.vpr	f_keep__0	p_p__0	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_last_cell_kept_fail.vpr	f_keep__0__wf	p_p__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_last_cell_kept_fail.vpr	f_keep__0__wf	p_p__0	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_assumed_cell_first.vpr	f_mixb__0	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_assumed_cell_first.vpr	f_mixb__0__wf	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_assumed_member_first.vpr	f_mixb__0	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_assumed_member_first.vpr	f_mixb__0__wf	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_assumed_wrong_fail.vpr	f_mixb__0	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_assumed_wrong_fail.vpr	f_mixb__0__wf	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_disjoint_cell.vpr	f_pairf__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_disjoint_cell.vpr	f_pairf__0	p_a__0	struct_0_U	f_pairf__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:77: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_pair_disjoint_cell.vpr	f_pairf__0	p_a__0	struct_0_U	f_pairf__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:77: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_pair_disjoint_cell.vpr	f_pairf__0	p_q__2	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_disjoint_cell.vpr	f_pairf__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_pair_disjoint_cell.vpr	f_pairf__0__wf	p_q__2	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_owns_param_unatomed_q_write_fail.vpr	f_f__0	p_q__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_owns_param_unatomed_q_write_fail.vpr	f_f__0__wf	p_q__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_reads_param_unatomed_q_compared_fail.vpr	f_f__0	p_q__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_reads_param_unatomed_q_compared_fail.vpr	f_f__0__wf	p_q__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_cell_address_to_unatomed_q.vpr	f_g__0	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_cell_address_to_unatomed_q.vpr	f_g__0__wf	p_q__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_loaded_pointer_compared_fail.vpr	f_f__0	p_pp__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_loaded_pointer_compared_fail.vpr	f_f__0__wf	p_pp__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_cells_given_and_returned.vpr	f_hand__0	p_p__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_cells_given_and_returned.vpr	f_hand__0	p_p__0	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_cells_given_and_returned.vpr	f_hand__0__wf	p_p__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_cells_given_and_returned.vpr	f_hand__0__wf	p_p__0	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_cells_kept_fail.vpr	f_keep__0	p_p__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_cells_kept_fail.vpr	f_keep__0	p_p__0	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_cells_kept_fail.vpr	f_keep__0__wf	p_p__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_cells_kept_fail.vpr	f_keep__0__wf	p_p__0	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns_too_many_rows_fail.vpr	f_zz__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns_too_many_rows_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:53: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns_too_many_rows_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:53: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns_too_many_rows_fail.vpr	f_zz__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_reads_owns_needed_fail.vpr	f_zz__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_reads_owns_needed_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:53: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_reads_owns_needed_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:53: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_reads_owns_needed_fail.vpr	f_zz__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_owns.vpr	f_zz__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_owns.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:75: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_owns.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:75: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_owns.vpr	f_zz__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_owns_not_returned_fail.vpr	f_zz__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_owns_not_returned_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 1 in 1 rows	Arefused	Brefused	F:75: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_owns_not_returned_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 2 in 1 rows	Arefused	Brefused	F:75: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_owns_not_returned_fail.vpr	f_zz__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_reads.vpr	f_zz__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_reads.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:75: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_reads.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:75: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_reads.vpr	f_zz__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_reads_wrong_fail.vpr	f_zz__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_reads_wrong_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:75: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_reads_wrong_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:75: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_reads_wrong_fail.vpr	f_zz__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_pair_overlapping_cell_fail.vpr	f_pairf__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_pair_overlapping_cell_fail.vpr	f_pairf__0	p_a__0	struct_0_U	f_pairf__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:73: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_gumatrix_pair_overlapping_cell_fail.vpr	f_pairf__0	p_a__0	struct_0_U	f_pairf__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:73: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_gumatrix_pair_overlapping_cell_fail.vpr	f_pairf__0	p_q__2	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_pair_overlapping_cell_fail.vpr	f_pairf__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_pair_overlapping_cell_fail.vpr	f_pairf__0__wf	p_q__2	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_owns.vpr	f_zz__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_owns.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:71: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_owns.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:71: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_owns.vpr	f_zz__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_reads.vpr	f_zz__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_reads.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:71: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_reads.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:71: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_reads.vpr	f_zz__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_reads_wrong_fail.vpr	f_zz__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_reads_wrong_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:71: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_reads_wrong_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:71: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_gumatrix_to_row_param_reads_wrong_fail.vpr	f_zz__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_first_unatomed_q_write_fail.vpr	f_f__0	p_q__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_unatomed_q_write_fail.vpr	f_f__0	p_q__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_mpair_struct_beside_the_range_call_vacuity_fail.vpr	f_g__0	p_b__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_mpair_struct_beside_the_range_call_vacuity_fail.vpr	f_g__0	p_b__0	struct_0_S	f_g__0 [p_b__0]: counts 2 restated as 1 in 2 rows	Arefused	Brefused	F:72: the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2f_mpair_struct_beside_the_range_call_vacuity_fail.vpr	f_g__0	p_b__0	struct_0_S	f_g__0 [p_b__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:72: the row ranges `l` over `0 <= l && l < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2f_mpair_struct_beside_the_range_call_vacuity_fail.vpr	f_g__0__wf	p_b__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_matrix_cell.vpr	f_pick__0	p_a__0	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_matrix_cell.vpr	f_pick__0	p_b__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_matrix_cell.vpr	f_pick__0	res	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_matrix_cell.vpr	f_pick__0__wf	p_a__0	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_matrix_cell.vpr	f_pick__0__wf	p_b__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_matrix_cell.vpr	f_pick__0__wf	res	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_matrix_cell_wrong_fail.vpr	f_pick__0	p_a__0	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_matrix_cell_wrong_fail.vpr	f_pick__0	p_b__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_matrix_cell_wrong_fail.vpr	f_pick__0	res	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_matrix_cell_wrong_fail.vpr	f_pick__0__wf	p_a__0	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_matrix_cell_wrong_fail.vpr	f_pick__0__wf	p_b__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_matrix_cell_wrong_fail.vpr	f_pick__0__wf	res	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_scalar.vpr	f_pick__0	p_a__0	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_scalar.vpr	f_pick__0	p_b__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_scalar.vpr	f_pick__0	res	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_scalar.vpr	f_pick__0__wf	p_a__0	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_scalar.vpr	f_pick__0__wf	p_b__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_scalar.vpr	f_pick__0__wf	res	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_scalar_wrong_fail.vpr	f_pick__0	p_a__0	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_scalar_wrong_fail.vpr	f_pick__0	p_b__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_scalar_wrong_fail.vpr	f_pick__0	res	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_scalar_wrong_fail.vpr	f_pick__0__wf	p_a__0	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_scalar_wrong_fail.vpr	f_pick__0__wf	p_b__1	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u2_local_pick_scalar_wrong_fail.vpr	f_pick__0__wf	res	struct_0_U2	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_matrix_cell.vpr	f_pick__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_matrix_cell.vpr	f_pick__0	p_b__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_matrix_cell.vpr	f_pick__0	res	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_matrix_cell.vpr	f_pick__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_matrix_cell.vpr	f_pick__0__wf	p_b__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_matrix_cell.vpr	f_pick__0__wf	res	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_matrix_cell_wrong_fail.vpr	f_pick__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_matrix_cell_wrong_fail.vpr	f_pick__0	p_b__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_matrix_cell_wrong_fail.vpr	f_pick__0	res	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_matrix_cell_wrong_fail.vpr	f_pick__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_matrix_cell_wrong_fail.vpr	f_pick__0__wf	p_b__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_matrix_cell_wrong_fail.vpr	f_pick__0__wf	res	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_scalar.vpr	f_pick__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_scalar.vpr	f_pick__0	p_b__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_scalar.vpr	f_pick__0	res	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_scalar.vpr	f_pick__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_scalar.vpr	f_pick__0__wf	p_b__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_scalar.vpr	f_pick__0__wf	res	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_scalar_wrong_fail.vpr	f_pick__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_scalar_wrong_fail.vpr	f_pick__0	p_b__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_scalar_wrong_fail.vpr	f_pick__0	res	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_scalar_wrong_fail.vpr	f_pick__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_scalar_wrong_fail.vpr	f_pick__0__wf	p_b__1	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_split_u_local_pick_scalar_wrong_fail.vpr	f_pick__0__wf	res	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2w_by_value_structure_pointer_leaf.vpr	f_take__0	p_h__0_m1	struct_0_A	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2w_by_value_structure_pointer_leaf.vpr	f_take__0	p_h__0_m1	struct_1_B	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_row_kept_fail.vpr	f_keep__0	p_p__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_row_kept_fail.vpr	f_keep__0__wf	p_p__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_pair_member_and_cell_alias_fail.vpr	f_mix__0	p_q__1	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_pair_member_and_cell_alias_fail.vpr	f_mix__0	p_q__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_pair_member_and_cell_alias_fail.vpr	f_mix__0__wf	p_q__1	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_pair_member_and_cell_alias_fail.vpr	f_mix__0__wf	p_q__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_pair_member_and_cell_disjoint.vpr	f_mix__0	p_q__1	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_pair_member_and_cell_disjoint.vpr	f_mix__0	p_q__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_pair_member_and_cell_disjoint.vpr	f_mix__0__wf	p_q__1	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_tsarr_pair_member_and_cell_disjoint.vpr	f_mix__0__wf	p_q__1	struct_1_T	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global.vpr	program_start	GB_g__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global.vpr	program_start	GB_g__0	struct_0_SA	program_start [GB_g__0]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:46: `method program_start` is not the trusted start of decision 0041 item 4: its first `ensures` row must be the global facts: `len(GB_x()
+build/audit-LW/vir/e1e2d_loop_owner_global.vpr	f_f__1__wf	hv_g0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global.vpr	f_f__1__wf	hv_g0_pre	struct_0_SA	f_f__1__wf [hv_g0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:345: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_global.vpr	f_f__1__wf	hv_g0_pre	struct_0_SA	f_f__1__wf [hv_g0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_global.vpr	f_f__1__wf	hv_g0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global.vpr	f_f__1__wf	hv_g0_post	struct_0_SA	f_f__1__wf [hv_g0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:346: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_global.vpr	f_f__1__wf	hv_g0_post	struct_0_SA	f_f__1__wf [hv_g0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_global_give_away_fail.vpr	program_start	GB_g__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_give_away_fail.vpr	program_start	GB_g__0	struct_0_SA	program_start [GB_g__0]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:46: `method program_start` is not the trusted start of decision 0041 item 4: its first `ensures` row must be the global facts: `len(GB_x()
+build/audit-LW/vir/e1e2d_loop_owner_global_give_away_fail.vpr	f_f__1__wf	hv_g0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_give_away_fail.vpr	f_f__1__wf	hv_g0_pre	struct_0_SA	f_f__1__wf [hv_g0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:379: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_global_give_away_fail.vpr	f_f__1__wf	hv_g0_pre	struct_0_SA	f_f__1__wf [hv_g0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_global_give_away_fail.vpr	f_f__1__wf	hv_g0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_give_away_fail.vpr	f_f__1__wf	hv_g0_post	struct_0_SA	f_f__1__wf [hv_g0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:380: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_global_give_away_fail.vpr	f_f__1__wf	hv_g0_post	struct_0_SA	f_f__1__wf [hv_g0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2e_srange_pair_array_cell_alias_fail.vpr	f_c2__0	p_q__2	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_srange_pair_array_cell_alias_fail.vpr	f_c2__0__wf	p_q__2	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_srange_pair_cell_in_a_later_element.vpr	f_c2__0	p_q__2	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_srange_pair_cell_in_a_later_element.vpr	f_c2__0__wf	p_q__2	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_srange_pair_cell_outside.vpr	f_c2__0	p_q__2	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_srange_pair_cell_outside.vpr	f_c2__0__wf	p_q__2	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_srange_pair_member_cell_alias_fail.vpr	f_c2__0	p_q__2	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_srange_pair_member_cell_alias_fail.vpr	f_c2__0__wf	p_q__2	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_row_range_past_the_row_fail.vpr	f_fill__0	p_p__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_row_range_past_the_row_fail.vpr	f_fill__0__wf	p_p__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_row_to_a_range_callee.vpr	f_fill__0	p_p__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_row_to_a_range_callee.vpr	f_fill__0__wf	p_p__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_too_many_rows_fail.vpr	f_zz__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_too_many_rows_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:75: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_too_many_rows_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:75: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_too_many_rows_fail.vpr	f_zz__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns.vpr	f_zz__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:53: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:53: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns.vpr	f_zz__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns_gives_owns.vpr	f_zz__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns_gives_owns.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:53: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns_gives_owns.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:53: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns_gives_owns.vpr	f_zz__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns_not_returned_fail.vpr	f_zz__0	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns_not_returned_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 1 in 1 rows	Arefused	Brefused	F:53: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns_not_returned_fail.vpr	f_zz__0	p_a__0	struct_0_U	f_zz__0 [p_a__0]: counts 3 restated as 2 in 1 rows	Arefused	Brefused	F:53: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2e_mmember_to_row_param_under_owns_not_returned_fail.vpr	f_zz__0__wf	p_a__0	struct_0_U	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_local_pick.vpr	f_pick__0	p_a__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_local_pick.vpr	f_pick__0	p_b__1	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_local_pick.vpr	f_pick__0	res	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_local_pick.vpr	f_pick__0__wf	p_a__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_local_pick.vpr	f_pick__0__wf	p_b__1	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_local_pick.vpr	f_pick__0__wf	res	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/hr_leaf.vpr	f_get__0	p_s__0_m0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/hr_leaf.vpr	f_get__0__wf	p_s__0_m0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/hr_leaf_wrong.vpr	f_get__0	p_s__0_m0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/hr_leaf_wrong.vpr	f_get__0__wf	p_s__0_m0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_matrix_too_many_rows_fail.vpr	f_rd__0	p_a__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_matrix_too_many_rows_fail.vpr	f_rd__0	p_a__0	struct_0_W	f_rd__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:84: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2f_wmat_matrix_too_many_rows_fail.vpr	f_rd__0	p_a__0	struct_0_W	f_rd__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:84: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2f_wmat_matrix_too_many_rows_fail.vpr	f_rd__0__wf	p_a__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_vacuity.vpr	f_mk__0	p_x__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_vacuity.vpr	f_mk__0	res_m0_e0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_vacuity.vpr	f_mk__0	res_m0_e1	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_vacuity.vpr	f_mk__0__wf	p_x__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_vacuity.vpr	f_mk__0__wf	res_m0_e0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_vacuity.vpr	f_mk__0__wf	res_m0_e1	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_wrong.vpr	f_mk__0	p_x__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_wrong.vpr	f_mk__0	res_m0_e0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_wrong.vpr	f_mk__0	res_m0_e1	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_wrong.vpr	f_mk__0__wf	p_x__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_wrong.vpr	f_mk__0__wf	res_m0_e0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_wrong.vpr	f_mk__0__wf	res_m0_e1	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_elements.vpr	f_f__0	p_s__0_m0_e0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_elements.vpr	f_f__0	p_s__0_m0_e1	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_elements.vpr	f_f__0__wf	p_s__0_m0_e0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_elements.vpr	f_f__0__wf	p_s__0_m0_e1	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result.vpr	f_mk__0	p_x__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result.vpr	f_mk__0	res_m0_e0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result.vpr	f_mk__0	res_m0_e1	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result.vpr	f_mk__0__wf	p_x__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result.vpr	f_mk__0__wf	res_m0_e0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result.vpr	f_mk__0__wf	res_m0_e1	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_unknown_element.vpr	f_mk__0	p_x__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_unknown_element.vpr	f_mk__0	res_m0_e0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_unknown_element.vpr	f_mk__0	res_m0_e1	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_unknown_element.vpr	f_mk__0__wf	p_x__0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_unknown_element.vpr	f_mk__0__wf	res_m0_e0	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/earr_val_pointer_result_unknown_element.vpr	f_mk__0__wf	res_m0_e1	struct_0_P	-	A0clean	B0clean	
+build/audit-LW/vir/loop_nonescape_store.vpr	f_free__0	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_nonescape_store.vpr	f_free__0__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_range_call_too_long.vpr	f_fillr__0	p_q__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_range_call_too_long.vpr	f_fillr__0__wf	p_q__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_local_pick_wrong_fail.vpr	f_pick__0	p_a__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_local_pick_wrong_fail.vpr	f_pick__0	p_b__1	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_local_pick_wrong_fail.vpr	f_pick__0	res	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_local_pick_wrong_fail.vpr	f_pick__0__wf	p_a__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_local_pick_wrong_fail.vpr	f_pick__0__wf	p_b__1	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_local_pick_wrong_fail.vpr	f_pick__0__wf	res	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_loop_entry_row_kept_fail.vpr	f_keep__0	p_p__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_loop_entry_row_kept_fail.vpr	f_keep__0__wf	p_p__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/marr_alias_reads_write.vpr	f_two_r__0	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_alias_reads_write.vpr	f_two_r__0__wf	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_alias_trap.vpr	f_two__0	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_alias_trap.vpr	f_two__0__wf	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_range_call.vpr	f_fillr__0	p_q__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_range_call.vpr	f_fillr__0__wf	p_q__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_range_call_forgot.vpr	f_fillr__0	p_q__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_range_call_forgot.vpr	f_fillr__0__wf	p_q__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_matrix_to_a_reads_callee.vpr	f_rd__0	p_a__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_matrix_to_a_reads_callee.vpr	f_rd__0	p_a__0	struct_0_W	f_rd__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:84: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2f_wmat_matrix_to_a_reads_callee.vpr	f_rd__0	p_a__0	struct_0_W	f_rd__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:84: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2f_wmat_matrix_to_a_reads_callee.vpr	f_rd__0__wf	p_a__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_matrix_to_a_reads_callee_wrong_value_fail.vpr	f_rd__0	p_a__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_matrix_to_a_reads_callee_wrong_value_fail.vpr	f_rd__0	p_a__0	struct_0_W	f_rd__0 [p_a__0]: counts 3 restated as 1 in 2 rows	Arefused	Brefused	F:84: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2f_wmat_matrix_to_a_reads_callee_wrong_value_fail.vpr	f_rd__0	p_a__0	struct_0_W	f_rd__0 [p_a__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:84: the row ranges `j` over `0 <= j && j < 3`, which no length fact of this `requires` states for the block `member(<place>, 0)` it indexe
+build/audit-LW/vir/e1e2f_wmat_matrix_to_a_reads_callee_wrong_value_fail.vpr	f_rd__0__wf	p_a__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_read.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_read.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	f_f__0__wf [hv_0_m0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:183: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_read.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	f_f__0__wf [hv_0_m0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_load_array_read.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_read.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	f_f__0__wf [hv_0_m0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:184: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_read.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	f_f__0__wf [hv_0_m0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_load_array_read_vacuity.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_read_vacuity.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	f_f__0__wf [hv_0_m0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:191: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_read_vacuity.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	f_f__0__wf [hv_0_m0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_load_array_read_vacuity.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_read_vacuity.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	f_f__0__wf [hv_0_m0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:192: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_read_vacuity.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	f_f__0__wf [hv_0_m0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_load_array_read_wrong_fail.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_read_wrong_fail.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	f_f__0__wf [hv_0_m0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:194: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_read_wrong_fail.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	f_f__0__wf [hv_0_m0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_load_array_read_wrong_fail.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_read_wrong_fail.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	f_f__0__wf [hv_0_m0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:195: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_read_wrong_fail.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	f_f__0__wf [hv_0_m0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2f_wmat_first_local_pick.vpr	f_pick__0	p_a__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_first_local_pick.vpr	f_pick__0	p_b__1	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_first_local_pick.vpr	f_pick__0	res	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_first_local_pick.vpr	f_pick__0__wf	p_a__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_first_local_pick.vpr	f_pick__0__wf	p_b__1	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_first_local_pick.vpr	f_pick__0__wf	res	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_first_local_pick_wrong_fail.vpr	f_pick__0	p_a__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_first_local_pick_wrong_fail.vpr	f_pick__0	p_b__1	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_first_local_pick_wrong_fail.vpr	f_pick__0	res	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_first_local_pick_wrong_fail.vpr	f_pick__0__wf	p_a__0	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_first_local_pick_wrong_fail.vpr	f_pick__0__wf	p_b__1	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2f_wmat_first_local_pick_wrong_fail.vpr	f_pick__0__wf	res	struct_0_W	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2w_globals_mixed.vpr	program_start	GB_gi__1	struct_0_A	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2w_globals_mixed.vpr	program_start	GB_gi__1	struct_1_B	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2w_globals_mixed.vpr	program_start	GB_gp__2	struct_0_A	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2w_globals_mixed.vpr	program_start	GB_gp__2	struct_1_B	-	A0clean	B0refused	
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_pp__0	p_p__0	struct_0_A	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_pp__0	p_p__0	struct_0_A	f_pp__0 [p_p__0]: counts 1 restated as 2 in 2 rows	Arefused	Brefused	F:58: the rows of `p_p__0` in `f_pp__0` are read under the tables of the structure type its witness names and of the types of the pointers i
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_pp__0	p_p__0	struct_0_A	f_pp__0 [p_p__0]: counts 1 restated as 3 in 2 rows	Arefused	Brefused	F:58: the rows of `p_p__0` in `f_pp__0` are read under the tables of the structure type its witness names and of the types of the pointers i
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_pp__0	p_p__0	struct_0_A	f_pp__0 [p_p__0]: counts 3 restated as 1 in 2 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_pp__0	p_p__0	struct_0_A	f_pp__0 [p_p__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:58: the rows of `p_p__0` in `f_pp__0` are read under the tables of the structure type its witness names and of the types of the pointers i
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_pp__0	p_p__0	struct_1_B	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_pp__0	p_p__0	struct_1_B	f_pp__0 [p_p__0]: counts 1 restated as 2 in 2 rows	Arefused	Brefused	F:59: `len(member(<term>, 0)) == 2`: no allocation of the unit states 2 elements for a member 0 of the type `struct_1_B` its term's type wit
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_pp__0	p_p__0	struct_1_B	f_pp__0 [p_p__0]: counts 1 restated as 3 in 2 rows	Arefused	Brefused	F:59: `len(member(<term>, 0)) == 3`: no allocation of the unit states 3 elements for a member 0 of the type `struct_1_B` its term's type wit
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_pp__0	p_p__0	struct_1_B	f_pp__0 [p_p__0]: counts 3 restated as 1 in 2 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_pp__0	p_p__0	struct_1_B	f_pp__0 [p_p__0]: counts 3 restated as 2 in 2 rows	Arefused	Brefused	F:59: `len(member(<term>, 1)) == 2`: no allocation of the unit states 2 elements for a member 1 of the type `struct_1_B` its term's type wit
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_ip__1	p_p__0	struct_0_A	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_ip__1	p_p__0	struct_1_B	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_pp__0__wf	p_p__0	struct_0_A	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_pp__0__wf	p_p__0	struct_1_B	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_ip__1__wf	p_p__0	struct_0_A	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2w_no_entry_pointer_to_pointer.vpr	f_ip__1__wf	p_p__0	struct_1_B	-	A0clean	B0clean	
+build/audit-LW/vir/marr_alias_distinct.vpr	f_two__0	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_alias_distinct.vpr	f_two__0__wf	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_alias_distinct_vacuity.vpr	f_two__0	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_alias_distinct_vacuity.vpr	f_two__0__wf	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_alias_reads.vpr	f_two_r__0	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_alias_reads.vpr	f_two_r__0__wf	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_alias_reads_vacuity.vpr	f_two_r__0	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_alias_reads_vacuity.vpr	f_two_r__0__wf	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_freed.vpr	f_free__0	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_freed.vpr	f_c__1	p_s__0_m0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_freed.vpr	f_free__0__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_freed.vpr	f_c__1__wf	p_s__0_m0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_guarded.vpr	f_free__0	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_guarded.vpr	f_c__1	p_s__0_m0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_guarded.vpr	f_free__0__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_guarded.vpr	f_c__1__wf	p_s__0_m0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_leak.vpr	f_free__0	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_leak.vpr	f_c__1	p_s__0_m0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_leak.vpr	f_free__0__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_leak.vpr	f_c__1__wf	p_s__0_m0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_escape_store.vpr	f_free__0	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_escape_store.vpr	f_free__0__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_loop_heap_pointer_local.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_loop_heap_pointer_local.vpr	f_malloc__0	res	struct_0_S	f_malloc__0 [res]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:44: `method f_malloc__0` is not the trusted typed view of decision 0047 items 2 and 4: the block part does not begin with the pointer, its
+build/audit-LW/vir/marr_loop_heap_pointer_local.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_loop_heap_pointer_local_vacuity.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_loop_heap_pointer_local_vacuity.vpr	f_malloc__0	res	struct_0_S	f_malloc__0 [res]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:44: `method f_malloc__0` is not the trusted typed view of decision 0047 items 2 and 4: the block part does not begin with the pointer, its
+build/audit-LW/vir/marr_loop_heap_pointer_local_vacuity.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_loop_heap_pointer_local_wrong.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/marr_loop_heap_pointer_local_wrong.vpr	f_malloc__0	res	struct_0_S	f_malloc__0 [res]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:44: `method f_malloc__0` is not the trusted typed view of decision 0047 items 2 and 4: the block part does not begin with the pointer, its
+build/audit-LW/vir/marr_loop_heap_pointer_local_wrong.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/struct_address_dangling.vpr	f_sink__0	p_q__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/struct_address_in_scope.vpr	f_sink__0	p_q__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_member_vacuity.vpr	f_f__1__wf	hv_0_m0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_member_vacuity.vpr	f_f__1__wf	hv_0_m0_pre	struct_0_SA	f_f__1__wf [hv_0_m0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:262: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_member_vacuity.vpr	f_f__1__wf	hv_0_m0_pre	struct_0_SA	f_f__1__wf [hv_0_m0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_member_vacuity.vpr	f_f__1__wf	hv_0_m0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_member_vacuity.vpr	f_f__1__wf	hv_0_m0_post	struct_0_SA	f_f__1__wf [hv_0_m0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:263: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_member_vacuity.vpr	f_f__1__wf	hv_0_m0_post	struct_0_SA	f_f__1__wf [hv_0_m0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_unmentioned.vpr	f_touch__2	p_x__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_unmentioned.vpr	f_f__3	p_y__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_unmentioned.vpr	f_touch__2__wf	p_x__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_unmentioned.vpr	f_f__3__wf	p_y__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_unmentioned_leak_fail.vpr	f_touch__2	p_x__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_unmentioned_leak_fail.vpr	f_f__3	p_y__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_unmentioned_leak_fail.vpr	f_touch__2__wf	p_x__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_unmentioned_leak_fail.vpr	f_f__3__wf	p_y__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_unmentioned_vacuity.vpr	f_touch__2	p_x__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_unmentioned_vacuity.vpr	f_f__3	p_y__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_unmentioned_vacuity.vpr	f_touch__2__wf	p_x__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_unmentioned_vacuity.vpr	f_f__3__wf	p_y__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/struct_overlap_trap_alias.vpr	f_f__0	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/struct_overlap_trap_alias.vpr	f_f__0__wf	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_other_freed.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_other_freed.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_other_freed.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_other_freed.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_other_freed.vpr	f_fill__2__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_other_freed.vpr	f_fill__2__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_other_leak.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_other_leak.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_other_leak.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_other_leak.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_other_leak.vpr	f_fill__2__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_other_leak.vpr	f_fill__2__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/struct_overlap_mixed.vpr	f_mixed__0	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/struct_overlap_mixed.vpr	f_mixed__0__wf	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_loop_drop.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_loop_drop.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_loop_drop.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_loop_drop.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_loop_replace.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_loop_replace.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_loop_replace.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_loop_replace.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_alias.vpr	f_free__0	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_alias.vpr	f_c__1	p_s__0_m0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_alias.vpr	f_free__0__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_alias_free.vpr	f_free__0	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_alias_free.vpr	f_c__1	p_s__0_m0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_param_alias_free.vpr	f_free__0__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_ref_call_freed.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_ref_call_freed.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_ref_call_freed.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_ref_call_freed.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_ref_call_freed.vpr	f_fill__2__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_ref_call_freed.vpr	f_fill__2__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_cannot_fill.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_cannot_fill.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_cannot_fill.vpr	f_bump__2	p_pp__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_cannot_fill.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_cannot_fill.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_cannot_fill.vpr	f_bump__2__wf	p_pp__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_cannot_fill.vpr	f_bump__2__wf	hv_0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_cannot_fill.vpr	f_bump__2__wf	hv_0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/struct_overlap_mixed_alias.vpr	f_mixed__0	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/struct_overlap_mixed_alias.vpr	f_mixed__0__wf	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/struct_overlap_trap.vpr	f_f__0	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/struct_overlap_trap.vpr	f_f__0__wf	p_q__1	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_caller_reads_unknown.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_caller_reads_unknown.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_caller_reads_unknown.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_caller_reads_unknown.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_caller_reads_unknown.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_caller_reads_unknown.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_filler_ok.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_filler_ok.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_filler_ok.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_filler_ok.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_filler_ok.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_filler_ok.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_filler_reads_first.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_filler_reads_first.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_filler_reads_first.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_filler_reads_first.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_filler_reads_first.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_filler_reads_first.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_wf_division.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_wf_division.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	f_f__0__wf [hv_0_m0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:178: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_wf_division.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	f_f__0__wf [hv_0_m0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_load_array_wf_division.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_wf_division.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	f_f__0__wf [hv_0_m0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:179: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_wf_division.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	f_f__0__wf [hv_0_m0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_load_array_wf_division_fail.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_wf_division_fail.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	f_f__0__wf [hv_0_m0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:178: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_wf_division_fail.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	f_f__0__wf [hv_0_m0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_load_array_wf_division_fail.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_wf_division_fail.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	f_f__0__wf [hv_0_m0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:179: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_wf_division_fail.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	f_f__0__wf [hv_0_m0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_load_array_wf_division_vacuity.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_wf_division_vacuity.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	f_f__0__wf [hv_0_m0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:186: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_wf_division_vacuity.vpr	f_f__0__wf	hv_0_m0_pre	struct_0_SA	f_f__0__wf [hv_0_m0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_load_array_wf_division_vacuity.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_wf_division_vacuity.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	f_f__0__wf [hv_0_m0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:187: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_wf_division_vacuity.vpr	f_f__0__wf	hv_0_m0_post	struct_0_SA	f_f__0__wf [hv_0_m0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_load_array_write.vpr	f_g__0__wf	hv_0_m0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_write.vpr	f_g__0__wf	hv_0_m0_pre	struct_0_SA	f_g__0__wf [hv_0_m0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:202: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_write.vpr	f_g__0__wf	hv_0_m0_pre	struct_0_SA	f_g__0__wf [hv_0_m0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_load_array_write.vpr	f_g__0__wf	hv_0_m0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_load_array_write.vpr	f_g__0__wf	hv_0_m0_post	struct_0_SA	f_g__0__wf [hv_0_m0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:203: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_load_array_write.vpr	f_g__0__wf	hv_0_m0_post	struct_0_SA	f_g__0__wf [hv_0_m0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/loop_site_may_fill.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_may_fill.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_may_fill.vpr	f_bump__2	p_pp__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_may_fill.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_may_fill.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_may_fill.vpr	f_bump__2__wf	p_pp__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_may_fill.vpr	f_bump__2__wf	hv_0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_may_fill.vpr	f_bump__2__wf	hv_0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_no_value_at_entry.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_no_value_at_entry.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_no_value_at_entry.vpr	f_bump__2	p_pp__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_no_value_at_entry.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_no_value_at_entry.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_no_value_at_entry.vpr	f_bump__2__wf	p_pp__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_no_value_at_entry.vpr	f_bump__2__wf	hv_0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_no_value_at_entry.vpr	f_bump__2__wf	hv_0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_struct_store_route.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_struct_store_route.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_struct_store_route.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_site_struct_store_route.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_global_leaf_unused_loop.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_global_leaf_unused_loop.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_global_leaf_unused_loop.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_global_leaf_unused_loop.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_alias_freed.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_alias_freed.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_alias_freed.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_alias_freed.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_alias_freed.vpr	f_fill__2__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_alias_freed.vpr	f_fill__2__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_alias_leak.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_alias_leak.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_alias_leak.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_alias_leak.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_alias_leak.vpr	f_fill__2__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_alias_leak.vpr	f_fill__2__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_guarded_ensures.vpr	f_free__0	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_guarded_ensures.vpr	f_free__0__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_guarded_ensures.vpr	f_maybe__1__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_guarded_ensures.vpr	f_maybe__1__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_unmarked_plain.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_unmarked_plain.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_unmarked_plain.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_unmarked_plain.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_unmarked_plain.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_unmarked_plain.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces.vpr	f_malloc__3	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces.vpr	f_free__4	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces.vpr	f_malloc__3__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces.vpr	f_free__4__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces_caller_reads.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces_caller_reads.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces_caller_reads.vpr	f_malloc__3	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces_caller_reads.vpr	f_free__4	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces_caller_reads.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces_caller_reads.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces_caller_reads.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces_caller_reads.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces_caller_reads.vpr	f_malloc__3__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_untied_replaces_caller_reads.vpr	f_free__4__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_replaces.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_replaces.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_replaces.vpr	f_malloc__3	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_replaces.vpr	f_free__4	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_replaces.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_replaces.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_replaces.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_replaces.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_replaces.vpr	f_malloc__3__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_replaces.vpr	f_free__4__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_or_caller_reads.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_or_caller_reads.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_or_caller_reads.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_or_caller_reads.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_or_caller_reads.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_or_caller_reads.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tied_replaces.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tied_replaces.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tied_replaces.vpr	f_malloc__3	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tied_replaces.vpr	f_free__4	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tied_replaces.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tied_replaces.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tied_replaces.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tied_replaces.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tied_replaces.vpr	f_malloc__3__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tied_replaces.vpr	f_free__4__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_call_freed.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_call_freed.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_call_freed.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_call_freed.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_call_freed.vpr	f_fill__2__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_call_freed.vpr	f_fill__2__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_call_leak.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_call_leak.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_call_leak.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_call_leak.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_call_leak.vpr	f_fill__2__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/loop_alias_call_leak.vpr	f_fill__2__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned.vpr	program_start	GB_g__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned.vpr	program_start	GB_g__0	struct_0_SA	program_start [GB_g__0]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:46: `method program_start` is not the trusted start of decision 0041 item 4: its first `ensures` row must be the global facts: `len(GB_x()
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned.vpr	f_f__2__wf	hv_g0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned.vpr	f_f__2__wf	hv_g0_pre	struct_0_SA	f_f__2__wf [hv_g0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:498: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned.vpr	f_f__2__wf	hv_g0_pre	struct_0_SA	f_f__2__wf [hv_g0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned.vpr	f_f__2__wf	hv_g0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned.vpr	f_f__2__wf	hv_g0_post	struct_0_SA	f_f__2__wf [hv_g0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:499: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned.vpr	f_f__2__wf	hv_g0_post	struct_0_SA	f_f__2__wf [hv_g0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_leak_fail.vpr	program_start	GB_g__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_leak_fail.vpr	program_start	GB_g__0	struct_0_SA	program_start [GB_g__0]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:46: `method program_start` is not the trusted start of decision 0041 item 4: its first `ensures` row must be the global facts: `len(GB_x()
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_leak_fail.vpr	f_f__2__wf	hv_g0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_leak_fail.vpr	f_f__2__wf	hv_g0_pre	struct_0_SA	f_f__2__wf [hv_g0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:463: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_leak_fail.vpr	f_f__2__wf	hv_g0_pre	struct_0_SA	f_f__2__wf [hv_g0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_leak_fail.vpr	f_f__2__wf	hv_g0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_leak_fail.vpr	f_f__2__wf	hv_g0_post	struct_0_SA	f_f__2__wf [hv_g0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:464: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_leak_fail.vpr	f_f__2__wf	hv_g0_post	struct_0_SA	f_f__2__wf [hv_g0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_malloc_fail.vpr	program_start	GB_g__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_malloc_fail.vpr	program_start	GB_g__0	struct_0_SA	program_start [GB_g__0]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:47: `method program_start` is not the trusted start of decision 0041 item 4: its first `ensures` row must be the global facts: `len(GB_x()
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_malloc_fail.vpr	f_f__2__wf	hv_g0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_malloc_fail.vpr	f_f__2__wf	hv_g0_pre	struct_0_SA	f_f__2__wf [hv_g0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:481: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_malloc_fail.vpr	f_f__2__wf	hv_g0_pre	struct_0_SA	f_f__2__wf [hv_g0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_malloc_fail.vpr	f_f__2__wf	hv_g0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_malloc_fail.vpr	f_f__2__wf	hv_g0_post	struct_0_SA	f_f__2__wf [hv_g0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:482: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_malloc_fail.vpr	f_f__2__wf	hv_g0_post	struct_0_SA	f_f__2__wf [hv_g0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_vacuity.vpr	program_start	GB_g__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_vacuity.vpr	program_start	GB_g__0	struct_0_SA	program_start [GB_g__0]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:46: `method program_start` is not the trusted start of decision 0041 item 4: its first `ensures` row must be the global facts: `len(GB_x()
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_vacuity.vpr	f_f__2__wf	hv_g0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_vacuity.vpr	f_f__2__wf	hv_g0_pre	struct_0_SA	f_f__2__wf [hv_g0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:510: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_vacuity.vpr	f_f__2__wf	hv_g0_pre	struct_0_SA	f_f__2__wf [hv_g0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_vacuity.vpr	f_f__2__wf	hv_g0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_vacuity.vpr	f_f__2__wf	hv_g0_post	struct_0_SA	f_f__2__wf [hv_g0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:511: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_global_reassigned_vacuity.vpr	f_f__2__wf	hv_g0_post	struct_0_SA	f_f__2__wf [hv_g0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/mf_keeps_flag.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_keeps_flag.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_keeps_flag.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_keeps_flag.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_keeps_flag.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_keeps_flag.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_nonowning_plain.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_nonowning_plain.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_nonowning_plain.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_nonowning_plain.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_nonowning_plain.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_nonowning_plain.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_keeps.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_keeps.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_keeps.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_keeps.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_keeps.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_keeps.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_replaces.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_replaces.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_replaces.vpr	f_malloc__3	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_replaces.vpr	f_free__4	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_replaces.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_replaces.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_replaces.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_replaces.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_replaces.vpr	f_malloc__3__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_replaces.vpr	f_free__4__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_untied_replaces.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_untied_replaces.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_untied_replaces.vpr	f_malloc__3	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_untied_replaces.vpr	f_free__4	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_untied_replaces.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_untied_replaces.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_untied_replaces.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_untied_replaces.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_untied_replaces.vpr	f_malloc__3__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_guarded_untied_replaces.vpr	f_free__4__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_caller_reads.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_caller_reads.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_caller_reads.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_caller_reads.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_caller_reads.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_caller_reads.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_replaces.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_replaces.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_replaces.vpr	f_malloc__3	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_replaces.vpr	f_free__4	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_replaces.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_replaces.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_replaces.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_replaces.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_replaces.vpr	f_malloc__3__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_arm_replaces.vpr	f_free__4__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_caller_reads.vpr	f_malloc__1	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_caller_reads.vpr	f_free__2	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_caller_reads.vpr	f_fill__0__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_caller_reads.vpr	f_fill__0__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_caller_reads.vpr	f_malloc__1__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/mf_tie_other_guard_caller_reads.vpr	f_free__2__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_ref_freed.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_ref_freed.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_ref_freed.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_ref_freed.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_ref_freed.vpr	f_fill__2__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_ref_freed.vpr	f_fill__2__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_ref_leak.vpr	f_malloc__0	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_ref_leak.vpr	f_free__1	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_ref_leak.vpr	f_malloc__0__wf	res	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_ref_leak.vpr	f_free__1__wf	p_ptr__0	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_ref_leak.vpr	f_fill__2__wf	hv_0_m0_pre	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_call_ref_leak.vpr	f_fill__2__wf	hv_0_m0_post	struct_0_S	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_chain_loop.vpr	f_malloc__0	res	struct_1_Mid	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_chain_loop.vpr	f_free__2	p_ptr__0	struct_1_Mid	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_chain_loop.vpr	f_malloc__0__wf	res	struct_1_Mid	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_chain_loop.vpr	f_calloc__1__wf	hv_r_m0_post	struct_1_Mid	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_chain_loop.vpr	f_free__2__wf	p_ptr__0	struct_1_Mid	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_chain_loop_drop.vpr	f_malloc__0	res	struct_1_Mid	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_chain_loop_drop.vpr	f_free__2	p_ptr__0	struct_1_Mid	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_chain_loop_drop.vpr	f_malloc__0__wf	res	struct_1_Mid	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_chain_loop_drop.vpr	f_calloc__1__wf	hv_r_m0_post	struct_1_Mid	-	A0clean	B0clean	
+build/audit-LW/vir/owning_leaf_chain_loop_drop.vpr	f_free__2__wf	p_ptr__0	struct_1_Mid	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_vacuity.vpr	program_start	GB_g__0	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_vacuity.vpr	program_start	GB_g__0	struct_0_SA	program_start [GB_g__0]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:46: `method program_start` is not the trusted start of decision 0041 item 4: its first `ensures` row must be the global facts: `len(GB_x()
+build/audit-LW/vir/e1e2d_loop_owner_global_vacuity.vpr	f_f__1__wf	hv_g0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_vacuity.vpr	f_f__1__wf	hv_g0_pre	struct_0_SA	f_f__1__wf [hv_g0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:357: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_global_vacuity.vpr	f_f__1__wf	hv_g0_pre	struct_0_SA	f_f__1__wf [hv_g0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_global_vacuity.vpr	f_f__1__wf	hv_g0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_global_vacuity.vpr	f_f__1__wf	hv_g0_post	struct_0_SA	f_f__1__wf [hv_g0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:358: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_global_vacuity.vpr	f_f__1__wf	hv_g0_post	struct_0_SA	f_f__1__wf [hv_g0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_member.vpr	f_f__1__wf	hv_0_m0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_member.vpr	f_f__1__wf	hv_0_m0_pre	struct_0_SA	f_f__1__wf [hv_0_m0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:253: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_member.vpr	f_f__1__wf	hv_0_m0_pre	struct_0_SA	f_f__1__wf [hv_0_m0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_member.vpr	f_f__1__wf	hv_0_m0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_member.vpr	f_f__1__wf	hv_0_m0_post	struct_0_SA	f_f__1__wf [hv_0_m0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:254: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_member.vpr	f_f__1__wf	hv_0_m0_post	struct_0_SA	f_f__1__wf [hv_0_m0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_member_give_away_fail.vpr	f_f__1__wf	hv_0_m0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_member_give_away_fail.vpr	f_f__1__wf	hv_0_m0_pre	struct_0_SA	f_f__1__wf [hv_0_m0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:286: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_member_give_away_fail.vpr	f_f__1__wf	hv_0_m0_pre	struct_0_SA	f_f__1__wf [hv_0_m0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_member_give_away_fail.vpr	f_f__1__wf	hv_0_m0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_member_give_away_fail.vpr	f_f__1__wf	hv_0_m0_post	struct_0_SA	f_f__1__wf [hv_0_m0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:287: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_member_give_away_fail.vpr	f_f__1__wf	hv_0_m0_post	struct_0_SA	f_f__1__wf [hv_0_m0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_member_unnamed_give_away_fail.vpr	f_f__1__wf	hv_0_m0_pre	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_member_unnamed_give_away_fail.vpr	f_f__1__wf	hv_0_m0_pre	struct_0_SA	f_f__1__wf [hv_0_m0_pre]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:286: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_member_unnamed_give_away_fail.vpr	f_f__1__wf	hv_0_m0_pre	struct_0_SA	f_f__1__wf [hv_0_m0_pre]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/e1e2d_loop_owner_member_unnamed_give_away_fail.vpr	f_f__1__wf	hv_0_m0_post	struct_0_SA	-	A0clean	B0clean	
+build/audit-LW/vir/e1e2d_loop_owner_member_unnamed_give_away_fail.vpr	f_f__1__wf	hv_0_m0_post	struct_0_SA	f_f__1__wf [hv_0_m0_post]: counts 1 restated as 4 in 1 rows	Arefused	Brefused	F:287: `len(member(<term>, 0)) == 4`: no allocation of the unit states 4 elements for a member 0 of the type `struct_0_SA` its term's type w
+build/audit-LW/vir/e1e2d_loop_owner_member_unnamed_give_away_fail.vpr	f_f__1__wf	hv_0_m0_post	struct_0_SA	f_f__1__wf [hv_0_m0_post]: counts 4 restated as 1 in 1 rows	Aclean	Bclean	
+build/audit-LW/vir/loop_chain3_drop.vpr	f_malloc__0	res	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_drop.vpr	f_free__3	p_ptr__0	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_drop.vpr	f_malloc__0__wf	res	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_drop.vpr	f_calloc__1__wf	hv_r_m0_post	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_drop.vpr	f_calloc__2__wf	hv_r_m0_post	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_drop.vpr	f_free__3__wf	p_ptr__0	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_free_mid.vpr	f_malloc__0	res	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_free_mid.vpr	f_free__3	p_ptr__0	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_free_mid.vpr	f_malloc__0__wf	res	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_free_mid.vpr	f_calloc__1__wf	hv_r_m0_post	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_free_mid.vpr	f_calloc__2__wf	hv_r_m0_post	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_free_mid.vpr	f_free__3__wf	p_ptr__0	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_replace.vpr	f_malloc__0	res	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_replace.vpr	f_free__3	p_ptr__0	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_replace.vpr	f_malloc__0__wf	res	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_replace.vpr	f_calloc__1__wf	hv_r_m0_post	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_replace.vpr	f_calloc__2__wf	hv_r_m0_post	struct_2_Top	-	A0clean	B0clean	
+build/audit-LW/vir/loop_chain3_replace.vpr	f_free__3__wf	p_ptr__0	struct_2_Top	-	A0clean	B0clean	

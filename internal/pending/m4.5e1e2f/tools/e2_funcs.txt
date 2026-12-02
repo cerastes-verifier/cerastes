@@ -1,0 +1,98 @@
+178	switch (k)
+180	switch (k)
+182	switch (k)
+1547	const Expr* contract_element_address(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
+1569	const Expr* contract_element_address(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
+1687	bool reject_old_element_struct(const Expr* element_address, const a_source_position& at)
+1728	const Expr* contract_element_finish(an_expr_node_ptr e, an_expr_node_ptr index, const Expr* b, const std::stri
+1740	const Expr* contract_element_finish(an_expr_node_ptr e, an_expr_node_ptr index, const Expr* b, const std::stri
+1812	const char* struct_element_pointee_reason(const vir::Type& st) const
+1835	const char* range_element_reason(const vir::Type& st) const
+2030	const Expr* subscript_address(an_expr_node_ptr e)
+2155	const Expr* subscript_address(an_expr_node_ptr e)
+2211	const Expr* array_decay(an_expr_node_ptr e, a_variable_ptr av)
+2266	const Expr* member_array_decay(an_expr_node_ptr e, an_expr_node_ptr mn)
+2303	const Expr* row_decay(an_expr_node_ptr e, an_expr_node_ptr rn)
+2311	const Expr* row_decay(an_expr_node_ptr e, an_expr_node_ptr rn)
+2433	const Expr* elem_value_read(an_expr_node_ptr e, bool* handled)
+4973	bool read_marker(a_routine_ptr r, a_routine_type_supplement_ptr x, Annot kind, std::set<size_t>* reported_type
+4977	bool read_marker(a_routine_ptr r, a_routine_type_supplement_ptr x, Annot kind, std::set<size_t>* reported_type
+4987	bool read_marker(a_routine_ptr r, a_routine_type_supplement_ptr x, Annot kind, std::set<size_t>* reported_type
+5567	void check_marker_atoms(a_routine_ptr r, vir::Function* f, bool contract_rejected)
+5758	void apply_function_markers(a_routine_ptr r, vir::Function* f)
+5781	void apply_function_markers(a_routine_ptr r, vir::Function* f)
+7274	void encode_contract(a_routine_ptr r, vir::Function* f)
+8048	bool pure_clause_ok(const Expr* c, Annot k, const a_source_position& at)
+8065	const Expr* application(an_expr_node_ptr e, a_routine_ptr callee, const std::vector<an_expr_node_ptr>& ops)
+8074	const Expr* application(an_expr_node_ptr e, a_routine_ptr callee, const std::vector<an_expr_node_ptr>& ops)
+8107	const Expr* application(an_expr_node_ptr e, a_routine_ptr callee, const std::vector<an_expr_node_ptr>& ops)
+8136	const Expr* application(an_expr_node_ptr e, a_routine_ptr callee, const std::vector<an_expr_node_ptr>& ops)
+8217	const Expr* application(an_expr_node_ptr e, a_routine_ptr callee, const std::vector<an_expr_node_ptr>& ops)
+8232	const Expr* application(an_expr_node_ptr e, a_routine_ptr callee, const std::vector<an_expr_node_ptr>& ops)
+8234	const Expr* application(an_expr_node_ptr e, a_routine_ptr callee, const std::vector<an_expr_node_ptr>& ops)
+10009	vir::Global* address_target(a_constant_ptr c, const a_source_position& pos, bool check_pointee)
+10032	vir::Global* address_target(a_constant_ptr c, const a_source_position& pos, bool check_pointee)
+10043	vir::Global* address_target(a_constant_ptr c, const a_source_position& pos, bool check_pointee)
+10341	static bool vir_struct_has_array(const vir::StructType& st, int depth = 0)
+10427	static const char* element_arrays_not_direct_text()
+12610	const Expr* comparison(an_expr_node_ptr e, vir::BinaryOp op)
+12868	bool reject_array_behind_load(const Expr* x, const a_source_position& at)
+12869	bool reject_array_behind_load(const Expr* x, const a_source_position& at)
+12899	const Expr* place_pointer(an_expr_node_ptr n, const a_source_position& at)
+12911	const Expr* place_pointer(an_expr_node_ptr n, const a_source_position& at)
+12920	const Expr* place_pointer(an_expr_node_ptr n, const a_source_position& at)
+12936	const Expr* place_pointer(an_expr_node_ptr n, const a_source_position& at)
+13055	const Expr* contract_place_address_raw(an_expr_node_ptr n, int depth)
+13535	const Expr* spec_atom(an_expr_node_ptr e, SpecFn fn, const std::string& name, const std::vector<an_expr_node_p
+13605	const Expr* spec_atom(an_expr_node_ptr e, SpecFn fn, const std::string& name, const std::vector<an_expr_node_p
+13738	const Expr* spec_range_atom(an_expr_node_ptr e, SpecFn fn, const std::string& name, const std::vector<an_expr_
+13792	const Expr* spec_range_atom(an_expr_node_ptr e, SpecFn fn, const std::string& name, const std::vector<an_expr_
+13807	const Expr* spec_range_atom(an_expr_node_ptr e, SpecFn fn, const std::string& name, const std::vector<an_expr_
+13864	const Expr* spec_range_atom(an_expr_node_ptr e, SpecFn fn, const std::string& name, const std::vector<an_expr_
+13950	const Expr* invariant_atom(an_expr_node_ptr e, SpecFn fn, const std::string& name, const std::vector<an_expr_n
+13970	const Expr* invariant_atom(an_expr_node_ptr e, SpecFn fn, const std::string& name, const std::vector<an_expr_n
+13982	const Expr* invariant_atom(an_expr_node_ptr e, SpecFn fn, const std::string& name, const std::vector<an_expr_n
+13996	const Expr* invariant_atom(an_expr_node_ptr e, SpecFn fn, const std::string& name, const std::vector<an_expr_n
+14004	const Expr* invariant_atom(an_expr_node_ptr e, SpecFn fn, const std::string& name, const std::vector<an_expr_n
+14023	const Expr* invariant_atom(an_expr_node_ptr e, SpecFn fn, const std::string& name, const std::vector<an_expr_n
+14115	bool check_invariant_atoms(const std::vector<vir::Clause>& invariants)
+14523	const Expr* forall_parameter(a_variable_ptr v, const a_source_position& at)
+14551	bool forall_base_ok(const Expr& fa, const a_source_position& at)
+14552	bool forall_base_ok(const Expr& fa, const a_source_position& at)
+14567	bool forall_deref_ok(const Expr& fa, const a_source_position& at)
+14650	static bool forall_index_form(const Expr* idx, int id, long long* c)
+14686	static void forall_classes_in(const Expr* e, int id, std::set<std::pair<int, long long>>& out)
+14845	bool read_forall_function(a_routine_ptr r, const a_source_position& at, ForallFn& out)
+15008	an_expr_node_ptr first_forall_effect(an_expr_node_ptr e, int depth)
+15017	bool forall_loop_body_ok(const Expr& x, int id, bool in_check, const a_source_position& at)
+15102	static void forall_class_order(const Expr* e, int id, std::vector<std::pair<int, long long>>& out)
+15292	const Expr* forall_site(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
+15359	const Expr* forall_site(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
+15425	const Expr* forall_site(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
+15436	const Expr* forall_site(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
+15448	const Expr* forall_site(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
+15690	void finish_atoms(vir::Function* f, bool earlier_rejection = false)
+15691	void finish_atoms(vir::Function* f, bool earlier_rejection = false)
+15809	void finish_atoms(vir::Function* f, bool earlier_rejection = false)
+15814	void finish_atoms(vir::Function* f, bool earlier_rejection = false)
+15848	void finish_atoms(vir::Function* f, bool earlier_rejection = false)
+15906	void finish_atoms(vir::Function* f, bool earlier_rejection = false)
+16416	const Expr* call(an_expr_node_ptr e)
+16889	bool declarations_agree(const std::vector<DeclMarks>& ds, const std::string& an, const std::string& name)
+16963	LocalMarks read_variable_markers(a_variable_ptr v, MarkSite site)
+17005	LocalMarks read_variable_markers(a_variable_ptr v, MarkSite site)
+18782	const Expr* address_of(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
+18897	const Expr* indirect_read(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
+20821	const Expr* allocation_view(an_expr_node_ptr cast, an_expr_node_ptr call, a_routine_ptr r, const HeapShape& sh
+20848	const Expr* allocation_view(an_expr_node_ptr cast, an_expr_node_ptr call, a_routine_ptr r, const HeapShape& sh
+20857	const Expr* allocation_view(an_expr_node_ptr cast, an_expr_node_ptr call, a_routine_ptr r, const HeapShape& sh
+20871	const Expr* allocation_view(an_expr_node_ptr cast, an_expr_node_ptr call, a_routine_ptr r, const HeapShape& sh
+21009	const Expr* heap_call(an_expr_node_ptr e, a_routine_ptr callee, const HeapShape& sh, const std::vector<an_expr
+21092	const Expr* spec_block_atom(an_expr_node_ptr e, const std::string& name, const std::vector<an_expr_node_ptr>& 
+21116	const Expr* spec_block_atom(an_expr_node_ptr e, const std::string& name, const std::vector<an_expr_node_ptr>& 
+21186	const Expr* invariant_block_atom(an_expr_node_ptr e, const std::string& name, const std::vector<an_expr_node_p
+21204	const Expr* invariant_block_atom(an_expr_node_ptr e, const std::string& name, const std::vector<an_expr_node_p
+29269	for (a_field_ptr f {cs.field_list}; f != nullptr; f = f->next)
+29302	for (a_field_ptr f {cs.field_list}; f != nullptr; f = f->next)
+29351	for (a_field_ptr f {cs.field_list}; f != nullptr; f = f->next)
+29526	if (ok && first_aggregate_array_at.seq != 0U && vir_struct_has_marked(*st))

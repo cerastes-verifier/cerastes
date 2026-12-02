@@ -1,0 +1,1 @@
+build/audit-LW/y/y1_arrays_beside.c: verified (4 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

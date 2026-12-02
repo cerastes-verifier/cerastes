@@ -1,0 +1,2 @@
+build/audit-LW/regen/tests/memory/array_rows_struct_elem_copy_range.c.c++20.vpr
+build/audit-LW/regen/tests/memory/negative/array_rows_struct_elem_global_wf_division.c.c++20.vpr

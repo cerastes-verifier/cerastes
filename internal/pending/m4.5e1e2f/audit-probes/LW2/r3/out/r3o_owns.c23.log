@@ -1,0 +1,1 @@
+build/audit-LW2/r3/r3o_owns.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

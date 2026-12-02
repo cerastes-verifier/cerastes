@@ -1,0 +1,11 @@
+M4.5e1e2 Part W, question 429: the diagnostics that named M4.5e2 for forms the re-plan of 2026-12-01 sends elsewhere are re-pointed (the owner's answer to question 423, "Follow alternative")
+
+String literals only, in src/backend/encode.cpp (49 lines) and src/vir/check.cpp (14 lines): in each changed line
+the session token inside the literal is swapped and nothing else (62 lines M4.5e2 -> M8, one M4.5e2 -> M4.5e4 for
+question 397), by plan.md's table "Where each form deferred to M4.5e2 lives now". A literal that forms with two
+homes reach (`&p[1]` and `p + 1` among them), one with no row in the table, and the forms that stay M4.5e2's are
+left as they were and listed (build/m4.5e1e2f/repoint-table.md, committed under internal/pending/m4.5e1e2f/).
+Comments, the tests' `Pins:` comments and other stale names are not swept. No condition changed. Proofs on this
+tree against Part W's commit: the regeneration of every test's Viper is identical (7643 files, .vpr and .map), the
+VIR self-test output is identical (3644 cases), rejections.py --base is identical (2720 runs; it records file, mode,
+tag and line, not the message). Read by audit round LW as a separate subject: it holds.

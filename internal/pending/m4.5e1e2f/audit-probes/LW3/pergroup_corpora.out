@@ -1,0 +1,173 @@
+== build/audit-LW/wvir/e1e2w_by_value_structure_pointer_leaf.vpr: 2 variants
+
+== build/audit-LW/wvir/e1e2w_two_globals_wrong_value_fail.vpr: 2 variants
+
+== build/audit-LW/wvir/e1e2w_two_globals_a_then_b.vpr: 2 variants
+
+== build/audit-LW/wvir/e1e2w_two_globals_b_then_a.vpr: 2 variants
+
+== build/audit-LW/wvir/e1e2w_result_and_formal.vpr: 2 variants
+
+== build/audit-LW/wvir/e1e2w_static_local_and_global.vpr: 2 variants
+  OTHERONLY f_counter__0 / GB_counter__s__0 entry=struct_0_A own=[0] counts=[0, 13]
+  OTHERONLY f_counter__0 / GB_gb__1 entry=struct_1_B own=[1] counts=[1, 0]
+  NOENTRY f_counter__0 / ga_counter__s__0 entry=None own=[] counts=[0, 1]
+  OTHERONLY f_counter__0__wf / GB_counter__s__0 entry=struct_0_A own=[0] counts=[0, 1]
+  OTHERONLY f_counter__0__wf / GB_gb__1 entry=struct_1_B own=[1] counts=[1, 0]
+  NOENTRY f_main__1 / t__0 entry=None own=[] counts=[0, 1]
+== build/audit-LW/wvir/e1e2w_declared_ranges.vpr: 2 variants
+  OTHERONLY f_fa__0 / p_p__0 entry=struct_0_A own=[0] counts=[0, 12]
+  OTHERONLY f_fb__1 / p_p__0 entry=struct_1_B own=[1] counts=[12, 0]
+== build/audit-LW/wvir/e1e2w_declared_ranges_reversed.vpr: 2 variants
+  OTHERONLY f_fa__1 / p_p__0 entry=struct_0_A own=[0] counts=[0, 12]
+  OTHERONLY f_fb__0 / p_p__0 entry=struct_1_B own=[1] counts=[12, 0]
+== build/audit-LW/wvir/e1e2w_defined_two_formals_wrong_claim_fail.vpr: 2 variants
+  OTHERONLY f_g__0 / p_p__0 entry=struct_0_A own=[0] counts=[0, 13]
+  OTHERONLY f_g__0 / p_q__1 entry=struct_1_B own=[1] counts=[13, 0]
+== build/audit-LW/wvir/e1e2w_globals_mixed.vpr: 2 variants
+
+== build/audit-LW/wvir/e1e2w_defined_two_formals.vpr: 2 variants
+  OTHERONLY f_g__0 / p_p__0 entry=struct_0_A own=[0] counts=[0, 13]
+  OTHERONLY f_g__0 / p_q__1 entry=struct_1_B own=[1] counts=[13, 0]
+== build/audit-LW/wvir/e1e2w_defined_two_formals_swapped.vpr: 2 variants
+  OTHERONLY f_g__0 / p_p__1 entry=struct_0_A own=[0] counts=[0, 13]
+  OTHERONLY f_g__0 / p_q__0 entry=struct_1_B own=[1] counts=[13, 0]
+== build/audit-LW/wregen/tests__memory__lint_two_types_main.c.c++20.vpr: 2 variants
+
+== build/audit-LW/wregen/tests__memory__lint_two_types_main.c.c23.vpr: 2 variants
+
+== build/audit-LW/wregen/tests__memory__negative__lint_two_types_main_index.c.c++20.vpr: 2 variants
+
+== build/audit-LW/wregen/tests__memory__negative__lint_two_types_main_index.c.c23.vpr: 2 variants
+
+== build/audit-LW/wregen/tests__memory__negative__lint_two_types_main_check.c.c++20.vpr: 2 variants
+
+== build/audit-LW/wregen/tests__memory__negative__lint_two_types_main_check.c.c23.vpr: 2 variants
+
+== build/audit-LW/wregen/tests__memory__lint_two_types_atoms.c.c++20.vpr: 2 variants
+  OTHERONLY f_bump_both__2 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 13]
+  OTHERONLY f_bump_both__2 / GB_gr__1 entry=struct_1_R own=[1] counts=[13, 0]
+  NOENTRY f_bump_both__2 / ga_gq__0 entry=None own=[] counts=[0, 1]
+  NOENTRY f_bump_both__2 / ga_gr__1 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_bump_both__2__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_bump_both__2__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  NOENTRY f_main__3 / t__0 entry=None own=[] counts=[0, 1]
+  NOENTRY f_main__3 / t__3 entry=None own=[] counts=[1, 0]
+  NOENTRY f_main__3 / t__6 entry=None own=[] counts=[0, 1]
+  NOENTRY f_main__3 / t__7 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_peek_q__0 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 13]
+  OTHERONLY f_peek_q__0 / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  NOENTRY f_peek_q__0 / ga_gq__0 entry=None own=[] counts=[0, 1]
+  OTHERONLY f_peek_q__0__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_q__0__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  OTHERONLY f_peek_r__1 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_r__1 / GB_gr__1 entry=struct_1_R own=[1] counts=[13, 0]
+  NOENTRY f_peek_r__1 / ga_gr__1 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_peek_r__1__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_r__1__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+== build/audit-LW/wregen/tests__memory__lint_two_types_atoms.c.c23.vpr: 2 variants
+  OTHERONLY f_bump_both__2 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 13]
+  OTHERONLY f_bump_both__2 / GB_gr__1 entry=struct_1_R own=[1] counts=[13, 0]
+  NOENTRY f_bump_both__2 / ga_gq__0 entry=None own=[] counts=[0, 1]
+  NOENTRY f_bump_both__2 / ga_gr__1 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_bump_both__2__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_bump_both__2__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  NOENTRY f_main__3 / t__0 entry=None own=[] counts=[0, 1]
+  NOENTRY f_main__3 / t__3 entry=None own=[] counts=[1, 0]
+  NOENTRY f_main__3 / t__6 entry=None own=[] counts=[0, 1]
+  NOENTRY f_main__3 / t__7 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_peek_q__0 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 13]
+  OTHERONLY f_peek_q__0 / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  NOENTRY f_peek_q__0 / ga_gq__0 entry=None own=[] counts=[0, 1]
+  OTHERONLY f_peek_q__0__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_q__0__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  OTHERONLY f_peek_r__1 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_r__1 / GB_gr__1 entry=struct_1_R own=[1] counts=[13, 0]
+  NOENTRY f_peek_r__1 / ga_gr__1 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_peek_r__1__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_r__1__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+== build/audit-LW/wregen/tests__memory__negative__lint_two_types_atoms_post.c.c++20.vpr: 2 variants
+  OTHERONLY f_bump_both__2 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 13]
+  OTHERONLY f_bump_both__2 / GB_gr__1 entry=struct_1_R own=[1] counts=[13, 0]
+  NOENTRY f_bump_both__2 / ga_gq__0 entry=None own=[] counts=[0, 1]
+  NOENTRY f_bump_both__2 / ga_gr__1 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_bump_both__2__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_bump_both__2__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  NOENTRY f_main__3 / t__0 entry=None own=[] counts=[0, 1]
+  NOENTRY f_main__3 / t__3 entry=None own=[] counts=[1, 0]
+  NOENTRY f_main__3 / t__6 entry=None own=[] counts=[0, 1]
+  NOENTRY f_main__3 / t__7 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_peek_q__0 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 13]
+  OTHERONLY f_peek_q__0 / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  NOENTRY f_peek_q__0 / ga_gq__0 entry=None own=[] counts=[0, 1]
+  OTHERONLY f_peek_q__0__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_q__0__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  OTHERONLY f_peek_r__1 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_r__1 / GB_gr__1 entry=struct_1_R own=[1] counts=[13, 0]
+  NOENTRY f_peek_r__1 / ga_gr__1 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_peek_r__1__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_r__1__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+== build/audit-LW/wregen/tests__memory__negative__lint_two_types_atoms_post.c.c23.vpr: 2 variants
+  OTHERONLY f_bump_both__2 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 13]
+  OTHERONLY f_bump_both__2 / GB_gr__1 entry=struct_1_R own=[1] counts=[13, 0]
+  NOENTRY f_bump_both__2 / ga_gq__0 entry=None own=[] counts=[0, 1]
+  NOENTRY f_bump_both__2 / ga_gr__1 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_bump_both__2__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_bump_both__2__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  NOENTRY f_main__3 / t__0 entry=None own=[] counts=[0, 1]
+  NOENTRY f_main__3 / t__3 entry=None own=[] counts=[1, 0]
+  NOENTRY f_main__3 / t__6 entry=None own=[] counts=[0, 1]
+  NOENTRY f_main__3 / t__7 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_peek_q__0 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 13]
+  OTHERONLY f_peek_q__0 / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  NOENTRY f_peek_q__0 / ga_gq__0 entry=None own=[] counts=[0, 1]
+  OTHERONLY f_peek_q__0__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_q__0__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  OTHERONLY f_peek_r__1 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_r__1 / GB_gr__1 entry=struct_1_R own=[1] counts=[13, 0]
+  NOENTRY f_peek_r__1 / ga_gr__1 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_peek_r__1__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_r__1__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+== build/audit-LW/wregen/tests__memory__negative__lint_two_types_atoms_one_call.c.c++20.vpr: 2 variants
+  OTHERONLY f_bump_both__2 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 13]
+  OTHERONLY f_bump_both__2 / GB_gr__1 entry=struct_1_R own=[1] counts=[13, 0]
+  NOENTRY f_bump_both__2 / ga_gq__0 entry=None own=[] counts=[0, 1]
+  NOENTRY f_bump_both__2 / ga_gr__1 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_bump_both__2__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_bump_both__2__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  NOENTRY f_main__3 / t__1 entry=None own=[] counts=[0, 1]
+  NOENTRY f_main__3 / t__4 entry=None own=[] counts=[1, 0]
+  NOENTRY f_main__3 / t__7 entry=None own=[] counts=[0, 1]
+  NOENTRY f_main__3 / t__8 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_peek_q__0 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 13]
+  OTHERONLY f_peek_q__0 / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  NOENTRY f_peek_q__0 / ga_gq__0 entry=None own=[] counts=[0, 1]
+  OTHERONLY f_peek_q__0__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_q__0__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  OTHERONLY f_peek_r__1 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_r__1 / GB_gr__1 entry=struct_1_R own=[1] counts=[13, 0]
+  NOENTRY f_peek_r__1 / ga_gr__1 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_peek_r__1__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_r__1__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+== build/audit-LW/wregen/tests__memory__negative__lint_two_types_atoms_one_call.c.c23.vpr: 2 variants
+  OTHERONLY f_bump_both__2 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 13]
+  OTHERONLY f_bump_both__2 / GB_gr__1 entry=struct_1_R own=[1] counts=[13, 0]
+  NOENTRY f_bump_both__2 / ga_gq__0 entry=None own=[] counts=[0, 1]
+  NOENTRY f_bump_both__2 / ga_gr__1 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_bump_both__2__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_bump_both__2__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  NOENTRY f_main__3 / t__1 entry=None own=[] counts=[0, 1]
+  NOENTRY f_main__3 / t__4 entry=None own=[] counts=[1, 0]
+  NOENTRY f_main__3 / t__7 entry=None own=[] counts=[0, 1]
+  NOENTRY f_main__3 / t__8 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_peek_q__0 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 13]
+  OTHERONLY f_peek_q__0 / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  NOENTRY f_peek_q__0 / ga_gq__0 entry=None own=[] counts=[0, 1]
+  OTHERONLY f_peek_q__0__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_q__0__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+  OTHERONLY f_peek_r__1 / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_r__1 / GB_gr__1 entry=struct_1_R own=[1] counts=[13, 0]
+  NOENTRY f_peek_r__1 / ga_gr__1 entry=None own=[] counts=[1, 0]
+  OTHERONLY f_peek_r__1__wf / GB_gq__0 entry=struct_0_Q own=[0] counts=[0, 1]
+  OTHERONLY f_peek_r__1__wf / GB_gr__1 entry=struct_1_R own=[1] counts=[1, 0]
+files 2187, with two or more variants 24

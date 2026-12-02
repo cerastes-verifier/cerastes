@@ -1,0 +1,372 @@
+=== build/m4.5e1e2f/lint-owner/data/csrc/edg/build/e1e2c-tm9/g/g1_cond.c
+#include <cerastes.h>
+#include <stddef.h>
+struct S { int a[4]; int n; };
+void f(struct S *p, int n)
+    CERASTES_REQUIRES((p == NULL || cerastes_owns(*p)) && 0 <= n && n <= 100)
+    CERASTES_ENSURES(p == NULL || cerastes_owns(*p))
+{
+  struct S *q = p;
+  p = q;
+  int i = 0;
+  CERASTES_INVARIANT(0 <= i && i <= n && (p == NULL || cerastes_owns(*p)))
+  CERASTES_DECREASES(n - i)
+  while (i < n) {
+    if (p != NULL) {
+      p->a[1] = i;
+    }
+    i += 1;
+  }
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/edg/build/e1e2c-tm9/g/g2_kept.c
+#include <cerastes.h>
+#include <stddef.h>
+struct S { int a[4]; int n; };
+void f(struct S *p, int n)
+    CERASTES_REQUIRES((p == NULL || cerastes_owns(*p)) && 0 <= n && n <= 100)
+    CERASTES_ENSURES(p == NULL || cerastes_owns(*p))
+{
+  struct S *q = p;
+  p = q;
+  int i = 0;
+  CERASTES_INVARIANT(0 <= i && i <= n && (p == NULL || cerastes_owns(*p)))
+  CERASTES_DECREASES(n - i)
+  while (i < n) {
+    i += 1;
+  }
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/edg/build/e1e2c-tm9/pv/src/b10_twice.c
+#include <cerastes.h>
+struct S { int a[4]; int n; };
+void f(struct S *p, int n)
+    CERASTES_REQUIRES(cerastes_owns(*p) && 0 <= n && n <= 100)
+    CERASTES_ENSURES(cerastes_owns(*p))
+{
+  struct S *q = p;
+  p = q;
+  int i = 0;
+  CERASTES_INVARIANT(0 <= i && i <= n && cerastes_owns(*p) && cerastes_owns(p->a))
+  CERASTES_DECREASES(n - i)
+  while (i < n) {
+    i += 1;
+  }
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/edg/build/e1e2c-tm9/pv/src/b3_entry_missing.c
+#include <cerastes.h>
+struct S { int a[4]; int n; };
+void f(struct S *p, int n)
+    CERASTES_REQUIRES(cerastes_owns(p->n) && 0 <= n && n <= 100)
+{
+  struct S *q = p;
+  p = q;
+  int i = 0;
+  CERASTES_INVARIANT(0 <= i && i <= n && cerastes_owns(*p))
+  CERASTES_DECREASES(n - i)
+  while (i < n) {
+    i += 1;
+  }
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/edg/build/e1e2c-tm9/pv/src/v1c_reassign_fill.c
+#include <cerastes.h>
+#include <stdlib.h>
+struct S { int a[4]; int n; };
+CERASTES_OWNING struct S *g = NULL;
+void f(void)
+    CERASTES_REQUIRES(cerastes_owns(g))
+    CERASTES_ENSURES(cerastes_owns(g))
+{
+  int i = 0;
+  CERASTES_INVARIANT(0 <= i && i <= 3)
+  CERASTES_DECREASES(3 - i)
+  while (i < 3) {
+    free(g);
+    g = (struct S *)calloc(1, sizeof(struct S));
+    i += 1;
+  }
+  if (g == NULL) { return; }
+  g->n = 0;
+  g->a[0] = 0; g->a[1] = 0; g->a[2] = 0; g->a[3] = 0;
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/edg/build/p6b/b6_gu.c
+#include <cerastes.h>
+struct U { int n; int m[2][3]; };
+struct U gu = {7, {{1, 2, 3}, {4, 5, 6}}};
+static struct U su = {8, {{1, 2, 3}, {4, 5, 6}}};
+
+int rd(void)
+    CERASTES_REQUIRES(cerastes_owns(gu))
+    CERASTES_ENSURES(r, cerastes_owns(gu))
+{
+  return gu.m[1][0];
+}
+
+int main(void)
+{
+  gu.m[0][1] = 9;
+  su.m[1][2] = su.m[1][2] + 1;
+  CERASTES_CHECK(su.m[1][2] == 7 && su.m[0][0] == 1 && su.n == 8);
+  return 0;
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/edg/build/p6b/q60_348.c
+#include <cerastes.h>
+#include <stdlib.h>
+struct U { int n; int m[2][3]; };
+struct V { struct U u; int k; };
+typedef struct U UU;
+int f(struct V *p) CERASTES_REQUIRES(cerastes_owns(*p)) CERASTES_ENSURES(r, cerastes_owns(*p)) { return p->k; }
+=== build/m4.5e1e2f/lint-owner/data/csrc/edg/build/p6b/q61_348.c
+#include <cerastes.h>
+#include <stdlib.h>
+struct U { int n; int m[2][3]; };
+struct V { struct U u; int k; };
+typedef struct U UU;
+int f(struct V *p) CERASTES_REQUIRES(cerastes_owns(p->u)) CERASTES_ENSURES(r, cerastes_owns(p->u)) { return p->u.n; }
+=== build/m4.5e1e2f/lint-owner/data/csrc/edg/build/p6b/q62_348.c
+#include <cerastes.h>
+#include <stdlib.h>
+struct U { int n; int m[2][3]; };
+struct V { struct U u; int k; };
+typedef struct U UU;
+int f(struct V *p) CERASTES_REQUIRES(cerastes_reads(p->u.m)) CERASTES_ENSURES(r, cerastes_reads(p->u.m)) { return p->u.m[0][0]; }
+=== build/m4.5e1e2f/lint-owner/data/csrc/edg/build/tm9probe/src/ct_member_copy.c
+#include <cerastes.h>
+#include <stddef.h>
+struct W { int a[4]; int n; };
+struct T { struct W v[2]; int k; };
+void cp(struct T *p, int i, int j)
+    CERASTES_REQUIRES(cerastes_owns(*p) && 0 <= i && i < 2 && 0 <= j && j < 2)
+    CERASTES_ENSURES(cerastes_owns(*p))
+{
+  p->v[i] = p->v[j];
+}
+int loc(void)
+{
+  struct T t = {{{{1, 2, 3, 4}, 5}, {{6, 7, 8, 9}, 10}}, 11};
+  t.v[1] = t.v[0];
+  return t.v[1].a[2];
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/edg/build/tm9probe/src/g05.c
+#include <cerastes.h>
+struct U { int n; int m[2][3]; int k; };
+struct V { struct U u; int z; };
+static struct V gv = {{7, {{1, 2, 3}, {4, 5, 6}}, 9}, 8};
+int main(void)
+{
+  CERASTES_CHECK(gv.u.n == 7 && gv.u.m[1][2] == 6 && gv.u.m[0][0] == 1 && gv.u.k == 9 && gv.z == 8);
+  return 0;
+}
+void g05_ok(void);
+=== build/m4.5e1e2f/lint-owner/data/csrc/edg/build/tm9probe/src/gt_none.c
+#include <cerastes.h>
+struct W { int a[4]; int n; };
+struct T { struct W v[2]; int k; };
+static struct T gt;
+int f(int c)
+    CERASTES_REQUIRES(cerastes_owns(gt))
+    CERASTES_ENSURES(r, cerastes_owns(gt))
+{
+  (void)c;
+  return 0;
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/edg/build/tm9probe/src/t_none_owns.c
+#include <cerastes.h>
+#include <stddef.h>
+struct W { int a[4]; int n; };
+struct T { struct W v[2]; int k; };
+int f(struct T *p, int c)
+    CERASTES_REQUIRES(cerastes_owns(*p))
+    CERASTES_ENSURES(r, cerastes_owns(*p))
+{
+  (void)c;
+  return 0;
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/edg/build/tm9probe/src/t_none_reads.c
+#include <cerastes.h>
+#include <stddef.h>
+struct W { int a[4]; int n; };
+struct T { struct W v[2]; int k; };
+int f(struct T *p, int c)
+    CERASTES_REQUIRES(cerastes_reads(*p))
+    CERASTES_ENSURES(r, cerastes_reads(*p))
+{
+  (void)c;
+  return 0;
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/lint/build/audit-A1/lintsrc/L2.c
+#include <cerastes.h>
+
+struct B {
+  int n;
+  int a[4];
+};
+
+int fb(struct B *q)
+    CERASTES_REQUIRES(cerastes_owns(*q))
+    CERASTES_ENSURES(r, cerastes_owns(*q) && r == 2)
+{
+  q->a[3] = 2;
+  return q->a[3];
+}
+
+int rb(struct B *q)
+    CERASTES_REQUIRES(cerastes_owns_range(q, 2))
+    CERASTES_ENSURES(r, cerastes_owns_range(q, 2) && r == 1)
+{
+  q[1].a[3] = 1;
+  return q[1].a[3];
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/lint/build/audit-L3/pa/a4_gmatrix_beside.c
+#include <cerastes.h>
+struct S { int a[5]; int n; };
+static int gm[3][2] = {{1, 2}, {3, 4}, {5, 6}};
+static struct S gs[2];
+int main(void)
+{
+  struct S s = {{1, 2, 3, 4, 5}, 6};
+  gs[0] = gs[1];
+  gs[1] = s;
+  gm[1][0] = gm[2][1] + s.a[4];
+  CERASTES_CHECK(gm[1][0] == 11 && gs[1].a[4] == 5);
+  return 0;
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/lint/build/audit-L3/pf/f1_sarr_then_others.c
+#include <cerastes.h>
+struct Q { int n; int a[2]; };
+struct R { int n; int a[5]; };
+static struct Q gq[2] = {{1, {2, 3}}, {4, {5, 6}}};
+static int plain[4] = {1, 2, 3, 4};
+static int x = 7;
+static int y = 8;
+int main(void)
+{
+  struct R r = {1, {1, 2, 3, 4, 5}};
+  CERASTES_CHECK(gq[1].a[1] == 6 && plain[3] == 4 && x == 7 && y == 8 && r.a[4] == 5);
+  return 0;
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/lint/build/audit-L3/pf/f2_one_table_control.c
+#include <cerastes.h>
+struct Q { int n; int a[2]; };
+static struct Q gq[2] = {{1, {2, 3}}, {4, {5, 6}}};
+static int plain[4] = {1, 2, 3, 4};
+static int x = 7;
+static int y = 8;
+int main(void)
+{
+  CERASTES_CHECK(gq[1].a[1] == 6 && plain[3] == 4 && x == 7 && y == 8);
+  return 0;
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/lint/build/e1e2e-lint3/a1/G2.cpp
+#include <cerastes.h>
+
+struct U {
+  int n;
+  long m[2][2];
+};
+
+struct P {
+  int x;
+  long a[2];
+};
+
+struct Q {
+  int x;
+  long y;
+};
+
+long gm[2][3];
+U gu;
+P gp;
+Q gq[2];
+P gpa[2];
+
+int main()
+{
+  CERASTES_CHECK(gm[1][2] <= 9223372036854775807L && gu.m[1][1] <= 9223372036854775807L && gp.a[1] <= 9223372036854775807L && gq[1].y <= 9223372036854775807L && gpa[1].a[1] <= 9223372036854775807L);
+  return 0;
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/lint/build/e1e2e-lint3/probes/p1.c
+#include <cerastes.h>
+
+struct P {
+  int n;
+  int a[3];
+};
+
+struct Q {
+  int n;
+  int a[2];
+};
+
+int two(struct P *p, int n, struct Q *q, int m)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && cerastes_owns_range(q, m) && n > 0 && m > 0)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n) && cerastes_owns_range(q, m) && r == 3)
+{
+  (void)n;
+  (void)m;
+  p[0].a[2] = 1;
+  q[0].a[1] = 2;
+  return p[0].a[2] + q[0].a[1];
+}
+
+int caller(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  struct P v[1] = {{1, {2, 3, 4}}};
+  struct Q w[1] = {{1, {2, 3}}};
+  return two(v, 1, w, 1);
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/lint/build/e1e2e-lint3/probes/p7.c
+#include <cerastes.h>
+
+struct Q {
+  int n;
+  int a[2];
+};
+
+static struct Q gq[3] = {{1, {2, 3}}, {4, {5, 6}}, {7, {8, 9}}};
+
+int main(void)
+{
+  gq[0] = gq[1];
+  CERASTES_CHECK(gq[0].a[1] == 6);
+  return 0;
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/lint/build/e1e2e-lint3/probes/p8.c
+#include <cerastes.h>
+
+struct Q {
+  int n;
+  int a[2];
+};
+
+struct H {
+  struct Q v[2];
+  int k;
+};
+
+static struct Q gq[3] = {{1, {2, 3}}, {4, {5, 6}}, {7, {8, 9}}};
+static struct H gh = {{{1, {2, 3}}, {4, {5, 6}}}, 0};
+
+int main(void)
+{
+  gh.v[1] = gq[2];
+  CERASTES_CHECK(gh.v[1].a[0] == 8);
+  return 0;
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/lint/build/tm6/cnt1.c
+#include <cerastes.h>
+struct P { int x; int y; };
+struct T { struct P v[2]; int n; };
+int f(struct T *p)
+    CERASTES_REQUIRES(cerastes_owns(p->n))
+    CERASTES_ENSURES(r, cerastes_owns(p->n) && r == p->v[0].x)
+{
+  return p->v[0].x;
+}
+=== build/m4.5e1e2f/lint-owner/data/csrc/lint/build/tm6/qq03_348.c
+#include <cerastes.h>
+#include <stdlib.h>
+struct U { int n; int m[2][3]; };
+struct V { struct U u; int k; };
+typedef struct U UU;
+struct U *mk(void) CERASTES_ENSURES(r, cerastes_owns(r->n)); int g(void) { struct U *p = mk(); p->n = 1; return p->n; }

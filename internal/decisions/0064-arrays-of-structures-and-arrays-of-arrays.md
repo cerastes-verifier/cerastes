@@ -5,8 +5,11 @@
   item 13's rest of three dimensions and question 363's matrix of structures are M4.5e4's, item 14 (Part F) is
   M4.5e3's, and item 17's type witness (question 405) is Part W, the last session under the name M4.5e1e2. That
   re-plan changes no item's text; where an item below says a form is "M4.5e2's", `plan.md`'s table "Where each
-  form deferred to M4.5e2 lives now" says where it is built.** **Part W (2026-12-01): item 17's type witness is written below ("The type witness"), before its code; it is
-  being built.** **By the continuation's fourth session (2026-12-01;
+  form deferred to M4.5e2 lives now" says where it is built.** **Part W (2026-12-01/02; Commits `352bd50c` and `2a7f2463`): item 17's type witness, written below ("The type
+  witness") before its code and amended before each change of the lint, is built and accepted as built; audit
+  round LW read it three times (LW, LW2, LW3) and found no wrong program that verifies. What it does not do is
+  listed there, with the owner's questions 438 to 442. With it, every item of this record is built or has its
+  session (`plan.md`), and M4.5e1e2 is done.** **By the continuation's fourth session (2026-12-01;
   its Commits 8 and 9): item 13's three dimensions for automatic locals of both shapes (`T c[N][R][C]`;
   `struct W { …; T m[R][C]; … } v[N]`) and for a parameter that takes matrices, with ranges over matrices,
   contract reads, loops and two places in one contract (item 13, "Three dimensions" and "As built in the

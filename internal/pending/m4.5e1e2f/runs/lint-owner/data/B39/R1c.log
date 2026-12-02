@@ -1,0 +1,111 @@
+lint_mutate: rows present 37949, attributed to a method 37868  ** 81 ROWS NOT READ: the battery misses them **
+lint_mutate: 737 files, 737 clean under the NEW lint (the rest are not mutated), scope trusted
+class                         mutants  clean(new)  refused@line  clean(base)  REGRESSIONS
+ensures-false                    9024        1017          1681         1017            0
+row-dropped                      9933        1782             0         1774            0
+row-doubled                      9933         961           273          961            0
+count-restated                   1688          70           672           72            0
+clause-regrouped                 6215         753          2080          753            0
+clause-regrouped-equiv           1696        1576             0         1556            0   (control)
+witness-entry-renamed             279         157             9          271            0
+witness-type-bogus               1787         852             0         1779            0
+witness-ref-bogus                1787           0          1787         1779            0
+witness-entry-dropped             360         125             0          352            0
+witness-entry-doubled            1787           0          1787         1779            0
+witness-comment-dropped          1606         781             4         1602            0
+witness-added-head                948           0           948          932            0
+witness-added-formal              395         394             0          395            0
+class                       method kind           mutants  clean(new)
+clause-regrouped            alloc_arr_mat               8           0
+clause-regrouped            alloc_arr_row             114           0
+clause-regrouped            alloc_arr_struct          592           0
+clause-regrouped            alloc_struct_            2254         553
+clause-regrouped            copy_arr_                 200         200
+clause-regrouped            f_                        944           0
+clause-regrouped            program_start            1136           0
+clause-regrouped            zero_arr_mat               11           0
+clause-regrouped            zero_arr_row              172           0
+clause-regrouped            zero_arr_struct           784           0
+clause-regrouped-equiv      alloc_                     58           0
+clause-regrouped-equiv      alloc_arr_mat               2           0
+clause-regrouped-equiv      alloc_arr_row              29           0
+clause-regrouped-equiv      alloc_arr_struct           74          74
+clause-regrouped-equiv      alloc_struct_            1181        1181
+clause-regrouped-equiv      copy_arr_                  16          16
+clause-regrouped-equiv      f_                         41          41
+clause-regrouped-equiv      program_start             199         199
+clause-regrouped-equiv      zero_arr_mat                2           0
+clause-regrouped-equiv      zero_arr_row               29           0
+clause-regrouped-equiv      zero_arr_struct            65          65
+count-restated              alloc_                      7           0
+count-restated              alloc_arr_mat               4           0
+count-restated              alloc_arr_row             116           0
+count-restated              alloc_arr_struct          155           0
+count-restated              f_                        574          70
+count-restated              program_start             718           0
+count-restated              zero_arr_mat                2           0
+count-restated              zero_arr_row               58           0
+count-restated              zero_arr_struct            54           0
+ensures-false               alloc_                     58           0
+ensures-false               alloc_arr_mat              10           0
+ensures-false               alloc_arr_row             165           0
+ensures-false               alloc_arr_struct          641           0
+ensures-false               alloc_struct_            4235           0
+ensures-false               copy_arr_                 122           0
+ensures-false               f_                       1321        1017
+ensures-false               program_start            1848           0
+ensures-false               zero_arr_mat                7           0
+ensures-false               zero_arr_row              108           0
+ensures-false               zero_arr_struct           509           0
+row-doubled                 alloc_                     58           0
+row-doubled                 alloc_arr_mat               6           0
+row-doubled                 alloc_arr_row             181           0
+row-doubled                 alloc_arr_struct          679           0
+row-doubled                 alloc_struct_            4063           0
+row-doubled                 copy_arr_                 225           0
+row-doubled                 f_                       1954         961
+row-doubled                 program_start            1814           0
+row-doubled                 zero_arr_mat                6           0
+row-doubled                 zero_arr_row              180           0
+row-doubled                 zero_arr_struct           767           0
+row-dropped                 alloc_                     57           0
+row-dropped                 alloc_arr_mat               2           0
+row-dropped                 alloc_arr_row             180           0
+row-dropped                 alloc_arr_struct          672           0
+row-dropped                 alloc_struct_            4090         565
+row-dropped                 copy_arr_                 227           0
+row-dropped                 f_                       1938        1217
+row-dropped                 program_start            1809           0
+row-dropped                 zero_arr_mat                7           0
+row-dropped                 zero_arr_row              181           0
+row-dropped                 zero_arr_struct           770           0
+witness-added-formal        f_                        384         384
+witness-added-formal        program_start              11          10
+witness-added-head          alloc_                      7           0
+witness-added-head          alloc_arr_mat               1           0
+witness-added-head          alloc_arr_row              35           0
+witness-added-head          alloc_arr_struct           40           0
+witness-added-head          alloc_struct_             743           0
+witness-added-head          copy_arr_                  44           0
+witness-added-head          pf_                         3           0
+witness-added-head          zero_arr_mat                1           0
+witness-added-head          zero_arr_row               35           0
+witness-added-head          zero_arr_struct            39           0
+witness-comment-dropped     f_                       1448         712
+witness-comment-dropped     program_start             158          69
+witness-entry-doubled       f_                       1622           0
+witness-entry-doubled       program_start             165           0
+witness-entry-dropped       f_                        346         124
+witness-entry-dropped       program_start              14           1
+witness-entry-renamed       f_                        244         142
+witness-entry-renamed       program_start              35          15
+witness-ref-bogus           f_                       1622           0
+witness-ref-bogus           program_start             165           0
+witness-type-bogus          f_                       1622         782
+witness-type-bogus          program_start             165          70
+  CLEAN mutant of an expected class: build/e1e2f-wit-vir/e1e2a_guard_range_over_structures.vpr:31: witness-comment-dropped: f_f__0: the whole witness comment dropped
+  CLEAN mutant of an expected class: build/e1e2f-wit-vir/e1e2a_guard_range_over_structures.vpr:56: witness-comment-dropped: f_f__0__wf: the whole witness comment dropped
+  CLEAN mutant of an expected class: build/e1e2f-wit-vir/e1e2a_guard_range_over_structures.vpr:31: witness-type-bogus: f_f__0: `p_p__0` given a type no allocation declares
+  CLEAN mutant of an expected class: build/e1e2f-wit-vir/e1e2a_guard_range_over_structures.vpr:56: witness-type-bogus: f_f__0__wf: `p_p__0` given a type no allocation declares
+  CLEAN mutant of an expected class: build/e1e2f-wit-vir/e1e2a_guard_range_over_structures_in_a_call.vpr:32: witness-comment-dropped: f_g__0: the whole witness comment dropped
+lint_mutate: regressions 0, clean mutants of expected classes 1790

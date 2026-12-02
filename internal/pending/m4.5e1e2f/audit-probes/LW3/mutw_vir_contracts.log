@@ -1,0 +1,67 @@
+lint_mutate: rows present 37966, attributed to a method 37885  ** 81 ROWS NOT READ: the battery misses them **
+lint_mutate: 738 files, 738 clean under the NEW lint (the rest are not mutated), scope contracts
+class                         mutants  clean(new)  refused@line  clean(base)  REGRESSIONS
+ensures-false                    7723        3948           827         3948            0
+row-dropped                      8655        5481             0         5481            0
+row-doubled                      8655        4156            58         4156            0
+count-restated                   3671         639          2231          639            0
+witness-entry-renamed             280         157             9          157            0
+witness-type-bogus               1788         837             0          837            0
+witness-entry-dropped             360         125             0          125            0
+witness-comment-dropped          1607         766             4          766            0
+loaded-restated                   208          81           127           81            0
+class                       method kind           mutants  clean(new)
+count-restated              alloc_                      7           0
+count-restated              alloc_arr_mat               4           0
+count-restated              alloc_arr_row              58           0
+count-restated              alloc_arr_struct           78           0
+count-restated              f_                       2916         639
+count-restated              program_start             542           0
+count-restated              zero_arr_mat                2           0
+count-restated              zero_arr_row               35           0
+count-restated              zero_arr_struct            29           0
+ensures-false               alloc_                     41           0
+ensures-false               alloc_arr_mat               6           0
+ensures-false               alloc_arr_row              57           0
+ensures-false               alloc_arr_struct          214           0
+ensures-false               alloc_struct_            1903           0
+ensures-false               copy_arr_                  33           0
+ensures-false               f_                       4364        3948
+ensures-false               program_start             931           0
+ensures-false               zero_arr_mat                3           0
+ensures-false               zero_arr_row               40           0
+ensures-false               zero_arr_struct           131           0
+loaded-restated             f_                        208          81
+row-doubled                 alloc_                     19           0
+row-doubled                 alloc_arr_mat               4           0
+row-doubled                 alloc_arr_row              43           0
+row-doubled                 alloc_arr_struct          135           0
+row-doubled                 alloc_struct_            1171           0
+row-doubled                 copy_arr_                  40           0
+row-doubled                 f_                       6324        4153
+row-doubled                 pf_                         3           3
+row-doubled                 program_start             757           0
+row-doubled                 zero_arr_mat                5           0
+row-doubled                 zero_arr_row               40           0
+row-doubled                 zero_arr_struct           114           0
+row-dropped                 alloc_                     20           0
+row-dropped                 alloc_arr_mat               1           0
+row-dropped                 alloc_arr_row              47           0
+row-dropped                 alloc_arr_struct          122           0
+row-dropped                 alloc_struct_            1207         211
+row-dropped                 copy_arr_                  42           0
+row-dropped                 f_                       6305        5263
+row-dropped                 pf_                         7           7
+row-dropped                 program_start             733           0
+row-dropped                 zero_arr_mat                3           0
+row-dropped                 zero_arr_row               35           0
+row-dropped                 zero_arr_struct           133           0
+witness-comment-dropped     f_                       1449         697
+witness-comment-dropped     program_start             158          69
+witness-entry-dropped       f_                        346         124
+witness-entry-dropped       program_start              14           1
+witness-entry-renamed       f_                        245         142
+witness-entry-renamed       program_start              35          15
+witness-type-bogus          f_                       1623         767
+witness-type-bogus          program_start             165          70
+lint_mutate: regressions 0, clean mutants of expected classes 0

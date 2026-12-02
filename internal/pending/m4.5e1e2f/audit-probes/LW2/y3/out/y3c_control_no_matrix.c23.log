@@ -1,0 +1,1 @@
+build/audit-LW2/y3/y3c_control_no_matrix.c: verified (3 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

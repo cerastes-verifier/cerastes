@@ -1,0 +1,48 @@
+You audit one snapshot of cerastes, a C/C++ verifier (EDG front end -> VIR -> Viper/Silicon -> Z3), read-only.
+A wrong program reported as "verified" is the worst outcome; say plainly what you ran and what you only read.
+
+This is the RE-AUDIT of round LW's fixes, by a fresh auditor; the first auditor of round LW reached its context limit.
+Read its report first: build/m4.5e1e2f/auditor-report-LW.md in the session's worktree
+/Users/mattborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1e2f. Its probes are in the box lane
+~/cerastes-e1e2/audit/build/audit-LW/ (also copied to build/m4.5e1e2f/audit-LW/ in the worktree).
+
+The snapshot is refs/tmp/e1e2f-j3 = c7b40662 in the worktree /Users/mattborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1e2f-audit
+(moved to it for you) and in the box lane ~/cerastes-e1e2/audit (shipped and built). Drive the lane from the session's
+worktree with `cd /Users/mattborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1e2f && . build/m4.5e1e2f/box.env && scripts/box_lane.sh run audit ...`.
+- Work at the lane's job count. The box rule of the plan's section 4 binds you: the night window's table is in force until 05:00 UTC (32 jobs a lane), and after that the audit lane has 4.
+- Stop a probe that passes ten minutes and report it as a timeout.
+- You may read the other lanes' files. Run nothing in them.
+
+The subject is the delta against the first round's final tree refs/tmp/e1e2f-j2 (= 14953034):
+`git diff refs/tmp/e1e2f-j2 refs/tmp/e1e2f-j3 = c7b40662`. It touches 14 files: record 0064 item 17 (+/-39), internal/encoding.md (3 lines), scripts/lint_viper.py (+/-32: `loaded_types`, `_ablated_texts`), scripts/test_lint_viper.py (+76), and five new clean fixture pairs in scripts/testdata/part_w/ (e1e2f_lw_x3_global, _x4_global_zero, _shape_a_global_array, _shape_b_formal_compare, _y1_arrays_beside). The lint between the rounds was refs/tmp/e1e2f-lint39 (in j2); the new lint is refs/tmp/e1e2f-lint42 (lint_viper.py md5 e827f39f…). src/ and tests/ are unchanged against j2; check that.
+
+Read first:
+- record 0064 item 17, "The type witness" (internal/decisions/0064-arrays-of-structures-and-arrays-of-arrays.md), as amended after round LW: the 432 paragraph ("The allocations are every trusted allocation method…"), the 433 paragraph ("A pointer is loaded in the group where…"), the pf_ sentence, the 436 paragraph and "What it does not do";
+- lint-owner-report-5.md (the fixes) and lint-owner-report-6.md (the proofs rerun on this snapshot);
+- edg-backend-report-8.md (the two new shapes (A) and (B), and x3 and x4 emitted at j2).
+
+The items:
+1. **Finding 1, blocking in round LW:** the combine of question 433 refused two verified programs (x3_global.c, x4_global_zero.c). Check:
+   - that the fix is what the record now says (a pointer counts as loaded only where the group uses it as a block root);
+   - that x3, x4, (A) and (B) are clean under this lint wherever the base lint (8ae0d0f2) is clean;
+   - that the 433 twin (a row loading a pointer of a colliding type) is still refused.
+   Run x3, x4, (A) and (B) through Silicon in both modes: do they verify?
+   Then try to build a verified program that this lint refuses and the base does not. If you find one, it is blocking.
+2. **Finding 2, should-fix, taken:** a table-reading group survived both ablations. Check:
+   - that the ablation now covers every structure-typed allocation method the count readers pin from;
+   - that y1's M0_dropped and M2_restated_dropped are refused, and M1_restated is still refused;
+   - that y2 (the control) is unchanged.
+   Try to build another group that reads a table and survives both ablations, for example through a `copy_arr_*` method, a global's program_start facts, or a nested member.
+3. **No regression from the fixes:** in the lint-owner's phase B, check that every number in its tables is unchanged against report 4, except where the report explains it:
+   - lintcmp: 0 files newly refused;
+   - lint_mutate --base: 0 regressions;
+   - R3b: program_start's 0 of 238 count-restated and 0 of 430 ensures-false.
+   Reproduce one of them yourself.
+4. **The record against the lint, for the amended sentences only:** does each sentence describe what the code does? Pay most attention to the claim "a dropped entry or a dropped comment is a refusal", which round LW found false.
+5. **Question 357's boundary:** no amount, guard or kept-flag rule was edited by the delta.
+
+For every item give a verdict (holds / does not hold / not determined) with the probe or the lines behind it. Then
+say: any wrong program that verifies (with the program); any internal error; what you did not read. Mark each finding
+blocking, should-fix or note. Put your probe files under build/audit-LW2/ in the lane and name them in the report; you
+cannot write into the worktree. Return the report as your hand-back; the orchestrator saves it to
+build/m4.5e1e2f/auditor-report-LW2.md and copies your probes.

@@ -1,0 +1,3 @@
+build/audit-LW3/e/e7_owns_beside_range_loop.c:16: error: overflow: signed `int` addition may overflow
+build/audit-LW3/e/e7_owns_beside_range_loop.c:23: error: overflow: signed `int` addition may overflow
+build/audit-LW3/e/e7_owns_beside_range_loop.c:34: error: overflow: signed `int` subtraction may overflow

@@ -1,0 +1,71 @@
+You audit one snapshot of cerastes, a C/C++ verifier (EDG front end -> VIR -> Viper/Silicon -> Z3), read-only.
+A wrong program reported as "verified" is the worst outcome; say plainly what you ran and what you only read.
+
+The snapshot is refs/tmp/e1e2f-j2a = ae2b1a9c (detached) in the worktree /Users/mattborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1e2f-audit
+and in the box lane ~/cerastes-e1e2/audit. The lane is built. Drive it from the session's worktree with
+`cd /Users/mattborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1e2f && . build/m4.5e1e2f/box.env && scripts/box_lane.sh run audit ...`.
+- Work at the lane's job count. The box rule of the plan's section 4 binds you too: the night window's table, 32 jobs per lane, is in force until 05:00 UTC, and after that the audit lane has 4.
+- Stop a probe that passes ten minutes and report it as a timeout.
+- You may read the other lanes' files (~/cerastes-e1e2/{base,work,lint}/build/...). Run nothing in them.
+
+Its diff against 8ae0d0f2 (the session's base, the tree of local main) is the round's subject:
+  src/vir/lower.cpp +59, src/vir/lowered.h +3, src/viper/emit.cpp +5 (the witness: lowering il-analyst's il04),
+  src/viper/selftest.cpp +2, src/viper/selftest_cases39.inc +410 (14 e1e2w_* cases);
+  scripts/lint_viper.py +386/-28, scripts/test_lint_viper.py +316/-12, scripts/lint_mutate.py +578 (new),
+  scripts/test_lint_mutate.py +433 (new), scripts/lintcmp.py +217 (new), scripts/test_lintcmp.py +154 (new),
+  scripts/testdata/** 99 files (+3558/-179: 79 fixtures given witness comments, 10 new part_w pairs);
+  tests/memory/lint_two_types_{main,atoms}.c and negative/lint_two_types_{main_check,main_index,atoms_post,atoms_one_call}.c (new);
+  scripts/box_lane.sh, scripts/bootstrap.sh, scripts/check.sh (VIR_CASES_MIN 3644; the two tools' self-tests);
+  internal/encoding.md §6, doc/modules/ROOT/pages/dev/{soundness,testing}.adoc;
+  internal/decisions/0064-arrays-of-structures-and-arrays-of-arrays.md item 17 (the orchestrator's).
+  `git -C <audit worktree> diff --stat 8ae0d0f2 HEAD` lists them.
+  ONE DELTA WILL FOLLOW in this same round: lint-owner-3 is building question 436 (the bound local; item 6 below) in
+  scripts/lint_viper.py and its tests, with a stop time of 23:30 UTC. The orchestrator will send you its snapshot ref
+  and the diff against refs/tmp/e1e2f-lint34 (lint34 is the lint in j2a). Audit everything else on j2a now; do
+  item 6 on the delta when it arrives (or, if it does not arrive, say so and audit the union reader as an admission).
+  The lint_mutate battery mutates requires/ensures only, so the delta should move none of its numbers.
+
+Read first:
+- .claude/plans/m4-5e1e2f-arrays-of-structures.md: its head block (amended 2026-12-01), sections 3, 5.1 and 7, and Part W's table and audit list in section 8;
+- record 0064 (internal/decisions/0064-arrays-of-structures-and-arrays-of-arrays.md) items 1, 2 and 17, all of "The type witness";
+- the reports of this session's agents, in build/m4.5e1e2f/ of the session's worktree: lint-owner-report-2.md (the witness rules, admissions, proofs), il-analyst-report-*.md (the lowering), edg-backend-report-4.md (the stripped comparison and the VIR output on j1, which has the same src/vir and src/viper as j2a but for one self-test case), edg-backend-report-5.md (the 26 hand-edited fixtures checked from source), test-mutator-report-3.md and -4.md (the six tests' runs), and build/m4.5e1e2f/orchestrator-state.md for the rulings 429-437; lint-owner-report-3.md and -4.md (the bound local and the proofs rerun on the final joined tree) follow when they exist;
+- internal/pending/m4.5e1e2e/reports/auditor-report-L3.md, -C4.md and -H5.md, the earlier lint audits. Their batteries and findings are the baseline this round compares against.
+
+This round, LW (lint and lowering, one round). The plan's list, verbatim:
+"the witness written for a formal the rows' walker would type differently (a typedef'd structure pointer, a pointer to
+`const` structure, a result, a `static` local, a structure global with no array member, a pointer to pointer: no
+entry); a method the search missed; the stripped comparison reproduced on a sample; the battery reproduced (mutants per
+class, clean counts) and extended to one class the lint-owner did not run; whether any admission got wider (every newly
+clean line of `lintcmp.py` explained); question 357's boundary (no guard, amount or kept-flag rule edited); the fixtures
+edited by hand."
+
+And these, added by the advisor and the orchestrator:
+1. A group that reads a type table but survives both of the lint's perturbations (the allocations' clauses blanked, and their counts raised), so that the lint's measure says "reads no table" and its entry is checked for form only. Look for one and try to build one.
+2. The extra class (the advisor; it BLOCKS if it shows a real file newly refused). Write a C program whose witnessed group, a formal or a global of a structure type, also loads a pointer of ANOTHER structure type whose table collides with the root's. That is the one shape the new combine refuses ("no single table's run holds them all"). For example, `struct P { struct Q *q; int a[3]; }` and `struct Q { int a[2]; }` in a unit that allocates both, with a contract or a body that touches p's array and p->q's array.
+   Emit it in c23 and c++20 with this snapshot. Lint it with the base lint (8ae0d0f2's scripts/lint_viper.py) and with this snapshot's lint.
+   If the program verifies and this snapshot's lint refuses it but the base did not, a real program is newly refused: report it as blocking.
+3. Question 437: an entry on a formal that is not a structure pointer (a pointer to a scalar or to a pointer) is accepted as an admission, on the argument that an entry can only narrow the runs and counts a group is read at. Look for any reader where the PRESENCE of an entry takes a looser path than its absence.
+4. Question 430 as built: no witness on Viper `function` heads, and no lint rule reads a table inside a `function`. Probe: a `function` (a `pf_…` Viper function built by the VIR self-test kit, or a hand edit of one) carrying a member length fact at a wrong count. Is it refused or clean? Say which rule decides.
+5. lint-owner-2's 181 clean witness mutants that state a count are unopened. They are the CLEAN lines of ~/cerastes-e1e2/lint/build/e1e2f-lint-ref/bat1.tsv, classes witness-*; report 2's section 3c gives the split.
+   Make the split mechanical. A candidate hole is a mutant whose group states a count DIRECTLY on `member(<witnessed root>, k)`. Exclude counts through a load, and counts in program_start.
+   Open every candidate and give each a verdict.
+6. Question 436, the bound local, built by lint-owner-3. A local bound to a member chain whose root has an entry takes the count from that type's own allocation. Check:
+   - that it is built as record 0064 item 17 says;
+   - that its twins refuse what they claim;
+   - whether a chain the slice does not reach (a chain through a load, a local bound to another local) still reads the union, and whether that admits a row at another type's count.
+7. Record 0064 item 17 against the lint: does every refusal the record lists exist in scripts/lint_viper.py, and does the lint refuse anything the record does not list? Is each admission in "What it does not do" really no wider than the base lint?
+8. A SEPARATE SUBJECT, question 429 (no soundness content expected; read it as such). The diagnostics that named M4.5e2 for forms the re-plan sends elsewhere were re-pointed: refs/tmp/e1e2f-edg01 = 5b10ba89 (src/backend/encode.cpp, 49 lines: `git diff 8ae0d0f2 refs/tmp/e1e2f-edg01`) and
+   refs/tmp/e1e2f-il03 = 9724ec1b (src/vir/check.cpp, 14 lines: `git diff refs/tmp/e1e2f-il02 refs/tmp/e1e2f-il03`); they
+   are the second commit, on top of Part W's (proofs 3-5 there: vprdiff empty against the new baseline, rejections.py
+   --base empty, the VIR output unchanged).
+   - The tables are build/m4.5e1e2f/repoint-table.md, with the orchestrator's two checks appended. Check them against plan.md's table "Where each form deferred to M4.5e2 lives now".
+   - Check that every changed line differs from its base line only in the session token inside a string literal.
+   - Check that no rejection's condition changed.
+   - Check that a literal reached by forms with two homes was left as it was.
+
+For every item give a verdict (holds / does not hold / not determined) with the probe or the lines behind
+it. Then: any wrong program that verifies (with the program); any internal error; any rejected form that is
+accepted; any trusted text that is unsatisfiable, states a pair twice or states a fact not true of C; what
+you did not read. Mark each finding blocking, should-fix or note. Put your probe files under
+build/audit-LW/ in the lane and name them in the report; you cannot write into the worktree. Return the report as
+your hand-back; the orchestrator saves it to build/m4.5e1e2f/auditor-report-LW.md and copies your probes.

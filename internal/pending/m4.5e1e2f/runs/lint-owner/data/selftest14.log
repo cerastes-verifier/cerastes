@@ -1,0 +1,2188 @@
+...............................................................................................................................................FF....FF...................................F..F..FFFF.........................................................F....................................................................................................................................................................................................................................................F..........FF.FFFF.......................................................................................................................................................................................................................................................................................................................................................................................................FFF...FFF.............FF.FFFF..FF......FFF..F.....F...F.FFFFFF...F.F.FFFFF..F....FFF...FFF............F...........................................FFF....FFFFFFFFFFFF.........F................................................F..F.........FFFFFFF........F.....FFF...FFFFFFFF...........FFF.F....FF..F...FF..F....FF..........................................................................................................................................................FFF...................................................................................................................................
+======================================================================
+FAIL: test_the_base_units_are_clean (__main__.AuditL3RegroupTests.test_the_base_units_are_clean) (name='real_onetable_f2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 18079, in test_the_base_units_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `GB_gq__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `GB_gq__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gq__0` (`// cerastes:struct-types GB_gq__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:45: the rows of `GB_gq__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gq__0` (`// "
+-  'cerastes:struct-types GB_gq__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_base_units_are_clean (__main__.AuditL3RegroupTests.test_the_base_units_are_clean) (name='real_twotable_f1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 18079, in test_the_base_units_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:56: the rows of `GB_gq__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:56: the rows of `GB_gq__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gq__0` (`// cerastes:struct-types GB_gq__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:56: the rows of `GB_gq__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gq__0` (`// "
+-  'cerastes:struct-types GB_gq__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_two_table_unit_and_its_one_table_control_are_clean (__main__.AuditL3TwoTableTests.test_the_real_two_table_unit_and_its_one_table_control_are_clean) (name='real_twotable_f1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 14543, in test_the_real_two_table_unit_and_its_one_table_control_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:56: the rows of `GB_gq__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:56: the rows of `GB_gq__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gq__0` (`// cerastes:struct-types GB_gq__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:56: the rows of `GB_gq__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gq__0` (`// "
+-  'cerastes:struct-types GB_gq__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_two_table_unit_and_its_one_table_control_are_clean (__main__.AuditL3TwoTableTests.test_the_real_two_table_unit_and_its_one_table_control_are_clean) (name='real_onetable_f2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 14543, in test_the_real_two_table_unit_and_its_one_table_control_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `GB_gq__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `GB_gq__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gq__0` (`// cerastes:struct-types GB_gq__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:45: the rows of `GB_gq__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gq__0` (`// "
+-  'cerastes:struct-types GB_gq__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_a_declaration_with_its_value_is_an_assignment (__main__.BoundLocalRowTests.test_a_declaration_with_its_value_is_an_assignment)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 10484, in test_a_declaration_with_its_value_is_an_assignment
+    self.assertEqual(self.strict(self.member_case(body)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:76: the rows of `p` in `f_mem__3` [182 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:76: the rows of `p` in `f_mem__3` are read under a structure type's table, and no type witness entry names `p` (`// cerastes:struct-types p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:76: the rows of `p` in `f_mem__3` are read under a structure type's "
+-  'table, and no type witness entry names `p` (`// cerastes:struct-types '
+-  'p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 '
+-  'item 17)']
+
+======================================================================
+FAIL: test_a_local_bound_to_a_member_of_a_formal_has_the_rows_over_zero_to_the_count (__main__.BoundLocalRowTests.test_a_local_bound_to_a_member_of_a_formal_has_the_rows_over_zero_to_the_count)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 10458, in test_a_local_bound_to_a_member_of_a_formal_has_the_rows_over_zero_to_the_count
+    self.assertEqual(self.strict(self.member_case(body)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:76: the rows of `p` in `f_mem__3` [182 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:76: the rows of `p` in `f_mem__3` are read under a structure type's table, and no type witness entry names `p` (`// cerastes:struct-types p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:76: the rows of `p` in `f_mem__3` are read under a structure type's "
+-  'table, and no type witness entry names `p` (`// cerastes:struct-types '
+-  'p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 '
+-  'item 17)']
+
+======================================================================
+FAIL: test_a_members_bound_local_is_rooted_at_a_viper_variable_only (__main__.BoundLocalRowTests.test_a_members_bound_local_is_rooted_at_a_viper_variable_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 10542, in test_a_members_bound_local_is_rooted_at_a_viper_variable_only
+    self.assertEqual(self.strict(mem(["  t := p"], "t")), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:76: the rows of `p` in `f_mem__3` [182 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:76: the rows of `p` in `f_mem__3` are read under a structure type's table, and no type witness entry names `p` (`// cerastes:struct-types p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:76: the rows of `p` in `f_mem__3` are read under a structure type's "
+-  'table, and no type witness entry names `p` (`// cerastes:struct-types '
+-  'p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 '
+-  'item 17)']
+
+======================================================================
+FAIL: test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there (__main__.BoundLocalRowTests.test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there) (n=4)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 10568, in test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there
+    self.assertEqual(self.strict(self.member_case(body(n), alloc=both)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:86: the rows of `p` in `f_mem__3` [182 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:86: the rows of `p` in `f_mem__3` are read under a structure type's table, and no type witness entry names `p` (`// cerastes:struct-types p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:86: the rows of `p` in `f_mem__3` are read under a structure type's "
+-  'table, and no type witness entry names `p` (`// cerastes:struct-types '
+-  'p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 '
+-  'item 17)']
+
+======================================================================
+FAIL: test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there (__main__.BoundLocalRowTests.test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there) (n=8)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 10568, in test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there
+    self.assertEqual(self.strict(self.member_case(body(n), alloc=both)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:86: the rows of `p` in `f_mem__3` [182 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:86: the rows of `p` in `f_mem__3` are read under a structure type's table, and no type witness entry names `p` (`// cerastes:struct-types p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:86: the rows of `p` in `f_mem__3` are read under a structure type's "
+-  'table, and no type witness entry names `p` (`// cerastes:struct-types '
+-  'p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 '
+-  'item 17)']
+
+======================================================================
+FAIL: test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there (__main__.BoundLocalRowTests.test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 10577, in test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there
+    self.assertEqual(self.strict(self.member_case(["  var ma_0: Ref", "  ma_0 := loc(member(p, 0), 0)", *self.rows("ma_0", hi=5)], alloc=[*self.ALLOC_S, *v5])), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:86: the rows of `p` in `f_mem__3` [182 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:86: the rows of `p` in `f_mem__3` are read under a structure type's table, and no type witness entry names `p` (`// cerastes:struct-types p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:86: the rows of `p` in `f_mem__3` are read under a structure type's "
+-  'table, and no type witness entry names `p` (`// cerastes:struct-types '
+-  'p=struct_<id>_<tag>` at the end of the head of `f_mem__3`; decision 0064 '
+-  'item 17)']
+
+======================================================================
+FAIL: test_the_rule_runs_in_lint_vpr (__main__.FlagTests.test_the_rule_runs_in_lint_vpr)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 1648, in test_the_rule_runs_in_lint_vpr
+    self.assertIn("_lint_vpr_once(", inspect.getsource(lv.lint_vpr))  # `lint_vpr` is the wrapper that runs it once per table of a unit with a table collision
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '_lint_vpr_once(' not found in 'def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",\n             map_name: str | None = None) -> list[str]:\n    """Problems of one Viper file with its position map (None: the map is missing): the rules of `_lint_vpr_variants` and the type witness\'s (record 0064 item 17,\n    `lint_struct_witness`: the comment is well formed; `lint_witness_needs`: every row group that reads a structure type\'s table has its entry)."""\n    problems = _lint_vpr_variants(text, map_text, name, map_name)\n    src = split_source(text)\n    decls = declarations(src)\n    extra: list[str] = []\n\n    def add_witness(lineno: int, why: str) -> None:\n        extra.append(f"{name}:{lineno}: {why}")\n\n    lint_struct_witness(src, decls, add_witness)\n    lint_witness_needs(text, map_text, name, map_name, src, decls, problems, add_witness)\n    if not extra:\n        return problems\n    prefix = re.compile(re.escape(name) + r":([0-9]+): ")\n    return sorted(set(problems) | set(extra), key=lambda x: (int(m.group(1)) if (m := prefix.match(x)) else 0, x))\n'
+
+======================================================================
+FAIL: test_audit_a1_finding_10b_five_global_shapes_in_one_unit_are_clean_and_each_group_keeps_its_count (__main__.LintStepTaskCTests.test_audit_a1_finding_10b_five_global_shapes_in_one_unit_are_clean_and_each_group_keeps_its_count)
+Audit round A1, finding 10 (b): `G2.cpp` (a `long` matrix, a structure with a matrix member, one with an array member, an array of structures, an array of structures with an array member as
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 18006, in test_audit_a1_finding_10b_five_global_shapes_in_one_unit_are_clean_and_each_group_keeps_its_count
+    self.assertEqual(self.problems(*self.pair(rel)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:62: the rows of `GB_gu__1` in `pro[476 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:62: the rows of `GB_gu__1` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gu__1` (`// cerastes:struct-types GB_gu__1=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:62: the rows of `GB_gu__1` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gu__1` (`// "
+-  'cerastes:struct-types GB_gu__1=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)',
+-  't.vpr:64: the rows of `GB_gpa__4` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gpa__4` (`// "
+-  'cerastes:struct-types GB_gpa__4=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_question_390_shape_1_is_listed_an_element_copy_from_a_global_array_is_refused (__main__.LintStepTaskCTests.test_question_390_shape_1_is_listed_an_element_copy_from_a_global_array_is_refused) (rel='lint_step/real_gelem_copy_global_source')
+Question 390's first shape (`g[0] = g[1]` of an element with an array member; `gh.v[1] = gq[2]`) was admitted by rooting the decay local `ga_g := loc(GB_g(), 0)` in `bound_locals` (the fourth session's
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17930, in test_question_390_shape_1_is_listed_an_element_copy_from_a_global_array_is_refused
+    self.assertEqual([p for p in probs if not p.startswith(f"t.vpr:{ln}:")], [], probs[:3])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:62: the rows of `GB_gq__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:62: the rows of `GB_gq__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gq__0` (`// cerastes:struct-types GB_gq__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:62: the rows of `GB_gq__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gq__0` (`// "
+-  'cerastes:struct-types GB_gq__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)'] : ["t.vpr:62: the rows of `GB_gq__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gq__0` (`// cerastes:struct-types GB_gq__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)", "t.vpr:116: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the range `exhale` and item 8's loop conjuncts (and `domain Block`'s axioms) and decision 0060 item 16's range-atom rows (the quantifiers of a method's `requires` and `ensures` and their pure `assert` rows): the local `t__3` is bound to `loc(member(t__4,1), 0)`, whose block is neither `GB_g()` of a declared array global nor `member(<chain>, k)` over the canonical chain rooted at a Viper variable (a formal, a result, a structure local from an `alloc_struct_*` call or a temporary assigned once; decision 0043 item 13)"]
+
+======================================================================
+FAIL: test_question_390_shape_1_is_listed_an_element_copy_from_a_global_array_is_refused (__main__.LintStepTaskCTests.test_question_390_shape_1_is_listed_an_element_copy_from_a_global_array_is_refused) (rel='lint_step/real_gelem_copy_member_from_global')
+Question 390's first shape (`g[0] = g[1]` of an element with an array member; `gh.v[1] = gq[2]`) was admitted by rooting the decay local `ga_g := loc(GB_g(), 0)` in `bound_locals` (the fourth session's
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17930, in test_question_390_shape_1_is_listed_an_element_copy_from_a_global_array_is_refused
+    self.assertEqual([p for p in probs if not p.startswith(f"t.vpr:{ln}:")], [], probs[:3])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:78: the rows of `GB_gq__0` in `pro[473 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:78: the rows of `GB_gq__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gq__0` (`// cerastes:struct-types GB_gq__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:78: the rows of `GB_gq__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gq__0` (`// "
+-  'cerastes:struct-types GB_gq__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)',
+-  't.vpr:80: the rows of `GB_gh__1` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gh__1` (`// "
+-  'cerastes:struct-types GB_gh__1=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)'] : ["t.vpr:78: the rows of `GB_gq__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gq__0` (`// cerastes:struct-types GB_gq__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)", "t.vpr:80: the rows of `GB_gh__1` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gh__1` (`// cerastes:struct-types GB_gh__1=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)", "t.vpr:146: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the range `exhale` and item 8's loop conjuncts (and `domain Block`'s axioms) and decision 0060 item 16's range-atom rows (the quantifiers of a method's `requires` and `ensures` and their pure `assert` rows): the local `t__3` is bound to `loc(member(t__4,1), 0)`, whose block is neither `GB_g()` of a declared array global nor `member(<chain>, k)` over the canonical chain rooted at a Viper variable (a formal, a result, a structure local from an `alloc_struct_*` call or a temporary assigned once; decision 0043 item 13)"]
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.LintStepTaskCTests.test_the_real_fixtures_are_clean) (rel='part_e/real_srange_loop_keeps_the_range')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17873, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(rel)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:164: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.LintStepTaskCTests.test_the_real_fixtures_are_clean) (rel='part_e/real_gsarr_call_owns')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17873, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(rel)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:44: the rows of `GB_g__0` in `prog[719 chars]17)"] != []
+
+First list contains 3 additional elements.
+First extra element 0:
+"t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_g__0` (`// cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
+Diff is 834 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.LintStepTaskCTests.test_the_real_fixtures_are_clean) (rel='lint_step/real_five_global_shapes_g2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17873, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(rel)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:62: the rows of `GB_gu__1` in `pro[476 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:62: the rows of `GB_gu__1` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gu__1` (`// cerastes:struct-types GB_gu__1=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:62: the rows of `GB_gu__1` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gu__1` (`// "
+-  'cerastes:struct-types GB_gu__1=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)',
+-  't.vpr:64: the rows of `GB_gpa__4` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gpa__4` (`// "
+-  'cerastes:struct-types GB_gpa__4=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.LintStepTaskCTests.test_the_real_fixtures_are_clean) (rel='lint_step/real_plain_atom_l2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17873, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(rel)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:42: the rows of `p_q__0` in `f_fb_[940 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:42: the rows of `p_q__0` in `f_fb__0` are read under a structure type's table, and no type witness entry names `p_q__0` (`// cerastes:struct-types p_q__0=struct_<id>_<tag>` at the end of the head of `f_fb__0`; decision 0064 item 17)"
+
+Diff is 1076 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_real_outputs_are_clean (__main__.PartDBlockClauseTests.test_the_real_outputs_are_clean) (name='heap_owns_block_contract')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12317, in test_the_real_outputs_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `res` in `f_malloc[1454 chars]17)"] != []
+
+First list contains 6 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `res` in `f_malloc__0` are read under a structure type's table, and no type witness entry names `res` (`// cerastes:struct-types res=struct_<id>_<tag>` at the end of the head of `f_malloc__0`; decision 0064 item 17)"
+
+Diff is 1632 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_real_outputs_are_clean (__main__.PartDBlockClauseTests.test_the_real_outputs_are_clean) (name='heap_drop')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12317, in test_the_real_outputs_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `p_ptr__0` in `f_f[965 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `p_ptr__0` in `f_free__0` are read under a structure type's table, and no type witness entry names `p_ptr__0` (`// cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of `f_free__0`; decision 0064 item 17)"
+
+Diff is 1101 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_a_guard_of_an_assert_row_holds_only_the_canonical_null_test_of_a_canonical_load (__main__.PartDEmittedOutputTests.test_a_guard_of_an_assert_row_holds_only_the_canonical_null_test_of_a_canonical_load)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12477, in test_a_guard_of_an_assert_row_holds_only_the_canonical_null_test_of_a_canonical_load
+    self.assertEqual(self.problems(text, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:232: the rows of `p_ptr__0` in `f_[959 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:232: the rows of `p_ptr__0` in `f_free__2` are read under a structure type's table, and no type witness entry names `p_ptr__0` (`// cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of `f_free__2`; decision 0064 item 17)"
+
+Diff is 1095 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_emitted_programs_are_clean (__main__.PartDEmittedOutputTests.test_the_emitted_programs_are_clean) (name='emitted_owner_global')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12443, in test_the_emitted_programs_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:365: the rows of `p_ptr__0` in `f_[959 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:365: the rows of `p_ptr__0` in `f_free__3` are read under a structure type's table, and no type witness entry names `p_ptr__0` (`// cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of `f_free__3`; decision 0064 item 17)"
+
+Diff is 1095 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_emitted_programs_are_clean (__main__.PartDEmittedOutputTests.test_the_emitted_programs_are_clean) (name='emitted_owner_beside')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12443, in test_the_emitted_programs_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:44: the rows of `p_b__0` in `f_b_d[1480 chars]17)"] != []
+
+First list contains 6 additional elements.
+First extra element 0:
+"t.vpr:44: the rows of `p_b__0` in `f_b_destroy__0` are read under a structure type's table, and no type witness entry names `p_b__0` (`// cerastes:struct-types p_b__0=struct_<id>_<tag>` at the end of the head of `f_b_destroy__0`; decision 0064 item 17)"
+
+Diff is 1658 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_emitted_programs_are_clean (__main__.PartDEmittedOutputTests.test_the_emitted_programs_are_clean) (name='emitted_owner_member')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12443, in test_the_emitted_programs_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:232: the rows of `p_ptr__0` in `f_[959 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:232: the rows of `p_ptr__0` in `f_free__2` are read under a structure type's table, and no type witness entry names `p_ptr__0` (`// cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of `f_free__2`; decision 0064 item 17)"
+
+Diff is 1095 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_a_flag_snapshot_ties_its_rows_to_its_own_block_and_count (__main__.PartDLoopCarrierTests.test_a_flag_snapshot_ties_its_rows_to_its_own_block_and_count)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12821, in test_a_flag_snapshot_ties_its_rows_to_its_own_block_and_count
+    self.assertEqual(self.problems(text, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:56: the rows of `p_ptr__0` in `f_f[466 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:56: the rows of `p_ptr__0` in `f_free__0` are read under a structure type's table, and no type witness entry names `p_ptr__0` (`// cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of `f_free__0`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:56: the rows of `p_ptr__0` in `f_free__0` are read under a structure '
+-  "type's table, and no type witness entry names `p_ptr__0` (`// "
+-  'cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_free__0`; decision 0064 item 17)',
+-  't.vpr:335: the rows of `p_ptr__0` in `f_free__0__wf` are read under a '
+-  "structure type's table, and no type witness entry names `p_ptr__0` (`// "
+-  'cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_free__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_a_marked_row_over_a_bound_local_stands_under_the_guard_that_binds_it (__main__.PartDLoopCarrierTests.test_a_marked_row_over_a_bound_local_stands_under_the_guard_that_binds_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12796, in test_a_marked_row_over_a_bound_local_stands_under_the_guard_that_binds_it
+    self.assertEqual(self.problems(text, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `res` in `f_calloc[957 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `res` in `f_calloc__0` are read under a structure type's table, and no type witness entry names `res` (`// cerastes:struct-types res=struct_<id>_<tag>` at the end of the head of `f_calloc__0`; decision 0064 item 17)"
+
+Diff is 1093 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_fixtures_are_clean (__main__.PartDLoopCarrierTests.test_the_fixtures_are_clean) (name='loop_owner_written')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12759, in test_the_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `res` in `f_calloc[957 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `res` in `f_calloc__0` are read under a structure type's table, and no type witness entry names `res` (`// cerastes:struct-types res=struct_<id>_<tag>` at the end of the head of `f_calloc__0`; decision 0064 item 17)"
+
+Diff is 1093 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_fixtures_are_clean (__main__.PartDLoopCarrierTests.test_the_fixtures_are_clean) (name='loop_owner_global')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12759, in test_the_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:56: the rows of `p_ptr__0` in `f_f[466 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:56: the rows of `p_ptr__0` in `f_free__0` are read under a structure type's table, and no type witness entry names `p_ptr__0` (`// cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of `f_free__0`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:56: the rows of `p_ptr__0` in `f_free__0` are read under a structure '
+-  "type's table, and no type witness entry names `p_ptr__0` (`// "
+-  'cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_free__0`; decision 0064 item 17)',
+-  't.vpr:335: the rows of `p_ptr__0` in `f_free__0__wf` are read under a '
+-  "structure type's table, and no type witness entry names `p_ptr__0` (`// "
+-  'cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_free__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_fixtures_are_clean (__main__.PartDLoopCarrierTests.test_the_fixtures_are_clean) (name='loop_owner_member')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12759, in test_the_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:47: the rows of `p_ptr__0` in `f_f[466 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:47: the rows of `p_ptr__0` in `f_free__0` are read under a structure type's table, and no type witness entry names `p_ptr__0` (`// cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of `f_free__0`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:47: the rows of `p_ptr__0` in `f_free__0` are read under a structure '
+-  "type's table, and no type witness entry names `p_ptr__0` (`// "
+-  'cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_free__0`; decision 0064 item 17)',
+-  't.vpr:243: the rows of `p_ptr__0` in `f_free__0__wf` are read under a '
+-  "structure type's table, and no type witness entry names `p_ptr__0` (`// "
+-  'cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_free__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_fixtures_are_clean (__main__.PartDLoopCarrierTests.test_the_fixtures_are_clean) (name='loop_owner_unmentioned')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12759, in test_the_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `res` in `f_calloc[957 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `res` in `f_calloc__0` are read under a structure type's table, and no type witness entry names `res` (`// cerastes:struct-types res=struct_<id>_<tag>` at the end of the head of `f_calloc__0`; decision 0064 item 17)"
+
+Diff is 1093 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_a_flag_conjunct_without_its_antecedent_and_a_value_conjunct_for_an_unreached_field_stay_clean (__main__.PartDLoopPlaceTests.test_a_flag_conjunct_without_its_antecedent_and_a_value_conjunct_for_an_unreached_field_stay_clean)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12633, in test_a_flag_conjunct_without_its_antecedent_and_a_value_conjunct_for_an_unreached_field_stay_clean
+    self.assertEqual(self.problems(flags, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `res` in `f_calloc[957 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `res` in `f_calloc__0` are read under a structure type's table, and no type witness entry names `res` (`// cerastes:struct-types res=struct_<id>_<tag>` at the end of the head of `f_calloc__0`; decision 0064 item 17)"
+
+Diff is 1093 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_a_parameter_block_snapshots_at_the_top_of_the_method_and_is_clean (__main__.PartDLoopPlaceTests.test_a_parameter_block_snapshots_at_the_top_of_the_method_and_is_clean)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12717, in test_a_parameter_block_snapshots_at_the_top_of_the_method_and_is_clean
+    self.assertEqual(self.problems(text, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `p_ptr__0` in `f_f[967 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `p_ptr__0` in `f_free__0` are read under a structure type's table, and no type witness entry names `p_ptr__0` (`// cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of `f_free__0`; decision 0064 item 17)"
+
+Diff is 1103 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_fixtures_are_clean (__main__.PartDLoopPlaceTests.test_the_fixtures_are_clean) (name='loop_heap_fill')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12555, in test_the_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `res` in `f_calloc[957 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `res` in `f_calloc__0` are read under a structure type's table, and no type witness entry names `res` (`// cerastes:struct-types res=struct_<id>_<tag>` at the end of the head of `f_calloc__0`; decision 0064 item 17)"
+
+Diff is 1093 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_fixtures_are_clean (__main__.PartDLoopPlaceTests.test_the_fixtures_are_clean) (name='loop_heap_only_array')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12555, in test_the_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:44: the rows of `res` in `f_calloc[957 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:44: the rows of `res` in `f_calloc__0` are read under a structure type's table, and no type witness entry names `res` (`// cerastes:struct-types res=struct_<id>_<tag>` at the end of the head of `f_calloc__0`; decision 0064 item 17)"
+
+Diff is 1093 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_fixtures_are_clean (__main__.PartDLoopPlaceTests.test_the_fixtures_are_clean) (name='loop_heap_param_block')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12555, in test_the_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `p_ptr__0` in `f_f[967 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `p_ptr__0` in `f_free__0` are read under a structure type's table, and no type witness entry names `p_ptr__0` (`// cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of `f_free__0`; decision 0064 item 17)"
+
+Diff is 1103 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_value_less_liveness_place_is_the_older_shape_and_the_older_rules_judge_it (__main__.PartDLoopPlaceTests.test_the_value_less_liveness_place_is_the_older_shape_and_the_older_rules_judge_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12696, in test_the_value_less_liveness_place_is_the_older_shape_and_the_older_rules_judge_it
+    self.assertEqual(self.problems(text, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:44: the rows of `res` in `f_calloc[957 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:44: the rows of `res` in `f_calloc__0` are read under a structure type's table, and no type witness entry names `res` (`// cerastes:struct-types res=struct_<id>_<tag>` at the end of the head of `f_calloc__0`; decision 0064 item 17)"
+
+Diff is 1093 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_a_guarded_atom_has_its_rows_under_its_guard (__main__.PartDWrittenPartTests.test_a_guarded_atom_has_its_rows_under_its_guard)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12959, in test_a_guarded_atom_has_its_rows_under_its_guard
+    self.assertEqual(self.problems(text, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:43: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:43: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:43: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:195: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_a_written_part_is_over_a_block_of_a_variable_never_one_reached_through_a_heap_read (__main__.PartDWrittenPartTests.test_a_written_part_is_over_a_block_of_a_variable_never_one_reached_through_a_heap_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 13069, in test_a_written_part_is_over_a_block_of_a_variable_never_one_reached_through_a_heap_read
+    self.assertEqual(self.problems(text, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:43: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:43: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:43: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:186: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_fixtures_are_clean (__main__.PartDWrittenPartTests.test_the_fixtures_are_clean) (name='written_owns_cell_less')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12889, in test_the_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:44: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:44: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:44: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:149: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_fixtures_are_clean (__main__.PartDWrittenPartTests.test_the_fixtures_are_clean) (name='written_owns_moved')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12889, in test_the_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:195: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_fixtures_are_clean (__main__.PartDWrittenPartTests.test_the_fixtures_are_clean) (name='emitted_chain_loop')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12889, in test_the_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:42: the rows of `p_p__0` in `f_zer[474 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:42: the rows of `p_p__0` in `f_zero_fill__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_zero_fill__0`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:42: the rows of `p_p__0` in `f_zero_fill__0` are read under a '
+-  "structure type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_zero_fill__0`; decision 0064 item 17)',
+-  't.vpr:323: the rows of `p_p__0` in `f_zero_fill__0__wf` are read under a '
+-  "structure type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_zero_fill__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_fixtures_are_clean (__main__.PartDWrittenPartTests.test_the_fixtures_are_clean) (name='emitted_written_kept')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12889, in test_the_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:43: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:43: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:43: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:131: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_fixtures_are_clean (__main__.PartDWrittenPartTests.test_the_fixtures_are_clean) (name='emitted_written_twice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12889, in test_the_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:43: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:43: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:43: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:212: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_ghost_pointer_is_taken_in_two_shapes_only (__main__.PartDWrittenPartTests.test_the_ghost_pointer_is_taken_in_two_shapes_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 13030, in test_the_ghost_pointer_is_taken_in_two_shapes_only
+    self.assertEqual(self.problems(text, mp), [], name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:56: the rows of `p_ptr__0` in `f_f[466 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:56: the rows of `p_ptr__0` in `f_free__0` are read under a structure type's table, and no type witness entry names `p_ptr__0` (`// cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of `f_free__0`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:56: the rows of `p_ptr__0` in `f_free__0` are read under a structure '
+-  "type's table, and no type witness entry names `p_ptr__0` (`// "
+-  'cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_free__0`; decision 0064 item 17)',
+-  't.vpr:335: the rows of `p_ptr__0` in `f_free__0__wf` are read under a '
+-  "structure type's table, and no type witness entry names `p_ptr__0` (`// "
+-  'cerastes:struct-types p_ptr__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_free__0__wf`; decision 0064 item 17)'] : loop_owner_global
+
+======================================================================
+FAIL: test_the_values_kept_of_a_guarded_atom_are_under_its_guard (__main__.PartDWrittenPartTests.test_the_values_kept_of_a_guarded_atom_are_under_its_guard)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 12985, in test_the_values_kept_of_a_guarded_atom_are_under_its_guard
+    self.assertEqual(self.problems(text, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:43: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:43: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:43: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:186: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_group_is_clean (__main__.PartEBoolLeafUnknownTests.test_the_real_group_is_clean)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17538, in test_the_real_group_is_clean
+    self.assertEqual(self.in_start(lines, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:46: the rows of `GB_g__0` in `prog[210 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:46: the rows of `GB_g__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_g__0` (`// cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:46: the rows of `GB_g__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_g__0` (`// "
+-  'cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_c_level_units_are_clean (__main__.PartECLevelStructTTests.test_the_real_c_level_units_are_clean) (name='real_ct_t_none_owns')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17743, in test_the_real_c_level_units_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:58: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:58: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:58: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:139: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_c_level_units_are_clean (__main__.PartECLevelStructTTests.test_the_real_c_level_units_are_clean) (name='real_ct_t_none_reads')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17743, in test_the_real_c_level_units_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:58: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:58: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:58: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:139: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_c_level_units_are_clean (__main__.PartECLevelStructTTests.test_the_real_c_level_units_are_clean) (name='real_ct_gt_none')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17743, in test_the_real_c_level_units_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:57: the rows of `GB_gt__0` in `pro[724 chars]17)"] != []
+
+First list contains 3 additional elements.
+First extra element 0:
+"t.vpr:57: the rows of `GB_gt__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gt__0` (`// cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
+Diff is 839 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_real_c_level_units_are_clean (__main__.PartECLevelStructTTests.test_the_real_c_level_units_are_clean) (name='real_ct_ct_member_copy')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17743, in test_the_real_c_level_units_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:79: the rows of `p_p__0` in `f_cp_[446 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:79: the rows of `p_p__0` in `f_cp__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_cp__0`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:79: the rows of `p_p__0` in `f_cp__0` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_cp__0`; decision 0064 item 17)',
+-  't.vpr:346: the rows of `p_p__0` in `f_cp__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_cp__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_c_level_units_are_clean (__main__.PartECLevelStructTTests.test_the_real_c_level_units_are_clean) (name='real_ct_g05')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17743, in test_the_real_c_level_units_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:60: the rows of `GB_gv__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:60: the rows of `GB_gv__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gv__0` (`// cerastes:struct-types GB_gv__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:60: the rows of `GB_gv__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gv__0` (`// "
+-  'cerastes:struct-types GB_gv__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_clauses_are_clean (__main__.PartECellAtomLeafCountTests.test_the_real_clauses_are_clean)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17577, in test_the_real_clauses_are_clean
+    self.assertEqual(self.problems(lines, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:91: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:91: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:91: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:199: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_and_their_two_allocation_units_are_clean (__main__.PartECellConjunctTieTests.test_the_real_fixtures_and_their_two_allocation_units_are_clean) (name='real_mmp_cell_atom_read')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16768, in test_the_real_fixtures_and_their_two_allocation_units_are_clean
+    self.assertEqual(self.problems(lines, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:68: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:68: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:68: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:168: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_and_their_two_allocation_units_are_clean (__main__.PartECellConjunctTieTests.test_the_real_fixtures_and_their_two_allocation_units_are_clean) (name='real_mmp_cell_atom_result')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16768, in test_the_real_fixtures_and_their_two_allocation_units_are_clean
+    self.assertEqual(self.problems(lines, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:84: the rows of `res` in `f_mk__1`[427 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:84: the rows of `res` in `f_mk__1` are read under a structure type's table, and no type witness entry names `res` (`// cerastes:struct-types res=struct_<id>_<tag>` at the end of the head of `f_mk__1`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:84: the rows of `res` in `f_mk__1` are read under a structure type's "
+-  'table, and no type witness entry names `res` (`// cerastes:struct-types '
+-  'res=struct_<id>_<tag>` at the end of the head of `f_mk__1`; decision 0064 '
+-  'item 17)',
+-  't.vpr:91: the rows of `res` in `f_mk__1__wf` are read under a structure '
+-  "type's table, and no type witness entry names `res` (`// "
+-  'cerastes:struct-types res=struct_<id>_<tag>` at the end of the head of '
+-  '`f_mk__1__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartECopyLeafTests.test_the_real_fixtures_are_clean) (name='real_scopy_range')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16680, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:65: the rows of `p_p__0` in `f_cp_[446 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:65: the rows of `p_p__0` in `f_cp__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_cp__0`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:65: the rows of `p_p__0` in `f_cp__0` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_cp__0`; decision 0064 item 17)',
+-  't.vpr:163: the rows of `p_p__0` in `f_cp__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_cp__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_copies_and_the_pointer_form_rows_over_such_a_local_are_clean (__main__.PartECopySourceRootTests.test_the_real_copies_and_the_pointer_form_rows_over_such_a_local_are_clean) (name='real_scopy_range')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17503, in test_the_real_copies_and_the_pointer_form_rows_over_such_a_local_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:65: the rows of `p_p__0` in `f_cp_[446 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:65: the rows of `p_p__0` in `f_cp__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_cp__0`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:65: the rows of `p_p__0` in `f_cp__0` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_cp__0`; decision 0064 item 17)',
+-  't.vpr:163: the rows of `p_p__0` in `f_cp__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_cp__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_copies_and_the_pointer_form_rows_over_such_a_local_are_clean (__main__.PartECopySourceRootTests.test_the_real_copies_and_the_pointer_form_rows_over_such_a_local_are_clean) (name='real_gtsarr_copy_constant_distinct')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17503, in test_the_real_copies_and_the_pointer_form_rows_over_such_a_local_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:79: the rows of `GB_gt__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:79: the rows of `GB_gt__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gt__0` (`// cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:79: the rows of `GB_gt__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gt__0` (`// "
+-  'cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_copies_and_the_pointer_form_rows_over_such_a_local_are_clean (__main__.PartECopySourceRootTests.test_the_real_copies_and_the_pointer_form_rows_over_such_a_local_are_clean) (name='real_tsarr_copy_through_a_pointer')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17503, in test_the_real_copies_and_the_pointer_form_rows_over_such_a_local_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:79: the rows of `p_p__0` in `f_cp_[446 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:79: the rows of `p_p__0` in `f_cp__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_cp__0`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:79: the rows of `p_p__0` in `f_cp__0` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_cp__0`; decision 0064 item 17)',
+-  't.vpr:189: the rows of `p_p__0` in `f_cp__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_cp__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_an_ensures_conjunct_that_differs_from_the_requires_row_is_refused (__main__.PartEEnsuresCellClauseTieTests.test_an_ensures_conjunct_that_differs_from_the_requires_row_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17609, in test_an_ensures_conjunct_that_differs_from_the_requires_row_is_refused
+    self.assertEqual(self.problems(lines, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:68: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:68: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:68: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:168: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_cell_atoms_conjunct_of_a_structure_whose_member_array_holds_structures_is_refused (__main__.PartEMatrixMemberContractTests.test_the_cell_atoms_conjunct_of_a_structure_whose_member_array_holds_structures_is_refused)
+Question 374 (ruling, part ii), what is measurable before 3c-4 emits real text: a cell atom `owns(p->n)` on `struct T { struct P v[2]; int n; }` (a member array of STRUCTURES, count 1 in
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15965, in test_the_cell_atoms_conjunct_of_a_structure_whose_member_array_holds_structures_is_refused
+    self.assertTrue(probs and all("owns_block" in p for p in probs), probs)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ["t.vpr:47: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the range `exhale` and item 8's loop conjuncts (and `domain Block`'s axioms) and decision 0060 item 16's range-atom rows (the quantifiers of a method's `requires` and `ensures` and their pure `assert` rows): a conjunct of an `owns_block` clause holds a quantifier that is neither a row nor the block clause of a pointer its closure reaches", "t.vpr:49: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the range `exhale` and item 8's loop conjuncts (and `domain Block`'s axioms) and decision 0060 item 16's range-atom rows (the quantifiers of a method's `requires` and `ensures` and their pure `assert` rows): a conjunct of an `owns_block` clause holds a quantifier that is neither a row nor the block clause of a pointer its closure reaches", "t.vpr:76: the rows of `p_p__0` in `f_f__0__wf` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0__wf`; decision 0064 item 17)"]
+
+======================================================================
+FAIL: test_the_cell_atoms_well_formedness_conjunct_stands_in_no_other_place (__main__.PartEMatrixMemberContractTests.test_the_cell_atoms_well_formedness_conjunct_stands_in_no_other_place) (label="the declared function's trusted contract is clean")
+Question 374, condition 2: the conjunct as a clause of its own (a `requires`, an `ensures`), as an `assert` of a body, and inside the clauses of a trusted internal allocation method
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15914, in test_the_cell_atoms_well_formedness_conjunct_stands_in_no_other_place
+    self.assertEqual(self.problems(*self.pair("real_mmp_cell_atom_result")), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:84: the rows of `res` in `f_mk__1`[427 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:84: the rows of `res` in `f_mk__1` are read under a structure type's table, and no type witness entry names `res` (`// cerastes:struct-types res=struct_<id>_<tag>` at the end of the head of `f_mk__1`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:84: the rows of `res` in `f_mk__1` are read under a structure type's "
+-  'table, and no type witness entry names `res` (`// cerastes:struct-types '
+-  'res=struct_<id>_<tag>` at the end of the head of `f_mk__1`; decision 0064 '
+-  'item 17)',
+-  't.vpr:91: the rows of `res` in `f_mk__1__wf` are read under a structure '
+-  "type's table, and no type witness entry names `res` (`// "
+-  'cerastes:struct-types res=struct_<id>_<tag>` at the end of the head of '
+-  '`f_mk__1__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_conjunct_in_a_declared_functions_trusted_contract_has_the_types_own_counts (__main__.PartEMatrixMemberContractTests.test_the_conjunct_in_a_declared_functions_trusted_contract_has_the_types_own_counts)
+Question 374 (ruling, part 2): in the declared method `mk` (the result's cell atom, `real_mmp_cell_atom_result`) the conjunct on the result `res` is accepted only with the type's own
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15942, in test_the_conjunct_in_a_declared_functions_trusted_contract_has_the_types_own_counts
+    self.assertEqual(self.problems(text, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:84: the rows of `res` in `f_mk__1`[427 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:84: the rows of `res` in `f_mk__1` are read under a structure type's table, and no type witness entry names `res` (`// cerastes:struct-types res=struct_<id>_<tag>` at the end of the head of `f_mk__1`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:84: the rows of `res` in `f_mk__1` are read under a structure type's "
+-  'table, and no type witness entry names `res` (`// cerastes:struct-types '
+-  'res=struct_<id>_<tag>` at the end of the head of `f_mk__1`; decision 0064 '
+-  'item 17)',
+-  't.vpr:91: the rows of `res` in `f_mk__1__wf` are read under a structure '
+-  "type's table, and no type witness entry names `res` (`// "
+-  'cerastes:struct-types res=struct_<id>_<tag>` at the end of the head of '
+-  '`f_mk__1__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_matrix_pairs_are_reset_for_every_unit (__main__.PartEMatrixMemberContractTests.test_the_matrix_pairs_are_reset_for_every_unit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15973, in test_the_matrix_pairs_are_reset_for_every_unit
+    self.assertEqual(self.problems(text, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:67: the rows of `p_p__0` in `f_put[450 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:67: the rows of `p_p__0` in `f_put__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_put__0`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:67: the rows of `p_p__0` in `f_put__0` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_put__0`; decision 0064 item 17)',
+-  't.vpr:172: the rows of `p_p__0` in `f_put__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_put__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartEMatrixMemberContractTests.test_the_real_fixtures_are_clean) (name='real_mmp_owns_member_call')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15589, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:67: the rows of `p_p__0` in `f_put[450 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:67: the rows of `p_p__0` in `f_put__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_put__0`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:67: the rows of `p_p__0` in `f_put__0` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_put__0`; decision 0064 item 17)',
+-  't.vpr:172: the rows of `p_p__0` in `f_put__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_put__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartEMatrixMemberContractTests.test_the_real_fixtures_are_clean) (name='real_mmp_reads_write')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15589, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:129: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartEMatrixMemberContractTests.test_the_real_fixtures_are_clean) (name='real_gu_call_owns_member')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15589, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `GB_gu__0` in `pro[1225 chars]17)"] != []
+
+First list contains 5 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `GB_gu__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gu__0` (`// cerastes:struct-types GB_gu__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
+Diff is 1382 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartEMatrixMemberContractTests.test_the_real_fixtures_are_clean) (name='real_gu_contract_global')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15589, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:44: the rows of `GB_gu__0` in `pro[1499 chars]17)"] != []
+
+First list contains 6 additional elements.
+First extra element 0:
+"t.vpr:44: the rows of `GB_gu__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gu__0` (`// cerastes:struct-types GB_gu__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
+Diff is 1677 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartEMatrixMemberContractTests.test_the_real_fixtures_are_clean) (name='real_gu_main_read')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15589, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `GB_gu__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `GB_gu__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gu__0` (`// cerastes:struct-types GB_gu__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:45: the rows of `GB_gu__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gu__0` (`// "
+-  'cerastes:struct-types GB_gu__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartEMatrixMemberContractTests.test_the_real_fixtures_are_clean) (name='real_gu_unknown_cells')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15589, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `GB_gu__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `GB_gu__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gu__0` (`// cerastes:struct-types GB_gu__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:45: the rows of `GB_gu__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gu__0` (`// "
+-  'cerastes:struct-types GB_gu__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartEMatrixMemberContractTests.test_the_real_fixtures_are_clean) (name='real_gu_loop_main_reads')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15589, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `GB_gu__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `GB_gu__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gu__0` (`// cerastes:struct-types GB_gu__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:45: the rows of `GB_gu__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gu__0` (`// "
+-  'cerastes:struct-types GB_gu__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartEMatrixMemberContractTests.test_the_real_fixtures_are_clean) (name='real_mmp_nested_owns_star')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15589, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:58: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:58: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:58: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:154: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartEMatrixMemberContractTests.test_the_real_fixtures_are_clean) (name='real_mmp_nested_owns_u')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15589, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:58: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:58: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:58: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:134: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartEMatrixMemberContractTests.test_the_real_fixtures_are_clean) (name='real_mmp_nested_reads')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15589, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:58: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:58: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:58: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:116: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartEMatrixMemberContractTests.test_the_real_fixtures_are_clean) (name='real_mmp_cell_atom_read')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15589, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:68: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:68: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:68: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:168: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_place_of_a_nested_matrix_member_of_a_local_structure_runs_over_the_members_own_counts (__main__.PartEMatrixMemberPlaceTests.test_the_place_of_a_nested_matrix_member_of_a_local_structure_runs_over_the_members_own_counts)
+Decision 0064 items 5, 6 and 17 (the C-level nested pair, tests/memory/matrix_member_nested.c): `struct V { struct U u; int k; }` with `struct U { int n; int m[2][3]; }`, a local V from
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 15276, in test_the_place_of_a_nested_matrix_member_of_a_local_structure_runs_over_the_members_own_counts
+    self.assertEqual(self.problems(text, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:58: the rows of `p_p__0` in `f_wri[1518 chars]17)"] != []
+
+First list contains 6 additional elements.
+First extra element 0:
+"t.vpr:58: the rows of `p_p__0` in `f_write_all__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_write_all__0`; decision 0064 item 17)"
+
+Diff is 1696 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_a_nested_by_value_array_member_keeps_its_own_count_beside_an_allocation_with_an_array_leaf (__main__.PartEMixedUnitTests.test_a_nested_by_value_array_member_keeps_its_own_count_beside_an_allocation_with_an_array_leaf)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17706, in test_a_nested_by_value_array_member_keeps_its_own_count_beside_an_allocation_with_an_array_leaf
+    self.assertEqual(self.problems(lines, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:58: the rows of `p_p__0` in `f_wri[1518 chars]17)"] != []
+
+First list contains 6 additional elements.
+First extra element 0:
+"t.vpr:58: the rows of `p_p__0` in `f_write_all__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_write_all__0`; decision 0064 item 17)"
+
+Diff is 1696 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_real_group_is_clean (__main__.PartENestedMatrixGlobalGroupTests.test_the_real_group_is_clean)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17647, in test_the_real_group_is_clean
+    self.assertEqual(self.in_start(lines, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:60: the rows of `GB_gv__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:60: the rows of `GB_gv__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gv__0` (`// cerastes:struct-types GB_gv__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:60: the rows of `GB_gv__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gv__0` (`// "
+-  'cerastes:struct-types GB_gv__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartESarrGlobalTests.test_the_real_fixtures_are_clean) (name='real_gsarr_main_read')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16438, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:44: the rows of `GB_g__0` in `prog[210 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_g__0` (`// cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_g__0` (`// "
+-  'cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartESarrGlobalTests.test_the_real_fixtures_are_clean) (name='real_gsarr_unknown_cells_fail')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16438, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:44: the rows of `GB_g__0` in `prog[210 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_g__0` (`// cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_g__0` (`// "
+-  'cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartESarrGlobalTests.test_the_real_fixtures_are_clean) (name='real_gsarr_loop_reads')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16438, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:44: the rows of `GB_g__0` in `prog[210 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_g__0` (`// cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_g__0` (`// "
+-  'cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartESarrGlobalTests.test_the_real_fixtures_are_clean) (name='real_gsarr_call_owns')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16438, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:44: the rows of `GB_g__0` in `prog[719 chars]17)"] != []
+
+First list contains 3 additional elements.
+First extra element 0:
+"t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_g__0` (`// cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
+Diff is 834 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartESarrGlobalTests.test_the_real_fixtures_are_clean) (name='real_gsarr_static_local')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16438, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:44: the rows of `GB_f__g__0` in `p[742 chars]17)"] != []
+
+First list contains 3 additional elements.
+First extra element 0:
+"t.vpr:44: the rows of `GB_f__g__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_f__g__0` (`// cerastes:struct-types GB_f__g__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
+Diff is 857 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartESarrGlobalTests.test_the_real_fixtures_are_clean) (name='real_gsarr_contract_reads_keys')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16438, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:47: the rows of `GB_q__0` in `prog[714 chars]17)"] != []
+
+First list contains 3 additional elements.
+First extra element 0:
+"t.vpr:47: the rows of `GB_q__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_q__0` (`// cerastes:struct-types GB_q__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
+Diff is 829 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_rest_of_the_elements_the_list_does_not_reach_SYNTHETIC (__main__.PartESarrGlobalTests.test_the_rest_of_the_elements_the_list_does_not_reach_SYNTHETIC)
+No emitted text of the quantifiers after the listed elements exists yet (il176's cases list every element): the text below is `real_gsarr_main_read` with element 1's values replaced by the rests
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16639, in test_the_rest_of_the_elements_the_list_does_not_reach_SYNTHETIC
+    self.assertEqual(group_problems(build(1)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:44: the rows of `GB_g__0` in `prog[210 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_g__0` (`// cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_g__0` (`// "
+-  'cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_one_receivers_requires_at_one_type_and_ensures_at_the_other_is_refused (__main__.PartESrangeTests.test_one_receivers_requires_at_one_type_and_ensures_at_the_other_is_refused)
+The combination rule of `lint_vpr` (question 399, the coordinator's ruling): the runs over the tables of two structure types are combined by TIED GROUP (the declaration and the receiver of the line,
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16258, in test_one_receivers_requires_at_one_type_and_ensures_at_the_other_is_refused
+    self.assertEqual(self.problems(text, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:123: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartESrangeTests.test_the_real_fixtures_are_clean) (name='real_srange_code_rw')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16137, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:123: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartESrangeTests.test_the_real_fixtures_are_clean) (name='real_srange_call_forward')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16137, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `p_p__0` in `f_g__[932 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `p_p__0` in `f_g__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_g__0`; decision 0064 item 17)"
+
+Diff is 1068 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.PartESrangeTests.test_the_real_fixtures_are_clean) (name='real_srange_loop_keeps_the_range')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16137, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:164: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states (__main__.PartESrangeTests.test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states) (label='another count')
+Record 0064 item 17, the table keyed by TYPE (the lint step of the fourth session; it replaces instance 7's pin of the collision, report 15b, question 3 (a), which pinned that
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16237, in test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states
+    self.assertEqual(self.problems(text, mp), [], label)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:123: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)'] : another count
+
+======================================================================
+FAIL: test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states (__main__.PartESrangeTests.test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states) (label='another field')
+Record 0064 item 17, the table keyed by TYPE (the lint step of the fourth session; it replaces instance 7's pin of the collision, report 15b, question 3 (a), which pinned that
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16237, in test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states
+    self.assertEqual(self.problems(text, mp), [], label)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:123: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)'] : another field
+
+======================================================================
+FAIL: test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states (__main__.PartESrangeTests.test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states) (label='the same pair')
+Record 0064 item 17, the table keyed by TYPE (the lint step of the fourth session; it replaces instance 7's pin of the collision, report 15b, question 3 (a), which pinned that
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16237, in test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states
+    self.assertEqual(self.problems(text, mp), [], label)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:123: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)'] : the same pair
+
+======================================================================
+FAIL: test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states (__main__.PartESrangeTests.test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states) (label='another member key')
+Record 0064 item 17, the table keyed by TYPE (the lint step of the fourth session; it replaces instance 7's pin of the collision, report 15b, question 3 (a), which pinned that
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16237, in test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states
+    self.assertEqual(self.problems(text, mp), [], label)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:45: the rows of `p_p__0` in `f_f__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:45: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:123: the rows of `p_p__0` in `f_f__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_f__0__wf`; decision 0064 item 17)'] : another member key
+
+======================================================================
+FAIL: test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states (__main__.PartESrangeTests.test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states) (label='global: another count')
+Record 0064 item 17, the table keyed by TYPE (the lint step of the fourth session; it replaces instance 7's pin of the collision, report 15b, question 3 (a), which pinned that
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16248, in test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states
+    self.assertEqual(self.problems(*self.with_second_allocation(*args, name=name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:44: the rows of `GB_g__0` in `prog[210 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_g__0` (`// cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_g__0` (`// "
+-  'cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states (__main__.PartESrangeTests.test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states) (label='global: the same pair')
+Record 0064 item 17, the table keyed by TYPE (the lint step of the fourth session; it replaces instance 7's pin of the collision, report 15b, question 3 (a), which pinned that
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16248, in test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states
+    self.assertEqual(self.problems(*self.with_second_allocation(*args, name=name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:44: the rows of `GB_g__0` in `prog[210 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_g__0` (`// cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_g__0` (`// "
+-  'cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states (__main__.PartESrangeTests.test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states) (label='global: another member key')
+Record 0064 item 17, the table keyed by TYPE (the lint step of the fourth session; it replaces instance 7's pin of the collision, report 15b, question 3 (a), which pinned that
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16248, in test_two_allocations_that_state_one_member_with_two_pairs_lint_clean_when_the_viper_is_right_and_refuse_a_count_neither_states
+    self.assertEqual(self.problems(*self.with_second_allocation(*args, name=name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:44: the rows of `GB_g__0` in `prog[210 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_g__0` (`// cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:44: the rows of `GB_g__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_g__0` (`// "
+-  'cerastes:struct-types GB_g__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_two_receivers_of_two_types_in_one_method_each_clear_by_their_own_types_table (__main__.PartESrangeTests.test_two_receivers_of_two_types_in_one_method_each_clear_by_their_own_types_table)
+Record 0064 item 17, the legitimate two-receiver case of the table keyed by type (the fourth session's Task C; question 400): REAL text of `real_srange_two_receivers` (build/m4.5e1e2e/lint3/probes/p1.c,
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16288, in test_two_receivers_of_two_types_in_one_method_each_clear_by_their_own_types_table
+    self.assertEqual(self.problems(text, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:84: the rows of `p_p__0` in `f_two[441 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:84: the rows of `p_p__0` in `f_two__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_two__0`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:84: the rows of `p_p__0` in `f_two__0` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_two__0`; decision 0064 item 17)',
+-  't.vpr:85: the rows of `p_q__2` in `f_two__0` are read under a structure '
+-  "type's table, and no type witness entry names `p_q__2` (`// "
+-  'cerastes:struct-types p_q__2=struct_<id>_<tag>` at the end of the head of '
+-  '`f_two__0`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_contracts_are_clean_at_every_row_of_the_method (__main__.PartETsarrContractTests.test_the_real_contracts_are_clean_at_every_row_of_the_method) (name='real_tsarr_reads_write_fail')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16976, in test_the_real_contracts_are_clean_at_every_row_of_the_method
+    self.assertEqual(self.in_method(lines, mp, header), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:59: the rows of `p_p__0` in `f_pee[199 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:59: the rows of `p_p__0` in `f_peek__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_peek__0`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:59: the rows of `p_p__0` in `f_peek__0` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_peek__0`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_contracts_are_clean_at_every_row_of_the_method (__main__.PartETsarrContractTests.test_the_real_contracts_are_clean_at_every_row_of_the_method) (name='real_gtsarr_call_owns')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16976, in test_the_real_contracts_are_clean_at_every_row_of_the_method
+    self.assertEqual(self.in_method(lines, mp, header), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:79: the rows of `GB_gt__0` in `f_p[208 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:79: the rows of `GB_gt__0` in `f_put__0` are read under a structure type's table, and no type witness entry names `GB_gt__0` (`// cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:79: the rows of `GB_gt__0` in `f_put__0` are read under a structure '
+-  "type's table, and no type witness entry names `GB_gt__0` (`// "
+-  'cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_contracts_are_clean_at_every_row_of_the_method (__main__.PartETsarrContractTests.test_the_real_contracts_are_clean_at_every_row_of_the_method) (name='real_tsarr_contract_read_result')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 16976, in test_the_real_contracts_are_clean_at_every_row_of_the_method
+    self.assertEqual(self.in_method(lines, mp, header), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:59: the rows of `p_p__0` in `f_f__[424 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:59: the rows of `p_p__0` in `f_f__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:59: the rows of `p_p__0` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)',
+-  "t.vpr:84: the rows of `res` in `f_f__0` are read under a structure type's "
+-  'table, and no type witness entry names `res` (`// cerastes:struct-types '
+-  'res=struct_<id>_<tag>` at the end of the head of `f_f__0`; decision 0064 '
+-  'item 17)']
+
+======================================================================
+FAIL: test_two_allocations_that_state_one_leaf_with_two_triples_lint_clean_when_the_rows_are_right_and_refuse_a_count_neither_states (__main__.PartETsarrContractTests.test_two_allocations_that_state_one_leaf_with_two_triples_lint_clean_when_the_rows_are_right_and_refuse_a_count_neither_states)
+Record 0064 item 17, the table keyed by TYPE (it replaces the pin of the collision: `element_array_members` leaves out a (member, leaf) that two allocations state with two triples, and every
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17055, in test_two_allocations_that_state_one_leaf_with_two_triples_lint_clean_when_the_rows_are_right_and_refuse_a_count_neither_states
+    self.assertEqual(self.in_method(same_l, same_mp, self.PEEK), [])  # the same triple twice: clean
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:59: the rows of `p_p__0` in `f_pee[199 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:59: the rows of `p_p__0` in `f_peek__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_peek__0`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:59: the rows of `p_p__0` in `f_peek__0` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_peek__0`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_copies_are_clean (__main__.PartETsarrCopyTests.test_the_real_copies_are_clean) (name='real_gtsarr_copy_constant_distinct')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17395, in test_the_real_copies_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:79: the rows of `GB_gt__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:79: the rows of `GB_gt__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gt__0` (`// cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:79: the rows of `GB_gt__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gt__0` (`// "
+-  'cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_copies_are_clean (__main__.PartETsarrCopyTests.test_the_real_copies_are_clean) (name='real_tsarr_copy_through_a_pointer')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17395, in test_the_real_copies_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:79: the rows of `p_p__0` in `f_cp_[446 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:79: the rows of `p_p__0` in `f_cp__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_cp__0`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:79: the rows of `p_p__0` in `f_cp__0` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_cp__0`; decision 0064 item 17)',
+-  't.vpr:189: the rows of `p_p__0` in `f_cp__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_cp__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_a_second_allocation_that_states_the_leaf_with_other_counts_leaves_the_group_clean_and_refuses_a_count_neither_states (__main__.PartETsarrGlobalGroupTests.test_a_second_allocation_that_states_the_leaf_with_other_counts_leaves_the_group_clean_and_refuses_a_count_neither_states)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17190, in test_a_second_allocation_that_states_the_leaf_with_other_counts_leaves_the_group_clean_and_refuses_a_count_neither_states
+    self.assertEqual(self.in_start(same_l, same_mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:59: the rows of `GB_gt__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:59: the rows of `GB_gt__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gt__0` (`// cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:59: the rows of `GB_gt__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gt__0` (`// "
+-  'cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_groups_are_clean (__main__.PartETsarrGlobalGroupTests.test_the_real_groups_are_clean) (name='real_gtsarr_main_read')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17110, in test_the_real_groups_are_clean
+    self.assertEqual(self.in_start(lines, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:59: the rows of `GB_gt__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:59: the rows of `GB_gt__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gt__0` (`// cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:59: the rows of `GB_gt__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gt__0` (`// "
+-  'cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_groups_are_clean (__main__.PartETsarrGlobalGroupTests.test_the_real_groups_are_clean) (name='real_gtsarr_unknown_fail')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17110, in test_the_real_groups_are_clean
+    self.assertEqual(self.in_start(lines, mp), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:59: the rows of `GB_gt__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:59: the rows of `GB_gt__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gt__0` (`// cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:59: the rows of `GB_gt__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gt__0` (`// "
+-  'cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_a_second_allocation_that_states_the_global_groups_leaf_with_other_counts_leaves_the_group_and_its_place_clean (__main__.PartETsarrPlaceTests.test_a_second_allocation_that_states_the_global_groups_leaf_with_other_counts_leaves_the_group_and_its_place_clean)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17344, in test_a_second_allocation_that_states_the_global_groups_leaf_with_other_counts_leaves_the_group_and_its_place_clean
+    self.assertEqual(self.problems(lines, mp), [])  # the same triple twice: clean
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:59: the rows of `GB_gt__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:59: the rows of `GB_gt__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gt__0` (`// cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:59: the rows of `GB_gt__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gt__0` (`// "
+-  'cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_places_are_clean (__main__.PartETsarrPlaceTests.test_the_real_places_are_clean) (name='real_gtsarr_loop_reads')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17238, in test_the_real_places_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:59: the rows of `GB_gt__0` in `pro[213 chars]17)"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"t.vpr:59: the rows of `GB_gt__0` in `program_start` are read under a structure type's table, and no type witness entry names `GB_gt__0` (`// cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of `program_start`; decision 0064 item 17)"
+
++ []
+- ['t.vpr:59: the rows of `GB_gt__0` in `program_start` are read under a '
+-  "structure type's table, and no type witness entry names `GB_gt__0` (`// "
+-  'cerastes:struct-types GB_gt__0=struct_<id>_<tag>` at the end of the head of '
+-  '`program_start`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_places_are_clean (__main__.PartETsarrPlaceTests.test_the_real_places_are_clean) (name='real_tsarr_owns_call')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17238, in test_the_real_places_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:59: the rows of `p_p__0` in `f_g__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:59: the rows of `p_p__0` in `f_g__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_g__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:59: the rows of `p_p__0` in `f_g__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_g__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:266: the rows of `p_p__0` in `f_g__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_g__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.Slice4PointerWfTests.test_the_real_fixtures_are_clean) (name='real_dcopy_through_the_same_pointer')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17800, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:70: the rows of `p_p__0` in `f_g__[442 chars]17)"] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+"t.vpr:70: the rows of `p_p__0` in `f_g__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_g__0`; decision 0064 item 17)"
+
++ []
+- ["t.vpr:70: the rows of `p_p__0` in `f_g__0` are read under a structure type's "
+-  'table, and no type witness entry names `p_p__0` (`// cerastes:struct-types '
+-  'p_p__0=struct_<id>_<tag>` at the end of the head of `f_g__0`; decision 0064 '
+-  'item 17)',
+-  't.vpr:272: the rows of `p_p__0` in `f_g__0__wf` are read under a structure '
+-  "type's table, and no type witness entry names `p_p__0` (`// "
+-  'cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of '
+-  '`f_g__0__wf`; decision 0064 item 17)']
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.Slice4PointerWfTests.test_the_real_fixtures_are_clean) (name='real_dcopy_through_pointers')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17800, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:71: the rows of `p_p__0` in `f_g__[931 chars]17)"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"t.vpr:71: the rows of `p_p__0` in `f_g__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_g__0`; decision 0064 item 17)"
+
+Diff is 1067 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_the_real_fixtures_are_clean (__main__.Slice4PointerWfTests.test_the_real_fixtures_are_clean) (name='real_c_copy_ptr_c23')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/matt/cerastes-e1e2/lint/scripts/test_lint_viper.py", line 17800, in test_the_real_fixtures_are_clean
+    self.assertEqual(self.problems(*self.pair(name)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["t.vpr:69: the rows of `p_p__0` in `f_cop[1505 chars]17)"] != []
+
+First list contains 6 additional elements.
+First extra element 0:
+"t.vpr:69: the rows of `p_p__0` in `f_copy_ptr__0` are read under a structure type's table, and no type witness entry names `p_p__0` (`// cerastes:struct-types p_p__0=struct_<id>_<tag>` at the end of the head of `f_copy_ptr__0`; decision 0064 item 17)"
+
+Diff is 1683 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1448 tests in 184.717s
+
+FAILED (failures=111)

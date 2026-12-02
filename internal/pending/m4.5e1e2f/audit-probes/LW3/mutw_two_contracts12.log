@@ -1,0 +1,73 @@
+lint_mutate: rows present 3382, attributed to a method 3382
+lint_mutate: 43 files, 43 clean under the NEW lint (the rest are not mutated), scope contracts
+class                         mutants  clean(new)  refused@line  clean(base)  REGRESSIONS
+ensures-false                     516         161           144          161            0
+row-dropped                       516         223             0          223            0
+row-doubled                       516         130             5          130            0
+count-restated                    485          32           375           32            0
+clause-regrouped                  497           2           368            2            0
+clause-regrouped-equiv            272         270             0          270            0   (control)
+witness-entry-renamed             116          17            41           17            0
+witness-type-bogus                107          14             0           14            0
+witness-ref-bogus                 107           0           107            0            0
+witness-entry-dropped              80           9             0            9            0
+witness-entry-doubled             107           0           107            0            0
+witness-comment-dropped            67           6            19            6            0
+loaded-restated                    54          14            40           14            0
+witness-added-head                199           0           199            0            0
+witness-added-formal               42          30             0           30            0
+class                       method kind           mutants  clean(new)
+clause-regrouped            alloc_arr_row               4           0
+clause-regrouped            alloc_arr_struct           10           0
+clause-regrouped            alloc_struct_             114           1
+clause-regrouped            copy_arr_                   1           1
+clause-regrouped            f_                        214           0
+clause-regrouped            program_start             154           0
+clause-regrouped-equiv      alloc_arr_row               2           0
+clause-regrouped-equiv      alloc_arr_struct            5           5
+clause-regrouped-equiv      alloc_struct_             174         174
+clause-regrouped-equiv      copy_arr_                   1           1
+clause-regrouped-equiv      f_                         52          52
+clause-regrouped-equiv      program_start              38          38
+count-restated              alloc_arr_row               5           0
+count-restated              alloc_arr_struct           10           0
+count-restated              f_                        258          32
+count-restated              program_start             212           0
+ensures-false               alloc_arr_row               1           0
+ensures-false               alloc_arr_struct            6           0
+ensures-false               alloc_struct_             185           0
+ensures-false               copy_arr_                   1           0
+ensures-false               f_                        170         161
+ensures-false               program_start             153           0
+loaded-restated             f_                         52          14
+loaded-restated             program_start               2           0
+row-doubled                 alloc_arr_struct            4           0
+row-doubled                 alloc_struct_             132           0
+row-doubled                 copy_arr_                   2           0
+row-doubled                 f_                        246         130
+row-doubled                 program_start             132           0
+row-dropped                 alloc_arr_row               3           0
+row-dropped                 alloc_arr_struct            5           0
+row-dropped                 alloc_struct_             143          18
+row-dropped                 copy_arr_                   1           0
+row-dropped                 f_                        228         205
+row-dropped                 program_start             136           0
+witness-added-formal        f_                         34          22
+witness-added-formal        program_start               8           8
+witness-added-head          alloc_arr_row               4           0
+witness-added-head          alloc_arr_struct           12           0
+witness-added-head          alloc_struct_             179           0
+witness-added-head          copy_arr_                   4           0
+witness-comment-dropped     f_                         41           3
+witness-comment-dropped     program_start              26           3
+witness-entry-doubled       f_                         57           0
+witness-entry-doubled       program_start              50           0
+witness-entry-dropped       f_                         32           4
+witness-entry-dropped       program_start              48           5
+witness-entry-renamed       f_                         65           8
+witness-entry-renamed       program_start              51           9
+witness-ref-bogus           f_                         57           0
+witness-ref-bogus           program_start              50           0
+witness-type-bogus          f_                         57           7
+witness-type-bogus          program_start              50           7
+lint_mutate: regressions 0, clean mutants of expected classes 0

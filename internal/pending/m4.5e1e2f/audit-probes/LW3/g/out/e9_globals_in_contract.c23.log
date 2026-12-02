@@ -1,0 +1,5 @@
+"build/audit-LW3/g/e9_globals_in_contract.c", line 15: warning #550-D: variable "gq" was set but never used
+  static struct Q gq = {1, {2, 4}};
+                  ^
+
+build/audit-LW3/g/e9_globals_in_contract.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

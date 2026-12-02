@@ -1,0 +1,1 @@
+build/audit-LW/x/x2_body_load.c:19: error: lifetime: uses `p->q` after the object it points to may have ended

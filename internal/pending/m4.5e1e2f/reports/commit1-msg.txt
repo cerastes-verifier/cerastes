@@ -1,0 +1,43 @@
+M4.5e1e2 Part W: the type witness in the emitted Viper (record 0064 item 17, question 405; the owner's approval of the changed text, question 413) and the lint's proving tools
+
+The lowering writes `// cerastes:struct-types <ref>=struct_<id>_<tag> ...` at the end of the head line of every
+method built from a C function's parameters (its own method, its `__wf` method, a declaration) and of
+`program_start`, one entry per structure-pointer formal and result and per global or `static` local of structure
+type, from the VIR type. A Viper `function` gets none (question 430). The comment adds no line: every `.map` is
+byte-identical, and every changed `.vpr` differs from the base only by the comment (Flips W: 1437 regenerated test
+files and 726 VIR self-test files witness-only, 0 other; rejections.py --base identical). 13 self-test cases
+`e1e2w_*`, two-type units among them, pin each entry to its type.
+
+scripts/lint_viper.py reads each row group rooted at a formal, a result or a global under the table of the type
+the head names; a missing entry, a dropped comment, an entry naming no allocation where its group reads a table
+(measured by perturbing the allocations, question 432), a non-`Ref` root, a root named twice, an undeclared root, a
+malformed entry and the comment on any other line are refused (a dropped entry is not, in a unit whose row or
+matrix allocation of scalars states a length at the same member key: that group reads no table, as before Part W;
+question 440, for the owner); in a unit whose tables collide a witnessed group is cleared by the run of the
+variant that holds its entry's type (question 433: a clause that also required that run to hold the type of every
+pointer the group loads refused verified programs that the base lint accepts, found by audit rounds LW and LW2,
+and is withdrawn); a length fact is read at its own term's type; a bound local whose root has an entry takes its count from that type (question 436). A unit with two global
+arrays of structures of two element types now lints clean (the one pre-approved flip of the self-test), and a
+group stated at the other declared type's counts with its entry intact is refused (question 405), except as
+question 439 says. No amount,
+guard or kept-flag rule changed (question 357). The 79 fixtures that needed an entry have it (46 and 7 taken from
+the regeneration, 26 by hand and checked from source); the audit rounds' probes are pinned as fixtures, clean
+programs with refusing twins, and two admissions equal to the base lint (questions 439 and 440).
+
+scripts/lint_mutate.py (mutation classes over a .vpr, with a clean(base) column) and scripts/lintcmp.py (the set
+difference of two lints' problem lines over corpora) are committed with self-tests that check.sh runs. Proofs on
+this tree: lintcmp against the base lint, 0 real files newly refused over 11,287 files, newly clean only the
+two-type global units; nothing newly clean over the twelve kept audit corpora; lint_mutate --base, 0 regressions
+in every class; the plain lint, 0 problems.
+
+Six tests: tests/memory/lint_two_types_main.c and lint_two_types_atoms.c (verified, native-ok) and four error
+twins, each run once (under 60 s); a seventh twin over 120 s was withdrawn undecided (question 435). Record 0064
+item 17 has the rule, the lint's reading and what it does not do; internal/encoding.md section 6 and the developer
+guide follow. Audit round LW, read three times by a fresh auditor each (LW on the joined tree, LW2 and LW3 on each fix): no
+wrong program verifies and no internal error. LW and LW2 each found verified programs that this lint refused and
+the base lint accepted (question 433's withdrawn clause); LW3 found none, and corrected the record's account of
+what pins the run of the entry's type. Lint admissions equal to the base lint, pinned as tests and asked of the
+owner: a structure global's group in program_start restated with its own length fact at another count lints
+clean, in one-type and two-type units (question 439); rows over a bound local in the pointer form (438); a dropped
+entry beside a row or matrix allocation of scalars (440). Questions 429 to 437 were settled with the advisor
+(internal/handoff.md section 8).

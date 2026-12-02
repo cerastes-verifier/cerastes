@@ -1,0 +1,9 @@
+"build/audit-LW/x2/x8_owns_star_ptr_eq.c", line 19: error #3605: attribute "cerastes::invariant" requires an iteration statement
+        CERASTES_INVARIANT(0 <= i && i <= 3 && p->q == cerastes_old(p->q) && (i <= 2 || p->a[2] == 8))
+        ^
+
+"build/audit-LW/x2/x8_owns_star_ptr_eq.c", line 20: error #3605: attribute "cerastes::decreases" requires an iteration statement
+        CERASTES_DECREASES(3 - i)
+        ^
+
+2 errors detected in the compilation of "build/audit-LW/x2/x8_owns_star_ptr_eq.c".

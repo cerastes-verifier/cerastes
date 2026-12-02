@@ -1,0 +1,4 @@
+build/audit-LW/x/x5_wrong.c:18: error: postcondition: the postcondition of `both` may not hold
+build/audit-LW/x/x5_wrong.c:16: note: this is the postcondition
+build/audit-LW/x/x5_wrong.c:26: error: postcondition: the postcondition of `use` may not hold
+build/audit-LW/x/x5_wrong.c:22: note: this is the postcondition

@@ -1,0 +1,6 @@
+build/vpr: run 20261201T175001Z-68ebc483, 2 files expected
+PASS  tests/memory/negative/lint_two_types_main_index.c [c23]
+PASS  tests/memory/negative/lint_two_types_main_index.c [c++20]
+
+2 passed, 0 failed, 0 skipped
+box_lane: run 24s

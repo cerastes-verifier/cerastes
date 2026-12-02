@@ -1,0 +1,8 @@
+alloc_arr_struct_0_P | 
+alloc_arr_struct_1_Q | 
+alloc_struct_0_P | 
+alloc_struct_1_Q | 
+f_caller__1 | 
+f_caller__1__wf | 
+f_two__0 | cerastes:struct-types p_p__0=struct_0_P p_q__2=struct_1_Q
+f_two__0__wf | cerastes:struct-types p_p__0=struct_0_P p_q__2=struct_1_Q

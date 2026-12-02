@@ -1,0 +1,32 @@
+..............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................F...................................................................................................................................................................................................................................................................................................................................F.......................................
+======================================================================
+FAIL: test_one_receivers_requires_at_one_type_and_ensures_at_the_other_is_refused (__main__.PartESrangeTests.test_one_receivers_requires_at_one_type_and_ensures_at_the_other_is_refused)
+The combination rule of `lint_vpr` (question 399, the coordinator's ruling): the runs over the tables of two structure types are combined by TIED GROUP (the declaration and the receiver of the line,
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/cerastes/build/audit-LW3/weak1/scripts/test_lint_viper.py", line 16330, in test_one_receivers_requires_at_one_type_and_ensures_at_the_other_is_refused
+    self.assertTrue(self.problems("\n".join(both), mp))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [] is not true
+
+======================================================================
+FAIL: test_433_the_combine_clears_a_witnessed_group_by_the_run_of_its_entrys_type_only (__main__.WitnessTests.test_433_the_combine_clears_a_witnessed_group_by_the_run_of_its_entrys_type_only)
+The combine itself (question 433 without its loaded-type clause).  The weakening check of this change (the pinning removed: "any run clears") found NO real text that decides it: 88
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/cerastes/build/audit-LW3/weak1/scripts/test_lint_viper.py", line 18724, in test_433_the_combine_clears_a_witnessed_group_by_the_run_of_its_entrys_type_only
+    self.assertEqual(judged(run_a), [problem], "the run of the entry's type reported the group and another run's silence cleared it")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['t.vpr:64: scripted problem']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'t.vpr:64: scripted problem'
+
+- []
++ ['t.vpr:64: scripted problem'] : the run of the entry's type reported the group and another run's silence cleared it
+
+----------------------------------------------------------------------
+Ran 1482 tests in 241.133s
+
+FAILED (failures=2)

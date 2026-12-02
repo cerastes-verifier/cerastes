@@ -1,0 +1,4 @@
+build/audit-LW3/e/e2_three_types_global.c:23: error: overflow: signed `int` addition may overflow
+build/audit-LW3/e/e2_three_types_global.c:23: error: postcondition: the postcondition of `fra` may not hold
+build/audit-LW3/e/e2_three_types_global.c:21: note: this is the postcondition
+build/audit-LW3/e/e2_three_types_global.c:33: error: check: this `check` may not hold

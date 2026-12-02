@@ -1,0 +1,14 @@
+build/vpr: run 20261201T174911Z-b594c273, 2 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  tests/memory/lint_two_types_main.c [c23]
+PASS  tests/memory/lint_two_types_main.c [c++20]
+PASS  tests/memory/lint_two_types_main.c [c23] native-ok: clang
+PASS  tests/memory/lint_two_types_main.c [c23] native-ok: GCC
+PASS  tests/memory/lint_two_types_main.c [c++20] native-ok: clang
+PASS  tests/memory/lint_two_types_main.c [c++20] native-ok: GCC
+
+10 passed, 0 failed, 0 skipped, native-ok runs: clang 2, GCC 2
+box_lane: run 22s

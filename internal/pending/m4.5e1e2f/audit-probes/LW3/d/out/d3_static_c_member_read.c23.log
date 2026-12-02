@@ -1,0 +1,2 @@
+build/audit-LW3/d/d3_static_c_member_read.c:22: error: postcondition: the postcondition of `fra` may not hold
+build/audit-LW3/d/d3_static_c_member_read.c:20: note: this is the postcondition

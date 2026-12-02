@@ -1,0 +1,1 @@
+build/audit-LW3/f/e8b_owns_beside_range_call.c: verified (3 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

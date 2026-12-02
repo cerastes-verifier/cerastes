@@ -1,0 +1,4 @@
+corpus build/e1e2f-j1-regen: files 7643; base 60 problem lines, new 0; new-not-in-base 0; gone 60 (guard 24, other 36); files newly refused 0; files newly clean 12
+corpus build/e1e2f-j1-vir: files 3643; base 20 problem lines, new 0; new-not-in-base 0; gone 20 (guard 8, other 12); files newly refused 0; files newly clean 4
+lintcmp: TOTAL files 11286, newly refused files 0, new-not-in-base lines 0, gone lines 80
+box_lane: run 123s

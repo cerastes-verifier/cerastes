@@ -1,0 +1,26 @@
+lint_step/real_five_global_shapes_g2 | mode c++20 | methods compared 4 (witnessed: fixture 1, emission 1) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+lint_step/real_gelem_copy_global_source | mode c23 | methods compared 4 (witnessed: fixture 1, emission 1) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+lint_step/real_gelem_copy_member_from_global | mode c23 | methods compared 5 (witnessed: fixture 1, emission 1) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+lint_step/real_gmatrix_beside_a4 | mode c23 | methods compared 4 (witnessed: fixture 1, emission 1) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+lint_step/real_onetable_f2 | mode c23 | methods compared 3 (witnessed: fixture 1, emission 1) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+lint_step/real_plain_atom_l2 | mode c23 | methods compared 5 (witnessed: fixture 4, emission 4) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+lint_step/real_twotable_f1 | mode c23 | methods compared 4 (witnessed: fixture 1, emission 1) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+lint_step/real_twotypes_e1 | mode c23 | methods compared 4 (witnessed: fixture 1, emission 1) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+lint_step/real_twotypes_e2 | mode c23 | methods compared 4 (witnessed: fixture 1, emission 1) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+part_d/emitted_owner_reassigned | mode c23 | methods compared 8 (witnessed: fixture 4, emission 4) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+part_d/emitted_written_guarded | mode c23 | methods compared 3 (witnessed: fixture 2, emission 2) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+part_d/emitted_written_guarded_kept | mode c23 | methods compared 3 (witnessed: fixture 2, emission 2) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+part_d/emitted_written_kept | mode c23 | methods compared 3 (witnessed: fixture 2, emission 2) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+part_d/emitted_written_twice | mode c23 | methods compared 3 (witnessed: fixture 2, emission 2) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+part_e/real_ct_ct_member_copy | mode c23 | methods compared 6 (witnessed: fixture 2, emission 2) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+part_e/real_ct_g05 | mode c23 | methods compared 4 (witnessed: fixture 1, emission 1) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+part_e/real_ct_gt_none | mode c23 | methods compared 5 (witnessed: fixture 1, emission 1) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+part_e/real_ct_t_none_owns | mode c23 | methods compared 4 (witnessed: fixture 2, emission 2) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+part_e/real_ct_t_none_reads | mode c23 | methods compared 4 (witnessed: fixture 2, emission 2) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+part_e/real_gu_contract_global | mode c23 | methods compared 5 (witnessed: fixture 1, emission 1) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: no (25 differing lines)
+part_e/real_mmp_cell_atom_result | mode c23 | methods compared 5 (witnessed: fixture 2, emission 2) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+part_e/real_mmp_cell_atom_struct_array | mode c23 | methods compared 3 (witnessed: fixture 2, emission 2) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes
+part_e/real_mmp_nested_owns_star | mode c23 | methods compared 4 (witnessed: fixture 2, emission 2) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: no (4 differing lines)
+part_e/real_mmp_nested_owns_u | mode c23 | methods compared 4 (witnessed: fixture 2, emission 2) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: no (4 differing lines)
+part_e/real_mmp_nested_reads | mode c23 | methods compared 4 (witnessed: fixture 2, emission 2) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: no (4 differing lines)
+part_e/real_srange_two_receivers | mode c23 | methods compared 8 (witnessed: fixture 2, emission 2) | entries equal: yes | only-in-fixture [] only-in-emission [] | strip-equal: yes

@@ -1,0 +1,8 @@
+alloc_struct_0_S | 
+f_calloc__2 | cerastes:struct-types res=struct_0_S
+f_calloc__2__wf | cerastes:struct-types res=struct_0_S
+f_f__0 | 
+f_f__0__wf | 
+f_free__1 | cerastes:struct-types p_ptr__0=struct_0_S
+f_free__1__wf | cerastes:struct-types p_ptr__0=struct_0_S
+program_start | 

@@ -1,0 +1,5 @@
+"build/audit-LW3/ps/p2_matrix_struct_then_a.c", line 21: warning #550-D: variable "ga" was set but never used
+  static struct A ga;
+                  ^
+
+build/audit-LW3/ps/p2_matrix_struct_then_a.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

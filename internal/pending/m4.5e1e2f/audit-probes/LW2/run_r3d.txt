@@ -1,0 +1,2 @@
+r3d_no_cross c23 rc=0 | base: lint_viper: 1 files clean | lint42: lint_viper: 1 problems in 1 files | build/audit-LW2/r3/r3d_no_cross.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declare
+r3d_no_cross c++20 rc=0 | base: lint_viper: 1 files clean | lint42: lint_viper: 1 problems in 1 files | build/audit-LW2/r3/r3d_no_cross.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declare

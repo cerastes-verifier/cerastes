@@ -1,0 +1,19 @@
+files with a witnessed-root bound-local typing: 423
+files where a witnessed typing AND a consult both happen: 32
+build/e1e2f-j1-regen/tests/long/memory/negative/matrix_value_copy_ptr_two_wrong.c.c++20.vpr [('f_copy_ptr_wrong__0', 'p_p__0', 'struct_0_U'), ('f_copy_ptr_wrong__0', 'p_q__1', 'struct_0_U')]
+build/e1e2f-j1-regen/tests/long/memory/negative/matrix_value_copy_ptr_two_wrong.c.c23.vpr [('f_copy_ptr_wrong__0', 'p_p__0', 'struct_0_U'), ('f_copy_ptr_wrong__0', 'p_q__1', 'struct_0_U')]
+build/e1e2f-j1-regen/tests/memory/array_rows_struct_elem_copy_range.c.c++20.vpr [('f_from_reads__2', 'p_d__0', 'struct_0_W')]
+build/e1e2f-j1-regen/tests/memory/array_rows_struct_elem_copy_range.c.c23.vpr [('f_from_reads__2', 'p_d__0', 'struct_0_W')]
+build/e1e2f-j1-regen/tests/memory/array_rows_struct_elem_member_copy.c.c++20.vpr [('f_through_pointer__1', 'p_p__0', 'struct_1_T')]
+build/e1e2f-j1-regen/tests/memory/array_rows_struct_elem_member_copy.c.c23.vpr [('f_through_pointer__1', 'p_p__0', 'struct_1_T')]
+build/e1e2f-j1-regen/tests/memory/matrix_value_copy_ptr.c.c++20.vpr [('f_copy_ptr__0', 'p_p__0', 'struct_0_U'), ('f_copy_ptr__0', 'p_q__1', 'struct_0_U'), ('f_self_ptr__1', 'p_p__0', 'struct_0_U')]
+build/e1e2f-j1-regen/tests/memory/matrix_value_copy_ptr.c.c23.vpr [('f_copy_ptr__0', 'p_p__0', 'struct_0_U'), ('f_copy_ptr__0', 'p_q__1', 'struct_0_U'), ('f_self_ptr__1', 'p_p__0', 'struct_0_U')]
+build/e1e2f-j1-regen/tests/memory/negative/array_rows_struct_elem_copy_range_wrong.c.c++20.vpr [('f_from_wrong__6', 'p_d__0', 'struct_0_W'), ('f_into_reads__5', 'p_d__0', 'struct_0_W')]
+build/e1e2f-j1-regen/tests/memory/negative/array_rows_struct_elem_copy_range_wrong.c.c23.vpr [('f_from_wrong__6', 'p_d__0', 'struct_0_W'), ('f_into_reads__5', 'p_d__0', 'struct_0_W')]
+build/e1e2f-j1-regen/tests/memory/negative/array_rows_struct_elem_member_copy_wrong.c.c++20.vpr [('f_through_pointer__1', 'p_p__0', 'struct_1_T')]
+build/e1e2f-j1-regen/tests/memory/negative/array_rows_struct_elem_member_copy_wrong.c.c23.vpr [('f_through_pointer__1', 'p_p__0', 'struct_1_T')]
+build/e1e2f-j1-regen/tests/memory/negative/matrix_value_copy_ptr_wrong.c.c++20.vpr [('f_self_ptr_wrong__0', 'p_p__0', 'struct_0_U')]
+build/e1e2f-j1-regen/tests/memory/negative/matrix_value_copy_ptr_wrong.c.c23.vpr [('f_self_ptr_wrong__0', 'p_p__0', 'struct_0_U')]
+build/e1e2f-j1-regen/tests/memory/negative/struct_array_copy_dest_reads.c.c++20.vpr [('f_copy__0', 'p_d__0', 'struct_0_S'), ('f_copy__0', 'p_s__1', 'struct_0_S'), ('f_self_copy__1', 'p_p__0', 'struct_0_S')]
+Counter({(1, False): 203, (2, False): 20})
+box_lane: run 34s

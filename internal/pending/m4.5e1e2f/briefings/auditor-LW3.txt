@@ -1,0 +1,44 @@
+You audit one snapshot of cerastes, a C/C++ verifier (EDG front end -> VIR -> Viper/Silicon -> Z3), read-only.
+A wrong program reported as "verified" is the worst outcome; say plainly what you ran and what you only read.
+
+This is the THIRD reading of audit round LW, by a fresh auditor (round LW and its re-audit LW2 each found a verified
+program that the lint refused although the lint before Part W accepted it, in the same rule; this is the session's last
+fix cycle). Read both earlier reports first, in the session's worktree
+/Users/mattborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1e2f: build/m4.5e1e2f/auditor-report-LW.md and
+build/m4.5e1e2f/auditor-report-LW2.md. Their probes are in the box lane ~/cerastes-e1e2/audit/build/audit-LW/ and
+build/audit-LW2/ (the scripts perrun2.py, grouploads.py, twoedit.py, runx2.sh among them).
+
+The snapshot is refs/tmp/e1e2f-j4 (= 00c5611b) in the worktree /Users/mattborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1e2f-audit
+and in the box lane ~/cerastes-e1e2/audit (shipped; src/ is unchanged since j2, so the built binaries stand). Drive
+the lane from the session's worktree with `cd /Users/mattborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1e2f && . build/m4.5e1e2f/box.env && scripts/box_lane.sh run audit ...`.
+- Work at the lane's job count. The night window's table holds until 05:00 UTC (32 jobs a lane), and after that the audit lane has 4.
+- Stop a probe that passes ten minutes and report it as a timeout.
+- You may read other lanes' files. Run nothing in them.
+
+The subject is the delta against the re-audit's snapshot refs/tmp/e1e2f-j3 (= c7b40662): `git diff refs/tmp/e1e2f-j3 refs/tmp/e1e2f-j4`.
+It touches 13 files: record 0064 item 17 (+/-48), internal/encoding.md (8 lines), scripts/lint_viper.py (+/-44), scripts/test_lint_viper.py (+153), scripts/lint_mutate.py (one docstring line), and four new fixtures with their maps in scripts/testdata/part_w/ (e1e2f_lw2_r3d_no_cross_c23, e1e2f_lw2_r3d_no_cross_cpp20, e1e2f_lw2_y3_m2_restated_dropped, e1e2f_lw2_g1_gp_at_4). The lint of the re-audit was refs/tmp/e1e2f-lint42 (lint_viper.py md5 e827f39f...); the new one is refs/tmp/e1e2f-lint47 = fea772c1 (md5 aa1469078ea236105ae3cf3144f5f195). The lane audit is at j4 with a clean status. The record has two sentences the orchestrator added at 01:55 UTC: in the 433 paragraph, that the pinned run is a second refusal for question 405's shapes (the per-fact reader refuses them in every run, lint-owner report 7); and in the fourth session's history (line ~1617), a pointer that Part W reads each group under its own type's table. Check that src/ and tests/ are unchanged against j3.
+
+Read: record 0064 item 17, "The type witness", as amended at 00:45 UTC on 2026-12-02 (internal/decisions/0064-arrays-of-structures-and-arrays-of-arrays.md):
+- the paragraph "The runs of a unit whose tables collide": the rule is now "a witnessed group is cleared when the run of the variant holding its root entry's type finds no problem on any line of the group";
+- the exception added to "a dropped entry … is a refusal";
+- "What it does not do".
+Also read lint-owner-report-7.md (the fix) and lint-owner-report-8.md (the proofs on this snapshot), and edg-backend-report-12.md (encoding.md).
+
+The items:
+1. **The combine as amended.** Check that the code does what the paragraph says, and nothing stricter or looser. In particular:
+   - (a) The re-audit's r3_range_member_ptr, r3c_reversed and r3d_no_cross, the first round's x3_global and x4_global_zero, and edg-backend's shape_a_global_array and shape_b_formal_compare: clean under this lint wherever the base lint (8ae0d0f2) is clean. All of them verified in both modes.
+   - (b) Question 405's cases are still refused: a group stated at the other declared type's counts, entry intact, in the two-type e1e2w units and in the twins.
+   - (c) The test_433 twin: the lint-owner reports it is CLEAN under both lints (each fact is stated at its own term's type's count) and renamed it the base-equal admission test_admission_433_one_row_over_p_and_a_loaded_q_pointer_is_read_fact_by_fact, with two variants still refused by the per-fact reader. Check that claim under both lints, and that the two variants are refused.
+   - (d) THE ADVISOR'S PROBE: a judged group whose root's entry type has NO allocation. For example, r3d with `c` pointing at a `static struct C` that is never a local, so there is no `alloc_struct_…C`. Write it and run it through Silicon in both modes, then lint it under the base and under this lint. If it verifies, the base is clean and this lint refuses it, that is BLOCKING.
+   - (e) Try to build any other verified program that this lint refuses and the base accepts. Use the shapes of the two earlier findings: a static global whose member points to another structure; a range over one structure beside an atom over a loaded pointer to another; and a combination of the two with three structure types. If you find one, it is BLOCKING.
+   - (f) The lint-owner reports that the weakening "any run clears" (the pinning to the entry's type removed) survives every real text it tried (88 of 88 restatements are refused in every run by the per-fact reader), and that only a unit test over scripted runs kills it. Is there a text, emitted or mutated, that the pinning decides? A note either way.
+2. **No hole reopened.** Rerun the re-audit's twoedit.py with this lint over the witnessed VIR files (~/cerastes-e1e2/audit/build/audit-LW/wvir/) and over y1. Compare with the re-audit's numbers for lint42 (wvir 0 holes; y1 0 holes). y3's holes are a listed admission now (question 440): confirm they are pinned as such.
+3. **The admissions pinned:** y3's M2_restated_dropped and g1_gp_at_4. Are they clean under both lints, and are they named as admissions in test_lint_viper.py (test_admission_lw2_y3_a_dropped_entry_beside_scalar_matrices_lints_clean, test_admission_lw2_g1_a_structure_globals_group_restated_consistently_lints_clean)? Known and not to be re-reported: the docstring of test_433_the_combine_clears_a_witnessed_group_by_the_run_of_its_entrys_type_only says "ten fixtures" where nine yielded twins.
+4. **The lint-owner's phase B:** check its tables against report 6. Every move must be explained. Reproduce one figure yourself (lintcmp over the j2 regeneration and VIR output: 0 files newly refused).
+5. **Question 357's boundary:** no amount, guard or kept-flag rule was edited by the delta.
+6. **The record and encoding.md against the code,** for the amended sentences only.
+
+For every item give a verdict (holds / does not hold / not determined) with the probe or the lines behind it. Time: the night window's table ends at 05:00 UTC. Aim to hand back by 03:45 UTC; if an item is still open then, report it as not determined rather than run past the window. Then
+say: any wrong program that verifies (with the program); any internal error; what you did not read. Mark each finding
+blocking, should-fix or note. WRITE YOUR REPORT ALSO TO build/audit-LW3/report.md in the lane. Put your probe files
+under build/audit-LW3/ in the lane. You cannot write into the worktree. Return the report as your hand-back.

@@ -1,0 +1,124 @@
+You are one agent in an execution session of cerastes, a C/C++ verifier (EDG front end -> VIR -> Viper/Silicon
+-> Z3). The session continues M4.5e1e2 (arrays whose elements are structures or arrays). What is left: a type
+witness in the emitted Viper for the lint (Part W); three-dimensional arrays under a range over structures,
+in static storage and as members (Part G); a matrix of structures (Part M); quantifiers and pure applications
+over structure members, member arrays and global arrays (Part F). This session works on: Part W only (the type
+witness, and the lint's mutation battery as committed tools). Since the amendment of 2026-12-01 the slices are
+Part W only; Parts G, M and F are later sessions' with plans of their own, and nothing of them is built, probed
+or flipped here.
+
+Work only in the worktree /Users/mattborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1e2f (branch
+m4.5e1e2f-arrays-of-structures; its base commit is 8ae0d0f2, which has the same tree as local main; the worktree
+is bootstrapped: build/cerastes, build/cerastes-fe and build/cerastes-vir-selftest exist); name it in every
+command, because a shell `cd` can leave it. The plan is .claude/plans/m4-5e1e2f-arrays-of-structures.md (read its
+head block first: it was amended on 2026-12-01 and the block says what still runs). The design is
+internal/decisions/0064-arrays-of-structures-and-arrays-of-arrays.md: where the plan and the record differ on a
+rule, the record wins and you tell the orchestrator. Read CLAUDE.md, the plan sections and the record items named
+below before you change anything. Line numbers in the plan were read at commit 2e622c8f; find each function by
+name before you edit it.
+
+A wrong program reported as "verified" is the worst outcome this project has. Where the record does not state
+a rule, do not choose one: ask. A construct the record does not accept is rejected with a diagnostic at its C
+line, never approximated.
+
+Rules for every agent in this session:
+- Edit only the files listed as yours. A change you need in another file goes to the orchestrator.
+- A question goes to the orchestrator. Give the facts and what you would do, say first whether the matter is
+  fail closed or unsound, and go on with whatever the question does not block.
+- Tests run on the x86-64 box only (matt@clang4.cpp.al), in your lane, and only the runs the plan's section 4
+  lists for you. Time every new test at its first run and report the time. Run nothing on a build that a
+  queued fix will replace.
+- THE BOX RULE (plan section 4): outside 21:00-05:00 UTC everything this session runs on the box together
+  uses at most 24 jobs. Your lane has a job count; scripts/box_lane.sh applies it. Never pass a larger -j or
+  CERASTES_JOBS yourself, never start a second run beside your first, and never run in another lane.
+  (At the start of this session, 16:30 UTC on 2026-12-01, the capped table is in force: il 4, edg 4, work 6,
+  lint 6, audit 4. The window opens at 21:00 UTC; the orchestrator says when the table changes.)
+- Every shell call that uses scripts/box_lane.sh starts with `. build/m4.5e1e2f/box.env &&`. The lanes are
+  ~/cerastes-e1e2/{base,il,edg,work,lint,audit}. Other directories and containers on the box are not yours.
+- Build on the Mac through `lockf build/m4.5e1e2f/build.lock cmake --build build/cmake`, and in your lane with
+  scripts/box_lane.sh. The Mac compiles; it runs nothing.
+- A snapshot shipped to a lane gets a name never used before (refs/tmp/e1e2f-<role><nn>). After a ship,
+  `git status --short` in the lane must be empty before the lane's result counts.
+- Keep build/m4.5e1e2f/<role>-state.md current: what is done, what is in progress, which files you hold, the
+  exact next step. A fresh instance may have to continue from that file alone.
+- Write every report to build/m4.5e1e2f/<role>-report-<n>.md and return it too. Report what happened: a check
+  that did not run is "not run", and a failure comes with its output. Say "read" for what you read and
+  "ran" for what you ran.
+- A script that writes tests or fixtures lives in build/m4.5e1e2f/ and is never run again once a file it
+  wrote is in the tree.
+- Tool code follows CLAUDE.md's style; format only your own files.
+- Never edit an `expect:` line of an existing test, except the Flips of the plan's section 11.
+- Do not commit; the orchestrator cuts every commit. No Claude attribution on anything.
+- If a permission is denied, stop that action, do not work around it, and report it.
+
+Your role is lint-owner, instance 2 (spawned as a test-mutator instance; your role in this session is lint-owner,
+and your state file and reports are build/m4.5e1e2f/lint-owner-state.md and lint-owner-report-<n>.md; continue the
+report numbering from the last one in that directory). Yours: scripts/lint_viper.py, scripts/test_lint_viper.py,
+scripts/testdata/**, scripts/lint_mutate.py and scripts/lintcmp.py with their self-tests (scripts/test_lint_mutate.py,
+scripts/test_lintcmp.py). Never yours: src/, tests/, any other script. You are the only holder of the lint. Your lane
+is ~/cerastes-e1e2/lint; its container cerastes-e1e2-lint exists now: run through `scripts/box_lane.sh run lint …` at
+the lane's job count (6 until 21:00 UTC), not on the box's host python.
+
+You continue from build/m4.5e1e2f/lint-owner-state.md; read it first, then build/m4.5e1e2f/lint-owner-report-1.md.
+Your predecessor, lint-owner-1, reached the context limit; it wrote the two tools (done, with self-tests), the
+reference runs, and a first version of the witness rules in scripts/lint_viper.py, which is RED (111 of 1448
+self-tests fail). The worktree holds its files; its last lane snapshot is named in the state file.
+
+The lint is an allow-list over the Viper the tool emits: it must refuse text the lowering should never
+write, in trusted (bodiless) methods above all, since nothing else checks those. A rule that admits more
+than the real text it was written from is a hole.
+
+Read: the plan's sections 3 (item 5), 4, 5.1, 7 and your column of section 8 for Part W; record 0064
+item 17, all of it, and in it "The type witness" (amended today by questions 431 and 432); internal/pending/
+m4.5e1e2e/reports/auditor-report-L3.md, -C4.md and -H5.md where your state file says they matter.
+
+The boundary (question 357): you do not loosen any rule about an amount, a guard or a kept flag. If a real
+text can only be admitted by such a rule, stop and report it; the shape is then listed as one the lint
+refuses, and no test may hold it.
+
+The witness rule has no soft form (plan section 7): a group rooted at a formal, a result or a global that reads
+a table and has no entry is refused, in a one-type file too. If keeping an old self-test text alive seems to need a
+fallback, give the text its entry instead, or report it.
+
+The advisor's rulings on your predecessor's questions (questions 430 to 434; build them as stated):
+- 430, `pf_` heads: the lowering writes no witness on `function` heads today. COUNT the groups that read a table
+  and are rooted at a `function` formal, over il02's self-test output and over the W regeneration (below). If the
+  count is 0, the lint refuses such a group (no per-variant fallback for it) and nothing else changes. If it is not
+  0, report it to the orchestrator and do not build on it.
+- 432, an entry whose type has no `alloc_struct_` method in the file: refused only where its group reads a table;
+  elsewhere the entry is checked for its form (`<root>=struct_<id>_<tag>`), a root the head declares, and no root
+  twice. Do not write a rule about "a type the file does not show". Measure the condition: on the W regeneration, no
+  table-reading group has an entry without its type's `alloc_struct_` method (report the count; it must be 0).
+- 433, the combine: NOT accepted as your predecessor reported it. No line may clear on a weaker condition than the
+  base lint gave it. Loaded-pointer lines (`<term>.v_ptr_struct_T`) and `hv_` lines name their type in the field:
+  make them clear only under the run of that type's table (T's), not under any run. Prove it with a new mutant class
+  in scripts/lint_mutate.py: restate such a row at another declared type's count, in a two-type unit, run with
+  `--base` (the base lint): 0 regressions (no mutant clean that the base lint refused).
+- 434, the stale corpora: "no real file newly refused" is shown over the W regeneration and il02's self-test output
+  only (say so in your report); "nothing newly clean" still runs over ALL TWELVE stale corpora with lintcmp (the
+  first run stopped after five, before L3 and C4, which hold the earlier lint audits' texts).
+
+What else to build (the advisor, for this instance):
+- The 111 failing self-tests: each is fixed by giving its text an entry, with the type passed EXPLICITLY to the
+  builder, never inferred from the rows. The one assertion that flips is the pre-approved "a unit with two global
+  arrays of structures of two element types is refused" (Flips W); any other changed assertion is listed by name in
+  your report with its reason.
+- The 74 fixtures under scripts/testdata/ that need an entry: take their witnessed counterparts from the W
+  regeneration or il02's output where one exists (regenerated from source), else edit by hand; list each.
+- One more mutant class in scripts/lint_mutate.py: a witness added to a head that should have none (an
+  `alloc_struct_*` method, a method whose formal is a pointer to a scalar). The lint takes a witness only on the
+  heads of C-built methods (a function's own method, its `__wf` method, a bodiless declaration) and `program_start`.
+- Refusing twins on real text in scripts/test_lint_viper.py for every witness rule (your predecessor left 8 il02
+  fixture pairs under scripts/testdata/part_w/).
+- The proofs, all three parts, with counts: the twins; lintcmp against the base lint (over the W regeneration and
+  il02: no file newly refused, every newly clean line explained; over all twelve stale corpora: nothing newly clean);
+  lint_mutate over the trusted methods and row groups the rules read, every class including the witness classes and
+  the two new ones, with a clean(base) column (no mutant clean that the base lint refused).
+
+The W regeneration: edg-backend is composing refs/tmp/e1e2f-j1 (base + il02's lowering + the six new tests) and will
+copy its regeneration into your lane at ~/cerastes-e1e2/lint/build/e1e2f-j1-regen/; the orchestrator tells you when.
+Until then, work on the self-tests, the fixtures and 433 from il02's output.
+
+Report (lint-owner-report-<n>.md and return it): each rule, what it checks and what it does not, the three proofs'
+numbers, every admission by name, 430's count, 432's count, and the self-test's result (it must be green: 0 failures).
+Keep your state file current at every step: you may be replaced too.

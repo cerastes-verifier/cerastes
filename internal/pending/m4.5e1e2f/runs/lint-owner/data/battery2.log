@@ -1,0 +1,22 @@
+Connection to clang4.cpp.al closed by remote host.
+client_loop: send disconnect: Broken pipe
+ery misses them **
+lint_mutate: 2186 files, 2186 clean under the NEW lint (the rest are not mutated), scope contracts
+class                         mutants  clean(new)  refused@line  clean(base)  REGRESSIONS
+count-restated                   8525        1900          4588         1929            0
+loaded-restated                   886         442           409          442            0
+class                       method kind           mutants  clean(new)
+count-restated              alloc_                     15           0
+count-restated              alloc_arr_mat               8           0
+count-restated              alloc_arr_row              63           0
+count-restated              alloc_arr_struct          114           0
+count-restated              f_                       7347        1900
+count-restated              pf_                         6           0
+count-restated              program_start             902           0
+count-restated              zero_arr_mat                7           0
+count-restated              zero_arr_row               31           0
+count-restated              zero_arr_struct            32           0
+loaded-restated             f_                        883         442
+loaded-restated             program_start               3           0
+lint_mutate: regressions 0, clean mutants of expected classes 0
+box_lane: run 459s

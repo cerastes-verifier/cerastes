@@ -1,0 +1,3 @@
+SKIP  tests/differential/verifast: Unmodified VeriFast originals with //@ annotations and no expect headers; ported to [[cerastes::]] syntax in M4.
+6824 of 6824 headers ok, 0 orphan golden files, 1 skipped
+box_lane: run 12s

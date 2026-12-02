@@ -1,0 +1,2 @@
+build/audit-LW3/e/e6_owns_beside_range_loaded.c:22: error: postcondition: the postcondition of `f` may not hold
+build/audit-LW3/e/e6_owns_beside_range_loaded.c:20: note: this is the postcondition

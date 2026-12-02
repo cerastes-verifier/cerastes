@@ -1,0 +1,74 @@
+scripts/testdata/lint_step/real_five_global_shapes_g2.vpr | NO MATCH
+scripts/testdata/lint_step/real_gelem_copy_global_source.vpr | NO MATCH
+scripts/testdata/lint_step/real_gelem_copy_member_from_global.vpr | NO MATCH
+scripts/testdata/lint_step/real_gmatrix_beside_a4.vpr | NO MATCH
+scripts/testdata/lint_step/real_onetable_f2.vpr | NO MATCH
+scripts/testdata/lint_step/real_plain_atom_l2.vpr | NO MATCH
+scripts/testdata/lint_step/real_twotable_f1.vpr | NO MATCH
+scripts/testdata/part_d/emitted_chain_loop.vpr | regen:tests/memory/struct_array_chain_loop.c.c23.vpr
+scripts/testdata/part_d/emitted_owner_beside.vpr | regen:tests/memory/struct_array_owner_beside.c.c23.vpr
+scripts/testdata/part_d/emitted_owner_global.vpr | regen:tests/memory/struct_array_owner_global.c.c23.vpr
+scripts/testdata/part_d/emitted_owner_member.vpr | regen:tests/memory/struct_array_owner_member.c.c23.vpr
+scripts/testdata/part_d/emitted_owner_reassigned.vpr | NO MATCH
+scripts/testdata/part_d/emitted_written_guarded.vpr | NO MATCH
+scripts/testdata/part_d/emitted_written_guarded_kept.vpr | NO MATCH
+scripts/testdata/part_d/emitted_written_kept.vpr | NO MATCH
+scripts/testdata/part_d/emitted_written_twice.vpr | NO MATCH
+scripts/testdata/part_d/heap_drop.vpr | vir:e1e2d_heap_drop.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_d/heap_owns_block_contract.vpr | vir:e1e2d_heap_owns_block_contract.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_d/loop_heap_fill.vpr | vir:e1e2d_loop_heap_fill.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_d/loop_heap_only_array.vpr | vir:e1e2d_loop_heap_only_array.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_d/loop_heap_param_block.vpr | vir:e1e2d_loop_heap_param_block.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_d/loop_owner_global.vpr | vir:e1e2d_loop_owner_global.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_d/loop_owner_member.vpr | vir:e1e2d_loop_owner_member.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_d/loop_owner_unmentioned.vpr | vir:e1e2d_loop_owner_unmentioned.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_d/loop_owner_written.vpr | vir:e1e2d_loop_owner_written.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_d/written_owns_cell_less.vpr | vir:e1e2d_loop_written_owns_cell_less.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_d/written_owns_moved.vpr | vir:e1e2d_loop_written_owns_moved.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_c_copy_ptr_c23.vpr | regen:tests/memory/matrix_value_copy_ptr.c.c23.vpr
+scripts/testdata/part_e/real_ct_ct_member_copy.vpr | NO MATCH
+scripts/testdata/part_e/real_ct_g05.vpr | NO MATCH
+scripts/testdata/part_e/real_ct_gt_none.vpr | NO MATCH
+scripts/testdata/part_e/real_ct_t_none_owns.vpr | NO MATCH
+scripts/testdata/part_e/real_ct_t_none_reads.vpr | NO MATCH
+scripts/testdata/part_e/real_dcopy_through_pointers.vpr | vir:e1e2e_dcopy_through_pointers.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_dcopy_through_the_same_pointer.vpr | vir:e1e2e_dcopy_through_the_same_pointer.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gsarr_bool_leaf_unknown.vpr | vir:e1e2e_gsarr_bool_leaf_unknown_value_fail.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gsarr_call_owns.vpr | vir:e1e2e_gsarr_call_owns.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gsarr_contract_reads_keys.vpr | vir:e1e2e_gsarr_contract_reads_keys.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gsarr_loop_reads.vpr | vir:e1e2e_gsarr_loop_reads.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gsarr_main_read.vpr | vir:e1e2e_gsarr_main_read.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gsarr_static_local.vpr | vir:e1e2e_gsarr_static_local.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gsarr_unknown_cells_fail.vpr | vir:e1e2e_gsarr_unknown_cells_fail.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gtsarr_call_owns.vpr | vir:e1e2e_gtsarr_call_owns.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gtsarr_copy_constant_distinct.vpr | vir:e1e2e_gtsarr_copy_constant_distinct.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gtsarr_loop_reads.vpr | vir:e1e2e_gtsarr_loop_reads.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gtsarr_main_read.vpr | vir:e1e2e_gtsarr_main_read.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gtsarr_unknown_fail.vpr | vir:e1e2e_gtsarr_unknown_fail.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gu_call_owns_member.vpr | vir:e1e2e_gumatrix_call_owns_member.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gu_contract_global.vpr | NO MATCH
+scripts/testdata/part_e/real_gu_loop_main_reads.vpr | vir:e1e2e_gumatrix_loop_main_reads.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gu_main_read.vpr | vir:e1e2e_gumatrix_main_read.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gu_unknown_cells.vpr | vir:e1e2e_gumatrix_unknown_cells_fail.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_gvnested_main_read.vpr | vir:e1e2e_gvnested_main_read.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_matrix_member_nested.vpr | regen:tests/memory/matrix_member_nested.c.c23.vpr
+scripts/testdata/part_e/real_mmember_nested_local.vpr | regen:tests/memory/matrix_member_nested.c.c23.vpr
+scripts/testdata/part_e/real_mmp_cell_atom_read.vpr | vir:e1e2e_mmember_contract_read_other_member_atom_fail.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_mmp_cell_atom_result.vpr | NO MATCH
+scripts/testdata/part_e/real_mmp_cell_atom_struct_array.vpr | NO MATCH
+scripts/testdata/part_e/real_mmp_held_loop_write.vpr | vir:e1e2e_mmember_held_loop_write.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_mmp_nested_owns_star.vpr | NO MATCH
+scripts/testdata/part_e/real_mmp_nested_owns_u.vpr | NO MATCH
+scripts/testdata/part_e/real_mmp_nested_reads.vpr | NO MATCH
+scripts/testdata/part_e/real_mmp_owns_member_call.vpr | vir:e1e2e_mmember_owns_member_call.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_mmp_reads_write.vpr | vir:e1e2e_mmember_held_loop_write_reads_fail.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_scopy_range.vpr | vir:e1e2e_sarr_copy_in_a_range.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_srange_call_forward.vpr | vir:e1e2e_srange_call_forward.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_srange_code_rw.vpr | vir:e1e2e_srange_code_rw.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_srange_loop_keeps_the_range.vpr | vir:e1e2e_srange_loop_keeps_the_range.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_srange_two_receivers.vpr | NO MATCH
+scripts/testdata/part_e/real_tsarr_cell_atom_leaf.vpr | vir:e1e2e_tsarr_contract_read_other_member_atom_fail.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_tsarr_contract_read_result.vpr | vir:e1e2e_tsarr_contract_read_result.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_tsarr_copy_through_a_pointer.vpr | vir:e1e2e_tsarr_copy_through_a_pointer.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_tsarr_owns_call.vpr | vir:e1e2e_tsarr_owns_call.vpr:il02:strip-equal:witnessed
+scripts/testdata/part_e/real_tsarr_reads_write_fail.vpr | vir:e1e2e_tsarr_reads_write_fail.vpr:il02:strip-equal:witnessed

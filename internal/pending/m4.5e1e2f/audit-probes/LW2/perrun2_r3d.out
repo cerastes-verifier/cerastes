@@ -1,0 +1,32 @@
+== build/audit-LW2/r3/out/r3d_no_cross.c23.vpr: 3 variants: [['struct_0_A'], ['struct_1_B'], ['struct_2_C']]
+  run ['struct_0_A']: 0 problems
+  run ['struct_1_B']: 14 problems
+    87 [f_fra__0 / p_p__0] the rows over the leaves of the elements of `p_p__0` in this `requires` have no length-facts row over the same
+    134 [f_fra__0 / p_p__0] the rows over the leaves of the elements of `p_p__0` in this `ensures` have no length-facts row over the same 
+    91 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `requires` states for the block `membe
+    92 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `requires` states for the block `membe
+    93 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `requires` states for the block `membe
+    94 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `requires` states for the block `membe
+    138 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `ensures` states for the block `member
+    139 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `ensures` states for the block `member
+    140 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `ensures` states for the block `member
+    141 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `ensures` states for the block `member
+    86 [f_fra__0 / p_p__0] `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range
+    133 [f_fra__0 / p_p__0] `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range
+    220 [f_fra__0 / p_p__0] `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range
+    365 [f_main__1 / t__12] `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range
+  run ['struct_2_C']: 14 problems
+    87 [f_fra__0 / p_p__0] the rows over the leaves of the elements of `p_p__0` in this `requires` have no length-facts row over the same
+    134 [f_fra__0 / p_p__0] the rows over the leaves of the elements of `p_p__0` in this `ensures` have no length-facts row over the same 
+    91 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `requires` states for the block `membe
+    92 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `requires` states for the block `membe
+    93 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `requires` states for the block `membe
+    94 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `requires` states for the block `membe
+    138 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `ensures` states for the block `member
+    139 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `ensures` states for the block `member
+    140 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `ensures` states for the block `member
+    141 [f_fra__0 / p_p__0] the row ranges `j` over `0 <= j && j < 2`, which no length fact of this `ensures` states for the block `member
+    86 [f_fra__0 / p_p__0] `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range
+    133 [f_fra__0 / p_p__0] `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range
+    220 [f_fra__0 / p_p__0] `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range
+    365 [f_main__1 / t__12] `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range

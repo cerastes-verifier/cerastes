@@ -1,0 +1,12 @@
+== weak1
+FAIL: test_433_the_combine_clears_a_witnessed_group_by_the_run_of_its_entrys_type_only
+Ran 32 tests in 10.213s
+FAILED (failures=1)
+== old42
+FAIL: test_admission_433_one_row_over_p_and_a_loaded_q_pointer_is_read_fact_by_fact
+FAIL: test_lw2_r3d_with_the_rows_of_p_restated_at_the_other_types_count_is_still_refused (rel='part_w/e1e2f_lw2_r3d_no_cross_c23')
+FAIL: test_lw2_r3d_with_the_rows_of_p_restated_at_the_other_types_count_is_still_refused (rel='part_w/e1e2f_lw2_r3d_no_cross_cpp20')
+FAIL: test_lw2_the_combine_has_no_loaded_type_clause_a_verified_unit_with_three_colliding_types_is_clean (rel='part_w/e1e2f_lw2_r3d_no_cross_c23')
+FAIL: test_lw2_the_combine_has_no_loaded_type_clause_a_verified_unit_with_three_colliding_types_is_clean (rel='part_w/e1e2f_lw2_r3d_no_cross_cpp20')
+Ran 32 tests in 9.921s
+FAILED (failures=5)

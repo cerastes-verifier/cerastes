@@ -1,0 +1,20 @@
+lint_mutate: rows present 114979, attributed to a method 114844  ** 135 ROWS NOT READ: the battery misses them **
+lint_mutate: 2187 files, 2187 clean under the NEW lint (the rest are not mutated), scope contracts
+class                         mutants  clean(new)  refused@line  clean(base)  REGRESSIONS
+count-restated                   7681        1708          4663         1733            0
+loaded-restated                   728         294           434          294            0
+class                       method kind           mutants  clean(new)
+count-restated              alloc_                     16           0
+count-restated              alloc_arr_mat               8           0
+count-restated              alloc_arr_row              73           0
+count-restated              alloc_arr_struct          122           0
+count-restated              f_                       6473        1708
+count-restated              pf_                         7           0
+count-restated              program_start             914           0
+count-restated              zero_arr_mat                6           0
+count-restated              zero_arr_row               36           0
+count-restated              zero_arr_struct            26           0
+loaded-restated             f_                        724         294
+loaded-restated             program_start               4           0
+lint_mutate: regressions 0, clean mutants of expected classes 0
+box_lane: run 84s

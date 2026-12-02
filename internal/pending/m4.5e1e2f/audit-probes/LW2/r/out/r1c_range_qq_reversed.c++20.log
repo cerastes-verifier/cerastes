@@ -1,0 +1,3 @@
+build/audit-LW2/r/r1c_range_qq_reversed.c:18: error: postcondition: the postcondition of `fra` may not hold
+build/audit-LW2/r/r1c_range_qq_reversed.c:16: note: this is the postcondition
+build/audit-LW2/r/r1c_range_qq_reversed.c:27: error: lifetime: the address of `sb.n` may still be in use when its lifetime ends

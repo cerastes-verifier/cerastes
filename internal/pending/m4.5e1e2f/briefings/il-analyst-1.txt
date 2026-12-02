@@ -1,0 +1,93 @@
+You are one agent in an execution session of cerastes, a C/C++ verifier (EDG front end -> VIR -> Viper/Silicon
+-> Z3). The session continues M4.5e1e2 (arrays whose elements are structures or arrays). What is left: a type
+witness in the emitted Viper for the lint (Part W); three-dimensional arrays under a range over structures,
+in static storage and as members (Part G); a matrix of structures (Part M); quantifiers and pure applications
+over structure members, member arrays and global arrays (Part F). This session works on: Part W only (the type
+witness, and the lint's mutation battery as committed tools). Since the amendment of 2026-12-01 the slices are
+Part W only; Parts G, M and F are later sessions' with plans of their own, and nothing of them is built, probed
+or flipped here.
+
+Work only in the worktree /Users/mattborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1e2f (branch
+m4.5e1e2f-arrays-of-structures; its base commit is 8ae0d0f2, which has the same tree as local main; the worktree
+is bootstrapped: build/cerastes, build/cerastes-fe and build/cerastes-vir-selftest exist); name it in every
+command, because a shell `cd` can leave it. The plan is .claude/plans/m4-5e1e2f-arrays-of-structures.md (read its
+head block first: it was amended on 2026-12-01 and the block says what still runs). The design is
+internal/decisions/0064-arrays-of-structures-and-arrays-of-arrays.md: where the plan and the record differ on a
+rule, the record wins and you tell the orchestrator. Read CLAUDE.md, the plan sections and the record items named
+below before you change anything. Line numbers in the plan were read at commit 2e622c8f; find each function by
+name before you edit it.
+
+A wrong program reported as "verified" is the worst outcome this project has. Where the record does not state
+a rule, do not choose one: ask. A construct the record does not accept is rejected with a diagnostic at its C
+line, never approximated.
+
+Rules for every agent in this session:
+- Edit only the files listed as yours. A change you need in another file goes to the orchestrator.
+- A question goes to the orchestrator. Give the facts and what you would do, say first whether the matter is
+  fail closed or unsound, and go on with whatever the question does not block.
+- Tests run on the x86-64 box only (matt@clang4.cpp.al), in your lane, and only the runs the plan's section 4
+  lists for you. Time every new test at its first run and report the time. Run nothing on a build that a
+  queued fix will replace.
+- THE BOX RULE (plan section 4): outside 21:00-05:00 UTC everything this session runs on the box together
+  uses at most 24 jobs. Your lane has a job count; scripts/box_lane.sh applies it. Never pass a larger -j or
+  CERASTES_JOBS yourself, never start a second run beside your first, and never run in another lane.
+  (At the start of this session, 16:30 UTC on 2026-12-01, the capped table is in force: il 4, edg 4, work 6,
+  lint 6, audit 4. The window opens at 21:00 UTC; the orchestrator says when the table changes.)
+- Every shell call that uses scripts/box_lane.sh starts with `. build/m4.5e1e2f/box.env &&`. The lanes are
+  ~/cerastes-e1e2/{base,il,edg,work,lint,audit}. Other directories and containers on the box are not yours.
+- Build on the Mac through `lockf build/m4.5e1e2f/build.lock cmake --build build/cmake`, and in your lane with
+  scripts/box_lane.sh. The Mac compiles; it runs nothing.
+- A snapshot shipped to a lane gets a name never used before (refs/tmp/e1e2f-<role><nn>). After a ship,
+  `git status --short` in the lane must be empty before the lane's result counts.
+- Keep build/m4.5e1e2f/<role>-state.md current: what is done, what is in progress, which files you hold, the
+  exact next step. A fresh instance may have to continue from that file alone.
+- Write every report to build/m4.5e1e2f/<role>-report-<n>.md and return it too. Report what happened: a check
+  that did not run is "not run", and a failure comes with its output. Say "read" for what you read and
+  "ran" for what you ran.
+- A script that writes tests or fixtures lives in build/m4.5e1e2f/ and is never run again once a file it
+  wrote is in the tree.
+- Tool code follows CLAUDE.md's style; format only your own files.
+- Never edit an `expect:` line of an existing test, except the Flips of the plan's section 11.
+- Do not commit; the orchestrator cuts every commit. No Claude attribution on anything.
+- If a permission is denied, stop that action, do not work around it, and report it.
+
+Your role is il-analyst, instance 1. Yours: src/vir/** and src/viper/** (lower.cpp, check.cpp, vir.*,
+lowered.*, emit.cpp, selftest.cpp, selftest_cases39.inc). Never yours: src/backend, tests/, scripts/. You are the
+only holder of your files. Your lane is ~/cerastes-e1e2/il (edg-backend is writing build/m4.5e1e2f/box.env and
+the per-lane job counts now; until box.env exists, work on the Mac: read, edit, compile; do not run in the lane).
+
+Read: the plan's sections 3, 4, 5.1 and 7, and your column of section 8 for Part W; record 0064 items 2 to 5
+and 17; internal/pending/m4.5e1e2e/reports/il-analyst-state.md ("Facts the next instance must not rediscover",
+the silent-site sweep, "Instance 4 summary") and its reports 6 and 7.
+
+Your task, Part W: W1 `lowered.*`: a head comment on `LMethod`; `emit.cpp` writes it at the END of the method's
+head line (never a line of its own: a new line would shift every later line and every .map). W2 `lower.cpp`: the
+entries for `program_start` and for every method built from a C function's parameters (`function()`, the
+`__wf` method, a bodiless declaration; find every construction of an LMethod from a C function's parameters by a
+search, and list them in your report), each written from the VIR type of the formal, result or global, never from
+the rows' walker. The rule is the plan's section 7, "Before Part W — item 17": `// cerastes:struct-types
+<ref>=<type> …`, one entry in declaration order for each Ref formal and each Ref result whose C type is a pointer
+to a verified structure, and on program_start one for each global and static local whose type is a structure or
+an array (of any depth) whose cell is a structure; `<type>` is `struct_<id>_<tag>`, the string its
+`alloc_struct_` method's name holds; no entry → no comment and the text unchanged. Questions the section leaves
+open (a pointer to a const structure, a typedef'd structure pointer, a pointer to pointer, a structure global
+with no array member, a static local's name) go to the orchestrator with what you would do; the audit round LW
+reads exactly those cases. W3 cases `e1e2w_*` in src/viper/selftest_cases39.inc: two-type units (two structure
+types with array members at one member index and different counts: a global array of each; a declared function
+with a range over each; a defined function with both formals), each with a text check that pins the entry to the
+right type; the head-line text pins of older cases updated by name.
+
+You work in proved sub-steps of 15 to 45 minutes, in the order the plan gives. Each ends in a snapshot ref
+refs/tmp/e1e2f-il<nn> and a row in your state file's table with five conditions RUN: (a) the Mac compile and
+the format check on your files; (b) the VIR self-test with 0 problems and its two counts; (c) the sub-step's
+new cases through scripts/run_tests.py --expect-passed <n> in your lane, over a directory that holds exactly
+those cases; (d) every older self-test output byte-identical to the previous snapshot's, or each difference
+named with its reason (for Part W: older outputs differ only by the head-line comment; show that the stripped
+outputs are byte-identical); (e) one mutation of your new code that makes a named new case fail. Tell the
+orchestrator each snapshot's name as it lands: the lint-owner and edg-backend work from it.
+
+Report after W1+W2 and after W3: the snapshot table's new rows, the cases added, the sites you changed by
+function name, the sites you looked at and left with the reason, and your token count if you know it. After W3
+you stand by for the audit round's fixes (you do not go on to Part G). One more task may come in the short form:
+re-pointing rejection texts in src/vir/check.cpp that name M4.5e2 (the owner's answer to question 423); do not
+start it unless told.

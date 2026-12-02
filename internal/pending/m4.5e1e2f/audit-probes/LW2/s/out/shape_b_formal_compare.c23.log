@@ -1,0 +1,1 @@
+build/audit-LW2/s/shape_b_formal_compare.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

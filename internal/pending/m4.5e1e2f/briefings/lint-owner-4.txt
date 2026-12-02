@@ -1,0 +1,110 @@
+You are one agent in an execution session of cerastes, a C/C++ verifier (EDG front end -> VIR -> Viper/Silicon
+-> Z3). The session continues M4.5e1e2 (arrays whose elements are structures or arrays). What is left: a type
+witness in the emitted Viper for the lint (Part W); three-dimensional arrays under a range over structures,
+in static storage and as members (Part G); a matrix of structures (Part M); quantifiers and pure applications
+over structure members, member arrays and global arrays (Part F). This session works on: Part W only (the type
+witness, and the lint's mutation battery as committed tools). Since the amendment of 2026-12-01 the slices are
+Part W only; Parts G, M and F are later sessions' with plans of their own, and nothing of them is built, probed
+or flipped here.
+
+Work only in the worktree /Users/mattborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1e2f (branch
+m4.5e1e2f-arrays-of-structures; its base commit is 8ae0d0f2, which has the same tree as local main; the worktree
+is bootstrapped: build/cerastes, build/cerastes-fe and build/cerastes-vir-selftest exist); name it in every
+command, because a shell `cd` can leave it. The plan is .claude/plans/m4-5e1e2f-arrays-of-structures.md (read its
+head block first: it was amended on 2026-12-01 and the block says what still runs). The design is
+internal/decisions/0064-arrays-of-structures-and-arrays-of-arrays.md: where the plan and the record differ on a
+rule, the record wins and you tell the orchestrator. Read CLAUDE.md, the plan sections and the record items named
+below before you change anything. Line numbers in the plan were read at commit 2e622c8f; find each function by
+name before you edit it.
+
+A wrong program reported as "verified" is the worst outcome this project has. Where the record does not state
+a rule, do not choose one: ask. A construct the record does not accept is rejected with a diagnostic at its C
+line, never approximated.
+
+Rules for every agent in this session:
+- Edit only the files listed as yours. A change you need in another file goes to the orchestrator.
+- A question goes to the orchestrator. Give the facts and what you would do, say first whether the matter is
+  fail closed or unsound, and go on with whatever the question does not block.
+- Tests run on the x86-64 box only (matt@clang4.cpp.al), in your lane, and only the runs the plan's section 4
+  lists for you. Time every new test at its first run and report the time. Run nothing on a build that a
+  queued fix will replace.
+- THE BOX RULE (plan section 4): outside 21:00-05:00 UTC everything this session runs on the box together
+  uses at most 24 jobs. Your lane has a job count; scripts/box_lane.sh applies it. Never pass a larger -j or
+  CERASTES_JOBS yourself, never start a second run beside your first, and never run in another lane.
+  (Since 21:09 UTC on 2026-12-01 the WINDOW table is in force: every lane 32 jobs, through 05:00 UTC; at 05:00
+  UTC the capped table returns: il 4, edg 4, work 6, lint 6, audit 4. The orchestrator says when it changes.)
+- Every shell call that uses scripts/box_lane.sh starts with `. build/m4.5e1e2f/box.env &&`. The lanes are
+  ~/cerastes-e1e2/{base,il,edg,work,lint,audit}. Other directories and containers on the box are not yours.
+- Build on the Mac through `lockf build/m4.5e1e2f/build.lock cmake --build build/cmake`, and in your lane with
+  scripts/box_lane.sh. The Mac compiles; it runs nothing.
+- A snapshot shipped to a lane gets a name never used before (refs/tmp/e1e2f-<role><nn>). After a ship,
+  `git status --short` in the lane must be empty before the lane's result counts.
+- Keep build/m4.5e1e2f/<role>-state.md current: what is done, what is in progress, which files you hold, the
+  exact next step. A fresh instance may have to continue from that file alone.
+- Write every report to build/m4.5e1e2f/<role>-report-<n>.md and return it too. Report what happened: a check
+  that did not run is "not run", and a failure comes with its output. Say "read" for what you read and
+  "ran" for what you ran.
+- A script that writes tests or fixtures lives in build/m4.5e1e2f/ and is never run again once a file it
+  wrote is in the tree.
+- Tool code follows CLAUDE.md's style; format only your own files.
+- Never edit an `expect:` line of an existing test, except the Flips of the plan's section 11.
+- Do not commit; the orchestrator cuts every commit. No Claude attribution on anything.
+- If a permission is denied, stop that action, do not work around it, and report it.
+
+
+Your role is lint-owner, instance 4. You are spawned as a test-mutator instance, but your role in this session is lint-owner. Your state file is build/m4.5e1e2f/lint-owner-state.md. Your reports are lint-owner-report-7.md (phase A) and lint-owner-report-8.md (phase B).
+Yours: scripts/lint_viper.py, scripts/test_lint_viper.py, scripts/testdata/**, scripts/lint_mutate.py, scripts/lintcmp.py and their self-tests.
+Never yours: src/, tests/, any other script. You are the only holder of the lint.
+Lane ~/cerastes-e1e2/lint, container cerastes-e1e2-lint, through `. build/m4.5e1e2f/box.env && scripts/box_lane.sh run lint …`. Never use the host's python.
+
+Read first:
+- build/m4.5e1e2f/lint-owner-state.md;
+- lint-owner-report-3.md, -5.md and -6.md (your predecessor lint-owner-3: the bound local, audit round LW's two fixes, phase B on lint42);
+- build/m4.5e1e2f/auditor-report-LW.md (findings 1 and 2) and auditor-report-LW2.md (all of it: the re-audit of those fixes);
+- record 0064 item 17, "The type witness", as amended at 00:45 UTC. The paragraph "The runs of a unit whose tables collide" is your rule now. Also read "except in a unit whose row or matrix allocation…" and the new admission "a structure global's group in program_start restated consistently…".
+The worktree holds lint42 (refs/tmp/e1e2f-lint42), so start from it. Scratch tools are in build/m4.5e1e2f/lint-owner/ (ship.sh <nn>; the next free name is lint43).
+
+The lint is an allow-list over the Viper the tool emits; a rule that admits more than the real text it was written from is a hole.
+The boundary (question 357): you do not loosen any rule about an amount, a guard or a kept flag. If a real text can only be admitted by such a rule, stop and report it.
+THIS IS THE LAST FIX CYCLE OF THE SESSION (the advisor). If you cannot make it land cleanly, stop and report; do not invent a third design.
+
+PHASE A: one bounded slice. STOP TIME 01:50 UTC (`date -u`); at that time report what you have.
+
+A1. The 433 combine. Remove the loaded-type clause. The rule is now:
+   - A witnessed group is cleared when the run of the allocation variant that holds the type its root's entry names finds no problem on any line of the group.
+   - A group whose entry's type has no allocation reads no table (question 432) and is cleared as before (one run, any run).
+   - The message "no single table's run holds them all" goes away with its clause, unless some case still needs it. Report it if one does.
+   - Keep the per-fact reader of length facts (lint_contract_length_counts: a loaded pointer's term at its field's type, a witnessed root's term at its entry's type). That is not the combine.
+   - The advisor did NOT want the auditor's per-line rule ("each loading line clean in a run that holds its loaded type"). Loaded pointers are outside Part W (plan section 7).
+   Checks, each ran in your lane:
+   - (i) CLEAN under the new lint, each verified by the auditors and clean under the base: the re-audit's r3_range_member_ptr, r3c_reversed and r3d_no_cross (both modes); x3_global and x4_global_zero; shape_a_global_array; shape_b_formal_compare.
+     The texts are in ~/cerastes-e1e2/lint/build/e1e2f-lw2-probes/{r3,s}/out/ (copied from the audit lane) and in e1e2f-lw-shapes/. Pin r3d (both modes) as a clean fixture in scripts/testdata/part_w/.
+   - (ii) Question 405's cases are still REFUSED: your predecessor's WitnessTests for 405, and the two-type e1e2w units with a group stated at the other type's count.
+   - (iii) The test_433 twin: say whether it is still refused, and by which rule. If it goes clean, lint it with the base lint:
+     - if the base is clean on it too, rename the test into a listed admission (equal to the base) and say so;
+     - if the base refuses it, that is a regression: stop and report.
+   - (iv) y3's admission (finding 2 of LW2) is NOT fixed (the advisor: it goes to the owner). Pin the re-audit's y3 M2_restated_dropped as an admission test, clean under both lints, named so that a later fix notices.
+   - (v) Pin g/g1_gp_at_4.vpr (LW2 finding 3, a structure global's group restated consistently at 4 cells) as an admission test, clean under both lints.
+A2. Note 5's text points:
+   - authoritative's docstring to the new rule;
+   - test_lw2_question_405s_mutant_cannot_pass_by_deleting_the_witness to assert WHICH problem refuses M2, not just "some problem";
+   - any comment or test that still describes the withdrawn load rule.
+   Withdraw report 5's sentence "no shape remains that the base accepts and (a) refuses", in your report 7.
+A3.
+   - Self-tests green: test_lint_viper.py, test_lint_mutate.py, test_lintcmp.py. Do a weakening check of the new combine on a scratch copy.
+   - lintcmp, base 8ae0d0f2 against the new lint, over e1e2f-j2-regen + e1e2f-j2-vir + e1e2f-lw-probes + e1e2f-lw-shapes + e1e2f-lw2-probes:
+     - 0 real files newly refused;
+     - every newly refused file is an intended mutant;
+     - every newly clean line explained.
+   - Ship the snapshot (lint43 or later), with `git status --short` empty in the lane.
+   - Report 7 and the hand-back, with the snapshot and the md5 of lint_viper.py.
+
+PHASE B: right after phase A, on the same snapshot, without waiting for me. j2's outputs are j3's and j4's: src/ is unchanged since j2. Rerun every final proof of report 6, with report 6's tables:
+- the three self-tests;
+- lintcmp over j2-regen + j2-vir (0 newly refused; the 80 gone lines);
+- the stale corpora (0 newly clean);
+- the plain lint over j2-regen + j2-vir (0 problems);
+- lint_mutate --base R1, R2b, R3b (0 regressions; R3b program_start 0 of 238 and 0 of 430 in both scopes).
+Do not cite program_start's 0 of 238 as covering a consistent restatement (finding 3). Report 8 and the hand-back. Say which numbers moved and why.
+
+Keep the state file current at every step. You may be replaced too.

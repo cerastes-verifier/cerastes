@@ -1,0 +1,56 @@
+lint_mutate: rows present 1193, attributed to a method 1193
+lint_mutate: 16 files, 16 clean under the NEW lint (the rest are not mutated), scope trusted
+class                         mutants  clean(new)  refused@line  clean(base)  REGRESSIONS
+ensures-false                     540          81           221           81            0
+row-dropped                       641         203             0          187            0
+row-doubled                       641         107             8          107            0
+count-restated                    162           3           128            6            0
+clause-regrouped                  364           0           268            0            0
+clause-regrouped-equiv             80          80             0           40            0   (control)
+witness-entry-renamed              43           2            17           27            0
+witness-type-bogus                 42           1             0           26            0
+witness-ref-bogus                  42           0            42           26            0
+witness-entry-dropped              34           1             0           18            0
+witness-entry-doubled              42           0            42           26            0
+witness-comment-dropped            25           0             8           17            0
+loaded-restated                     8           2             6            4            0
+witness-added-head                 64           0            64           32            0
+witness-added-formal               12          11             0           12            0
+class                       method kind           mutants  clean(new)
+clause-regrouped            alloc_struct_              96           0
+clause-regrouped            f_                        106           0
+clause-regrouped            program_start             162           0
+clause-regrouped-equiv      alloc_struct_              64          64
+clause-regrouped-equiv      f_                          4           4
+clause-regrouped-equiv      program_start              12          12
+count-restated              f_                         36           3
+count-restated              program_start             126           0
+ensures-false               alloc_struct_             224           0
+ensures-false               f_                         86          81
+ensures-false               program_start             230           0
+loaded-restated             f_                          8           2
+row-doubled                 alloc_struct_             224           0
+row-doubled                 f_                        187         107
+row-doubled                 program_start             230           0
+row-dropped                 alloc_struct_             224          32
+row-dropped                 f_                        187         171
+row-dropped                 program_start             230           0
+witness-added-formal        f_                          8           8
+witness-added-formal        program_start               4           3
+witness-added-head          alloc_struct_              64           0
+witness-comment-dropped     f_                         16           0
+witness-comment-dropped     program_start               9           0
+witness-entry-doubled       f_                         24           0
+witness-entry-doubled       program_start              18           0
+witness-entry-dropped       f_                         16           0
+witness-entry-dropped       program_start              18           1
+witness-entry-renamed       f_                         24           0
+witness-entry-renamed       program_start              19           2
+witness-ref-bogus           f_                         24           0
+witness-ref-bogus           program_start              18           0
+witness-type-bogus          f_                         24           0
+witness-type-bogus          program_start              18           1
+  CLEAN mutant of an expected class: build/e1e2f-twotype/vir/e1e2w_globals_mixed.vpr:59: witness-entry-renamed: program_start: `GB_gc__0` renamed from struct_2_C to struct_0_A
+  CLEAN mutant of an expected class: build/e1e2f-twotype/vir/e1e2w_globals_mixed.vpr:59: witness-entry-renamed: program_start: `GB_gc__0` renamed from struct_2_C to struct_1_B
+  CLEAN mutant of an expected class: build/e1e2f-twotype/vir/e1e2w_globals_mixed.vpr:59: witness-type-bogus: program_start: `GB_gc__0` given a type no allocation declares
+lint_mutate: regressions 0, clean mutants of expected classes 3

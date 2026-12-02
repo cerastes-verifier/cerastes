@@ -1,0 +1,15 @@
+....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................F....................
+======================================================================
+FAIL: test_admission_a_nested_members_count_is_read_as_the_outer_types_count (__main__.WitnessTests.test_admission_a_nested_members_count_is_read_as_the_outer_types_count)
+ADMISSION, listed (reported as an open point of Part W, not built): the question-380 reader keys the allocations' facts by (member index, count) with no member PATH, so a count of a structure NESTED in
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/cerastes/scripts/test_lint_viper.py", line 18474, in test_admission_a_nested_members_count_is_read_as_the_outer_types_count
+    self.assertEqual(not probs, clean, (count, probs[:2]))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True : (4, ["t.vpr:325: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the range `exhale` and item 8's loop conjuncts (and `domain Block`'s axioms) and decision 0060 item 16's range-atom rows (the quantifiers of a method's `requires` and `ensures` and their pure `assert` rows): `len(member(p_p__0,0))==4`: the allocation of the structure states `2` elements for the array member (0,) (decision 0063 item 15: the count of the allocation)"])
+
+----------------------------------------------------------------------
+Ran 1465 tests in 250.039s
+
+FAILED (failures=1)

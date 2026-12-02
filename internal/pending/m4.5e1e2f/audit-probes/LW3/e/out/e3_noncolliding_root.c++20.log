@@ -1,0 +1,2 @@
+build/audit-LW3/e/e3_noncolliding_root.c:27: error: postcondition: the postcondition of `fra` may not hold
+build/audit-LW3/e/e3_noncolliding_root.c:25: note: this is the postcondition

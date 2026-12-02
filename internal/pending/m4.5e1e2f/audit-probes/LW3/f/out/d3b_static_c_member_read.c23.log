@@ -1,0 +1,1 @@
+build/audit-LW3/f/d3b_static_c_member_read.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

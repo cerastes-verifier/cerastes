@@ -1,0 +1,16 @@
+PASS  build/e1e2f-pre/vir/e1e2w_by_value_structure_pointer_leaf.vpr
+PASS  build/e1e2f-pre/vir/e1e2w_declared_ranges.vpr
+PASS  build/e1e2f-pre/vir/e1e2w_declared_ranges_reversed.vpr
+PASS  build/e1e2f-pre/vir/e1e2w_defined_two_formals.vpr
+PASS  build/e1e2f-pre/vir/e1e2w_defined_two_formals_swapped.vpr
+PASS  build/e1e2f-pre/vir/e1e2w_defined_two_formals_wrong_claim_fail.vpr
+PASS  build/e1e2f-pre/vir/e1e2w_globals_mixed.vpr
+PASS  build/e1e2f-pre/vir/e1e2w_no_entry_pointer_to_pointer.vpr
+PASS  build/e1e2f-pre/vir/e1e2w_result_and_formal.vpr
+PASS  build/e1e2f-pre/vir/e1e2w_static_local_and_global.vpr
+PASS  build/e1e2f-pre/vir/e1e2w_two_globals_a_then_b.vpr
+PASS  build/e1e2f-pre/vir/e1e2w_two_globals_b_then_a.vpr
+PASS  build/e1e2f-pre/vir/e1e2w_two_globals_wrong_value_fail.vpr
+
+13 passed, 0 failed, 0 skipped
+box_lane: run 17s

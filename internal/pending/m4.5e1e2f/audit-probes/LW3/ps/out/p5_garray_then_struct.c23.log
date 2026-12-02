@@ -1,0 +1,1 @@
+build/audit-LW3/ps/p5_garray_then_struct.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

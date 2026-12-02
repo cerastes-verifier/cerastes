@@ -1,0 +1,5 @@
+alloc_struct_0_U | 
+alloc_struct_1_V | 
+f_g__0 | 
+f_mk__1 | cerastes:struct-types res=struct_0_U
+f_mk__1__wf | cerastes:struct-types res=struct_0_U
