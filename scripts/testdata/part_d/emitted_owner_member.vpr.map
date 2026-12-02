@@ -17,7 +17,7 @@
 56	assert.failed	internal	tests/memory/struct_array_owner_member.c	20	6	internal check: two blocks the contract of `r_destroy` owns are different
 57	assert.failed	lifetime	tests/memory/struct_array_owner_member.c	23	7	uses `x` after the object it points to may have ended
 59	assert.failed	null-dereference	tests/memory/struct_array_owner_member.c	24	11	dereferences `x`, which may be null
-60	assert.failed	permission	tests/memory/struct_array_owner_member.c	24	11	reads `x->q` without owning it: the object it points to may have ended
+60	assert.failed	permission	tests/memory/struct_array_owner_member.c	24	11	reads `x->q` without owning it: the object it points to may have ended, or `x` may be one past the end of its object
 61	assert.failed	uninitialized	tests/memory/struct_array_owner_member.c	24	11	`x->q` may be read here before it is given a value
 63	assert.failed	internal	tests/memory/struct_array_owner_member.c	24	9	frees `x->q`, which may not point to an allocation
 64	assert.failed	invalid-free	tests/memory/struct_array_owner_member.c	24	9	frees `x->q`, which may already be freed or may not be an allocation (a local, a global or a member)
@@ -55,23 +55,23 @@
 136	assert.failed	null-dereference	tests/memory/struct_array_owner_member.c	36	8	dereferences `b`, which may be null
 137	call.precondition	internal	tests/memory/struct_array_owner_member.c	36	28	internal check: Silicon's own check of the precondition of `calloc`
 138	assert.failed	lifetime	tests/memory/struct_array_owner_member.c	36	28	uses the pointer after the object it points to may have ended
-140	assert.failed	permission	tests/memory/struct_array_owner_member.c	36	8	writes `b->q` without owning it: the object it points to may have ended
+140	assert.failed	permission	tests/memory/struct_array_owner_member.c	36	8	writes `b->q` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
 142	assert.failed	permission	tests/memory/struct_array_owner_member.c	36	8	owning field `b->q` receives a pointer that is not the start of a block the function holds
 146	assert.failed	null-dereference	tests/memory/struct_array_owner_member.c	37	8	dereferences `b`, which may be null
-147	assert.failed	permission	tests/memory/struct_array_owner_member.c	37	8	reads `b->q` without owning it: the object it points to may have ended
+147	assert.failed	permission	tests/memory/struct_array_owner_member.c	37	8	reads `b->q` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
 148	assert.failed	uninitialized	tests/memory/struct_array_owner_member.c	37	8	`b->q` may be read here before it is given a value
 150	assert.failed	lifetime	tests/memory/struct_array_owner_member.c	37	8	uses `b->q` after the object it points to may have ended
 152	assert.failed	null-dereference	tests/memory/struct_array_owner_member.c	38	6	dereferences `b`, which may be null
-153	assert.failed	permission	tests/memory/struct_array_owner_member.c	38	6	reads `b->q` without owning it: the object it points to may have ended
+153	assert.failed	permission	tests/memory/struct_array_owner_member.c	38	6	reads `b->q` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
 154	assert.failed	uninitialized	tests/memory/struct_array_owner_member.c	38	6	`b->q` may be read here before it is given a value
 156	assert.failed	null-dereference	tests/memory/struct_array_owner_member.c	38	16	dereferences `b->q`, which may be null
 157	assert.failed	out-of-bounds	tests/memory/struct_array_owner_member.c	38	16	writes `b->q->a[1]`, whose index may be outside `(b->q)->a`
 159	assert.failed	permission	tests/memory/struct_array_owner_member.c	38	16	writes `b->q->a[1]` without owning it: the object it points to may have ended
 162	assert.failed	null-dereference	tests/memory/struct_array_owner_member.c	39	6	dereferences `b`, which may be null
-163	assert.failed	permission	tests/memory/struct_array_owner_member.c	39	6	reads `b->q` without owning it: the object it points to may have ended
+163	assert.failed	permission	tests/memory/struct_array_owner_member.c	39	6	reads `b->q` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
 164	assert.failed	uninitialized	tests/memory/struct_array_owner_member.c	39	6	`b->q` may be read here before it is given a value
 166	assert.failed	null-dereference	tests/memory/struct_array_owner_member.c	39	13	dereferences `b->q`, which may be null
-168	assert.failed	permission	tests/memory/struct_array_owner_member.c	39	13	writes `(b->q)->n` without owning it: the object it points to may have ended
+168	assert.failed	permission	tests/memory/struct_array_owner_member.c	39	13	writes `(b->q)->n` without owning it: the object it points to may have ended, or `b->q` may be one past the end of its object
 172	assert.failed	permission	tests/memory/struct_array_owner_member.c	41	12	calls `r_destroy`, which needs to own the whole allocation `b` points to, without owning it
 173	assert.failed	internal	tests/memory/struct_array_owner_member.c	41	12	calls `r_destroy`, which needs to own the whole allocation `b` points to, without owning it
 174	assert.failed	permission	tests/memory/struct_array_owner_member.c	41	12	calls `r_destroy`, which needs to own the whole allocation `b` points to, without owning it

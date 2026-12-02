@@ -1348,6 +1348,69 @@ void define_e2a_gap_cases()
        });
 }
 
+// Sub-step A5 (Flips P, record 0065 item 3): the `permission` row of a place reached by dereferencing a pointer value says that the pointer may be one past the end of its object.
+// A pointer formed one past the end of the object a parameter owns is the case.  (The place by name and the element place keep their words: every older case shows them, byte for byte.)
+void define_e2a_flip_cases()
+{
+    auto N = [](Kit& k, const char* v)
+    {
+        return k.num(k.i32, v);
+    };
+    // void f(int *p) requires(owns(*p)) ensures(owns(*p)) { int *q = p + 1; int x = *q; }
+    lc("e2a_flipsp_read_one_past_the_end",
+       "int *q = p + 1; int x = *q; with owns(*p): the read is a permission error, and the message says q may be one past the end of its object",
+       [=](Kit& k)
+       {
+           Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.i32)}})};
+           k.req(f, k.b.atom(AtomKind::Owns, k.b.text(k.F(f, 0), "p"), 0, k.at()));
+           k.ens(f, k.b.atom(AtomKind::Owns, k.b.text(k.F(f, 0), "p"), 0, k.at()));
+           Var* q {k.local(f, "q", k.ptr(k.i32))};
+           Var* x {k.local(f, "x", k.i32)};
+           const Expr* use {k.deref(k.pn(q))};
+           f->body = k.blkc(
+               {k.decl(q, k.b.elem_addr(k.pn(f->param_var(0)), N(k, "1"), k.at(), ElemForm::Add)), k.decl(x, use)});
+           k.done(f);
+           k.fail(
+               "permission", use->loc, 1U, "",
+               "reads `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object");
+       });
+    // void f(int *p) requires(owns(*p)) ensures(owns(*p)) { int *q = p + 1; *q = 1; }
+    lc("e2a_flipsp_write_one_past_the_end",
+       "int *q = p + 1; *q = 1; with owns(*p): the write is a permission error, and the message says q may be one past the end of its object",
+       [=](Kit& k)
+       {
+           Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.i32)}})};
+           k.req(f, k.b.atom(AtomKind::Owns, k.b.text(k.F(f, 0), "p"), 0, k.at()));
+           k.ens(f, k.b.atom(AtomKind::Owns, k.b.text(k.F(f, 0), "p"), 0, k.at()));
+           Var* q {k.local(f, "q", k.ptr(k.i32))};
+           const Stmt* st {k.store(k.pn(q), N(k, "1"))};
+           f->body = k.blkc({k.decl(q, k.b.elem_addr(k.pn(f->param_var(0)), N(k, "1"), k.at(), ElemForm::Add)), st});
+           k.done(f);
+           k.fail(
+               "permission", st->loc, 1U, "",
+               "writes `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object");
+       });
+    // struct P { int x; int y; }; void f(struct P *p) requires(owns(*p)) ensures(owns(*p)) { struct P *q = p + 1; int x = q->y; }
+    lc("e2a_flipsp_member_one_past_the_end",
+       "struct P *q = p + 1; int x = q->y; with owns(*p): the member read names q, the pointer whose object may end before it",
+       [=](Kit& k)
+       {
+           StructType* S {k.strukt("P", {{"x", k.i32}, {"y", k.i32}})};
+           Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.st(S))}})};
+           k.req(f, k.b.atom(AtomKind::Owns, k.b.text(k.F(f, 0), "p"), 0, k.at()));
+           k.ens(f, k.b.atom(AtomKind::Owns, k.b.text(k.F(f, 0), "p"), 0, k.at()));
+           Var* q {k.local(f, "q", k.ptr(k.st(S)))};
+           Var* x {k.local(f, "x", k.i32)};
+           const Expr* use {k.deref(k.mem(k.pn(q), 1))};
+           f->body = k.blkc(
+               {k.decl(q, k.b.elem_addr(k.pn(f->param_var(0)), N(k, "1"), k.at(), ElemForm::Add)), k.decl(x, use)});
+           k.done(f);
+           k.fail(
+               "permission", use->loc, 1U, "",
+               "reads `q->y` without owning it: the object it points to may have ended, or `q` may be one past the end of its object");
+       });
+}
+
 } // namespace
 
 void define_e2a_cases()
@@ -1358,4 +1421,5 @@ void define_e2a_cases()
     define_e2a_audit_cases();
     define_e2a_trap_cases();
     define_e2a_gap_cases();
+    define_e2a_flip_cases();
 }

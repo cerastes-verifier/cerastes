@@ -46,7 +46,7 @@ include::example$tutorial/pointers_swap_reads_q_error.c[tag=source]
 
 [source,console]
 ----
-pointers_swap_reads_q_error.c:15: error: permission: writes `*q` without owning it: the object it points to may have ended
+pointers_swap_reads_q_error.c:15: error: permission: writes `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
 ----
 
 `swap` writes `*q` without the right to, and the error is `permission`, at the
@@ -84,7 +84,7 @@ include::example$tutorial/pointers_reads_write_error.c[tag=source]
 
 [source,console]
 ----
-pointers_reads_write_error.c:12: error: permission: writes `*p` without owning it: the object it points to may have ended
+pointers_reads_write_error.c:12: error: permission: writes `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
 ----
 
 == Null pointers
@@ -138,7 +138,7 @@ include::example$tutorial/pointers_scope_after_block_error.c[tag=source]
 
 [source,console]
 ----
-pointers_scope_after_block_error.c:19: error: permission: reads `*p` without owning it: the object it points to may have ended
+pointers_scope_after_block_error.c:19: error: permission: reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
 ----
 
 Reading through `p` after the block is a `permission` error: the object `x`

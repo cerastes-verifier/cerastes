@@ -673,7 +673,7 @@ include::example$error-messages/permission_error.c[tag=source]
 
 [source,console]
 ----
-permission_error.c:13: error: permission: reads `*p` without owning it: the object it points to may have ended
+permission_error.c:13: error: permission: reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
 ----
 
 *How to fix it.* Use the pointer only while its object exists: read through it

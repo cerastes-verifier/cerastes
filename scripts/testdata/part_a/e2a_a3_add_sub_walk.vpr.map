@@ -40,7 +40,7 @@
 81	assert.failed	pointer-comparison	t.c	33	3	compares `q` and `&a[3]`, which may point into different objects, one of them one past its end
 82	assert.failed	check	t.c	35	3	this `check` may not hold
 83	assert.failed	null-dereference	t.c	37	3	dereferences `q`, which may be null
-84	assert.failed	permission	t.c	37	3	reads `*q` without owning it: the object it points to may have ended
+84	assert.failed	permission	t.c	37	3	reads `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
 85	assert.failed	uninitialized	t.c	37	3	`*q` may be read here before it is given a value
 86	assert.failed	check	t.c	40	3	this `check` may not hold
 87	assert.failed[insufficient.permission]	lifetime	t.c	42	3	the address of an element of `a` may still be in use when its lifetime ends

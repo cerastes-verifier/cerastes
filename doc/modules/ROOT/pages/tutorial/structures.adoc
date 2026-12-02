@@ -40,7 +40,7 @@ include::example$tutorial/structures_point_write_y_error.c[tag=source]
 
 [source,console]
 ----
-structures_point_write_y_error.c:19: error: permission: writes `p->y` without owning it: the object it points to may have ended
+structures_point_write_y_error.c:19: error: permission: writes `p->y` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
 ----
 
 As with any pointer, the fix is either in the contract, if the function is meant

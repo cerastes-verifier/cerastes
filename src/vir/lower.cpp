@@ -6888,6 +6888,32 @@ private:
         }
         return false;
     }
+    // Record 0065 item 3 (Flips P): the clause that a `permission` row of a place reached by DEREFERENCING A POINTER VALUE adds to its message, ", or `p` may be one past the end of its
+    // object": `*p` and `p->m` (with `p->s.x`) name the pointer `p`, `p->q->m` names `p->q`, an unnamed object `*f()` says "the pointer".  Decided on the node, never on the message: the
+    // address chain (member steps, looked through `ReportAt`) ends at a pointer value, not at a named object (`AddrOf`, `GlobalAddr`: a cell, a named array, a global) and not at an
+    // element (`p[i]` and `p[i].m` have an `out-of-bounds` row before the permission row, which reports one past the end).  Empty when the place is one of those.
+    static std::string one_past_end_clause(const Expr* addr)
+    {
+        const auto through = [](const Expr* x)
+        {
+            while (x != nullptr && x->kind == Expr::Kind::ReportAt)
+            {
+                x = x->a;
+            }
+            return x;
+        };
+        const Expr* root {through(addr)};
+        while (root != nullptr && root->kind == Expr::Kind::MemberAddr)
+        {
+            root = through(root->a);
+        }
+        if (root == nullptr || root->kind == Expr::Kind::AddrOf || root->kind == Expr::Kind::GlobalAddr ||
+            root->kind == Expr::Kind::ElemAddr)
+        {
+            return {};
+        }
+        return ", or " + quoted(root->c_text, "the pointer") + " may be one past the end of its object";
+    }
     LV deref(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
         if ((fq_ != nullptr || cmode_ != CMode::None) && arith_form_chain(e.a))
@@ -6941,7 +6967,7 @@ private:
                      ? "reads `" + place + "` without owning it: `" + fn_.f->c_name + "` needs `reads(" + place +
                            ")` or `owns(" + place + ")` in its contract"
                      : "reads " + quoted(place, "the object the pointer points to") +
-                           " without owning it: the object it points to may have ended"));
+                           " without owning it: the object it points to may have ended" + one_past_end_clause(e.a)));
         obl(full, guard, gdep, cell_flag(p.e, t), p.dep,
             meta("uninitialized", e.loc,
                  quoted(place, "the object the pointer points to") + " may be read here before it is given a value"));
@@ -7200,7 +7226,8 @@ private:
                                  ? "writes `" + named[i].text + "` without owning it: `" + fn_.f->c_name +
                                        "` needs `owns(" + named[i].text + ")` in its contract"
                                  : "writes " + quoted(named[i].text, "the object the pointer points to") +
-                                       " without owning it: the object it points to may have ended"));
+                                       " without owning it: the object it points to may have ended" +
+                                       one_past_end_clause(s.addr)));
             OwnerRef lo;
             if (plain[i].owning)
             {
@@ -7595,7 +7622,8 @@ private:
                              ? "writes `" + place + "` without owning it: `" + fn_.f->c_name + "` needs `owns(" +
                                    place + ")` in its contract"
                              : "writes " + quoted(place, "the object the pointer points to") +
-                                   " without owning it: the object it points to may have ended"));
+                                   " without owning it: the object it points to may have ended" +
+                                   one_past_end_clause(s.addr)));
         if (const Global* og {owning_global_of(s.addr)}; og != nullptr)
         {
             // decision 0054 item 5 (Stores): the leak row and the value rule of an owning global, then the write, then `held_g` follows the value
@@ -13542,7 +13570,8 @@ private:
                  : store ? (rooted_at_global(*e.c) ? "writes `" + text + "` without owning it: `" + fn_.f->c_name +
                                                          "` needs `owns(" + text + ")` in its contract"
                                                    : "writes " + quoted(text, "the object the pointer points to") +
-                                                         " without owning it: the object it points to may have ended")
+                                                         " without owning it: the object it points to may have ended" +
+                                                         one_past_end_clause(e.c))
                          : "writes `" + text + "` without owning it: a callee may have kept its object"));
         Effect fx;
         fx.kind = Effect::Kind::Store;

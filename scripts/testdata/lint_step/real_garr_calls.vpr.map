@@ -137,7 +137,7 @@
 155	not.wellformed	internal	tests/memory/global_array_calls.c	27	5	internal check: well-formedness of the contract of `pair`
 155	postcondition.violated	internal	tests/memory/global_array_calls.c	27	5	internal check: Silicon's own check of the postcondition of `pair`
 164	assert.failed	null-dereference	tests/memory/global_array_calls.c	29	6	dereferences `p`, which may be null
-165	assert.failed	permission	tests/memory/global_array_calls.c	29	6	writes `*p` without owning it: the object it points to may have ended
+165	assert.failed	permission	tests/memory/global_array_calls.c	29	6	writes `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
 168	assert.failed	out-of-bounds	tests/memory/global_array_calls.c	30	8	writes `g[0]`, whose index may be outside `g`
 170	assert.failed	permission	tests/memory/global_array_calls.c	30	8	writes `g[0]` without owning it: `pair` needs `owns(g)` in its contract
 174	assert.failed	permission	tests/memory/global_array_calls.c	31	3	returns without owning `*p`, which its contract promises	tests/memory/global_array_calls.c:27:this is the postcondition

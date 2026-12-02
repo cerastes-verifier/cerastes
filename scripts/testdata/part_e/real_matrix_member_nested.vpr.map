@@ -141,9 +141,9 @@
 132	assert.failed	out-of-bounds	tests/memory/matrix_member_nested.c	15	16	writes `p->u.m[1][2]`, whose second index may be outside `p->u.m[1]`
 134	assert.failed	permission	tests/memory/matrix_member_nested.c	15	16	writes `p->u.m[1][2]` without owning it: a callee may have kept its object
 137	assert.failed	null-dereference	tests/memory/matrix_member_nested.c	16	8	dereferences `p`, which may be null
-139	assert.failed	permission	tests/memory/matrix_member_nested.c	16	8	writes `p->k` without owning it: the object it points to may have ended
+139	assert.failed	permission	tests/memory/matrix_member_nested.c	16	8	writes `p->k` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
 142	assert.failed	null-dereference	tests/memory/matrix_member_nested.c	17	11	dereferences `p`, which may be null
-143	assert.failed	permission	tests/memory/matrix_member_nested.c	17	11	reads `p->k` without owning it: the object it points to may have ended
+143	assert.failed	permission	tests/memory/matrix_member_nested.c	17	11	reads `p->k` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
 144	assert.failed	uninitialized	tests/memory/matrix_member_nested.c	17	11	`p->k` may be read here before it is given a value
 146	assert.failed	permission	tests/memory/matrix_member_nested.c	17	3	returns without owning `*p`, which its contract promises	tests/memory/matrix_member_nested.c:13:this is the postcondition
 147	assert.failed	internal	tests/memory/matrix_member_nested.c	17	3	internal check: WF of a pointer parameter

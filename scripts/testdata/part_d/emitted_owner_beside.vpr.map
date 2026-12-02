@@ -17,7 +17,7 @@
 56	assert.failed	internal	tests/memory/struct_array_owner_beside.c	15	6	internal check: two blocks the contract of `b_destroy` owns are different
 57	assert.failed	lifetime	tests/memory/struct_array_owner_beside.c	18	7	uses `b` after the object it points to may have ended
 59	assert.failed	null-dereference	tests/memory/struct_array_owner_beside.c	19	11	dereferences `b`, which may be null
-60	assert.failed	permission	tests/memory/struct_array_owner_beside.c	19	11	reads `b->p` without owning it: the object it points to may have ended
+60	assert.failed	permission	tests/memory/struct_array_owner_beside.c	19	11	reads `b->p` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
 61	assert.failed	uninitialized	tests/memory/struct_array_owner_beside.c	19	11	`b->p` may be read here before it is given a value
 63	assert.failed	internal	tests/memory/struct_array_owner_beside.c	19	9	frees `b->p`, which may not point to an allocation
 64	assert.failed	invalid-free	tests/memory/struct_array_owner_beside.c	19	9	frees `b->p`, which may already be freed or may not be an allocation (a local, a global or a member)
@@ -56,22 +56,22 @@
 139	assert.failed	null-dereference	tests/memory/struct_array_owner_beside.c	32	8	dereferences `b`, which may be null
 140	call.precondition	internal	tests/memory/struct_array_owner_beside.c	32	23	internal check: Silicon's own check of the precondition of `malloc`
 141	assert.failed	lifetime	tests/memory/struct_array_owner_beside.c	32	23	uses the pointer after the object it points to may have ended
-143	assert.failed	permission	tests/memory/struct_array_owner_beside.c	32	8	writes `b->p` without owning it: the object it points to may have ended
+143	assert.failed	permission	tests/memory/struct_array_owner_beside.c	32	8	writes `b->p` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
 145	assert.failed	permission	tests/memory/struct_array_owner_beside.c	32	8	owning field `b->p` receives a pointer that is not the start of a block the function holds
 150	assert.failed	null-dereference	tests/memory/struct_array_owner_beside.c	34	8	dereferences `b`, which may be null
-151	assert.failed	permission	tests/memory/struct_array_owner_beside.c	34	8	reads `b->p` without owning it: the object it points to may have ended
+151	assert.failed	permission	tests/memory/struct_array_owner_beside.c	34	8	reads `b->p` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
 152	assert.failed	uninitialized	tests/memory/struct_array_owner_beside.c	34	8	`b->p` may be read here before it is given a value
 154	assert.failed	lifetime	tests/memory/struct_array_owner_beside.c	34	8	uses `b->p` after the object it points to may have ended
 156	assert.failed	null-dereference	tests/memory/struct_array_owner_beside.c	35	7	dereferences `b`, which may be null
-157	assert.failed	permission	tests/memory/struct_array_owner_beside.c	35	7	reads `b->p` without owning it: the object it points to may have ended
+157	assert.failed	permission	tests/memory/struct_array_owner_beside.c	35	7	reads `b->p` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
 158	assert.failed	uninitialized	tests/memory/struct_array_owner_beside.c	35	7	`b->p` may be read here before it is given a value
 160	assert.failed	null-dereference	tests/memory/struct_array_owner_beside.c	35	11	dereferences `b->p`, which may be null
-161	assert.failed	permission	tests/memory/struct_array_owner_beside.c	35	11	writes `*b->p` without owning it: the object it points to may have ended
+161	assert.failed	permission	tests/memory/struct_array_owner_beside.c	35	11	writes `*b->p` without owning it: the object it points to may have ended, or `b->p` may be one past the end of its object
 164	assert.failed	null-dereference	tests/memory/struct_array_owner_beside.c	36	11	dereferences `b`, which may be null
-165	assert.failed	permission	tests/memory/struct_array_owner_beside.c	36	11	reads `b->p` without owning it: the object it points to may have ended
+165	assert.failed	permission	tests/memory/struct_array_owner_beside.c	36	11	reads `b->p` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
 166	assert.failed	uninitialized	tests/memory/struct_array_owner_beside.c	36	11	`b->p` may be read here before it is given a value
 168	assert.failed	null-dereference	tests/memory/struct_array_owner_beside.c	36	9	dereferences `b->p`, which may be null
-169	assert.failed	permission	tests/memory/struct_array_owner_beside.c	36	9	reads `*b->p` without owning it: the object it points to may have ended
+169	assert.failed	permission	tests/memory/struct_array_owner_beside.c	36	9	reads `*b->p` without owning it: the object it points to may have ended, or `b->p` may be one past the end of its object
 170	assert.failed	uninitialized	tests/memory/struct_array_owner_beside.c	36	9	`*b->p` may be read here before it is given a value
 171	assert.failed	null-dereference	tests/memory/struct_array_owner_beside.c	36	21	dereferences `b`, which may be null
 172	assert.failed	out-of-bounds	tests/memory/struct_array_owner_beside.c	36	21	reads `b->a[1]`, whose index may be outside `b->a`
@@ -123,10 +123,10 @@
 264	assert.failed	null-dereference	tests/memory/struct_array_owner_beside.c	50	8	dereferences `b`, which may be null
 265	call.precondition	internal	tests/memory/struct_array_owner_beside.c	50	23	internal check: Silicon's own check of the precondition of `malloc`
 266	assert.failed	lifetime	tests/memory/struct_array_owner_beside.c	50	23	uses the pointer after the object it points to may have ended
-268	assert.failed	permission	tests/memory/struct_array_owner_beside.c	50	8	writes `b->p` without owning it: the object it points to may have ended
+268	assert.failed	permission	tests/memory/struct_array_owner_beside.c	50	8	writes `b->p` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
 270	assert.failed	permission	tests/memory/struct_array_owner_beside.c	50	8	owning field `b->p` receives a pointer that is not the start of a block the function holds
 274	assert.failed	null-dereference	tests/memory/struct_array_owner_beside.c	51	9	dereferences `b`, which may be null
-275	assert.failed	permission	tests/memory/struct_array_owner_beside.c	51	9	reads `b->p` without owning it: the object it points to may have ended
+275	assert.failed	permission	tests/memory/struct_array_owner_beside.c	51	9	reads `b->p` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
 276	assert.failed	uninitialized	tests/memory/struct_array_owner_beside.c	51	9	`b->p` may be read here before it is given a value
 278	assert.failed	internal	tests/memory/struct_array_owner_beside.c	51	7	frees `b->p`, which may not point to an allocation
 279	assert.failed	invalid-free	tests/memory/struct_array_owner_beside.c	51	7	frees `b->p`, which may already be freed or may not be an allocation (a local, a global or a member)
@@ -138,7 +138,7 @@
 285	assert.failed	internal	tests/memory/struct_array_owner_beside.c	51	7	the range of the value under its flag
 286	call.precondition	internal	tests/memory/struct_array_owner_beside.c	51	7	internal check: Silicon's own check of the precondition of `free`
 287	assert.failed	null-dereference	tests/memory/struct_array_owner_beside.c	52	8	dereferences `b`, which may be null
-289	assert.failed	permission	tests/memory/struct_array_owner_beside.c	52	8	writes `b->p` without owning it: the object it points to may have ended
+289	assert.failed	permission	tests/memory/struct_array_owner_beside.c	52	8	writes `b->p` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
 292	assert.failed	null-dereference	tests/memory/struct_array_owner_beside.c	53	15	dereferences `b`, which may be null
 293	assert.failed	out-of-bounds	tests/memory/struct_array_owner_beside.c	53	15	reads `b->a[2]`, whose index may be outside `b->a`
 294	assert.failed	permission	tests/memory/struct_array_owner_beside.c	53	15	reads `b->a[2]` without owning it: the object it points to may have ended

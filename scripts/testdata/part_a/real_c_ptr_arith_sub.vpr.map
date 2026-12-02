@@ -110,7 +110,7 @@
 198	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	32	14	forms `q - k` beyond one past the end of the object `q` points into
 199	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	32	14	uses `q - k` after the object it points to may have ended
 201	assert.failed	null-dereference	tests/memory/ptr_arith_sub.c	33	10	dereferences `s`, which may be null
-202	assert.failed	permission	tests/memory/ptr_arith_sub.c	33	10	reads `*s` without owning it: the object it points to may have ended
+202	assert.failed	permission	tests/memory/ptr_arith_sub.c	33	10	reads `*s` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
 203	assert.failed	uninitialized	tests/memory/ptr_arith_sub.c	33	10	`*s` may be read here before it is given a value
 205	assert.failed[insufficient.permission]	permission	tests/memory/ptr_arith_sub.c	33	3	returns without owning `p[0..n)`, which its contract promises	tests/memory/ptr_arith_sub.c:28:this is the postcondition
 206	assert.failed[insufficient.permission]	permission	tests/memory/ptr_arith_sub.c	33	3	returns without owning `p[0..n)`, which its contract promises	tests/memory/ptr_arith_sub.c:28:this is the postcondition
