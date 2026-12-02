@@ -426,6 +426,18 @@ constexpr bool is_range_atom(AtomKind k)
     return k == AtomKind::OwnsRange || k == AtomKind::ReadsRange;
 }
 
+// Record 0065 item 2 (M4.5e2, Part A): how an `ElemAddr` writes its offset.  `Subscript` is `&p[i]` (and a place `p[i]`), the form every node had before
+// pointer arithmetic: `loc(block_of(a), offset_of(a) + b)`.  `Add` is `p + i` (and `i + p`: the operand order is the encoder's spelling, the node
+// is always base `a` and integer `b`), the same value spelled as an addition; `Sub` is `p - i`: `loc(block_of(a), offset_of(a) - b)`, the exact
+// difference of the offset and the operand (never `offset + (-b)`: a negation of the operand could overflow and is wrong for an unsigned operand).
+// The form changes the sign of the offset (`Sub`) and the spelling in messages; its rows are those of `Subscript`'s, in the same order.
+enum class ElemForm
+{
+    Subscript,
+    Add,
+    Sub
+};
+
 struct Expr
 {
     enum class Kind
@@ -579,7 +591,13 @@ struct Expr
         // index of its member `m`, which must be an array member of scalars, `b` an Int expression (the index, which may be outside [0, count): the bound is
         // an obligation of the lowering, `out-of-bounds`); type = the array's element type.  The value of element `b` of `a`'s tuple (the value view's leaves
         // of `m`): an `ite` chain over the elements.  c_text: `a`'s spelling, `.m[`, `b`'s spelling, `]` when `a` and `b` have one.
-        ElemValue
+        ElemValue,
+        // ---- a pointer difference (record 0065 item 4; appended, M4.5e2 Part A) ----
+        // `a - b`: `a` and `b` are pointers of ONE accepted type (or both a row parameter's own copy of one type); `type` is the IL's result type, a signed Int.
+        // The value is `offset_of(a) - offset_of(b)` when both point into one object; rows (lowering, record 0065 item 4): `lifetime` for each operand,
+        // `pointer-comparison` (both non-null, one block), `overflow` for the result type.  Code only: check_program refuses it in a contract, a loop clause and a
+        // `check` until Part C (item 7).  c_text: `a`'s spelling, ` - `, `b`'s (parenthesized when not a postfix expression) when they have one.
+        PtrDiff
     };
     Kind kind {Kind::Const};
     Type type; // the type of the value (Void only for a Call of a void function)
@@ -627,6 +645,8 @@ struct Expr
     // ForallArg: the index into its Forall's `args` (record 0061 item 3).  A Forall's own `args` are the encoded trailing arguments of `forall(f, ...)`,
     // each evaluated once at the site, outside the binder, in `f`'s parameter order after the bound variable.
     int arg_index {-1};
+    // ElemAddr only (record 0065 item 2): how the offset `b` is applied to the base `a` (see ElemForm); `Subscript` for every other node
+    ElemForm elem_form {ElemForm::Subscript};
 };
 
 // ---- statements ------------------------------------------------------------------------------------------------
@@ -1465,7 +1485,12 @@ public:
     // `&base[index]` (decision 0059 item 4): `base` a pointer, `index` an Int; type = `base`'s type, or a pointer to the element type when `base` is
     // a pointer to an array (`addr_of` of an array local, the decay) (an ill-typed `base` or `index` is built as is and
     // rejected by check_program).  c_text "&" + the place spelling (see Expr::Kind::ElemAddr); `deref` of it is `a[i]` / `p[i]`.
-    const Expr* elem_addr(const Expr* base, const Expr* index, SrcLoc loc);
+    // Record 0065 item 2: `form` `Add` builds `base + index` and `Sub` builds `base - index` (the node's `elem_form`; type, rows and checks as for the subscript, the
+    // `Sub` offset `offset_of(base) - index`); their c_text is the expression (`p + i`, no `&`), the place spelling of a `deref` of them `*(p + i)` and of a member
+    // of one `(p + i)->m`.  `Subscript` (the default) is `&base[index]` exactly as before: every earlier caller is untouched.
+    const Expr* elem_addr(const Expr* base, const Expr* index, SrcLoc loc, ElemForm form = ElemForm::Subscript);
+    // `a - b` of two pointers (record 0065 item 4): a PtrDiff of type `result` (the IL's, a signed integer).  An ill-typed operand is built as is and refused by check_program.
+    const Expr* ptr_diff(const Expr* a, const Expr* b, Type result, SrcLoc loc);
     // `a.m[index]` (decision 0063 items 4 and 13): element `index` of the array member `member` of the struct value `a`; type = the array member's element type (an
     // ill-typed `a`, a member that is no array or an index out of range is built with `a`'s type and rejected by check_program).  c_text: `a`'s followed by `.m[`, the
     // index's spelling (or constant value) and `]` when they have one.

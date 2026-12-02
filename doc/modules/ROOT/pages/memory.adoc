@@ -62,9 +62,10 @@ never equal, and a pointer to an object is never null. `CERASTES_CHECK` and
 include::example$memory/address_comparison.c[tag=source]
 ----
 
-Comparisons of order (`<`, `>`) and arithmetic on pointers are not supported
-yet, nor conversions between pointer types other than adding `const` to the
-object pointed to (<<pointers-to-pointers>>).
+Conversions between pointer types other than adding `const` to the object
+pointed to are not supported (<<pointers-to-pointers>>). Comparisons of order
+(`<`, `+<=+`, `>`, `>=`) and the difference of two pointers come with pointer
+arithmetic (<<pointer-arithmetic>>).
 
 A pointer may also point *one past the end* of an object, and C does not say
 whether such a pointer equals a pointer to another object that happens to follow
@@ -702,7 +703,8 @@ include::example$memory/array_decay.c[tag=source]
 
 `&a[n]` of an array of `n` elements is a pointer one past the end: it can be
 formed and compared, and reading or writing through it is reported as
-xref:error-messages.adoc#_permission[`permission`] (no element is there).
+xref:error-messages.adoc#_permission[`permission`] (no element is there;
+<<pointer-arithmetic>>).
 `return a;` and `return &a[1];` are rejected, as `return &x;` is. When the array's block ends,
 a function that kept an element is reported as
 xref:error-messages.adoc#_lifetime[`lifetime`], as for any object.
@@ -1301,6 +1303,67 @@ What `cerastes verify` does not compute by itself:
   conversion is elsewhere (<<pointers-to-pointers>>).
 * A call over the range of a parameter marked `CERASTES_MUST_INIT` or `CERASTES_REF_TO_UNINIT` is reported as
   `permission`, even where the function has given every element a value: a call does not read a marked range yet.
+
+[#pointer-arithmetic]
+== Pointer arithmetic
+
+`p + i`, `i + p` and `p - i` form the pointer `i` elements after or before `p`
+in the object `p` points into. C allows the result to point at any element of
+that object or one past its last element, and nowhere else, so cerastes checks
+each one where it is written: that `p` is not null
+(xref:error-messages.adoc#_null_dereference[`null-dereference`]: "adds to `p`,
+which may be null"), that the object has not ended
+(xref:error-messages.adoc#_lifetime[`lifetime`]), and that the result lies
+between the start of the object and one past its end
+(xref:error-messages.adoc#_out_of_bounds[`out-of-bounds`]: "forms `p + i`
+beyond one past the end of the object `p` points into"). `a + i` of an array
+is `&a[i]` and needs only the last check. The integer may have any integer
+type, signed or unsigned: its value is the number of elements, so `p - u` with
+an `unsigned` `u` of 2 steps back two elements.
+
+[source,c]
+----
+include::example$memory/pointer_arithmetic.c[tag=source]
+----
+
+`*(p + i)` is `p[i]`, checked to lie inside the object (`out-of-bounds`), and
+`(p + i)->x` is `p[i].x`. A plain `*p` is checked for permission only, so a
+read or a write through a pointer one past the end is reported as
+xref:error-messages.adoc#_permission[`permission`].
+
+`p - q` is the number of elements from `q` to `p`. Both pointers must point into
+one object, or one past its end
+(xref:error-messages.adoc#_pointer_comparison[`pointer-comparison`]: "subtracts
+`q` from `p`, which may not point into one object"), and the result must fit
+its type (xref:error-messages.adoc#_overflow[`overflow`]). `<`, `+<=+`, `>`
+and `>=` compare the places of two pointers in one object, with the same check
+("compares `p` and `q` for order, which may not point into one object"). C
+defines the order of the members of one structure, but each member is an
+object of its own in cerastes, so `&s.x < &s.y` is reported too (a known
+limit). An ordering against a null pointer (`p < NULL`) is rejected.
+
+[source,c]
+----
+include::example$memory/pointer_compare_order.c[tag=source]
+----
+
+Rejected, as the compilers warn about them
+(xref:verifying.adoc#_shapes_the_compilers_warn_about[Shapes the compilers warn
+about]): a truth test or a null comparison of `p + i` (`if (a + 1)`,
+`p + 1 != NULL`: never null); `return a + 1;` of a local array; a comparison of
+an expression with itself (`p < p`). Also rejected: arithmetic and orderings on
+`+void *+` and on function pointers, and arithmetic on a pointer to a row of an
+array of arrays (`m + 1` of `int m[][3]`; `m[i] + j` is a pointer into row `i`
+and works); a structure copied from a pointer formed by arithmetic
+(`+*(p - 1)+`) when the structure has an array member; and pass:[C++]'s
+`null + 0`, which pass:[C++] allows and cerastes reports as `null-dereference`. A
+comparison or difference of two addresses that the compiler computes to a
+constant (`&ga[1] < &ga[2]` of a global array) is rejected.
+
+Pointer arithmetic in contracts, loop invariants and `CERASTES_CHECK`
+(`result == p + i`, `cerastes_owns_range(p + 1, n - 1)`), and a loop whose
+invariant places a moving pointer by an ordering (`a <= q && q <= a + n`), come
+later in this milestone.
 
 [#globals]
 == Global variables
@@ -2418,7 +2481,7 @@ These are rejected with a diagnostic, never approximated
   (<<array-members>>); `calloc` of a structure with an array member that holds more
   than 24 values in all; part of a
   global array or of an array member in a contract (`cerastes_owns_range(table,
-  n)`, `&table[2]`), one element as an atom, and `table + i`; an array member as
+  n)`, `&table[2]`, `table + i`), one element as an atom; an array member as
   the argument of a quantifier or a `pure` function anywhere, and a global array as
   one in a contract; a structure value holding more than 7 array
   elements passed or returned by value; an array compound literal in pass:[C++];

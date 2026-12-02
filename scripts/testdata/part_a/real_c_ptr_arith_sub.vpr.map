@@ -1,0 +1,132 @@
+30	not.wellformed	internal	tests/memory/ptr_arith_sub.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	not.wellformed	internal	tests/memory/ptr_arith_sub.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+32	not.wellformed	internal	tests/memory/ptr_arith_sub.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+32	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	tests/memory/ptr_arith_sub.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	tests/memory/ptr_arith_sub.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	tests/memory/ptr_arith_sub.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+40	not.wellformed	internal	tests/memory/ptr_arith_sub.c	8	5	internal check: well-formedness of the contract of `back`
+40	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	8	5	internal check: Silicon's own check of the postcondition of `back`
+41	not.wellformed	internal	tests/memory/ptr_arith_sub.c	9	5	internal check: well-formedness of the contract of `back`
+41	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	9	5	internal check: Silicon's own check of the postcondition of `back`
+49	call.precondition	internal	tests/memory/ptr_arith_sub.c	11	7	internal check: Silicon's own check of the allocation of `a`
+50	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	11	15	writes `a[0]`, whose index may be outside `a`
+52	assert.failed	permission	tests/memory/ptr_arith_sub.c	11	15	writes `a[0]` without owning it: a callee may have kept its object
+55	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	11	18	writes `a[1]`, whose index may be outside `a`
+57	assert.failed	permission	tests/memory/ptr_arith_sub.c	11	18	writes `a[1]` without owning it: a callee may have kept its object
+60	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	11	21	writes `a[2]`, whose index may be outside `a`
+62	assert.failed	permission	tests/memory/ptr_arith_sub.c	11	21	writes `a[2]` without owning it: a callee may have kept its object
+65	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	12	14	forms `a + 3` beyond one past the end of `a`
+67	assert.failed	null-dereference	tests/memory/ptr_arith_sub.c	13	10	dereferences `e`, which may be null
+68	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	13	10	uses `e` after the object it points to may have ended
+69	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	13	10	reads `*(e - 1)` outside the object `e` points into
+70	assert.failed	permission	tests/memory/ptr_arith_sub.c	13	10	reads `*(e - 1)` without owning it: the object it points to may have ended
+71	assert.failed	uninitialized	tests/memory/ptr_arith_sub.c	13	10	`*(e - 1)` may be read here before it is given a value
+73	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_sub.c	13	3	the address of an element of `a` may still be in use when its lifetime ends
+74	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_sub.c	13	3	the address of an element of `a` may still be in use when its lifetime ends
+75	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	13	3	the address of `a` may still be in use when its lifetime ends
+79	assert.failed	postcondition	tests/memory/ptr_arith_sub.c	13	3	the postcondition of `back` may not hold	tests/memory/ptr_arith_sub.c:9:this is the postcondition
+81	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_sub.c	14	1	the address of an element of `a` may still be in use when its lifetime ends
+82	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_sub.c	14	1	the address of an element of `a` may still be in use when its lifetime ends
+83	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	14	1	the address of `a` may still be in use when its lifetime ends
+87	assert.failed	missing-return	tests/memory/ptr_arith_sub.c	14	1	control may reach the end of `back` without returning a value
+93	not.wellformed	internal	tests/memory/ptr_arith_sub.c	16	5	internal check: well-formedness of the contract of `symbolic`
+94	not.wellformed	internal	tests/memory/ptr_arith_sub.c	17	5	internal check: well-formedness of the contract of `symbolic`
+95	not.wellformed	internal	tests/memory/ptr_arith_sub.c	16	5	internal check: well-formedness of the contract of `symbolic`
+95	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	16	5	internal check: Silicon's own check of the postcondition of `symbolic`
+96	not.wellformed	internal	tests/memory/ptr_arith_sub.c	18	5	internal check: well-formedness of the contract of `symbolic`
+96	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	18	5	internal check: Silicon's own check of the postcondition of `symbolic`
+107	call.precondition	internal	tests/memory/ptr_arith_sub.c	20	7	internal check: Silicon's own check of the allocation of `a`
+108	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	20	15	writes `a[0]`, whose index may be outside `a`
+110	assert.failed	permission	tests/memory/ptr_arith_sub.c	20	15	writes `a[0]` without owning it: a callee may have kept its object
+113	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	20	18	writes `a[1]`, whose index may be outside `a`
+115	assert.failed	permission	tests/memory/ptr_arith_sub.c	20	18	writes `a[1]` without owning it: a callee may have kept its object
+118	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	20	21	writes `a[2]`, whose index may be outside `a`
+120	assert.failed	permission	tests/memory/ptr_arith_sub.c	20	21	writes `a[2]` without owning it: a callee may have kept its object
+123	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	21	14	forms `a + 2` beyond one past the end of `a`
+125	assert.failed	null-dereference	tests/memory/ptr_arith_sub.c	22	31	subtracts from `e`, which may be null
+126	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	22	31	uses `e` after the object it points to may have ended
+127	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	22	31	forms `e - i` beyond one past the end of the object `e` points into
+128	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	22	31	uses `e - i` after the object it points to may have ended
+130	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	23	11	reads `a[0]`, whose index may be outside `a`
+131	assert.failed	permission	tests/memory/ptr_arith_sub.c	23	11	reads `a[0]` without owning it: a callee may have kept its object
+132	assert.failed	uninitialized	tests/memory/ptr_arith_sub.c	23	11	`a[0]` may be read here before it is given a value
+134	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_sub.c	23	3	the address of an element of `a` may still be in use when its lifetime ends
+135	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_sub.c	23	3	the address of an element of `a` may still be in use when its lifetime ends
+136	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	23	3	the address of `a` may still be in use when its lifetime ends
+140	assert.failed	postcondition	tests/memory/ptr_arith_sub.c	23	3	the postcondition of `symbolic` may not hold	tests/memory/ptr_arith_sub.c:18:this is the postcondition
+142	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_sub.c	24	1	the address of an element of `a` may still be in use when its lifetime ends
+143	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_sub.c	24	1	the address of an element of `a` may still be in use when its lifetime ends
+144	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	24	1	the address of `a` may still be in use when its lifetime ends
+148	assert.failed	missing-return	tests/memory/ptr_arith_sub.c	24	1	control may reach the end of `symbolic` without returning a value
+154	not.wellformed	internal	tests/memory/ptr_arith_sub.c	26	5	internal check: well-formedness of the contract of `round_trip`
+155	not.wellformed	internal	tests/memory/ptr_arith_sub.c	26	5	internal check: well-formedness of the contract of `round_trip`
+156	not.wellformed	internal	tests/memory/ptr_arith_sub.c	26	5	internal check: well-formedness of the contract of `round_trip`
+157	not.wellformed	internal	tests/memory/ptr_arith_sub.c	26	5	internal check: well-formedness of the contract of `round_trip`
+158	not.wellformed	internal	tests/memory/ptr_arith_sub.c	27	5	internal check: well-formedness of the contract of `round_trip`
+159	not.wellformed	internal	tests/memory/ptr_arith_sub.c	27	5	internal check: well-formedness of the contract of `round_trip`
+160	not.wellformed	internal	tests/memory/ptr_arith_sub.c	27	5	internal check: well-formedness of the contract of `round_trip`
+161	not.wellformed	internal	tests/memory/ptr_arith_sub.c	27	5	internal check: well-formedness of the contract of `round_trip`
+162	not.wellformed	internal	tests/memory/ptr_arith_sub.c	27	5	internal check: well-formedness of the contract of `round_trip`
+163	not.wellformed	internal	tests/memory/ptr_arith_sub.c	27	5	internal check: well-formedness of the contract of `round_trip`
+164	not.wellformed	internal	tests/memory/ptr_arith_sub.c	27	5	internal check: well-formedness of the contract of `round_trip`
+165	not.wellformed	internal	tests/memory/ptr_arith_sub.c	27	5	internal check: well-formedness of the contract of `round_trip`
+166	not.wellformed	internal	tests/memory/ptr_arith_sub.c	27	5	internal check: well-formedness of the contract of `round_trip`
+167	not.wellformed	internal	tests/memory/ptr_arith_sub.c	27	5	internal check: well-formedness of the contract of `round_trip`
+168	not.wellformed	internal	tests/memory/ptr_arith_sub.c	27	5	internal check: well-formedness of the contract of `round_trip`
+169	not.wellformed	internal	tests/memory/ptr_arith_sub.c	27	5	internal check: well-formedness of the contract of `round_trip`
+170	not.wellformed	internal	tests/memory/ptr_arith_sub.c	26	5	internal check: well-formedness of the contract of `round_trip`
+170	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	26	5	internal check: Silicon's own check of the postcondition of `round_trip`
+171	not.wellformed	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: well-formedness of the contract of `round_trip`
+171	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: Silicon's own check of the postcondition of `round_trip`
+172	not.wellformed	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: well-formedness of the contract of `round_trip`
+172	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: Silicon's own check of the postcondition of `round_trip`
+173	not.wellformed	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: well-formedness of the contract of `round_trip`
+173	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: Silicon's own check of the postcondition of `round_trip`
+174	not.wellformed	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: well-formedness of the contract of `round_trip`
+174	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: Silicon's own check of the postcondition of `round_trip`
+175	not.wellformed	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: well-formedness of the contract of `round_trip`
+175	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: Silicon's own check of the postcondition of `round_trip`
+176	not.wellformed	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: well-formedness of the contract of `round_trip`
+176	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: Silicon's own check of the postcondition of `round_trip`
+177	not.wellformed	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: well-formedness of the contract of `round_trip`
+177	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: Silicon's own check of the postcondition of `round_trip`
+178	not.wellformed	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: well-formedness of the contract of `round_trip`
+178	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: Silicon's own check of the postcondition of `round_trip`
+179	not.wellformed	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: well-formedness of the contract of `round_trip`
+179	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: Silicon's own check of the postcondition of `round_trip`
+180	not.wellformed	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: well-formedness of the contract of `round_trip`
+180	postcondition.violated	internal	tests/memory/ptr_arith_sub.c	28	5	internal check: Silicon's own check of the postcondition of `round_trip`
+191	assert.failed	null-dereference	tests/memory/ptr_arith_sub.c	31	14	adds to `p`, which may be null
+192	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	31	14	uses `p` after the object it points to may have ended
+193	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	31	14	forms `p + k` beyond one past the end of the object `p` points into
+194	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	31	14	uses `p + k` after the object it points to may have ended
+196	assert.failed	null-dereference	tests/memory/ptr_arith_sub.c	32	14	subtracts from `q`, which may be null
+197	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	32	14	uses `q` after the object it points to may have ended
+198	assert.failed	out-of-bounds	tests/memory/ptr_arith_sub.c	32	14	forms `q - k` beyond one past the end of the object `q` points into
+199	assert.failed	lifetime	tests/memory/ptr_arith_sub.c	32	14	uses `q - k` after the object it points to may have ended
+201	assert.failed	null-dereference	tests/memory/ptr_arith_sub.c	33	10	dereferences `s`, which may be null
+202	assert.failed	permission	tests/memory/ptr_arith_sub.c	33	10	reads `*s` without owning it: the object it points to may have ended
+203	assert.failed	uninitialized	tests/memory/ptr_arith_sub.c	33	10	`*s` may be read here before it is given a value
+205	assert.failed[insufficient.permission]	permission	tests/memory/ptr_arith_sub.c	33	3	returns without owning `p[0..n)`, which its contract promises	tests/memory/ptr_arith_sub.c:28:this is the postcondition
+206	assert.failed[insufficient.permission]	permission	tests/memory/ptr_arith_sub.c	33	3	returns without owning `p[0..n)`, which its contract promises	tests/memory/ptr_arith_sub.c:28:this is the postcondition
+207	assert.failed	permission	tests/memory/ptr_arith_sub.c	33	3	returns without owning `p[0..n)`, which its contract promises	tests/memory/ptr_arith_sub.c:28:this is the postcondition
+208	assert.failed	permission	tests/memory/ptr_arith_sub.c	33	3	returns without owning `p[0..n)`, which its contract promises	tests/memory/ptr_arith_sub.c:28:this is the postcondition
+209	assert.failed	permission	tests/memory/ptr_arith_sub.c	33	3	returns without owning `p[0..n)`, which its contract promises	tests/memory/ptr_arith_sub.c:28:this is the postcondition
+210	assert.failed	permission	tests/memory/ptr_arith_sub.c	33	3	returns without owning `p[0..n)`, which its contract promises	tests/memory/ptr_arith_sub.c:28:this is the postcondition
+211	assert.failed	postcondition	tests/memory/ptr_arith_sub.c	33	3	the postcondition of `round_trip` may not hold	tests/memory/ptr_arith_sub.c:28:this is the postcondition
+213	assert.failed	missing-return	tests/memory/ptr_arith_sub.c	34	1	control may reach the end of `round_trip` without returning a value
+219	not.wellformed	internal	tests/memory/ptr_arith_sub.c	8	5	internal check: well-formedness of the contract of `back (well-formedness)`
+227	not.wellformed	internal	tests/memory/ptr_arith_sub.c	16	5	internal check: well-formedness of the contract of `symbolic (well-formedness)`
+228	not.wellformed	internal	tests/memory/ptr_arith_sub.c	16	5	internal check: well-formedness of the contract of `symbolic (well-formedness)`
+236	not.wellformed	internal	tests/memory/ptr_arith_sub.c	26	5	internal check: well-formedness of the contract of `round_trip (well-formedness)`
+237	not.wellformed	internal	tests/memory/ptr_arith_sub.c	26	5	internal check: well-formedness of the contract of `round_trip (well-formedness)`
+238	not.wellformed	internal	tests/memory/ptr_arith_sub.c	26	5	internal check: well-formedness of the contract of `round_trip (well-formedness)`
+239	not.wellformed	internal	tests/memory/ptr_arith_sub.c	26	5	internal check: well-formedness of the contract of `round_trip (well-formedness)`
+240	not.wellformed	internal	tests/memory/ptr_arith_sub.c	26	5	internal check: well-formedness of the contract of `round_trip (well-formedness)`
+241	not.wellformed	internal	tests/memory/ptr_arith_sub.c	26	5	internal check: well-formedness of the contract of `round_trip (well-formedness)`
+244	assert.failed	permission	tests/memory/ptr_arith_sub.c	28	60	the contract of `round_trip` reads `p[0]` without owning it

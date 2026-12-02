@@ -1,5 +1,5 @@
 // expect: rejected cerastes-array_address_null_test @ L31
-// expect: rejected cerastes-unsupported_expression @ L37
+// L37 (g + i in code) is lifted by M4.5e2 Part A (Flips A): its program is tests/memory/ptr_arith_global.c; the line stays so that every other row keeps its number
 // expect: rejected cerastes-unsupported_annotation @ L41
 // expect: rejected cerastes-unsupported_annotation @ L47
 // expect: rejected cerastes-unsupported_annotation @ L52

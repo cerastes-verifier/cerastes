@@ -313,8 +313,9 @@ fails as before. They do not count as outcome lines, so `verified` stays the onl
 `frontend-error` line does not mix with `verified` or `error`, and a `.vpr` test takes none. The
 tests use it for EDG's #187 (`assign_where_compare_meant`), which fires on `a && (y = 2);`, a shape
 that every compiler accepts silently and that cerastes verifies. The list of tags a `verified` or
-`error` test may name is closed (`VERIFY_WARNING_TAGS` in `scripts/run_tests.py`, today only
-`assign_where_compare_meant`): any other tag is a header error, since a warning in a verified program
+`error` test may name is closed (`VERIFY_WARNING_TAGS` in `scripts/run_tests.py`, today
+`assign_where_compare_meant` and `pointer_outside_base_object`, EDG's #170 on a constant offset past the
+end of an array: record 0065 item 2): any other tag is a header error, since a warning in a verified program
 is a finding to fix, not to list; a `rejected` test may list any warning. The warnings are compared
 per run, so a warning that EDG prints in one mode only (as #186 is in C but not in C++) belongs in a
 test restricted to that mode (`// mode:`, with `// c-only:` for a `.c` file), and the other mode gets

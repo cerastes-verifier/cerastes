@@ -1,0 +1,38 @@
+32	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+36	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+36	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+37	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+37	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+42	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+43	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+44	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+45	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+45	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+46	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+46	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+47	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+47	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+48	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+48	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+60	call.precondition	internal	t.c	2	3	internal check: Silicon's own check of the allocation of `a`
+61	call.precondition	internal	t.c	3	3	internal check: Silicon's own check of the allocation of `b`
+62	call.precondition	internal	t.c	10	3	internal check: Silicon's own check of the initialization of `a`
+63	call.precondition	internal	t.c	11	3	internal check: Silicon's own check of the initialization of `b`
+64	assert.failed	out-of-bounds	t.c	14	3	forms `&a[1]` beyond one past the end of `a`
+66	assert.failed	out-of-bounds	t.c	18	3	forms `&b[1]` beyond one past the end of `b`
+68	assert.failed	lifetime	t.c	7	3	uses `p` after the object it points to may have ended
+69	assert.failed	lifetime	t.c	8	3	uses `q` after the object it points to may have ended
+70	assert.failed	pointer-comparison	t.c	9	3	subtracts `q` from `p`, which may not point into one object
+71	assert.failed	overflow	t.c	9	3	the difference `p - q` may not fit in `long`
+73	assert.failed[insufficient.permission]	lifetime	t.c	22	3	the address of an element of `b` may still be in use when its lifetime ends
+74	assert.failed[insufficient.permission]	lifetime	t.c	22	3	the address of an element of `b` may still be in use when its lifetime ends
+75	assert.failed	lifetime	t.c	22	3	the address of `b` may still be in use when its lifetime ends
+79	assert.failed[insufficient.permission]	lifetime	t.c	22	3	the address of an element of `a` may still be in use when its lifetime ends
+80	assert.failed[insufficient.permission]	lifetime	t.c	22	3	the address of an element of `a` may still be in use when its lifetime ends
+81	assert.failed	lifetime	t.c	22	3	the address of `a` may still be in use when its lifetime ends

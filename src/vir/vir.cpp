@@ -1129,6 +1129,11 @@ std::string member_place(const Expr& ma)
         const std::string base {member_place(*op)};
         return base.empty() ? std::string() : base + "." + name;
     }
+    if (op->kind == Expr::Kind::ElemAddr && op->elem_form != ElemForm::Subscript)
+    {
+        // record 0065 item 3: a member of the element `p + i` is `(p + i)->x`, as written; no spelling of its own when the node has none
+        return op->c_text.empty() ? std::string() : "(" + op->c_text + ")->" + name;
+    }
     if (op->kind == Expr::Kind::ElemAddr)
     {
         // decision 0064 item 4: an element that is a structure: `v[i].x`, `p[i].x`, `m[i][j].x` (never `(&p[i])->x`)
@@ -1155,31 +1160,28 @@ std::string member_place(const Expr& ma)
     return (simple ? op->c_text : "(" + op->c_text + ")") + "->" + name;
 }
 
-// The place spelling of an ElemAddr (decision 0059 item 4): `a[i]` for the address of a local array, `p[i]` for a pointer operand, `g[i]` for a global.
-// The index is spelled by its `c_text`, or by its value when it is a constant.  Empty when the operand or the index has no spelling.
-std::string elem_place(const Expr& ea)
+// The spelling of an element address's index: its `c_text`, or its value when it is a constant; empty when it has neither
+std::string elem_index_text(const Expr* index)
 {
-    if (ea.user_spelling && ea.c_text.size() > 1U && ea.c_text[0U] == '&')
-    {
-        return ea.c_text.substr(1U);
-    }
-    const Expr* base {ea.a};
-    const Expr* index {ea.b};
-    if (base == nullptr || index == nullptr)
-    {
-        return "";
-    }
     std::string idx {index->c_text};
     if (idx.empty() && index->kind == Expr::Kind::Const)
     {
         idx = index->value;
     }
-    if (idx.empty())
-    {
-        return "";
-    }
+    return idx;
+}
+
+// The spelling of the base of an element address: `a` for the address of a local array, `p` for a pointer operand, `g` for a global, `s.a` for an array member, `m[i]` for a row;
+// empty when the base has no spelling.
+std::string elem_root(const Expr* base)
+{
     std::string root;
-    if (base->kind == Expr::Kind::AddrOf && base->var != nullptr)
+    if (base->kind == Expr::Kind::ElemAddr && base->elem_form != ElemForm::Subscript)
+    {
+        // record 0065 item 3: the base is itself `p + i` or `p - i`: its value's text, parenthesized (`(p + 1)[2]`, `(a + 1) + 1`)
+        root = postfix_operand_text(base->c_text);
+    }
+    else if (base->kind == Expr::Kind::AddrOf && base->var != nullptr)
     {
         root = base->var->name;
     }
@@ -1201,7 +1203,51 @@ std::string elem_place(const Expr& ea)
     {
         root = postfix_operand_text(base->c_text);
     }
+    return root;
+}
+
+// The place spelling of an ElemAddr (decision 0059 item 4): `a[i]` for the address of a local array, `p[i]` for a pointer operand, `g[i]` for a global.
+// The index is spelled by its `c_text`, or by its value when it is a constant.  Empty when the operand or the index has no spelling.
+// Record 0065 item 3: the place of `p + i` or `p - i` is `*(p + i)`, as written (from the node's own c_text, which the Builder derives or the encoder sets).
+std::string elem_place(const Expr& ea)
+{
+    if (ea.elem_form != ElemForm::Subscript)
+    {
+        return ea.c_text.empty() ? std::string() : "*(" + ea.c_text + ")";
+    }
+    if (ea.user_spelling && ea.c_text.size() > 1U && ea.c_text[0U] == '&')
+    {
+        return ea.c_text.substr(1U);
+    }
+    const Expr* base {ea.a};
+    const Expr* index {ea.b};
+    if (base == nullptr || index == nullptr)
+    {
+        return "";
+    }
+    const std::string idx {elem_index_text(index)};
+    if (idx.empty())
+    {
+        return "";
+    }
+    const std::string root {elem_root(base)};
     return root.empty() ? std::string() : root + "[" + idx + "]";
+}
+
+// The value text of `p + i` / `p - i` (record 0065 item 2): `p + i`, the index parenthesized unless it is a name, a number or a postfix expression; empty when either has no spelling
+std::string elem_arith_text(const Expr& ea)
+{
+    if (ea.a == nullptr || ea.b == nullptr)
+    {
+        return "";
+    }
+    const std::string root {elem_root(ea.a)};
+    const std::string idx {elem_index_text(ea.b)};
+    if (root.empty() || idx.empty())
+    {
+        return "";
+    }
+    return root + (ea.elem_form == ElemForm::Sub ? " - " : " + ") + postfix_operand_text(idx);
 }
 } // namespace
 
@@ -1232,6 +1278,12 @@ RowBase row_base(const Expr* a)
     while (a != nullptr && a->kind == Expr::Kind::ElemAddr && a->type.is_ptr() && a->type.pointee != nullptr &&
            a->type.pointee->is_array() && guard++ < 8)
     {
+        // record 0065 item 2: the readers of a row's indexes (`indexes[n]->b`) take each as the slot `+ b`; a row `m - i` is none, so a chain through one is no row (lowering reports
+        // the flat reading of a row's address as an internal error, and check_program refuses a row of the form earlier)
+        if (a->elem_form == ElemForm::Sub)
+        {
+            break;
+        }
         out.indexes.push_back(a);
         a = a->a;
         if (a != nullptr && a->kind == Expr::Kind::AddrOf && a->var != nullptr && a->var->type.is_array())
@@ -1291,7 +1343,7 @@ bool array_object_address(const Expr& e)
     }
 }
 
-const Expr* Builder::elem_addr(const Expr* base, const Expr* index, SrcLoc loc)
+const Expr* Builder::elem_addr(const Expr* base, const Expr* index, SrcLoc loc, ElemForm form)
 {
     // A pointer to an array (`AddrOf` of an array local) is the address of its first element: the element's pointer type.  Any other base keeps its own
     // type, ill-typed on purpose when `base` is no pointer or `index` no integer (check_program refuses it).
@@ -1307,10 +1359,29 @@ const Expr* Builder::elem_addr(const Expr* base, const Expr* index, SrcLoc loc)
     Expr* e {fresh(p_, Expr::Kind::ElemAddr, t, std::move(loc))};
     e->a = base;
     e->b = index;
+    e->elem_form = form;
+    if (form != ElemForm::Subscript)
+    {
+        // record 0065 item 2: the value's spelling is the expression, `p + i` (no `&`); the encoder may replace it (`i + p`)
+        e->c_text = elem_arith_text(*e);
+        return e;
+    }
     const std::string place {elem_place(*e)};
     if (!place.empty())
     {
         e->c_text = "&" + place;
+    }
+    return e;
+}
+
+const Expr* Builder::ptr_diff(const Expr* a, const Expr* b, Type result, SrcLoc loc)
+{
+    Expr* e {fresh(p_, Expr::Kind::PtrDiff, std::move(result), std::move(loc))};
+    e->a = a;
+    e->b = b;
+    if (!a->c_text.empty() && !b->c_text.empty())
+    {
+        e->c_text = postfix_operand_text(a->c_text) + " - " + postfix_operand_text(b->c_text);
     }
     return e;
 }
@@ -1588,6 +1659,12 @@ const Stmt* Builder::inc_dec_store(const Expr* addr, bool increment, SrcLoc loc)
 
 const Expr* Builder::compound_value(const Type& xt, const Expr* xval, BinaryOp op, const Expr* rhs, SrcLoc loc)
 {
+    // Record 0065 trap 2 (M4.5e2 Part A, sub-step A0): a pointer target is NOT given the right-hand side (`p++` would be `p = 1`).  It is built as the ill-typed `Binary`
+    // `p op rhs`, which check_program refuses by name and lowering reports as an internal error: until Part B builds pointer updates, none reaches the encoder.
+    if (xt.is_ptr())
+    {
+        return binary(op, xval, rhs, loc);
+    }
     if (!xt.is_int() || !rhs->type.is_int())
     {
         return rhs; // ill-typed on purpose
@@ -1620,7 +1697,7 @@ const Expr* Builder::compound_value(const Type& xt, const Expr* xval, BinaryOp o
 
 const Stmt* Builder::compound_assign(const Var* x, BinaryOp op, const Expr* rhs, SrcLoc loc)
 {
-    if (!x->type.is_int() || !rhs->type.is_int())
+    if (!x->type.is_ptr() && (!x->type.is_int() || !rhs->type.is_int()))
     {
         return assign(x, rhs, loc); // ill-typed on purpose
     }

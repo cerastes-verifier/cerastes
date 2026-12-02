@@ -1,0 +1,81 @@
+30	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	postcondition.violated	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+32	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+32	postcondition.violated	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+40	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	9	6	internal check: well-formedness of the contract of `across`
+40	postcondition.violated	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	9	6	internal check: Silicon's own check of the postcondition of `across`
+51	call.precondition	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	11	7	internal check: Silicon's own check of the allocation of `a`
+52	call.precondition	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	12	7	internal check: Silicon's own check of the allocation of `b`
+53	assert.failed	out-of-bounds	tests/memory/negative/ptr_arith_diff_two_objects.c	11	15	writes `a[0]`, whose index may be outside `a`
+55	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	11	15	writes `a[0]` without owning it: a callee may have kept its object
+58	assert.failed	out-of-bounds	tests/memory/negative/ptr_arith_diff_two_objects.c	11	18	writes `a[1]`, whose index may be outside `a`
+60	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	11	18	writes `a[1]` without owning it: a callee may have kept its object
+63	assert.failed	out-of-bounds	tests/memory/negative/ptr_arith_diff_two_objects.c	11	21	writes `a[2]`, whose index may be outside `a`
+65	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	11	21	writes `a[2]` without owning it: a callee may have kept its object
+68	assert.failed	out-of-bounds	tests/memory/negative/ptr_arith_diff_two_objects.c	12	15	writes `b[0]`, whose index may be outside `b`
+70	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	12	15	writes `b[0]` without owning it: a callee may have kept its object
+73	assert.failed	out-of-bounds	tests/memory/negative/ptr_arith_diff_two_objects.c	12	18	writes `b[1]`, whose index may be outside `b`
+75	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	12	18	writes `b[1]` without owning it: a callee may have kept its object
+78	assert.failed	out-of-bounds	tests/memory/negative/ptr_arith_diff_two_objects.c	12	21	writes `b[2]`, whose index may be outside `b`
+80	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	12	21	writes `b[2]` without owning it: a callee may have kept its object
+83	assert.failed	out-of-bounds	tests/memory/negative/ptr_arith_diff_two_objects.c	13	12	forms `&a[1]` beyond one past the end of `a`
+84	assert.failed	out-of-bounds	tests/memory/negative/ptr_arith_diff_two_objects.c	13	20	forms `&b[1]` beyond one past the end of `b`
+85	assert.failed	pointer-comparison	tests/memory/negative/ptr_arith_diff_two_objects.c	13	16	subtracts `&b[1]` from `&a[1]`, which may not point into one object
+86	assert.failed	overflow	tests/memory/negative/ptr_arith_diff_two_objects.c	13	16	the difference `(&a[1]) - (&b[1])` may not fit in `long`
+88	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_arith_diff_two_objects.c	13	3	the address of an element of `b` may still be in use when its lifetime ends
+89	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_arith_diff_two_objects.c	13	3	the address of an element of `b` may still be in use when its lifetime ends
+90	assert.failed	lifetime	tests/memory/negative/ptr_arith_diff_two_objects.c	13	3	the address of `b` may still be in use when its lifetime ends
+94	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_arith_diff_two_objects.c	13	3	the address of an element of `a` may still be in use when its lifetime ends
+95	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_arith_diff_two_objects.c	13	3	the address of an element of `a` may still be in use when its lifetime ends
+96	assert.failed	lifetime	tests/memory/negative/ptr_arith_diff_two_objects.c	13	3	the address of `a` may still be in use when its lifetime ends
+101	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_arith_diff_two_objects.c	14	1	the address of an element of `b` may still be in use when its lifetime ends
+102	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_arith_diff_two_objects.c	14	1	the address of an element of `b` may still be in use when its lifetime ends
+103	assert.failed	lifetime	tests/memory/negative/ptr_arith_diff_two_objects.c	14	1	the address of `b` may still be in use when its lifetime ends
+107	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_arith_diff_two_objects.c	14	1	the address of an element of `a` may still be in use when its lifetime ends
+108	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_arith_diff_two_objects.c	14	1	the address of an element of `a` may still be in use when its lifetime ends
+109	assert.failed	lifetime	tests/memory/negative/ptr_arith_diff_two_objects.c	14	1	the address of `a` may still be in use when its lifetime ends
+113	assert.failed	missing-return	tests/memory/negative/ptr_arith_diff_two_objects.c	14	1	control may reach the end of `across` without returning a value
+119	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	16	6	internal check: well-formedness of the contract of `dist`
+120	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	16	6	internal check: well-formedness of the contract of `dist`
+121	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	16	6	internal check: well-formedness of the contract of `dist`
+122	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	16	6	internal check: well-formedness of the contract of `dist`
+123	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	17	5	internal check: well-formedness of the contract of `dist`
+124	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	16	6	internal check: well-formedness of the contract of `dist`
+124	postcondition.violated	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	16	6	internal check: Silicon's own check of the postcondition of `dist`
+125	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	18	5	internal check: well-formedness of the contract of `dist`
+125	postcondition.violated	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	18	5	internal check: Silicon's own check of the postcondition of `dist`
+133	assert.failed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	16	6	internal check: two places the contract of `dist` owns are different
+134	assert.failed	lifetime	tests/memory/negative/ptr_arith_diff_two_objects.c	20	10	uses `p` after the object it points to may have ended
+135	assert.failed	lifetime	tests/memory/negative/ptr_arith_diff_two_objects.c	20	14	uses `q` after the object it points to may have ended
+136	assert.failed	pointer-comparison	tests/memory/negative/ptr_arith_diff_two_objects.c	20	12	subtracts `q` from `p`, which may not point into one object
+137	assert.failed	overflow	tests/memory/negative/ptr_arith_diff_two_objects.c	20	12	the difference `p - q` may not fit in `long`
+139	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	returns `*p` and `*q` as owned places, but they may be the same object	tests/memory/negative/ptr_arith_diff_two_objects.c:18:this is the postcondition
+140	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	returns without owning `*p`, which its contract promises	tests/memory/negative/ptr_arith_diff_two_objects.c:18:this is the postcondition
+141	assert.failed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	internal check: WF of a pointer parameter
+142	assert.failed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	internal check: a pointer parameter points into its block
+143	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	returns without owning `*p`, which its contract promises	tests/memory/negative/ptr_arith_diff_two_objects.c:18:this is the postcondition
+144	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	returns without owning `*p`, which its contract promises	tests/memory/negative/ptr_arith_diff_two_objects.c:18:this is the postcondition
+145	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	returns without owning `*p`, which its contract promises	tests/memory/negative/ptr_arith_diff_two_objects.c:18:this is the postcondition
+146	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	returns without owning `*p`, which its contract promises	tests/memory/negative/ptr_arith_diff_two_objects.c:18:this is the postcondition
+147	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	returns without owning `*p`, which its contract promises	tests/memory/negative/ptr_arith_diff_two_objects.c:18:this is the postcondition
+148	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	returns without owning `*q`, which its contract promises	tests/memory/negative/ptr_arith_diff_two_objects.c:18:this is the postcondition
+149	assert.failed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	internal check: WF of a pointer parameter
+150	assert.failed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	internal check: a pointer parameter points into its block
+151	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	returns without owning `*q`, which its contract promises	tests/memory/negative/ptr_arith_diff_two_objects.c:18:this is the postcondition
+152	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	returns without owning `*q`, which its contract promises	tests/memory/negative/ptr_arith_diff_two_objects.c:18:this is the postcondition
+153	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	returns without owning `*q`, which its contract promises	tests/memory/negative/ptr_arith_diff_two_objects.c:18:this is the postcondition
+154	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	returns without owning `*q`, which its contract promises	tests/memory/negative/ptr_arith_diff_two_objects.c:18:this is the postcondition
+155	assert.failed	permission	tests/memory/negative/ptr_arith_diff_two_objects.c	20	3	returns without owning `*q`, which its contract promises	tests/memory/negative/ptr_arith_diff_two_objects.c:18:this is the postcondition
+157	assert.failed	missing-return	tests/memory/negative/ptr_arith_diff_two_objects.c	21	1	control may reach the end of `dist` without returning a value
+163	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	16	6	internal check: well-formedness of the contract of `dist (well-formedness)`
+164	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	16	6	internal check: well-formedness of the contract of `dist (well-formedness)`
+165	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	16	6	internal check: well-formedness of the contract of `dist (well-formedness)`
+166	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	16	6	internal check: well-formedness of the contract of `dist (well-formedness)`
+167	not.wellformed	internal	tests/memory/negative/ptr_arith_diff_two_objects.c	16	6	internal check: well-formedness of the contract of `dist (well-formedness)`

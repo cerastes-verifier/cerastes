@@ -64,7 +64,7 @@ known; every form this record builds is rejected with a diagnostic, except quest
 | two range atoms, or a range atom and a cell atom, on one parameter (so `owns(a[i]) && owns(a[j])`, `owns_range(p, k) && owns_range(p + k, n - k)`) | M4.8 (record 0060 item 1) |
 | an element atom or a range whose base is the result, a global, a member or a loaded pointer; an atom on a member of an element (`owns(p[i].x)`); a base offset that reads memory | M8, theme (c), the rest |
 | pointer arithmetic, a pointer difference or an ordering comparison inside a `pure` function's body, or in a function a quantifier names other than as the read's index (such a function is a `pure` function) | **M4.5f1** (the owner, 2026-12-02, question 451: "Decide in M4.5f1") |
-| arithmetic or ordering on `void *`, on a function pointer, on a pointer to an array other than a row parameter (item 2); a comparison of a pointer with an integer other than a null constant (P86 (a), R-a1: C23's front end accepts `void *` and function-pointer arithmetic with warning #1143-D only, so the IL reaches the encoder and the rejection is the encoder's; C++'s front end refuses it, #852) | M8 |
+| arithmetic, a difference, an ordering or an update on a row pointer (`m + i`, `m - i`, `m++`, `m1 - m2`, `m1 < m2` of a parameter that takes rows), each rejected at its C line (question 479: no position takes `&m[1]` as a value today, so `m + i` would have no consumer and no positive test; question 473 reversed); arithmetic or ordering on `void *`, on a function pointer, on a pointer to an array other than a row parameter (item 2); a comparison of a pointer with an integer other than a null constant (P86 (a), R-a1: the front end accepts `void *` and function-pointer arithmetic with warning #1143-D only, in C23 and, for `(void *)p + 1` and a function pointer plus an integer, in C++ too (Task 6's measurement), so the IL reaches the encoder and the rejection is the encoder's; C++'s front end refuses only the difference of two `void *` pointers, #852) | M8 |
 | `malloc(n)` and `calloc(n, 1)` for a `char` type | M4.6 |
 | a heap array of structures with an array member, an `owning` member or a marked member; a heap array of owning pointers; `owns_block` of an element's value (`owns_block(pp[i])`) | M4.8 |
 | an `owning(n)` count that reads memory or names a local or an assigned parameter; `owning(n)` on a member or a global with a count that is not a constant | M8 |
@@ -87,7 +87,10 @@ value verifies, and its twin fails once; its cost was measured under a box load 
 re-timed inside the box's window on interleaved C and C++ pairs (other tenants load the box inside the window too),
 before Part A's commit. **The lowering builds the non-null form first** (both modes require `p != null`); 0028's
 conditional form for C++ is a sub-step of its own, built only if the re-timing shows no more than 10% (question
-468).* The text and rows of an
+468).* Other choices of the lowering (question 476): the null row of `p - i` says "subtracts from `p`, which may be
+null"; a null constant operand of an ordering or a difference is also refused by `check.cpp` (a variable holding
+null is accepted and fails the one-object row); a `PtrDiff` result has a signed integer type that is not an
+enumeration; an annotation's refusal names item 7 (Part C). The text and rows of an
 existing `&p[i]` do not change in either mode.
 - **What the front end gives** (P86 (b) to (f), the expected branch of each row): `p + i` is `eok_padd(p, i)`,
   `i + p` is `eok_padd(i, p)` (operands as written, `pointer_operand_is_second`), `p - i` is `eok_psubtract`; **no
@@ -97,7 +100,10 @@ existing `&p[i]` do not change in either mode.
   array's address (`AddrOf(a)`, never over the decay `ElemAddr(AddrOf(a), 0)`), so a named array draws the bound
   row only; `(a + i) + j` composes the offsets, the second step a value with item 2's rows. A row parameter
   (`int m[][3]`, `int (*m)[3]`) and a pointer to structures reach `padd` and `pdiff` as bare variables, as an
-  `int *` does (P86 (d)): `m + i` is `&m[i]` and `p + i` over structures is `&p[i]`, with their rows.
+  `int *` does (P86 (d)): `p + i` over structures is `&p[i]`, with its rows. **A row parameter's pointer
+  arithmetic is rejected** (item 1, M8; question 479): no position takes `&m[1]` as a value today (a call argument,
+  an initializer and a comparison are each `unsupported_type`), so `m + i` would have no consumer. `m[i] + j`, an
+  `int *` into a row, is ordinary pointer arithmetic and is built.
 - **Folded forms** (P86 (c) R-c1, R-c2 and (f) R-f1). C folds `&*(p + i)` to the `padd` (C++ keeps
   `address_of(indirect(padd))`, which is `&*e`, the same value). A global array plus a constant (`ga + 2`) is a
   `ck_address` constant with a byte offset, and the front end folds a difference or an ordering of two addresses
@@ -105,13 +111,45 @@ existing `&p[i]` do not change in either mode.
   today's encoder does with each folded form is read first** (Part A's first step: whether the folded constant's
   original expression is encoded, rejected or taken as the constant), and the rule is written here then; until
   then each folded form keeps exactly today's behaviour. If a fold verifies today as a plain constant, any rule
-  that changes its Viper or its outcome is the owner's question before it is built.
+  that changes its Viper or its outcome is the owner's question before it is built. **The read (edg-backend,
+  Part A's first step, at `b9a35f5c`): no fold verifies today.** A folded integer constant that records its original
+  expression is encoded from it (`constant_value`), so `&ga[1] < &ga[2]` and `&gs.x < &gs.y` stop at `&` in a folded
+  context and `&ga[3] - ga` at the difference, in both modes, in code, in global initializers, in an array bound and
+  in a `case` label; an address constant (`ga + 2`) is encoded from its original expression too and stops at the
+  addition. **Part A opens its forms in code and in an address constant the front end folds** (`const_depth <=
+  addr_const`, question 474) for `p + i` and `p - i` only: an address constant the front end folds (`int *q = ga +
+  2;`, `set(ga + 2)`, C++'s `&g + 1` as an initializer; `return ga + 2;` is not folded, a plain `padd`: audit round A
+  note 5) is read from its original expression as `&ga[2]` is, with item 2's rows, never from its byte offset; a difference and an ordering stay closed inside any
+  folded constant (`const_depth == 0`; question 478). A folded *integer* constant over addresses (`&ga[1] < &ga[2]`,
+  `&gs.x < &gs.y`, `&ga[3] - ga`, and C++'s whole `&g + 1 == &h`, which C++ folds to an integer constant while C does
+  not) keeps today's rejection and text (its original expression is read inside the fold, where the forms stay
+  closed): a completeness limit, fail closed, M8 (P86 (c)'s "or rejected" branch; question 478). So the plan's
+  Flips A row for `global_address_arith_cpp.cpp` does not happen: that C++ pin stays, and the same program in C
+  gives `pointer-comparison`.
+  A difference or an ordering of two different globals' addresses is not folded and is items 4's and 5's
+  (`pointer-comparison`). Part A's end-to-end probe found two more of the same family (question 477): C's front end
+  also folds a difference of two addresses inside a *local* array (`&a[3] - &a[1]`) to an integer constant, which
+  keeps today's rejection in C (C++ does not fold it, and it verifies); and C++ keeps `&*(p + i)` as `&*e`, which
+  the encoder rejects in C++ as it rejects `&*p` today ("taking the address of anything but a local variable or a
+  member of a struct is not supported", record 0012; measured with the frozen binary), while C folds it to `p + i`. Both are fail closed, M8.
 - **The pointee is tested** (P86 (a), R-a1; record 0028 item 1, soundness): C23's front end accepts arithmetic
   on `void *` and on a function pointer with only warning #1143-D, so `padd`, `psubtract`, `pdiff`, an ordering and
   item 6's updates over such a pointer reach the encoder. Once these kinds have cases, the default rejection no
   longer stops them: every case tests the pointer operand's type and rejects `void *`, a function pointer and a
-  pointer to an array other than a row parameter (`unsupported_expression`, M8), with a must-reject pin for each
-  kind. (C++'s front end refuses them, #852.)
+  pointer to an array (`unsupported_expression`, M8), with a must-reject pin for each kind. (C++'s front end lets
+  `(void *)p + 1` and a function pointer plus an integer through with the same warning, and refuses only the
+  difference of two `void *` pointers, #852; Task 6's measurement.)
+- **EDG's warning #170-D** (`pointer_outside_base_object`, discretionary) fires on a constant offset that leaves its
+  object, `g + 5` over `int g[4]`, which cerastes reports as `out-of-bounds` at the same line, and also on the correct
+  `a + 4 - 2` (a step through a value past the end): a test of such a program lists it as a `frontend-warning` row
+  (`run_tests.py`'s list of warnings a verified or failing test may carry gains the tag; question 480).
+- **A structure copy from a pointer formed by arithmetic** (`struct Q t = *(p - 1);`, `*(p + 1)`, at any depth of the
+  source place) whose structure has an array leaf is rejected at its C line (`unsupported_expression`, M8; question
+  480), and `check.cpp` refuses such an array copy as the backstop: its Viper (the source slot `loc(block_of(..),
+  offset_of(..) ± k)` beside the member copy, with a minus sign or a nested base) is correct (audit round A: the
+  program verifies and its wrong twin fails) but outside the shapes the Viper lint admits, and no accepted shape may be
+  one no test can hold (invariant 2). A copy whose structure has no array leaf, a `q[-k]` subscript source and a form
+  destination are built.
 - **Shapes the compilers warn about** (the compiler cells of Step 0: clang 21 and GCC 16, both modes, three
   tiers; record 0020 item 5's union of the first two tiers; the stricter compiler where they differ): `p + i` and
   `a + i` in a truth test or compared with a null constant (`if (a + 1)`, `p + 1 != NULL`, `!(p + 1)`: GCC's
@@ -126,6 +164,7 @@ test.)
 
 **3. `*(p ± i)`** is `p[±i]`: one node, the place rows of record 0059 item 4 (`out-of-bounds` with `len <=
 off`), spelled as written; `(p ± i)->m` is `p[±i].m` (record 0064's element member, its rows and its limits).
+`*(m ± i)` of a row parameter stays rejected, as `*m` is (record 0064 item 13; M8; question 477).
 **A plain `*p` keeps its rows** (the owner, 447): one past the end it is `permission`, and the message of that
 row gains "…, or `p` may be one past the end of its object" (Flips P), where `p` is the pointer expression
 whose dereference the place is, spelled as the row's message spells it: "`p->q` may be one past the end of its
@@ -145,7 +184,9 @@ may not point into one object" (`p != null && q != null && block_of(p) == block_
 result type. Value `offset_of(p) - offset_of(q)`. C++'s `null - null` follows item 2's branch. The front end gives
 `eok_pdiff`, minuend first, of type `long` (P86 (f)); the row order that gives one error per twin is lifetime of
 `p`, lifetime of `q`, one object, overflow (S51 (a)): a null operand and two different blocks share the
-one-object row.
+one-object row. For two pointers into different objects the `overflow` row fails as well, on the same line
+(Silicon assumes the failed one-object row and goes on, and nothing bounds two unrelated blocks' offsets): the
+tests expect both (question 477).
 
 **5. Ordering** (`<`, `<=`, `>`, `>=`; 0028 item 3). In code: `lifetime` for each operand; `pointer-comparison`,
 "compares `p` and `q` for order, which may not point into one object" (both non-null, one block); value the
@@ -167,9 +208,14 @@ or `StoreE` and nothing else; the postfix value is the old pointer. Sequencing i
 the four increment kinds with the target alone, on every target (P86 (a)); C++ makes the compound and prefix forms
 lvalues, and the encoder's value is the new pointer (`+=`, `++p`) or the old one (`p++`) by the node's kind. **`bool
 += p`** (C++ only: `padd_assign` with a `bool` target, P86 (a) R-a2) is rejected (`unsupported_expression`, M8): the
-encoder tests the target's type. **An owning
-pointer cannot be stepped:** the update reaches the owner's value row and is `permission` ("owning `v`
-receives a pointer that is not the start of a block the function holds"). A `ref_to_uninit` or `must_init`
+encoder tests the target's type. **A marked pointer that is not a parameter** (a `ref_to_uninit` local, global or
+member) follows its assignment rule (record 0052 item 3: only a null pointer, a marked call, `&x` of an `uninit`
+local or another marked pointer): a step is none of these, so under `--strict-init` it is `uninit_ref_initialized`
+at the update (question 475). **An owning
+pointer cannot be stepped:** the update is reported at its line. As built (Part B's lowering), the first row to fail
+is the owner's ending row, `leak` (the block the owner held is lost by the update), which comes before the value
+row's `permission` ("owning `v` receives a pointer that is not the start of a block the function holds"): one
+fault, one report (question 160 for the test). A `ref_to_uninit` or `must_init`
 parameter that is stepped and then passed on is `uninit_ref_initialized` under `--strict-init`.
 
 **7. Annotations: values.** In a `requires`, an `ensures`, a loop invariant, a `check` and a measure:

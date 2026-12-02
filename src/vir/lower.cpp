@@ -6872,8 +6872,31 @@ private:
 
     // `*p` as a read (decision 0032 item 6): the null check, the permission check (which is also the liveness check of this use, 0028 item
     // 3a), the flag; the value `p.v_<t>`.
+    // Record 0065 item 2 (the audit of every consumer of an element address's index): whether the address chain `a` (element and member steps, looked through `ReportAt`) holds an element of
+    // the form `p + i` or `p - i`.  The readers of an element's index in an annotation (a contract's element key, a loop invariant's range place, a quantifier's read class) know the subscript
+    // alone: check_program refuses the forms in every annotation, and this is the backstop where lowering would otherwise read the index as a subscript's.
+    static bool arith_form_chain(const Expr* a)
+    {
+        while (a != nullptr && (a->kind == Expr::Kind::ElemAddr || a->kind == Expr::Kind::MemberAddr ||
+                                a->kind == Expr::Kind::ReportAt))
+        {
+            if (a->kind == Expr::Kind::ElemAddr && a->elem_form != ElemForm::Subscript)
+            {
+                return true;
+            }
+            a = a->a;
+        }
+        return false;
+    }
     LV deref(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
+        if ((fq_ != nullptr || cmode_ != CMode::None) && arith_form_chain(e.a))
+        {
+            internal_error(
+                e.loc,
+                "a read through `p + i` or `p - i` in an annotation reached lowering (record 0065 item 7: Part C)");
+            return {inv_dummy(e.type), {}};
+        }
         if (fq_ != nullptr && (cmode_ == CMode::Inv || cmode_ == CMode::None))
         {
             return fq_loop_read(e, env, guard, gdep, full);
@@ -7011,6 +7034,71 @@ private:
             meta("pointer-comparison", e.loc,
                  "compares " + quoted(e.a->c_text, "a pointer") + " and " + quoted(e.b->c_text, "a pointer") +
                      ", which may point into different objects, one of them one past its end"));
+    }
+
+    // `p - q` (record 0065 item 4, 0028 items 2 and 3): both operands are uses of a pointer value (`lifetime`, `p` then `q`); then the one-object row, `pointer-comparison`
+    // (`p != null && q != null && block_of(p) == block_of(q)`: a null operand and two blocks are the same row); then `overflow` of the result type.  The value is the difference of the
+    // offsets, in the IL's result type.  Code only (an annotation is Part C's).
+    LV ptr_diff(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
+    {
+        using low::BinOp;
+        if (e.a == nullptr || e.b == nullptr || !e.a->type.is_ptr() || !e.type.is_int() || e.type.int_type == nullptr)
+        {
+            internal_error(
+                e.loc, "a pointer difference of anything but two pointers, with an integer result, reached lowering");
+            return {low::int_lit("0"), {}};
+        }
+        const LV a {lower(*e.a, env, guard, gdep, full)};
+        const LV b {lower(*e.b, env, guard, gdep, full)};
+        const Deps dep {join(a.dep, b.dep)};
+        ptr_use(*e.a, a, guard, gdep, full);
+        ptr_use(*e.b, b, guard, gdep, full);
+        obl(full, guard, gdep, one_object(a.e, b.e), dep,
+            meta("pointer-comparison", e.loc,
+                 "subtracts " + quoted(e.b->c_text, "a pointer") + " from " + quoted(e.a->c_text, "a pointer") +
+                     ", which may not point into one object"));
+        const E v {low::bin(BinOp::Sub, off_of(a.e), off_of(b.e))};
+        obl(full, guard, gdep, range_obligation(v, *e.type.int_type), dep,
+            meta("overflow", e.loc,
+                 (e.c_text.empty() ? std::string("the difference of two pointers")
+                                   : "the difference `" + e.c_text + "`") +
+                     " may not fit in `" + spell(e) + "`"));
+        return {v, dep};
+    }
+    // `p < q`, `p <= q`, `p > q`, `p >= q` of two pointers in code (record 0065 item 5, 0028 item 3): both operands are uses (`lifetime`), then the one-object row (`pointer-comparison`: both
+    // non-null, one block); the value compares the offsets.
+    LV ptr_order(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
+    {
+        using low::BinOp;
+        if (e.a == nullptr || e.b == nullptr || !e.a->type.is_ptr() || !e.b->type.is_ptr())
+        {
+            internal_error(e.loc,
+                           "an ordering of anything but two pointers reached lowering as an ordering of pointers");
+            return {low::bool_lit(false), {}};
+        }
+        const LV a {lower(*e.a, env, guard, gdep, full)};
+        const LV b {lower(*e.b, env, guard, gdep, full)};
+        const Deps dep {join(a.dep, b.dep)};
+        ptr_use(*e.a, a, guard, gdep, full);
+        ptr_use(*e.b, b, guard, gdep, full);
+        obl(full, guard, gdep, one_object(a.e, b.e), dep,
+            meta("pointer-comparison", e.loc,
+                 "compares " + quoted(e.a->c_text, "a pointer") + " and " + quoted(e.b->c_text, "a pointer") +
+                     " for order, which may not point into one object"));
+        const BinOp op {e.bop == BinaryOp::Lt   ? BinOp::Lt
+                        : e.bop == BinaryOp::Le ? BinOp::Le
+                        : e.bop == BinaryOp::Gt ? BinOp::Gt
+                                                : BinOp::Ge};
+        return {low::bin(op, off_of(a.e), off_of(b.e)), dep};
+    }
+    // both pointers non-null and into one block: the row of a pointer difference and of an ordering
+    E one_object(const E& a, const E& b)
+    {
+        using low::BinOp;
+        return low::bin(
+            BinOp::And,
+            low::bin(BinOp::And, low::bin(BinOp::Ne, a, low::null_()), low::bin(BinOp::Ne, b, low::null_())),
+            low::bin(BinOp::Eq, block_of(a), block_of(b)));
     }
 
     static bool shares_node(const Expr& root, const Expr* needle)
@@ -7187,7 +7275,12 @@ private:
                     steps.push_back(Step {false, a->index, nullptr});
                     a = a->a;
                 }
-                else if (a != nullptr && a->kind == Expr::Kind::ElemAddr)
+                // (record 0065 item 2: a `p - i` element is the slot `-i`, whose sign this chain does not read: its chain ends here, and the root is no named object.  An element step is a
+                // DIMENSION only over an array: the base of `m[i][j]`'s second step points to a row.  A step over a pointer that points to an element (`(v + 0) + 1`, `(v + 0)[1]`) composes
+                // offsets, so its chain ends too, and the relation is the guarded copy's)
+                else if (a != nullptr && a->kind == Expr::Kind::ElemAddr && a->elem_form != ElemForm::Sub &&
+                         a->a != nullptr && a->a->type.is_ptr() && a->a->type.pointee != nullptr &&
+                         a->a->type.pointee->is_array())
                 {
                     const Expr* i {a->b};
                     while (i != nullptr && i->kind == Expr::Kind::ReportAt)
@@ -9843,7 +9936,18 @@ private:
             return site_text(s);
         }
         const std::string txt {spelled ? arg_spelling(site_arg(s, call)) : site_arg(s, call).c_text};
-        const std::string base {txt.empty() ? std::string() : (txt[0U] == '&' ? txt.substr(1U) : "*" + txt)};
+        // record 0065 (audit finding 1): the argument `p + 2` is the place `*(p + 2)`, never `*p + 2`, which C reads as `(*p) + 2`; only an element address of the form `p + i` or `p - i`
+        // is parenthesized, so no older message changes
+        const Expr* arg_node {&site_arg(s, call)};
+        while (arg_node != nullptr && arg_node->kind == Expr::Kind::ReportAt)
+        {
+            arg_node = arg_node->a;
+        }
+        const bool arith_arg {arg_node != nullptr && arg_node->kind == Expr::Kind::ElemAddr &&
+                              arg_node->elem_form != ElemForm::Subscript};
+        const std::string base {txt.empty()
+                                    ? std::string()
+                                    : (txt[0U] == '&' ? txt.substr(1U) : (arith_arg ? "*(" + txt + ")" : "*" + txt))};
         if (s.path.empty() || base.empty())
         {
             return base;
@@ -13706,6 +13810,15 @@ private:
                 return elem_addr(e, env, guard, gdep, full);
             case Expr::Kind::ElemValue:
                 return elem_value(e, env, guard, gdep, full);
+            case Expr::Kind::PtrDiff:
+                // record 0065 item 4 (Part A, sub-step A4): in code the rows of ptr_diff; in an annotation Part C's
+                if (cmode_ != CMode::None)
+                {
+                    internal_error(
+                        e.loc, "a pointer difference in an annotation reached lowering (record 0065 item 7: Part C)");
+                    return {low::int_lit("0"), {}};
+                }
+                return ptr_diff(e, env, guard, gdep, full);
             case Expr::Kind::Forall:
                 return forall_expr(e, env, guard, gdep, full);
             case Expr::Kind::Bound:
@@ -13942,6 +14055,13 @@ private:
         {
             strict_elems_.erase(strict_it);
         }
+        // record 0065 item 2 (Part A, sub-step A1): the `Add` and `Sub` forms exist in VIR, their rows are A3's; a node of either form would otherwise lower as a subscript (`Sub` with the wrong sign)
+        if (e.elem_form != ElemForm::Subscript && cmode_ != CMode::None)
+        {
+            internal_error(
+                e.loc, "the address `p + i` or `p - i` in an annotation reached lowering (record 0065 item 7: Part C)");
+            return {low::null_(), {}};
+        }
         // an address of an element is a value in a loop invariant or measure (record 0060 item 11: `q == a`, the decay of an array local), as in code; in a contract it is refused
         if (cmode_ != CMode::None && cmode_ != CMode::Inv)
         {
@@ -13998,6 +14118,9 @@ private:
         const LV i {lower(*e.b, env, guard, gdep, full)};
         const Deps dep {join(b.dep, i.dep)};
         const std::string spelling {place_text(e)};
+        // record 0065 item 2: an address used as a value is spelled `&p[i]` for a subscript and `p + i` or `p - i` as written
+        const bool arith {e.elem_form != ElemForm::Subscript};
+        const std::string addr_text {arith ? e.c_text : "&" + spelling};
         const std::string object {named ? (e.a->kind == Expr::Kind::GlobalAddr
                                                ? "`" + e.a->global->c_name + "`"
                                                : (row_elem      ? quoted(place_text(*e.a), "the row")
@@ -14009,16 +14132,22 @@ private:
             // item 4's rows in order: `null-dereference` (the address of an element of a null pointer is undefined), `lifetime` (0037's ptr_use), then the bound
             obl(full, guard, gdep, low::bin(BinOp::Ne, b.e, low::null_()), b.dep,
                 meta("null-dereference", at,
-                     place ? "dereferences " + quoted(e.a->c_text, "the pointer") + ", which may be null"
-                           : "forms " + quoted("&" + spelling, "the address of an element") + ", but " +
-                                 quoted(e.a->c_text, "the pointer") + " may be null"));
+                     place   ? "dereferences " + quoted(e.a->c_text, "the pointer") + ", which may be null"
+                     : arith ? std::string(e.elem_form == ElemForm::Sub ? "subtracts from " : "adds to ") +
+                                   quoted(e.a->c_text, "the pointer") + ", which may be null"
+                             : "forms " + quoted(addr_text, "the address of an element") + ", but " +
+                                   quoted(e.a->c_text, "the pointer") + " may be null"));
             ptr_use(*e.a, b, guard, gdep, full, false, &at);
         }
         // an array member's first slot `loc(member(X, k), 0)` is the block `member(X, k)` at offset 0 (loc_inv): its element is `loc(member(X, k), i)` and the rows say so
         // (a row's block is the member 0 of its slot: the cell `j` is `loc(member(s, 0), j)` and the bound is that block's length, the row's own)
         const E mblock {row_elem ? low::dom("member", {b.e, low::int_lit("0")})
                                  : (member_array_elem(e) ? first_slot_block(b.e) : E())};
-        const E offset {mblock != nullptr ? i.e : low::bin(BinOp::Add, low::dom("offset_of", {b.e}), i.e)};
+        // record 0065 item 2: `p - i` is the offset minus the operand, exactly (a slot of an array member or of a row counts from 0): never the offset plus a negation (trap 3)
+        const E offset {
+            e.elem_form == ElemForm::Sub
+                ? low::bin(BinOp::Sub, mblock != nullptr ? low::int_lit("0") : low::dom("offset_of", {b.e}), i.e)
+                : (mblock != nullptr ? i.e : low::bin(BinOp::Add, low::dom("offset_of", {b.e}), i.e))};
         const E len {low::dom("len", {mblock != nullptr ? mblock : block_of(b.e)})};
         const E outside {
             low::bin(BinOp::Or, low::bin(BinOp::Lt, offset, low::int_lit("0")),
@@ -14038,22 +14167,22 @@ private:
             : row_elem
                 ? (place ? std::string(writing ? "writes " : "reads ") + quoted(spelling, "an element of the array") +
                                ", whose " + nth + " index may be outside " + object
-                   : strict_value ? "forms " + quoted("&" + spelling, "the address of an element") + ", whose " + nth +
+                   : strict_value ? "forms " + quoted(addr_text, "the address of an element") + ", whose " + nth +
                                         " index may be outside " + object
-                                  : "forms " + quoted("&" + spelling, "the address of an element") +
+                                  : "forms " + quoted(addr_text, "the address of an element") +
                                         " beyond one past the end of " + object)
                 : std::string()};
         obl(full, guard, gdep, low::not_(outside), dep,
             meta("out-of-bounds", strict_value ? strict_at : at,
                  !row_words.empty() ? row_words
-                 : strict_value     ? "forms " + quoted("&" + spelling, "the address of a member of an element") +
+                 : strict_value     ? "forms " + quoted(addr_text, "the address of a member of an element") +
                                           ", whose index may be outside " + object
                  : place ? (named ? std::string(writing ? "writes " : "reads ") +
                                         quoted(spelling, "an element of the array") + ", whose index may be outside " +
                                         object
                                   : std::string(writing ? "writes " : "reads ") + quoted(spelling, "an element") +
                                         " outside " + object)
-                         : "forms " + quoted("&" + spelling, "the address of an element") +
+                         : "forms " + quoted(addr_text, "the address of an element") +
                                (named ? " beyond one past the end of " + object
                                       : " beyond one past the end of " + object)));
         return {low::dom("loc", {mblock != nullptr ? mblock : block_of(b.e), offset}), dep};
@@ -14138,6 +14267,31 @@ private:
     LV binary(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
         using low::BinOp;
+        // Record 0065 trap 1 (Part A, sub-step A0): every arm below but the comparisons and the logical operators reads `*e.type.int_type`.  A pointer-typed arithmetic node (or one
+        // with a pointer operand) is no integer operation: check_program refuses it, and a program that slipped past is an internal error here, never a null dereference.
+        if (e.bop != BinaryOp::LAnd && e.bop != BinaryOp::LOr && e.bop != BinaryOp::Lt && e.bop != BinaryOp::Le &&
+            e.bop != BinaryOp::Gt && e.bop != BinaryOp::Ge && e.bop != BinaryOp::Eq && e.bop != BinaryOp::Ne &&
+            (!e.type.is_int() || e.type.int_type == nullptr || e.a == nullptr || e.b == nullptr || e.a->type.is_ptr() ||
+             e.b->type.is_ptr()))
+        {
+            internal_error(
+                e.loc,
+                "pointer arithmetic reached lowering as a binary operation (record 0065: `p + i` is an element address, `p - q` a pointer difference)");
+            return {low::int_lit("0"), {}};
+        }
+        // Record 0065 item 5 (Part A, sub-step A4): the relational arms below hand their operands to Viper as they are, which is no ordering of references.  An ordering of two
+        // pointers has its own rows (ptr_order); in an annotation it is a statement, not a check, which is Part C's (check_program refuses it there, and this is the backstop).
+        if ((e.bop == BinaryOp::Lt || e.bop == BinaryOp::Le || e.bop == BinaryOp::Gt || e.bop == BinaryOp::Ge) &&
+            e.a != nullptr && e.a->type.is_ptr())
+        {
+            if (cmode_ != CMode::None)
+            {
+                internal_error(
+                    e.loc, "an ordering of pointers in an annotation reached lowering (record 0065 item 7: Part C)");
+                return {low::bool_lit(false), {}};
+            }
+            return ptr_order(e, env, guard, gdep, full);
+        }
         const bool lazy_and {e.bop == BinaryOp::LAnd};
         const bool lazy_or {e.bop == BinaryOp::LOr};
         if ((lazy_and || lazy_or) && cmode_ == CMode::None && has_effect(*e.b))
@@ -20778,7 +20932,10 @@ private:
                 cmode_ = CMode::Wf;
                 Full scratch;
                 const E i {lower(*e->b, contract_env(), nullptr, Deps {}, scratch).e};
-                return low::dom("loc", {block_of(a), low::bin(low::BinOp::Add, low::dom("offset_of", {a}), i)});
+                // record 0065 item 2: the offset of a `p - i` element is minus its index
+                return low::dom(
+                    "loc", {block_of(a), low::bin(e->elem_form == ElemForm::Sub ? low::BinOp::Sub : low::BinOp::Add,
+                                                  low::dom("offset_of", {a}), i)});
             }
             case Expr::Kind::Deref:
             {

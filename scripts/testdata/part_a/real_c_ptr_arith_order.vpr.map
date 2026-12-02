@@ -1,0 +1,161 @@
+30	not.wellformed	internal	tests/memory/ptr_arith_order.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	not.wellformed	internal	tests/memory/ptr_arith_order.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	postcondition.violated	internal	tests/memory/ptr_arith_order.c	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+32	not.wellformed	internal	tests/memory/ptr_arith_order.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+32	postcondition.violated	internal	tests/memory/ptr_arith_order.c	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	tests/memory/ptr_arith_order.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	tests/memory/ptr_arith_order.c	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	tests/memory/ptr_arith_order.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	tests/memory/ptr_arith_order.c	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	tests/memory/ptr_arith_order.c	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	tests/memory/ptr_arith_order.c	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+40	not.wellformed	internal	tests/memory/ptr_arith_order.c	8	5	internal check: well-formedness of the contract of `lt`
+40	postcondition.violated	internal	tests/memory/ptr_arith_order.c	8	5	internal check: Silicon's own check of the postcondition of `lt`
+41	not.wellformed	internal	tests/memory/ptr_arith_order.c	9	5	internal check: well-formedness of the contract of `lt`
+41	postcondition.violated	internal	tests/memory/ptr_arith_order.c	9	5	internal check: Silicon's own check of the postcondition of `lt`
+50	call.precondition	internal	tests/memory/ptr_arith_order.c	11	7	internal check: Silicon's own check of the allocation of `a`
+51	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	11	15	writes `a[0]`, whose index may be outside `a`
+53	assert.failed	permission	tests/memory/ptr_arith_order.c	11	15	writes `a[0]` without owning it: a callee may have kept its object
+56	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	11	18	writes `a[1]`, whose index may be outside `a`
+58	assert.failed	permission	tests/memory/ptr_arith_order.c	11	18	writes `a[1]` without owning it: a callee may have kept its object
+61	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	11	21	writes `a[2]`, whose index may be outside `a`
+63	assert.failed	permission	tests/memory/ptr_arith_order.c	11	21	writes `a[2]` without owning it: a callee may have kept its object
+66	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	12	14	forms `a + 1` beyond one past the end of `a`
+68	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	13	14	forms `a + 2` beyond one past the end of `a`
+70	assert.failed	lifetime	tests/memory/ptr_arith_order.c	14	10	uses `p` after the object it points to may have ended
+71	assert.failed	lifetime	tests/memory/ptr_arith_order.c	14	14	uses `q` after the object it points to may have ended
+72	assert.failed	pointer-comparison	tests/memory/ptr_arith_order.c	14	12	compares `p` and `q` for order, which may not point into one object
+74	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	14	3	the address of an element of `a` may still be in use when its lifetime ends
+75	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	14	3	the address of an element of `a` may still be in use when its lifetime ends
+76	assert.failed	lifetime	tests/memory/ptr_arith_order.c	14	3	the address of `a` may still be in use when its lifetime ends
+80	assert.failed	postcondition	tests/memory/ptr_arith_order.c	14	3	the postcondition of `lt` may not hold	tests/memory/ptr_arith_order.c:9:this is the postcondition
+82	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	15	1	the address of an element of `a` may still be in use when its lifetime ends
+83	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	15	1	the address of an element of `a` may still be in use when its lifetime ends
+84	assert.failed	lifetime	tests/memory/ptr_arith_order.c	15	1	the address of `a` may still be in use when its lifetime ends
+88	assert.failed	missing-return	tests/memory/ptr_arith_order.c	15	1	control may reach the end of `lt` without returning a value
+94	not.wellformed	internal	tests/memory/ptr_arith_order.c	17	5	internal check: well-formedness of the contract of `le`
+94	postcondition.violated	internal	tests/memory/ptr_arith_order.c	17	5	internal check: Silicon's own check of the postcondition of `le`
+95	not.wellformed	internal	tests/memory/ptr_arith_order.c	18	5	internal check: well-formedness of the contract of `le`
+95	postcondition.violated	internal	tests/memory/ptr_arith_order.c	18	5	internal check: Silicon's own check of the postcondition of `le`
+104	call.precondition	internal	tests/memory/ptr_arith_order.c	20	7	internal check: Silicon's own check of the allocation of `a`
+105	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	20	15	writes `a[0]`, whose index may be outside `a`
+107	assert.failed	permission	tests/memory/ptr_arith_order.c	20	15	writes `a[0]` without owning it: a callee may have kept its object
+110	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	20	18	writes `a[1]`, whose index may be outside `a`
+112	assert.failed	permission	tests/memory/ptr_arith_order.c	20	18	writes `a[1]` without owning it: a callee may have kept its object
+115	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	20	21	writes `a[2]`, whose index may be outside `a`
+117	assert.failed	permission	tests/memory/ptr_arith_order.c	20	21	writes `a[2]` without owning it: a callee may have kept its object
+120	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	21	14	forms `a + 1` beyond one past the end of `a`
+122	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	22	14	forms `a + 2` beyond one past the end of `a`
+124	assert.failed	lifetime	tests/memory/ptr_arith_order.c	23	10	uses `p` after the object it points to may have ended
+125	assert.failed	lifetime	tests/memory/ptr_arith_order.c	23	15	uses `q` after the object it points to may have ended
+126	assert.failed	pointer-comparison	tests/memory/ptr_arith_order.c	23	12	compares `p` and `q` for order, which may not point into one object
+128	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	23	3	the address of an element of `a` may still be in use when its lifetime ends
+129	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	23	3	the address of an element of `a` may still be in use when its lifetime ends
+130	assert.failed	lifetime	tests/memory/ptr_arith_order.c	23	3	the address of `a` may still be in use when its lifetime ends
+134	assert.failed	postcondition	tests/memory/ptr_arith_order.c	23	3	the postcondition of `le` may not hold	tests/memory/ptr_arith_order.c:18:this is the postcondition
+136	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	24	1	the address of an element of `a` may still be in use when its lifetime ends
+137	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	24	1	the address of an element of `a` may still be in use when its lifetime ends
+138	assert.failed	lifetime	tests/memory/ptr_arith_order.c	24	1	the address of `a` may still be in use when its lifetime ends
+142	assert.failed	missing-return	tests/memory/ptr_arith_order.c	24	1	control may reach the end of `le` without returning a value
+148	not.wellformed	internal	tests/memory/ptr_arith_order.c	26	5	internal check: well-formedness of the contract of `gt`
+148	postcondition.violated	internal	tests/memory/ptr_arith_order.c	26	5	internal check: Silicon's own check of the postcondition of `gt`
+149	not.wellformed	internal	tests/memory/ptr_arith_order.c	27	5	internal check: well-formedness of the contract of `gt`
+149	postcondition.violated	internal	tests/memory/ptr_arith_order.c	27	5	internal check: Silicon's own check of the postcondition of `gt`
+158	call.precondition	internal	tests/memory/ptr_arith_order.c	29	7	internal check: Silicon's own check of the allocation of `a`
+159	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	29	15	writes `a[0]`, whose index may be outside `a`
+161	assert.failed	permission	tests/memory/ptr_arith_order.c	29	15	writes `a[0]` without owning it: a callee may have kept its object
+164	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	29	18	writes `a[1]`, whose index may be outside `a`
+166	assert.failed	permission	tests/memory/ptr_arith_order.c	29	18	writes `a[1]` without owning it: a callee may have kept its object
+169	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	29	21	writes `a[2]`, whose index may be outside `a`
+171	assert.failed	permission	tests/memory/ptr_arith_order.c	29	21	writes `a[2]` without owning it: a callee may have kept its object
+174	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	30	14	forms `a + 1` beyond one past the end of `a`
+176	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	31	14	forms `a + 2` beyond one past the end of `a`
+178	assert.failed	lifetime	tests/memory/ptr_arith_order.c	32	10	uses `q` after the object it points to may have ended
+179	assert.failed	lifetime	tests/memory/ptr_arith_order.c	32	14	uses `p` after the object it points to may have ended
+180	assert.failed	pointer-comparison	tests/memory/ptr_arith_order.c	32	12	compares `q` and `p` for order, which may not point into one object
+182	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	32	3	the address of an element of `a` may still be in use when its lifetime ends
+183	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	32	3	the address of an element of `a` may still be in use when its lifetime ends
+184	assert.failed	lifetime	tests/memory/ptr_arith_order.c	32	3	the address of `a` may still be in use when its lifetime ends
+188	assert.failed	postcondition	tests/memory/ptr_arith_order.c	32	3	the postcondition of `gt` may not hold	tests/memory/ptr_arith_order.c:27:this is the postcondition
+190	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	33	1	the address of an element of `a` may still be in use when its lifetime ends
+191	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	33	1	the address of an element of `a` may still be in use when its lifetime ends
+192	assert.failed	lifetime	tests/memory/ptr_arith_order.c	33	1	the address of `a` may still be in use when its lifetime ends
+196	assert.failed	missing-return	tests/memory/ptr_arith_order.c	33	1	control may reach the end of `gt` without returning a value
+202	not.wellformed	internal	tests/memory/ptr_arith_order.c	35	5	internal check: well-formedness of the contract of `ge`
+202	postcondition.violated	internal	tests/memory/ptr_arith_order.c	35	5	internal check: Silicon's own check of the postcondition of `ge`
+203	not.wellformed	internal	tests/memory/ptr_arith_order.c	36	5	internal check: well-formedness of the contract of `ge`
+203	postcondition.violated	internal	tests/memory/ptr_arith_order.c	36	5	internal check: Silicon's own check of the postcondition of `ge`
+212	call.precondition	internal	tests/memory/ptr_arith_order.c	38	7	internal check: Silicon's own check of the allocation of `a`
+213	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	38	15	writes `a[0]`, whose index may be outside `a`
+215	assert.failed	permission	tests/memory/ptr_arith_order.c	38	15	writes `a[0]` without owning it: a callee may have kept its object
+218	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	38	18	writes `a[1]`, whose index may be outside `a`
+220	assert.failed	permission	tests/memory/ptr_arith_order.c	38	18	writes `a[1]` without owning it: a callee may have kept its object
+223	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	38	21	writes `a[2]`, whose index may be outside `a`
+225	assert.failed	permission	tests/memory/ptr_arith_order.c	38	21	writes `a[2]` without owning it: a callee may have kept its object
+228	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	39	14	forms `a + 1` beyond one past the end of `a`
+230	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	40	14	forms `a + 2` beyond one past the end of `a`
+232	assert.failed	lifetime	tests/memory/ptr_arith_order.c	41	10	uses `q` after the object it points to may have ended
+233	assert.failed	lifetime	tests/memory/ptr_arith_order.c	41	15	uses `p` after the object it points to may have ended
+234	assert.failed	pointer-comparison	tests/memory/ptr_arith_order.c	41	12	compares `q` and `p` for order, which may not point into one object
+236	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	41	3	the address of an element of `a` may still be in use when its lifetime ends
+237	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	41	3	the address of an element of `a` may still be in use when its lifetime ends
+238	assert.failed	lifetime	tests/memory/ptr_arith_order.c	41	3	the address of `a` may still be in use when its lifetime ends
+242	assert.failed	postcondition	tests/memory/ptr_arith_order.c	41	3	the postcondition of `ge` may not hold	tests/memory/ptr_arith_order.c:36:this is the postcondition
+244	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	42	1	the address of an element of `a` may still be in use when its lifetime ends
+245	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	42	1	the address of an element of `a` may still be in use when its lifetime ends
+246	assert.failed	lifetime	tests/memory/ptr_arith_order.c	42	1	the address of `a` may still be in use when its lifetime ends
+250	assert.failed	missing-return	tests/memory/ptr_arith_order.c	42	1	control may reach the end of `ge` without returning a value
+256	not.wellformed	internal	tests/memory/ptr_arith_order.c	44	5	internal check: well-formedness of the contract of `not_gt`
+256	postcondition.violated	internal	tests/memory/ptr_arith_order.c	44	5	internal check: Silicon's own check of the postcondition of `not_gt`
+257	not.wellformed	internal	tests/memory/ptr_arith_order.c	45	5	internal check: well-formedness of the contract of `not_gt`
+257	postcondition.violated	internal	tests/memory/ptr_arith_order.c	45	5	internal check: Silicon's own check of the postcondition of `not_gt`
+266	call.precondition	internal	tests/memory/ptr_arith_order.c	47	7	internal check: Silicon's own check of the allocation of `a`
+267	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	47	15	writes `a[0]`, whose index may be outside `a`
+269	assert.failed	permission	tests/memory/ptr_arith_order.c	47	15	writes `a[0]` without owning it: a callee may have kept its object
+272	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	47	18	writes `a[1]`, whose index may be outside `a`
+274	assert.failed	permission	tests/memory/ptr_arith_order.c	47	18	writes `a[1]` without owning it: a callee may have kept its object
+277	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	47	21	writes `a[2]`, whose index may be outside `a`
+279	assert.failed	permission	tests/memory/ptr_arith_order.c	47	21	writes `a[2]` without owning it: a callee may have kept its object
+282	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	48	14	forms `a + 1` beyond one past the end of `a`
+284	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	49	14	forms `a + 2` beyond one past the end of `a`
+286	assert.failed	lifetime	tests/memory/ptr_arith_order.c	50	10	uses `p` after the object it points to may have ended
+287	assert.failed	lifetime	tests/memory/ptr_arith_order.c	50	14	uses `q` after the object it points to may have ended
+288	assert.failed	pointer-comparison	tests/memory/ptr_arith_order.c	50	12	compares `p` and `q` for order, which may not point into one object
+290	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	50	3	the address of an element of `a` may still be in use when its lifetime ends
+291	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	50	3	the address of an element of `a` may still be in use when its lifetime ends
+292	assert.failed	lifetime	tests/memory/ptr_arith_order.c	50	3	the address of `a` may still be in use when its lifetime ends
+296	assert.failed	postcondition	tests/memory/ptr_arith_order.c	50	3	the postcondition of `not_gt` may not hold	tests/memory/ptr_arith_order.c:45:this is the postcondition
+298	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	51	1	the address of an element of `a` may still be in use when its lifetime ends
+299	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	51	1	the address of an element of `a` may still be in use when its lifetime ends
+300	assert.failed	lifetime	tests/memory/ptr_arith_order.c	51	1	the address of `a` may still be in use when its lifetime ends
+304	assert.failed	missing-return	tests/memory/ptr_arith_order.c	51	1	control may reach the end of `not_gt` without returning a value
+310	not.wellformed	internal	tests/memory/ptr_arith_order.c	53	5	internal check: well-formedness of the contract of `past_order`
+310	postcondition.violated	internal	tests/memory/ptr_arith_order.c	53	5	internal check: Silicon's own check of the postcondition of `past_order`
+311	not.wellformed	internal	tests/memory/ptr_arith_order.c	54	5	internal check: well-formedness of the contract of `past_order`
+311	postcondition.violated	internal	tests/memory/ptr_arith_order.c	54	5	internal check: Silicon's own check of the postcondition of `past_order`
+320	call.precondition	internal	tests/memory/ptr_arith_order.c	56	7	internal check: Silicon's own check of the allocation of `a`
+321	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	56	15	writes `a[0]`, whose index may be outside `a`
+323	assert.failed	permission	tests/memory/ptr_arith_order.c	56	15	writes `a[0]` without owning it: a callee may have kept its object
+326	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	56	18	writes `a[1]`, whose index may be outside `a`
+328	assert.failed	permission	tests/memory/ptr_arith_order.c	56	18	writes `a[1]` without owning it: a callee may have kept its object
+331	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	56	21	writes `a[2]`, whose index may be outside `a`
+333	assert.failed	permission	tests/memory/ptr_arith_order.c	56	21	writes `a[2]` without owning it: a callee may have kept its object
+336	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	57	14	forms `a + 3` beyond one past the end of `a`
+338	assert.failed	out-of-bounds	tests/memory/ptr_arith_order.c	58	14	forms `a + 2` beyond one past the end of `a`
+340	assert.failed	lifetime	tests/memory/ptr_arith_order.c	59	10	uses `e` after the object it points to may have ended
+341	assert.failed	lifetime	tests/memory/ptr_arith_order.c	59	14	uses `l` after the object it points to may have ended
+342	assert.failed	pointer-comparison	tests/memory/ptr_arith_order.c	59	12	compares `e` and `l` for order, which may not point into one object
+344	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	59	3	the address of an element of `a` may still be in use when its lifetime ends
+345	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	59	3	the address of an element of `a` may still be in use when its lifetime ends
+346	assert.failed	lifetime	tests/memory/ptr_arith_order.c	59	3	the address of `a` may still be in use when its lifetime ends
+350	assert.failed	postcondition	tests/memory/ptr_arith_order.c	59	3	the postcondition of `past_order` may not hold	tests/memory/ptr_arith_order.c:54:this is the postcondition
+352	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	60	1	the address of an element of `a` may still be in use when its lifetime ends
+353	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_arith_order.c	60	1	the address of an element of `a` may still be in use when its lifetime ends
+354	assert.failed	lifetime	tests/memory/ptr_arith_order.c	60	1	the address of `a` may still be in use when its lifetime ends
+358	assert.failed	missing-return	tests/memory/ptr_arith_order.c	60	1	control may reach the end of `past_order` without returning a value
+364	not.wellformed	internal	tests/memory/ptr_arith_order.c	8	5	internal check: well-formedness of the contract of `lt (well-formedness)`
+372	not.wellformed	internal	tests/memory/ptr_arith_order.c	17	5	internal check: well-formedness of the contract of `le (well-formedness)`
+380	not.wellformed	internal	tests/memory/ptr_arith_order.c	26	5	internal check: well-formedness of the contract of `gt (well-formedness)`
+388	not.wellformed	internal	tests/memory/ptr_arith_order.c	35	5	internal check: well-formedness of the contract of `ge (well-formedness)`
+396	not.wellformed	internal	tests/memory/ptr_arith_order.c	44	5	internal check: well-formedness of the contract of `not_gt (well-formedness)`
+404	not.wellformed	internal	tests/memory/ptr_arith_order.c	53	5	internal check: well-formedness of the contract of `past_order (well-formedness)`

@@ -1,0 +1,33 @@
+32	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+36	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+36	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+37	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+37	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+42	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+43	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+44	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+45	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+45	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+46	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+46	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+47	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+47	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+48	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+48	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+59	call.precondition	internal	t.c	2	3	internal check: Silicon's own check of the allocation of `a`
+60	call.precondition	internal	t.c	9	3	internal check: Silicon's own check of the initialization of `a`
+61	assert.failed	out-of-bounds	t.c	12	3	forms `&a[0]` beyond one past the end of `a`
+63	assert.failed	out-of-bounds	t.c	16	3	forms `&a[100]` beyond one past the end of `a`
+65	assert.failed	lifetime	t.c	6	3	uses `p` after the object it points to may have ended
+66	assert.failed	lifetime	t.c	7	3	uses `q` after the object it points to may have ended
+67	assert.failed	pointer-comparison	t.c	8	3	subtracts `q` from `p`, which may not point into one object
+68	assert.failed	overflow	t.c	8	3	the difference `p - q` may not fit in `signed char`
+70	assert.failed[insufficient.permission]	lifetime	t.c	20	3	the address of an element of `a` may still be in use when its lifetime ends
+71	assert.failed[insufficient.permission]	lifetime	t.c	20	3	the address of an element of `a` may still be in use when its lifetime ends
+72	assert.failed	lifetime	t.c	20	3	the address of `a` may still be in use when its lifetime ends

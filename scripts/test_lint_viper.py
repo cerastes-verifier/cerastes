@@ -18781,5 +18781,120 @@ class WitnessTests(unittest.TestCase):
         self.refused(rel, lines, "no type witness entry names `p_p__0`")
 
 
+class PartAPointerArithmeticTests(unittest.TestCase):
+    """Record 0065 items 2 to 5 (Part A of M4.5e2: `p + i`, `p - i`, `p - q` and the ordering of two pointers, in code).  The lowering's new text is rows in a body: `lifetime`, the one-object row
+    (`pointer-comparison`), the result's `overflow` row and the bound row with a `Sub` offset.  No trusted text is new, and the lint reads none of these rows, so there is nothing to admit: the
+    fixtures are REAL output of the VIR self-test of refs/tmp/e2-il07 (scripts/testdata/part_a, the `e2a_a3_*` and `e2a_a4_*` cases with their maps), clean as they stand.  What the lint does judge
+    of them is what it judges of every body: each check line has a position-map entry of an id its kind can produce, nothing is assumed without the tag.  Each refusing twin edits ONE thing.
+    The last test PINS an admission by name: a row that is missing altogether (its line and its map entry dropped) is not noticed, because no rule reads the rows of a body's plain `assert`s;
+    the must-fail programs of the harness (`e2a_a4_*_two_arrays_fail`) are what stands there, and a lint rule that read the row would turn that test into a refusal."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_a"
+    NAMES = ("e2a_a4_diff_two_arrays_fail", "e2a_a4_order_two_arrays_fail", "e2a_a4_diff_overflow_ok", "e2a_a3_add_sub_walk", "e2a_a3_sub_param_before_fail",
+             "e2a_a3_add_param_one_past_ok", "real_c_ptr_arith_sub")
+    ONE_OBJECT = re.compile(r"^  assert \(\((\w+) != null\) && \((\w+) != null\)\) && \(block_of\(\1\) == block_of\(\2\)\)$")
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, text, mp):
+        return lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map")
+
+    def row(self, name, pattern):
+        """The 1-based line of the one line of fixture `name` that matches the compiled `pattern`."""
+        lines = self.pair(name)[0].split("\n")
+        hits = [i + 1 for i, l in enumerate(lines) if pattern.match(l)]
+        self.assertEqual(len(hits), 1, (name, hits))
+        return hits[0]
+
+    def without_entries(self, mp, line):
+        return "\n".join(l for l in mp.split("\n") if not l.startswith(f"{line}\t"))
+
+    def test_the_real_fixtures_are_clean(self):
+        for name in self.NAMES:
+            with self.subTest(name=name):
+                self.assertEqual(self.problems(*self.pair(name)), [], name)
+
+    def test_the_one_object_row_of_a_difference_and_of_an_ordering_needs_its_map_entry(self):
+        for name in ("e2a_a4_diff_two_arrays_fail", "e2a_a4_order_two_arrays_fail"):
+            with self.subTest(name=name):
+                text, mp = self.pair(name)
+                line = self.row(name, self.ONE_OBJECT)
+                self.assertTrue(any(l.startswith(f"{line}\tassert.failed\tpointer-comparison\t") for l in mp.split("\n")), name)
+                probs = self.problems(text, self.without_entries(mp, line))
+                self.assertEqual(len(probs), 1, probs)
+                self.assertTrue(probs[0].startswith(f"t.vpr:{line}:") and "has no entry in the position map" in probs[0], probs)
+
+    def test_the_overflow_row_of_a_difference_needs_an_assert_id(self):
+        name = "e2a_a4_diff_overflow_ok"
+        text, mp = self.pair(name)
+        row = self.row(name, re.compile(r"^  assert !\(\(\(offset_of\(\w+\) - offset_of\(\w+\)\) < \(-[0-9]+\)\)"))
+        entries = mp.split("\n")
+        self.assertTrue(any(l.startswith(f"{row}\tassert.failed\toverflow\t") for l in entries), name)
+        twin = "\n".join(l.replace("assert.failed", "postcondition.violated", 1) if l.startswith(f"{row}\t") else l for l in entries)
+        probs = self.problems(text, twin)
+        self.assertEqual(len(probs), 1, probs)
+        self.assertIn("has the Viper error id `postcondition.violated`, which a `assert` line cannot produce", probs[0])
+
+    def test_nothing_may_be_assumed_beside_the_rows(self):
+        name = "e2a_a4_diff_two_arrays_fail"
+        text, mp = self.pair(name)
+        line = self.row(name, self.ONE_OBJECT)
+        lines = text.split("\n")
+        # the one-object row's own statement assumed: the tag is what lets an `assume` stand, and an untagged one is refused at its line
+        lines[line - 1] = lines[line - 1].replace("assert ", "assume ", 1)
+        probs = self.problems("\n".join(lines), mp)
+        self.assertTrue(any(p.startswith(f"t.vpr:{line}:") and "assume" in p for p in probs), probs)
+
+    def test_a_sub_offset_row_is_a_row_like_any_other(self):
+        name = "e2a_a3_sub_param_before_fail"
+        text, mp = self.pair(name)
+        line = self.row(name, re.compile(r"^  assert !\(\(\(offset_of\(\w+\) - 1\) < 0\)"))
+        probs = self.problems(text, self.without_entries(mp, line))
+        self.assertEqual(len(probs), 1, probs)
+        self.assertTrue(probs[0].startswith(f"t.vpr:{line}:") and "has no entry in the position map" in probs[0], probs)
+
+    REAL = ("real_c_ptr_arith_diff_two_objects", "real_c_ptr_arith_order")
+    ANY_ONE_OBJECT = re.compile(r"^  assert \(\(.+ != null\) && \(.+ != null\)\) && \(block_of\(.+\) == block_of\(.+\)\)$")
+
+    def test_the_c_level_files_are_clean_and_every_one_object_row_needs_its_map_entry(self):
+        """REAL `cerastes verify` output (refs/tmp/e2-a01, the C programs tests/memory/ptr_arith_*.c, mode c23, with the encoder's own text: the operands are the address expressions as the C code wrote them,
+        `block_of(loc(block_of(a), offset_of(a) + 1))`, not the self-test's variables)."""
+        for name in self.REAL:
+            with self.subTest(name=name):
+                text, mp = self.pair(name)
+                self.assertEqual(self.problems(text, mp), [], name)
+                rows = [i + 1 for i, l in enumerate(text.split("\n")) if self.ANY_ONE_OBJECT.match(l)]
+                self.assertTrue(rows, name)
+                for line in rows:
+                    self.assertTrue(any(l.startswith(f"{line}\tassert.failed\tpointer-comparison\t") for l in mp.split("\n")), (name, line))
+                    probs = self.problems(text, self.without_entries(mp, line))
+                    self.assertEqual(len(probs), 1, (name, line, probs))
+                    self.assertTrue(probs[0].startswith(f"t.vpr:{line}:") and "has no entry in the position map" in probs[0], probs)
+
+    def test_listed_admission_the_c_level_one_object_row_missing_altogether_is_not_noticed(self):
+        """ADMISSION (same as the next test, on real C-level text): every one-object row of the real files replaced by a comment line with its map entries dropped lints clean."""
+        for name in self.REAL:
+            with self.subTest(name=name):
+                text, mp = self.pair(name)
+                lines = text.split("\n")
+                rows = [i + 1 for i, l in enumerate(lines) if self.ANY_ONE_OBJECT.match(l)]
+                for line in rows:
+                    lines[line - 1] = "  // row dropped"
+                    mp = self.without_entries(mp, line)
+                self.assertEqual(self.problems("\n".join(lines), mp), [], name)
+
+    def test_listed_admission_a_row_missing_altogether_is_not_noticed(self):
+        """ADMISSION (record 0065 item 4 and 5, Part A): the lint reads no row of a body's plain `assert`s, so the one-object row of `p - q` replaced by a comment line, its map entries dropped, lints
+        clean.  The harness's must-fail programs are the guard (`e2a_a4_diff_two_arrays_fail` would verify); this test makes the admission a visible fact, not a silent one."""
+        for name in ("e2a_a4_diff_two_arrays_fail", "e2a_a4_order_two_arrays_fail"):
+            with self.subTest(name=name):
+                text, mp = self.pair(name)
+                line = self.row(name, self.ONE_OBJECT)
+                lines = text.split("\n")
+                lines[line - 1] = "  // row dropped"
+                self.assertEqual(self.problems("\n".join(lines), self.without_entries(mp, line)), [])
+
+
 if __name__ == "__main__":
     unittest.main()

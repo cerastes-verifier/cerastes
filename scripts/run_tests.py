@@ -353,7 +353,10 @@ CERASTES_TAG_PREFIX = "cerastes-"
 # The EDG warnings a `verified` or `error` test may list (decision 0025 item 4, owner question 31).  A
 # closed list: a warning in a verified program is otherwise a finding to fix, never to list.  #187
 # fires on `a && (y = 2);`, a shape that every compiler accepts silently and that cerastes verifies.
-VERIFY_WARNING_TAGS = frozenset({"assign_where_compare_meant"})
+# #170 (`pointer_outside_base_object`, "pointer points outside of underlying object") fires on a constant
+# offset past the end of an array (`g + 5` over `int g[4]`, `a + 4 - 2` over `int a[4]`), a form that clang and
+# GCC accept silently at every tier and that cerastes reads as the bound row of record 0065 item 2 (question 480).
+VERIFY_WARNING_TAGS = frozenset({"assign_where_compare_meant", "pointer_outside_base_object"})
 
 # The categories of `// expect: error <category> @ L<n>` in a C or C++ test:
 # the table of decision 0011 item 10, which the driver, this harness, the

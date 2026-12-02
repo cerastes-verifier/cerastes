@@ -12591,7 +12591,7 @@ class EvaluateVerifyTests(unittest.TestCase):
 
     def test_a_verified_or_error_test_may_list_only_the_allowed_warnings(self):
         # decision 0025 item 4: the list is closed (VERIFY_WARNING_TAGS); a `rejected` test may list any
-        self.assertEqual(rt.VERIFY_WARNING_TAGS, {"assign_where_compare_meant"})
+        self.assertEqual(rt.VERIFY_WARNING_TAGS, {"assign_where_compare_meant", "pointer_outside_base_object"})
         for outcome in ("verified", "error overflow @ L5"):
             text = f"// expect: {outcome}\n// expect: frontend-warning declared_but_not_referenced @ L9\nint x;\n"
             with self.subTest(outcome), self.assertRaises(rt.HeaderError) as ctx:
@@ -12606,6 +12606,21 @@ class EvaluateVerifyTests(unittest.TestCase):
         text = ("// expect: rejected cerastes-comma_without_effect @ L9\n"
                 "// expect: frontend-warning declared_but_not_referenced @ L9\nint x;\n")
         self.assertEqual(rt.parse_header(text, ".c").kind, "rejected")
+
+    def test_the_pointer_outside_base_object_warning_is_allowed_in_an_error_test_and_no_neighbour_is(self):
+        # decision 0065 item 2 (question 480): #170 is listed by the must-fail tests of a constant offset past the
+        # end (`g + 5`); the list stays closed, so a neighbouring tag of the same family is still refused, and the
+        # allowed tag still needs the warning to be listed at a line (the tag alone changes nothing else)
+        for outcome in ("verified", "error out-of-bounds @ L5"):
+            ok = f"// expect: {outcome}\n// expect: frontend-warning pointer_outside_base_object @ L5\nint x;\n"
+            with self.subTest(outcome):
+                exp = rt.parse_header(ok, ".c")
+                self.assertEqual([d.tag for d in exp.diags], ["pointer_outside_base_object"])
+            for other in ("pointer_outside_base_object_x", "subscript_out_of_range", "declared_but_not_referenced"):
+                bad = ok.replace("pointer_outside_base_object", other)
+                with self.subTest(f"{outcome} / {other}"), self.assertRaises(rt.HeaderError) as ctx:
+                    rt.parse_header(bad, ".c")
+                self.assertIn("not allowed in a `verified` or `error` test", str(ctx.exception))
 
     def test_a_vpr_test_takes_no_warning_lines(self):
         for outcome in ("verified", "error postcondition:assertion.false @ L3"):

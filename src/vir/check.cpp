@@ -3764,6 +3764,15 @@ private:
                         "an array copy of a member that is an array of structures (decision 0064 item 12: the copy of such a member is leaf stores per element, Part C2's slice 3, not yet lifted)");
                     break;
                 }
+                if (arith_form_in_chain(s.expr))
+                {
+                    // record 0065 item 2 (question 480): the copy of an array member whose SOURCE is reached through `p + i` or `p - i`, at any depth of the address chain, is not built: its Viper
+                    // names the source slot `loc(block_of(..), offset_of(..) +- i)`, a term outside the canonical chain the lint reads.  (A structure with no array member copies by leaf reads
+                    // and stays built; so does a destination reached through such an element.)
+                    err(s.loc,
+                        "a copy of an array member from a place reached through `p + i` or `p - i` is not accepted (record 0065 item 2, question 480: copy the structure from `p[i]`, or by its members)");
+                    break;
+                }
                 array_addr_ok_.insert(s.addr);
                 array_addr_ok_.insert(s.expr);
                 expr(*s.addr, Ctx::Body, false);
@@ -4684,12 +4693,56 @@ private:
             case Expr::Kind::ElemValue:
                 elem_value(e, ctx);
                 break;
+            case Expr::Kind::PtrDiff:
+            {
+                // record 0065 item 4 (Part A, sub-step A2): in code, two pointers of one accepted type, a signed result; an annotation is Part C's
+                if (!pointer_arithmetic_position(ctx))
+                {
+                    err(e.loc, "a pointer difference `" + (e.c_text.empty() ? std::string("p - q") : e.c_text) +
+                                   "` in an annotation is not accepted yet (record 0065 item 7: Part C)");
+                    break;
+                }
+                if (!sub(e.a) || !sub(e.b))
+                {
+                    break;
+                }
+                pointer_pair_rules(e, "a pointer difference");
+                if (!e.type.is_int() || e.type.int_type == nullptr || e.type.int_type->is_enum ||
+                    !e.type.int_type->is_signed)
+                {
+                    err(e.loc, "a pointer difference gives " + e.type.str() +
+                                   ", not a signed integer type (record 0065 item 4)");
+                }
+                break;
+            }
             case Expr::Kind::ElemAddr:
             {
+                if (e.elem_form != ElemForm::Subscript && !pointer_arithmetic_position(ctx))
+                {
+                    // record 0065 item 7 (Part A, sub-step A2): `p + i` and `p - i` are accepted in code alone; an annotation (a contract, a loop clause, a `check`, a `pure` body, an
+                    // initializer) is Part C's, and lowering would read a node of either form as `&p[i]`
+                    err(e.loc,
+                        "the address `" + (e.c_text.empty() ? std::string("p + i") : e.c_text) +
+                            "` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C)");
+                    break;
+                }
                 // Decision 0063 item 4: the address of an array member is the base of an element in the Builder and refused here until part C accepts it, whatever the
                 // position; the address of a global or `static` array (part B) is a named base, as an array local's is.
                 // Part C: the address of an array member (`MemberAddr` of a pointer to an array type) is the named base of an element too (`s.a[i]`, `p->a[i]`, `t.s.a[i]`): its block is
                 // its structure's, so it is no pointer value but the place of the array.
+                if (e.elem_form != ElemForm::Subscript && e.type.is_ptr() && e.type.pointee != nullptr &&
+                    e.type.pointee->is_array())
+                {
+                    // record 0065 item 2 (question 479): no arithmetic on a row pointer, `m + i` included, and `m - i` (the row `-i`) least of all: no position takes the address of a row as a value
+                    // and no reader of a row's indexes takes either form.  (`a + i` over a named array of scalars has the element's pointer type and is not this.)  The encoder rejects it
+                    // at its C line; this is the backstop.
+                    err(e.loc,
+                        "the address `" +
+                            (e.c_text.empty() ? std::string(e.elem_form == ElemForm::Sub ? "m - i" : "m + i")
+                                              : e.c_text) +
+                            "` of a row of an array of arrays is not accepted (record 0065 item 2, question 479: no arithmetic on a row pointer)");
+                    break;
+                }
                 const bool member_base {member_array_base(e.a)};
                 if (member_base)
                 {
@@ -5608,6 +5661,56 @@ private:
         return false;
     }
 
+    // Whether an address chain (member steps, element steps, looked through `ReportAt`) holds an element of the form `p + i` or `p - i`, at any depth.
+    static bool arith_form_in_chain(const Expr* a)
+    {
+        while (a != nullptr && (a->kind == Expr::Kind::ElemAddr || a->kind == Expr::Kind::MemberAddr ||
+                                a->kind == Expr::Kind::ReportAt))
+        {
+            if (a->kind == Expr::Kind::ElemAddr && a->elem_form != ElemForm::Subscript)
+            {
+                return true;
+            }
+            a = a->a;
+        }
+        return false;
+    }
+    // Record 0065 items 2 to 5 (M4.5e2 Part A, sub-step A2): the positions that take pointer arithmetic, a pointer difference and a pointer ordering.  Only code does: a function body, a
+    // loop condition and `assert`.  A contract, a loop invariant or measure, a `check`, a `pure` body (checked as a contract) and an initializer are Part C's (item 7), and the lowering
+    // reads an annotation's pointer node as it reads a subscript.
+    static bool pointer_arithmetic_position(Ctx ctx)
+    {
+        return ctx == Ctx::Body || ctx == Ctx::LoopCond || ctx == Ctx::Assert;
+    }
+    // The operands of a pointer difference and of a pointer ordering (record 0065 items 4 and 5): two pointers of ONE type, an accepted pointer (so never `void *`, a function pointer or a
+    // pointer to an array: those are rejected by the encoder and this is the backstop), neither of them the null constant (an ordering against `NULL` is rejected: item 5; a difference of
+    // `NULL` is no object's).  A row pointer is no operand: the record states no rule for one.
+    void pointer_pair_rules(const Expr& e, const char* what)
+    {
+        const Type& a {e.a->type};
+        const Type& b {e.b->type};
+        if (!a.is_ptr() || !b.is_ptr())
+        {
+            err(e.loc, std::string(what) + " of operands of type " + a.str() + " and " + b.str() +
+                           ": both must be pointers (record 0065 items 4 and 5)");
+        }
+        else if (a != b)
+        {
+            err(e.loc, std::string(what) + " of pointers of different types " + a.str() + " and " + b.str() +
+                           " (record 0065 items 4 and 5)");
+        }
+        else if (!accepted_pointer(a))
+        {
+            err(e.loc,
+                std::string(what) + " over " + a.str() + ", " + pointer_reason(a) +
+                    " (record 0065 item 2: no arithmetic, difference or ordering on `void *`, a function pointer or a pointer to an array)");
+        }
+        else if (e.a->kind == Expr::Kind::Null || e.b->kind == Expr::Kind::Null)
+        {
+            err(e.loc, std::string(what) + " with the null constant as an operand (record 0065 items 4 and 5)");
+        }
+    }
+
     void binary(const Expr& e, Ctx ctx)
     {
         if (e.a == nullptr || e.b == nullptr)
@@ -5619,6 +5722,18 @@ private:
         expr(*e.b, ctx, false);
         const Type& a {e.a->type};
         const Type& b {e.b->type};
+        // Record 0065 trap 1 and 2 (Part A, sub-step A0): arithmetic with a pointer operand is no `Binary`; `p + i` and `p - i` are an ElemAddr, `p - q` a PtrDiff, and a pointer
+        // update (`p++`, `p += i`) is Part B's.  A `Binary` of that shape is a builder fallback or a mistake of the encoder, refused here by name.
+        if ((a.is_ptr() || b.is_ptr()) &&
+            (e.bop == BinaryOp::Add || e.bop == BinaryOp::Sub || e.bop == BinaryOp::Mul || e.bop == BinaryOp::Div ||
+             e.bop == BinaryOp::Rem || e.bop == BinaryOp::Shl || e.bop == BinaryOp::Shr || e.bop == BinaryOp::BitAnd ||
+             e.bop == BinaryOp::BitOr || e.bop == BinaryOp::BitXor))
+        {
+            err(e.loc,
+                "arithmetic on a pointer operand (" + a.str() + " and " + b.str() +
+                    ") is not a binary operation: `p + i` and `p - i` are an element address, `p - q` a pointer difference, and a pointer update is not built yet (record 0065 items 2, 4 and 6)");
+            return;
+        }
         switch (e.bop)
         {
             case BinaryOp::Add:
@@ -5688,6 +5803,25 @@ private:
             case BinaryOp::Le:
             case BinaryOp::Gt:
             case BinaryOp::Ge:
+                if (a.is_ptr() || b.is_ptr())
+                {
+                    // record 0065 item 5 (Part A, sub-step A2): an ordering of two pointers of one type, in code; in an annotation it is a statement, not a check, and Part C's
+                    if (!pointer_arithmetic_position(ctx))
+                    {
+                        err(e.loc,
+                            "an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C)");
+                    }
+                    else
+                    {
+                        pointer_pair_rules(e, "an ordering of pointers");
+                    }
+                    if (!e.type.is_bool())
+                    {
+                        err(e.loc,
+                            "a comparison gives " + e.type.str() + ", not bool (wrap it with bool_to_int for C)");
+                    }
+                    break;
+                }
                 if (!a.is_int() || a != b)
                 {
                     err(e.loc, "comparison operands have types " + a.str() + " and " + b.str() +
@@ -6536,6 +6670,10 @@ private:
         {
             return false;
         }
+        if (x->elem_form == ElemForm::Sub)
+        {
+            return false; // record 0065 item 2: `a - i` is the slot `-i`; the key's constant or local index is the offset's sign, so lowering's path-precise row decides
+        }
         const Expr* b {x->a};
         const Expr* index {x->b};
         while (index != nullptr && index->kind == Expr::Kind::ReportAt)
@@ -6781,6 +6919,8 @@ private:
             // check_program until part E
             case Expr::Kind::ElemAddr:
             case Expr::Kind::ElemValue:
+            // record 0065 item 4: the two pointers of a difference are unsequenced operands, as an element's base and index are
+            case Expr::Kind::PtrDiff:
             {
                 const Wr base {expr(e->a)};
                 const Wr index {expr(e->b)};

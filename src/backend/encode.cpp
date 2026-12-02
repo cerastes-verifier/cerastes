@@ -1873,6 +1873,245 @@ private:
         return false;
     }
 
+    // The integer operand of an element address (record 0065 item 2, split out of subscript_address): `i` of `a[i]`, `p + i` and `p - i`, read where an
+    // application counts as a read of memory; a `bool` is converted to `int`, an enumeration and a non-integer are reported.  `arith` selects the messages.
+    const Expr* element_index(an_expr_node_ptr index, bool arith, const SrcLoc& l)
+    {
+        ++cx_.no_read; // record 0062 item 4: an application in an index counts as a read of memory
+        const Expr* ix {expr(index)};
+        --cx_.no_read;
+        if (ix == nullptr)
+        {
+            return nullptr;
+        }
+        if (ix->type.is_bool())
+        {
+            ix = b_.bool_to_int(vir::Type::integer(prog_.int_type_of(prog_.c_int_bits(), true)), ix, l);
+        }
+        else if (!ix->type.is_int() || is_enum_type(ix->type))
+        {
+            reject(
+                Diag::unsupported_expression, index->position,
+                is_enum_type(ix->type)
+                    ? (arith
+                           ? "an enumeration value added to or subtracted from a pointer (write a cast to an integer type)"
+                           : "an enumeration value as an array index (write a cast to an integer type)")
+                    : (arith ? "a pointer offset that is not an integer" : "an array index that is not an integer"));
+            return nullptr;
+        }
+        return ix;
+    }
+
+    // The base of an element address, classified (record 0065 item 2, split out of subscript_address): the address of a named local array, a global or `static`
+    // array, an array member or a row (a named base: no null or liveness row of its own), or any pointer value; `*out` holds the node and its spelling.  `arith`
+    // says the element is `p + i` or `p - i` (messages say "pointer arithmetic on"), not `p[i]`.  False (reported) when the base is not one this version reads.
+    struct ElemBase
+    {
+        const Expr* expr {nullptr};
+        std::string name;
+        bool named_array {false};
+        bool named_local {false};
+        bool row_base {false};
+        a_variable_ptr av {nullptr};
+    };
+    bool element_base(an_expr_node_ptr e, an_expr_node_ptr base, bool arith, ElemBase* out)
+    {
+        auto say = [&](const char* subscript, const char* arithmetic) -> std::string
+        {
+            return arith ? arithmetic : subscript;
+        };
+        // the base of the element address: the address of a local array (`a[i]`), or any pointer value (`p[i]`: decision 0059 item 10)
+        const Expr* base_expr {nullptr};
+        std::string name;
+        bool named_array {false};
+        // the array of a local variable of this function, a global or `static` local array, or an array member (the arrays of structures a loop invariant or measure
+        // may name an element of: the lowering frames each as the place the loop or the function holds, decision 0064 item 10)
+        bool named_local {false};
+        // the base is a row `m[i]` of a matrix (the second or third index step): its text is this function's own, every `[0]` in it an index the user wrote
+        bool row_base {false};
+        a_variable_ptr av {decayed_array_variable(base)};
+        vir::Global* ag {av != nullptr ? global_of(av) : nullptr};
+        if (av != nullptr && ag != nullptr && ag->type.is_array() && rejected_globals_.count(av) == 0U)
+        {
+            // `g[i]` of a global or `static` local array (decision 0063 items 3 and 5): the element's address over the array's block, a named base with no null or
+            // liveness row of its own.  `&g[i]` is read here too, in code.
+            if (cx_.const_depth > cx_.addr_const)
+            {
+                reject(Diag::unsupported_expression, e->position,
+                       "the value of the variable \"" + ag->c_name +
+                           "\" in a constant expression (a mutable variable is never one)");
+                return false;
+            }
+            if (cx_.forall != nullptr)
+            {
+                reject(
+                    Diag::unsupported_expression, e->position,
+                    "a global array in the function of a quantifier (0041 item 12: a global is read by name in code only; M4.5e1e2, decision 0061 item 4)");
+                return false;
+            }
+            base_expr = b_.global_addr(ag, loc_of(base->position));
+            name = ag->c_name;
+            named_local = true;
+        }
+        else if (av != nullptr)
+        {
+            if (cx_.rejected_vars.count(av) != 0U || rejected_globals_.count(av) != 0U)
+            {
+                return false; // diagnosed at its declaration
+            }
+            auto it {cx_.vars.find(av)};
+            if (it == cx_.vars.end())
+            {
+                const char* n {av->source_corresp.name};
+                reject(Diag::unsupported_expression, e->position,
+                       say("an element of \"", "pointer arithmetic on \"") + (n ? n : "?") +
+                           "\", which is not an array local of this function");
+                return false;
+            }
+            // An element that reads (or writes) the array being declared, `int a[2] = {1, a[0]};` (decision 0059 item 3), as a local initialized from itself.
+            if (cx_.declaring == av || cx_.pending.count(av) != 0U)
+            {
+                reject(Diag::unsupported_declaration, av->source_corresp.decl_position,
+                       "a local variable used in its own initializer");
+                return false;
+            }
+            if (!it->second->type.is_array())
+            {
+                reject(Diag::unsupported_expression, e->position,
+                       say("a subscript of something that is not a local array",
+                           "pointer arithmetic on something that is not a local array"));
+                return false;
+            }
+            base_expr = b_.addr_of(it->second, loc_of(base->position));
+            name = it->second->name;
+            named_local = true;
+        }
+        else if (an_expr_node_ptr mn {array_member_of_decay(base)}; mn != nullptr)
+        {
+            // `s.a[i]`, `p->a[i]`, `t.s.a[i]` (decision 0063 items 3 and 5): the element's address over the member's block, a named base (its null row is the
+            // root's, and the access is no use of `p`'s value)
+            if (cx_.const_depth > cx_.addr_const)
+            {
+                reject(Diag::unsupported_expression, e->position,
+                       "the value of a member in a constant expression (a mutable object is never one)");
+                return false;
+            }
+            if (cx_.forall != nullptr)
+            {
+                reject(
+                    Diag::unsupported_expression, e->position,
+                    "an array member in the function of a quantifier (a member is read by name in code only; M4.5e1e2, decision 0061 item 4)");
+                return false;
+            }
+            if (member_chain_over_value(mn) && skip_typerefs(mn->type)->variant.array.element_type != nullptr &&
+                skip_typerefs(skip_typerefs(mn->type)->variant.array.element_type)->kind == tk_array)
+            {
+                // question 364 (record 0064 item 12): a cell of a matrix member of a structure value (`f().m[i][j]`, in code and in a `check`)
+                reject(
+                    Diag::unsupported_expression, e->position,
+                    "a cell of a matrix member of a structure value (a call's result or a temporary: `f().m[i][j]`): a value has no object to read the cell from (not built, M4.5f3, decision 0064 item 12)");
+                return false;
+            }
+            base_expr = place_address(mn);
+            if (base_expr == nullptr)
+            {
+                return false;
+            }
+            // an element of the structure being initialized (read, written or addressed) is rejected (item 6; a scalar member's read stays accepted)
+            if (in_own_initializer(base_expr))
+            {
+                return false;
+            }
+            name = member_spelling(mn);
+            named_array = true;
+            named_local = true;
+        }
+        else if (an_expr_node_ptr rn {row_of_decay(base)}; rn != nullptr)
+        {
+            // `m[i][j]`, `u.m[i][j]`, `g[i][j]` and `a[i][j]` of a pointer-to-row parameter (decision 0064 items 5 and 13): element `j` of the row `m[i]`, whose address is
+            // the row's own `ElemAddr` (with its own bound of `i`, the lowering's): `ElemAddr(ElemAddr(root, i), j)`.  A row of a named array is a named base (no null or
+            // liveness row of its own); a row of a pointer is reached through the pointer's.
+            if (cx_.forall != nullptr)
+            {
+                reject(
+                    Diag::unsupported_expression, e->position,
+                    "a second index or a row under a binder (`p[i].a[j]`, `m[i][j]`, `m[r]` as the pointer argument: M8, decision 0064 item 1)");
+                return false;
+            }
+            base_expr = subscript_address(rn);
+            if (base_expr == nullptr)
+            {
+                return false;
+            }
+            row_base = true;
+            named_array = row_root_named(base_expr);
+            named_local = named_array;
+            name = base_expr->c_text.size() > 1U && base_expr->c_text[0U] == '&' ? base_expr->c_text.substr(1U)
+                                                                                 : std::string("the row");
+        }
+        else if (base->kind == enk_operation && base->variant.operation.kind == eok_array_to_pointer &&
+                 array_literal_of_decay(base) == nullptr)
+        {
+            reject(
+                Diag::unsupported_expression, e->position,
+                decay_of_row_parameter_deref(base)
+                    ? row_parameter_only_text()
+                    : say("an element of an array that is not a local, a global or a `static` local array, an array member or a compound literal's (a string literal: M4.6, decision 0063 item 1)",
+                          "pointer arithmetic on an array that is not a local, a global or a `static` local array, an array member or a compound literal's (a string literal: M4.6, decision 0063 item 1)"));
+            return false;
+        }
+        else
+        {
+            // `p[i]` of a pointer value (a parameter, a local, a loaded pointer, a call's result): the element address after the pointer's own
+            ++cx_.row_use; // a pointer-to-row parameter may be the base (decision 0064 item 13)
+            base_expr = expr(base);
+            --cx_.row_use;
+            if (base_expr == nullptr)
+            {
+                return false;
+            }
+            // record 0061 items 3 and 9: in the function of a quantifier the pointer is one of its parameters, whose argument is a pointer variable or a named array
+            if (base_expr->kind == Expr::Kind::ForallArg && !forall_base_ok(*base_expr, e->position))
+            {
+                return false;
+            }
+            if (!base_expr->type.is_ptr() || base_expr->type.pointee == nullptr)
+            {
+                reject(
+                    Diag::unsupported_expression, e->position,
+                    say("a subscript of something that is not a pointer to a bool, an integer, an enumeration or a pointer",
+                        "pointer arithmetic on something that is not a pointer to a bool, an integer, an enumeration, a pointer or a structure"));
+                return false;
+            }
+            // `p[i]` of a pointer to a verified structure (decision 0064 items 1 and 5, Part B): the element's address, in code; its rejections are
+            // struct_element_pointee_reason's
+            if (base_expr->type.pointee->is_struct())
+            {
+                if (cx_.forall != nullptr)
+                {
+                    reject(
+                        Diag::unsupported_expression, e->position,
+                        "an element of a pointer to a structure in the function of a quantifier (a member of an element under a binder: M4.5e1e2 (continuation), Part F, decision 0064 item 14)");
+                    return false;
+                }
+                if (const char* why {struct_element_pointee_reason(*base_expr->type.pointee)}; why != nullptr)
+                {
+                    reject(Diag::unsupported_expression, e->position, why);
+                    return false;
+                }
+            }
+            name =
+                !base_expr->c_text.empty() ? vir::postfix_operand_text(base_expr->c_text) : std::string("the pointer");
+        }
+        out->expr = base_expr;
+        out->name = name;
+        out->named_array = named_array;
+        out->named_local = named_local;
+        out->row_base = row_base;
+        out->av = av;
+        return true;
+    }
+
     // The address of the element `a[i]` (or `i[a]`) of a local array (decision 0059 item 4): `ElemAddr(AddrOf(a), i)`, reported when the shape is not one this
     // part reads.  Null (reported) otherwise.
     const Expr* subscript_address(an_expr_node_ptr e)
@@ -1914,185 +2153,17 @@ private:
                    "a subscript of something that is not an array or a pointer");
             return nullptr;
         }
-        // the base of the element address: the address of a local array (`a[i]`), or any pointer value (`p[i]`: decision 0059 item 10)
-        const Expr* base_expr {nullptr};
-        std::string name;
-        bool named_array {false};
-        // the array of a local variable of this function, a global or `static` local array, or an array member (the arrays of structures a loop invariant or measure
-        // may name an element of: the lowering frames each as the place the loop or the function holds, decision 0064 item 10)
-        bool named_local {false};
-        // the base is a row `m[i]` of a matrix (the second or third index step): its text is this function's own, every `[0]` in it an index the user wrote
-        bool row_base {false};
-        a_variable_ptr av {decayed_array_variable(base)};
-        vir::Global* ag {av != nullptr ? global_of(av) : nullptr};
-        if (av != nullptr && ag != nullptr && ag->type.is_array() && rejected_globals_.count(av) == 0U)
+        ElemBase eb;
+        if (!element_base(e, base, false, &eb))
         {
-            // `g[i]` of a global or `static` local array (decision 0063 items 3 and 5): the element's address over the array's block, a named base with no null or
-            // liveness row of its own.  `&g[i]` is read here too, in code.
-            if (cx_.const_depth > cx_.addr_const)
-            {
-                reject(Diag::unsupported_expression, e->position,
-                       "the value of the variable \"" + ag->c_name +
-                           "\" in a constant expression (a mutable variable is never one)");
-                return nullptr;
-            }
-            if (cx_.forall != nullptr)
-            {
-                reject(
-                    Diag::unsupported_expression, e->position,
-                    "a global array in the function of a quantifier (0041 item 12: a global is read by name in code only; M4.5e1e2, decision 0061 item 4)");
-                return nullptr;
-            }
-            base_expr = b_.global_addr(ag, loc_of(base->position));
-            name = ag->c_name;
-            named_local = true;
-        }
-        else if (av != nullptr)
-        {
-            if (cx_.rejected_vars.count(av) != 0U || rejected_globals_.count(av) != 0U)
-            {
-                return nullptr; // diagnosed at its declaration
-            }
-            auto it {cx_.vars.find(av)};
-            if (it == cx_.vars.end())
-            {
-                const char* n {av->source_corresp.name};
-                reject(Diag::unsupported_expression, e->position,
-                       std::string("an element of \"") + (n ? n : "?") +
-                           "\", which is not an array local of this function");
-                return nullptr;
-            }
-            // An element that reads (or writes) the array being declared, `int a[2] = {1, a[0]};` (decision 0059 item 3), as a local initialized from itself.
-            if (cx_.declaring == av || cx_.pending.count(av) != 0U)
-            {
-                reject(Diag::unsupported_declaration, av->source_corresp.decl_position,
-                       "a local variable used in its own initializer");
-                return nullptr;
-            }
-            if (!it->second->type.is_array())
-            {
-                reject(Diag::unsupported_expression, e->position, "a subscript of something that is not a local array");
-                return nullptr;
-            }
-            base_expr = b_.addr_of(it->second, loc_of(base->position));
-            name = it->second->name;
-            named_local = true;
-        }
-        else if (an_expr_node_ptr mn {array_member_of_decay(base)}; mn != nullptr)
-        {
-            // `s.a[i]`, `p->a[i]`, `t.s.a[i]` (decision 0063 items 3 and 5): the element's address over the member's block, a named base (its null row is the
-            // root's, and the access is no use of `p`'s value)
-            if (cx_.const_depth > cx_.addr_const)
-            {
-                reject(Diag::unsupported_expression, e->position,
-                       "the value of a member in a constant expression (a mutable object is never one)");
-                return nullptr;
-            }
-            if (cx_.forall != nullptr)
-            {
-                reject(
-                    Diag::unsupported_expression, e->position,
-                    "an array member in the function of a quantifier (a member is read by name in code only; M4.5e1e2, decision 0061 item 4)");
-                return nullptr;
-            }
-            if (member_chain_over_value(mn) && skip_typerefs(mn->type)->variant.array.element_type != nullptr &&
-                skip_typerefs(skip_typerefs(mn->type)->variant.array.element_type)->kind == tk_array)
-            {
-                // question 364 (record 0064 item 12): a cell of a matrix member of a structure value (`f().m[i][j]`, in code and in a `check`)
-                reject(
-                    Diag::unsupported_expression, e->position,
-                    "a cell of a matrix member of a structure value (a call's result or a temporary: `f().m[i][j]`): a value has no object to read the cell from (not built, M4.5f3, decision 0064 item 12)");
-                return nullptr;
-            }
-            base_expr = place_address(mn);
-            if (base_expr == nullptr)
-            {
-                return nullptr;
-            }
-            // an element of the structure being initialized (read, written or addressed) is rejected (item 6; a scalar member's read stays accepted)
-            if (in_own_initializer(base_expr))
-            {
-                return nullptr;
-            }
-            name = member_spelling(mn);
-            named_array = true;
-            named_local = true;
-        }
-        else if (an_expr_node_ptr rn {row_of_decay(base)}; rn != nullptr)
-        {
-            // `m[i][j]`, `u.m[i][j]`, `g[i][j]` and `a[i][j]` of a pointer-to-row parameter (decision 0064 items 5 and 13): element `j` of the row `m[i]`, whose address is
-            // the row's own `ElemAddr` (with its own bound of `i`, the lowering's): `ElemAddr(ElemAddr(root, i), j)`.  A row of a named array is a named base (no null or
-            // liveness row of its own); a row of a pointer is reached through the pointer's.
-            if (cx_.forall != nullptr)
-            {
-                reject(
-                    Diag::unsupported_expression, e->position,
-                    "a second index or a row under a binder (`p[i].a[j]`, `m[i][j]`, `m[r]` as the pointer argument: M8, decision 0064 item 1)");
-                return nullptr;
-            }
-            base_expr = subscript_address(rn);
-            if (base_expr == nullptr)
-            {
-                return nullptr;
-            }
-            row_base = true;
-            named_array = row_root_named(base_expr);
-            named_local = named_array;
-            name = base_expr->c_text.size() > 1U && base_expr->c_text[0U] == '&' ? base_expr->c_text.substr(1U)
-                                                                                 : std::string("the row");
-        }
-        else if (base->kind == enk_operation && base->variant.operation.kind == eok_array_to_pointer &&
-                 array_literal_of_decay(base) == nullptr)
-        {
-            reject(
-                Diag::unsupported_expression, e->position,
-                decay_of_row_parameter_deref(base)
-                    ? row_parameter_only_text()
-                    : "an element of an array that is not a local, a global or a `static` local array, an array member or a compound literal's (a string literal: M4.6, decision 0063 item 1)");
             return nullptr;
         }
-        else
-        {
-            // `p[i]` of a pointer value (a parameter, a local, a loaded pointer, a call's result): the element address after the pointer's own
-            ++cx_.row_use; // a pointer-to-row parameter may be the base (decision 0064 item 13)
-            base_expr = expr(base);
-            --cx_.row_use;
-            if (base_expr == nullptr)
-            {
-                return nullptr;
-            }
-            // record 0061 items 3 and 9: in the function of a quantifier the pointer is one of its parameters, whose argument is a pointer variable or a named array
-            if (base_expr->kind == Expr::Kind::ForallArg && !forall_base_ok(*base_expr, e->position))
-            {
-                return nullptr;
-            }
-            if (!base_expr->type.is_ptr() || base_expr->type.pointee == nullptr)
-            {
-                reject(
-                    Diag::unsupported_expression, e->position,
-                    "a subscript of something that is not a pointer to a bool, an integer, an enumeration or a pointer");
-                return nullptr;
-            }
-            // `p[i]` of a pointer to a verified structure (decision 0064 items 1 and 5, Part B): the element's address, in code; its rejections are
-            // struct_element_pointee_reason's
-            if (base_expr->type.pointee->is_struct())
-            {
-                if (cx_.forall != nullptr)
-                {
-                    reject(
-                        Diag::unsupported_expression, e->position,
-                        "an element of a pointer to a structure in the function of a quantifier (a member of an element under a binder: M4.5e1e2 (continuation), Part F, decision 0064 item 14)");
-                    return nullptr;
-                }
-                if (const char* why {struct_element_pointee_reason(*base_expr->type.pointee)}; why != nullptr)
-                {
-                    reject(Diag::unsupported_expression, e->position, why);
-                    return nullptr;
-                }
-            }
-            name =
-                !base_expr->c_text.empty() ? vir::postfix_operand_text(base_expr->c_text) : std::string("the pointer");
-        }
+        const Expr* base_expr {eb.expr};
+        const std::string name {eb.name};
+        const bool named_array {eb.named_array};
+        const bool named_local {eb.named_local};
+        const bool row_base {eb.row_base};
+        a_variable_ptr av {eb.av};
         // An element that is a structure, named in a loop invariant or measure (decision 0064 item 10): `v[e].x` and `v[e].t.x` of a named local array of
         // structures are framed by the lowering, per leaf (Part B); `p[e].x` through a pointer is read only where the loop carries the range of `p` (Part C1:
         // the parameter itself, with an `owns_range` or `reads_range` of it in the function's `requires`: struct_range_carried), and with only a structure atom
@@ -2125,23 +2196,10 @@ private:
             reject_args(Diag::char_subscripts, index->position, {name});
             return nullptr;
         }
-        ++cx_.no_read; // record 0062 item 4: an application in an index counts as a read of memory
-        const Expr* ix {expr(index)};
-        --cx_.no_read;
+        const SrcLoc l {loc_of(e->position)};
+        const Expr* ix {element_index(index, false, l)};
         if (ix == nullptr)
         {
-            return nullptr;
-        }
-        const SrcLoc l {loc_of(e->position)};
-        if (ix->type.is_bool())
-        {
-            ix = b_.bool_to_int(vir::Type::integer(prog_.int_type_of(prog_.c_int_bits(), true)), ix, l);
-        }
-        else if (!ix->type.is_int() || is_enum_type(ix->type))
-        {
-            reject(Diag::unsupported_expression, index->position,
-                   is_enum_type(ix->type) ? "an enumeration value as an array index (write a cast to an integer type)"
-                                          : "an array index that is not an integer");
             return nullptr;
         }
         if (cx_.forall != nullptr)
@@ -2196,6 +2254,221 @@ private:
             m->user_spelling = true;
         }
         return r;
+    }
+
+    // ---- pointer arithmetic in code (record 0065 items 2 to 5, Part A) -------------------------------------------------------------------------
+    // The gate.  Closed (false), `p + i`, `p - i`, `p - q` and the ordering of pointers are refused exactly as before this record; a snapshot that composes the
+    // lowering and the checker's rules opens it.  Open, the forms are built only in `pointer_arithmetic_position()`: code, and not a contract, a `check`, a loop
+    // invariant or measure (Part C), a `pure` function's body or the function a quantifier names (M4.5f1: record 0065 item 1, question 451), nor an expression the
+    // front end folded to a constant: an address constant (`ga + 2`, `&g + 1`) is read from its original expression as `&ga[2]` is (`const_depth <= addr_const`,
+    // record 0065 item 2, question 474), while a folded integer constant over addresses (`&ga[3] - ga`, `&ga[1] < &ga[2]`) keeps today's rejection.
+    static constexpr bool kPointerArithmetic {true};
+    // `offset_only` is `padd` and `psubtract`: they are also read inside the original expression of a folded address constant (`const_depth <= addr_const`, record
+    // 0065 item 2, question 474); `pdiff` and the four orderings only where no constant is folded (`const_depth == 0`), so that nothing inside a folded constant builds a
+    // PtrDiff or an ordering (question 478).
+    bool pointer_arithmetic_position(bool offset_only = false) const
+    {
+        return kPointerArithmetic && !cx_.contract && !cx_.annotation && cx_.forall == nullptr && !cx_.pure_body &&
+               cx_.pure_fn == nullptr && (offset_only ? cx_.const_depth <= cx_.addr_const : cx_.const_depth == 0);
+    }
+    // The refusal of `padd`, `psubtract` or `pdiff` where the position does not build it: today's text while the gate is closed, else the position's own.
+    std::string pointer_arithmetic_refusal(an_expr_operator_kind k) const
+    {
+        if (!kPointerArithmetic)
+        {
+            return describe_operation(k);
+        }
+        const std::string form {k == eok_padd        ? "pointer arithmetic, `p + i`"
+                                : k == eok_psubtract ? "pointer arithmetic, `p - i`"
+                                                     : "a difference of pointers, `p - q`"};
+        if (cx_.pure_body || cx_.forall != nullptr)
+        {
+            return form +
+                   " in a `pure` function's body or in the function of a quantifier (M4.5f1, decision 0065 item 1)";
+        }
+        if (cx_.contract || cx_.annotation)
+        {
+            return form +
+                   " in a contract, a loop invariant, a measure or a `check` (M4.5e2, Part C, decision 0065 item 7)";
+        }
+        // an integer constant the front end folded (`&ga[3] - ga`): today's text, as question 474 keeps it
+        return describe_operation(k);
+    }
+    // The pointer operand of pointer arithmetic, a difference or an ordering (record 0065 item 2, "The pointee is tested"; 0028 item 1): the front end of C23
+    // lets `void *`, a function pointer and a pointer to an array through (warning #1143-D), so every case rejects them here.  `what` names the operation.
+    bool pointer_pointee_ok(an_expr_node_ptr operand, const char* what)
+    {
+        a_type_ptr t {operand != nullptr && operand->type != nullptr ? skip_typerefs(operand->type) : nullptr};
+        if (t == nullptr || t->kind != tk_pointer || t->variant.pointer.type == nullptr ||
+            t->variant.pointer.is_reference)
+        {
+            reject(
+                Diag::unsupported_expression, operand->position,
+                std::string(what) +
+                    " on something that is not a pointer to a bool, an integer, an enumeration, a pointer or a structure");
+            return false;
+        }
+        a_type_ptr pe {skip_typerefs(t->variant.pointer.type)};
+        if (pe->kind == tk_void)
+        {
+            reject(Diag::unsupported_expression, operand->position,
+                   std::string(what) +
+                       " on `void *` (the size of what it points to is not known: M8, decision 0065 item 2)");
+            return false;
+        }
+        if (pe->kind == tk_routine)
+        {
+            reject(Diag::unsupported_expression, operand->position,
+                   std::string(what) + " on a function pointer (M8, decision 0065 item 2)");
+            return false;
+        }
+        if (pe->kind == tk_array)
+        {
+            // a pointer to an array (a row pointer: a row parameter `int m[][3]`, `int (*m)[3]`): all arithmetic, differences, orderings and updates of it are refused (record
+            // 0065 items 1 and 2, question 479: no position takes `&m[i]` as a value, so `m + i` has no consumer); `m[i] + j` is an `int *` into a row and is built
+            reject(
+                Diag::unsupported_expression, operand->position,
+                std::string(what) +
+                    " on a pointer to an array, a row pointer (`m + i`, `m - i`, `m1 - m2`, an ordering, `m++`, `m += i`: M8, decision 0065 items 1 and 2)");
+            return false;
+        }
+        return true;
+    }
+    // ---- pointer updates in code (record 0065 item 6, Part B) -----------------------------------------------------------------------------------
+    // The gate of `p++`, `++p`, `p--`, `--p`, `p += i`, `p -= i`.  Closed (false), every one is refused as before this record.  Open, it is built where
+    // `pointer_update_position()` holds (code: not a contract, a `check`, a loop clause or a folded constant, which `assignment_value` refuses anyway),
+    // as an Assign, an AssignE, a Store or a StoreE and nothing else (trap 6: `assigned_params` and `settle_strict_init` see only those).
+    struct AssignParts;
+    static constexpr bool kPointerUpdates {false};
+    bool pointer_update_position() const
+    {
+        return kPointerUpdates && !cx_.contract && !cx_.annotation && cx_.forall == nullptr && !cx_.pure_body &&
+               cx_.pure_fn == nullptr && cx_.const_depth == 0;
+    }
+    // The target of a pointer update, checked (the pointee test of item 2, the limits of a pointer to structures as `p + i` has them, and under
+    // `--strict-init` a marked target): true when the update may be built.  `what` names the form.
+    bool pointer_update_target_ok(an_expr_node_ptr lhs, const AssignParts& t, const a_source_position& at,
+                                  const char* what)
+    {
+        if (!pointer_pointee_ok(lhs, what))
+        {
+            return false;
+        }
+        if (t.target.pointee != nullptr && t.target.pointee->is_struct())
+        {
+            if (const char* why {struct_element_pointee_reason(*t.target.pointee)}; why != nullptr)
+            {
+                reject(Diag::unsupported_expression, at, why);
+                return false;
+            }
+        }
+        if (verify_config().strict_init)
+        {
+            // a marked target receives only a null pointer, the result of a marked call, `&x` of an `uninit` local or another marked pointer
+            // (decisions 0052 item 4, 0054 item 5, 0058 item 4); a stepped pointer is none of them
+            std::string who;
+            if (t.v != nullptr && cx_.ref_marked.count(t.v) != 0U)
+            {
+                who = "`" + t.v->name + "`";
+            }
+            else if (const vir::Global* g {marked_global_target(t.addr)}; g != nullptr)
+            {
+                who = "`" + g->c_name + "`";
+            }
+            else if (marked_member_addr(t.addr))
+            {
+                who = "the field `" + leaf_text(*t.addr->a->type.pointee->struct_type, {t.addr->index}) + "`";
+            }
+            if (!who.empty())
+            {
+                reject(
+                    Diag::uninit_ref_initialized, at,
+                    who + " is marked `ref_to_uninit` but is stepped (" + what +
+                        "), which may move it to an initialized object: only a null pointer, the result of a `ref_to_uninit` call, `&x` of an `uninit` "
+                        "local or another marked pointer may be stored in it");
+                return false;
+            }
+        }
+        return true;
+    }
+    // `p + i`, `i + p` (`minus` false) and `p - i` (true) in code: the element address `p[±i]` over the base's classification (record 0065 item 2); a named array is
+    // built over the array's address, never over its decay.  Null (reported) otherwise.
+    const Expr* pointer_offset(an_expr_node_ptr e, bool minus)
+    {
+        auto ops {operands_of(e)};
+        if (!operand_count(e, 2U, ops))
+        {
+            return nullptr;
+        }
+        const bool first {ops[0U]->type != nullptr && has_type_kind(ops[0U]->type, tk_pointer)};
+        const bool second {ops[1U]->type != nullptr && has_type_kind(ops[1U]->type, tk_pointer)};
+        if (first == second || (minus && !first))
+        {
+            reject(
+                Diag::unsupported_expression, e->position,
+                minus
+                    ? "a subtraction of a pointer from an integer or of a pointer from a pointer value of another form"
+                    : "pointer arithmetic on something that is not a pointer and an integer");
+            return nullptr;
+        }
+        an_expr_node_ptr base {first ? ops[0U] : ops[1U]};
+        an_expr_node_ptr index {first ? ops[1U] : ops[0U]};
+        if (!pointer_pointee_ok(base, minus ? "pointer arithmetic, `p - i`," : "pointer arithmetic, `p + i`,"))
+        {
+            return nullptr;
+        }
+        ElemBase eb;
+        if (!element_base(e, base, true, &eb))
+        {
+            return nullptr;
+        }
+        const SrcLoc l {loc_of(e->position)};
+        const Expr* ix {element_index(index, true, l)};
+        if (ix == nullptr)
+        {
+            return nullptr;
+        }
+        const Expr* r {b_.elem_addr(eb.expr, ix, l, minus ? vir::ElemForm::Sub : vir::ElemForm::Add)};
+        const std::string t {index_text(ix)};
+        if (!t.empty() && (eb.av != nullptr || eb.named_array || !eb.expr->c_text.empty()))
+        {
+            Expr* m {const_cast<Expr*>(r)};
+            m->c_text = first ? eb.name + (minus ? " - " : " + ") + t : t + " + " + eb.name;
+            m->user_spelling = true;
+        }
+        return finish(e, r);
+    }
+    // `p - q` in code: the difference of two pointers into one object (record 0065 item 4).  Null (reported) otherwise.
+    const Expr* pointer_difference(an_expr_node_ptr e)
+    {
+        auto ops {operands_of(e)};
+        if (!operand_count(e, 2U, ops))
+        {
+            return nullptr;
+        }
+        if (!pointer_pointee_ok(ops[0U], "a difference of pointers, `p - q`,") ||
+            !pointer_pointee_ok(ops[1U], "a difference of pointers, `p - q`,"))
+        {
+            return nullptr;
+        }
+        const Expr* a {expr(ops[0U])};
+        const Expr* c {expr(ops[1U])};
+        if (a == nullptr || c == nullptr)
+        {
+            return nullptr;
+        }
+        if (!a->type.is_ptr() || !c->type.is_ptr() || a->type != c->type)
+        {
+            reject(Diag::unsupported_expression, e->position,
+                   "a difference of pointers of different types (one pointer type, decision 0065 item 4)");
+            return nullptr;
+        }
+        VType nt;
+        if (!value_type(e->type, e->position, &nt, true))
+        {
+            return nullptr;
+        }
+        return finish(e, b_.ptr_diff(a, c, nt.t, loc_of(e->position)));
     }
 
     // The decay of a local array used as a pointer value (decision 0059 item 10): the address of its element 0, `ElemAddr(AddrOf(a), 0)`, a pointer to the
@@ -2510,26 +2783,42 @@ private:
     bool index_address(an_expr_node_ptr n, std::string* base)
     {
         n = peel_generated_conversions(n);
-        if (n == nullptr || n->kind != enk_operation || n->variant.operation.kind != eok_address_of)
+        if (n == nullptr || n->kind != enk_operation)
         {
             return false;
         }
-        auto outer {operands_of(n)};
-        if (outer.size() != 1U)
+        an_expr_node_ptr x {nullptr};
+        if (n->variant.operation.kind == eok_address_of)
         {
-            return false;
-        }
-        an_expr_node_ptr x {peel_place(outer[0U])};
-        for (int guard {0}; is_dot_node(x) && guard < 16; ++guard)
-        {
-            auto ops {operands_of(x)};
-            if (ops.size() != 2U)
+            auto outer {operands_of(n)};
+            if (outer.size() != 1U)
             {
                 return false;
             }
-            x = peel_place(ops[0U]);
+            x = peel_place(outer[0U]);
+            for (int guard {0}; is_dot_node(x) && guard < 16; ++guard)
+            {
+                auto ops {operands_of(x)};
+                if (ops.size() != 2U)
+                {
+                    return false;
+                }
+                x = peel_place(ops[0U]);
+            }
+            if (!is_subscript_node(x) || x->type == nullptr)
+            {
+                return false;
+            }
         }
-        if (!is_subscript_node(x) || x->type == nullptr)
+        else if (kPointerArithmetic &&
+                 (n->variant.operation.kind == eok_padd || n->variant.operation.kind == eok_psubtract) &&
+                 operands_of(n).size() == 2U && n->type != nullptr)
+        {
+            // record 0065 item 2 ("Shapes the compilers warn about"): `p + i` and `a + i` are addresses formed by an index, as `&p[i]` is; the operands are the
+            // pointer and the integer, so the loop below finds the pointer
+            x = n;
+        }
+        else
         {
             return false;
         }
@@ -8136,6 +8425,26 @@ private:
                         "\", which reads through it, that is not a bare pointer parameter, a pointer variable or a named local array (`&a[1]`, `&x`: M4.5e2, decision 0062 item 4)");
                 return nullptr;
             }
+            if (kPointerArithmetic && pty.is_ptr() && use->kind == enk_operation)
+            {
+                // record 0065 items 7 and 10: until Part C lifts it, `p + c`, `p - c` and `&p[c]` are refused as the pointer argument of a `pure` function whether or not it
+                // reads through the argument (the guard above refuses `&p[c]` only when it does)
+                const an_expr_operator_kind uk {use->variant.operation.kind};
+                an_expr_node_ptr addressed {nullptr};
+                if (uk == eok_address_of && operands_of(use).size() == 1U)
+                {
+                    addressed = peel_place(operands_of(use)[0U]);
+                }
+                if (uk == eok_padd || uk == eok_psubtract || is_subscript_node(addressed))
+                {
+                    reject(
+                        uk == eok_address_of ? Diag::unsupported_annotation : Diag::unsupported_expression,
+                        ops[i]->position,
+                        "a pointer argument of \"" + name +
+                            "\" that is `p + c`, `p - c` or `&p[c]` (an element's address as the pointer argument of a `pure` function: M4.5e2, Part C, decision 0065 item 10)");
+                    return nullptr;
+                }
+            }
             if (pty.is_ptr() && reject_named_array_in_contract(use, "an argument of \"" + name + "\""))
             {
                 return nullptr;
@@ -12500,6 +12809,37 @@ private:
         return false;
     }
 
+    // `<`, `<=`, `>`, `>=` of two pointers of one type in code (record 0065 item 5): a comparison of their offsets, the rows the lowering's.  A null constant on either
+    // side, a pointer against an integer and pointers of different types are rejected, in both modes (the front end accepts `p < NULL` in C++ too).
+    const Expr* pointer_ordering(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops, vir::BinaryOp op,
+                                 const Expr* a, const Expr* c)
+    {
+        if (a->kind == Expr::Kind::Null || c->kind == Expr::Kind::Null)
+        {
+            reject(Diag::unsupported_expression, e->position,
+                   "an ordering comparison of a pointer with a null pointer constant (decision 0065 item 5)");
+            return nullptr;
+        }
+        if (!a->type.is_ptr() || !c->type.is_ptr())
+        {
+            reject(Diag::unsupported_expression, e->position,
+                   "an ordering comparison of a pointer with something that is not a pointer (decision 0065 item 5)");
+            return nullptr;
+        }
+        if (!pointer_pointee_ok(ops[0U], "an ordering comparison of pointers,") ||
+            !pointer_pointee_ok(ops[1U], "an ordering comparison of pointers,"))
+        {
+            return nullptr;
+        }
+        if (a->type != c->type)
+        {
+            reject(Diag::unsupported_expression, e->position,
+                   "an ordering comparison of pointers of different types (one pointer type, decision 0065 item 5)");
+            return nullptr;
+        }
+        return logical_result(e, b_.binary(op, a, c, loc_of(e->position)));
+    }
+
     const Expr* comparison(an_expr_node_ptr e, vir::BinaryOp op)
     {
         auto ops {operands_of(e)};
@@ -12606,8 +12946,15 @@ private:
             const bool equality {op == vir::BinaryOp::Eq || op == vir::BinaryOp::Ne};
             if (!equality)
             {
-                reject(Diag::unsupported_expression, e->position,
-                       "an ordering comparison of pointers (M4.5e2, decision 0059 item 1)");
+                if (pointer_arithmetic_position())
+                {
+                    return pointer_ordering(e, ops, op, a, c);
+                }
+                reject(
+                    Diag::unsupported_expression, e->position,
+                    kPointerArithmetic
+                        ? "an ordering comparison of pointers in a contract, a loop invariant, a measure, a `check`, a `pure` function's body or an expression the compiler folded to a constant (M4.5e2, Part C, decision 0065 item 7)"
+                        : "an ordering comparison of pointers (M4.5e2, decision 0059 item 1)");
                 return nullptr;
             }
             if (!(a->type.is_ptr() && c->type.is_ptr()) ||
@@ -15284,12 +15631,21 @@ private:
                 mismatch(render_type(use->type));
                 return nullptr;
             }
-            if (pm.type.is_ptr() && use->kind == enk_operation && use->variant.operation.kind == eok_address_of)
+            if (pm.type.is_ptr() && use->kind == enk_operation &&
+                (use->variant.operation.kind == eok_address_of ||
+                 (kPointerArithmetic &&
+                  (use->variant.operation.kind == eok_padd || use->variant.operation.kind == eok_psubtract))))
             {
-                // `&a[1]`; `p + 1` has pointer arithmetic's own diagnostic, and a conditional or the result is refused where the body reads through it
+                // `&a[1]`; `p + 1` has pointer arithmetic's own diagnostic until record 0065 item 10 (Part C) lifts both, and a conditional or the result is refused where
+                // the body reads through it
+                // (`p + 1` keeps the tag its refusal had, `unsupported_expression`: a rejected program's diagnostic does not change)
                 reject(
-                    Diag::unsupported_annotation, written->position,
-                    "a pointer argument of a quantifier that is not a bare pointer parameter of the contract (`&a[1]`: M4.5e2, decision 0061 item 1)");
+                    use->variant.operation.kind == eok_address_of ? Diag::unsupported_annotation
+                                                                  : Diag::unsupported_expression,
+                    written->position,
+                    kPointerArithmetic
+                        ? "a pointer argument of a quantifier that is not a bare pointer parameter of the contract (`&a[1]`, `p + 1`: M4.5e2, Part C, decision 0065 item 10)"
+                        : "a pointer argument of a quantifier that is not a bare pointer parameter of the contract (`&a[1]`: M4.5e2, decision 0061 item 1)");
                 return nullptr;
             }
             const Expr* x {nullptr};
@@ -18974,6 +19330,19 @@ private:
                 return comparison(e, vir::BinaryOp::Eq);
             case eok_ne:
                 return comparison(e, vir::BinaryOp::Ne);
+            case eok_padd:
+            case eok_psubtract:
+                if (pointer_arithmetic_position(true))
+                {
+                    return pointer_offset(e, k == eok_psubtract);
+                }
+                break;
+            case eok_pdiff:
+                if (pointer_arithmetic_position())
+                {
+                    return pointer_difference(e);
+                }
+                break;
             case eok_land:
                 return logical(e, vir::BinaryOp::LAnd);
             case eok_lor:
@@ -19062,6 +19431,13 @@ private:
             case eok_pre_decr:
             case eok_post_decr:
                 return assignment_value(e, ops);
+            case eok_padd_assign:
+            case eok_psubtract_assign:
+                if (kPointerUpdates)
+                {
+                    return assignment_value(e, ops);
+                }
+                break;
             case eok_and:
             case eok_or:
             case eok_xor:
@@ -19146,6 +19522,7 @@ private:
         }
         reject(Diag::unsupported_expression, e->position,
                k == eok_array_to_pointer && decay_of_row_parameter_deref(e) ? std::string(row_parameter_only_text())
+               : k == eok_padd || k == eok_psubtract || k == eok_pdiff      ? pointer_arithmetic_refusal(k)
                                                                             : describe_operation(k));
         return nullptr;
     }
@@ -21328,15 +21705,16 @@ private:
             }
             // the decay of a local array keeps the spelling the user wrote (`a`), whatever the builder printed for the element address (`&a[0]`); a written `&a[0]`
             // is `user_spelling` and stays
-            if (x->kind == Expr::Kind::ElemAddr && !x->user_spelling && x->a != nullptr &&
-                x->a->kind == Expr::Kind::AddrOf && x->a->var != nullptr && x->a->var->type.is_array() &&
-                x->b != nullptr && x->b->kind == Expr::Kind::Const && x->b->value == "0")
+            if (x->kind == Expr::Kind::ElemAddr && x->elem_form == vir::ElemForm::Subscript && !x->user_spelling &&
+                x->a != nullptr && x->a->kind == Expr::Kind::AddrOf && x->a->var != nullptr &&
+                x->a->var->type.is_array() && x->b != nullptr && x->b->kind == Expr::Kind::Const && x->b->value == "0")
             {
                 b_.text(x, x->a->var->name);
             }
-            else if (x->kind == Expr::Kind::ElemAddr && !x->user_spelling && x->a != nullptr &&
-                     x->a->kind == Expr::Kind::GlobalAddr && x->a->global != nullptr && x->a->global->type.is_array() &&
-                     x->b != nullptr && x->b->kind == Expr::Kind::Const && x->b->value == "0")
+            else if (x->kind == Expr::Kind::ElemAddr && x->elem_form == vir::ElemForm::Subscript && !x->user_spelling &&
+                     x->a != nullptr && x->a->kind == Expr::Kind::GlobalAddr && x->a->global != nullptr &&
+                     x->a->global->type.is_array() && x->b != nullptr && x->b->kind == Expr::Kind::Const &&
+                     x->b->value == "0")
             {
                 b_.text(x,
                         x->a->global->c_name); // the decay of a global or `static` local array (decision 0063 item 8)
@@ -23008,7 +23386,8 @@ private:
                 const Expr* index {fixed(root->b, "copy_index")};
                 if (base != root->a || index != root->b)
                 {
-                    root = b_.elem_addr(base, index, l);
+                    // the node's own form: a rebuilt `p - 1` must stay a subtraction (record 0065 item 2)
+                    root = b_.elem_addr(base, index, l, root->elem_form);
                 }
             }
             else if (root->kind != Expr::Kind::AddrOf && root->kind != Expr::Kind::Local &&
@@ -23022,6 +23401,35 @@ private:
             }
             return leaf_address(root, path, l);
         };
+        // Record 0065 item 2 (question 480, audit round A finding 2): a copy of a structure with an array leaf whose SOURCE place holds an element address of form `Add`
+        // or `Sub` at any depth (`*(q - k)`, `*(q + 1)`, `d[i] = *(q - k)`, `*(&(*(q + 1))...)`) is refused here: a structure copy from a pointer formed by arithmetic.
+        // A `q[-k]` subscript source, a structure with no array leaf and a destination of either form are built as before.
+        {
+            const Expr* sroot {vir::member_root(src)};
+            bool by_arithmetic {false};
+            for (int guard {0}; sroot != nullptr && sroot->kind == Expr::Kind::ElemAddr && guard < 16; ++guard)
+            {
+                if (sroot->elem_form != vir::ElemForm::Subscript)
+                {
+                    by_arithmetic = true;
+                    break;
+                }
+                sroot = vir::member_root(sroot->a);
+            }
+            if (by_arithmetic)
+            {
+                for (const vir::StructLeaf& sl : vir::struct_object_leaves(*src->type.pointee->struct_type))
+                {
+                    if (sl.array)
+                    {
+                        reject(
+                            Diag::unsupported_expression, at,
+                            "a whole-structure copy, with an array member, from a pointer formed by arithmetic, `*(q + k)` or `*(q - k)` (M8, decision 0065 item 2)");
+                        return;
+                    }
+                }
+            }
+        }
         const Expr* s_place {stable(src)};
         const Expr* d_place {stable(dest)};
         if (stable_bad)
@@ -23813,6 +24221,9 @@ private:
             case eok_pre_decr:
             case eok_post_decr:
                 return true;
+            case eok_padd_assign: // record 0065 item 6: the pointer compound forms, once the gate is open
+            case eok_psubtract_assign:
+                return kPointerUpdates;
             default:
                 return false;
         }
@@ -24052,8 +24463,18 @@ private:
             }
             if (p->target.is_ptr())
             {
-                reject(Diag::unsupported_expression, e->position, "an increment or decrement of a pointer");
-                return AssignRes::rejected;
+                if (!pointer_update_position())
+                {
+                    reject(Diag::unsupported_expression, e->position, "an increment or decrement of a pointer");
+                    return AssignRes::rejected;
+                }
+                // record 0065 item 6: `p++` is `p = p + 1`, `p--` is `p = p - 1` (the Builders' pointer arm)
+                if (!pointer_update_target_ok(ops[0U], *p, e->position, "an increment or decrement of a pointer"))
+                {
+                    return AssignRes::rejected;
+                }
+                p->increment = k == eok_pre_incr || k == eok_post_incr;
+                return AssignRes::ok;
             }
             if (!p->target.is_int())
             {
@@ -24079,6 +24500,44 @@ private:
         if (!target_ok || p->x == nullptr)
         {
             return AssignRes::rejected;
+        }
+        if (k == eok_padd_assign || k == eok_psubtract_assign)
+        {
+            // record 0065 item 6: `p += i` and `p -= i` (only reached with the gate open: is_encoded_assignment_kind).  C++ gives `bool += p` the same
+            // node kind (P86 (a)): refused by the target's type.
+            if (!p->target.is_ptr())
+            {
+                reject(
+                    Diag::unsupported_expression, e->position,
+                    "a compound assignment of a pointer to something that is not a pointer (`bool += p`: M8, decision 0065 item 6)");
+                return AssignRes::rejected;
+            }
+            if (!pointer_update_position())
+            {
+                reject(Diag::unsupported_expression, e->position, describe_operation(k));
+                return AssignRes::rejected;
+            }
+            if (!pointer_update_target_ok(ops[0U], *p, e->position, "a compound assignment to a pointer"))
+            {
+                return AssignRes::rejected;
+            }
+            if (p->x->type.is_bool())
+            {
+                // `p += flag`: the bool is an int, as an index is (item 2)
+                const vir::IntType* i {prog_.int_type("int", prog_.c_int_bits(), true)};
+                p->x = b_.bool_to_int(vir::Type::integer(i), p->x, l);
+            }
+            else if (!p->x->type.is_int() || is_enum_type(p->x->type))
+            {
+                reject(
+                    Diag::unsupported_expression, ops[1U]->position,
+                    is_enum_type(p->x->type)
+                        ? "an enumeration value added to or subtracted from a pointer (write a cast to an integer type)"
+                        : "a pointer offset that is not an integer");
+                return AssignRes::rejected;
+            }
+            p->op = k == eok_padd_assign ? vir::BinaryOp::Add : vir::BinaryOp::Sub;
+            return AssignRes::ok;
         }
         if (!p->target.is_int())
         {
@@ -24860,6 +25319,22 @@ private:
                 }
                 return nullptr;
             }
+            case eok_padd:
+            case eok_psubtract:
+                // record 0065 item 2 (trap 7): `return a + 1;`, `return 1 + a;`, `return &a[0] + 1;`: the pointer operand's address lies inside the local; a pointer VARIABLE
+                // is not looked through (as `return p;`)
+                if (!kPointerArithmetic || ops.size() != 2U)
+                {
+                    return nullptr;
+                }
+                for (an_expr_node_ptr so : ops)
+                {
+                    if (so != nullptr && so->type != nullptr && has_type_kind(so->type, tk_pointer))
+                    {
+                        return returned_local_address(so, depth + 1);
+                    }
+                }
+                return nullptr;
             case eok_question:
                 if (ops.size() != 3U)
                 {
@@ -27527,6 +28002,14 @@ private:
                     case eok_lor:
                     case eok_subscript: // decision 0059 item 3: `a[i] == a[i]`
                     case eok_array_to_pointer:
+                        break;
+                    case eok_padd: // record 0065 item 2: `p + 1 == p + 1` (GCC's -Wtautological-compare)
+                    case eok_psubtract:
+                    case eok_pdiff:
+                        if (!kPointerArithmetic)
+                        {
+                            return false;
+                        }
                         break;
                     case eok_cast:
                     case eok_bool_cast:
