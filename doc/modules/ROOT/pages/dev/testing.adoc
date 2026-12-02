@@ -132,6 +132,14 @@ domain and axioms are the tagged ones, every checked line has a position-map ent
 (xref:dev/soundness.adoc[Soundness]). The docstring at the top of the script lists every rule, and
 `scripts/test_lint_viper.py` tests the lint.
 
+A rule of the lint is proved with two tools, besides a refusing twin in `scripts/test_lint_viper.py`.
+`scripts/lint_mutate.py` applies mutation classes to a `.vpr` (a row replaced by `ensures false`, a count restated at another
+declared type's count, a clause regrouped, a row dropped or doubled, a witness entry renamed or dropped, the whole witness
+comment dropped) and reports every mutant that the lint accepts and that the previous lint refused.
+`scripts/lintcmp.py` takes the set difference of two lints' problem lines over corpora (the regenerated Viper, the VIR
+self-test's output and the kept audit corpora), so that a new rule is shown to refuse no real file it should accept and to
+accept nothing that was refused before. Each has a self-test that `scripts/check.sh` runs.
+
 [#check]
 == The full check
 
@@ -142,7 +150,7 @@ domain and axioms are the tagged ones, every checked line has a position-map ent
 . lints: the shell scripts (`bash -n`, ShellCheck), the code style of `src/` (`scripts/format.sh --check`), the Python
   scripts, the test headers and the documentation examples, the list of vlibc's trusted contracts and the mutants;
 . checks the EDG configuration;
-. runs the self-tests of the harness, the lint, the mutation tool, the contract checker and the object-identity tool;
+. runs the self-tests of the harness, the lint and its two proving tools (`lint_mutate.py`, `lintcmp.py`), the mutation tool, the contract checker and the object-identity tool;
 . runs every test, then lints the Viper they produced;
 . runs the VIR self-test through Silicon and the lint;
 . runs the walker oracle;

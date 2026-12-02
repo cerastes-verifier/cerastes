@@ -37,7 +37,7 @@ method alloc_struct_0_B() returns (r: Ref)
   decreases _
 
 // C/C++ function `fb`
-method f_fb__0(p_q__0: Ref, amt_0: Perm) returns (res: Int)
+method f_fb__0(p_q__0: Ref, amt_0: Perm) returns (res: Int) // cerastes:struct-types p_q__0=struct_0_B
   requires (none < amt_0) && (amt_0 < write)
   requires ((p_q__0 == null) || (((p_q__0 == loc(block_of(p_q__0), offset_of(p_q__0))) && (0 <= offset_of(p_q__0))) && (offset_of(p_q__0) <= len(block_of(p_q__0))))) && (((p_q__0 != null) && (offset_of(p_q__0) < len(block_of(p_q__0)))) ==> ((len(member(p_q__0, 0)) == 1) && (len(member(p_q__0, 1)) == 4)))
   requires p_q__0 != null
@@ -113,7 +113,7 @@ method f_fb__0(p_q__0: Ref, amt_0: Perm) returns (res: Int)
 }
 
 // C/C++ function `rb`
-method f_rb__1(p_q__0: Ref, amt_0: Perm) returns (res: Int)
+method f_rb__1(p_q__0: Ref, amt_0: Perm) returns (res: Int) // cerastes:struct-types p_q__0=struct_0_B
   requires (none < amt_0) && (amt_0 < write)
   requires ((p_q__0 == null) || (((p_q__0 == loc(block_of(p_q__0), offset_of(p_q__0))) && (0 <= offset_of(p_q__0))) && (offset_of(p_q__0) <= len(block_of(p_q__0))))) && (((p_q__0 != null) && (offset_of(p_q__0) < len(block_of(p_q__0)))) ==> ((len(member(p_q__0, 0)) == 1) && (len(member(p_q__0, 1)) == 4)))
   requires p_q__0 != null
@@ -188,7 +188,7 @@ method f_rb__1(p_q__0: Ref, amt_0: Perm) returns (res: Int)
 }
 
 // well-formedness of the contract of C/C++ function `fb`
-method f_fb__0__wf(p_q__0: Ref, amt_0: Perm, res: Int)
+method f_fb__0__wf(p_q__0: Ref, amt_0: Perm, res: Int) // cerastes:struct-types p_q__0=struct_0_B
   requires (none < amt_0) && (amt_0 < write)
   requires ((p_q__0 == null) || (((p_q__0 == loc(block_of(p_q__0), offset_of(p_q__0))) && (0 <= offset_of(p_q__0))) && (offset_of(p_q__0) <= len(block_of(p_q__0))))) && (((p_q__0 != null) && (offset_of(p_q__0) < len(block_of(p_q__0)))) ==> ((len(member(p_q__0, 0)) == 1) && (len(member(p_q__0, 1)) == 4)))
   requires ((-2147483648) <= res) && (res <= 2147483647)
@@ -198,7 +198,7 @@ method f_fb__0__wf(p_q__0: Ref, amt_0: Perm, res: Int)
 }
 
 // well-formedness of the contract of C/C++ function `rb`
-method f_rb__1__wf(p_q__0: Ref, amt_0: Perm, res: Int)
+method f_rb__1__wf(p_q__0: Ref, amt_0: Perm, res: Int) // cerastes:struct-types p_q__0=struct_0_B
   requires (none < amt_0) && (amt_0 < write)
   requires ((p_q__0 == null) || (((p_q__0 == loc(block_of(p_q__0), offset_of(p_q__0))) && (0 <= offset_of(p_q__0))) && (offset_of(p_q__0) <= len(block_of(p_q__0))))) && (((p_q__0 != null) && (offset_of(p_q__0) < len(block_of(p_q__0)))) ==> ((len(member(p_q__0, 0)) == 1) && (len(member(p_q__0, 1)) == 4)))
   requires ((-2147483648) <= res) && (res <= 2147483647)

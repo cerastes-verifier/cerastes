@@ -84,6 +84,8 @@ export CERASTES_REQUIRE_E2E=1
 python3 scripts/test_run_tests.py
 python3 scripts/test_walker_oracle.py
 python3 scripts/test_lint_viper.py
+python3 scripts/test_lint_mutate.py
+python3 scripts/test_lintcmp.py
 python3 scripts/test_mutate.py
 python3 scripts/test_vlibc_contracts.py
 python3 scripts/test_object_identity.py
@@ -101,7 +103,7 @@ step "vir self-test"
 # The case count is pinned twice: the tool must state at least VIR_CASES_MIN cases (a smaller
 # set must not pass), and the harness must pass exactly the number it stated (a case lost on
 # the way, or a file that is not run, must not pass either).
-VIR_CASES_MIN=3631
+VIR_CASES_MIN=3644
 rm -rf build/vir-selftest
 mkdir -p build/vir-selftest
 vir_out="$(build/cerastes-vir-selftest build/vir-selftest)"

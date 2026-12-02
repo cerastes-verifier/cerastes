@@ -63,7 +63,7 @@ method alloc_struct_0_U() returns (r: Ref)
   decreases _
 
 // C/C++ function `copy_ptr`
-method f_copy_ptr__0(p_p__0: Ref, p_q__1: Ref, amt_0: Perm, amt_1: Perm)
+method f_copy_ptr__0(p_p__0: Ref, p_q__1: Ref, amt_0: Perm, amt_1: Perm) // cerastes:struct-types p_p__0=struct_0_U p_q__1=struct_0_U
   requires (none < amt_0) && (amt_0 < write)
   requires (none < amt_1) && (amt_1 < write)
   requires ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> (((((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 2)) && (forall k: Int :: { loc(member(p_p__0, 1), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(member(p_p__0, 1), k), 0)) == 2))) && (len(member(p_p__0, 2)) == 2)) && (len(member(p_p__0, 3)) == 1)))
@@ -375,7 +375,7 @@ method f_copy_ptr__0(p_p__0: Ref, p_q__1: Ref, amt_0: Perm, amt_1: Perm)
 }
 
 // C/C++ function `self_ptr`
-method f_self_ptr__1(p_p__0: Ref, amt_0: Perm)
+method f_self_ptr__1(p_p__0: Ref, amt_0: Perm) // cerastes:struct-types p_p__0=struct_0_U
   requires (none < amt_0) && (amt_0 < write)
   requires ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> (((((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 2)) && (forall k: Int :: { loc(member(p_p__0, 1), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(member(p_p__0, 1), k), 0)) == 2))) && (len(member(p_p__0, 2)) == 2)) && (len(member(p_p__0, 3)) == 1)))
   requires p_p__0 != null
@@ -583,7 +583,7 @@ method f_self_ptr__1(p_p__0: Ref, amt_0: Perm)
 }
 
 // well-formedness of the contract of C/C++ function `copy_ptr`
-method f_copy_ptr__0__wf(p_p__0: Ref, p_q__1: Ref, amt_0: Perm, amt_1: Perm, hv_0_m0_post: Int, hv_0_m3_post: Int, hv_1_m0_post: Int, hv_1_m3_post: Int, hv_e0_post: Int, hv_e1_post: Int, hv_e2_post: Int, hv_e3_post: Int, hv_e4_post: Int, hv_e5_post: Int, hv_e6_post: Int, hv_e7_post: Int, hv_e8_post: Int, hv_e9_post: Int, hv_e10_post: Int, hv_e11_post: Int)
+method f_copy_ptr__0__wf(p_p__0: Ref, p_q__1: Ref, amt_0: Perm, amt_1: Perm, hv_0_m0_post: Int, hv_0_m3_post: Int, hv_1_m0_post: Int, hv_1_m3_post: Int, hv_e0_post: Int, hv_e1_post: Int, hv_e2_post: Int, hv_e3_post: Int, hv_e4_post: Int, hv_e5_post: Int, hv_e6_post: Int, hv_e7_post: Int, hv_e8_post: Int, hv_e9_post: Int, hv_e10_post: Int, hv_e11_post: Int) // cerastes:struct-types p_p__0=struct_0_U p_q__1=struct_0_U
   requires (none < amt_0) && (amt_0 < write)
   requires (none < amt_1) && (amt_1 < write)
   requires ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> (((((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 2)) && (forall k: Int :: { loc(member(p_p__0, 1), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(member(p_p__0, 1), k), 0)) == 2))) && (len(member(p_p__0, 2)) == 2)) && (len(member(p_p__0, 3)) == 1)))
@@ -739,7 +739,7 @@ method f_copy_ptr__0__wf(p_p__0: Ref, p_q__1: Ref, amt_0: Perm, amt_1: Perm, hv_
 }
 
 // well-formedness of the contract of C/C++ function `self_ptr`
-method f_self_ptr__1__wf(p_p__0: Ref, amt_0: Perm, hv_0_m0_pre: Int, hv_0_m0_post: Int, hv_0_m3_pre: Int, hv_0_m3_post: Int, hv_e0_pre: Int, hv_e0_post: Int, hv_e1_pre: Int, hv_e1_post: Int, hv_e2_pre: Int, hv_e2_post: Int, hv_e3_pre: Int, hv_e3_post: Int, hv_e4_pre: Int, hv_e4_post: Int, hv_e5_pre: Int, hv_e5_post: Int)
+method f_self_ptr__1__wf(p_p__0: Ref, amt_0: Perm, hv_0_m0_pre: Int, hv_0_m0_post: Int, hv_0_m3_pre: Int, hv_0_m3_post: Int, hv_e0_pre: Int, hv_e0_post: Int, hv_e1_pre: Int, hv_e1_post: Int, hv_e2_pre: Int, hv_e2_post: Int, hv_e3_pre: Int, hv_e3_post: Int, hv_e4_pre: Int, hv_e4_post: Int, hv_e5_pre: Int, hv_e5_post: Int) // cerastes:struct-types p_p__0=struct_0_U
   requires (none < amt_0) && (amt_0 < write)
   requires ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> (((((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 2)) && (forall k: Int :: { loc(member(p_p__0, 1), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(member(p_p__0, 1), k), 0)) == 2))) && (len(member(p_p__0, 2)) == 2)) && (len(member(p_p__0, 3)) == 1)))
   requires ((-2147483648) <= hv_0_m0_pre) && (hv_0_m0_pre <= 2147483647)

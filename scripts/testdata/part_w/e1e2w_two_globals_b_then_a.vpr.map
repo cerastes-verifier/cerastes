@@ -1,0 +1,111 @@
+34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+34	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+35	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+35	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+36	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+36	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+37	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+37	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+38	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+38	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+39	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+39	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+40	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+40	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+45	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+45	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+46	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+46	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+47	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+47	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+48	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+48	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+49	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+49	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+50	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+50	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+51	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+51	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+56	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+56	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+57	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+57	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+58	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+58	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+59	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `gb`
+59	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `gb`
+60	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `gb`
+60	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `gb`
+61	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `gb`
+61	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `gb`
+62	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `gb`
+62	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `gb`
+63	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `gb`
+63	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `gb`
+64	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `gb`
+64	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `gb`
+65	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the trusted contract of program_start for `gb`
+65	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the trusted contract of program_start for `gb`
+66	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the trusted contract of program_start for `gb`
+66	postcondition.violated	internal	t.c	13	3	internal check: Silicon's own check of the trusted contract of program_start for `gb`
+67	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the trusted contract of program_start for `gb`
+67	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the trusted contract of program_start for `gb`
+68	not.wellformed	internal	t.c	17	3	internal check: well-formedness of the trusted contract of program_start for `gb`
+68	postcondition.violated	internal	t.c	17	3	internal check: Silicon's own check of the trusted contract of program_start for `gb`
+69	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `gb`
+69	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `gb`
+70	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `gb`
+70	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `gb`
+71	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `gb`
+71	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `gb`
+72	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the trusted contract of program_start for `ga`
+72	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+73	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the trusted contract of program_start for `ga`
+73	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+74	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the trusted contract of program_start for `ga`
+74	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+75	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the trusted contract of program_start for `ga`
+75	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+76	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the trusted contract of program_start for `ga`
+76	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+77	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the trusted contract of program_start for `ga`
+77	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+78	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the trusted contract of program_start for `ga`
+78	postcondition.violated	internal	t.c	21	3	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+79	not.wellformed	internal	t.c	24	3	internal check: well-formedness of the trusted contract of program_start for `ga`
+79	postcondition.violated	internal	t.c	24	3	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+80	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the trusted contract of program_start for `ga`
+80	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+81	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the trusted contract of program_start for `ga`
+81	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+82	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the trusted contract of program_start for `ga`
+82	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+83	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the trusted contract of program_start for `ga`
+83	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+88	not.wellformed	internal	t.c	27	3	internal check: well-formedness of the contract of `main`
+88	postcondition.violated	internal	t.c	27	3	internal check: Silicon's own check of the postcondition of `main`
+93	call.precondition	internal	t.c	27	3	internal check: Silicon's own check of the call of program_start
+96	assert.failed	out-of-bounds	t.c	32	3	reads `ga[0]`, whose index may be outside `ga`
+97	assert.failed	permission	t.c	32	3	reads `ga[0].n` without owning it: the object it points to may have ended
+98	assert.failed	uninitialized	t.c	32	3	`ga[0].n` may be read here before it is given a value
+99	assert.failed	out-of-bounds	t.c	41	3	reads `ga[0]`, whose index may be outside `ga`
+100	assert.failed	out-of-bounds	t.c	41	3	reads `ga[0].a[1]`, whose index may be outside `ga[0].a`
+101	assert.failed	permission	t.c	41	3	reads `ga[0].a[1]` without owning it: the object it points to may have ended
+102	assert.failed	uninitialized	t.c	41	3	`ga[0].a[1]` may be read here before it is given a value
+103	assert.failed	out-of-bounds	t.c	51	3	reads `ga[1]`, whose index may be outside `ga`
+104	assert.failed	out-of-bounds	t.c	51	3	reads `ga[1].a[0]`, whose index may be outside `ga[1].a`
+105	assert.failed	permission	t.c	51	3	reads `ga[1].a[0]` without owning it: the object it points to may have ended
+106	assert.failed	uninitialized	t.c	51	3	`ga[1].a[0]` may be read here before it is given a value
+107	assert.failed	out-of-bounds	t.c	59	3	reads `gb[0]`, whose index may be outside `gb`
+108	assert.failed	permission	t.c	59	3	reads `gb[0].n` without owning it: the object it points to may have ended
+109	assert.failed	uninitialized	t.c	59	3	`gb[0].n` may be read here before it is given a value
+110	assert.failed	out-of-bounds	t.c	68	3	reads `gb[0]`, whose index may be outside `gb`
+111	assert.failed	out-of-bounds	t.c	68	3	reads `gb[0].b[2]`, whose index may be outside `gb[0].b`
+112	assert.failed	permission	t.c	68	3	reads `gb[0].b[2]` without owning it: the object it points to may have ended
+113	assert.failed	uninitialized	t.c	68	3	`gb[0].b[2]` may be read here before it is given a value
+114	assert.failed	out-of-bounds	t.c	78	3	reads `gb[1]`, whose index may be outside `gb`
+115	assert.failed	out-of-bounds	t.c	78	3	reads `gb[1].b[2]`, whose index may be outside `gb[1].b`
+116	assert.failed	permission	t.c	78	3	reads `gb[1].b[2]` without owning it: the object it points to may have ended
+117	assert.failed	uninitialized	t.c	78	3	`gb[1].b[2]` may be read here before it is given a value
+118	assert.failed	check	t.c	83	3	this `check` may not hold
+121	assert.failed	missing-return	t.c	87	3	control may reach the end of `main` without returning a value

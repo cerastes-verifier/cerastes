@@ -55,7 +55,7 @@ method alloc_struct_1_T() returns (r: Ref)
   decreases _
 
 // cerastes:trusted-contract program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4); the pure facts first
-method program_start()
+method program_start() // cerastes:struct-types GB_gt__0=struct_1_T
   ensures ((len(GB_gt__0()) == 1) && (lvloc(GB_gt__0()) == loc(GB_gt__0(), (-2)))) && ((len(member(loc(GB_gt__0(), 0), 0)) == 2) && (len(member(loc(GB_gt__0(), 0), 1)) == 1))
   ensures forall k: Int :: { loc(member(loc(GB_gt__0(), 0), 0), k) } ((0 <= k) && (k < 2)) ==> ((len(member(loc(member(loc(GB_gt__0(), 0), 0), k), 0)) == 1) && (len(member(loc(member(loc(GB_gt__0(), 0), 0), k), 1)) == 3))
   ensures (((acc(loc(member(loc(GB_gt__0(), 0), 1), 0).v_int) && acc(loc(member(loc(GB_gt__0(), 0), 1), 0).d_int)) && loc(member(loc(GB_gt__0(), 0), 1), 0).d_int) && (((-2147483648) <= loc(member(loc(GB_gt__0(), 0), 1), 0).v_int) && (loc(member(loc(GB_gt__0(), 0), 1), 0).v_int <= 2147483647))) && acc(lvloc(GB_gt__0()).lv)

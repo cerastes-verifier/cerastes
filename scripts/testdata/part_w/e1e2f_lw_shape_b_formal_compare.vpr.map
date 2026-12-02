@@ -1,0 +1,181 @@
+32	not.wellformed	internal	shape_b_formal_compare.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+32	postcondition.violated	internal	shape_b_formal_compare.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+33	not.wellformed	internal	shape_b_formal_compare.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+33	postcondition.violated	internal	shape_b_formal_compare.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+34	not.wellformed	internal	shape_b_formal_compare.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+34	postcondition.violated	internal	shape_b_formal_compare.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+35	not.wellformed	internal	shape_b_formal_compare.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+35	postcondition.violated	internal	shape_b_formal_compare.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+36	not.wellformed	internal	shape_b_formal_compare.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+36	postcondition.violated	internal	shape_b_formal_compare.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+37	not.wellformed	internal	shape_b_formal_compare.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+37	postcondition.violated	internal	shape_b_formal_compare.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+38	not.wellformed	internal	shape_b_formal_compare.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+38	postcondition.violated	internal	shape_b_formal_compare.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+43	not.wellformed	internal	shape_b_formal_compare.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+43	postcondition.violated	internal	shape_b_formal_compare.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+44	not.wellformed	internal	shape_b_formal_compare.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+44	postcondition.violated	internal	shape_b_formal_compare.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+45	not.wellformed	internal	shape_b_formal_compare.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+45	postcondition.violated	internal	shape_b_formal_compare.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+46	not.wellformed	internal	shape_b_formal_compare.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+46	postcondition.violated	internal	shape_b_formal_compare.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+47	not.wellformed	internal	shape_b_formal_compare.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+47	postcondition.violated	internal	shape_b_formal_compare.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+48	not.wellformed	internal	shape_b_formal_compare.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+48	postcondition.violated	internal	shape_b_formal_compare.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+49	not.wellformed	internal	shape_b_formal_compare.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+49	postcondition.violated	internal	shape_b_formal_compare.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+54	not.wellformed	internal	shape_b_formal_compare.c	15	5	internal check: well-formedness of the contract of `peek`
+55	not.wellformed	internal	shape_b_formal_compare.c	15	5	internal check: well-formedness of the contract of `peek`
+56	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+57	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+58	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+59	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+60	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+61	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+62	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+63	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+64	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+65	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+66	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+67	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+68	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+69	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+70	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+71	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+72	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+73	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+74	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+75	not.wellformed	internal	shape_b_formal_compare.c	16	5	internal check: well-formedness of the contract of `peek`
+76	not.wellformed	internal	shape_b_formal_compare.c	15	5	internal check: well-formedness of the contract of `peek`
+76	postcondition.violated	internal	shape_b_formal_compare.c	15	5	internal check: Silicon's own check of the postcondition of `peek`
+77	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+77	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+78	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+78	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+79	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+79	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+80	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+80	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+81	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+81	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+82	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+82	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+83	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+83	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+84	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+84	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+85	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+85	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+86	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+86	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+87	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+87	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+88	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+88	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+89	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+89	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+90	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+90	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+91	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+91	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+92	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+92	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+93	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+93	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+94	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+94	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+95	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+95	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+96	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+96	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+97	not.wellformed	internal	shape_b_formal_compare.c	17	5	internal check: well-formedness of the contract of `peek`
+97	postcondition.violated	internal	shape_b_formal_compare.c	17	5	internal check: Silicon's own check of the postcondition of `peek`
+103	assert.failed	null-dereference	shape_b_formal_compare.c	19	14	dereferences `p`, which may be null
+104	assert.failed	out-of-bounds	shape_b_formal_compare.c	19	14	reads `p->a[1]`, whose index may be outside `p->a`
+105	assert.failed	permission	shape_b_formal_compare.c	19	14	reads `p->a[1]` without owning it: the object it points to may have ended
+106	assert.failed	uninitialized	shape_b_formal_compare.c	19	14	`p->a[1]` may be read here before it is given a value
+108	assert.failed	permission	shape_b_formal_compare.c	19	3	returns without owning `*p`, which its contract promises	shape_b_formal_compare.c:17:this is the postcondition
+109	assert.failed	internal	shape_b_formal_compare.c	19	3	internal check: WF of a pointer parameter
+110	assert.failed	internal	shape_b_formal_compare.c	19	3	internal check: a pointer parameter points into its block
+111	assert.failed	permission	shape_b_formal_compare.c	19	3	returns without owning `*p`, which its contract promises	shape_b_formal_compare.c:17:this is the postcondition
+112	assert.failed	permission	shape_b_formal_compare.c	19	3	returns without owning `*p`, which its contract promises	shape_b_formal_compare.c:17:this is the postcondition
+113	assert.failed	permission	shape_b_formal_compare.c	19	3	returns without owning `*p`, which its contract promises	shape_b_formal_compare.c:17:this is the postcondition
+114	assert.failed	permission	shape_b_formal_compare.c	19	3	returns without owning `*p`, which its contract promises	shape_b_formal_compare.c:17:this is the postcondition
+115	assert.failed	permission	shape_b_formal_compare.c	19	3	returns without owning `*p`, which its contract promises	shape_b_formal_compare.c:17:this is the postcondition
+117	assert.failed[insufficient.permission]	permission	shape_b_formal_compare.c	19	3	returns without owning `p->a`, which its contract promises	shape_b_formal_compare.c:17:this is the postcondition
+118	assert.failed[insufficient.permission]	permission	shape_b_formal_compare.c	19	3	returns without owning `p->a`, which its contract promises	shape_b_formal_compare.c:17:this is the postcondition
+119	assert.failed	permission	shape_b_formal_compare.c	19	3	returns without owning `p->a`, which its contract promises	shape_b_formal_compare.c:17:this is the postcondition
+120	assert.failed	permission	shape_b_formal_compare.c	19	3	returns without owning `p->a`, which its contract promises	shape_b_formal_compare.c:17:this is the postcondition
+121	assert.failed	postcondition	shape_b_formal_compare.c	19	3	the postcondition of `peek` may not hold	shape_b_formal_compare.c:17:this is the postcondition
+123	assert.failed	missing-return	shape_b_formal_compare.c	20	1	control may reach the end of `peek` without returning a value
+129	not.wellformed	internal	shape_b_formal_compare.c	22	5	internal check: well-formedness of the contract of `main`
+129	postcondition.violated	internal	shape_b_formal_compare.c	22	5	internal check: Silicon's own check of the postcondition of `main`
+149	call.precondition	internal	shape_b_formal_compare.c	24	12	internal check: Silicon's own check of the allocation of `t`
+150	call.precondition	internal	shape_b_formal_compare.c	25	12	internal check: Silicon's own check of the allocation of `v`
+152	assert.failed	permission	shape_b_formal_compare.c	24	17	writes `t.n` without owning it: the object it points to may have ended
+155	assert.failed	out-of-bounds	shape_b_formal_compare.c	24	21	writes `t.a[0]`, whose index may be outside `t.a`
+157	assert.failed	permission	shape_b_formal_compare.c	24	21	writes `t.a[0]` without owning it: a callee may have kept its object
+160	assert.failed	out-of-bounds	shape_b_formal_compare.c	24	24	writes `t.a[1]`, whose index may be outside `t.a`
+162	assert.failed	permission	shape_b_formal_compare.c	24	24	writes `t.a[1]` without owning it: a callee may have kept its object
+166	assert.failed	permission	shape_b_formal_compare.c	25	17	writes `v.q` without owning it: the object it points to may have ended
+169	assert.failed	out-of-bounds	shape_b_formal_compare.c	25	24	writes `v.a[0]`, whose index may be outside `v.a`
+171	assert.failed	permission	shape_b_formal_compare.c	25	24	writes `v.a[0]` without owning it: a callee may have kept its object
+174	assert.failed	out-of-bounds	shape_b_formal_compare.c	25	27	writes `v.a[1]`, whose index may be outside `v.a`
+176	assert.failed	permission	shape_b_formal_compare.c	25	27	writes `v.a[1]` without owning it: a callee may have kept its object
+179	assert.failed	out-of-bounds	shape_b_formal_compare.c	25	30	writes `v.a[2]`, whose index may be outside `v.a`
+181	assert.failed	permission	shape_b_formal_compare.c	25	30	writes `v.a[2]` without owning it: a callee may have kept its object
+185	assert.failed	permission	shape_b_formal_compare.c	26	15	calls `peek`, which needs to own `v`, without owning it
+186	assert.failed	permission	shape_b_formal_compare.c	26	15	calls `peek`, which needs to own `v`, without owning it
+187	assert.failed	permission	shape_b_formal_compare.c	26	15	calls `peek`, which needs to own `v`, without owning it
+188	assert.failed	permission	shape_b_formal_compare.c	26	15	calls `peek`, which needs to own `v`, without owning it
+189	assert.failed	permission	shape_b_formal_compare.c	26	15	calls `peek`, which needs to own `v`, without owning it
+190	assert.failed	uninitialized	shape_b_formal_compare.c	26	15	passes `&v` to `peek`, whose parameter `p` needs `v.q` to have a value; it may not have one here
+191	assert.failed	permission	shape_b_formal_compare.c	26	15	calls `peek`, which needs to own `v`, without owning it
+192	assert.failed	permission	shape_b_formal_compare.c	26	15	calls `peek`, which needs to own `v`, without owning it
+194	assert.failed	permission	shape_b_formal_compare.c	26	15	calls `peek`, which needs to own `v`, without owning it
+195	assert.failed	permission	shape_b_formal_compare.c	26	15	calls `peek`, which needs to own `v`, without owning it
+196	assert.failed[insufficient.permission]	permission	shape_b_formal_compare.c	26	15	calls `peek`, which needs to own `v.a`, without owning it
+197	assert.failed[insufficient.permission]	permission	shape_b_formal_compare.c	26	15	calls `peek`, which needs to own `v.a`, without owning it
+198	assert.failed	uninitialized	shape_b_formal_compare.c	26	15	calls `peek`, which needs every element of `v.a` to have a value; it may not have one here
+199	assert.failed	permission	shape_b_formal_compare.c	26	15	calls `peek`, which needs to own `v.a`, without owning it
+200	assert.failed	permission	shape_b_formal_compare.c	26	15	calls `peek`, which needs to own `v`, without owning it
+201	assert.failed	precondition	shape_b_formal_compare.c	26	15	the precondition of `peek` may not hold	shape_b_formal_compare.c:16:this is the requirement of `peek`
+202	call.precondition	internal	shape_b_formal_compare.c	26	15	internal check: Silicon's own check of the precondition of `peek`
+204	assert.failed	out-of-bounds	shape_b_formal_compare.c	27	31	reads `t.a[1]`, whose index may be outside `t.a`
+205	assert.failed	permission	shape_b_formal_compare.c	27	31	reads `t.a[1]` without owning it: a callee may have kept its object
+206	assert.failed	uninitialized	shape_b_formal_compare.c	27	31	`t.a[1]` may be read here before it is given a value
+207	assert.failed	check	shape_b_formal_compare.c	27	40	this `check` may not hold
+208	assert.failed	overflow	shape_b_formal_compare.c	28	13	signed `int` subtraction may overflow
+209	assert.failed	out-of-bounds	shape_b_formal_compare.c	28	24	reads `t.a[1]`, whose index may be outside `t.a`
+210	assert.failed	permission	shape_b_formal_compare.c	28	24	reads `t.a[1]` without owning it: a callee may have kept its object
+211	assert.failed	uninitialized	shape_b_formal_compare.c	28	24	`t.a[1]` may be read here before it is given a value
+212	assert.failed	overflow	shape_b_formal_compare.c	28	28	signed `int` subtraction may overflow
+213	assert.failed	overflow	shape_b_formal_compare.c	28	18	signed `int` addition may overflow
+215	assert.failed	lifetime	shape_b_formal_compare.c	28	3	the address of `v.q` may still be in use when its lifetime ends
+217	assert.failed[insufficient.permission]	lifetime	shape_b_formal_compare.c	28	3	the address of an element of `v.a` may still be in use when its lifetime ends
+218	assert.failed[insufficient.permission]	lifetime	shape_b_formal_compare.c	28	3	the address of an element of `v.a` may still be in use when its lifetime ends
+219	assert.failed	lifetime	shape_b_formal_compare.c	28	3	the address of `v` may still be in use when its lifetime ends
+224	assert.failed	lifetime	shape_b_formal_compare.c	28	3	the address of `t.n` may still be in use when its lifetime ends
+226	assert.failed[insufficient.permission]	lifetime	shape_b_formal_compare.c	28	3	the address of an element of `t.a` may still be in use when its lifetime ends
+227	assert.failed[insufficient.permission]	lifetime	shape_b_formal_compare.c	28	3	the address of an element of `t.a` may still be in use when its lifetime ends
+228	assert.failed	lifetime	shape_b_formal_compare.c	28	3	the address of `t` may still be in use when its lifetime ends
+234	assert.failed	lifetime	shape_b_formal_compare.c	29	1	the address of `v.q` may still be in use when its lifetime ends
+236	assert.failed[insufficient.permission]	lifetime	shape_b_formal_compare.c	29	1	the address of an element of `v.a` may still be in use when its lifetime ends
+237	assert.failed[insufficient.permission]	lifetime	shape_b_formal_compare.c	29	1	the address of an element of `v.a` may still be in use when its lifetime ends
+238	assert.failed	lifetime	shape_b_formal_compare.c	29	1	the address of `v` may still be in use when its lifetime ends
+243	assert.failed	lifetime	shape_b_formal_compare.c	29	1	the address of `t.n` may still be in use when its lifetime ends
+245	assert.failed[insufficient.permission]	lifetime	shape_b_formal_compare.c	29	1	the address of an element of `t.a` may still be in use when its lifetime ends
+246	assert.failed[insufficient.permission]	lifetime	shape_b_formal_compare.c	29	1	the address of an element of `t.a` may still be in use when its lifetime ends
+247	assert.failed	lifetime	shape_b_formal_compare.c	29	1	the address of `t` may still be in use when its lifetime ends
+252	assert.failed	missing-return	shape_b_formal_compare.c	29	1	control may reach the end of `main` without returning a value
+258	not.wellformed	internal	shape_b_formal_compare.c	15	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+259	not.wellformed	internal	shape_b_formal_compare.c	15	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+260	not.wellformed	internal	shape_b_formal_compare.c	15	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+261	not.wellformed	internal	shape_b_formal_compare.c	15	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+262	not.wellformed	internal	shape_b_formal_compare.c	15	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+263	not.wellformed	internal	shape_b_formal_compare.c	15	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+264	not.wellformed	internal	shape_b_formal_compare.c	15	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+267	assert.failed	permission	shape_b_formal_compare.c	16	64	the contract of `peek` reads `p->a[1]` without owning it
+268	assert.failed	permission	shape_b_formal_compare.c	17	80	the contract of `peek` reads `p->a[1]` without owning it

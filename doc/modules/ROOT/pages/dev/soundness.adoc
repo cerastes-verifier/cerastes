@@ -35,6 +35,12 @@ self-test case, and goes further than `inhale`: its docstring lists the rules, a
 * termination: every method and loop needs a `decreases` clause, and the unchecked forms (`decreases *`, backward
   `goto`, labels that carry invariants) are refused;
 * `wildcard` permission amounts, which Silicon chooses, are refused.
+* a row group rooted at a formal, a result or a global is read under the structure type that the head line of its method
+  names in a `// cerastes:struct-types <ref>=<type> ...` comment (the lowering writes it from the type of the formal, result
+  or global; a Viper `function` gets none). A missing entry, an entry for a name the head does not declare, a root named twice
+  and the comment on any line but the head of `program_start` or of a method built from C parameters are refused, and so is an entry that names no allocation method of the
+  file, but only where its group reads a type table (measured by linting the unit again with the allocations perturbed);
+  a group the table of the named type cannot explain is refused too.
 
 `scripts/test_lint_viper.py` tests the lint, so a rule cannot decay unnoticed.
 

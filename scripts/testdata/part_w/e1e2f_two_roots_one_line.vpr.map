@@ -1,0 +1,323 @@
+32	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+33	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+33	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+34	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+34	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+35	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+35	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+36	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+36	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+37	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+37	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+38	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+38	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+39	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+39	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+40	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+40	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+41	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+41	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+46	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+46	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+47	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+47	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+48	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+48	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+49	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+49	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+50	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+50	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+51	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+51	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+52	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+52	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+57	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+57	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+58	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+58	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+59	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+59	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+60	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+60	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+61	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+61	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+62	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+62	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+63	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+63	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+64	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+64	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+65	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+65	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+66	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+66	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+67	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+67	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+72	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+72	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+73	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+73	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+74	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+74	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+75	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: well-formedness of the trusted contract of program_start for `gv`
+75	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+76	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: well-formedness of the trusted contract of program_start for `gv`
+76	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+77	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: well-formedness of the trusted contract of program_start for `gv`
+77	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+78	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: well-formedness of the trusted contract of program_start for `gv`
+78	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+79	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: well-formedness of the trusted contract of program_start for `gv`
+79	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+80	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: well-formedness of the trusted contract of program_start for `gv`
+80	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+81	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	28	internal check: well-formedness of the trusted contract of program_start for `gv`
+81	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	28	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+82	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	31	internal check: well-formedness of the trusted contract of program_start for `gv`
+82	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	31	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+83	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	34	internal check: well-formedness of the trusted contract of program_start for `gv`
+83	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	34	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+84	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	37	internal check: well-formedness of the trusted contract of program_start for `gv`
+84	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	37	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+85	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	41	internal check: well-formedness of the trusted contract of program_start for `gv`
+85	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	41	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+86	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	47	internal check: well-formedness of the trusted contract of program_start for `gv`
+86	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	47	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+87	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	50	internal check: well-formedness of the trusted contract of program_start for `gv`
+87	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	50	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+88	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	53	internal check: well-formedness of the trusted contract of program_start for `gv`
+88	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	53	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+89	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	56	internal check: well-formedness of the trusted contract of program_start for `gv`
+89	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	56	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+90	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	60	internal check: well-formedness of the trusted contract of program_start for `gv`
+90	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	60	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+91	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: well-formedness of the trusted contract of program_start for `gv`
+91	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	18	17	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+92	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	17	internal check: well-formedness of the trusted contract of program_start for `gt`
+92	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	17	internal check: Silicon's own check of the trusted contract of program_start for `gt`
+93	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	17	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+93	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	17	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+94	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	17	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+94	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	17	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+95	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	17	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+95	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	17	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+96	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	17	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+96	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	17	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+97	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	17	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+97	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	17	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+98	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	17	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+98	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	17	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+99	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	26	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+99	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	26	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+100	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	29	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+100	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	29	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+101	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	32	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+101	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	32	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+102	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	35	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+102	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	35	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+103	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	39	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+103	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	39	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+104	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	45	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+104	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	45	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+105	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	48	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+105	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	48	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+106	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	51	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+106	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	51	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+107	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	54	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+107	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	54	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+108	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	58	internal check: well-formedness of the trusted contract of program_start for `gt.v`
+108	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	19	58	internal check: Silicon's own check of the trusted contract of program_start for `gt.v`
+113	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	21	5	internal check: well-formedness of the contract of `local`
+114	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	21	5	internal check: well-formedness of the contract of `local`
+115	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	21	5	internal check: well-formedness of the contract of `local`
+116	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	21	5	internal check: well-formedness of the contract of `local`
+116	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	21	5	internal check: Silicon's own check of the postcondition of `local`
+117	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	22	5	internal check: well-formedness of the contract of `local`
+117	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	22	5	internal check: Silicon's own check of the postcondition of `local`
+136	call.precondition	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	24	12	internal check: Silicon's own check of the allocation of `v`
+137	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	22	reads `v[0]`, whose index may be outside `v`
+138	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	22	writes `v[0].a[0]`, whose index may be outside `v[0].a`
+140	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	24	22	writes `v[0].a[0]` without owning it: the object it points to may have ended
+143	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	25	reads `v[0]`, whose index may be outside `v`
+144	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	25	writes `v[0].a[1]`, whose index may be outside `v[0].a`
+146	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	24	25	writes `v[0].a[1]` without owning it: the object it points to may have ended
+149	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	28	reads `v[0]`, whose index may be outside `v`
+150	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	28	writes `v[0].a[2]`, whose index may be outside `v[0].a`
+152	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	24	28	writes `v[0].a[2]` without owning it: the object it points to may have ended
+155	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	31	reads `v[0]`, whose index may be outside `v`
+156	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	31	writes `v[0].a[3]`, whose index may be outside `v[0].a`
+158	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	24	31	writes `v[0].a[3]` without owning it: the object it points to may have ended
+161	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	35	writes `v[0]`, whose index may be outside `v`
+163	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	24	35	writes `v[0].n` without owning it: the object it points to may have ended
+166	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	41	reads `v[1]`, whose index may be outside `v`
+167	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	41	writes `v[1].a[0]`, whose index may be outside `v[1].a`
+169	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	24	41	writes `v[1].a[0]` without owning it: the object it points to may have ended
+172	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	44	reads `v[1]`, whose index may be outside `v`
+173	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	44	writes `v[1].a[1]`, whose index may be outside `v[1].a`
+175	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	24	44	writes `v[1].a[1]` without owning it: the object it points to may have ended
+178	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	47	reads `v[1]`, whose index may be outside `v`
+179	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	47	writes `v[1].a[2]`, whose index may be outside `v[1].a`
+181	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	24	47	writes `v[1].a[2]` without owning it: the object it points to may have ended
+184	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	50	reads `v[1]`, whose index may be outside `v`
+185	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	50	writes `v[1].a[3]`, whose index may be outside `v[1].a`
+187	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	24	50	writes `v[1].a[3]` without owning it: the object it points to may have ended
+190	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	24	54	writes `v[1]`, whose index may be outside `v`
+192	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	24	54	writes `v[1].n` without owning it: the object it points to may have ended
+195	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	25	13	reads `v[0]`, whose index may be outside `v`
+196	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	25	13	writes `a[1]`, whose index may be outside `v[0].a`
+197	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	25	24	reads `v[1]`, whose index may be outside `v`
+198	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	25	24	writes `a[1]`, whose index may be outside `v[1].a`
+199	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	25	24	reads `a[1]` without owning it: the object it points to may have ended
+200	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_seq_distinct.c	25	24	`a[1]` may be read here before it is given a value
+202	assert.failed	overflow	tests/memory/array_rows_struct_elem_seq_distinct.c	25	24	signed `int` addition may overflow
+203	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	25	24	writes `a[1]` without owning it: the object it points to may have ended
+207	assert.failed	unsequenced	tests/memory/array_rows_struct_elem_seq_distinct.c	25	13	modifies `a[1]` and accesses `a[1]` with no sequence point between, and they may be one object
+209	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	25	13	writes `a[1]` without owning it: the object it points to may have ended
+212	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	26	16	reads `v[0]`, whose index may be outside `v`
+213	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	26	16	reads `a[1]`, whose index may be outside `v[0].a`
+214	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	26	16	reads `a[1]` without owning it: the object it points to may have ended
+215	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_seq_distinct.c	26	16	`a[1]` may be read here before it is given a value
+216	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	26	28	reads `v[1]`, whose index may be outside `v`
+217	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	26	28	reads `a[1]`, whose index may be outside `v[1].a`
+218	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	26	28	reads `a[1]` without owning it: the object it points to may have ended
+219	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_seq_distinct.c	26	28	`a[1]` may be read here before it is given a value
+220	assert.failed	overflow	tests/memory/array_rows_struct_elem_seq_distinct.c	26	20	signed `int` addition may overflow
+222	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	26	3	the address of an element of `v` may still be in use when its lifetime ends
+223	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	26	3	the address of an element of `v` may still be in use when its lifetime ends
+224	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	26	3	the address of an element of `v` may still be in use when its lifetime ends
+225	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	26	3	the address of an element of `v` may still be in use when its lifetime ends
+226	assert.failed	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	26	3	the address of `v` may still be in use when its lifetime ends
+232	assert.failed	postcondition	tests/memory/array_rows_struct_elem_seq_distinct.c	26	3	the postcondition of `local` may not hold	tests/memory/array_rows_struct_elem_seq_distinct.c:22:this is the postcondition
+234	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	27	1	the address of an element of `v` may still be in use when its lifetime ends
+235	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	27	1	the address of an element of `v` may still be in use when its lifetime ends
+236	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	27	1	the address of an element of `v` may still be in use when its lifetime ends
+237	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	27	1	the address of an element of `v` may still be in use when its lifetime ends
+238	assert.failed	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	27	1	the address of `v` may still be in use when its lifetime ends
+244	assert.failed	missing-return	tests/memory/array_rows_struct_elem_seq_distinct.c	27	1	control may reach the end of `local` without returning a value
+250	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	29	5	internal check: well-formedness of the contract of `symbolic`
+251	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	29	5	internal check: well-formedness of the contract of `symbolic`
+252	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	29	5	internal check: well-formedness of the contract of `symbolic`
+253	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	29	5	internal check: well-formedness of the contract of `symbolic`
+254	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	30	5	internal check: well-formedness of the contract of `symbolic`
+255	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	29	5	internal check: well-formedness of the contract of `symbolic`
+255	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	29	5	internal check: Silicon's own check of the postcondition of `symbolic`
+276	call.precondition	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	32	12	internal check: Silicon's own check of the allocation of `v`
+277	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	22	reads `v[0]`, whose index may be outside `v`
+278	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	22	writes `v[0].a[0]`, whose index may be outside `v[0].a`
+280	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	32	22	writes `v[0].a[0]` without owning it: the object it points to may have ended
+283	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	25	reads `v[0]`, whose index may be outside `v`
+284	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	25	writes `v[0].a[1]`, whose index may be outside `v[0].a`
+286	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	32	25	writes `v[0].a[1]` without owning it: the object it points to may have ended
+289	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	28	reads `v[0]`, whose index may be outside `v`
+290	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	28	writes `v[0].a[2]`, whose index may be outside `v[0].a`
+292	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	32	28	writes `v[0].a[2]` without owning it: the object it points to may have ended
+295	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	31	reads `v[0]`, whose index may be outside `v`
+296	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	31	writes `v[0].a[3]`, whose index may be outside `v[0].a`
+298	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	32	31	writes `v[0].a[3]` without owning it: the object it points to may have ended
+301	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	35	writes `v[0]`, whose index may be outside `v`
+303	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	32	35	writes `v[0].n` without owning it: the object it points to may have ended
+306	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	41	reads `v[1]`, whose index may be outside `v`
+307	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	41	writes `v[1].a[0]`, whose index may be outside `v[1].a`
+309	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	32	41	writes `v[1].a[0]` without owning it: the object it points to may have ended
+312	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	44	reads `v[1]`, whose index may be outside `v`
+313	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	44	writes `v[1].a[1]`, whose index may be outside `v[1].a`
+315	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	32	44	writes `v[1].a[1]` without owning it: the object it points to may have ended
+318	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	47	reads `v[1]`, whose index may be outside `v`
+319	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	47	writes `v[1].a[2]`, whose index may be outside `v[1].a`
+321	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	32	47	writes `v[1].a[2]` without owning it: the object it points to may have ended
+324	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	50	reads `v[1]`, whose index may be outside `v`
+325	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	50	writes `v[1].a[3]`, whose index may be outside `v[1].a`
+327	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	32	50	writes `v[1].a[3]` without owning it: the object it points to may have ended
+330	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	32	54	writes `v[1]`, whose index may be outside `v`
+332	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	32	54	writes `v[1].n` without owning it: the object it points to may have ended
+335	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	33	13	reads `v[i]`, whose index may be outside `v`
+336	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	33	13	writes `a[1]`, whose index may be outside `v[i].a`
+337	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	33	24	reads `v[0]`, whose index may be outside `v`
+338	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	33	24	writes `a[1]`, whose index may be outside `v[0].a`
+339	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	33	24	reads `a[1]` without owning it: the object it points to may have ended
+340	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_seq_distinct.c	33	24	`a[1]` may be read here before it is given a value
+342	assert.failed	overflow	tests/memory/array_rows_struct_elem_seq_distinct.c	33	24	signed `int` addition may overflow
+343	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	33	24	writes `a[1]` without owning it: the object it points to may have ended
+347	assert.failed	unsequenced	tests/memory/array_rows_struct_elem_seq_distinct.c	33	13	modifies `a[1]` and accesses `a[1]` with no sequence point between, and they may be one object
+349	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	33	13	writes `a[1]` without owning it: the object it points to may have ended
+352	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	34	16	reads `v[i]`, whose index may be outside `v`
+353	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	34	16	reads `a[1]`, whose index may be outside `v[i].a`
+354	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	34	16	reads `a[1]` without owning it: the object it points to may have ended
+355	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_seq_distinct.c	34	16	`a[1]` may be read here before it is given a value
+356	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	34	28	reads `v[0]`, whose index may be outside `v`
+357	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	34	28	reads `a[1]`, whose index may be outside `v[0].a`
+358	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	34	28	reads `a[1]` without owning it: the object it points to may have ended
+359	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_seq_distinct.c	34	28	`a[1]` may be read here before it is given a value
+360	assert.failed	overflow	tests/memory/array_rows_struct_elem_seq_distinct.c	34	20	signed `int` addition may overflow
+362	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	34	3	the address of an element of `v` may still be in use when its lifetime ends
+363	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	34	3	the address of an element of `v` may still be in use when its lifetime ends
+364	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	34	3	the address of an element of `v` may still be in use when its lifetime ends
+365	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	34	3	the address of an element of `v` may still be in use when its lifetime ends
+366	assert.failed	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	34	3	the address of `v` may still be in use when its lifetime ends
+373	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	35	1	the address of an element of `v` may still be in use when its lifetime ends
+374	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	35	1	the address of an element of `v` may still be in use when its lifetime ends
+375	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	35	1	the address of an element of `v` may still be in use when its lifetime ends
+376	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	35	1	the address of an element of `v` may still be in use when its lifetime ends
+377	assert.failed	lifetime	tests/memory/array_rows_struct_elem_seq_distinct.c	35	1	the address of `v` may still be in use when its lifetime ends
+383	assert.failed	missing-return	tests/memory/array_rows_struct_elem_seq_distinct.c	35	1	control may reach the end of `symbolic` without returning a value
+389	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	37	5	internal check: well-formedness of the contract of `main`
+389	postcondition.violated	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	37	5	internal check: Silicon's own check of the postcondition of `main`
+399	call.precondition	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	37	5	internal check: Silicon's own check of the call of program_start
+401	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	39	14	reads `gv[0]`, whose index may be outside `gv`
+402	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	39	14	writes `a[1]`, whose index may be outside `gv[0].a`
+403	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	39	26	reads `gv[1]`, whose index may be outside `gv`
+404	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	39	26	writes `a[1]`, whose index may be outside `gv[1].a`
+405	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	39	26	reads `a[1]` without owning it: the object it points to may have ended
+406	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_seq_distinct.c	39	26	`a[1]` may be read here before it is given a value
+408	assert.failed	overflow	tests/memory/array_rows_struct_elem_seq_distinct.c	39	26	signed `int` addition may overflow
+409	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	39	26	writes `a[1]` without owning it: the object it points to may have ended
+413	assert.failed	unsequenced	tests/memory/array_rows_struct_elem_seq_distinct.c	39	14	modifies `a[1]` and accesses `a[1]` with no sequence point between, and they may be one object
+415	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	39	14	writes `a[1]` without owning it: the object it points to may have ended
+418	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	40	16	reads `gt.v[0]`, whose index may be outside `gt.v`
+419	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	40	16	writes `a[1]`, whose index may be outside `gt.v[0].a`
+420	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	40	30	reads `gt.v[1]`, whose index may be outside `gt.v`
+421	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	40	30	writes `a[1]`, whose index may be outside `gt.v[1].a`
+422	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	40	30	reads `a[1]` without owning it: the object it points to may have ended
+423	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_seq_distinct.c	40	30	`a[1]` may be read here before it is given a value
+425	assert.failed	overflow	tests/memory/array_rows_struct_elem_seq_distinct.c	40	30	signed `int` addition may overflow
+426	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	40	30	writes `a[1]` without owning it: the object it points to may have ended
+430	assert.failed	unsequenced	tests/memory/array_rows_struct_elem_seq_distinct.c	40	16	modifies `a[1]` and accesses `a[1]` with no sequence point between, and they may be one object
+432	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	40	16	writes `a[1]` without owning it: the object it points to may have ended
+435	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	41	25	reads `gv[0]`, whose index may be outside `gv`
+436	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	41	25	reads `a[1]`, whose index may be outside `gv[0].a`
+437	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	41	25	reads `a[1]` without owning it: the object it points to may have ended
+438	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_seq_distinct.c	41	25	`a[1]` may be read here before it is given a value
+439	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	41	44	reads `gv[1]`, whose index may be outside `gv`
+440	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	41	44	reads `a[1]`, whose index may be outside `gv[1].a`
+441	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	41	44	reads `a[1]` without owning it: the object it points to may have ended
+442	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_seq_distinct.c	41	44	`a[1]` may be read here before it is given a value
+443	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	41	65	reads `gt.v[0]`, whose index may be outside `gt.v`
+444	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	41	65	reads `a[1]`, whose index may be outside `gt.v[0].a`
+445	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	41	65	reads `a[1]` without owning it: the object it points to may have ended
+446	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_seq_distinct.c	41	65	`a[1]` may be read here before it is given a value
+447	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	41	86	reads `gt.v[1]`, whose index may be outside `gt.v`
+448	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	41	86	reads `a[1]`, whose index may be outside `gt.v[1].a`
+449	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	41	86	reads `a[1]` without owning it: the object it points to may have ended
+450	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_seq_distinct.c	41	86	`a[1]` may be read here before it is given a value
+451	assert.failed	check	tests/memory/array_rows_struct_elem_seq_distinct.c	41	95	this `check` may not hold
+452	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	42	17	reads `gv[0]`, whose index may be outside `gv`
+453	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	42	17	reads `a[1]`, whose index may be outside `gv[0].a`
+454	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	42	17	reads `a[1]` without owning it: the object it points to may have ended
+455	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_seq_distinct.c	42	17	`a[1]` may be read here before it is given a value
+456	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	42	32	reads `gt.v[0]`, whose index may be outside `gt.v`
+457	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_seq_distinct.c	42	32	reads `a[1]`, whose index may be outside `gt.v[0].a`
+458	assert.failed	permission	tests/memory/array_rows_struct_elem_seq_distinct.c	42	32	reads `a[1]` without owning it: the object it points to may have ended
+459	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_seq_distinct.c	42	32	`a[1]` may be read here before it is given a value
+460	assert.failed	overflow	tests/memory/array_rows_struct_elem_seq_distinct.c	42	21	signed `int` addition may overflow
+461	assert.failed	overflow	tests/memory/array_rows_struct_elem_seq_distinct.c	42	36	signed `int` subtraction may overflow
+464	assert.failed	missing-return	tests/memory/array_rows_struct_elem_seq_distinct.c	43	1	control may reach the end of `main` without returning a value
+470	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	21	5	internal check: well-formedness of the contract of `local (well-formedness)`
+471	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	21	5	internal check: well-formedness of the contract of `local (well-formedness)`
+472	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	21	5	internal check: well-formedness of the contract of `local (well-formedness)`
+473	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	21	5	internal check: well-formedness of the contract of `local (well-formedness)`
+476	assert.failed	overflow	tests/memory/array_rows_struct_elem_seq_distinct.c	22	32	signed `int` addition may overflow
+481	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	29	5	internal check: well-formedness of the contract of `symbolic (well-formedness)`
+482	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	29	5	internal check: well-formedness of the contract of `symbolic (well-formedness)`
+483	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	29	5	internal check: well-formedness of the contract of `symbolic (well-formedness)`
+484	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	29	5	internal check: well-formedness of the contract of `symbolic (well-formedness)`
+485	not.wellformed	internal	tests/memory/array_rows_struct_elem_seq_distinct.c	29	5	internal check: well-formedness of the contract of `symbolic (well-formedness)`

@@ -65,7 +65,7 @@ method alloc_struct_0_U() returns (r: Ref)
   decreases _
 
 // C/C++ function `g`
-method f_g__0(p_p__0: Ref, amt_0: Perm)
+method f_g__0(p_p__0: Ref, amt_0: Perm) // cerastes:struct-types p_p__0=struct_0_U
   requires (none < amt_0) && (amt_0 < write)
   requires ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> (((((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 2)) && (forall k: Int :: { loc(member(p_p__0, 1), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(member(p_p__0, 1), k), 0)) == 2))) && (len(member(p_p__0, 2)) == 2)) && (len(member(p_p__0, 3)) == 1)))
   requires p_p__0 != null
@@ -267,7 +267,7 @@ method f_g__0(p_p__0: Ref, amt_0: Perm)
 }
 
 // well-formedness of the contract of C/C++ function `g`
-method f_g__0__wf(p_p__0: Ref, amt_0: Perm, hv_e0_pre: Int, hv_e0_post: Int, hv_e1_pre: Int, hv_e1_post: Int)
+method f_g__0__wf(p_p__0: Ref, amt_0: Perm, hv_e0_pre: Int, hv_e0_post: Int, hv_e1_pre: Int, hv_e1_post: Int) // cerastes:struct-types p_p__0=struct_0_U
   requires (none < amt_0) && (amt_0 < write)
   requires ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> (((((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 2)) && (forall k: Int :: { loc(member(p_p__0, 1), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(member(p_p__0, 1), k), 0)) == 2))) && (len(member(p_p__0, 2)) == 2)) && (len(member(p_p__0, 3)) == 1)))
   requires ((-2147483648) <= hv_e0_pre) && (hv_e0_pre <= 2147483647)

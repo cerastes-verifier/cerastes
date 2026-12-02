@@ -1559,6 +1559,7 @@ void define_quantifier_loops();
 #include "selftest_cases36.inc"
 #include "selftest_cases37.inc"
 #include "selftest_cases38.inc"
+#include "selftest_cases39.inc"
 
 namespace {
 
@@ -1934,6 +1935,7 @@ int main(int argc, char** argv)
     define_three_dim_wmat_family_cases();
     define_three_dim_wmat_sequencing_cases();
     define_three_dim_wmat_use_refusals();
+    define_part_w_witness_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

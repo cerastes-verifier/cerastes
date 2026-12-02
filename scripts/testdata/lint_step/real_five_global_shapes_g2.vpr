@@ -56,7 +56,7 @@ method alloc_struct_1_P() returns (r: Ref)
   decreases _
 
 // cerastes:trusted-contract program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4); the pure facts first
-method program_start()
+method program_start() // cerastes:struct-types GB_gu__1=struct_0_U GB_gp__2=struct_1_P GB_gq__3=struct_2_Q GB_gpa__4=struct_1_P
   ensures (((((((len(GB_gm__0()) == 2) && (lvloc(GB_gm__0()) == loc(GB_gm__0(), (-2)))) && ((len(GB_gu__1()) == 1) && (lvloc(GB_gu__1()) == loc(GB_gu__1(), (-2))))) && ((len(member(loc(GB_gu__1(), 0), 0)) == 1) && (len(member(loc(GB_gu__1(), 0), 1)) == 2))) && ((len(GB_gp__2()) == 1) && (lvloc(GB_gp__2()) == loc(GB_gp__2(), (-2))))) && ((len(member(loc(GB_gp__2(), 0), 0)) == 1) && (len(member(loc(GB_gp__2(), 0), 1)) == 2))) && ((len(GB_gq__3()) == 2) && (lvloc(GB_gq__3()) == loc(GB_gq__3(), (-2))))) && ((len(GB_gpa__4()) == 2) && (lvloc(GB_gpa__4()) == loc(GB_gpa__4(), (-2))))
   ensures forall k: Int :: { loc(GB_gm__0(), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(GB_gm__0(), k), 0)) == 3)
   ensures forall k: Int :: { loc(member(loc(GB_gu__1(), 0), 1), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(member(loc(GB_gu__1(), 0), 1), k), 0)) == 2)

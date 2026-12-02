@@ -41,7 +41,7 @@ method alloc_struct_0_U() returns (r: Ref)
   decreases _
 
 // cerastes:trusted-contract program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4); the pure facts first
-method program_start()
+method program_start() // cerastes:struct-types GB_gu__0=struct_0_U
   ensures ((len(GB_gu__0()) == 1) && (lvloc(GB_gu__0()) == loc(GB_gu__0(), (-2)))) && ((len(member(loc(GB_gu__0(), 0), 0)) == 1) && (len(member(loc(GB_gu__0(), 0), 1)) == 2))
   ensures forall k: Int :: { loc(member(loc(GB_gu__0(), 0), 1), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(member(loc(GB_gu__0(), 0), 1), k), 0)) == 3)
   ensures (((acc(loc(member(loc(GB_gu__0(), 0), 0), 0).v_int) && acc(loc(member(loc(GB_gu__0(), 0), 0), 0).d_int)) && loc(member(loc(GB_gu__0(), 0), 0), 0).d_int) && (loc(member(loc(GB_gu__0(), 0), 0), 0).v_int == 7)) && acc(lvloc(GB_gu__0()).lv)
@@ -56,7 +56,7 @@ method program_start()
   decreases _
 
 // C/C++ function `put`
-method f_put__0(p_p__0: Ref, amt_0: Perm)
+method f_put__0(p_p__0: Ref, amt_0: Perm) // cerastes:struct-types p_p__0=struct_0_U
   requires ((len(GB_gu__0()) == 1) && (lvloc(GB_gu__0()) == loc(GB_gu__0(), (-2)))) && ((len(member(loc(GB_gu__0(), 0), 0)) == 1) && (len(member(loc(GB_gu__0(), 0), 1)) == 2))
   requires forall k: Int :: { loc(member(loc(GB_gu__0(), 0), 1), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(member(loc(GB_gu__0(), 0), 1), k), 0)) == 3)
   requires (none < amt_0) && (amt_0 < write)
@@ -148,7 +148,7 @@ method f_main__1() returns (res: Int)
 }
 
 // well-formedness of the contract of C/C++ function `put`
-method f_put__0__wf(p_p__0: Ref, amt_0: Perm)
+method f_put__0__wf(p_p__0: Ref, amt_0: Perm) // cerastes:struct-types p_p__0=struct_0_U
   requires ((len(GB_gu__0()) == 1) && (lvloc(GB_gu__0()) == loc(GB_gu__0(), (-2)))) && ((len(member(loc(GB_gu__0(), 0), 0)) == 1) && (len(member(loc(GB_gu__0(), 0), 1)) == 2))
   requires forall k: Int :: { loc(member(loc(GB_gu__0(), 0), 1), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(member(loc(GB_gu__0(), 0), 1), k), 0)) == 3)
   requires (none < amt_0) && (amt_0 < write)

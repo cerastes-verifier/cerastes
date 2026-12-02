@@ -52,7 +52,7 @@ method alloc_struct_1_T() returns (r: Ref)
   decreases _
 
 // C/C++ function `f`
-method f_f__0(p_p__0: Ref, p_c__1: Int, amt_0: Perm) returns (res: Int)
+method f_f__0(p_p__0: Ref, p_c__1: Int, amt_0: Perm) returns (res: Int) // cerastes:struct-types p_p__0=struct_1_T
   requires ((-2147483648) <= p_c__1) && (p_c__1 <= 2147483647)
   requires (none < amt_0) && (amt_0 < write)
   requires ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> (((len(member(p_p__0, 0)) == 2) && (forall k: Int :: { loc(member(p_p__0, 0), k) } ((0 <= k) && (k < 2)) ==> ((len(member(loc(member(p_p__0, 0), k), 0)) == 4) && (len(member(loc(member(p_p__0, 0), k), 1)) == 1)))) && (len(member(p_p__0, 1)) == 1)))
@@ -134,7 +134,7 @@ method f_f__0(p_p__0: Ref, p_c__1: Int, amt_0: Perm) returns (res: Int)
 }
 
 // well-formedness of the contract of C/C++ function `f`
-method f_f__0__wf(p_p__0: Ref, p_c__1: Int, amt_0: Perm, res: Int)
+method f_f__0__wf(p_p__0: Ref, p_c__1: Int, amt_0: Perm, res: Int) // cerastes:struct-types p_p__0=struct_1_T
   requires (none < amt_0) && (amt_0 < write)
   requires ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> (((len(member(p_p__0, 0)) == 2) && (forall k: Int :: { loc(member(p_p__0, 0), k) } ((0 <= k) && (k < 2)) ==> ((len(member(loc(member(p_p__0, 0), k), 0)) == 4) && (len(member(loc(member(p_p__0, 0), k), 1)) == 1)))) && (len(member(p_p__0, 1)) == 1)))
   requires ((-2147483648) <= p_c__1) && (p_c__1 <= 2147483647)

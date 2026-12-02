@@ -1645,7 +1645,8 @@ class FlagTests(unittest.TestCase):
     def test_the_rule_runs_in_lint_vpr(self):
         import inspect
         self.assertIn("lint_flags(src, add)", inspect.getsource(lv._lint_vpr_once))
-        self.assertIn("_lint_vpr_once(", inspect.getsource(lv.lint_vpr))  # `lint_vpr` is the wrapper that runs it once per table of a unit with a table collision
+        self.assertIn("_lint_vpr_once(", inspect.getsource(lv._lint_vpr_variants))  # `_lint_vpr_variants` runs it once per table of a unit with a table collision
+        self.assertIn("_lint_vpr_variants(", inspect.getsource(lv.lint_vpr))  # and `lint_vpr` (the type witness's rules on top) runs those
         self.assertTrue(callable(lv.lint_flags))
 
     def test_a_file_without_flags_is_unaffected(self):
@@ -10424,9 +10425,11 @@ class BoundLocalRowTests(unittest.TestCase):
     def global_case(self, body):
         return self.BT.fixture(self.with_body(self.BT.global_method(), body))
 
-    def member_case(self, body, lens="(len(member(p, 0)) == 1) && (len(member(p, 1)) == 4)", alloc=None):
-        # the count of a member's bound local is the literal of the member in an `alloc_struct_*` of the unit (item 15): S { int n; int a[4]; } by default
-        method = self.with_body(self.BT.member_method(lens=lens), body)
+    def member_case(self, body, lens="(len(member(p, 0)) == 1) && (len(member(p, 1)) == 4)", alloc=None, witness="struct_0_S", n=4):
+        # the count of a member's bound local is the literal of the member in an `alloc_struct_*` of the unit (item 15): S { int n; int a[4]; } by default.
+        # `witness` is the structure type of the formal `p`, given explicitly (record 0064 item 17: the lowering writes it from the C type; here p is a `struct S *`)
+        header = "method f_mem__3(p: Ref, amt_0: Perm)" + (f" // cerastes:struct-types p={witness}" if witness else "")
+        method = self.with_body(self.BT.member_method(lens=lens, header=header, n=n), body)
         base = self.BT.fixture(method)
         return [*base[:len(base) - len(method)], *(self.ALLOC_S if alloc is None else alloc), *method]
 
@@ -10459,7 +10462,8 @@ class BoundLocalRowTests(unittest.TestCase):
         # a nested chain, the facts stating the nested member's length
         lens = "(len(member(p, 0)) == 1) && (len(member(loc(member(p, 0), 0), 1)) == 4)"
         body = ["  var v_a: Ref", "  v_a := loc(member(loc(member(p, 0), 0), 1), 0)", *self.rows("v_a")]
-        nested = self.with_body(self.BT.member_method(lens=lens, rows=self.BT.rows("member(loc(member(p, 0), 0), 1)", 4, "requires")), body)
+        nested = self.with_body(self.BT.member_method(lens=lens, rows=self.BT.rows("member(loc(member(p, 0), 0), 1)", 4, "requires"),
+                                                      header="method f_mem__3(p: Ref, amt_0: Perm) // cerastes:struct-types p=struct_1_T"), body)
         base = self.BT.fixture(nested)
         # the count is the allocation's: struct T { struct S { int n; int a[4]; } s; int z; }, the array at the key (0, 1)
         self.assertEqual(self.strict([*base[:len(base) - len(nested)], *self.ALLOC_T, *nested]), [])
@@ -10552,34 +10556,80 @@ class BoundLocalRowTests(unittest.TestCase):
         other = self.member_case(["  var ma_0: Ref", "  var ma_1: Ref", "  ma_0 := loc(member(p, 1), 0)", "  ma_1 := loc(member(ma_0, 1), 0)", *self.rows("ma_1")])
         self.some(other, "is neither `GB_g()` of a declared array global nor `member(<chain>, k)`")
 
-    def test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there(self):
-        # item 15: the count of the member at that path and index in ANY `alloc_struct_*` of a structure with an array member there
+    def alloc_u(self):
+        # `struct U { int n; int a[8]; }`: `ALLOC_S` with its array member at 8 cells, as `alloc_struct_2_U`
         def other(x):
             if isinstance(x, Check):
                 text = x.text.replace("len(member(r, 1)) == 4", "len(member(r, 1)) == 8").replace("j < 4", "j < 8")
                 return Check(text, x.error_id, x.category, x.message)
             return x.replace("alloc_struct_0_S", "alloc_struct_2_U")
 
-        t8 = [other(x.replace("alloc_struct_0_S", "alloc_struct_2_U") if isinstance(x, str) else x) for x in self.ALLOC_S]
+        return [other(x) for x in self.ALLOC_S]
+
+    def test_a_members_count_is_the_literal_of_the_roots_own_types_allocation(self):
+        # item 15 and record 0064 item 17 (Part W; question 405's shape in a bound local, formerly `..._of_any_allocation_with_an_array_member_there`, which pinned the union as an admission): the count of a
+        # local bound to a member of a chain whose root has a type witness entry is the literal of the member at that path and index in the ENTRY'S type's allocation, not in ANY allocation of a structure
+        # that has an array member there.  A root with no entry (a local from an allocation, a formal no entry types) keeps the union (`test_a_root_no_entry_types_keeps_the_union_of_the_units_counts`)
+        t8 = self.alloc_u()
         both = [*self.ALLOC_S, *t8]
         body = lambda hi: ["  var ma_0: Ref", "  ma_0 := loc(member(p, 1), 0)", *self.rows("ma_0", hi=hi)]  # noqa: E731
-        for n in (4, 8):
+        # `p` is a `struct S *` (4 cells, its entry `p=struct_0_S`): the rows at 4 are clean; the rows at 8, the count of `struct U` which the unit also allocates, are REFUSED (this was the admission of
+        # `test_a_members_count_is_the_literal_of_any_allocation_with_an_array_member_there`: clean at 8)
+        self.assertEqual(self.strict(self.member_case(body(4), alloc=both)), [])
+        for n in (3, 5, 8, 9):
             with self.subTest(n=n):
-                self.assertEqual(self.strict(self.member_case(body(n), alloc=both)), [])
-        for n in (3, 5, 9):
-            with self.subTest(n=n):
-                self.some(self.member_case(body(n), alloc=both), "is not the `len(...) == N` its block's facts state")
-        # the count is looked up by the member's path and index: another structure's array at ANOTHER index does not lend its count
+                self.some(self.member_case(body(n), alloc=both), "is not the `len(...) == N` its block's facts state (4)")
+        # the same text with the entry naming U (and U's allocation first or last, either order) reads the rows at U's 8, and refuses the 4
+        for alloc in (both, [*t8, *self.ALLOC_S]):
+            with self.subTest(alloc=len(alloc)):
+                as_u = dict(alloc=alloc, witness="struct_2_U", n=8, lens="(len(member(p, 0)) == 1) && (len(member(p, 1)) == 8)")
+                self.assertEqual(self.strict(self.member_case(body(8), **as_u)), [])
+                self.some(self.member_case(body(4), **as_u), "is not the `len(...) == N` its block's facts state (8)")
+        # the count is looked up by the member's path and index in the ROOT'S type: another structure's array at ANOTHER index lends nothing, and p's own type with no array there is refused
         asx = ArrayStructAllocationTests
         cell1 = asx.CELL0.replace("member(r, 0)", "member(r, 1)")
         v5 = ["// cerastes:trusted-contract allocation of a local of a struct type", "method alloc_struct_3_V() returns (r: Ref)",
               *[Check("  " + t, P, "internal") for t in (asx.ROOT, *asx.arr(k=0, n=5), cell1, asx.LIVE)], "  decreases _"]
-        self.assertEqual(self.strict(self.member_case(["  var ma_0: Ref", "  ma_0 := loc(member(p, 0), 0)", *self.rows("ma_0", hi=5)], alloc=[*self.ALLOC_S, *v5])), [])
+        at0 = ["  var ma_0: Ref", "  ma_0 := loc(member(p, 0), 0)", *self.rows("ma_0", hi=5)]
+        self.some(self.member_case(at0, alloc=[*self.ALLOC_S, *v5]), "no array member at (0,) in `alloc_struct_0_S`")
         self.some(self.member_case(body(5), alloc=[*self.ALLOC_S, *v5]), "is not the `len(...) == N` its block's facts state (4)")
-        # the method's own `len(member(p, 1)) == 4` is no source: with only the 8-element allocation the 4 rows are refused, and with no
-        # allocation of a structure with an array member there is no count at all
-        self.some(self.member_case(body(4), alloc=t8), "is not the `len(...) == N` its block's facts state (8)")
+        # the method's own `len(member(p, 1)) == 4` is no source: with only the 8-element allocation the entry's type has no allocation in the file and the rows are refused
+        self.some(self.member_case(body(4), alloc=t8), "no `alloc_struct_0_S` method of the file declares it")
+        self.some(self.member_case(body(8), alloc=t8), "no `alloc_struct_0_S` method of the file declares it")
+        # and with no allocation of a structure with an array member there there is no count at all
         self.some(self.member_case(body(4), alloc=[]), "no `alloc_struct_*` of the unit has an array member at (1,)")
+
+    def test_a_bound_locals_entry_edited_one_thing_at_a_time(self):
+        # Part W, phase A1 (the one-edit twins, on the hand-built text of `member_case`: no real text consults a witnessed root's bound count, `test_admission_a_real_texts_...`): the clean text is `p=struct_0_S`
+        # (S: member 1 of 4 cells) beside `struct_2_U` (8 cells), the bound local's rows at 4.  Each twin edits the ENTRY only.
+        both = [*self.ALLOC_S, *self.alloc_u()]
+        body = ["  var ma_0: Ref", "  ma_0 := loc(member(p, 1), 0)", *self.rows("ma_0", hi=4)]
+        self.assertEqual(self.strict(self.member_case(body, alloc=both)), [])
+        # renamed to the other declared type: the bound local's rows at S's 4 are read at U's 8 (beside the contract's own refusals under U's table)
+        self.some(self.member_case(body, alloc=both, witness="struct_2_U"), "is not the `len(...) == N` its block's facts state (8)")
+        # an entry naming a type no allocation declares: the reader's own message, at the rows
+        self.some(self.member_case(body, alloc=both, witness="struct_7_Z"), "no `alloc_struct_7_Z` method of the file declares it")
+        # the entry dropped: refused at the group of `p` (its contract rows read S's table: `lint_witness_needs`); the bound local alone, with no entry to type its root, keeps the union
+        self.some(self.member_case(body, alloc=both, witness=None), "no type witness entry names `p`")
+
+    def test_a_root_no_entry_types_keeps_the_union_of_the_units_counts(self):
+        # the slice's boundary (Part W, phase A1): a chain rooted where no type witness entry gives the type keeps the union over the unit's allocations, exactly as before (listed as an admission of the report):
+        # a local assigned an allocation's result, and a call's result
+        t8 = self.alloc_u()
+        both = [*self.ALLOC_S, *t8]
+        for hi in (4, 8):
+            with self.subTest(hi=hi):
+                body = ["  var v_s: Ref", "  var ma_0: Ref", Check("  v_s := alloc_struct_0_S()", "call.precondition", "internal"), "  ma_0 := loc(member(v_s, 1), 0)", *self.rows("ma_0", hi=hi)]
+                method = ["method f_loc__3()", Check("  requires " + self.A.facts(), WF, "internal"), "  decreases", "{", *body, "}"]
+                base = self.BT.fixture(method)
+                self.assertEqual(self.strict([*base[:len(base) - len(method)], *both, *method]), [])
+        # a local that is exactly a copy of the witnessed formal is typed by it (`t := p`): the rows at the other type's 8 are refused there
+        for hi, ok in ((4, True), (8, False)):
+            body = ["  var t: Ref", "  var ma_0: Ref", "  t := p", "  ma_0 := loc(member(t, 1), 0)", *self.rows("ma_0", hi=hi)]
+            if ok:
+                self.assertEqual(self.strict(self.member_case(body, alloc=both)), [])
+            else:
+                self.some(self.member_case(body, alloc=both), "is not the `len(...) == N` its block's facts state (4)")
 
     def test_the_block_term_form_stays_refused_in_a_body(self):
         # s47_c_owns_member.vpr:71-74 write the rows over `member(p, 1)` itself in the body: lowering writes them over the bound local
@@ -14573,12 +14623,12 @@ class AuditL3TwoTableTests(unittest.TestCase):
                 with self.subTest(name=name, mutant=label):
                     self.assertTrue(self.problems("\n".join(mut), mp), f"{label} lints clean")
 
-    def test_a_unit_with_two_global_arrays_of_structures_of_two_types_is_refused_until_each_group_is_read_under_its_own_table(self):
+    def test_a_unit_with_two_global_arrays_of_structures_of_two_types_is_clean_when_each_group_is_read_under_its_own_type(self):
+        """Flips W (the type witness, record 0064 item 17; the owner, question 413): the two-global-arrays unit that the fourth session listed as refused (`real_twotypes_e1`, `_e2`: they verify) is clean
+        now that `program_start`'s head names each global's structure type; its refusing twins (the entries dropped, swapped, doubled) are in `WitnessTests`."""
         for name in ("real_twotypes_e1", "real_twotypes_e2"):
             with self.subTest(name=name):
-                probs = self.problems(*self.pair(name))
-                self.assertTrue(probs)
-                self.assertTrue(any("are not followed by its row group" in p or "read by no table's run" in p for p in probs), probs[:2])
+                self.assertEqual(self.problems(*self.pair(name)), [])
 
 
 class TrustedClauseGroupingTests(unittest.TestCase):
@@ -16275,7 +16325,14 @@ class PartESrangeTests(unittest.TestCase):
                 break
             if "(j < 3)" in both[i] or self.LENS in both[i]:
                 both[i] = both[i].replace("(j < 3)", "(j < 4)").replace("== 3", "== 4")
-        self.assertEqual(self.problems("\n".join(both), mp), [])
+        # question 405 (record 0064 item 17, the type witness): the text is clean as the Viper of a range of Q only when the head says so.  The head of `f_` names P (the formal is a `struct P *`), so
+        # the SAME rows with the entry still P are the wrong-type group the witness exists to refuse; with the entry given as Q (the type of a `struct Q *` formal) they are clean
+        self.assertTrue(self.problems("\n".join(both), mp))
+        # (the whole of the unit's `f_` and its `__wf` as the Viper of a `struct Q *` formal: both heads name Q, and every count of p's rows, the pointer's well-formedness fact included, is Q's 4)
+        q_alloc = next(i for i, l in enumerate(both) if l.startswith("method alloc_struct_1_Q"))
+        as_q = [(l.replace("=struct_0_P", "=struct_1_Q").replace("(j < 3)", "(j < 4)").replace("== 3", "== 4") if start <= i < q_alloc else l) for i, l in enumerate(both)]
+        self.assertNotEqual(as_q, both)
+        self.assertEqual(self.problems("\n".join(as_q), mp), [])
 
     def test_two_receivers_of_two_types_in_one_method_each_clear_by_their_own_types_table(self):
         """Record 0064 item 17, the legitimate two-receiver case of the table keyed by type (the fourth session's Task C; question 400): REAL text of `real_srange_two_receivers` (build/m4.5e1e2e/lint3/probes/p1.c,
@@ -16325,8 +16382,20 @@ class PartESrangeTests(unittest.TestCase):
         # a count neither type states, in both clauses of one receiver: refused
         both = edited("p_p__0", ("requires", "ensures"), 4)
         self.assertTrue(self.problems(both, mp))
-        # every row of p (the clauses and the body's marked rows) at Q's count is the right Viper of a Q range named p, and is clean
-        self.assertEqual(self.problems(edited("p_p__0", ("requires", "ensures", "assert", "exhale"), 2), mp), [])
+        # every row of p (the clauses and the body's marked rows) at Q's count is the right Viper of a Q range named p, but only with p's entry naming Q (question 405: with the entry still P, the
+        # group is stated wholly at another declared structure's counts and is refused)
+        at_q = edited("p_p__0", ("requires", "ensures", "assert", "exhale"), 2)
+        self.assertTrue(self.problems(at_q, mp))
+        # the Viper of a Q range named p: the entry names Q in both heads of `f_two` and its `__wf` states Q's count for p too
+        q = at_q.split("\n")
+        wf = next(i for i, l in enumerate(q) if l.startswith("method f_two__0__wf"))
+        wf_end = next(i for i in range(wf + 1, len(q)) if q[i].startswith("method "))
+        for i in range(start, wf_end):
+            if q[i].startswith("method f_two__0"):
+                q[i] = q[i].replace("p_p__0=struct_0_P", "p_p__0=struct_1_Q")
+            if i >= wf and "p_p__0" in q[i]:
+                q[i] = q[i].replace("== 3", "== 2").replace("(j < 3)", "(j < 2)")
+        self.assertEqual(self.problems("\n".join(q), mp), [])
 
     def test_the_receiver_of_a_line_is_the_root_of_its_first_block_term(self):
         for line, want in (("  requires forall k: Int, j: Int :: { loc(member(loc(block_of(p_p__0), k), 1), j) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(p_p__0), k), 1), j).v_int)", "p_p__0"),
@@ -18187,6 +18256,530 @@ class AuditC4OneRowTests(unittest.TestCase):
         after = lines.index("  requires acc(lvloc(block_of(p_a__0)).lv, amt_0)")
         bad, bad_map = PartEGlobalMatrixTests.insert_line(self, text, mp, after, "  requires p_a__0 != null")
         self.assertEqual(self.problems(bad, bad_map), [])
+
+
+class WitnessTests(unittest.TestCase):
+    """Decision 0064 item 17, "The type witness" (question 405; the owner, 413; Part W of M4.5e1e2).  The head line of every method built from a C function's parameters and `program_start`'s carries
+    `// cerastes:struct-types <root>=struct_<id>_<tag> ...`, and a group of rows rooted at a formal, a result or a global that a structure type's table must explain is read under its own type's table: a
+    group stated wholly at another declared structure's counts, an entry dropped, the whole comment dropped, an entry renamed to the other type, an entry that names no type the file allocates (where its
+    group reads a table), a root the head does not declare, a root twice, a malformed entry and a comment off the head line are refused.  The fixtures are REAL output of the VIR self-test (scripts/testdata/part_w:
+    the `e1e2w_*` cases, two structure types with an array member at one member index and different counts) and, for the one-type units, the witnessed `part_e` fixtures.  Every refusing twin edits ONE thing
+    of a text that is clean as it stands; the comment and the rows are never edited together except in the twins that restate a group (rows only: the entry stays intact)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata"
+    FILTER = ("`decreases` clause", "`decreases _`", "without a `decreases`")
+    TWO = ("part_w/e1e2w_two_globals_a_then_b", "part_w/e1e2w_two_globals_b_then_a", "part_w/e1e2w_declared_ranges", "part_w/e1e2w_defined_two_formals",
+           "part_w/e1e2w_result_and_formal", "part_w/e1e2w_static_local_and_global", "part_w/e1e2w_globals_mixed", "part_w/e1e2w_no_entry_pointer_to_pointer")
+    TOKEN = "// cerastes:struct-types"
+
+    def pair(self, rel):
+        return (self.DATA / f"{rel}.vpr").read_text(), (self.DATA / f"{rel}.vpr.map").read_text()
+
+    def problems(self, text, mp):
+        return [p for p in lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map") if not any(t in p for t in self.FILTER)]
+
+    def clean(self, rel):
+        self.assertEqual(self.problems(*self.pair(rel)), [], rel)
+
+    def head(self, lines, prefix):
+        """The index of the one line that starts with `prefix`."""
+        hits = [i for i, l in enumerate(lines) if l.startswith(prefix)]
+        self.assertEqual(len(hits), 1, (prefix, hits))
+        return hits[0]
+
+    def method_range(self, lines, head_prefix):
+        start = self.head(lines, head_prefix)
+        end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("method ")), len(lines))
+        return start, end
+
+    def refused(self, rel, lines, containing, at=None):
+        """The edited text is refused with a problem that contains `containing` (and, when `at` is given, at that 1-based line)."""
+        mp = self.pair(rel)[1]
+        probs = self.problems("\n".join(lines), mp)
+        mine = [p for p in probs if containing in p and (at is None or p.startswith(f"t.vpr:{at}:"))]
+        self.assertTrue(mine, (rel, containing, at, probs[:3]))
+        return mine
+
+    def drop_entries(self, lines, i, keep=()):
+        """Line `i` without its witness comment (or with only the entries `keep`)."""
+        head = lines[i].split(self.TOKEN)[0].rstrip()
+        return head + (f" {self.TOKEN} " + " ".join(keep) if keep else "")
+
+    def restate(self, lines, start, end, root, old, new, at_least=3):
+        """The rows of `root` in lines[start:end] stated at another count: every `== old` and `(j < old)` of a line that names `root`."""
+        out, n = list(lines), 0
+        for i in range(start, end):
+            if root in out[i] and (f"== {old}" in out[i] or f"(j < {old})" in out[i]) and not out[i].startswith("method "):
+                out[i] = out[i].replace(f"== {old}", f"== {new}").replace(f"(j < {old})", f"(j < {new})")
+                n += 1
+        self.assertGreaterEqual(n, at_least, (root, old))
+        return out
+
+    def test_the_real_fixtures_are_clean(self):
+        for rel in self.TWO:
+            with self.subTest(rel=rel):
+                self.clean(rel)
+
+    def test_405_a_global_arrays_group_stated_wholly_at_the_other_types_counts_is_refused(self):
+        """Question 405's first shape on `program_start`: the rows of the zero-filled global `gb` (type B, 3 cells) restated wholly at A's 2 cells, the entry intact.  Lint clean before the witness."""
+        for rel, root in (("part_w/e1e2w_two_globals_a_then_b", "GB_gb__1"), ("part_w/e1e2w_two_globals_b_then_a", "GB_gb__0")):
+            with self.subTest(rel=rel):
+                lines = self.pair(rel)[0].split("\n")
+                start, end = self.method_range(lines, "method program_start")
+                bad = self.restate(lines, start, end, root, 3, 2)
+                probs = self.problems("\n".join(bad), self.pair(rel)[1])
+                self.assertTrue(probs)
+                self.assertTrue(all(start < int(p.split(":")[1]) <= end for p in probs), probs[:3])  # every problem is on a line of `program_start`
+
+    def test_405_a_declared_functions_range_stated_wholly_at_the_other_types_counts_is_refused(self):
+        """Question 405's second shape: the rows of `fb`'s range over B (3 cells) restated at A's 2 cells in the function's method, then in its `__wf` method (the pointer's well-formedness fact), the entry intact."""
+        rel = "part_w/e1e2w_declared_ranges"
+        lines = self.pair(rel)[0].split("\n")
+        for head in ("method f_fb__1(", "method f_fb__1__wf("):
+            with self.subTest(head=head):
+                start, end = self.method_range(lines, head)
+                bad = self.restate(lines, start, end, "p_p__0", 3, 2, at_least=1 if head.endswith("__wf(") else 3)
+                self.refused(rel, bad, "its term's type witness names")
+
+    def test_405_the_second_formal_of_a_defined_function_stated_at_the_first_formals_counts_is_refused(self):
+        rel = "part_w/e1e2w_defined_two_formals"
+        lines = self.pair(rel)[0].split("\n")
+        start, end = self.method_range(lines, "method f_g__0(")
+        bad = self.restate(lines, start, end, "p_q__1", 3, 2)
+        self.refused(rel, bad, "its term's type witness names")
+
+    def test_an_entry_dropped_is_refused_in_a_two_type_and_a_one_type_unit(self):
+        for rel, head, root in (("part_w/e1e2w_two_globals_a_then_b", "method program_start", "GB_gb__1"), ("part_w/e1e2w_declared_ranges", "method f_fb__1(", "p_p__0"),
+                                ("part_w/e1e2w_defined_two_formals", "method f_g__0(", "p_q__1"), ("part_e/real_gsarr_main_read", "method program_start", "GB_g__0"),
+                                ("part_e/real_srange_code_rw", "method f_f__0(", "p_p__0")):
+            with self.subTest(rel=rel, head=head):
+                lines = self.pair(rel)[0].split("\n")
+                i = self.head(lines, head)
+                entries = lines[i].split(self.TOKEN)[1].split()
+                other = [e for e in entries if not e.startswith(root + "=")]
+                self.assertEqual(len(other), len(entries) - 1)
+                lines[i] = self.drop_entries(lines, i, keep=other)
+                self.refused(rel, lines, f"no type witness entry names `{root}`")
+
+    def test_the_whole_comment_dropped_is_refused(self):
+        for rel, head, root in (("part_w/e1e2w_two_globals_b_then_a", "method program_start", "GB_gb__0"), ("part_w/e1e2w_declared_ranges", "method f_fa__0__wf(", "p_p__0"),
+                                ("part_w/e1e2w_result_and_formal", "method f_id__0(", "p_q__0"), ("part_e/real_gsarr_main_read", "method program_start", "GB_g__0"),
+                                ("part_e/real_srange_code_rw", "method f_f__0__wf(", "p_p__0")):
+            with self.subTest(rel=rel, head=head):
+                lines = self.pair(rel)[0].split("\n")
+                i = self.head(lines, head)
+                lines[i] = self.drop_entries(lines, i)
+                self.assertNotIn("struct-types", lines[i])
+                probs = self.problems("\n".join(lines), self.pair(rel)[1])
+                self.assertTrue(probs, rel)
+                if rel.startswith("part_w/e1e2w_two_globals"):
+                    continue  # two global arrays of two types: with no entry no table's run reads both groups (the fourth session's refusal stands too); the one-type and function cases pin the witness's own message
+                self.assertTrue(any(f"no type witness entry names `{root}`" in p for p in probs), probs[:3])
+
+    def test_an_entry_renamed_to_the_other_declared_type_is_refused(self):
+        for rel, head, old, new in (("part_w/e1e2w_two_globals_a_then_b", "method program_start", "GB_ga__0=struct_0_A", "GB_ga__0=struct_1_B"),
+                                    ("part_w/e1e2w_two_globals_a_then_b", "method program_start", "GB_gb__1=struct_1_B", "GB_gb__1=struct_0_A"),
+                                    ("part_w/e1e2w_declared_ranges", "method f_fb__1(", "p_p__0=struct_1_B", "p_p__0=struct_0_A"),
+                                    ("part_w/e1e2w_declared_ranges", "method f_fa__0__wf(", "p_p__0=struct_0_A", "p_p__0=struct_1_B"),
+                                    ("part_w/e1e2w_defined_two_formals", "method f_g__0(", "p_q__1=struct_1_B", "p_q__1=struct_0_A")):
+            with self.subTest(rel=rel, old=old):
+                lines = self.pair(rel)[0].split("\n")
+                i = self.head(lines, head)
+                self.assertIn(old, lines[i])
+                lines[i] = lines[i].replace(old, new)
+                self.assertTrue(self.problems("\n".join(lines), self.pair(rel)[1]))
+
+    def test_an_entry_naming_a_type_no_allocation_declares_is_refused_where_its_group_reads_a_table(self):
+        for rel, head, old, new in (("part_w/e1e2w_declared_ranges", "method f_fb__1(", "p_p__0=struct_1_B", "p_p__0=struct_7_Z"),
+                                    ("part_e/real_gsarr_main_read", "method program_start", "GB_g__0=struct_0_P", "GB_g__0=struct_7_Z")):
+            with self.subTest(rel=rel):
+                lines = self.pair(rel)[0].split("\n")
+                i = self.head(lines, head)
+                lines[i] = lines[i].replace(old, new)
+                self.refused(rel, lines, "which no `alloc_struct_7_Z` method of the file declares")
+
+    def test_an_entry_for_a_cell_only_structure_is_checked_for_its_form_only(self):
+        """Admission, pinned (question 432): `gc` is a structure with no array member and no allocation in the file; its rows state cells only, so no table is read and its entry (right, renamed, dropped) changes no
+        reading.  The form, the declared root and the single mention are still checked (the next tests)."""
+        rel = "part_w/e1e2w_globals_mixed"
+        lines = self.pair(rel)[0].split("\n")
+        i = self.head(lines, "method program_start")
+        self.assertIn("GB_gc__0=struct_2_C", lines[i])
+        for what, edit in (("renamed", lambda l: l.replace("GB_gc__0=struct_2_C", "GB_gc__0=struct_0_A")), ("dropped", lambda l: l.replace("GB_gc__0=struct_2_C ", ""))):
+            with self.subTest(what=what):
+                twin = list(lines)
+                twin[i] = edit(twin[i])
+                self.assertNotEqual(twin[i], lines[i])
+                self.assertEqual(self.problems("\n".join(twin), self.pair(rel)[1]), [])
+
+    def test_a_root_the_head_does_not_declare_a_root_twice_and_a_malformed_entry_are_refused(self):
+        rel = "part_w/e1e2w_declared_ranges"
+        lines = self.pair(rel)[0].split("\n")
+        i = self.head(lines, "method f_fb__1(")
+        for what, entry, containing in (("a root the head does not declare", " zz=struct_1_B", "has an entry for `zz`"),
+                                        ("a root twice", " p_p__0=struct_1_B", "names the root `p_p__0` twice"),
+                                        ("a formal that is no Ref", " p_n__1=struct_1_B", "has an entry for `p_n__1`"),
+                                        ("a colon for the equal sign", " p_p__0:struct_1_B", "is not `<root>=struct_<id>_<tag>`"),
+                                        ("a type that is no structure", " amt_0=int", "is not `<root>=struct_<id>_<tag>`")):
+            with self.subTest(what=what):
+                twin = list(lines)
+                twin[i] = twin[i] + entry
+                self.refused(rel, twin, containing, at=i + 1)
+
+    def test_the_comment_stands_only_on_the_head_of_a_c_built_method_and_on_program_start(self):
+        rel = "part_w/e1e2w_declared_ranges"
+        lines = self.pair(rel)[0].split("\n")
+        # on a line that is no method head
+        k = next(n for n, l in enumerate(lines) if l.startswith("  requires p_p__0 != null"))
+        twin = list(lines)
+        twin[k] += f" {self.TOKEN} p_p__0=struct_1_B"
+        self.refused(rel, twin, "stands only at the end of a `method` head line", at=k + 1)
+        # on the head of a trusted allocation: a structure allocation has no C parameter
+        a = self.head(lines, "method alloc_struct_0_A(")
+        twin = list(lines)
+        twin[a] += f" {self.TOKEN} r=struct_0_A"
+        self.refused(rel, twin, "stands only on the head of a method built from a C function's parameters", at=a + 1)
+
+    def test_a_line_that_names_two_roots_stays_clean_and_a_restated_count_on_it_is_refused(self):
+        """The global facts that a method's `requires` repeat name two globals on one line: `gv` (an array of `struct W { int a[4]; int n; }`) and `gt` (`struct T { struct W v[2]; int k; }`).  REAL text
+        (the W regeneration of tests/memory/array_rows_struct_elem_seq_distinct.c: `f_local__0` at line 113, `f_symbolic__1` at 250, their `__wf` methods and `program_start`'s 72).  The unit is clean
+        (an earlier draft of the question-380 reader typed the line by its FIRST root and refused these four real files: lintcmp found it), and `gt`'s member 0 (the array of W: 2 cells) restated
+        as 4, which is W's own count, is refused at the line.  By the older rule that pins the global facts of every method of a program with globals (decision 0041 item 4), not by the witness:
+        the line is read fact by fact at the counts of each fact's own term's type, which can only refuse more than the union of the unit's counts did."""
+        rel = "part_w/e1e2f_two_roots_one_line"
+        self.clean(rel)
+        lines = self.pair(rel)[0].split("\n")
+        fact = "len(member(loc(GB_gt__1(), 0), 0)) == 2"
+        hits = [i for i, l in enumerate(lines) if fact in l]
+        self.assertGreaterEqual(len(hits), 3, hits)
+        for i in hits:
+            with self.subTest(line=i + 1):
+                twin = list(lines)
+                twin[i] = twin[i].replace(fact, "len(member(loc(GB_gt__1(), 0), 0)) == 4")
+                probs = self.problems("\n".join(twin), self.pair(rel)[1])
+                self.assertTrue(any(p.startswith(f"t.vpr:{i + 1}:") or p.startswith(f"t.vpr:{i}:") for p in probs), (i + 1, probs[:2]))
+
+    BOUND_REL = "part_e/real_gtsarr_loop_reads"
+    BOUND_HEAD = "method program_start() // cerastes:struct-types GB_gt__0=struct_1_T"
+
+    def bound_rows(self, lines):
+        """The indexes of the `assert forall` rows over the bound local `t__0` of `f_main__0` (`t__0 := loc(member(loc(GB_gt__0(), 0), 0), 0)`: the global `gt`'s member 0, the array of two structures; the rows
+        start at 0)."""
+        hits = [i for i, l in enumerate(lines) if l.startswith("  assert forall") and "block_of(t__0)" in l]
+        self.assertGreaterEqual(len(hits), 4, hits)
+        self.assertIn("  t__0 := loc(member(loc(GB_gt__0(), 0), 0), 0)", lines)
+        return hits
+
+    def test_the_real_text_with_a_bound_local_over_a_witnessed_global_is_clean(self):
+        """Phase A1 (Part W), the bound-local reader of record 0063 item 15 under the type witness.  REAL text (the VIR self-test's e1e2e_gtsarr_loop_reads, a `part_e` fixture; the unit allocates
+        P { int n; int a[3]; } and T { struct P v[2]; int k; }): `gt` is a `struct T` (entry on `program_start`'s head), its member 0 is 2 cells in T, and the rows over `t__0` run over 2."""
+        self.clean(self.BOUND_REL)
+
+    def test_admission_a_real_texts_bound_local_rows_are_marked_rows_that_never_read_the_count(self):
+        """ADMISSION, listed (Part W, phase A1): on REAL text the rows over `t__0` are `assert ... ==> acc(...)` rows, which the MARKED-ROW rule reads, never `range_atom_row_problem`'s bound count (the only
+        reader of `bound_locals`' counts, and only for the non-`acc` rows that start at 0; real text with a witnessed root has none, `find_bound4`: 211 locals whose count the witness changes, 0 of them
+        consulted).  So the entry of `GB_gt__0` renamed from `struct_1_T` to `struct_0_P` (the other type the unit allocates) is clean here: P's table has no (0,) key, T's counts are a union at a key
+        that does not collide (admission 5 of report 2), and the bound local is not read.  A later fix notices here.  The reader's own proof is `BoundLocalRowTests`' twins (hand-built text)."""
+        lines = self.pair(self.BOUND_REL)[0].split("\n")
+        i = self.head(lines, self.BOUND_HEAD)
+        twin = list(lines)
+        twin[i] = twin[i].replace("GB_gt__0=struct_1_T", "GB_gt__0=struct_0_P")
+        self.assertEqual(self.problems("\n".join(twin), self.pair(self.BOUND_REL)[1]), [])
+
+    def test_a_real_bound_locals_roots_entry_dropped_is_refused_at_the_group_not_the_rows(self):
+        """The entry DROPPED (the head's comment removed, nothing else): refused at the global's group in `program_start` (it reads T's table: `lint_witness_needs`).  The bound local's own rows keep the
+        union (the rule for a root no entry types), so the refusal is not at them: the proof that the dropped entry is not clean is the older rule's."""
+        lines = self.pair(self.BOUND_REL)[0].split("\n")
+        i = self.head(lines, self.BOUND_HEAD)
+        dropped = list(lines)
+        dropped[i] = self.drop_entries(lines, i)
+        probs = self.problems("\n".join(dropped), self.pair(self.BOUND_REL)[1])
+        self.assertTrue(any("no type witness entry names `GB_gt__0`" in p for p in probs), probs[:3])
+        self.assertFalse(any(p.startswith(f"t.vpr:{r + 1}:") for r in self.bound_rows(lines) for p in probs), probs[:3])
+
+    def test_admission_the_pointer_form_rows_over_a_bound_local_do_not_read_the_bound_count(self):
+        """ADMISSION, listed (Part W, phase A1; unchanged from the base): the rows over a bound local that START AT `offset_of(t)` (`offset_of(t) <= k < offset_of(t) + N`, what a call hands over and what the
+        element copy writes: `bound_locals` is read for the rows that start at 0 only, `range_atom_row_problem`: "does not depend on the bound count and keeps the older rules") are NOT read at the root's own
+        type's count.  REAL text, the W regeneration of tests/memory/array_rows_struct_elem_member_copy.c (T { struct W v[2]; int k; }, W { int a[4]; int n; }; `t__5 := loc(member(p_p__0, 0), 0)` of the
+        `struct T *` `p_p__0`): the eight rows' outer count restated from T's 2 to W's 4, the entry intact, is lint clean.  A later fix notices here.  Fail closed: no, it ACCEPTS; unsound in kind
+        (question 405's shape in a body row); equal to the base lint (0 newly clean)."""
+        rel = "part_w/e1e2f_nested_member_counts"
+        lines = self.pair(rel)[0].split("\n")
+        hits = [i for i, l in enumerate(lines) if "offset_of(t__5) + 2" in l]
+        self.assertEqual(len(hits), 8, hits)
+        self.assertIn("  t__5 := loc(member(p_p__0, 0), 0)", lines)
+        twin = list(lines)
+        for i in hits:
+            twin[i] = twin[i].replace("offset_of(t__5) + 2", "offset_of(t__5) + 4")
+        self.assertEqual(self.problems("\n".join(twin), self.pair(rel)[1]), [])
+
+    LW1 = ("part_w/e1e2f_lw_x3_global", "part_w/e1e2f_lw_x4_global_zero", "part_w/e1e2f_lw_shape_a_global_array", "part_w/e1e2f_lw_shape_b_formal_compare")
+
+    def test_lw1_a_global_whose_member_points_to_another_structure_type_is_clean(self):
+        """Audit round LW, finding 1 (BLOCKING in the audit): `struct Q { int n; int a[2]; }`, `struct P { struct Q *q; int a[3]; }` (their member 1 collides: 2 cells and 3) and a `static` global of P whose member
+        `q` points to a Q.  REAL text (the auditor's x3_global.c, a global initialised `{&gq0, ...}`, and x4_global_zero.c, a zero-filled `static struct P gp;`, both re-emitted at j2; and edg-backend's shapes
+        A, x4's unit plus `static struct P gpa[2]`, and B, `peek(struct P *p)` under `owns(*p)` that only COMPARES `p->q` with null and with `old(p->q)`): the programs verify in both modes and the base
+        lint finds them clean.  The lint of round LW's first reading refused one `program_start` line of x3, x4 and shape A ("no single table's run holds them all"): its combine also required the run that clears a
+        group to hold the type of every pointer the group loads, and counted the row that only states the pointer member's initial value (`<term>.v_ptr_struct_0_Q == null`) as a load of Q.  Round LW2
+        withdrew that clause altogether (`test_lw2_the_combine_has_no_loaded_type_clause...`); these four stay clean without it."""
+        for rel in self.LW1:
+            with self.subTest(rel=rel):
+                self.clean(rel)
+
+    def test_lw1_program_starts_rows_of_such_a_global_are_still_judged(self):
+        """The twin of the clean x3 text (a `struct Q` global `gq0` of 2 cells that the `struct P` global `gp` points to): `gq0`'s length fact and its three quantified rows restated at 3 cells (P's count at that
+        member), everything else intact, are refused (by the global's own group rule of `program_start`, decision 0063 item 9: the elements from 2 on have no value row); the fix of finding 1 took one
+        row form out of the load count and no check out of `program_start` (and the withdrawn load clause took none out either: the group rule of decision 0063 item 9 refuses this twin)."""
+        rel = "part_w/e1e2f_lw_x3_global"
+        lines = self.pair(rel)[0].split("\n")
+        start, end = self.method_range(lines, "method program_start")
+        twin, n = list(lines), 0
+        for i in range(start, end):
+            if "GB_gq0__0" in twin[i] and twin[i].lstrip().startswith("ensures"):
+                new = twin[i].replace("(member(loc(GB_gq0__0(), 0), 1)) == 2", "(member(loc(GB_gq0__0(), 0), 1)) == 3").replace("(k < 2)", "(k < 3)")
+                n += new != twin[i]
+                twin[i] = new
+        self.assertEqual(n, 4, n)
+        self.refused(rel, twin, "the row group of an array global in `program_start` (decision 0063 item 9)")
+
+    LW2 = "part_w/e1e2f_lw_y1_arrays_beside"
+
+    def lw2_text(self, drop_entry, restate):
+        """The auditor's y1_arrays_beside (`struct A { int n; int a[2]; }`, `struct B { int n; int b[3]; }`, `fa(struct A *p)` and `fb(struct B *q)` under `owns`, local arrays `va[2]` of A and `vb[2]` of B), the c23
+        emission; M0: `f_fa__0`'s entry dropped; M1: the 13 requires and ensures rows of `p` restated from A's 2 to B's 3, entry intact; M2: both."""
+        lines = self.pair(self.LW2)[0].split("\n")
+        start, end = self.method_range(lines, "method f_fa__0(")
+        if restate:
+            n = 0
+            for i in range(start + 1, end):
+                if "p_p__0" in lines[i] and lines[i].lstrip().startswith(("requires", "ensures")):
+                    new = lines[i].replace("== 2", "== 3").replace("(j < 2)", "(j < 3)").replace("(k < 2)", "(k < 3)")
+                    n += new != lines[i]
+                    lines[i] = new
+            self.assertEqual(n, 13, n)
+        if drop_entry:
+            lines[start] = self.drop_entries(lines, start)
+        return lines
+
+    def test_lw2_the_witnessed_unit_with_local_arrays_beside_its_formals_is_clean(self):
+        self.clean(self.LW2)
+
+    def test_lw2_a_dropped_entry_is_refused_although_a_local_array_restates_the_count(self):
+        """Audit round LW, finding 2 (the auditor's M0_dropped): `alloc_arr_struct_struct_0_A`, the allocation of a local array of A, restates `len(member(loc(block_of(r), k), 1)) == 2`, and `lint_contract_length_counts`
+        pins the counts of every `alloc_*` method; the ablation perturbed only `alloc_struct_*`, so the pinned count survived, `f_fa__0`'s group "read no table" and its entry could be dropped.  Now the
+        array allocations of structures are perturbed too: the group reads a table, and the dropped entry is a refusal.  Also the whole comment dropped (the head holds one entry)."""
+        mp = self.pair(self.LW2)[1]
+        probs = self.problems("\n".join(self.lw2_text(True, False)), mp)
+        self.assertTrue(any("no type witness entry names `p_p__0`" in p for p in probs), probs[:3])
+
+    def test_lw2_question_405s_mutant_cannot_pass_by_deleting_the_witness(self):
+        """The auditor's M2_restated_dropped (13 rows of `p` at B's 3, the entry dropped) is refused BY THE MISSING ENTRY (the group reads A's table once the ablation moves the counts a local array of A
+        restates), not by any other problem; M1_restated (the same rows, entry intact) is refused by the type table, as before."""
+        mp = self.pair(self.LW2)[1]
+        m2 = self.problems("\n".join(self.lw2_text(True, True)), mp)
+        self.assertTrue(any("no type witness entry names `p_p__0`" in p for p in m2), m2[:3])
+        self.assertFalse(any("its term's type witness names" in p for p in m2), m2[:3])
+        m1 = self.problems("\n".join(self.lw2_text(False, True)), mp)
+        self.assertTrue(any("its term's type witness names" in p for p in m1), m1[:3])
+        self.assertFalse(any("no type witness entry names" in p for p in m1), m1[:3])
+
+    R3D = ("part_w/e1e2f_lw2_r3d_no_cross_c23", "part_w/e1e2f_lw2_r3d_no_cross_cpp20")
+
+    def r3d_restated(self, rel):
+        """The rows of `p` in `f_fra__0` (`struct A { int n; int a[2]; }`) with member 1's count restated from A's 2 to B's 3 (`struct B { int n; int b[3]; }`), the entry intact."""
+        lines = self.pair(rel)[0].split("\n")
+        start, end = self.method_range(lines, "method f_fra__0(")
+        n = 0
+        for i in range(start + 1, end):
+            if "p_p__0" in lines[i] and lines[i].lstrip().startswith(("requires", "ensures")):
+                new = re.sub(r"(len\(member\([^()]*(?:\([^()]*\))*[^()]*, 1\)\) == )2\b", r"\g<1>3", lines[i]).replace("(j < 2)", "(j < 3)")
+                n += new != lines[i]
+                lines[i] = new
+        self.assertGreaterEqual(n, 6, n)
+        return lines
+
+    def test_lw2_the_combine_has_no_loaded_type_clause_a_verified_unit_with_three_colliding_types_is_clean(self):
+        """Audit round LW2, finding 1 (BLOCKING): `struct A { int n; int a[2]; }`, `struct B { int n; int b[3]; }`, `struct C { struct B *q; }`; `fra(struct A *p, struct C *c)` under `owns_range(p, 2)`,
+        `owns(*c)` and `owns(*c->q)`.  REAL text (the auditor's r3d_no_cross.c, both modes; verified, and clean under the fourth session's lint).  The rows of `p`'s group are read by A's table; two of them
+        name a pointer loaded from `c` (a liveness-amount assert and a framed read guard), whose type B never shares a run with A.  The first reading of question 433 required one run to hold both and refused
+        the group; the clause is withdrawn, and the group is cleared by A's run (the run of the type the entry names).  The twin below is the entry's own type's refusal: it is still live."""
+        for rel in self.R3D:
+            with self.subTest(rel=rel):
+                self.clean(rel)
+
+    def test_lw2_r3d_with_the_rows_of_p_restated_at_the_other_types_count_is_still_refused(self):
+        """The twin of the clean r3d text: `p`'s member-1 count restated from A's 2 to B's 3, the entry intact, is refused by A's own table (the run the entry names) in both modes."""
+        for rel in self.R3D:
+            with self.subTest(rel=rel):
+                mine = self.refused(rel, self.r3d_restated(rel), "its term's type witness names")
+                self.assertTrue(any("`struct_0_A`" in p for p in mine), mine[:2])
+
+    def test_admission_lw2_y3_a_dropped_entry_beside_scalar_matrices_lints_clean(self):
+        """ADMISSION, listed (audit round LW2, finding 2; question 440, for the owner; equal to the base lint): `struct A { int a[2]; int n; }`, `struct B { int b[3]; int n; }`, `fa`/`fb` under `owns`, and
+        local scalar matrices `int m2[2][2]`, `int m3[2][3]` beside them.  `alloc_arr_row_int_2` and `alloc_arr_row_int_3` state `len(member(loc(block_of(r), k), 0)) == 2` and `== 3` and the
+        question-380 reader pins its counts from every `alloc_*`; the ablation does not move row and matrix allocations, so `f_fa__0`'s rows (restated at B's 3, the entry dropped: the auditor's
+        M2_restated_dropped) read no table and need no entry.  REAL text of the auditor's y3 unit with those two edits.  The entry put back (M1) is refused: the rule is live and the admission is the dropped
+        entry only.  A later fix (perturbing those allocations, which would make a scalar matrix's group read a table that has no entry) notices here: this text then goes refused and this test is
+        replaced by the refusal."""
+        rel = "part_w/e1e2f_lw2_y3_m2_restated_dropped"
+        self.clean(rel)
+        lines = self.pair(rel)[0].split("\n")
+        i = self.head(lines, "method f_fa__0(")
+        twin = list(lines)
+        twin[i] += f" {self.TOKEN} p_p__0=struct_0_A"
+        self.refused(rel, twin, "its term's type witness names")
+
+    def test_admission_lw2_g1_a_structure_globals_group_restated_consistently_lints_clean(self):
+        """ADMISSION, listed (audit round LW2, finding 3; question 439, for the owner; equal to the base lint): `struct P { int n; int a[3]; }` and a zero-filled `static struct P gp;`.  REAL text of the
+        auditor's g1_one_type_global.c with `GB_gp__0`'s group in `program_start` restated CONSISTENTLY at 4 cells (its length fact and the four `(k < 4)` rows together; the entry intact): the rules of
+        decision 0063 item 9 tie the rows to the length fact, not the fact to the entry's type, so it is lint clean.  `program_start`'s `ensures` are assumed, so this accepts text that would make
+        `gp.a[3]` verify.  The fact alone, or the rows alone, is refused (the second half of the test).  A later fix notices here."""
+        rel = "part_w/e1e2f_lw2_g1_gp_at_4"
+        self.clean(rel)
+        lines = self.pair(rel)[0].split("\n")
+        start, end = self.method_range(lines, "method program_start")
+        facts = [i for i in range(start, end) if "len(member(loc(GB_gp__0(), 0), 1)) == 4" in lines[i]]
+        self.assertEqual(len(facts), 1, facts)
+        fact = "len(member(loc(GB_gp__0(), 0), 1)) == 4"
+
+        def restated(fact_at, rows_at):
+            twin = list(lines)
+            for i in range(start, end):
+                if i == facts[0]:
+                    twin[i] = twin[i].replace(fact, fact.replace("== 4", f"== {fact_at}"))
+                elif "GB_gp__0" in twin[i] and "forall" in twin[i]:
+                    twin[i] = twin[i].replace("(k < 4)", f"(k < {rows_at})")
+            return "\n".join(twin)
+
+        # the structure's own count (3), fact and rows together: the unit as the lowering wrote it
+        self.assertEqual(self.problems(restated(3, 3), self.pair(rel)[1]), [])
+        # the fact alone or the rows alone: refused by the trusted start's own rule (decision 0041 item 4)
+        for fact_at, rows_at in ((3, 4), (4, 3)):
+            with self.subTest(fact=fact_at, rows=rows_at):
+                probs = self.problems(restated(fact_at, rows_at), self.pair(rel)[1])
+                self.assertTrue(any("is not the trusted start of decision 0041 item 4" in p for p in probs), probs[:2])
+
+    def test_430_a_group_rooted_at_a_pure_functions_formal_that_reads_a_table_is_refused_and_takes_no_entry(self):
+        """Question 430 (the advisor): a method named `pf_...` is built for a pure function (its definition check `__wf`), not from a C function's parameters; the lowering writes no witness on it
+        (the encoder refuses a structure pointer in a pure function until M4.5f1, and no real text has such a group: 0 of 236 `pf_` method groups over the W regeneration and the self-test's output
+        read a table).  Real text with the head renamed: the group of `p_p__0`, which reads B's table, is refused without an entry, and an entry on that head is refused for the head."""
+        rel = "part_w/e1e2w_declared_ranges"
+        text = self.pair(rel)[0]
+        head = "method f_fb__1__wf(p_p__0: Ref, p_n__1: Int, amt_0: Perm) // cerastes:struct-types p_p__0=struct_1_B"
+        self.assertIn(head, text)
+        dropped = text.replace(head, "method pf_fb__1__wf(p_p__0: Ref, p_n__1: Int, amt_0: Perm)")
+        probs = self.problems(dropped, self.pair(rel)[1])
+        self.assertTrue(any("the rows of `p_p__0` in `pf_fb__1__wf` are read under a structure type's table, and no type witness entry names" in p for p in probs), probs[:3])
+        kept = text.replace(head, head.replace("method f_fb__1__wf", "method pf_fb__1__wf"))
+        probs = self.problems(kept, self.pair(rel)[1])
+        self.assertTrue(any("stands only on the head of a method built from a C function's parameters" in p and "not on `pf_fb__1__wf`" in p for p in probs), probs[:3])
+
+    def test_433_a_row_that_loads_a_pointer_is_read_at_the_counts_of_the_type_its_field_names(self):
+        """Question 433 (the advisor): the row of a loaded pointer `<term>.v_ptr_struct_<T>` is read under T's table, never under any run.  REAL text `real_srange_two_receivers` (struct P { int n; int a[3]; } and
+        struct Q { int n; int a[2]; }: their member 1 collides, so the unit is judged once per table) with `f_two`'s row `requires p_p__0 != null` replaced by a row over a pointer loaded from
+        p's member 0: stated at Q's 2 it is clean (the field names Q), stated at P's 3 it is refused (the count of the OTHER declared type, which the previous lint, reading the union of the unit's counts,
+        accepted).  The row that states a fact of p AND loads a Q pointer is `test_admission_433_...`'s."""
+        rel = "part_e/real_srange_two_receivers"
+        lines = self.pair(rel)[0].split("\n")
+        k = next(i for i, l in enumerate(lines) if l == "  requires p_p__0 != null")
+        load = "len(member(loc(member(p_p__0, 0), 0).v_ptr_struct_1_Q, 1))"
+
+        def with_row(row):
+            twin = list(lines)
+            twin[k] = f"  requires {row}"
+            return twin
+
+        self.assertEqual(self.problems("\n".join(with_row(f"{load} == 2")), self.pair(rel)[1]), [])
+        self.refused(rel, with_row(f"{load} == 3"), "of the type `struct_1_Q` its term's type witness names", at=k + 1)
+        # the same row over a pointer loaded as a P: P's count is 3
+        pload = load.replace("struct_1_Q", "struct_0_P")
+        self.assertEqual(self.problems("\n".join(with_row(f"{pload} == 3")), self.pair(rel)[1]), [])
+        self.refused(rel, with_row(f"{pload} == 2"), "of the type `struct_0_P` its term's type witness names", at=k + 1)
+
+    def test_433_the_combine_clears_a_witnessed_group_by_the_run_of_its_entrys_type_only(self):
+        """The combine itself (question 433 without its loaded-type clause).  The weakening check of this change (the pinning removed: "any run clears") found NO real text that decides it: 88
+        restatements of a group at another count (rows only, and rows with their length facts; 2, 3 and 4 cells) over ten fixtures (the `e1e2w_*` units declared_ranges, defined_two_formals,
+        result_and_formal, globals_mixed, static_local_and_global, no_entry_pointer_to_pointer and the two global orders, `e1e2f_lw_y1_arrays_beside` and `e1e2f_lw2_r3d_no_cross`; `f_` methods and
+        `program_start`) are refused alike with and without the pinning, by the per-fact reader of question 380 and the row-to-fact tie.  So this is a unit test of `_lint_vpr_variants` over SCRIPTED
+        runs.  REAL text `e1e2w_declared_ranges` (A, B collide at member 1: two variants) with `f_fa__0`'s group of `p_p__0` (entry `struct_0_A`) given a problem in ONE run's report: in A's run it is
+        refused (the run the entry names does not clear it, though B's run is silent); in B's run only it is cleared (A's run, the entry's, finds nothing).  Without the pinning the first would pass:
+        question 405's shape."""
+        rel = "part_w/e1e2w_declared_ranges"
+        text, mp = self.pair(rel)
+        src = lv.split_source(text)
+        decls = lv.declarations(src)
+        variants = lv._allocation_variants(src, decls)
+        self.assertEqual(len(variants), 2, variants)
+        run_a = next(i for i, v in enumerate(variants) if "struct_0_A" in v)
+        lines = text.split("\n")
+        start, end = self.method_range(lines, "method f_fa__0(")
+        row = next(i for i in range(start + 1, end) if lines[i].lstrip().startswith("requires") and lv._receiver_of_line(src.code[i]) == "p_p__0" and "forall" in lines[i])
+        problem = f"t.vpr:{row + 1}: scripted problem"
+
+        def judged(problem_in_run):
+            reports = [[problem] if i == problem_in_run else [] for i in range(len(variants))]
+            with mock.patch.object(lv, "_lint_vpr_once", side_effect=reports):
+                return lv._lint_vpr_variants(text, mp, "t.vpr", "t.vpr.map")
+
+        self.assertEqual(judged(run_a), [problem], "the run of the entry's type reported the group and another run's silence cleared it")
+        self.assertEqual(judged(1 - run_a), [], "a problem only in another type's run refused a group that its own type's run clears")
+
+    def test_admission_433_one_row_over_p_and_a_loaded_q_pointer_is_read_fact_by_fact(self):
+        """ADMISSION, listed (the combine of question 433 without its loaded-type clause, audit round LW2; EQUAL TO THE BASE LINT, which accepts every row below that this lint accepts).  The same REAL text
+        as `test_433_...` with `f_two`'s row replaced by ONE row that states a fact of p (a `struct P`, member 1: 3 cells) and loads a Q pointer from p's member 0 (member 1: 2 cells).  The clause's
+        first reading refused it whole ("no single table's run holds them all": P and Q collide, so no run holds both).  Now its facts are read one by one at their own term's type (the per-fact reader
+        of question 380: p's by its entry, the loaded pointer's by its field), so the row stated rightly is CLEAN, and each fact stated at the other type's count is refused.  The group's other lines are
+        read in P's run (the entry's type): a loaded pointer's lines outside a length fact are not read at its own type's table (loaded pointers are outside Part W: this is the listed admission; a
+        later rule that reads a loaded pointer's lines at its type notices here)."""
+        rel = "part_e/real_srange_two_receivers"
+        lines = self.pair(rel)[0].split("\n")
+        k = next(i for i, l in enumerate(lines) if l == "  requires p_p__0 != null")
+        load = "len(member(loc(member(p_p__0, 0), 0).v_ptr_struct_1_Q, 1))"
+
+        def with_row(row):
+            twin = list(lines)
+            twin[k] = f"  requires {row}"
+            return twin
+
+        self.assertEqual(self.problems("\n".join(with_row(f"(len(member(p_p__0, 1)) == 3) && ({load} == 2)")), self.pair(rel)[1]), [])
+        self.refused(rel, with_row(f"(len(member(p_p__0, 1)) == 3) && ({load} == 3)"), "of the type `struct_1_Q` its term's type witness names", at=k + 1)
+        self.refused(rel, with_row(f"(len(member(p_p__0, 1)) == 2) && ({load} == 2)"), "of the type `struct_0_P` its term's type witness names", at=k + 1)
+
+    def test_admission_a_nested_members_count_is_read_as_the_outer_types_count(self):
+        """ADMISSION, listed (reported as an open point of Part W, not built): the question-380 reader keys the allocations' facts by (member index, count) with no member PATH, so a count of a structure NESTED in
+        the witnessed root's type is a count of the root's type.  REAL text (the W regeneration of tests/memory/array_rows_struct_elem_member_copy.c): `f_through_pointer__1__wf`'s well-formedness fact of
+        `p`, a `struct T { struct W v[2]; int k; }` (member 0: 2 cells; W's own member 0 is `a[4]`): `len(member(p, 0)) == 2` restated as 4, W's count nested in T, lints clean; a count that NO type
+        states (5) is refused, which shows the reader is live and the key is the cause."""
+        rel = "part_w/e1e2f_nested_member_counts"
+        self.clean(rel)
+        lines = self.pair(rel)[0].split("\n")
+        i = self.head(lines, "method f_through_pointer__1__wf") + 1
+        k = next(n for n in range(i, len(lines)) if "(len(member(p_p__0, 0)) == 2) && (forall" in lines[n])
+        # the mutant is the battery's: every count 2 of that one row (the fact and the quantifier's bound `(k < 2)` that the fact is tied to) restated, nothing else
+        for count, clean in ((4, True), (5, False)):
+            twin = list(lines)
+            twin[k] = twin[k].replace("== 2", f"== {count}").replace("(k < 2)", f"(k < {count})")
+            probs = self.problems("\n".join(twin), self.pair(rel)[1])
+            self.assertEqual(not probs, clean, (count, probs[:2]))
+            if not clean:
+                self.assertTrue(any(p.startswith(f"t.vpr:{k + 1}:") and "len(member(<term>, 0)) == 5" in p for p in probs), probs[:2])
+
+    def test_a_pointer_to_a_pointer_formal_has_no_entry_and_stays_clean(self):
+        """Record 0064 item 17: a `struct S **` formal gets no entry (its rows reach the structure through a load whose field names the type)."""
+        rel = "part_w/e1e2w_no_entry_pointer_to_pointer"
+        text = self.pair(rel)[0]
+        self.assertNotIn("p_pp", "".join(l for l in text.split("\n") if "struct-types" in l))
+        self.clean(rel)
+
+    def test_a_witness_on_the_other_head_of_a_group_does_not_entitle_it(self):
+        """The entry of `f_fa__0` entitles `f_fa__0`'s group only: the witness is read from the method's own head, so `fb`'s group with its entry dropped is refused although `fa`'s head names p."""
+        rel = "part_w/e1e2w_declared_ranges"
+        lines = self.pair(rel)[0].split("\n")
+        i = self.head(lines, "method f_fb__1(")
+        lines[i] = self.drop_entries(lines, i)
+        self.assertIn("p_p__0=struct_0_A", "\n".join(l for l in lines if l.startswith("method f_fa__0(")))
+        self.refused(rel, lines, "no type witness entry names `p_p__0`")
+
 
 if __name__ == "__main__":
     unittest.main()

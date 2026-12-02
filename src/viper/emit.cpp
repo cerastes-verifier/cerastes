@@ -381,6 +381,11 @@ void method(Printer& p, const low::LMethod& m)
         }
         head += ")";
     }
+    if (!m.head_comment.empty())
+    {
+        // record 0064 item 17: the type witness ends the head line (it adds no line, so no position map moves)
+        head += " // " + m.head_comment;
+    }
     p.line(0, head);
     for (const std::string& t : m.tags)
     {

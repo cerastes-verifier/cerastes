@@ -1,0 +1,37 @@
+31	not.wellformed	internal	g1_one_type_global.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+31	postcondition.violated	internal	g1_one_type_global.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+32	not.wellformed	internal	g1_one_type_global.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+32	postcondition.violated	internal	g1_one_type_global.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+33	not.wellformed	internal	g1_one_type_global.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+33	postcondition.violated	internal	g1_one_type_global.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+34	not.wellformed	internal	g1_one_type_global.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+34	postcondition.violated	internal	g1_one_type_global.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+35	not.wellformed	internal	g1_one_type_global.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+35	postcondition.violated	internal	g1_one_type_global.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+36	not.wellformed	internal	g1_one_type_global.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+36	postcondition.violated	internal	g1_one_type_global.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+37	not.wellformed	internal	g1_one_type_global.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+37	postcondition.violated	internal	g1_one_type_global.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+42	not.wellformed	internal	g1_one_type_global.c	9	17	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+42	postcondition.violated	internal	g1_one_type_global.c	9	17	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+43	not.wellformed	internal	g1_one_type_global.c	9	17	internal check: well-formedness of the trusted contract of program_start for `gp`
+43	postcondition.violated	internal	g1_one_type_global.c	9	17	internal check: Silicon's own check of the trusted contract of program_start for `gp`
+44	not.wellformed	internal	g1_one_type_global.c	9	17	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+44	postcondition.violated	internal	g1_one_type_global.c	9	17	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+45	not.wellformed	internal	g1_one_type_global.c	9	17	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+45	postcondition.violated	internal	g1_one_type_global.c	9	17	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+46	not.wellformed	internal	g1_one_type_global.c	9	17	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+46	postcondition.violated	internal	g1_one_type_global.c	9	17	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+47	not.wellformed	internal	g1_one_type_global.c	9	17	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+47	postcondition.violated	internal	g1_one_type_global.c	9	17	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+52	not.wellformed	internal	g1_one_type_global.c	11	5	internal check: well-formedness of the contract of `main`
+52	postcondition.violated	internal	g1_one_type_global.c	11	5	internal check: Silicon's own check of the postcondition of `main`
+55	call.precondition	internal	g1_one_type_global.c	11	5	internal check: Silicon's own check of the call of program_start
+56	assert.failed	out-of-bounds	g1_one_type_global.c	13	22	reads `gp.a[2]`, whose index may be outside `gp.a`
+57	assert.failed	permission	g1_one_type_global.c	13	22	reads `gp.a[2]` without owning it: `main` needs `reads(gp.a[2])` or `owns(gp.a[2])` in its contract
+58	assert.failed	uninitialized	g1_one_type_global.c	13	22	`gp.a[2]` may be read here before it is given a value
+59	assert.failed	check	g1_one_type_global.c	13	31	this `check` may not hold
+60	assert.failed	out-of-bounds	g1_one_type_global.c	14	14	reads `gp.a[2]`, whose index may be outside `gp.a`
+61	assert.failed	permission	g1_one_type_global.c	14	14	reads `gp.a[2]` without owning it: `main` needs `reads(gp.a[2])` or `owns(gp.a[2])` in its contract
+62	assert.failed	uninitialized	g1_one_type_global.c	14	14	`gp.a[2]` may be read here before it is given a value
+65	assert.failed	missing-return	g1_one_type_global.c	15	1	control may reach the end of `main` without returning a value

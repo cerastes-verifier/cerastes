@@ -1,0 +1,90 @@
+32	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+32	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+33	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+33	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+34	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+35	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+35	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+36	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+36	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+37	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+37	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+38	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+38	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+43	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+43	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+44	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+44	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+45	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+45	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+46	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+46	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+47	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+47	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+48	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+48	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+49	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+49	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+55	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `id`
+56	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `id`
+57	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+58	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+59	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+60	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+61	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+62	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+63	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+64	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+65	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+66	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+67	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+68	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+69	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+70	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+71	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+72	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+73	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `id`
+74	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `id`
+74	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the postcondition of `id`
+75	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `id`
+75	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the postcondition of `id`
+76	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+76	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+77	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+77	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+78	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+78	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+79	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+79	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+80	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+80	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+81	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+81	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+82	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+82	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+83	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+83	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+84	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+84	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+85	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+85	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+86	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+86	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+87	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+87	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+88	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+88	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+89	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+89	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+90	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+90	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+91	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+91	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+92	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+92	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+93	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `id`
+93	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `id`
+98	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `id (well-formedness)`
+99	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `id (well-formedness)`
+100	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `id (well-formedness)`

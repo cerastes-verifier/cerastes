@@ -1,0 +1,240 @@
+30	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+31	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+32	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+33	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+34	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+35	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+36	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+37	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+38	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+38	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+39	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+39	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+40	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+40	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+41	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+41	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+42	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+42	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+43	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+43	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+44	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+44	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+45	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+45	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+50	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+50	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+51	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+51	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+52	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+52	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+53	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+53	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+54	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+54	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+55	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+55	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+56	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+56	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+61	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+61	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+62	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+62	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+63	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+63	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+64	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+64	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+65	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+65	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+66	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+66	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+67	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+67	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+68	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+68	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+69	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+69	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+70	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+70	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+71	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+71	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	13	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+76	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	18	5	internal check: well-formedness of the contract of `member_copy`
+76	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	18	5	internal check: Silicon's own check of the postcondition of `member_copy`
+77	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	19	5	internal check: well-formedness of the contract of `member_copy`
+77	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	19	5	internal check: Silicon's own check of the postcondition of `member_copy`
+95	call.precondition	internal	tests/memory/array_rows_struct_elem_member_copy.c	21	12	internal check: Silicon's own check of the allocation of `t`
+97	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	22	7	writes `t.k` without owning it: the object it points to may have ended
+100	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	23	12	writes `t.v[0]`, whose index may be outside `t.v`
+102	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	23	12	writes `t.v[0].n` without owning it: the object it points to may have ended
+105	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	24	15	reads `t.v[0]`, whose index may be outside `t.v`
+106	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	24	15	writes `a[0]`, whose index may be outside `t.v[0].a`
+108	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	24	15	writes `a[0]` without owning it: the object it points to may have ended
+111	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	25	15	reads `t.v[0]`, whose index may be outside `t.v`
+112	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	25	15	writes `a[1]`, whose index may be outside `t.v[0].a`
+114	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	25	15	writes `a[1]` without owning it: the object it points to may have ended
+117	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	26	15	reads `t.v[0]`, whose index may be outside `t.v`
+118	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	26	15	writes `a[2]`, whose index may be outside `t.v[0].a`
+120	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	26	15	writes `a[2]` without owning it: the object it points to may have ended
+123	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	27	15	reads `t.v[0]`, whose index may be outside `t.v`
+124	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	27	15	writes `a[3]`, whose index may be outside `t.v[0].a`
+126	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	27	15	writes `a[3]` without owning it: the object it points to may have ended
+129	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	28	10	reads `t.v[0]`, whose index may be outside `t.v`
+130	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	28	10	reads `t.v[0].n` without owning it: the object it points to may have ended
+131	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_member_copy.c	28	10	`t.v[0].n` may be read here before it is given a value
+133	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	28	10	writes `t.v[1]`, whose index may be outside `t.v`
+135	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	28	10	writes `t.v[1].n` without owning it: the object it points to may have ended
+138	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	28	10	reads `t.v[1]`, whose index may be outside `t.v`
+139	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	28	10	reads `t.v[0]`, whose index may be outside `t.v`
+144	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	28	10	copies `t.v[0].a`, whose elements the function may not hold (a callee may have kept them)
+145	assert.failed[insufficient.permission]	permission	tests/memory/array_rows_struct_elem_member_copy.c	28	10	copies `t.v[0].a`, whose elements the function may not hold (a callee may have kept them)
+146	assert.failed[insufficient.permission]	permission	tests/memory/array_rows_struct_elem_member_copy.c	28	10	copies `t.v[0].a`, whose elements the function may not hold (a callee may have kept them)
+147	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_member_copy.c	28	10	copies `t.v[0]`, whose member `t.v[0].a` may hold an element without a value
+148	assert.failed[insufficient.permission]	permission	tests/memory/array_rows_struct_elem_member_copy.c	28	10	writes `t.v[1].a` without owning every element of it: the object it belongs to may have ended
+149	assert.failed[insufficient.permission]	permission	tests/memory/array_rows_struct_elem_member_copy.c	28	10	writes `t.v[1].a` without owning every element of it: the object it belongs to may have ended
+150	assert.failed	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: the two arrays of a copy are distinct blocks
+151	call.precondition	internal	tests/memory/array_rows_struct_elem_member_copy.c	28	10	internal check: Silicon's own check of the copy of an array member
+152	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	29	18	reads `t.v[1]`, whose index may be outside `t.v`
+153	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	29	18	reads `a[2]`, whose index may be outside `t.v[1].a`
+154	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	29	18	reads `a[2]` without owning it: the object it points to may have ended
+155	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_member_copy.c	29	18	`a[2]` may be read here before it is given a value
+156	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	29	30	reads `t.v[1]`, whose index may be outside `t.v`
+157	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	29	30	reads `t.v[1].n` without owning it: the object it points to may have ended
+158	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_member_copy.c	29	30	`t.v[1].n` may be read here before it is given a value
+159	assert.failed	overflow	tests/memory/array_rows_struct_elem_member_copy.c	29	22	signed `int` addition may overflow
+161	assert.failed	lifetime	tests/memory/array_rows_struct_elem_member_copy.c	29	3	the address of `t.k` may still be in use when its lifetime ends
+163	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_member_copy.c	29	3	the address of an element of `t.v` may still be in use when its lifetime ends
+164	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_member_copy.c	29	3	the address of an element of `t.v` may still be in use when its lifetime ends
+165	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_member_copy.c	29	3	the address of an element of `t.v` may still be in use when its lifetime ends
+166	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_member_copy.c	29	3	the address of an element of `t.v` may still be in use when its lifetime ends
+167	assert.failed	lifetime	tests/memory/array_rows_struct_elem_member_copy.c	29	3	the address of `t` may still be in use when its lifetime ends
+174	assert.failed	postcondition	tests/memory/array_rows_struct_elem_member_copy.c	29	3	the postcondition of `member_copy` may not hold	tests/memory/array_rows_struct_elem_member_copy.c:19:this is the postcondition
+176	assert.failed	lifetime	tests/memory/array_rows_struct_elem_member_copy.c	30	1	the address of `t.k` may still be in use when its lifetime ends
+178	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_member_copy.c	30	1	the address of an element of `t.v` may still be in use when its lifetime ends
+179	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_member_copy.c	30	1	the address of an element of `t.v` may still be in use when its lifetime ends
+180	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_member_copy.c	30	1	the address of an element of `t.v` may still be in use when its lifetime ends
+181	assert.failed[insufficient.permission]	lifetime	tests/memory/array_rows_struct_elem_member_copy.c	30	1	the address of an element of `t.v` may still be in use when its lifetime ends
+182	assert.failed	lifetime	tests/memory/array_rows_struct_elem_member_copy.c	30	1	the address of `t` may still be in use when its lifetime ends
+189	assert.failed	missing-return	tests/memory/array_rows_struct_elem_member_copy.c	30	1	control may reach the end of `member_copy` without returning a value
+195	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	32	5	internal check: well-formedness of the contract of `through_pointer`
+196	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	32	5	internal check: well-formedness of the contract of `through_pointer`
+197	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+198	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+199	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+200	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+201	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+202	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+203	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+204	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+205	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+206	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+207	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+208	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+209	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+210	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+211	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+212	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+213	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+214	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+215	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+216	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+217	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+218	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+219	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	33	5	internal check: well-formedness of the contract of `through_pointer`
+220	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	32	5	internal check: well-formedness of the contract of `through_pointer`
+220	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	32	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+221	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+221	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+222	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+222	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+223	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+223	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+224	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+224	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+225	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+225	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+226	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+226	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+227	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+227	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+228	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+228	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+229	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+229	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+230	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+230	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+231	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+231	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+232	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+232	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+233	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+233	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+234	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+234	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+235	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+235	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+236	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+236	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+237	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+237	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+238	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+238	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+239	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+239	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+240	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+240	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+241	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+241	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+242	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+242	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+243	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+243	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+244	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: well-formedness of the contract of `through_pointer`
+244	postcondition.violated	internal	tests/memory/array_rows_struct_elem_member_copy.c	34	5	internal check: Silicon's own check of the postcondition of `through_pointer`
+256	assert.failed	null-dereference	tests/memory/array_rows_struct_elem_member_copy.c	36	11	dereferences `p`, which may be null
+257	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	36	11	reads `p->v[0]`, whose index may be outside `p->v`
+258	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	36	11	reads `p->v[0].n` without owning it: the object it points to may have ended
+259	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_member_copy.c	36	11	`p->v[0].n` may be read here before it is given a value
+261	assert.failed	null-dereference	tests/memory/array_rows_struct_elem_member_copy.c	36	11	dereferences `p`, which may be null
+262	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	36	11	writes `p->v[1]`, whose index may be outside `p->v`
+264	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	36	11	writes `p->v[1].n` without owning it: the object it points to may have ended
+267	assert.failed	null-dereference	tests/memory/array_rows_struct_elem_member_copy.c	36	11	dereferences `p`, which may be null
+268	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	36	11	reads `p->v[1]`, whose index may be outside `p->v`
+269	assert.failed	null-dereference	tests/memory/array_rows_struct_elem_member_copy.c	36	11	dereferences `p`, which may be null
+270	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	36	11	reads `p->v[0]`, whose index may be outside `p->v`
+275	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	36	11	copies `p->v[0].a`, whose elements the function may not hold (a callee may have kept them)
+276	assert.failed[insufficient.permission]	permission	tests/memory/array_rows_struct_elem_member_copy.c	36	11	copies `p->v[0].a`, whose elements the function may not hold (a callee may have kept them)
+277	assert.failed[insufficient.permission]	permission	tests/memory/array_rows_struct_elem_member_copy.c	36	11	copies `p->v[0].a`, whose elements the function may not hold (a callee may have kept them)
+278	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_member_copy.c	36	11	copies `p->v[0]`, whose member `p->v[0].a` may hold an element without a value
+279	assert.failed[insufficient.permission]	permission	tests/memory/array_rows_struct_elem_member_copy.c	36	11	writes `p->v[1].a` without owning every element of it: the object it belongs to may have ended
+280	assert.failed[insufficient.permission]	permission	tests/memory/array_rows_struct_elem_member_copy.c	36	11	writes `p->v[1].a` without owning every element of it: the object it belongs to may have ended
+282	assert.failed	internal	tests/memory/array_rows_struct_elem_member_copy.c	36	11	internal check: the two arrays of a copy are distinct blocks
+283	call.precondition	internal	tests/memory/array_rows_struct_elem_member_copy.c	36	11	internal check: Silicon's own check of the copy of an array member
+285	assert.failed	null-dereference	tests/memory/array_rows_struct_elem_member_copy.c	37	19	dereferences `p`, which may be null
+286	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	37	19	reads `p->v[1]`, whose index may be outside `p->v`
+287	assert.failed	out-of-bounds	tests/memory/array_rows_struct_elem_member_copy.c	37	19	reads `a[2]`, whose index may be outside `p->v[1].a`
+288	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	37	19	reads `a[2]` without owning it: the object it points to may have ended
+289	assert.failed	uninitialized	tests/memory/array_rows_struct_elem_member_copy.c	37	19	`a[2]` may be read here before it is given a value
+291	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	37	3	returns without owning `*p`, which its contract promises	tests/memory/array_rows_struct_elem_member_copy.c:34:this is the postcondition
+292	assert.failed	internal	tests/memory/array_rows_struct_elem_member_copy.c	37	3	internal check: WF of a pointer parameter
+293	assert.failed	internal	tests/memory/array_rows_struct_elem_member_copy.c	37	3	internal check: a pointer parameter points into its block
+294	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	37	3	returns without owning `*p`, which its contract promises	tests/memory/array_rows_struct_elem_member_copy.c:34:this is the postcondition
+295	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	37	3	returns without owning `*p`, which its contract promises	tests/memory/array_rows_struct_elem_member_copy.c:34:this is the postcondition
+296	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	37	3	returns without owning `*p`, which its contract promises	tests/memory/array_rows_struct_elem_member_copy.c:34:this is the postcondition
+297	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	37	3	returns without owning `*p`, which its contract promises	tests/memory/array_rows_struct_elem_member_copy.c:34:this is the postcondition
+298	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	37	3	returns without owning `*p`, which its contract promises	tests/memory/array_rows_struct_elem_member_copy.c:34:this is the postcondition
+300	assert.failed[insufficient.permission]	permission	tests/memory/array_rows_struct_elem_member_copy.c	37	3	returns without owning `p->v`, which its contract promises	tests/memory/array_rows_struct_elem_member_copy.c:34:this is the postcondition
+301	assert.failed[insufficient.permission]	permission	tests/memory/array_rows_struct_elem_member_copy.c	37	3	returns without owning `p->v`, which its contract promises	tests/memory/array_rows_struct_elem_member_copy.c:34:this is the postcondition
+302	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	37	3	returns without owning `p->v`, which its contract promises	tests/memory/array_rows_struct_elem_member_copy.c:34:this is the postcondition
+303	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	37	3	returns without owning `p->v`, which its contract promises	tests/memory/array_rows_struct_elem_member_copy.c:34:this is the postcondition
+304	assert.failed[insufficient.permission]	permission	tests/memory/array_rows_struct_elem_member_copy.c	37	3	returns without owning `p->v`, which its contract promises	tests/memory/array_rows_struct_elem_member_copy.c:34:this is the postcondition
+305	assert.failed[insufficient.permission]	permission	tests/memory/array_rows_struct_elem_member_copy.c	37	3	returns without owning `p->v`, which its contract promises	tests/memory/array_rows_struct_elem_member_copy.c:34:this is the postcondition
+306	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	37	3	returns without owning `p->v`, which its contract promises	tests/memory/array_rows_struct_elem_member_copy.c:34:this is the postcondition
+307	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	37	3	returns without owning `p->v`, which its contract promises	tests/memory/array_rows_struct_elem_member_copy.c:34:this is the postcondition
+308	assert.failed	postcondition	tests/memory/array_rows_struct_elem_member_copy.c	37	3	the postcondition of `through_pointer` may not hold	tests/memory/array_rows_struct_elem_member_copy.c:34:this is the postcondition
+310	assert.failed	missing-return	tests/memory/array_rows_struct_elem_member_copy.c	38	1	control may reach the end of `through_pointer` without returning a value
+316	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	18	5	internal check: well-formedness of the contract of `member_copy (well-formedness)`
+324	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	32	5	internal check: well-formedness of the contract of `through_pointer (well-formedness)`
+325	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	32	5	internal check: well-formedness of the contract of `through_pointer (well-formedness)`
+326	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	32	5	internal check: well-formedness of the contract of `through_pointer (well-formedness)`
+327	not.wellformed	internal	tests/memory/array_rows_struct_elem_member_copy.c	32	5	internal check: well-formedness of the contract of `through_pointer (well-formedness)`
+330	assert.failed	permission	tests/memory/array_rows_struct_elem_member_copy.c	34	60	the contract of `through_pointer` reads `p->v[0].a[2]` without owning it

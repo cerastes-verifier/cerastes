@@ -51,7 +51,7 @@ method program_start()
 
 // C/C++ function `free`
 // cerastes:trusted-contract vlibc: free ends the allocation; typed view: one struct SA, decision 0047
-method f_free__0(p_ptr__0: Ref)
+method f_free__0(p_ptr__0: Ref) // cerastes:struct-types p_ptr__0=struct_0_SA
   requires (len(GB_g__0()) == 1) && (lvloc(GB_g__0()) == loc(GB_g__0(), (-2)))
   requires ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))) && (((p_ptr__0 != null) && (offset_of(p_ptr__0) < len(block_of(p_ptr__0)))) ==> ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 4)))
   requires (!(p_ptr__0 == null)) ==> ((((((((((((((p_ptr__0 != null) && ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0)))))) && (offset_of(p_ptr__0) == 0)) && acc(loc(block_of(p_ptr__0), (-1)).tok)) && loc(block_of(p_ptr__0), (-1)).tok) && (lvloc(block_of(p_ptr__0)) == loc(block_of(p_ptr__0), (-2)))) && acc(lvloc(block_of(p_ptr__0)).lv)) && ((len(block_of(p_ptr__0)) == 1) && ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 4)))) && acc(loc(member(p_ptr__0, 0), 0).v_int)) && acc(loc(member(p_ptr__0, 0), 0).d_int)) && (loc(member(p_ptr__0, 0), 0).d_int ==> (((-2147483648) <= loc(member(p_ptr__0, 0), 0).v_int) && (loc(member(p_ptr__0, 0), 0).v_int <= 2147483647)))) && (forall k: Int :: { loc(member(p_ptr__0, 1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(member(p_ptr__0, 1), k).v_int))) && (forall k: Int :: { loc(member(p_ptr__0, 1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(member(p_ptr__0, 1), k).d_int))) && (forall k: Int :: { loc(member(p_ptr__0, 1), k) } ((0 <= k) && (k < 4)) ==> (loc(member(p_ptr__0, 1), k).d_int ==> (((-2147483648) <= loc(member(p_ptr__0, 1), k).v_int) && (loc(member(p_ptr__0, 1), k).v_int <= 2147483647)))))
@@ -330,7 +330,7 @@ method f_f__1(amt_0: Perm)
 }
 
 // well-formedness of the contract of C/C++ function `free`
-method f_free__0__wf(p_ptr__0: Ref)
+method f_free__0__wf(p_ptr__0: Ref) // cerastes:struct-types p_ptr__0=struct_0_SA
   requires (len(GB_g__0()) == 1) && (lvloc(GB_g__0()) == loc(GB_g__0(), (-2)))
   requires ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))) && (((p_ptr__0 != null) && (offset_of(p_ptr__0) < len(block_of(p_ptr__0)))) ==> ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 4)))
   decreases

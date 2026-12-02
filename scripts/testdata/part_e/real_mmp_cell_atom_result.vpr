@@ -80,14 +80,14 @@ method f_g__0() returns (res: Int)
 
 // C/C++ function `mk`
 // cerastes:trusted-contract declared here, defined in another unit
-method f_mk__1() returns (res: Ref, out_0: Perm)
+method f_mk__1() returns (res: Ref, out_0: Perm) // cerastes:struct-types res=struct_0_U
   ensures ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> (((len(member(res, 0)) == 1) && (len(member(res, 1)) == 2)) && (forall k: Int :: { loc(member(res, 1), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(member(res, 1), k), 0)) == 3))))
   ensures (none < out_0) && (out_0 <= write)
   ensures ((((res != null) && (((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> (((len(member(res, 0)) == 1) && (len(member(res, 1)) == 2)) && (forall k: Int :: { loc(member(res, 1), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(member(res, 1), k), 0)) == 3)))))) && (offset_of(res) < len(block_of(res)))) && ((none < out_0) && ((acc(loc(member(res, 0), 0).v_int) && acc(loc(member(res, 0), 0).d_int)) && acc(lvloc(block_of(loc(member(res, 0), 0))).lv, out_0)))) && (loc(member(res, 0), 0).d_int && (((-2147483648) <= loc(member(res, 0), 0).v_int) && (loc(member(res, 0), 0).v_int <= 2147483647)))
   decreases _
 
 // well-formedness of the contract of C/C++ function `mk`
-method f_mk__1__wf(res: Ref)
+method f_mk__1__wf(res: Ref) // cerastes:struct-types res=struct_0_U
   requires ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> (((len(member(res, 0)) == 1) && (len(member(res, 1)) == 2)) && (forall k: Int :: { loc(member(res, 1), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(member(res, 1), k), 0)) == 3))))
   decreases
 {

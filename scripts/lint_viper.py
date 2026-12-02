@@ -2173,7 +2173,19 @@ def member_sarr_global_group(clauses: list[tuple[str, int, str]], i: int, end: i
     return j, (g, n, ptr_suffix or suffixes[leaves[0]], targets, key, frozenset((lf, suffixes[lf]) for lf in leaves)), []
 
 
+_GB_ROOT_RE = re.compile(r"(GB_[\w$']+)\(\)")
+
+
 def lint_globals(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> tuple[bool, list[str] | None]:
+    """`program_start`'s rows and the global facts of every method (`_lint_globals_rows`); a group of rows is read under the tables of the structure type that `program_start`'s head
+    names for its global (record 0064 item 17), and the run's own tables are back when it is done."""
+    try:
+        return _lint_globals_rows(src, decls, add)
+    finally:
+        _restore_tables(_DEFAULT_TABLES)
+
+
+def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> tuple[bool, list[str] | None]:
     ok_domains = [d for d in decls if d.kind == "domain" and lint_domain(src, d, lambda _l, _w: None)]
     in_domain: set[int] = set()
     for d in ok_domains:
@@ -2233,6 +2245,9 @@ def lint_globals(src: Source, decls: list[Decl], add: Callable[[int, str], None]
                 _k, ln, text = clauses[at]
                 at += 1
                 row = norm_viper(text)
+                root_match = _GB_ROOT_RE.search(row)
+                root_type = _GB_TABLE_TYPES.get(root_match.group(1)) if root_match is not None else None
+                _restore_tables(_tables_of_type(src, decls, root_type) if root_type is not None else _DEFAULT_TABLES)
                 if row.startswith("forall"):
                     # a structure global's array member of structures: its length facts are a clause of their own right after the global facts, and the
                     # member's row group follows the structure's cell row (decision 0064 item 9, as built in Part C2)
@@ -7914,10 +7929,31 @@ def bound_locals(src: Source, d: Decl, decls: list[Decl], gbs: set[str], arrays:
             assigns.setdefault(m.group("x"), []).append(norm_viper(m.group("rhs")))
     by_name = {e.name: e for e in decls if e.kind == "method"}
     formals = {*_formal_names(src, d), *(n for n, _t in method_results(src, d))}
-    member_counts = member_array_counts(counts if counts is not None else struct_array_counts(src, decls))
+    all_counts = counts if counts is not None else struct_array_counts(src, decls)
+    member_counts = member_array_counts(all_counts)
 
     roots = set(formals)
     single = {x: rhss[0] for x, rhss in assigns.items() if len(rhss) == 1}
+    # record 0064 item 17 (the type witness; question 405's shape in a bound local, Part W): the count of a local bound to a member of a chain whose root HAS a type witness entry (a formal or a
+    # result of an `f_*`/`pf_*` head, a global of `program_start`'s head, or a local that is exactly a copy of such a formal) is the one `alloc_<that type>` states at that member path and
+    # index, never any other allocation's.  Every other root keeps the union (`member_array_counts`)
+    gb_types = witness_global_types(src, decls)
+    alloc_types = struct_alloc_types(decls)
+
+    def witnessed_type(root: str) -> str | None:
+        seen: set[str] = set()
+        while root not in seen:
+            seen.add(root)
+            if (gm := re.fullmatch(r"loc\((GB_[\w$']+)\(\),0\)", root)) is not None:
+                return gb_types.get(gm.group(1))
+            if root in formals:
+                return witness_type_of(src, decls, gb_types, d.name, root) if d.name.startswith(_WITNESS_METHOD_PREFIXES) else None
+            if single.get(root) in formals:
+                root = single[root]
+                continue
+            return None
+        return None
+
     for x, rhs in single.items():
         am = ALLOC_CALL_RE.match(rhs)
         if (am and am.group("name") in by_name) or not rhs.startswith("loc("):
@@ -7978,7 +8014,17 @@ def bound_locals(src: Source, d: Decl, decls: list[Decl], gbs: set[str], arrays:
             else:
                 out[x] = (set(), f"`{bt[1]}` is not an array global (no row group of it in `program_start`)")
         elif member_counts.get(bt[2]):
-            out[x] = (member_counts[bt[2]], "")
+            wt = witnessed_type(bt[1])
+            if wt is None:
+                out[x] = (member_counts[bt[2]], "")  # a root no entry types (a local from an allocation, a call's result, a load, a formal with no entry): the union of the unit's counts, as before
+            elif wt not in alloc_types:
+                out[x] = (set(), f"`{bt[1]}` is typed `{wt}` by its type witness entry, and no `alloc_{wt}` method of the file declares it: the count of the rows of `{x}` has no allocation to be read from "
+                                 "(record 0064 item 17)")
+            elif bt[2] not in all_counts.get(wt, {}):
+                out[x] = (set(), f"no array member at {bt[2]} in `alloc_{wt}`, the type `{bt[1]}`'s type witness entry names: the count of the rows of `{x}` is the literal that allocation states "
+                                 "(record 0064 item 17)")
+            else:
+                out[x] = ({all_counts[wt][bt[2]]}, "")  # the count of the member in the ROOT'S OWN type's allocation (question 405's shape in a bound local)
             if flags_only is not None and len(rhss) == 1 and (cm := re.fullmatch(rf"loc\(member\((?P<s>{IDENT}),[0-9]+\),0\)", rhss[0])) is not None and cm.group("s") in slot_roots:
                 flags_only.add(x)
         else:
@@ -10876,13 +10922,19 @@ def _count_source_decl(d: Decl) -> bool:
 def _len_member_facts(norm: str, everywhere: bool = False) -> list[tuple[int, int]]:
     """(k, N) for each `len(member(<term>, k)) == N` with literal k and N in the normalized text `norm`, that stands before the line's first `forall` (a fact under a quantifier is the length
     fact of a range's or a block's elements, which `range_lens_members` and `lint_index_length_facts` tie to their own sources)."""
-    out: list[tuple[int, int]] = []
+    return [(k, n) for k, n, _term in _len_member_fact_terms(norm, everywhere)]
+
+
+def _len_member_fact_terms(norm: str, everywhere: bool = False) -> list[tuple[int, int, str]]:
+    """`_len_member_facts` with the `<term>` of each fact (the first argument of its `member(`), so that a fact is read at the counts of ITS OWN term's structure type."""
+    out: list[tuple[int, int, str]] = []
     cut = -1 if everywhere else norm.find("forall")
     for m in _LEN_MEMBER_RE.finditer(norm):
         if 0 <= cut < m.start():
             continue
         depth = 0
         comma = -1
+        first = -1
         j = m.end()
         while j < len(norm):
             c = norm[j]
@@ -10900,27 +10952,50 @@ def _len_member_facts(norm: str, everywhere: bool = False) -> list[tuple[int, in
         k = norm[comma + 1:j] if comma >= 0 else ""
         tail = re.match(r"\)\)==([0-9]+)(?![0-9\w$'])", norm[j:])
         if k.isdigit() and tail is not None:
-            out.append((int(k), int(tail.group(1))))
+            out.append((int(k), int(tail.group(1)), norm[m.end():comma] if comma >= 0 else ""))
     return out
 
 
 def lint_contract_length_counts(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
     """Question 380: every `len(member(<term>, k)) == N` with N other than 1 outside the unit's allocations is a (k, N) that some `alloc_*` or `zero_arr_*` method of the unit states (under a quantifier too: the allocations state them for their elements).  A fact under a quantifier of the line itself is not read."""
     pinned: set[tuple[int, int]] = set()
+    by_type: dict[str, set[tuple[int, int]]] = {}  # the facts of each structure type's own allocation
     for d in decls:
         if d.kind == "method" and d.name.startswith(_ALLOC_LIKE_PREFIXES):
             for ln in range(d.line, (d.end_line or d.line) + 1):
-                pinned.update(_len_member_facts(norm_viper(src.code[ln - 1]), True))
+                facts = _len_member_facts(norm_viper(src.code[ln - 1]), True)
+                pinned.update(facts)
+                if d.name.startswith(ALLOC_PREFIX) and STRUCT_ALLOC_RE.match(d.name[len(ALLOC_PREFIX):]):
+                    by_type.setdefault(d.name[len(ALLOC_PREFIX):], set()).update(facts)
     if not pinned:
         return  # the encoder emits an allocation stating the member lengths for every structure type of the unit (decision 0063 item 15), so real text with such a fact has its source; a hand-built text of one contract has none to tie to
+    gb_types = witness_global_types(src, decls)
+    # the facts of the allocations that are NOT a structure's own (arrays, rows, copies): a row over a root with a witness entry reads those and its own type's, never another structure's
+    others = set(pinned)
+    for t, facts in by_type.items():
+        others -= facts
     for d in decls:
         if d.kind != "method" or _count_source_decl(d):
             continue
+        witnessed = d.name.startswith(_WITNESS_METHOD_PREFIXES)
         for ln in range(d.line, (d.end_line or d.line) + 1):
-            for k, n in _len_member_facts(norm_viper(src.code[ln - 1])):
-                if n != 1 and (k, n) not in pinned:
-                    add(ln, f"`len(member(<term>, {k})) == {n}`: no allocation of the unit states {n} elements for a member {k} (question 380: a length fact of a contract is one of the "
-                            "unit's pinned allocations' own counts)")
+            code = norm_viper(src.code[ln - 1])
+            for k, n, term in _len_member_fact_terms(code):
+                allowed, t = pinned, None
+                if witnessed:
+                    # record 0064 item 17 (the type witness; question 405): the fact is read at the counts of the structure type of ITS OWN term, never of the line: a loaded pointer's type from its
+                    # field's suffix (the last load of the term), else the witnessed root's (a formal or result of this head, a global of `program_start`'s).  A term whose type no entry or field
+                    # gives (a local, a ghost `hv_...` formal, a root with no entry) keeps the union of the unit's counts, as before
+                    loads = re.findall(r"\.v_ptr_(struct_[0-9]+_[A-Za-z0-9_]+)", term)
+                    t = loads[-1] if loads else witness_type_of(src, decls, gb_types, d.name, _receiver_of_line(f"member({term}, 0)"))
+                    if t is not None and t in by_type:
+                        allowed = by_type[t] | others
+                    else:
+                        t = None
+                if n != 1 and (k, n) not in allowed:
+                    add(ln, f"`len(member(<term>, {k})) == {n}`: no allocation of the unit states {n} elements for a member {k}" +
+                        (f" of the type `{t}` its term's type witness names" if t is not None else "") +
+                        " (question 380: a length fact of a contract is one of the unit's pinned allocations' own counts)")
 
 
 def lint_body_index_rows(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
@@ -11050,6 +11125,286 @@ def lint_duplicate_quantified_clauses(src: Source, decls: list[Decl], add: Calla
                 seen[key] = n
 
 
+_TYPE_TABLE_NAMES = ("_MATRIX_PAIRS", "_MATRIX_CHAIN_PAIRS", "_SCALAR_ARRAY_COUNTS", "_SCALAR_ARRAY_FIELDS", "_ELEM_ARRAYS", "_ELEM_LEAVES")
+_GB_TABLE_TYPES: dict[str, str] = {}  # global (`GB_x`) -> the structure type its `program_start` head names (the type witness)
+_DEFAULT_TABLES: dict[str, object] = {}  # the tables of this run (`_ONLY_ALLOC`), restored after a group is read under another type's
+
+
+def _load_tables(src: Source, decls: list[Decl]) -> None:
+    """Read the unit's type-keyed tables under the filter `_ONLY_ALLOC` into the module's variables (every unit starts from empty ones)."""
+    global _MATRIX_PAIRS, _MATRIX_CHAIN_PAIRS, _SCALAR_ARRAY_COUNTS, _SCALAR_ARRAY_FIELDS, _GB_ARRAY_FIELDS, _ELEM_ARRAYS, _ELEM_LEAVES
+    _MATRIX_PAIRS = frozenset()  # the empty set first: the unit's own pairs are computed without the previous unit's
+    _shapes = matrix_member_shapes(src, decls)  # a set of pairs: the union over the allocations, no collision (the table keyed by type is `_ONLY_ALLOC`'s, for the two readers that drop a collided key)
+    _MATRIX_PAIRS = frozenset((k[0], n, m, t) for per in _shapes.values() for k, (n, m, t) in per.items() if len(k) == 1)  # reset for every unit
+    _MATRIX_CHAIN_PAIRS = frozenset((k, n, m, t) for per in _shapes.values() for k, (n, m, t) in per.items() if len(k) > 1)  # reset for every unit
+    _SCALAR_ARRAY_COUNTS, _SCALAR_ARRAY_FIELDS = {}, {}
+    _scalar_members = scalar_array_members(src, decls)  # reset for every unit
+    _SCALAR_ARRAY_COUNTS = {k: v[0] for k, v in _scalar_members.items()}
+    _SCALAR_ARRAY_FIELDS = {k: v[1] for k, v in _scalar_members.items()}
+    _GB_ARRAY_FIELDS = array_global_fields(src, decls)  # reset for every unit
+    _ELEM_ARRAYS, _ELEM_LEAVES = {}, {}
+    _ELEM_ARRAYS, _ELEM_LEAVES = element_array_members(src, decls)  # reset for every unit
+
+
+def _table_snapshot() -> dict[str, object]:
+    return {n: globals()[n] for n in _TYPE_TABLE_NAMES}
+
+
+def _restore_tables(snapshot: dict[str, object]) -> None:
+    globals().update(snapshot)
+
+
+def _table_state() -> dict[str, object]:
+    """Every module-level table a run of the lint leaves behind (the type-keyed tables, the global array fields, the witness's maps)."""
+    names = (*_TYPE_TABLE_NAMES, "_GB_ARRAY_FIELDS", "_GB_TABLE_TYPES", "_DEFAULT_TABLES")
+    return {n: globals()[n] for n in names}
+
+
+def _restore_table_state(state: dict[str, object]) -> None:
+    globals().update(state)
+
+
+_TYPE_TABLE_CACHE: dict[tuple[int, str], dict[str, object]] = {}
+
+
+def _tables_of_type(src: Source, decls: list[Decl], t: str) -> dict[str, object]:
+    """The tables a row group rooted at a global of the structure type `t` is read under (record 0064 item 17): the run's tables with `t`'s allocation deciding the keys that two
+    allocations state with two pairs (`_ONLY_ALLOC` = {t}).  Cached per unit (keyed by the identity of `src`)."""
+    key = (id(src), t)
+    if key not in _TYPE_TABLE_CACHE:
+        global _ONLY_ALLOC
+        keep_filter, keep = _ONLY_ALLOC, _table_snapshot()
+        gb_fields = globals()["_GB_ARRAY_FIELDS"]
+        try:
+            _ONLY_ALLOC = frozenset({t})
+            _load_tables(src, decls)
+            _TYPE_TABLE_CACHE[key] = _table_snapshot()
+        finally:
+            _ONLY_ALLOC = keep_filter
+            _restore_tables(keep)
+            globals()["_GB_ARRAY_FIELDS"] = gb_fields
+    return _TYPE_TABLE_CACHE[key]
+
+
+# ---------------------------------------------------------------------------
+# The type witness (record 0064 item 17, question 405; Part W)
+# ---------------------------------------------------------------------------
+
+WITNESS_TOKEN = "cerastes:struct-types"
+WITNESS_ENTRY_RE = re.compile(r"^(?P<root>[A-Za-z_$][\w$']*)=(?P<type>struct_[0-9]+_[A-Za-z0-9_]+)$")
+
+
+def witness_on_line(src: Source, lineno: int) -> list[str] | None:
+    """The words after `cerastes:struct-types` in the comment of line `lineno` (None: the line holds no witness)."""
+    comment = src.comments[lineno - 1] if 1 <= lineno <= len(src.comments) else ""
+    at = comment.find(WITNESS_TOKEN)
+    return None if at < 0 else comment[at + len(WITNESS_TOKEN):].split()
+
+
+def struct_alloc_types(decls: list[Decl]) -> set[str]:
+    """The structure types the unit's allocations declare (`alloc_struct_<n>_<tag>` declares `struct_<n>_<tag>`)."""
+    return {d.name[len(ALLOC_PREFIX):] for d in decls if d.kind == "method" and d.name.startswith(ALLOC_PREFIX) and STRUCT_ALLOC_RE.match(d.name[len(ALLOC_PREFIX):])}
+
+
+def witness_entries(src: Source, d: Decl) -> list[tuple[str, str]]:
+    """The well-formed (root, type) entries of the head line of `d`, in order (a malformed word is left to `lint_struct_witness`)."""
+    words = witness_on_line(src, d.line) or []
+    return [(m.group("root"), m.group("type")) for w in words if (m := WITNESS_ENTRY_RE.match(w))]
+
+
+def witness_global_types(src: Source, decls: list[Decl]) -> dict[str, str]:
+    """global `GB_x` -> its structure type, from the head of `program_start`, whether or not an allocation of the file declares the type (a type with no allocation has no table: the readers
+    keep the unit's tables for it, and `lint_witness_needs` refuses a group that reads a table under such an entry)."""
+    out: dict[str, str] = {}
+    for d in decls:
+        if d.kind == "method" and d.name == PROGRAM_START:
+            for root, t in witness_entries(src, d):
+                if root.startswith("GB_") and root not in out:
+                    out[root] = t
+    return out
+
+
+def witness_roots(src: Source, d: Decl) -> set[str]:
+    """The names a head's witness may entitle: the `Ref` formals and results of a method (`program_start`: the `GB_` globals the unit declares)."""
+    if d.name == PROGRAM_START:
+        return {m.group("name") for l in src.code if (m := GB_DECL_RE.match(l))}
+    out: set[str] = set()
+    for part in method_formals(src, d):
+        if (m := RESULT_PART_RE.match(part)) and m.group("type") == "Ref":
+            out.add(m.group("name"))
+    for rname, rtype in method_results(src, d):
+        if rtype == "Ref":
+            out.add(rname)
+    return out
+
+
+def lint_struct_witness(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """The witness comment is well formed (record 0064 item 17): only on a method's head line; each word `<root>=<type>`; the type is one a structure allocation of the file declares; the root is
+    one the head declares (a `Ref` formal or result; `program_start`: a `GB_` global of the file); no root twice in one head.  A type that no allocation of the file declares is NOT a problem
+    here: the lowering writes the entry of every pointer formal and global of a structure type, and a file that allocates none of that type holds no table for it; the entry then
+    explains no group that reads a table (`lint_witness_needs` refuses such a group)."""
+    head_lines = {d.line: d for d in decls if d.kind == "method"}
+    for lineno in range(1, len(src.code) + 1):
+        words = witness_on_line(src, lineno)
+        if words is None:
+            continue
+        d = head_lines.get(lineno)
+        if d is None:
+            add(lineno, f"`// {WITNESS_TOKEN}` stands only at the end of a `method` head line (decision 0064 item 17)")
+            continue
+        if d.name != PROGRAM_START and not d.name.startswith("f_"):
+            add(lineno, f"`// {WITNESS_TOKEN}` stands only on the head of a method built from a C function's parameters (`f_...`, its `__wf` method, a declaration) and on `program_start`'s, "
+                        f"not on `{d.name}` (decision 0064 item 17)")
+            continue
+        roots = witness_roots(src, d)
+        seen: set[str] = set()
+        for w in words:
+            m = WITNESS_ENTRY_RE.match(w)
+            if m is None:
+                add(lineno, f"the type witness entry `{w}` of `{d.name}` is not `<root>=struct_<id>_<tag>` (decision 0064 item 17)")
+                continue
+            root, t = m.group("root"), m.group("type")
+            if root in seen:
+                add(lineno, f"the type witness of `{d.name}` names the root `{root}` twice (decision 0064 item 17)")
+            seen.add(root)
+            if root not in roots:
+                add(lineno, f"the type witness of `{d.name}` has an entry for `{root}`, which its head does not declare as a " +
+                    ("`unique function GB_...` global" if d.name == PROGRAM_START else "`Ref` formal or result") + " (decision 0064 item 17)")
+
+
+def witness_type_of(src: Source, decls: list[Decl], gb_types: dict[str, str], decl_name: str, root: str) -> str | None:
+    """The structure type the witness gives the root `root` read in the method `decl_name`: a global's from `program_start`'s head, a formal's or result's from the method's own head."""
+    if root.startswith("GB_"):
+        return gb_types.get(root)
+    for d in decls:
+        if d.kind == "method" and d.name == decl_name:
+            for r, t in witness_entries(src, d):
+                if r == root:
+                    return t
+    return None
+
+
+_PERTURB_BOUND = re.compile(r"(\(\w+ < )(\d+)(\))")
+_PERTURB_LEN = re.compile(r"(len\(.*?\) == )(\d+)")
+
+
+_ARR_STRUCT_ALLOC_PREFIXES = (ALLOC_PREFIX + "arr_struct_", ARR_ZERO_PREFIX + "struct_")  # `alloc_arr_struct_<struct>`, `zero_arr_struct_<struct>`: the array allocations of structures
+
+
+def _is_type_table_source(name: str) -> bool:
+    """Whether the method `name` is a trusted allocation of a structure type whose clauses state a member's length, the SOURCE of a type table (record 0064 item 17, question 432; audit round LW,
+    finding 2): `alloc_struct_<id>_<tag>` and the array allocations of structures `alloc_arr_struct_...` and `zero_arr_struct_...`, which restate the element's member lengths
+    (`lint_contract_length_counts` pins its counts from every `alloc_*` and `zero_arr_*` method: a count that one of these keeps under the perturbation makes the group "read no table")."""
+    return (name.startswith(ALLOC_PREFIX) and bool(STRUCT_ALLOC_RE.match(name[len(ALLOC_PREFIX):]))) or name.startswith(_ARR_STRUCT_ALLOC_PREFIXES)
+
+
+def _ablated_texts(text: str, decls: list[Decl]) -> list[str]:
+    """The unit's text with the SOURCE of its type tables ablated, two ways, line for line (so every line keeps its number): the clause lines of every structure-typed allocation (`_is_type_table_source`: `alloc_struct_<n>_<tag>`, `alloc_arr_struct_...`,
+    `zero_arr_struct_...`) replaced by comments (the tables empty), and with every count in them raised by 1000 (the tables present and wrong).  A row group that is clean as written and refused under either
+    reads a type table: its verdict depends on the structure type of its root."""
+    lines = text.split("\n")
+    spans = [(d.line + 1, d.end_line) for d in decls if d.kind == "method" and _is_type_table_source(d.name)]
+    empty, bumped = list(lines), list(lines)
+    for lo, hi in spans:
+        for n in range(lo, min(hi, len(lines)) + 1):
+            if re.match(r"\s*(requires|ensures)\b", lines[n - 1]):
+                empty[n - 1] = "  // ablated"
+                t = _PERTURB_BOUND.sub(lambda m: f"{m.group(1)}{int(m.group(2)) + 1000}{m.group(3)}", lines[n - 1])
+                bumped[n - 1] = _PERTURB_LEN.sub(lambda m: f"{m.group(1)}{int(m.group(2)) + 1000}", t)
+    return ["\n".join(empty), "\n".join(bumped)]
+
+
+def _strip_acc_calls(code: str) -> str:
+    """`code` without its `acc(...)` calls (balanced), whose cell argument names a field and loads nothing."""
+    out, i = [], 0
+    while i < len(code):
+        m = re.compile(r"(?<![\w$'.])acc\(").search(code, i)
+        if m is None:
+            out.append(code[i:])
+            break
+        out.append(code[i:m.start()])
+        depth, j = 1, m.end()
+        while j < len(code) and depth:
+            depth += (code[j] == "(") - (code[j] == ")")
+            j += 1
+        i = j
+    return "".join(out)
+
+
+def loads_a_pointer(code: str) -> bool:
+    """Whether a line uses a pointer LOADED from a field (`<term>.v_ptr_struct_<n>_<tag>` outside an `acc(...)`): the structure type the line's table rows concern is the field's suffix, not
+    the type of the formal, result or global the line is grouped under (`_receiver_of_line`); such a line is not read under a root's witness."""
+    stripped = _strip_acc_calls(norm_viper(code))
+    # a line that also names a ghost formal `hv_...` (the value of a loaded pointer, in a `__wf` method) concerns that pointer's type as well
+    return ".v_ptr_struct_" in stripped or re.search(r"(?<![\w$'.])hv_", stripped) is not None
+
+
+_WITNESS_METHOD_PREFIXES = ("f_", "pf_")
+_POINTER_GLOBAL_RE = re.compile(r"loc\((GB_[\w$']+)\(\),0\)\.v_ptr_")
+
+
+def witness_groups(src: Source, decls: list[Decl]) -> dict[tuple[str, str], list[int]]:
+    """The row groups a type witness can entitle: (method, root) -> its lines, for the methods built from C (`f_...`, `pf_...`, `program_start`), the root being one of the head's `Ref`
+    formals or results or a `GB_` global (`_receiver_of_line`); a local and a loaded pointer are not roots."""
+    out: dict[tuple[str, str], list[int]] = {}
+    # a global whose cell is a POINTER (`loc(GB_x(), 0).v_ptr_struct_<n>_<tag>`) is typed by the field's suffix, and the lowering writes no entry for it: its rows are those of a loaded pointer
+    pointer_globals = {m.group(1) for l in src.code for m in _POINTER_GLOBAL_RE.finditer(norm_viper(l))}
+    gbs = {m.group("name") for l in src.code if (m := GB_DECL_RE.match(l))} - pointer_globals
+    for d in decls:
+        if d.kind != "method" or not (d.name == PROGRAM_START or d.name.startswith(_WITNESS_METHOD_PREFIXES)):
+            continue
+        # the ghost formals `hv_...` of a `__wf` method (the values of loaded pointers) are not C parameters: the lowering writes no entry for them (record 0064 item 17), and their rows are read as the
+        # rows of a loaded pointer are (`_receiver_of_line`, any table's run); listed as a gap
+        roots = {r for r in witness_roots(src, d) if not r.startswith("hv_")} | gbs if d.name != PROGRAM_START else gbs
+        for n in range(d.line + 1, (d.end_line or d.line) + 1):
+            if not src.code[n - 1].strip():
+                continue
+            r = _receiver_of_line(src.code[n - 1])
+            if r in roots and not loads_a_pointer(src.code[n - 1]):
+                out.setdefault((d.name, r), []).append(n)
+    return out
+
+
+def lint_witness_needs(text: str, map_text: str | None, name: str, map_name: str | None, src: Source, decls: list[Decl],
+                       problems: list[str], add: Callable[[int, str], None]) -> None:
+    """A row group rooted at a formal, a result or a global whose verdict READS a structure type's table has an entry for its root, in a file with one structure type too (record 0064
+    item 17: a dropped entry or a dropped comment is a refusal).  Which groups read a table is measured, not guessed: `_ablated_texts` (the tables empty; the tables wrong) is linted and a
+    group that is clean as written and refused under either needs its entry.  A group already refused is reported by the lint's own rules."""
+    if not struct_alloc_types(decls):
+        return
+    groups = witness_groups(src, decls)
+    if not groups:
+        return
+    gb_types = witness_global_types(src, decls)
+    prefix = re.compile(re.escape(name) + r":([0-9]+): ")
+
+    def decl_of(line: int) -> str:
+        return next((d.name for d in decls if d.line <= line <= (d.end_line or d.line)), "")
+
+    refused = {int(m.group(1)) for x in problems if (m := prefix.match(x))}
+    types = struct_alloc_types(decls)
+    # a group with no entry, or with an entry for a type no allocation declares (a type with no table to read)
+    candidates = {g: ls for g, ls in groups.items() if not any(n in refused for n in ls) and witness_type_of(src, decls, gb_types, g[0], g[1]) not in types}
+    if not candidates:
+        return
+    for abl in _ablated_texts(text, decls):
+        for x in _lint_vpr_once(abl, map_text, name, map_name):
+            m = prefix.match(x)
+            if m is None:
+                continue
+            line = int(m.group(1))
+            key = (decl_of(line), _receiver_of_line(src.code[line - 1]) if 1 <= line <= len(src.code) else "")
+            if key in candidates and line in candidates[key]:
+                at = witness_type_of(src, decls, gb_types, key[0], key[1])
+                head = "program_start" if key[1].startswith("GB_") else key[0]
+                if at is None:
+                    add(min(candidates.pop(key)), f"the rows of `{key[1]}` in `{key[0]}` are read under a structure type's table, and no type witness entry names `{key[1]}` "
+                                                  f"(`// {WITNESS_TOKEN} {key[1]}=struct_<id>_<tag>` at the end of the head of `{head}`; decision 0064 item 17)")
+                else:
+                    add(min(candidates.pop(key)), f"the rows of `{key[1]}` in `{key[0]}` are read under a structure type's table, and its type witness entry names `{at}`, "
+                                                  f"which no `alloc_{at}` method of the file declares (decision 0064 item 17)")
+
+
 def _allocation_variants(src: Source, decls: list[Decl]) -> list[frozenset[str]]:
     """The groups of the unit's structure allocations (`struct_<n>_<tag>`) that give the same effective tables (`scalar_array_members`, `element_array_members`: a member key that two
     allocations state with two pairs is read from the selected allocation only), one group per different table.  A unit with no such collision has one group: every allocation, selected
@@ -11116,13 +11471,37 @@ def _receiver_of_line(code: str) -> str:
 
 def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
              map_name: str | None = None) -> list[str]:
+    """Problems of one Viper file with its position map (None: the map is missing): the rules of `_lint_vpr_variants` and the type witness's (record 0064 item 17,
+    `lint_struct_witness`: the comment is well formed; `lint_witness_needs`: every row group that reads a structure type's table has its entry)."""
+    problems = _lint_vpr_variants(text, map_text, name, map_name)
+    src = split_source(text)
+    decls = declarations(src)
+    extra: list[str] = []
+
+    def add_witness(lineno: int, why: str) -> None:
+        extra.append(f"{name}:{lineno}: {why}")
+
+    lint_struct_witness(src, decls, add_witness)
+    keep = _table_state()
+    try:
+        lint_witness_needs(text, map_text, name, map_name, src, decls, problems, add_witness)
+    finally:
+        _restore_table_state(keep)  # the ablated runs leave their tables behind; the module's tables are those of the unit's own run when this returns
+    if not extra:
+        return problems
+    prefix = re.compile(re.escape(name) + r":([0-9]+): ")
+    return sorted(set(problems) | set(extra), key=lambda x: (int(m.group(1)) if (m := prefix.match(x)) else 0, x))
+
+
+def _lint_vpr_variants(text: str, map_text: str | None, name: str = "<vpr>",
+                       map_name: str | None = None) -> list[str]:
     """Problems of one Viper file with its position map (None: the map is missing).  A unit whose structure allocations hold two or more
     different tables of array members (the number-keyed tables `scalar_array_members`, `element_array_members`: a member key that two allocations state with two pairs) is judged once
     per table (`_ONLY_ALLOC`), and the runs are combined by TIED GROUP, not by line (record 0064 item 17, the table keyed by type): a group is (the declaration, the RECEIVER of the line,
     `_receiver_of_line`), every line of the declaration that speaks about that receiver, its length facts, its rows and its exit rows alike; a group is explained when ONE table's run
     reports no problem on any line of it, and then none of its lines is a problem; a group that no table explains is reported as the run with the fewest problems in it reports it.  Two
     receivers of one method (p: T*, q: T9*) are two groups, each cleared by its own table; one receiver whose requires state T's count and whose ensures state T9's is one group that no
-    table clears.  A unit with no collision is one run and the problems are that run's, as before."""
+    table clears.  A group whose root the type witness names (record 0064 item 17) is explained only by the run that holds the type its entry names (`authoritative`).  A unit with no collision is one run and the problems are that run's, as before."""
     global _ONLY_ALLOC
     src = split_source(text)
     decls = declarations(src)
@@ -11171,15 +11550,27 @@ def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
         for ln in range(ps_decl.line, (ps_decl.end_line or ps_decl.line) + 1):
             if src.code[ln - 1].strip():
                 ps_lines.setdefault(group_of(ln), []).append(ln)  # the lines with no receiver (a row that names no block, `ensures false`, the header, `decreases _`) are one group of their own
+    gb_types = witness_global_types(src, decls)
+    def authoritative(g: tuple[str, str]) -> list[int]:
+        """The runs that may explain the group `g` (record 0064 item 17, question 433, as settled after audit rounds LW and LW2): a group whose root the type witness names is explained by the run whose
+        table is its type's (the runs of the variants that hold the type), never by another table's run (no fallback), and is cleared when that run finds no problem on any line of the group.  The
+        types of the pointers the group's lines load take no part (the withdrawn load clause: two colliding types never share a run, so it refused verified programs the base lint accepts; loaded pointers
+        are outside Part W).  A group with no entry, or whose entry's type has no allocation (it reads no table: question 432), is explained by any run, as before.  This is never weaker than the fourth
+        session's lint (one run, any run, clears the whole group) and stricter only where the entry's own type's table refuses the group."""
+        t = witness_type_of(src, decls, gb_types, g[0], g[1])
+        own = [i for i, v in enumerate(variants) if t is not None and t in v]
+        return own or list(range(len(runs)))
+
     for g in sorted({g for d in per_run for g in d} | set(ps_lines)):
         counts = [len(d.get(g, [])) for d in per_run]
+        allowed = authoritative(g)
         if g in ps_lines:
             last = max(ps_lines[g])
-            read = [i for i in range(len(runs)) if last < ps_stop[i] or (counts[i] and min(ps_lines[g]) <= ps_stop[i])]
+            read = [i for i in allowed if last < ps_stop[i] or (counts[i] and min(ps_lines[g]) <= ps_stop[i])]
             clear = [i for i in read if counts[i] == 0 and last < ps_stop[i]]
             if clear:
                 continue  # a table's run read every line of the group and found no problem
-            shown = [i for i in read if counts[i]] or [i for i in range(len(runs)) if counts[i]]
+            shown = [i for i in read if counts[i]] or [i for i in allowed if counts[i]]
             if shown:
                 best = min(shown, key=lambda i: counts[i])
                 out.extend(per_run[best][g])
@@ -11187,9 +11578,10 @@ def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
                 out.append(f"{name}:{min(ps_lines[g])}: the rows of this `program_start` group (receiver `{g[1]}`) are read by no table's run: every run stops reading `program_start` at a group it cannot read "
                            "(`array_global_group`: the rest of the rows are not read) before this group is complete, so none explains it (audit round L3, finding 1: a silent run is not an explanation)")
             continue
-        if 0 in counts:
-            continue  # one table explains every line of the group
-        out.extend(per_run[counts.index(min(counts))][g])
+        if any(counts[i] == 0 for i in allowed):
+            continue  # one table explains every line of the group (the type's own, for a group with a witness entry)
+        best = min(allowed, key=lambda i: counts[i])
+        out.extend(per_run[best][g])
     return sorted(set(out), key=lambda x: (int(m.group(1)) if (m := prefix.match(x)) else 0, x))
 
 
@@ -11199,22 +11591,11 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     src = split_source(text)
     problems: list[str] = []
     decls = declarations(src)
-    global _MATRIX_PAIRS
-    _MATRIX_PAIRS = frozenset()  # the empty set first: the unit's own pairs are computed without the previous unit's
-    _shapes = matrix_member_shapes(src, decls)  # a set of pairs: the union over the allocations, no collision (the table keyed by type is `_ONLY_ALLOC`'s, for the two readers that drop a collided key)
-    _MATRIX_PAIRS = frozenset((k[0], n, m, t) for per in _shapes.values() for k, (n, m, t) in per.items() if len(k) == 1)  # reset for every unit
-    global _MATRIX_CHAIN_PAIRS
-    _MATRIX_CHAIN_PAIRS = frozenset((k, n, m, t) for per in _shapes.values() for k, (n, m, t) in per.items() if len(k) > 1)  # reset for every unit
-    global _SCALAR_ARRAY_COUNTS, _SCALAR_ARRAY_FIELDS
-    _SCALAR_ARRAY_COUNTS, _SCALAR_ARRAY_FIELDS = {}, {}
-    _scalar_members = scalar_array_members(src, decls)  # reset for every unit
-    _SCALAR_ARRAY_COUNTS = {k: v[0] for k, v in _scalar_members.items()}
-    _SCALAR_ARRAY_FIELDS = {k: v[1] for k, v in _scalar_members.items()}
-    global _GB_ARRAY_FIELDS
-    _GB_ARRAY_FIELDS = array_global_fields(src, decls)  # reset for every unit
-    global _ELEM_ARRAYS, _ELEM_LEAVES
-    _ELEM_ARRAYS, _ELEM_LEAVES = {}, {}
-    _ELEM_ARRAYS, _ELEM_LEAVES = element_array_members(src, decls)  # reset for every unit
+    _TYPE_TABLE_CACHE.clear()
+    _load_tables(src, decls)
+    global _GB_TABLE_TYPES, _DEFAULT_TABLES
+    _GB_TABLE_TYPES = {r: t for r, t in witness_global_types(src, decls).items() if t in struct_alloc_types(decls)}  # reset for every unit (record 0064 item 17, the type witness): only a type with a table
+    _DEFAULT_TABLES = _table_snapshot()
 
     def add(lineno: int, why: str) -> None:
         problems.append(f"{name}:{lineno}: {why}")

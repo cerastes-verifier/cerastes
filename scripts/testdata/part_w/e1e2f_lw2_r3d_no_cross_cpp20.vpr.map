@@ -1,0 +1,350 @@
+32	not.wellformed	internal	r3d_no_cross.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `A`
+33	not.wellformed	internal	r3d_no_cross.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `A`
+33	postcondition.violated	internal	r3d_no_cross.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `A`
+34	not.wellformed	internal	r3d_no_cross.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `A`
+34	postcondition.violated	internal	r3d_no_cross.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `A`
+35	not.wellformed	internal	r3d_no_cross.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `A`
+35	postcondition.violated	internal	r3d_no_cross.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `A`
+36	not.wellformed	internal	r3d_no_cross.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `A`
+36	postcondition.violated	internal	r3d_no_cross.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `A`
+37	not.wellformed	internal	r3d_no_cross.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `A`
+37	postcondition.violated	internal	r3d_no_cross.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `A`
+38	not.wellformed	internal	r3d_no_cross.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `A`
+38	postcondition.violated	internal	r3d_no_cross.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `A`
+39	not.wellformed	internal	r3d_no_cross.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `A`
+39	postcondition.violated	internal	r3d_no_cross.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `A`
+40	not.wellformed	internal	r3d_no_cross.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `A`
+40	postcondition.violated	internal	r3d_no_cross.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `A`
+41	not.wellformed	internal	r3d_no_cross.c	27	12	internal check: well-formedness of the trusted contract of the allocation of an array of `A`
+41	postcondition.violated	internal	r3d_no_cross.c	27	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `A`
+46	not.wellformed	internal	r3d_no_cross.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `A`
+46	postcondition.violated	internal	r3d_no_cross.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `A`
+47	not.wellformed	internal	r3d_no_cross.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `A`
+47	postcondition.violated	internal	r3d_no_cross.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `A`
+48	not.wellformed	internal	r3d_no_cross.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `A`
+48	postcondition.violated	internal	r3d_no_cross.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `A`
+49	not.wellformed	internal	r3d_no_cross.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `A`
+49	postcondition.violated	internal	r3d_no_cross.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `A`
+50	not.wellformed	internal	r3d_no_cross.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `A`
+50	postcondition.violated	internal	r3d_no_cross.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `A`
+51	not.wellformed	internal	r3d_no_cross.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `A`
+51	postcondition.violated	internal	r3d_no_cross.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `A`
+52	not.wellformed	internal	r3d_no_cross.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `A`
+52	postcondition.violated	internal	r3d_no_cross.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `A`
+57	not.wellformed	internal	r3d_no_cross.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `B`
+57	postcondition.violated	internal	r3d_no_cross.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `B`
+58	not.wellformed	internal	r3d_no_cross.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `B`
+58	postcondition.violated	internal	r3d_no_cross.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `B`
+59	not.wellformed	internal	r3d_no_cross.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `B`
+59	postcondition.violated	internal	r3d_no_cross.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `B`
+60	not.wellformed	internal	r3d_no_cross.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `B`
+60	postcondition.violated	internal	r3d_no_cross.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `B`
+61	not.wellformed	internal	r3d_no_cross.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `B`
+61	postcondition.violated	internal	r3d_no_cross.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `B`
+62	not.wellformed	internal	r3d_no_cross.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `B`
+62	postcondition.violated	internal	r3d_no_cross.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `B`
+63	not.wellformed	internal	r3d_no_cross.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `B`
+63	postcondition.violated	internal	r3d_no_cross.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `B`
+68	not.wellformed	internal	r3d_no_cross.c	29	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `C`
+68	postcondition.violated	internal	r3d_no_cross.c	29	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `C`
+69	not.wellformed	internal	r3d_no_cross.c	29	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `C`
+69	postcondition.violated	internal	r3d_no_cross.c	29	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `C`
+70	not.wellformed	internal	r3d_no_cross.c	29	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `C`
+70	postcondition.violated	internal	r3d_no_cross.c	29	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `C`
+75	not.wellformed	internal	r3d_no_cross.c	18	5	internal check: well-formedness of the contract of `fra`
+76	not.wellformed	internal	r3d_no_cross.c	18	5	internal check: well-formedness of the contract of `fra`
+77	not.wellformed	internal	r3d_no_cross.c	18	5	internal check: well-formedness of the contract of `fra`
+78	not.wellformed	internal	r3d_no_cross.c	18	5	internal check: well-formedness of the contract of `fra`
+79	not.wellformed	internal	r3d_no_cross.c	18	5	internal check: well-formedness of the contract of `fra`
+80	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+81	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+82	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+83	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+84	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+85	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+86	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+87	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+88	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+89	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+90	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+91	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+92	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+93	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+94	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+95	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+96	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+97	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+98	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+99	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+100	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+101	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+102	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+103	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+104	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+105	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+106	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+107	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+108	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+109	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+110	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+111	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+112	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+113	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+114	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+115	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+116	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+117	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+118	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+119	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+120	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+121	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+122	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+123	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+124	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+125	not.wellformed	internal	r3d_no_cross.c	19	5	internal check: well-formedness of the contract of `fra`
+126	not.wellformed	internal	r3d_no_cross.c	18	5	internal check: well-formedness of the contract of `fra`
+126	postcondition.violated	internal	r3d_no_cross.c	18	5	internal check: Silicon's own check of the postcondition of `fra`
+127	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+127	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+128	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+128	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+129	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+129	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+130	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+130	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+131	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+131	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+132	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+132	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+133	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+133	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+134	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+134	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+135	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+135	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+136	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+136	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+137	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+137	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+138	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+138	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+139	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+139	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+140	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+140	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+141	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+141	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+142	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+142	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+143	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+143	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+144	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+144	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+145	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+145	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+146	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+146	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+147	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+147	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+148	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+148	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+149	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+149	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+150	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+150	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+151	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+151	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+152	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+152	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+153	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+153	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+154	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+154	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+155	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+155	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+156	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+156	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+157	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+157	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+158	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+158	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+159	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+159	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+160	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+160	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+161	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+161	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+162	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+162	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+163	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+163	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+164	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+164	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+165	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+165	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+166	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+166	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+167	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+167	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+168	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+168	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+169	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+169	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+170	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+170	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+171	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+171	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+172	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+172	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+173	not.wellformed	internal	r3d_no_cross.c	20	5	internal check: well-formedness of the contract of `fra`
+173	postcondition.violated	internal	r3d_no_cross.c	20	5	internal check: Silicon's own check of the postcondition of `fra`
+186	assert.failed	null-dereference	r3d_no_cross.c	22	16	dereferences `p`, which may be null
+187	assert.failed	lifetime	r3d_no_cross.c	22	16	uses `p` after the object it points to may have ended
+188	assert.failed	out-of-bounds	r3d_no_cross.c	22	16	reads `p[1]` outside the object `p` points into
+189	assert.failed	out-of-bounds	r3d_no_cross.c	22	16	reads `a[1]`, whose index may be outside `p[1].a`
+190	assert.failed	permission	r3d_no_cross.c	22	16	reads `a[1]` without owning it: the object it points to may have ended
+191	assert.failed	uninitialized	r3d_no_cross.c	22	16	`a[1]` may be read here before it is given a value
+193	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `*c`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+194	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `*c`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+195	assert.failed	internal	r3d_no_cross.c	22	3	internal check: WF of a pointer parameter
+196	assert.failed	internal	r3d_no_cross.c	22	3	internal check: a pointer parameter points into its block
+197	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `*c`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+198	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `*c`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+199	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `*c`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+200	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `*c`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+201	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `*c`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+202	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `*c->q`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+203	assert.failed	internal	r3d_no_cross.c	22	3	internal check: WF of a pointer parameter
+204	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `*c->q`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+205	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `*c->q`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+206	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `*c->q`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+207	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `*c->q`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+208	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `*c->q`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+209	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `*c->q`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+211	assert.failed[insufficient.permission]	permission	r3d_no_cross.c	22	3	returns without owning `c->q->b`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+212	assert.failed[insufficient.permission]	permission	r3d_no_cross.c	22	3	returns without owning `c->q->b`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+213	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `c->q->b`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+214	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `c->q->b`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+215	assert.failed[insufficient.permission]	permission	r3d_no_cross.c	22	3	returns without owning `p[0..2)`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+216	assert.failed[insufficient.permission]	permission	r3d_no_cross.c	22	3	returns without owning `p[0..2)`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+217	assert.failed[insufficient.permission]	permission	r3d_no_cross.c	22	3	returns without owning `p[0..2)`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+218	assert.failed[insufficient.permission]	permission	r3d_no_cross.c	22	3	returns without owning `p[0..2)`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+219	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `p[0..2)`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+220	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `p[0..2)`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+221	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `p[0..2)`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+222	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `p[0..2)`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+223	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `p[0..2)`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+224	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `p[0..2)`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+225	assert.failed	permission	r3d_no_cross.c	22	3	returns without owning `p[0..2)`, which its contract promises	r3d_no_cross.c:20:this is the postcondition
+226	assert.failed	postcondition	r3d_no_cross.c	22	3	the postcondition of `fra` may not hold	r3d_no_cross.c:20:this is the postcondition
+228	assert.failed	missing-return	r3d_no_cross.c	23	1	control may reach the end of `fra` without returning a value
+234	not.wellformed	internal	r3d_no_cross.c	25	5	internal check: well-formedness of the contract of `main`
+234	postcondition.violated	internal	r3d_no_cross.c	25	5	internal check: Silicon's own check of the postcondition of `main`
+264	call.precondition	internal	r3d_no_cross.c	27	12	internal check: Silicon's own check of the allocation of `va`
+265	call.precondition	internal	r3d_no_cross.c	28	12	internal check: Silicon's own check of the allocation of `sb`
+266	call.precondition	internal	r3d_no_cross.c	29	12	internal check: Silicon's own check of the allocation of `sc`
+267	assert.failed	out-of-bounds	r3d_no_cross.c	27	22	writes `va[0]`, whose index may be outside `va`
+269	assert.failed	permission	r3d_no_cross.c	27	22	writes `va[0].n` without owning it: the object it points to may have ended
+272	assert.failed	out-of-bounds	r3d_no_cross.c	27	26	reads `va[0]`, whose index may be outside `va`
+273	assert.failed	out-of-bounds	r3d_no_cross.c	27	26	writes `va[0].a[0]`, whose index may be outside `va[0].a`
+275	assert.failed	permission	r3d_no_cross.c	27	26	writes `va[0].a[0]` without owning it: the object it points to may have ended
+278	assert.failed	out-of-bounds	r3d_no_cross.c	27	29	reads `va[0]`, whose index may be outside `va`
+279	assert.failed	out-of-bounds	r3d_no_cross.c	27	29	writes `va[0].a[1]`, whose index may be outside `va[0].a`
+281	assert.failed	permission	r3d_no_cross.c	27	29	writes `va[0].a[1]` without owning it: the object it points to may have ended
+284	assert.failed	out-of-bounds	r3d_no_cross.c	27	35	writes `va[1]`, whose index may be outside `va`
+286	assert.failed	permission	r3d_no_cross.c	27	35	writes `va[1].n` without owning it: the object it points to may have ended
+289	assert.failed	out-of-bounds	r3d_no_cross.c	27	39	reads `va[1]`, whose index may be outside `va`
+290	assert.failed	out-of-bounds	r3d_no_cross.c	27	39	writes `va[1].a[0]`, whose index may be outside `va[1].a`
+292	assert.failed	permission	r3d_no_cross.c	27	39	writes `va[1].a[0]` without owning it: the object it points to may have ended
+295	assert.failed	out-of-bounds	r3d_no_cross.c	27	42	reads `va[1]`, whose index may be outside `va`
+296	assert.failed	out-of-bounds	r3d_no_cross.c	27	42	writes `va[1].a[1]`, whose index may be outside `va[1].a`
+298	assert.failed	permission	r3d_no_cross.c	27	42	writes `va[1].a[1]` without owning it: the object it points to may have ended
+302	assert.failed	permission	r3d_no_cross.c	28	18	writes `sb.n` without owning it: the object it points to may have ended
+305	assert.failed	out-of-bounds	r3d_no_cross.c	28	22	writes `sb.b[0]`, whose index may be outside `sb.b`
+307	assert.failed	permission	r3d_no_cross.c	28	22	writes `sb.b[0]` without owning it: a callee may have kept its object
+310	assert.failed	out-of-bounds	r3d_no_cross.c	28	25	writes `sb.b[1]`, whose index may be outside `sb.b`
+312	assert.failed	permission	r3d_no_cross.c	28	25	writes `sb.b[1]` without owning it: a callee may have kept its object
+315	assert.failed	out-of-bounds	r3d_no_cross.c	28	28	writes `sb.b[2]`, whose index may be outside `sb.b`
+317	assert.failed	permission	r3d_no_cross.c	28	28	writes `sb.b[2]` without owning it: a callee may have kept its object
+321	assert.failed	permission	r3d_no_cross.c	29	18	writes `sc.q` without owning it: the object it points to may have ended
+324	assert.failed	out-of-bounds	r3d_no_cross.c	30	15	forms `&va[0]` beyond one past the end of `va`
+330	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `va[0..2)`, without owning it
+331	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `va[0..2)`, without owning it
+332	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `sc`, without owning it
+333	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `sc`, without owning it
+334	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `sc`, without owning it
+335	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `sc`, without owning it
+336	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `sc`, without owning it
+337	assert.failed	uninitialized	r3d_no_cross.c	30	14	passes `&sc` to `fra`, whose parameter `c` needs `sc.q` to have a value; it may not have one here
+338	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `sc`, without owning it
+339	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `sc`, without owning it
+340	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `*c->q`, without owning it
+341	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `*c->q`, without owning it
+342	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `*c->q`, without owning it
+343	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `*c->q`, without owning it
+344	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `*c->q`, without owning it
+345	assert.failed	uninitialized	r3d_no_cross.c	30	14	calls `fra`, which needs `*c->q` to have a value; it may not have one here
+346	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `*c->q`, without owning it
+347	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `*c->q`, without owning it
+348	assert.failed	permission	r3d_no_cross.c	30	14	passes `va[0..2)` and `*c->q` to `fra`, which may be one object, once to own it
+349	assert.failed	permission	r3d_no_cross.c	30	14	passes `va[0..2)` and `*c->q` to `fra`, which may be one object, once to own it
+350	assert.failed	permission	r3d_no_cross.c	30	14	passes `va[0..2)` and `c->q->b` to `fra`, which may be one object, once to own it
+351	assert.failed	permission	r3d_no_cross.c	30	14	passes `va[0..2)` and `c->q->b` to `fra`, which may be one object, once to own it
+356	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `va[0..2)`, without owning it
+357	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `va[0..2)`, without owning it
+358	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `sc`, without owning it
+359	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `sc`, without owning it
+360	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `*c->q`, without owning it
+361	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `*c->q`, without owning it
+362	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `va[0..2)`, without owning it
+363	assert.failed[insufficient.permission]	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `va[0..2)`, without owning it (the member `n` of every element)
+364	assert.failed[insufficient.permission]	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `va[0..2)`, without owning it (the member `n` of every element)
+365	assert.failed	uninitialized	r3d_no_cross.c	30	14	passes `va` to `fra`, whose parameter `p` needs the member `n` of every element of `p[0..2)` to have a value; it may not have one here
+366	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `va[0..2)`, without owning it (the member `n` of every element)
+367	assert.failed[insufficient.permission]	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `va[0..2)`, without owning it (the member `a` of every element)
+368	assert.failed[insufficient.permission]	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `va[0..2)`, without owning it (the member `a` of every element)
+369	assert.failed	uninitialized	r3d_no_cross.c	30	14	passes `va` to `fra`, whose parameter `p` needs the member `a` of every element of `p[0..2)` to have a value; it may not have one here
+370	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `va[0..2)`, without owning it (the member `a` of every element)
+371	assert.failed[insufficient.permission]	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `c->q->b`, without owning it
+372	assert.failed[insufficient.permission]	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `c->q->b`, without owning it
+373	assert.failed	uninitialized	r3d_no_cross.c	30	14	calls `fra`, which needs every element of `c->q->b` to have a value; it may not have one here
+374	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `c->q->b`, without owning it
+375	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `va[0..2)`, without owning it
+376	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `sc`, without owning it
+377	assert.failed	permission	r3d_no_cross.c	30	14	calls `fra`, which needs to own `*c->q`, without owning it
+378	assert.failed	precondition	r3d_no_cross.c	30	14	the precondition of `fra` may not hold	r3d_no_cross.c:19:this is the requirement of `fra`
+380	call.precondition	internal	r3d_no_cross.c	30	14	internal check: Silicon's own check of the precondition of `fra`
+382	assert.failed	overflow	r3d_no_cross.c	31	12	signed `int` subtraction may overflow
+384	assert.failed	lifetime	r3d_no_cross.c	31	3	the address of `sc.q` may still be in use when its lifetime ends
+385	assert.failed	lifetime	r3d_no_cross.c	31	3	the address of `sc` may still be in use when its lifetime ends
+387	assert.failed	lifetime	r3d_no_cross.c	31	3	the address of `sb.n` may still be in use when its lifetime ends
+389	assert.failed[insufficient.permission]	lifetime	r3d_no_cross.c	31	3	the address of an element of `sb.b` may still be in use when its lifetime ends
+390	assert.failed[insufficient.permission]	lifetime	r3d_no_cross.c	31	3	the address of an element of `sb.b` may still be in use when its lifetime ends
+391	assert.failed	lifetime	r3d_no_cross.c	31	3	the address of `sb` may still be in use when its lifetime ends
+396	assert.failed[insufficient.permission]	lifetime	r3d_no_cross.c	31	3	the address of an element of `va` may still be in use when its lifetime ends
+397	assert.failed[insufficient.permission]	lifetime	r3d_no_cross.c	31	3	the address of an element of `va` may still be in use when its lifetime ends
+398	assert.failed[insufficient.permission]	lifetime	r3d_no_cross.c	31	3	the address of an element of `va` may still be in use when its lifetime ends
+399	assert.failed[insufficient.permission]	lifetime	r3d_no_cross.c	31	3	the address of an element of `va` may still be in use when its lifetime ends
+400	assert.failed	lifetime	r3d_no_cross.c	31	3	the address of `va` may still be in use when its lifetime ends
+407	assert.failed	lifetime	r3d_no_cross.c	32	1	the address of `sc.q` may still be in use when its lifetime ends
+408	assert.failed	lifetime	r3d_no_cross.c	32	1	the address of `sc` may still be in use when its lifetime ends
+410	assert.failed	lifetime	r3d_no_cross.c	32	1	the address of `sb.n` may still be in use when its lifetime ends
+412	assert.failed[insufficient.permission]	lifetime	r3d_no_cross.c	32	1	the address of an element of `sb.b` may still be in use when its lifetime ends
+413	assert.failed[insufficient.permission]	lifetime	r3d_no_cross.c	32	1	the address of an element of `sb.b` may still be in use when its lifetime ends
+414	assert.failed	lifetime	r3d_no_cross.c	32	1	the address of `sb` may still be in use when its lifetime ends
+419	assert.failed[insufficient.permission]	lifetime	r3d_no_cross.c	32	1	the address of an element of `va` may still be in use when its lifetime ends
+420	assert.failed[insufficient.permission]	lifetime	r3d_no_cross.c	32	1	the address of an element of `va` may still be in use when its lifetime ends
+421	assert.failed[insufficient.permission]	lifetime	r3d_no_cross.c	32	1	the address of an element of `va` may still be in use when its lifetime ends
+422	assert.failed[insufficient.permission]	lifetime	r3d_no_cross.c	32	1	the address of an element of `va` may still be in use when its lifetime ends
+423	assert.failed	lifetime	r3d_no_cross.c	32	1	the address of `va` may still be in use when its lifetime ends
+429	assert.failed	missing-return	r3d_no_cross.c	32	1	control may reach the end of `main` without returning a value
+435	not.wellformed	internal	r3d_no_cross.c	18	5	internal check: well-formedness of the contract of `fra (well-formedness)`
+436	not.wellformed	internal	r3d_no_cross.c	18	5	internal check: well-formedness of the contract of `fra (well-formedness)`
+437	not.wellformed	internal	r3d_no_cross.c	18	5	internal check: well-formedness of the contract of `fra (well-formedness)`
+438	not.wellformed	internal	r3d_no_cross.c	18	5	internal check: well-formedness of the contract of `fra (well-formedness)`
+439	not.wellformed	internal	r3d_no_cross.c	18	5	internal check: well-formedness of the contract of `fra (well-formedness)`
+440	not.wellformed	internal	r3d_no_cross.c	18	5	internal check: well-formedness of the contract of `fra (well-formedness)`
+441	not.wellformed	internal	r3d_no_cross.c	18	5	internal check: well-formedness of the contract of `fra (well-formedness)`
+442	not.wellformed	internal	r3d_no_cross.c	18	5	internal check: well-formedness of the contract of `fra (well-formedness)`
+443	not.wellformed	internal	r3d_no_cross.c	18	5	internal check: well-formedness of the contract of `fra (well-formedness)`
+446	assert.failed	permission	r3d_no_cross.c	19	103	the contract of `fra` reads `p[1].a[1]` without owning it

@@ -27,6 +27,9 @@
 #                            checks and builds (default 21); macOS: the major Apple clang must have
 #   CERASTES_GCC_MAJOR       the native-ok GCC, gcc-N and g++-N (default: the highest on PATH)
 #   CERASTES_BUILD_COMPILER  clang (the default) or, on Linux, gcc: what compiles EDG and cerastes
+#
+# CERASTES_BUILD_JOBS, when set, is the -j of the two ninja builds (EDG's and cerastes'); unset, ninja's own
+# default.  scripts/box_lane.sh sets it from a lane's job count (the box rule of the M4.5e1e2f plan).
 
 set -euo pipefail
 
@@ -302,7 +305,7 @@ if [[ ! -f "$EDG_BUILD/build.ninja" ]]; then
     || { tail -20 "$OUT/edg-configure.log"; die "EDG configure failed ($(rel "$OUT")/edg-configure.log)"; }
 fi
 log "ninja -C $(rel "$EDG_BUILD")"
-ninja -C "$EDG_BUILD" > "$OUT/edg-build.log" 2>&1 \
+ninja ${CERASTES_BUILD_JOBS:+-j "$CERASTES_BUILD_JOBS"} -C "$EDG_BUILD" > "$OUT/edg-build.log" 2>&1 \
   || { tail -30 "$OUT/edg-build.log"; die "EDG build failed ($(rel "$OUT")/edg-build.log)"; }
 [[ -x "$EDG_BUILD/bin/cpfe" ]] || die "EDG build produced no $(rel "$EDG_BUILD")/bin/cpfe"
 
@@ -475,7 +478,7 @@ cmake -S "$ROOT" -B "$CERASTES_BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Debug ${EDG_CO
   > "$OUT/cerastes-configure.log" 2>&1 \
   || { tail -20 "$OUT/cerastes-configure.log"; die "cerastes configure failed ($(rel "$OUT")/cerastes-configure.log)"; }
 log "ninja -C $(rel "$CERASTES_BUILD")"
-ninja -C "$CERASTES_BUILD" > "$OUT/cerastes-build.log" 2>&1 \
+ninja ${CERASTES_BUILD_JOBS:+-j "$CERASTES_BUILD_JOBS"} -C "$CERASTES_BUILD" > "$OUT/cerastes-build.log" 2>&1 \
   || { tail -30 "$OUT/cerastes-build.log"; die "cerastes build failed ($(rel "$OUT")/cerastes-build.log)"; }
 [[ -x "$OUT/cerastes-fe" ]] || die "cerastes build produced no $(rel "$OUT")/cerastes-fe"
 [[ -x "$OUT/cerastes" ]] || die "cerastes build produced no $(rel "$OUT")/cerastes"

@@ -41,20 +41,20 @@ method alloc_struct_0_SA() returns (r: Ref)
 
 // C/C++ function `malloc`
 // cerastes:trusted-contract vlibc: malloc returns NULL or one new block; typed view: one struct SA, decision 0047
-method f_malloc__0() returns (res: Ref)
+method f_malloc__0() returns (res: Ref) // cerastes:struct-types res=struct_0_SA
   ensures ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 4)))
   ensures (!(res == null)) ==> ((((((((((((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) == 0)) && acc(loc(block_of(res), (-1)).tok)) && loc(block_of(res), (-1)).tok) && (lvloc(block_of(res)) == loc(block_of(res), (-2)))) && acc(lvloc(block_of(res)).lv)) && ((len(block_of(res)) == 1) && ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 4)))) && acc(loc(member(res, 0), 0).v_int)) && acc(loc(member(res, 0), 0).d_int)) && (loc(member(res, 0), 0).d_int ==> (((-2147483648) <= loc(member(res, 0), 0).v_int) && (loc(member(res, 0), 0).v_int <= 2147483647)))) && (forall k: Int :: { loc(member(res, 1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(member(res, 1), k).v_int))) && (forall k: Int :: { loc(member(res, 1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(member(res, 1), k).d_int))) && (forall k: Int :: { loc(member(res, 1), k) } ((0 <= k) && (k < 4)) ==> (loc(member(res, 1), k).d_int ==> (((-2147483648) <= loc(member(res, 1), k).v_int) && (loc(member(res, 1), k).v_int <= 2147483647)))))
   decreases _
 
 // C/C++ function `free`
 // cerastes:trusted-contract vlibc: free ends the allocation; typed view: one struct SA, decision 0047
-method f_free__1(p_ptr__0: Ref)
+method f_free__1(p_ptr__0: Ref) // cerastes:struct-types p_ptr__0=struct_0_SA
   requires ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))) && (((p_ptr__0 != null) && (offset_of(p_ptr__0) < len(block_of(p_ptr__0)))) ==> ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 4)))
   requires (!(p_ptr__0 == null)) ==> ((((((((((((((p_ptr__0 != null) && ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0)))))) && (offset_of(p_ptr__0) == 0)) && acc(loc(block_of(p_ptr__0), (-1)).tok)) && loc(block_of(p_ptr__0), (-1)).tok) && (lvloc(block_of(p_ptr__0)) == loc(block_of(p_ptr__0), (-2)))) && acc(lvloc(block_of(p_ptr__0)).lv)) && ((len(block_of(p_ptr__0)) == 1) && ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 4)))) && acc(loc(member(p_ptr__0, 0), 0).v_int)) && acc(loc(member(p_ptr__0, 0), 0).d_int)) && (loc(member(p_ptr__0, 0), 0).d_int ==> (((-2147483648) <= loc(member(p_ptr__0, 0), 0).v_int) && (loc(member(p_ptr__0, 0), 0).v_int <= 2147483647)))) && (forall k: Int :: { loc(member(p_ptr__0, 1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(member(p_ptr__0, 1), k).v_int))) && (forall k: Int :: { loc(member(p_ptr__0, 1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(member(p_ptr__0, 1), k).d_int))) && (forall k: Int :: { loc(member(p_ptr__0, 1), k) } ((0 <= k) && (k < 4)) ==> (loc(member(p_ptr__0, 1), k).d_int ==> (((-2147483648) <= loc(member(p_ptr__0, 1), k).v_int) && (loc(member(p_ptr__0, 1), k).v_int <= 2147483647)))))
   decreases _
 
 // C/C++ function `use`
-method f_use__2(p_p__0: Ref)
+method f_use__2(p_p__0: Ref) // cerastes:struct-types p_p__0=struct_0_SA
   requires ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> ((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 4)))
   requires (((((((((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) == 0)) && acc(loc(block_of(p_p__0), (-1)).tok)) && loc(block_of(p_p__0), (-1)).tok) && (lvloc(block_of(p_p__0)) == loc(block_of(p_p__0), (-2)))) && acc(lvloc(block_of(p_p__0)).lv)) && ((len(block_of(p_p__0)) == 1) && ((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 4)))) && acc(loc(member(p_p__0, 0), 0).v_int)) && acc(loc(member(p_p__0, 0), 0).d_int)) && (loc(member(p_p__0, 0), 0).d_int ==> (((-2147483648) <= loc(member(p_p__0, 0), 0).v_int) && (loc(member(p_p__0, 0), 0).v_int <= 2147483647)))) && loc(member(p_p__0, 0), 0).d_int) && (forall k: Int :: { loc(member(p_p__0, 1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(member(p_p__0, 1), k).v_int))) && (forall k: Int :: { loc(member(p_p__0, 1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(member(p_p__0, 1), k).d_int))) && (forall k: Int :: { loc(member(p_p__0, 1), k) } ((0 <= k) && (k < 4)) ==> (loc(member(p_p__0, 1), k).d_int ==> (((-2147483648) <= loc(member(p_p__0, 1), k).v_int) && (loc(member(p_p__0, 1), k).v_int <= 2147483647))))) && (forall k: Int :: { loc(member(p_p__0, 1), k) } ((0 <= k) && (k < 4)) ==> loc(member(p_p__0, 1), k).d_int)
   ensures (((((((((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) == 0)) && acc(loc(block_of(p_p__0), (-1)).tok)) && loc(block_of(p_p__0), (-1)).tok) && (lvloc(block_of(p_p__0)) == loc(block_of(p_p__0), (-2)))) && acc(lvloc(block_of(p_p__0)).lv)) && ((len(block_of(p_p__0)) == 1) && ((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 4)))) && acc(loc(member(p_p__0, 0), 0).v_int)) && acc(loc(member(p_p__0, 0), 0).d_int)) && (loc(member(p_p__0, 0), 0).d_int ==> (((-2147483648) <= loc(member(p_p__0, 0), 0).v_int) && (loc(member(p_p__0, 0), 0).v_int <= 2147483647)))) && loc(member(p_p__0, 0), 0).d_int) && (forall k: Int :: { loc(member(p_p__0, 1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(member(p_p__0, 1), k).v_int))) && (forall k: Int :: { loc(member(p_p__0, 1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(member(p_p__0, 1), k).d_int))) && (forall k: Int :: { loc(member(p_p__0, 1), k) } ((0 <= k) && (k < 4)) ==> (loc(member(p_p__0, 1), k).d_int ==> (((-2147483648) <= loc(member(p_p__0, 1), k).v_int) && (loc(member(p_p__0, 1), k).v_int <= 2147483647))))) && (forall k: Int :: { loc(member(p_p__0, 1), k) } ((0 <= k) && (k < 4)) ==> loc(member(p_p__0, 1), k).d_int)
@@ -198,7 +198,7 @@ method f_g__3()
 }
 
 // well-formedness of the contract of C/C++ function `malloc`
-method f_malloc__0__wf(res: Ref)
+method f_malloc__0__wf(res: Ref) // cerastes:struct-types res=struct_0_SA
   requires ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 4)))
   decreases
 {
@@ -206,7 +206,7 @@ method f_malloc__0__wf(res: Ref)
 }
 
 // well-formedness of the contract of C/C++ function `free`
-method f_free__1__wf(p_ptr__0: Ref)
+method f_free__1__wf(p_ptr__0: Ref) // cerastes:struct-types p_ptr__0=struct_0_SA
   requires ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))) && (((p_ptr__0 != null) && (offset_of(p_ptr__0) < len(block_of(p_ptr__0)))) ==> ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 4)))
   decreases
 {
@@ -214,7 +214,7 @@ method f_free__1__wf(p_ptr__0: Ref)
 }
 
 // well-formedness of the contract of C/C++ function `use`
-method f_use__2__wf(p_p__0: Ref)
+method f_use__2__wf(p_p__0: Ref) // cerastes:struct-types p_p__0=struct_0_SA
   requires ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> ((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 4)))
   decreases
 {

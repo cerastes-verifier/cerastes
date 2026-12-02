@@ -1862,6 +1862,7 @@ private:
         m.trusted_reason =
             "program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4); the pure facts first";
         m.decreases_assumed = true; // 0013 item 5
+        m.head_comment = globals_witness();
         for (const Global& g : prog_.globals())
         {
             for (const OwnerRef& o : global_owners_of(g))
@@ -27939,6 +27940,62 @@ private:
         return r;
     }
 
+    // Record 0064 item 17 (the type witness, question 405): the structure a pointer type points to, or null.  Written from the VIR type, which holds no `const` and no typedef: a
+    // pointer to a `const` structure and a typedef'd structure pointer are the same `Ptr(Struct)` as a plain one; a pointer to a pointer, to a scalar or to an array is not.
+    static const StructType* witness_pointee(const Type& t)
+    {
+        if (t.is_ptr() && t.pointee != nullptr && t.pointee->is_struct())
+        {
+            return t.pointee->struct_type;
+        }
+        return nullptr;
+    }
+    // The head comment of a method built from a C function's parameters (the function's own method, its `__wf` method, a declaration without a body): one `<formal>=<type>` entry,
+    // in declaration order, for each pointer formal (a pointer leaf of a by-value structure included) and each pointer result whose type is a pointer to a structure; the formals first, then the
+    // result.  Empty when there is none.
+    std::string params_witness(const Function& f) const
+    {
+        std::string entries;
+        auto add = [&](const LeafVar& lv)
+        {
+            if (const StructType* st {witness_pointee(lv.type)}; st != nullptr)
+            {
+                entries += (entries.empty() ? "" : " ") + lv.name + "=" + struct_suffix(*st);
+            }
+        };
+        for (size_t k {0U}; k < f.params.size(); ++k)
+        {
+            for (const LeafVar& lv : param_vars(f, static_cast<int>(k)))
+            {
+                add(lv);
+            }
+        }
+        for (const LeafVar& lv : result_vars(f))
+        {
+            add(lv);
+        }
+        return entries.empty() ? entries : "cerastes:struct-types " + entries;
+    }
+    // The head comment of `program_start`: one `<GB_name>=<type>` entry, in declaration order, for each global and `static` local whose type is a structure or an array, of any depth,
+    // of structures.
+    std::string globals_witness() const
+    {
+        std::string entries;
+        for (const Global& g : prog_.globals())
+        {
+            const Type* cell {&g.type};
+            while (cell->is_array() && cell->element != nullptr)
+            {
+                cell = cell->element;
+            }
+            if (cell->is_struct() && cell->struct_type != nullptr)
+            {
+                entries += (entries.empty() ? "" : " ") + g.viper_name() + "=" + struct_suffix(*cell->struct_type);
+            }
+        }
+        return entries.empty() ? entries : "cerastes:struct-types " + entries;
+    }
+
     void function(const Function& f)
     {
         if (f.pure)
@@ -27993,6 +28050,7 @@ private:
             // the output amounts of the atoms without a partner (decision 0052 item 2), after the result
             m.results.push_back(low::LVar {out_name(j), low::LType::Perm});
         }
+        m.head_comment = params_witness(f);
 
         // requires: the facts of the unit's globals (decision 0041 item 4: not `main`'s, which gets them from program_start), the parameters' type
         // ranges, the ghost amounts' bounds (before every clause that names one), WF of the pointers, then the user's (0012 item 1; decision 0037
@@ -30409,6 +30467,7 @@ private:
         {
             m.formals.push_back(low::LVar {amount_name(k), low::LType::Perm});
         }
+        m.head_comment = params_witness(f);
         for (const LeafVar& lv : result_vars(f))
         {
             m.formals.push_back(low::LVar {lv.name, ltype(lv.type)});

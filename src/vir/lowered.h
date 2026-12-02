@@ -265,6 +265,9 @@ struct LMethod
     std::string comment; // a `//` line above the method (the C/C++ function it stands for)
     // `//` lines above the trusted-contract line, each a lint tag (decision 0054 item 8: `cerastes:owning-global GB_<name>` on `program_start`)
     std::vector<std::string> tags;
+    // Record 0064 item 17 (the type witness, question 405): written at the END of the method's head line, never a line of its own (a new line would shift every later line and every
+    // position map): `cerastes:struct-types <ref>=<type> ...`.  Empty: no comment and the head line unchanged.  Only the lowering of a C function's parameters and `program_start` set it.
+    std::string head_comment;
     // Record 0061 item 7 (variant M): the one domain of ghost functions of a `<f>__wf` method that reads under a quantifier, tagged `// cerastes:domain-ok 0061`
     // and emitted right above the method; no axiom.  Empty `ghost_fns`: none (every other method).
     std::string ghost_domain;

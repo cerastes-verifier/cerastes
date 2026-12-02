@@ -1,0 +1,75 @@
+34	not.wellformed	internal	x3_global.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+34	postcondition.violated	internal	x3_global.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+35	not.wellformed	internal	x3_global.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+35	postcondition.violated	internal	x3_global.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+36	not.wellformed	internal	x3_global.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+36	postcondition.violated	internal	x3_global.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+37	not.wellformed	internal	x3_global.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+37	postcondition.violated	internal	x3_global.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+38	not.wellformed	internal	x3_global.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+38	postcondition.violated	internal	x3_global.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+39	not.wellformed	internal	x3_global.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+39	postcondition.violated	internal	x3_global.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+40	not.wellformed	internal	x3_global.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+40	postcondition.violated	internal	x3_global.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+45	not.wellformed	internal	x3_global.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+45	postcondition.violated	internal	x3_global.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+46	not.wellformed	internal	x3_global.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+46	postcondition.violated	internal	x3_global.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+47	not.wellformed	internal	x3_global.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+47	postcondition.violated	internal	x3_global.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+48	not.wellformed	internal	x3_global.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+48	postcondition.violated	internal	x3_global.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+49	not.wellformed	internal	x3_global.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+49	postcondition.violated	internal	x3_global.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+50	not.wellformed	internal	x3_global.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+50	postcondition.violated	internal	x3_global.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+51	not.wellformed	internal	x3_global.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+51	postcondition.violated	internal	x3_global.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+56	not.wellformed	internal	x3_global.c	14	17	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+56	postcondition.violated	internal	x3_global.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+57	not.wellformed	internal	x3_global.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gq0`
+57	postcondition.violated	internal	x3_global.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gq0`
+58	not.wellformed	internal	x3_global.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gq0.a`
+58	postcondition.violated	internal	x3_global.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gq0.a`
+59	not.wellformed	internal	x3_global.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gq0.a`
+59	postcondition.violated	internal	x3_global.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gq0.a`
+60	not.wellformed	internal	x3_global.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gq0.a`
+60	postcondition.violated	internal	x3_global.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gq0.a`
+61	not.wellformed	internal	x3_global.c	14	28	internal check: well-formedness of the trusted contract of program_start for `gq0.a`
+61	postcondition.violated	internal	x3_global.c	14	28	internal check: Silicon's own check of the trusted contract of program_start for `gq0.a`
+62	not.wellformed	internal	x3_global.c	14	31	internal check: well-formedness of the trusted contract of program_start for `gq0.a`
+62	postcondition.violated	internal	x3_global.c	14	31	internal check: Silicon's own check of the trusted contract of program_start for `gq0.a`
+63	not.wellformed	internal	x3_global.c	15	17	internal check: well-formedness of the trusted contract of program_start for `gp`
+63	postcondition.violated	internal	x3_global.c	15	17	internal check: Silicon's own check of the trusted contract of program_start for `gp`
+64	not.wellformed	internal	x3_global.c	15	17	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+64	postcondition.violated	internal	x3_global.c	15	17	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+65	not.wellformed	internal	x3_global.c	15	17	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+65	postcondition.violated	internal	x3_global.c	15	17	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+66	not.wellformed	internal	x3_global.c	15	17	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+66	postcondition.violated	internal	x3_global.c	15	17	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+67	not.wellformed	internal	x3_global.c	15	30	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+67	postcondition.violated	internal	x3_global.c	15	30	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+68	not.wellformed	internal	x3_global.c	15	33	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+68	postcondition.violated	internal	x3_global.c	15	33	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+69	not.wellformed	internal	x3_global.c	15	36	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+69	postcondition.violated	internal	x3_global.c	15	36	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+74	not.wellformed	internal	x3_global.c	17	5	internal check: well-formedness of the contract of `main`
+74	postcondition.violated	internal	x3_global.c	17	5	internal check: Silicon's own check of the postcondition of `main`
+78	call.precondition	internal	x3_global.c	17	5	internal check: Silicon's own check of the call of program_start
+79	assert.failed	out-of-bounds	x3_global.c	19	22	reads `gp.a[1]`, whose index may be outside `gp.a`
+80	assert.failed	permission	x3_global.c	19	22	reads `gp.a[1]` without owning it: `main` needs `reads(gp.a[1])` or `owns(gp.a[1])` in its contract
+81	assert.failed	uninitialized	x3_global.c	19	22	`gp.a[1]` may be read here before it is given a value
+82	assert.failed	check	x3_global.c	19	31	this `check` may not hold
+83	assert.failed	permission	x3_global.c	20	20	reads `gp.q` without owning it: `main` needs `reads(gp.q)` or `owns(gp.q)` in its contract
+84	assert.failed	uninitialized	x3_global.c	20	20	`gp.q` may be read here before it is given a value
+87	assert.failed	null-dereference	x3_global.c	20	25	dereferences `gp.q`, which may be null
+88	assert.failed	out-of-bounds	x3_global.c	20	25	reads `gp.q->a[1]`, whose index may be outside `(gp.q)->a`
+89	assert.failed	permission	x3_global.c	20	25	reads `gp.q->a[1]` without owning it: the object it points to may have ended
+90	assert.failed	uninitialized	x3_global.c	20	25	`gp.q->a[1]` may be read here before it is given a value
+91	assert.failed	check	x3_global.c	20	34	this `check` may not hold
+92	assert.failed	out-of-bounds	x3_global.c	21	14	reads `gp.a[1]`, whose index may be outside `gp.a`
+93	assert.failed	permission	x3_global.c	21	14	reads `gp.a[1]` without owning it: `main` needs `reads(gp.a[1])` or `owns(gp.a[1])` in its contract
+94	assert.failed	uninitialized	x3_global.c	21	14	`gp.a[1]` may be read here before it is given a value
+95	assert.failed	overflow	x3_global.c	21	18	signed `int` subtraction may overflow
+98	assert.failed	missing-return	x3_global.c	22	1	control may reach the end of `main` without returning a value

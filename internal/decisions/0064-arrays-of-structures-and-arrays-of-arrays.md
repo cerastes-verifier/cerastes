@@ -5,7 +5,8 @@
   item 13's rest of three dimensions and question 363's matrix of structures are M4.5e4's, item 14 (Part F) is
   M4.5e3's, and item 17's type witness (question 405) is Part W, the last session under the name M4.5e1e2. That
   re-plan changes no item's text; where an item below says a form is "M4.5e2's", `plan.md`'s table "Where each
-  form deferred to M4.5e2 lives now" says where it is built.** **By the continuation's fourth session (2026-12-01;
+  form deferred to M4.5e2 lives now" says where it is built.** **Part W (2026-12-01): item 17's type witness is written below ("The type witness"), before its code; it is
+  being built.** **By the continuation's fourth session (2026-12-01;
   its Commits 8 and 9): item 13's three dimensions for automatic locals of both shapes (`T c[N][R][C]`;
   `struct W { …; T m[R][C]; … } v[N]`) and for a parameter that takes matrices, with ranges over matrices,
   contract reads, loops and two places in one contract (item 13, "Three dimensions" and "As built in the
@@ -1614,7 +1615,8 @@ doc example holds.
         of a later `program_start` row linted clean. Now a `program_start` group is cleared only by a
         run that READ every line of it. Consequence, fail closed: a unit with two global arrays of
         structures of two element types is refused again, as before the step (no single table's run
-        reads both groups); reading each group under the table of its own type is not built. *Residue,
+        reads both groups); reading each group under the table of its own type is not built (Part W built
+        it: "The type witness" below; such a unit lints clean since). *Residue,
         listed, and shown on a trusted method by the closing audit read (question 405):* the emitted
         text holds no witness of the structure type of a global's group or of a pointer formal, so a
         group stated WHOLLY at another declared structure's counts passes: the `program_start` rows of
@@ -1669,6 +1671,157 @@ doc example holds.
         step and unchanged by it (audit L3, finding 7; the owner's under question 357): a guard that
         holds no permission before a loop conjunct, a heap-free amount on a marked `assert` row, and a
         pair of permission rows that gives one field twice.
+    - **The type witness** (question 405; the owner approved the change of existing Viper text, question
+      413; written on 2026-12-01 before its code, for Part W, the last session under the name M4.5e1e2;
+      `.claude/plans/m4-5e1e2f-arrays-of-structures.md` section 7).
+      - **The rule.** On the head line of every emitted method whose formals come from a C function's
+        parameters (the function's own method, its well-formedness method `__wf`, a declaration without
+        a body), and on `program_start`'s, the lowering writes, after the head's text, the comment
+        `// cerastes:struct-types <ref>=<type> …`: one entry, in declaration order, for each `Ref` formal
+        and each `Ref` result whose C type is a pointer to a verified structure, and on `program_start`
+        one for each global and `static` local whose type is a structure or an array, of any depth,
+        whose cell is a structure. `<ref>` is the Viper name of the formal, the result or the global's
+        `GB_` function; `<type>` is the structure's name `struct_<id>_<tag>`, the string its
+        `alloc_struct_` method's name holds. A method with no such entry gets no comment, and its text is
+        unchanged. A Viper `function` (a `pure` function's `pf_<name>__<id>`) gets no comment.
+        **Settled while it was built** (question 430, the advisor, 2026-12-01): no C program reaches a
+        `pure` function with a structure-pointer formal (`pure_function_rules` refuses a structure leaf,
+        "a structure: M4.5f1"; only the VIR self-test kit builds one), and no rule of the lint reads a type
+        table inside a `function`'s clauses; measured over the self-test output and the regeneration of every
+        test's Viper, 0 groups rooted at a `function`'s formal read a table. The witness on function heads,
+        and the lint's reading of function clauses against the tables, are M4.5f1's, when it lifts `pure`
+        functions over structures. Until then a `pure` function's definition check (the `pf_…` method) takes
+        no witness either: a witness on its head is refused, and a group of it rooted at a formal that reads
+        a table is refused for want of an entry (fail closed; the lowering's `wf_method` would write one there,
+        but no C program reaches a `pure` function with a structure-pointer formal; audit round LW, finding 3).
+      - **Which formals, results and globals.** The entry is written from the VIR type of the formal,
+        the result or the global, never from the rows' walker. So: a pointer to a `const` structure and a
+        structure pointer spelled through a typedef get the entry of the structure they point to (the
+        VIR type keeps neither the qualifier nor the typedef name; the lowering's owner confirms this
+        against `vir.h` before building on it, and a VIR type that does keep either is a question, not a
+        choice); a pointer to a pointer to a structure (`struct S **`) gets none (its C type is not a
+        pointer to a structure: its rows reach the structure through a load, whose field
+        `v_ptr_struct_<id>_<tag>` already names the type); a structure global with no array member, a
+        global array of structures and a `static` local of either get one each, under the `GB_` name of
+        their own storage. A pointer to a row of structures is not built (M4.5e4) and gets no entry.
+        **Settled while it was built** (question 431, the advisor, 2026-12-01): the typed views of `malloc`,
+        `calloc` and `free` are declarations without a body and keep their entries (`p_ptr__0=…`, `res=…`); a
+        pointer leaf of a by-value structure parameter or result is a `Ref` formal whose C type is a pointer
+        to a structure and keeps its entry; the ghost formals of a `__wf` method (its amounts and ghost
+        values) come from no C parameter and get none. The names are the Viper names: `p_<name>__<k>` for a
+        formal, `res` for a result, `GB_<name>__<id>` (and `GB_<owner>__<name>__<id>` for a `static` local) for
+        a global.
+      - **It adds no line.** The position map is keyed by Viper line; a comment at the end of an
+        existing line leaves every `.map` byte-identical.
+      - **What the lint does with it.** A row group whose receiver is rooted at a formal, a result or a
+        global and that a structure type's table must explain is read under the table of the type its
+        head names. Refused: a group whose root has no entry; an entry that names no `alloc_struct_`
+        method of the file **where its group reads a table** (as settled by question 432, below); a root
+        named twice; an entry for a name the head does not declare; an entry whose root is not a `Ref`
+        formal or result of the head (on `program_start`, a `unique function GB_…`); an entry not of the form
+        `<root>=struct_<id>_<tag>`; the comment on any line other than the head of `program_start` or of a
+        method built from a C function's parameters (so on an `alloc_*`, `zero_arr_*` or `copy_arr_*` method,
+        or a `function`, it is refused). **Such a
+        group never falls back to the per-variant runs of the fourth session:** a dropped entry or a
+        dropped comment is a refusal, in a file with one structure type too (otherwise question 405's
+        mutants pass again by deleting the witness), **except** in a unit whose row or matrix allocation of
+        scalars (`alloc_arr_row_…`, `alloc_arr_mat_…`) states a length at the same member key: such a count
+        is pinned from a method the perturbation below does not move, the group then "reads no table", and a
+        dropped entry with the rows restated at another type's count lints clean, as it did before Part W
+        (audit round LW2, finding 2; question 440, for the owner: perturbing those methods would make a
+        scalar matrix's group read a table and need an entry it cannot have). The per-variant runs stay only for roots no entry
+        can cover (a local, a loaded pointer), if any need them. A file with two global arrays of
+        structures of two element types lints clean when its text is right (the listed shape above,
+        "two global arrays of structures of two element types in one unit", is then admitted).
+        **Settled while it was built** (question 432, the advisor, 2026-12-01; measured on the lowering's
+        first snapshot: 740 of 1,787 entries in 298 of 737 witnessed self-test files name a structure type
+        with no `alloc_struct_` method in the file, a structure that is never a local and has no array
+        member): an entry is checked against the file's `alloc_struct_` methods only where its group reads
+        a type table; elsewhere it is checked for its form, a root the head declares, and no root twice.
+        The lint does not refuse an entry for "a type the file does not show": no such test is defined,
+        and an entry whose group reads no table changes no reading. **Whether a group reads a table is
+        measured, not read from its shape** (a global matrix of scalars and a structure with one array
+        member have the same rows): the lint lints the unit again with the allocations' clauses blanked
+        and with their counts raised, and a group that is clean as written and refused under either
+        reads a table. The allocations are every trusted allocation method of a structure type whose
+        clauses state a member's length (`alloc_struct_…`, and the array allocations of structures
+        `alloc_arr_struct_…`, which restate the element's member lengths; `zero_arr_struct_…` is perturbed too
+        and states none): a count the readers can pin from any of them must move under the perturbation (audit round LW, finding 2: with
+        only `alloc_struct_…` perturbed, a local array of the same structure kept the count, the group
+        "read no table", and the entry could be dropped with the rows restated at another type's count). The condition of this settlement: on the regeneration of every test's Viper, no
+        group that reads a table has an entry without its type's `alloc_struct_` method (measured: 0).
+        **The runs of a unit whose tables collide** (question 433, the advisor, 2026-12-01): such a unit is
+        still judged once per allocation variant, and a witnessed group is cleared when the run of the
+        variant that holds the type its root's entry names finds no problem on any line of the group. That is
+        the fourth session's condition (one run, any run, clears the whole group) with the run pinned to the
+        entry's type, so it is never weaker than that lint and never stricter than it except where the
+        entry's own type's table refuses the group (question 405's shape). Measured (lint-owner report 7;
+        audit round LW3): where a group's rows AND every length fact of it are restated at another declared
+        type's counts (88 restatements over nine units), the per-fact reader (question 380) and the tie of the
+        rows to the length fact refuse each one in every run, so the pinned run is a second refusal; where the
+        rows and the quantified per-element length facts are restated but the root's own unquantified fact is
+        left at its entry type's count, the per-fact reader reads no fact under a quantifier of its line, the
+        other type's run clears the group, and **the pinned run is the only refusal**. Two self-tests pin it:
+        `PartESrangeTests.test_one_receivers_requires_at_one_type_and_ensures_at_the_other_is_refused`, on
+        real text, and a test over scripted runs. No emitted text measured (the witnessed regeneration and VIR
+        output, every audit probe) is decided by the pinning. A group whose entry's type has no
+        allocation reads no table (question 432) and is cleared as before. **Settled after two audit
+        readings** (audit rounds LW and LW2; the advisor, 2026-12-02): the first rule also required that same
+        run to hold the type of every pointer the group loads; since two colliding types never share a run,
+        it refused every judged group that loads a pointer of a colliding type, and the audits found verified
+        programs it refused that the fourth session's lint accepted (a `static` structure global whose member
+        points to another structure type; a range over one structure beside an atom over a pointer, loaded
+        from memory, to another). That clause is withdrawn (loaded pointers are outside Part W, plan section 7): a
+        line whose receiver (the first argument of its first `member(`, `block_of(`, `offset_of(` or `lvloc(`)
+        is a loaded pointer belongs to a group of its own, which has no entry and is cleared by any run; a line
+        of the root's group that also names a loaded pointer is read under the root's run like the group's
+        other lines; and a length fact on a loaded pointer's term is still read at the counts of its field's
+        type (below). A length fact of an `f_*` method is read at the
+        counts of the type of its own term: a loaded pointer's by its field, a witnessed root's by its
+        entry; a term typed by neither keeps the union of the unit's counts, as before.
+        **The bound local** (question 436, the advisor, 2026-12-01): a local that a method body binds to a
+        member chain (record 0063 item 15, `v := loc(member(<chain>, k), 0)`) whose root has an entry (the
+        formal, the result or the `GB_` global itself, or a local that is a plain copy of such a formal) takes
+        the count of its rows from that type's own `alloc_struct_` method at that member path and index, not
+        from the union over the unit's allocations; such a chain whose entry names a type with no
+        `alloc_struct_` method, where its rows need a count, is refused. Every other chain keeps the union.
+        As built, that count is read only for a bound local's rows of the form that starts at 0 (`{ loc(
+        block_of(v), k) } 0 <= k && k < N ==> …`); measured over the regeneration of every test's Viper and the
+        VIR self-test output, no real row of that form stands over a bound local of a witnessed formal, result
+        or global itself (211 bound locals get another count with the witness, and none of them is read); 26
+        such rows stand over locals that copy a witnessed formal and are read at that type's count, which is
+        the union's count there (audit round LW, note 4). So the rule changes no real file and is pinned by
+        twins on hand-built text.
+      - **What it does not do.** The lint cannot know the C type: a file whose witness AND rows were
+        both written for another type passes. The tie to C is the lowering's (the entry is written from
+        the VIR type) and is pinned by self-test text checks in two-type units (`e1e2w_*`). Listed, each
+        accepting only what the fourth session's lint accepted (measured: no mutant clean that it refused):
+        an entry of a group that reads no table is checked for its form, its root and no duplicate only, so
+        renaming it, giving it another type, or dropping it or the whole comment changes nothing there; an
+        entry on a formal whose C type is a pointer to a scalar or to a pointer is accepted (question 437:
+        the lint cannot know the C type, and an entry can only narrow the runs and counts a group is read
+        at); the ghost formals of a `__wf` method have no entry (question 431), so a row over a ghost value
+        that loads no `v_ptr_struct_<id>_<tag>` field is read as before, under the run that clears its group;
+        the reader of question 380 keys an allocation's length facts by (member index, count) without the
+        member path, so a nested structure's counts are read among the outer type's; a rename between two
+        types whose tables do not collide is seen only by facts with a count above 1; Rule A's understated
+        length of 1 (listed since the fourth session) is unchanged; pointer globals and locals have no entry
+        and are read as before; **a structure global's group in `program_start` restated consistently at
+        another count** (its length fact and its rows together) is compared with no table: the rules tie the
+        rows to the fact (decision 0063 item 9) but not the fact to the entry's type, so the group lints clean
+        with the entry intact, as it did before Part W (audit round LW2, finding 3; question 439, for the owner,
+        S9 by default: `program_start`'s `ensures` are assumed, so this admission is in assumed text, and the
+        battery's restatement of one row group at a time does not cover it); a bound local whose chain reaches its root through a copy of a copy, through
+        another local or through a load keeps the union of the unit's counts (audit round LW, note 5); an entry
+        naming a ghost formal of a `__wf` method is accepted by the form rule and changes no reading (note 6). **Not tied to any count, listed** (question 438, for the owner; the lint session
+        S9 by default): the rows a body writes over a bound local in the pointer form (`offset_of(t) <= k && k <
+        offset_of(t) + N`) and the marked `acc` rows are not compared with a count of the root's type by any
+        rule, so such a row restated at another structure's count (`+ 2` to `+ 4`) lints clean, as it did before
+        Part W; tying them to the type's count is a new rule over count rows, not a reader taking its table
+        from the entry.
+      - **Consequence** (Flips W, approved by the owner, question 413): the `.vpr` text of existing
+        programs with such methods changes by that comment and by nothing else; no `.map` changes, and no
+        test's outcome changes. The proof is byte identity after the comment is stripped from head lines.
     - **The receiver grammar** gains index steps: a quantified row's receiver is a chain of `loc(<block>, <bound
       variable or 0>)` and `member(<ref>, <literal>)` steps from `block_of(<bound local>)` in code and from a
       block term of 0063 item 15's grammar where a line has no local, with one bound variable per index step,

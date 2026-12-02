@@ -1,0 +1,68 @@
+33	not.wellformed	internal	x4_global_zero.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+33	postcondition.violated	internal	x4_global_zero.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+34	not.wellformed	internal	x4_global_zero.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+34	postcondition.violated	internal	x4_global_zero.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+35	not.wellformed	internal	x4_global_zero.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+35	postcondition.violated	internal	x4_global_zero.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+36	not.wellformed	internal	x4_global_zero.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+36	postcondition.violated	internal	x4_global_zero.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+37	not.wellformed	internal	x4_global_zero.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+37	postcondition.violated	internal	x4_global_zero.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+38	not.wellformed	internal	x4_global_zero.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+38	postcondition.violated	internal	x4_global_zero.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+39	not.wellformed	internal	x4_global_zero.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+39	postcondition.violated	internal	x4_global_zero.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+44	not.wellformed	internal	x4_global_zero.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+44	postcondition.violated	internal	x4_global_zero.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+45	not.wellformed	internal	x4_global_zero.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+45	postcondition.violated	internal	x4_global_zero.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+46	not.wellformed	internal	x4_global_zero.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+46	postcondition.violated	internal	x4_global_zero.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+47	not.wellformed	internal	x4_global_zero.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+47	postcondition.violated	internal	x4_global_zero.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+48	not.wellformed	internal	x4_global_zero.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+48	postcondition.violated	internal	x4_global_zero.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+49	not.wellformed	internal	x4_global_zero.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+49	postcondition.violated	internal	x4_global_zero.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+50	not.wellformed	internal	x4_global_zero.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+50	postcondition.violated	internal	x4_global_zero.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+55	not.wellformed	internal	x4_global_zero.c	14	17	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+55	postcondition.violated	internal	x4_global_zero.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+56	not.wellformed	internal	x4_global_zero.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gp`
+56	postcondition.violated	internal	x4_global_zero.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gp`
+57	not.wellformed	internal	x4_global_zero.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+57	postcondition.violated	internal	x4_global_zero.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+58	not.wellformed	internal	x4_global_zero.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+58	postcondition.violated	internal	x4_global_zero.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+59	not.wellformed	internal	x4_global_zero.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+59	postcondition.violated	internal	x4_global_zero.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+60	not.wellformed	internal	x4_global_zero.c	14	17	internal check: well-formedness of the trusted contract of program_start for `gp.a`
+60	postcondition.violated	internal	x4_global_zero.c	14	17	internal check: Silicon's own check of the trusted contract of program_start for `gp.a`
+65	not.wellformed	internal	x4_global_zero.c	16	5	internal check: well-formedness of the contract of `main`
+65	postcondition.violated	internal	x4_global_zero.c	16	5	internal check: Silicon's own check of the postcondition of `main`
+74	call.precondition	internal	x4_global_zero.c	16	5	internal check: Silicon's own check of the call of program_start
+75	call.precondition	internal	x4_global_zero.c	18	12	internal check: Silicon's own check of the allocation of `t`
+77	assert.failed	permission	x4_global_zero.c	18	17	writes `t.n` without owning it: the object it points to may have ended
+80	assert.failed	out-of-bounds	x4_global_zero.c	18	21	writes `t.a[0]`, whose index may be outside `t.a`
+82	assert.failed	permission	x4_global_zero.c	18	21	writes `t.a[0]` without owning it: a callee may have kept its object
+85	assert.failed	out-of-bounds	x4_global_zero.c	18	24	writes `t.a[1]`, whose index may be outside `t.a`
+87	assert.failed	permission	x4_global_zero.c	18	24	writes `t.a[1]` without owning it: a callee may have kept its object
+90	assert.failed	out-of-bounds	x4_global_zero.c	19	22	reads `gp.a[2]`, whose index may be outside `gp.a`
+91	assert.failed	permission	x4_global_zero.c	19	22	reads `gp.a[2]` without owning it: `main` needs `reads(gp.a[2])` or `owns(gp.a[2])` in its contract
+92	assert.failed	uninitialized	x4_global_zero.c	19	22	`gp.a[2]` may be read here before it is given a value
+93	assert.failed	out-of-bounds	x4_global_zero.c	19	37	reads `t.a[1]`, whose index may be outside `t.a`
+94	assert.failed	permission	x4_global_zero.c	19	37	reads `t.a[1]` without owning it: a callee may have kept its object
+95	assert.failed	uninitialized	x4_global_zero.c	19	37	`t.a[1]` may be read here before it is given a value
+96	assert.failed	check	x4_global_zero.c	19	46	this `check` may not hold
+97	assert.failed	out-of-bounds	x4_global_zero.c	20	14	reads `gp.a[2]`, whose index may be outside `gp.a`
+98	assert.failed	permission	x4_global_zero.c	20	14	reads `gp.a[2]` without owning it: `main` needs `reads(gp.a[2])` or `owns(gp.a[2])` in its contract
+99	assert.failed	uninitialized	x4_global_zero.c	20	14	`gp.a[2]` may be read here before it is given a value
+101	assert.failed	lifetime	x4_global_zero.c	20	3	the address of `t.n` may still be in use when its lifetime ends
+103	assert.failed[insufficient.permission]	lifetime	x4_global_zero.c	20	3	the address of an element of `t.a` may still be in use when its lifetime ends
+104	assert.failed[insufficient.permission]	lifetime	x4_global_zero.c	20	3	the address of an element of `t.a` may still be in use when its lifetime ends
+105	assert.failed	lifetime	x4_global_zero.c	20	3	the address of `t` may still be in use when its lifetime ends
+111	assert.failed	lifetime	x4_global_zero.c	21	1	the address of `t.n` may still be in use when its lifetime ends
+113	assert.failed[insufficient.permission]	lifetime	x4_global_zero.c	21	1	the address of an element of `t.a` may still be in use when its lifetime ends
+114	assert.failed[insufficient.permission]	lifetime	x4_global_zero.c	21	1	the address of an element of `t.a` may still be in use when its lifetime ends
+115	assert.failed	lifetime	x4_global_zero.c	21	1	the address of `t` may still be in use when its lifetime ends
+120	assert.failed	missing-return	x4_global_zero.c	21	1	control may reach the end of `main` without returning a value
