@@ -1544,7 +1544,7 @@ private:
             {
                 reject(
                     Diag::unsupported_annotation, e->position,
-                    "a second index or a row under a binder (`p[i].a[j]`, `m[i][j]`, `m[r]` as the pointer argument: M4.5e2, decision 0064 item 1)");
+                    "a second index or a row under a binder (`p[i].a[j]`, `m[i][j]`, `m[r]` as the pointer argument: M8, decision 0064 item 1)");
                 return nullptr;
             }
             const Expr* ra {contract_element_address(rn, operands_of(rn))};
@@ -1684,7 +1684,7 @@ private:
                             ? "`cerastes_old` of a cell of an array member of an element of a global array or of a member array of a global structure"
                             : "`cerastes_old` of a cell of a matrix member of a global structure") +
                         " (`old(" + vir::place_text(*element_address) +
-                        ")`, question 346: M4.5e2, decision 0064 items 7 and 14)");
+                        ")`, question 346: M8, decision 0064 items 7 and 14)");
                 return true;
             }
         }
@@ -1737,7 +1737,7 @@ private:
             {
                 reject(
                     Diag::unsupported_annotation, index->position,
-                    "an index that names the bound variable in another form than `i`, `i + c` or `i - c`, a conversion around it included (`a[2 * i]`, `a[n - i]`, `a[b[i]]`: M4.5e2, decision 0061 item 6)");
+                    "an index that names the bound variable in another form than `i`, `i + c` or `i - c`, a conversion around it included (`a[2 * i]`, `a[n - i]`, `a[b[i]]`: M8, decision 0061 item 6)");
                 return nullptr;
             }
             if (form == 1)
@@ -1809,7 +1809,7 @@ private:
             vir_element_arrays_not_direct(*st.struct_type, depth3_open(DepthSite::StructRange)))
         {
             // audit round E3a, finding 3 (question 382)
-            return "an element of a pointer to a structure whose array member does not stand directly in it as an array of scalars (a by-value member structure that has an array member, `p[i].p.a[j]`, or an array member of structures or of arrays: M4.5e2, decision 0064 item 2, question 382)";
+            return "an element of a pointer to a structure whose array member does not stand directly in it as an array of scalars (a by-value member structure that has an array member, `p[i].p.a[j]`, or an array member of structures or of arrays: M8, decision 0064 item 2, question 382)";
         }
         return nullptr;
     }
@@ -1832,7 +1832,7 @@ private:
             vir_element_arrays_not_direct(*st.struct_type, depth3_open(DepthSite::StructRange)))
         {
             // audit round E3a, finding 3 (question 382)
-            return "has an array member that does not stand directly in it as an array of scalars (a by-value member structure that has an array member, `p[i].p.a[j]`, or an array member of structures or of arrays: M4.5e2, decision 0064 items 2 and 7, question 382)";
+            return "has an array member that does not stand directly in it as an array of scalars (a by-value member structure that has an array member, `p[i].p.a[j]`, or an array member of structures or of arrays: M8, decision 0064 items 2 and 7, question 382)";
         }
         return nullptr;
     }
@@ -2027,7 +2027,7 @@ private:
             {
                 reject(
                     Diag::unsupported_expression, e->position,
-                    "a second index or a row under a binder (`p[i].a[j]`, `m[i][j]`, `m[r]` as the pointer argument: M4.5e2, decision 0064 item 1)");
+                    "a second index or a row under a binder (`p[i].a[j]`, `m[i][j]`, `m[r]` as the pointer argument: M8, decision 0064 item 1)");
                 return nullptr;
             }
             base_expr = subscript_address(rn);
@@ -2152,7 +2152,7 @@ private:
             {
                 reject(
                     Diag::unsupported_annotation, index->position,
-                    "an index that names the bound variable in another form than `i`, `i + c` or `i - c`, a conversion around it included (`a[2 * i]`, `a[n - i]`, `a[b[i]]`: M4.5e2, decision 0061 item 6)");
+                    "an index that names the bound variable in another form than `i`, `i + c` or `i - c`, a conversion around it included (`a[2 * i]`, `a[n - i]`, `a[b[i]]`: M8, decision 0061 item 6)");
                 return nullptr;
             }
             if (form == 1)
@@ -2208,7 +2208,7 @@ private:
             reject(
                 Diag::unsupported_expression, e->position,
                 cx_.contract
-                    ? "an array used as a pointer in a contract (a global array is named whole, `owns(g)`, or by element, `g[i]`; a range on part of it, `owns_range(g, n)`: M4.5e2, decisions 0063 item 1, 0060 item 1)"
+                    ? "an array used as a pointer in a contract (a global array is named whole, `owns(g)`, or by element, `g[i]`; a range on part of it, `owns_range(g, n)`: M8, decisions 0063 item 1, 0060 item 1)"
                     : "an array used as a pointer in an annotation other than a `check`, a loop invariant or a loop measure (decision 0060 item 11)");
             return nullptr;
         }
@@ -2263,7 +2263,7 @@ private:
             reject(
                 Diag::unsupported_expression, e->position,
                 cx_.contract
-                    ? "an array member used as a pointer in a contract (its elements are read by index, `p->a[i]`, and the whole member is named by `owns(p->a)`; a range on part of it, `owns_range(p->a, n)`: M4.5e2, decisions 0063 item 1, 0060 item 1)"
+                    ? "an array member used as a pointer in a contract (its elements are read by index, `p->a[i]`, and the whole member is named by `owns(p->a)`; a range on part of it, `owns_range(p->a, n)`: M8, decisions 0063 item 1, 0060 item 1)"
                     : "an array member used as a pointer in an annotation other than a `check`, a loop invariant or a loop measure (decision 0060 item 11)");
             return nullptr;
         }
@@ -2308,7 +2308,7 @@ private:
         {
             reject(
                 Diag::unsupported_expression, e->position,
-                "a row of an array of arrays as the pointer argument of a quantifier (`m[r]`: M4.5e2, decision 0064 item 1)");
+                "a row of an array of arrays as the pointer argument of a quantifier (`m[r]`: M8, decision 0064 item 1)");
             return nullptr;
         }
         const Expr* a {subscript_address(rn)};
@@ -4974,7 +4974,7 @@ private:
                         reject(
                             Diag::unsupported_annotation, ns[0U]->position,
                             "\"" + an + "\" on parameter " + pname +
-                                " (a pointer to a structure with an array member of structures or arrays: M4.5e2, decision 0064 item 15, question 348)");
+                                " (a pointer to a structure with an array member of structures or arrays: M8, decision 0064 item 15, question 348)");
                         bad = true;
                     }
                     else if (pe != nullptr && pe->kind == tk_array)
@@ -5564,7 +5564,7 @@ private:
                     Diag::unsupported_annotation, m.pos,
                     "\"" + an + "\" on `" + pname + "`, which has `owns_range(" + pname + ", n)` or `reads_range(" +
                         pname +
-                        ", n)` over structures whose element has an array member (a marker over such a range: M4.5e2, decision 0064 item 13, question 383)");
+                        ", n)` over structures whose element has an array member (a marker over such a range: M8, decision 0064 item 13, question 383)");
                 continue;
             }
             if (member_beside)
@@ -5778,7 +5778,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, a->position,
                     marker(a) +
-                        " on a function that returns a pointer to a structure with an array member of structures or arrays (M4.5e2, decision 0064 item 15, question 348)");
+                        " on a function that returns a pointer to a structure with an array member of structures or arrays (M8, decision 0064 item 15, question 348)");
                 return;
             }
         }
@@ -7271,7 +7271,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, a->position,
                     "a call of \"" + (g->callee != nullptr ? g->callee->c_name : std::string("a pure function")) +
-                        "\" in the guard of a permission atom (a guard reads no memory, and a call counts as a read: M4.5e2, decision 0062 item 4)");
+                        "\" in the guard of a permission atom (a guard reads no memory, and a call counts as a read: M8, decision 0062 item 4)");
                 continue;
             }
             if (f->pure && !pure_clause_ok(c, k, a->position))
@@ -8062,7 +8062,7 @@ private:
         }
         if (cx_.old_depth > 0)
         {
-            return refuse("under `old` (an application counts as a read of memory: M4.5e2)");
+            return refuse("under `old` (an application counts as a read of memory: M8)");
         }
         if (cx_.annot == Annot::decreases || (cx_.loop_clause && !cx_.loop_invariant))
         {
@@ -8071,7 +8071,7 @@ private:
         if (cx_.no_read > 0 || cx_.owning_count)
         {
             return refuse(
-                "in a position that must read no memory (the count of an atom, an element's index, a trailing argument of `cerastes_forall`: a call counts as a read there; M4.5e2)");
+                "in a position that must read no memory (the count of an atom, an element's index, a trailing argument of `cerastes_forall`: a call counts as a read there; M8)");
         }
         if (!cx_.check_clause && !cx_.contract && !cx_.loop_invariant)
         {
@@ -8104,7 +8104,7 @@ private:
                     reject(
                         Diag::unsupported_annotation, at,
                         "a call of \"" + name +
-                            "\" in a `check` or a loop invariant whose function reads pointer elements (a `reads` or `reads_range` over `T **`: M4.5e2, decision 0062 item 4)");
+                            "\" in a `check` or a loop invariant whose function reads pointer elements (a `reads` or `reads_range` over `T **`: M8, decision 0062 item 4)");
                     return nullptr;
                 }
             }
@@ -8214,7 +8214,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, ops[i]->position,
                     "an argument of \"" + name +
-                        "\" that reads memory for a parameter its quantifier takes (the read is written inside the quantifier: M4.5e2, decision 0062 item 7)");
+                        "\" that reads memory for a parameter its quantifier takes (the read is written inside the quantifier: M8, decision 0062 item 7)");
                 return nullptr;
             }
             if (named_by_atom && pty.is_ptr())
@@ -10424,7 +10424,7 @@ private:
     }
     static const char* element_arrays_not_direct_text()
     {
-        return "an element structure whose array member does not stand directly in it as an array of scalars: a by-value member structure that has an array member (`struct N { struct P p; } v[2]`, `v[i].p.a[j]`) or an array member of structures or of arrays (M4.5e2, decision 0064 item 2, question 382)";
+        return "an element structure whose array member does not stand directly in it as an array of scalars: a by-value member structure that has an array member (`struct N { struct P p; } v[2]`, `v[i].p.a[j]`) or an array member of structures or of arrays (M8, decision 0064 item 2, question 382)";
     }
     // Decision 0064 item 15 (question 354): the number of value clauses that calloc's typed view writes for a structure `st`, one per cell leaf and one per ELEMENT of an array leaf
     // (heap_view's `result->a[0] == 0`, ..., each once; the by-value members' leaves included), and whether `st` has an array leaf at all.
@@ -12865,8 +12865,8 @@ private:
         reject(
             Diag::unsupported_annotation, at,
             vir::steps_have_load(steps)
-                ? "a place of a contract reached through a heap read (a pointer loaded from memory) with a structure that has an array member of structures or arrays on its path (`owns(*p->q)`, `p->q->v[i].x`: M4.5e2, decision 0064 item 15, question 348)"
-                : "a place of a contract reached through a pointer member of a by-value structure parameter or result (`owns(*h.q)`, `owns(h.q->m)`, `h.q->v[i].x`) with a structure that has an array member of structures or arrays on its path (M4.5e2, decision 0064 item 15, question 348, the seventh route)");
+                ? "a place of a contract reached through a heap read (a pointer loaded from memory) with a structure that has an array member of structures or arrays on its path (`owns(*p->q)`, `p->q->v[i].x`: M8, decision 0064 item 15, question 348)"
+                : "a place of a contract reached through a pointer member of a by-value structure parameter or result (`owns(*h.q)`, `owns(h.q->m)`, `h.q->v[i].x`) with a structure that has an array member of structures or arrays on its path (M8, decision 0064 item 15, question 348, the seventh route)");
         return true;
     }
 
@@ -12896,7 +12896,7 @@ private:
             // a pointer read from an element (`p[i].q`, `pp[i]`) is no base of a place (decision 0064 item 7: an element is read, never an atom's or a chain's root)
             reject(
                 Diag::unsupported_annotation, at,
-                "a place of a contract reached through a pointer read from an element of a pointer parameter (`p[i].q->x`, `owns(*p[i].q)`, `pp[i]->x`: M4.5e2, decisions 0060 item 1, 0064 item 7)");
+                "a place of a contract reached through a pointer read from an element of a pointer parameter (`p[i].q->x`, `owns(*p[i].q)`, `pp[i]->x`: M8, decisions 0060 item 1, 0064 item 7)");
             return nullptr;
         }
         const Expr* root {vir::place_root(x)};
@@ -12917,7 +12917,7 @@ private:
             {
                 reject(
                     Diag::unsupported_annotation, at,
-                    "a place reached through a load of a quantifier's pointer argument (`**pp`, `pp[i][j]`: M4.5e2, decision 0061 item 1)");
+                    "a place reached through a load of a quantifier's pointer argument (`**pp`, `pp[i][j]`: M8, decision 0061 item 1)");
             }
             return nullptr;
         }
@@ -13861,7 +13861,7 @@ private:
         if (vir::reads_heap(*cnt))
         {
             reject(Diag::unsupported_annotation, e->position,
-                   "\"" + name + "\" with a count that reads memory (M4.5e2, decision 0060 item 1)");
+                   "\"" + name + "\" with a count that reads memory (M8, decision 0060 item 1)");
             return nullptr;
         }
         if (!cnt->type.is_int() || is_enum_type(cnt->type) || !count_expr_ok(cnt))
@@ -13967,7 +13967,7 @@ private:
             reject(
                 Diag::unsupported_annotation, e->position,
                 "\"" + name +
-                    "\" written in a loop invariant on an array member of structures or arrays or a structure with one (a loop carries those places by itself: M4.5e2, decision 0064 item 15, question 348)");
+                    "\" written in a loop invariant on an array member of structures or arrays or a structure with one (a loop carries those places by itself: M8, decision 0064 item 15, question 348)");
             return nullptr;
         }
         if (fn != SpecFn::live && written_array_atom(x))
@@ -13979,7 +13979,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, e->position,
                     "\"" + name +
-                        "\" written in a loop invariant on a structure with an array member or on an array member (a written `reads` of an array part: M4.5e2, decision 0064 item 15)");
+                        "\" written in a loop invariant on a structure with an array member or on an array member (a written `reads` of an array part: M8, decision 0064 item 15)");
                 return nullptr;
             }
             const Expr* base {x->kind == Expr::Kind::MemberAddr ? x->a : x};
@@ -13993,7 +13993,7 @@ private:
                     Diag::unsupported_annotation, e->position,
                     "\"" + name +
                         "\" written in a loop invariant on a structure with an array member or on an array member, reached other than directly from a pointer variable whose address is not taken "
-                        "(a pointer read through memory, a global pointer, an address-taken local, a member of a by-value member: M4.5e2, decision 0064 item 15)");
+                        "(a pointer read through memory, a global pointer, an address-taken local, a member of a by-value member: M8, decision 0064 item 15)");
                 return nullptr;
             }
             if (base->type.pointee != nullptr && vir_type_has_aggregate_array(*base->type.pointee))
@@ -14001,7 +14001,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, e->position,
                     "\"" + name +
-                        "\" written in a loop invariant on an array member of a structure that also has an array member of structures or arrays (a loop carries those places by itself: M4.5e2, "
+                        "\" written in a loop invariant on an array member of a structure that also has an array member of structures or arrays (a loop carries those places by itself: M8, "
                         "decision 0064 item 15, question 348)");
                 return nullptr;
             }
@@ -14112,7 +14112,7 @@ private:
                         reject(
                             Diag::unsupported_annotation, pos_of(st.atom),
                             std::string("\"") + spelling(st.atom) +
-                                "\" written in a loop invariant on a structure with an array member or on an array member, under a condition that reads memory (M4.5e2, decision 0064 item 15)");
+                                "\" written in a loop invariant on a structure with an array member or on an array member, under a condition that reads memory (M8, decision 0064 item 15)");
                         ok = false;
                         break;
                     }
@@ -14842,7 +14842,7 @@ private:
             reject(
                 Diag::unsupported_annotation, at,
                 quoted +
-                    " has a contract (`requires`, `ensures` or `decreases`): a quantifier inlines its body and knows nothing of a contract (M4.5e2 lifts it; decision 0062 item 1, question 265)");
+                    " has a contract (`requires`, `ensures` or `decreases`): a quantifier inlines its body and knows nothing of a contract (M8 lifts it; decision 0062 item 1, question 265)");
             return false;
         }
         // the parameters, by position (P80 (c): the body's variables are the scope's parameter variables)
@@ -15014,7 +15014,7 @@ private:
         {
             reject(Diag::unsupported_annotation, at,
                    std::string("a quantifier in a loop invariant or a `check` whose function has ") + why +
-                       " (M4.5e2, decision 0061 question 259)");
+                       " (M8, decision 0061 question 259)");
             return false;
         };
         if (x.kind == Expr::Kind::Deref && x.a != nullptr)
@@ -15356,7 +15356,7 @@ private:
             {
                 reject(
                     Diag::unsupported_annotation, written->position,
-                    "an argument of a quantifier that reads memory or names `cerastes_old` (the read is written inside the function: M4.5e2, decision 0061 item 3, question 248)");
+                    "an argument of a quantifier that reads memory or names `cerastes_old` (the read is written inside the function: M8, decision 0061 item 3, question 248)");
                 return nullptr;
             }
             spell_formals(x);
@@ -15422,7 +15422,7 @@ private:
         if (q.read_classes == 0)
         {
             return refuse(
-                "whose function reads no element at an index that names the quantified variable as `i`, `i + c` or `i - c` (M4.5e2: a body with no such read states nothing about memory)");
+                "whose function reads no element at an index that names the quantified variable as `i`, `i + c` or `i - c` (M8: a body with no such read states nothing about memory)");
         }
         {
             std::set<std::pair<int, long long>> classes;
@@ -15433,7 +15433,7 @@ private:
                 {
                     return refuse(
                         std::string("whose function has ") + why +
-                        ", beside reads of several classes (`p[i]` and `p[i + 1]`, or two pointers): each obligation row is over one class's binder (M4.5e2, decision 0061 item 7)");
+                        ", beside reads of several classes (`p[i]` and `p[i + 1]`, or two pointers): each obligation row is over one class's binder (M8, decision 0061 item 7)");
                 }
             }
         }
@@ -15445,7 +15445,7 @@ private:
             {
                 return refuse(
                     "in a loop invariant or a `check` whose function does arithmetic on a read of a class other than the first (`a[k] < a[k + 1] + 1`, `p[k] == q[k] + 1`: compare plain reads, or "
-                    "compute on the first class's reads; M4.5e2, question 261)");
+                    "compute on the first class's reads; M8, question 261)");
             }
         }
         std::string text {"forall(" + fn.name};
@@ -15687,8 +15687,8 @@ private:
                              ? (st.atom->atom == vir::AtomKind::OwnsRange ? "owns" : "reads")
                              : spelling(st.atom)) +
                         (param_range
-                             ? "\" under a guard (`c == 0 || ...`, an arm of `?:`) over structures with a matrix member or over rows that are matrices (the guarded well-formedness row of such a range: M4.5e2, decision 0064 item 13, question 397)"
-                             : "\" under a guard (`c == 0 || ...`, an arm of `?:`) on a structure with a matrix member or with a member array of structures that have an array member, or on a whole matrix or array of structures that have an array member (the guarded well-formedness row of such an object: M4.5e2, decision 0064 item 13, question 384)"));
+                             ? "\" under a guard (`c == 0 || ...`, an arm of `?:`) over structures with a matrix member or over rows that are matrices (the guarded well-formedness row of such a range: M4.5e4, decision 0064 item 13, question 397)"
+                             : "\" under a guard (`c == 0 || ...`, an arm of `?:`) on a structure with a matrix member or with a member array of structures that have an array member, or on a whole matrix or array of structures that have an array member (the guarded well-formedness row of such an object: M8, decision 0064 item 13, question 384)"));
             }
         }
         std::vector<const vir::AtomSite*> req;
@@ -15806,12 +15806,12 @@ private:
                         Diag::unsupported_annotation, pos_of(st.atom),
                         same_param
                             ? "an `ensures` `" + range_phrase(*st.atom) +
-                                  "` with another count than the `requires` atom of that parameter (a range is returned with the count it was taken with; M4.5e2, decision 0060 item 1)"
+                                  "` with another count than the `requires` atom of that parameter (a range is returned with the count it was taken with; M8, decision 0060 item 1)"
                         : st.atom->a != nullptr && st.atom->a->kind == Expr::Kind::GlobalAddr
                             ? "an `ensures` `" + range_phrase(*st.atom) + "` with no `" + range_phrase(*st.atom) +
                                   "` in the `requires` (an array global's permission is returned only where it was taken; a function that is given none promises none, decision 0063 item 7)"
                             : "an `ensures` `" + range_phrase(*st.atom) + "` with no \"" + spelling(st.atom) +
-                                  "\" of that parameter in the `requires` (a range nothing was taken for: M4.5e2, decision 0060 item 1)");
+                                  "\" of that parameter in the `requires` (a range nothing was taken for: M8, decision 0060 item 1)");
                     continue;
                 }
                 if (!used.insert(rp).second)
@@ -15845,7 +15845,7 @@ private:
                     reject(
                         Diag::unsupported_annotation, pos_of(st.atom),
                         head +
-                            ": a permission given on an array member of structures or arrays or a structure with one (M4.5e2, decision 0064 item 15, question 348)");
+                            ": a permission given on an array member of structures or arrays or a structure with one (M8, decision 0064 item 15, question 348)");
                     continue;
                 }
                 if (!pk.valid())
@@ -15903,7 +15903,7 @@ private:
                     reject(
                         Diag::unsupported_annotation, pos_of(st.atom),
                         "the guard of `" + range_phrase(*st.atom) +
-                            "` reads memory (a range atom's guard is an expression over parameters and constants: M4.5e2, decision 0060 item 4)");
+                            "` reads memory (a range atom's guard is an expression over parameters and constants: M8, decision 0060 item 4)");
                     break;
                 }
             }
@@ -16960,7 +16960,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, at,
                     "\"" + an + "\" on `" + name +
-                        "` (a pointer to a structure with an array member of structures or arrays: M4.5e2, decision 0064 item 15, question 348)");
+                        "` (a pointer to a structure with an array member of structures or arrays: M8, decision 0064 item 15, question 348)");
                 r.skip = r.bad = true;
                 continue;
             }
@@ -20854,7 +20854,7 @@ private:
             reject(
                 Diag::unsupported_expression, call->position,
                 "`" + name +
-                    "` of a structure with an array member of structures or arrays (heap storage of such a structure: M4.5e2, decision 0064 item 15, question 348)");
+                    "` of a structure with an array member of structures or arrays (heap storage of such a structure: M8, decision 0064 item 15, question 348)");
             return nullptr;
         }
         if (sh.zeroed && to.t.pointee->is_struct() && to.t.pointee->struct_type != nullptr)
@@ -21006,7 +21006,7 @@ private:
             reject(
                 Diag::unsupported_expression, e->position,
                 "`" + name +
-                    "` of a structure with an array member of structures or arrays (heap storage of such a structure: M4.5e2, decision 0064 item 15, question 348)");
+                    "` of a structure with an array member of structures or arrays (heap storage of such a structure: M8, decision 0064 item 15, question 348)");
             return nullptr;
         }
         vir::Function* v {heap_view(callee, sh, *from.t.pointee, pt)};
@@ -21089,7 +21089,7 @@ private:
             reject(
                 Diag::unsupported_annotation, e->position,
                 "\"" + name +
-                    "\" of a pointer to a structure with an array member of structures or arrays (heap storage of such a structure: M4.5e2, decision 0064 item 15, question 348)");
+                    "\" of a pointer to a structure with an array member of structures or arrays (heap storage of such a structure: M8, decision 0064 item 15, question 348)");
             return nullptr;
         }
         if (reject_array_behind_load(p, e->position))
@@ -21183,7 +21183,7 @@ private:
             reject(
                 Diag::unsupported_annotation, e->position,
                 "\"" + name +
-                    "\" of a pointer to a structure with an array member of structures or arrays (heap storage of such a structure: M4.5e2, decision 0064 item 15, question 348)");
+                    "\" of a pointer to a structure with an array member of structures or arrays (heap storage of such a structure: M8, decision 0064 item 15, question 348)");
             return nullptr;
         }
         if (reject_array_behind_load(x, e->position))
@@ -29299,7 +29299,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
                 // decision 0064 item 15 (question 348): a pointee with an array member of scalars is built (Part D)
                 refuse_owning(
                     own[0U]->position,
-                    "a pointer to a structure with an array member of structures or arrays: M4.5e2; decision 0064 item 15, question 348");
+                    "a pointer to a structure with an array member of structures or arrays: M8; decision 0064 item 15, question 348");
             }
             else
             {
@@ -29348,7 +29348,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
             {
                 refuse_ref(
                     ref[0U]->position,
-                    "a pointer to a structure with an array member of structures or arrays: M4.5e2; decision 0064 item 15, question 348");
+                    "a pointer to a structure with an array member of structures or arrays: M8; decision 0064 item 15, question 348");
             }
             else
             {
@@ -29523,7 +29523,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
         refuse(
             first_aggregate_array_at,
             "the struct " + spelled +
-                " has an array member of structures or arrays and an `owning` or `ref_to_uninit` member (M4.5e2, question 293, decision 0064 item 15, question 348)");
+                " has an array member of structures or arrays and an `owning` or `ref_to_uninit` member (M8, question 293, decision 0064 item 15, question 348)");
     }
     if (ok)
     {

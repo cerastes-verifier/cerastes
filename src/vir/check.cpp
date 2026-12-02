@@ -1844,7 +1844,7 @@ private:
             if (is_range_atom(a.atom) && (a.amount < 0 || static_cast<size_t>(a.amount) >= req.size()))
             {
                 err(a.loc,
-                    "an `ensures` range permission atom without a `requires` range atom of its kind, parameter and count to return (record 0060 item 3: M4.5e2)");
+                    "an `ensures` range permission atom without a `requires` range atom of its kind, parameter and count to return (record 0060 item 3: M8)");
                 continue;
             }
             if (a.amount >= 0 && static_cast<size_t>(a.amount) >= req.size())
@@ -2023,7 +2023,7 @@ private:
                 (e.atom != AtomKind::OwnsRange && e.atom != AtomKind::ReadsRange))
             {
                 err(e.loc,
-                    "an atom on a global array whose count is not the literal number of its elements (decision 0063 item 7: a part of a global array is M4.5e2's)");
+                    "an atom on a global array whose count is not the literal number of its elements (decision 0063 item 7: a part of a global array is M8's)");
             }
             if (e.a->global->owner != nullptr && !e.implicit_atom)
             {
@@ -2508,7 +2508,7 @@ private:
                 if (g.cond != nullptr && reads_heap(*g.cond))
                 {
                     err(a.loc,
-                        "a written atom on a structure with an array member, or on an array member, under a guard that reads memory (decision 0064 item 15: a guard that reads no memory is accepted; M4.5e2's)");
+                        "a written atom on a structure with an array member, or on an array member, under a guard that reads memory (decision 0064 item 15: a guard that reads no memory is accepted; M8's)");
                     break;
                 }
             }
@@ -2848,7 +2848,7 @@ private:
         if (loop_site && e->kind == Expr::Kind::Deref && e->type.is_ptr() && in_check_)
         {
             err(e->loc,
-                "a quantifier in a `check` over pointer elements (record 0061 item 10: the check's rows read integers and booleans; M4.5e2)");
+                "a quantifier in a `check` over pointer elements (record 0061 item 10: the check's rows read integers and booleans; M8)");
             return;
         }
         if (e->kind == Expr::Kind::Deref && e->a != nullptr)
@@ -2878,7 +2878,7 @@ private:
                          !(addr->kind == Expr::Kind::ElemAddr && mentions_bound(addr->b, q.bound_id)))
                 {
                     err(e->loc,
-                        "a read the bound variable does not index, in a quantifier of a `check` (record 0061 item 10: the rows are per read class; M4.5e2)");
+                        "a read the bound variable does not index, in a quantifier of a `check` (record 0061 item 10: the rows are per read class; M8)");
                 }
                 else if (addr->kind == Expr::Kind::ElemAddr && mentions_bound(addr->b, q.bound_id))
                 {
@@ -2886,7 +2886,7 @@ private:
                     if (!forall_index_form(addr->b, q.bound_id, &c))
                     {
                         err(addr->b->loc,
-                            "an index that names the bound variable in another form than `i`, `i + c` or `i - c` (record 0061 item 6; M4.5e2)");
+                            "an index that names the bound variable in another form than `i`, `i + c` or `i - c` (record 0061 item 6; M8)");
                     }
                     else
                     {
@@ -3043,7 +3043,7 @@ private:
         {
             err(e->loc,
                 std::string(why) +
-                    " in a quantifier with several read classes (record 0061 item 7: each obligation row is over one class's binder; M4.5e2)");
+                    " in a quantifier with several read classes (record 0061 item 7: each obligation row is over one class's binder; M8)");
             return;
         }
         for (const Expr* x : {e->a, e->b, e->c})
@@ -3104,7 +3104,7 @@ private:
             if (reads_heap(*x) || mentions_old(x) || reads_cell(x))
             {
                 err(x->loc,
-                    "a trailing argument of a quantifier that reads memory or holds `old` (record 0061 item 3, question 248; M4.5e2)");
+                    "a trailing argument of a quantifier that reads memory or holds `old` (record 0061 item 3, question 248; M8)");
             }
         }
         cur_forall_ = &e;
@@ -3115,7 +3115,7 @@ private:
         if (classes.empty())
         {
             err(e.loc,
-                "a quantifier whose body has no element read indexed by the bound variable (record 0061 item 6; M4.5e2)");
+                "a quantifier whose body has no element read indexed by the bound variable (record 0061 item 6; M8)");
         }
         else if (classes.size() > 1U)
         {
@@ -4389,7 +4389,7 @@ private:
                         if (e.atom == AtomKind::Reads)
                         {
                             err(e.loc,
-                                "a `reads` atom on an array member in a loop invariant (decision 0064 item 15: S48 (k) covers `owns` only; a written `reads` of an array part is M4.5e2's)");
+                                "a `reads` atom on an array member in a loop invariant (decision 0064 item 15: S48 (k) covers `owns` only; a written `reads` of an array part is M8's)");
                             break;
                         }
                         // the member's own element, or any aggregate-element array member of the structure it belongs to (audit round D2, finding 3: question 348 is about the structure)
@@ -4422,7 +4422,7 @@ private:
                     if (e.atom == AtomKind::Reads)
                     {
                         err(e.loc,
-                            "a `reads` atom on a structure with an array member in a loop invariant (decision 0064 item 15: S48 (k) covers `owns` only; a written `reads` of an array part is M4.5e2's)");
+                            "a `reads` atom on a structure with an array member in a loop invariant (decision 0064 item 15: S48 (k) covers `owns` only; a written `reads` of an array part is M8's)");
                         break;
                     }
                     if (pointee_has_aggregate_array(e.a->type))
@@ -5897,12 +5897,12 @@ private:
         }
         if (cur_forall_ != nullptr)
         {
-            err(e.loc, "an application of a `pure` function under a quantifier's binder (record 0062 item 1: M4.5e2)");
+            err(e.loc, "an application of a `pure` function under a quantifier's binder (record 0062 item 1: M8)");
             return;
         }
         if (old_depth_ > 0)
         {
-            err(e.loc, "an application of a `pure` function under `old` (record 0062 item 4: M4.5e2)");
+            err(e.loc, "an application of a `pure` function under `old` (record 0062 item 4: M8)");
             return;
         }
         if (e.callee == nullptr || functions_.count(e.callee) == 0U)
@@ -5956,7 +5956,7 @@ private:
                 {
                     err(e.args[static_cast<size_t>(k)]->loc,
                         "argument " + std::to_string(k + 1) + " of the application of '" + g.c_name +
-                            "' reads memory and is a trailing argument of a quantified clause of the callee (record 0062 item 7: M4.5e2)");
+                            "' reads memory and is a trailing argument of a quantified clause of the callee (record 0062 item 7: M8)");
                 }
             }
         }
