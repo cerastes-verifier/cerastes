@@ -9,6 +9,11 @@
   343's explicit row, uniform; Flips X; its "As built" paragraph) and for item 25 as far as item 11 goes (no new
   lint shape was needed). Items 1, 7 to 10 and 14 were amended in that session (the edges of Part C, settled
   before its code; spike S52's facts) and stay filed: Part C was not built in session 2 and is session 3's.**
+  **Session 3 (2026-12-03), before any code: items 1 and 8 to 10 amended again (the offset's VIR shape and the
+  encoder half's seven open edges, questions 508 to 513, settled with the advisor; each edge fail closed) and item
+  11 amended (the owner's answer to question 499: the leaves of a by-value structure, "Flips X2", after Part C's
+  commit). The owner's answer to question 501 (the four staging pins of session 1 are retired with Part C) is in
+  item 7.**
   Written on 2026-12-02 by the orchestrator of M4.5e2's first execution session, before any code
   (invariant 6), from the rule text in section 7 of the approved plan
   `.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md` (the owner, question 444: "Plan carries it"). It is
@@ -74,6 +79,7 @@ known; every form this record builds is rejected with a diagnostic, except quest
 | an element atom or a range whose base is the result, a global, a member or a loaded pointer; an atom on a member of an element (`owns(p[i].x)`); a base offset that reads memory | M8, theme (c), the rest |
 | pointer arithmetic, a pointer difference or an ordering comparison inside a `pure` function's body, or in a function a quantifier names other than as the read's index (such a function is a `pure` function); the same forms in a `pure` function's own `requires` or `ensures` (they become the precondition and postcondition of the one Viper function, so question 451's reason covers them: question 493, session 2) | **M4.5f1** (the owner, 2026-12-02, question 451: "Decide in M4.5f1") |
 | in a contract, `p ± i` or `&p[e]` as a value over a base that is not a pointer parameter (a global or `static` array, an array member, a row, the result: `g + 1`, `&s.a[1]`, `result + 1`; question 491); a range or an element atom based below its pointer (`owns_range(p - k, n)`, `owns(*(p - i))`, `reads(*(p - i))`; question 494); `live` of an element or of an offset pointer (`live(p + i)`, `live(&p[i])`, `live(p[i])`; question 496); a row-pointer parameter at an offset as the base of an atom or as a contract value (the row-pointer row below applies before the atom is read: question 492); a read at an offset over a base that is not a pointer parameter (`*(g + 1)` in a contract, though `g[1]` is accepted: question 502) | M8, theme (c), the rest (session 2, 2026-12-03) |
+| a range atom whose base is written `k + p` (`owns_range(k + p, n)`: item 8 names `p + k` and `&p[k]`; question 508); a CONSTANT NEGATIVE offset in the base of a range or element atom or in the pointer argument of a quantifier or of a `pure` application (`owns_range(&p[-1], n)`, `owns_range(p + -1, n)`, `owns(p[-1])`, `forall(f, &q[-1], n)`: refused at the C line as `p - k` is, question 512; the value form `result == p + -1` is item 7's and is not refused; a symbolic `k` is the shape line's `0 <= k`); `p - c` as the pointer argument of a quantifier or of a `pure` application (question 509; item 10 names `&a[c]`, `&p[c]`, `a + c`, `p + c`); C++'s `&*(p + c)` as such an argument (C23 folds it to `p + c` and accepts it: item 2's mode difference; question 509); an `ensures` atom spelled as a range of one against a `requires` element atom or the reverse (`owns(p[0])` against `owns_range(p, 1)`: the same range by item 9, refused with a text that says to write the pair with one spelling; question 511) | M8, theme (c), the rest (session 3, 2026-12-03) |
 | arithmetic, a difference, an ordering or an update on a row pointer (`m + i`, `m - i`, `m++`, `m1 - m2`, `m1 < m2` of a parameter that takes rows), each rejected at its C line (question 479: no position takes `&m[1]` as a value today, so `m + i` would have no consumer and no positive test; question 473 reversed); arithmetic or ordering on `void *`, on a function pointer, on a pointer to an array other than a row parameter (item 2); a comparison of a pointer with an integer other than a null constant (P86 (a), R-a1: the front end accepts `void *` and function-pointer arithmetic with warning #1143-D only, in C23 and, for `(void *)p + 1` and a function pointer plus an integer, in C++ too (Task 6's measurement), so the IL reaches the encoder and the rejection is the encoder's; C++'s front end refuses only the difference of two `void *` pointers, #852) | M8 |
 | `malloc(n)` and `calloc(n, 1)` for a `char` type | M4.6 |
 | a heap array of structures with an array member, an `owning` member or a marked member; a heap array of owning pointers; `owns_block` of an element's value (`owns_block(pp[i])`) | M4.8 |
@@ -283,6 +289,15 @@ parameter that is stepped and then passed on is `uninit_ref_initialized` under `
   - **Each refusal that the encoder's position test makes has something behind it** (the plan's method, item 3): a
     `check.cpp` rule where the checker can tell the position, or a loud lowering site with a case (Part C's first
     sub-step) where it cannot (the measure shares the checker's context with the invariant).
+- **The staging pins of session 1** (the owner, 2026-12-03, question 501: "Retire with Part C"):
+  `tests/memory/negative/reject_contract_pointer_add.c`, `reject_range_at_offset.c` and
+  `reject_range_at_element_address.c` are deleted when Part C lands, and `ptr_arith_reject_pure_arg.c` loses its row
+  for `pick(p + 1, 0)` in a `check` and keeps its others, as the plan's Flips C treats the older pins of the same
+  forms; each lifted form has a positive test with a failing twin.
+- **A global or `static` array plus a constant in a `check` or a loop invariant** (`check(q == g + 1)`,
+  `forall(f, g + 1, 3)`; the front end folds it to an address constant; question 510): *open when this paragraph
+  was written; the rule taken is stated here before the code that builds or refuses it.* The sentence above gives
+  a `check` and an invariant the code's bases, and code reads `g + 1` from the constant's original expression.
 
 **8. Annotations: a range based at an offset.** `owns_range(p + k, n)`, `owns_range(&p[k], n)` and the
 `reads_range` forms, `p` a pointer parameter and `k` an expression that reads no memory, in the positions of
@@ -305,6 +320,27 @@ backstop for the partner rule:** a contract written with its `ensures` at the `r
 caller's read of `q[0]` after the call is accepted, so the refusal of a pair whose offsets differ is the only guard.
 A read just outside an offset range draws two rows (the bound row and the permission row) unless the test states
 room for it (`1 <= k` below, `offset_of(p) + k + n < len` past the end): the tests state the room.
+**Amended before Part C's code (session 3, 2026-12-03; questions 508, 512 and 513, settled with the advisor):**
+- **The offset's VIR shape** (question 513; unsound if a consumer misses it, since Silicon is no backstop): the
+  offset is **an operand of the range `Atom`** (`OwnsRange`, `ReadsRange`) beside the count; **the atom's base
+  stays the bare `Formal` of the parameter**, so every rule keyed by the parameter (one range atom per parameter,
+  a range atom beside a cell atom, the partners' key) holds as before. An absent offset is zero, and `p + 0` is `p`.
+  The offset is an `Int` expression under the count's rule (above); `check.cpp`'s `Atom` rule tests it as it tests
+  the count.
+- **The consumers are listed by the compiler, not by this record's names:** the sub-step that adds the operand
+  changes the type or the name of what a consumer reads as a range atom's base and bounds, so that every reader
+  fails to compile until it is visited. Besides the consumers named above, the list holds whatever the compiler
+  shows, and in particular: the call's separation rows (a range against a cell, a range against a range); the "x in
+  range r" sum terms at calls, at returns and at loops; the cell place's "not inside r" guard and the entry case
+  splits; the Sequencer's interval test for a call beside an access (a missed offset there loses an `unsequenced`
+  row); the range leaves of a structure pointee; a quantifier's and a `pure` application's framing against a range
+  atom.
+- **Each consumer first fails loudly on a non-zero offset** (an internal error with a self-test case that reaches
+  it) and is then built; when it is built, **one mutation per consumer drops the offset there and a named case
+  fails**. The table of consumers, cases and mutations is audit round C-b's first input.
+- `owns_range(k + p, n)` stays rejected (item 1; question 508). A constant negative offset is rejected at its C
+  line by the encoder (item 1; question 512); for a symbolic `k` the shape line's `0 <= k` is the guard, and a
+  caller that passes a `k` that may be negative fails at the call's shape row (`permission`), with a test.
 
 **9. Annotations: an atom on one element.** `owns(p[i])`, `reads(p[i])`, `owns(*(p + i))` are
 `owns_range(&p[i], 1)` and `reads_range(&p[i], 1)`: the range of one element, under item 8's rules, with the
@@ -317,6 +353,12 @@ the object a pointer parameter points into, which `live(p)` already says. *S52 (
 2):* the element atom as the range of one verifies with its call rows and a read of `p[i]` in the same clause, at 1.29
 to 1.35 times the cell atom's time on the same program (medians of five alternating rounds, 6.2 to 6.6 s against 8.4
 to 8.5 s, under another tenant's load of 7 to 27): within the table's "twice".
+**Amended before Part C's code (session 3, 2026-12-03; question 511, fail closed):** partners are matched
+structurally (record 0060 item 3), and an element atom's count is not a written expression, so `owns(p[0])` in a
+`requires` against `owns_range(p, 1)` in the `ensures` (or the reverse) is refused, never matched, although both
+name one range; the refusal has a text of its own ("the same range spelled differently: write the pair with one
+spelling"), not the text for another count or offset. `owns(p[i])` pairs with `owns(p[i])` and with `owns(*(p + i))`
+(the same offset expression: session 2's probes e18 and r12c), with a positive test and a twin.
 
 **10. Quantifier and pure-application bases.** The pointer argument of `cerastes_forall` and of a `pure`
 application may be `&a[c]`, `&p[c]`, `a + c`, `p + c` over a base the position already accepts, `c` reading
@@ -329,6 +371,11 @@ offset_of(p) − c0)`, under the multi-trigger over the root: with the second cl
 with no tie, a false claim verifies (two spike mutants). So the lowering's tie reads each argument's offset, the
 sub-step that builds it has "the offset dropped from the tie" as its mutation, and audit round C-b reads it.
 `forall_base_ok` keeps refusing `&x` of a cell and every base item 7's amendment leaves rejected.
+**Amended before Part C's code (session 3, 2026-12-03; questions 509, 510 and 512, each fail closed):** `p - c` as
+the argument stays rejected; C++'s `&*(p + c)` as the argument stays rejected while C23, whose front end folds it to
+`p + c`, accepts it (item 2's mode difference, pinned per mode); a constant negative `c` (`&q[-1]`, `p + -1`) is
+rejected at its C line (item 1). A global or `static` array plus a constant as the argument in a `check` or an
+invariant follows item 7's paragraph on that form (question 510).
 
 **11. Question 343: the explicit row** (the owner, 448; 0028 item 11). Before a call, for each argument of
 structure-pointer type, and before a `return` of a structure pointer: `permission`, "passes `&p[n]`, which
@@ -388,6 +435,21 @@ uniform trial changes an existing test's outcome or takes one past 120 s (Flips 
   the bound local as the call's argument, is not taken while the lint does not read the binding: question 500);
   `sinki(&p[n].x)` after its right `out-of-bounds` error; a loop-assigned `int *` passed or returned in a correct
   program (a false `lifetime` and an internal row: Part D's facts, question 460).
+- **The leaves of a by-value structure: "Flips X2"** (the owner, 2026-12-03, in session 3's dialog, question 499:
+  "This session, as \"Flips X2\""; amended before its code). The same row is written for each structure-pointer
+  LEAF of a structure passed by value (before the call's rows, after the argument rows above) and of a structure
+  returned by value (before the `return`'s postcondition rows): `permission`, with the leaf spelled as the
+  argument's member (`h.q`; for a structure written in place, "passes a pointer, …"), asserting the `WF_S` the
+  callee's `requires` (the function's `ensures`) states for that leaf, null allowed, with the binding of the
+  paragraph above where the pointee's shape quantifies. It removes the internal error of
+  `takes((struct H){&p[n], 0})` and `return (struct H){&p[n], 0};` (the limit listed below, which then goes).
+  **It changes the Viper of every existing program that passes or returns a structure with a structure-pointer
+  leaf by value, by additions only** (the owner's answer is the approval; the proof is Flips X's: the exact inverse
+  rule, every changed test re-run with its outcome and its printed messages compared; a changed outcome stops the
+  flip and goes to the owner). Its own snapshot and its own commit, after Part C's. Leaves at any depth of the
+  value (a nested structure's pointer leaf) are in; an array member's elements follow the by-value limit of
+  question 309 (at most 7 array elements). If the trial shows a form whose row cannot be written as the callee's
+  own formula, that form stays the listed limit (M4.8) and is said here.
 - **The quantified row's failing path** is reached from C only together with other errors on the same line (a
   loop-assigned pointer to such a structure): it has a verifying test and no one-error failing test; a failing pin
   is written with Part D, whose items 12 and 13 change that line's rows.
