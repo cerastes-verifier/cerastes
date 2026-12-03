@@ -261,16 +261,47 @@ parameter that is stepped and then passed on is `uninit_ref_initialized` under `
   `==` stays identity (0037 item 12).
 - `p - q` in an annotation is the offsets' difference with the one-object row as an obligation of the
   position (`pointer-comparison`), so `q - p == k` is written after `p <= q`.
-  **The one-object row is its ONLY row there** (session 3, 2026-12-03, question 522, settled with the advisor
-  after the first end-to-end probe; fail closed either way): the code's `overflow` row (item 4) is not written
-  for a difference in a `requires`, an `ensures`, a loop invariant or a `check`. As first built it was, and a
-  correct `ensures(p <= r && r - p == k)` was reported: in `f__wf` the only facts are `0 <= offset_of(x) <=
-  len(block_of(x))`, and nothing in the model bounds a block's `len`, so the row could not be proved there. In an
-  annotation the difference states a relation between two offsets, as an ordering does; no fact is assumed from
-  it, so dropping the row lets nothing false verify. It makes the difference the one integer-typed annotation
-  value that may lie outside its type: an operation on it (`(q - p) + 1`, a conversion `(int)(q - p)`, a bitwise
-  operator, a `pure` application's argument) draws that operation's own row over the true value, with a case
-  each, and none may reach an internal error. In CODE the difference keeps item 4's `overflow` row.
+  **Its `overflow` row** (session 3, 2026-12-03; questions 522 and 528, settled with the advisor after the first
+  end-to-end probe and audit round C-a; fail closed either way). As first built the difference kept the code's
+  `overflow` row (item 4) in every annotation, and a correct `ensures(p <= r && r - p == k)` was reported: in
+  `f__wf` the only facts are `0 <= offset_of(x) <= len(block_of(x))`, and nothing in the model bounds a block's
+  `len`, so the row cannot be proved from an ordering alone. **The row is not written where the difference is the
+  DIRECT operand of a comparison** (`==`, `!=`, `<`, `<=`, `>`, `>=`) **whose other operand is a signed integer of
+  the difference's type or a wider one** (`q - p == k`, `r - p <= n` with an `int` or `long` `n`): the comparison
+  then reads the exact difference of the two offsets and nothing else consumes the value, so nothing false can
+  verify and no value outside its type exists. "Direct" means the `PtrDiff` node is itself the comparison's
+  operand: a conversion on the difference is not peeled, so a comparison with an unsigned operand (`q - p == n`
+  with a `size_t` `n`, where C converts the difference) keeps its rows. **Everywhere else in an annotation the
+  `overflow` row stays, as a user row** (`(q - p) + 1`, `(int)(q - p)`, `-(q - p)`, a bitwise operator, the
+  difference as a `pure` application's argument or as a count), because the lowering relies on every integer
+  value lying in its type once its own row has been asserted: the application's parameter-range row is an
+  `internal` row with exactly that premise (audit round C-a, read in `lower.cpp`), and conversions to a wider
+  type, unary minus, `~`, `/`, `%`, `>>` and the prelude's bitwise functions pass their operand on unchecked.
+  Dropping the row in every position (this paragraph's first version, commit `3915a8a5`) was withdrawn for that
+  reason before any code. There the row is provable when a range bounds the two pointers (`p <= q && q <= p + n`
+  under a range atom of `p`). **In CODE the difference keeps item 4's `overflow` row**, and `return q - p;` under
+  only a stated ordering is reported (`overflow`): a known limit, since the model does not say that an object
+  has at most `PTRDIFF_MAX` elements. Saying so (in every pointer's shape or as an axiom) would change every
+  program's Viper and is the owner's question (handoff §8).
+- **"One object" in an ordering or a difference is one BLOCK of the model** (audit round C-a, finding 2; question
+  529): the same array, or the same single variable or member. Two members of one structure, two rows of a
+  matrix and members of two elements of an array of structures are different blocks (record 0028 item 16, which
+  lists `&s.x < &s.y` in code as a completeness gap). So in an annotation `&s.x < &s.y` is false as a statement
+  (`check(&s.x < &s.y)` is reported) and **`!(&s.x < &s.y)` holds, although C orders the members of one
+  structure**: an annotation that C makes false is accepted there. No code is affected (a comparison in code
+  across two blocks is reported, `pointer-comparison`), and no wrong program verifies by it, but a reader of
+  such an annotation is told something C contradicts. Kept as built in session 3, said on the page with its
+  consequence, pinned on its fail-closed side only, and put to the owner with the alternative (the statement
+  left undecided across the blocks of one enclosing object).
+- **Across qualifiers** (audit round C-a, finding 8; question 531): record 0040 item 2 refuses a comparison of
+  an `int *` with a `const int *` in a contract (it would let a contract hand back a writable pointer to a
+  `const` object). A difference of the two is refused the same way, by the encoder, with a pin:
+  `ensures(r - p == 0)` states the same identity.
+- **The value form over a pointer to structures** (audit round C-a, finding 6; question 530): `result == p + i`
+  and `q == p + i` in a contract and a loop invariant over `struct S *p` are item 7's forms; record 0064's rule
+  ("the element of a pointer to a structure in a contract other than the read of one of its members") is lifted
+  for the VALUE form, with cases, if the lift is that rule alone; if the il-analyst finds it needs more, the
+  form is refused with a text that names it (M8), pinned, and this bullet says so.
 - The front end gives the code's operation kinds in every position, unfolded; a contract's parameters are
   `enk_param_ref`, a loop clause's and a `check`'s are `enk_variable` (P86 (j)).
 - Rejected in a `pure` function's body and in the function a quantifier names (item 1; home M4.5f1, question 451).
