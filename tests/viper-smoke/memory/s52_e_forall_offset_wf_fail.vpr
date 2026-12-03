@@ -1,0 +1,53 @@
+// expect: error assert:assertion.false @ L52
+// S52 (e) twin: f__wf of forall(pos_at, p + 1, n) over reads_range(p, n): the class reads slot off + 1 + i up to off + n, outside the atom
+// (hand-written spike fixture of record 0065 (S52), derived from the emitted Viper of `build/cerastes verify` on a hand-written C program; not checked by lint_viper.py; no `define`; no inhale or assume)
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:trusted-contract allocation of an automatic array of int with n elements (n >= 1): a fresh block of n slots, every element uninitialized, the block's liveness token; full permission to both fields of every slot in [0, n), each its own quantifier over the absolute slot (decision 0059 item 3)
+method alloc_arr_int(n: Int) returns (r: Ref)
+  requires 1 <= n
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == n)
+  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).v_int)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).d_int)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> (!loc(block_of(r), k).d_int)
+  decreases _
+
+// cerastes:domain-ok 0061
+domain Hvq_f_use1 {
+  function hvq_f_use1__p_p__0_pre(s: Int): Int
+}
+
+method f_use1__wf(p_p__0: Ref, p_n__1: Int, amt_0: Perm, res: Int)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  requires forall s: Int :: { hvq_f_use1__p_p__0_pre(s) } ((-2147483648) <= hvq_f_use1__p_p__0_pre(s)) && (hvq_f_use1__p_p__0_pre(s) <= 2147483647)
+  decreases
+{
+  assert (((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))))) && (0 <= p_n__1))) && ((offset_of(p_p__0) + p_n__1) <= len(block_of(p_p__0))))) && (p_n__1 >= 3))) ==> (forall q0: Int :: { hvq_f_use1__p_p__0_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_p__0) - 1)) && ((q0 - offset_of(p_p__0) - 1) <= 2147483647)) && ((0 <= (q0 - offset_of(p_p__0) - 1)) && ((q0 - offset_of(p_p__0) - 1) < p_n__1)) ==> (((block_of(loc(block_of(p_p__0), q0)) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(loc(block_of(p_p__0), q0)))) && (offset_of(loc(block_of(p_p__0), q0)) < (offset_of(p_p__0) + p_n__1))))  // ROW
+}

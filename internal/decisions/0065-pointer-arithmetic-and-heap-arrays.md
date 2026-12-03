@@ -368,6 +368,20 @@ conjunct of record 0047 item 10 already covers heap programs).
   range place under the atom's guard (the `WArr` shape), the amount taken from the first slot at loop entry,
   an empty range holding the liveness fraction only. **Fallback, by the table:** it stays rejected, its text
   re-pointed to M4.8 with question 79's written atoms on moved pointers.
+- *S52 (c) and (d), session 2 (both on the expected branch; nothing is built from them before Part D, and each
+  finding below is a fact for Part D's briefing, not yet a rule the owner or the advisor has read):* **(c)** the
+  written range verifies at loop entry, at the back edge, for an empty range and for a stepped base, and its twins
+  fail at marked rows. Two things the shape needs that this item did not state: **the amounts conjunct is guarded by
+  a non-empty range** (`m > 0 ==> aw_v > none && aw_d > none`: unguarded, the entry rows fail for an empty range),
+  and **a written range atom over slots that an automatic range place already carries double-counts** (the fixture
+  `s52_c_written_range_double_fail` fails at Silicon's own invariant check: a mis-lowering), so record 0064 item
+  15's "not automatic" test is not optional for a range atom; for a pointer local copied from a range parameter the
+  atom then reduces to a containment check against the place. A function that steps its base and returns the whole
+  entry range needs item 12's place over the formal with `cerastes_old(p)`, not the written atom. **(d)** the
+  tutorial's `inc_all` verifies with Viper's unlabeled `old(…)` in both invariants; its off-by-one twin fails once at
+  `invariant-entry` only when the function requires `n >= 1` (the tutorial's twin states it); the obligation line
+  for `old`'s framing is redundant where the loop's frame rows assert the same range (the program verifies without
+  it, and with both the frame row reports first).
 
 **15. Global initializers with an offset.** *(P86 (h), the expected branch: a `ck_address` with a byte offset and a
 non-null subobject path for `&g[k]`, `g + k`, `&s.a[k]`, `&g[N]` and a member's decay, alike in both modes; `&g[-1]`
@@ -593,8 +607,9 @@ table goes to the orchestrator and is not built on). The column "Taken" is fille
 | S51 (d) | Expected: the stepped parameter's loop verifies over the formal's range place; the leaving twin fails once | `s51_d_*.vpr` |
 | S52 (a) | Expected: the offset range verifies in the callee, the caller, the return, `f__wf` and a loop place; each twin one error; Silicon is no backstop for a pair of partners at different offsets | `tests/viper-smoke/memory/s52_a_*.vpr`; il-inventory "M4.5e2", "S52 rows (a), (b) and (e)" |
 | S52 (b) | Expected: the element atom as the range of one, 1.29 to 1.35 times the cell atom's time (not measured alone) | `s52_b_*.vpr`; `build/m4.5e2/s52/time-b.txt`, `time-b2.txt` |
-| S52 (e) | Expected: the trigger over the root; two arguments over one root need the tie with both offsets (two mutants verify false claims without it) | `s52_e_*.vpr`; `build/m4.5e2/s52/cx/` |
-| S52 (c), (d) | item 14's rows (Part D) | |
+| S52 (e) | Expected: the trigger over the root; two arguments over one root need the tie with both offsets (two mutants verify false claims without it; they are kept outside the tree, `internal/pending/m4.5e2/s2/s52/mutants/`) | `s52_e_*.vpr`; `internal/pending/m4.5e2/s2/s52/cx/` |
+| S52 (c) | Expected: a written range atom in an invariant verifies at entry, at the back edge, for an empty range and for a stepped base; five twins fail at marked rows, never at Silicon's own invariant check (with the two rules item 14 now states) | `s52_c_*.vpr`; il-inventory "M4.5e2", "S52 rows (c) and (d)" |
+| S52 (d) | Expected: `inc_all` with `old(…)` under the quantifier in its invariants verifies; the off-by-one twin fails once at `invariant-entry` when the function requires `n >= 1` (two errors without it: the frame row before the loop, then `invariant-entry`) | `s52_d_*.vpr` |
 | S53 (a) to (f) | before H1 | |
 | S54 (a), (b) | before H4 | |
 
