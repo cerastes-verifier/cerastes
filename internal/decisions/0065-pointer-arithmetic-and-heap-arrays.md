@@ -80,6 +80,7 @@ known; every form this record builds is rejected with a diagnostic, except quest
 | pointer arithmetic, a pointer difference or an ordering comparison inside a `pure` function's body, or in a function a quantifier names other than as the read's index (such a function is a `pure` function); the same forms in a `pure` function's own `requires` or `ensures` (they become the precondition and postcondition of the one Viper function, so question 451's reason covers them: question 493, session 2) | **M4.5f1** (the owner, 2026-12-02, question 451: "Decide in M4.5f1") |
 | in a contract, `p ± i` or `&p[e]` as a value over a base that is not a pointer parameter (a global or `static` array, an array member, a row, the result: `g + 1`, `&s.a[1]`, `result + 1`; question 491); a range or an element atom based below its pointer (`owns_range(p - k, n)`, `owns(*(p - i))`, `reads(*(p - i))`; question 494); `live` of an element or of an offset pointer (`live(p + i)`, `live(&p[i])`, `live(p[i])`; question 496); a row-pointer parameter at an offset as the base of an atom or as a contract value (the row-pointer row below applies before the atom is read: question 492); a read at an offset over a base that is not a pointer parameter (`*(g + 1)` in a contract, though `g[1]` is accepted: question 502) | M8, theme (c), the rest (session 2, 2026-12-03) |
 | a range atom whose base is written `k + p` (`owns_range(k + p, n)`: item 8 names `p + k` and `&p[k]`; question 508); a CONSTANT NEGATIVE offset in the base of a range or element atom or in the pointer argument of a quantifier or of a `pure` application (`owns_range(&p[-1], n)`, `owns_range(p + -1, n)`, `owns(p[-1])`, `forall(f, &q[-1], n)`: refused at the C line as `p - k` is, question 512; the value form `result == p + -1` is item 7's and is not refused; a symbolic `k` is the shape line's `0 <= k`); `p - c` as the pointer argument of a quantifier or of a `pure` application (question 509; item 10 names `&a[c]`, `&p[c]`, `a + c`, `p + c`); C++'s `&*(p + c)` as such an argument (C23 folds it to `p + c` and accepts it: item 2's mode difference; question 509); an `ensures` atom spelled as a range of one against a `requires` element atom or the reverse (`owns(p[0])` against `owns_range(p, 1)`: the same range by item 9, refused with a text that says to write the pair with one spelling; question 511) | M8, theme (c), the rest (session 3, 2026-12-03) |
+| in a contract, `p ± i` as a value, a pointer difference or a pointer ordering INSIDE a count, an atom's offset, an index or a quantifier's trailing argument (`owns_range(p, q - p)`, `p[q - p]` in a `requires`, `owns_range(p + (q - p), n)`): refused by the encoder and by `check.cpp` (question 515; the count's rule of record 0060 item 3 names parameters and constants, and these forms carry an obligation of their own) | M8, theme (c), the rest (session 3, 2026-12-03) |
 | arithmetic, a difference, an ordering or an update on a row pointer (`m + i`, `m - i`, `m++`, `m1 - m2`, `m1 < m2` of a parameter that takes rows), each rejected at its C line (question 479: no position takes `&m[1]` as a value today, so `m + i` would have no consumer and no positive test; question 473 reversed); arithmetic or ordering on `void *`, on a function pointer, on a pointer to an array other than a row parameter (item 2); a comparison of a pointer with an integer other than a null constant (P86 (a), R-a1: the front end accepts `void *` and function-pointer arithmetic with warning #1143-D only, in C23 and, for `(void *)p + 1` and a function pointer plus an integer, in C++ too (Task 6's measurement), so the IL reaches the encoder and the rejection is the encoder's; C++'s front end refuses only the difference of two `void *` pointers, #852) | M8 |
 | `malloc(n)` and `calloc(n, 1)` for a `char` type | M4.6 |
 | a heap array of structures with an array member, an `owning` member or a marked member; a heap array of owning pointers; `owns_block` of an element's value (`owns_block(pp[i])`) | M4.8 |
@@ -289,15 +290,34 @@ parameter that is stepped and then passed on is `uninit_ref_initialized` under `
   - **Each refusal that the encoder's position test makes has something behind it** (the plan's method, item 3): a
     `check.cpp` rule where the checker can tell the position, or a loud lowering site with a case (Part C's first
     sub-step) where it cannot (the measure shares the checker's context with the invariant).
+    *Corrected in session 3 (the il-analyst's re-survey, read in `check.cpp`): the checker CAN tell a measure. A
+    function's `decreases` and a loop's measure both go through one function, `measure()`, with two callers, so one
+    flag set there gives the refusal of the new forms in a measure a `check.cpp` rule, with cases; `p[e]` and `*p`
+    in a measure do not change.*
 - **The staging pins of session 1** (the owner, 2026-12-03, question 501: "Retire with Part C"):
   `tests/memory/negative/reject_contract_pointer_add.c`, `reject_range_at_offset.c` and
   `reject_range_at_element_address.c` are deleted when Part C lands, and `ptr_arith_reject_pure_arg.c` loses its row
   for `pick(p + 1, 0)` in a `check` and keeps its others, as the plan's Flips C treats the older pins of the same
   forms; each lifted form has a positive test with a failing twin.
 - **A global or `static` array plus a constant in a `check` or a loop invariant** (`check(q == g + 1)`,
-  `forall(f, g + 1, 3)`; the front end folds it to an address constant; question 510): *open when this paragraph
-  was written; the rule taken is stated here before the code that builds or refuses it.* The sentence above gives
-  a `check` and an invariant the code's bases, and code reads `g + 1` from the constant's original expression.
+  `forall(f, g + 1, 3)`, `sum_to(g + 1, 3)`; question 510, settled with the advisor on the encoder's probes of
+  session 3): **built, as code builds it.** The sentence above gives a `check` and an invariant the code's bases.
+  The probes (gate open, both modes) showed that the plain form is already built where the front end hands the
+  encoder a `padd` (`q == g + 1` alone or as the first conjunct; every shape in C++; `forall(f, g + 1, 3)`), and
+  refused only where the front end folds `g + c` to an address constant: in C23 as a later operand of `&&`
+  (`0 <= i && q == g + 1`), and as a `pure` application's argument in both modes. **The folded and the written
+  spelling of one expression get one verdict:** in a `check` and an invariant the encoder reads an address
+  constant's ORIGINAL expression, as code does (`const_depth <= addr_const`), for the offset form only, and applies
+  the unchanged argument-form test of item 10 to that original (so a nested original, `sum_to((g + 1) + 1, 2)`,
+  is refused as the written form is; pinned per mode). **An integer constant folded from addresses stays
+  refused** (`check(g + 1 != NULL)`, `&g[1] < &g[2]`: item 1, question 478), with a pin. In a contract nothing
+  changes: a global base of the value form is refused by the base rule (question 491).
+- **The new forms inside an index or a count** (question 515): in a contract's count, an atom's offset, an index
+  and a quantifier's trailing argument they are refused (item 1's row; the encoder's refusal has a `check.cpp`
+  backstop built in Part C's first sub-step). In a `check` and in a loop invariant an index is the code's, so
+  `a[q - p]` there is item 7's form: it is accepted only if a case pair shows the difference's one-object
+  obligation firing at the index (the two-object twin reports one `pointer-comparison`); otherwise it is refused
+  with a pin and this paragraph says so.
 
 **8. Annotations: a range based at an offset.** `owns_range(p + k, n)`, `owns_range(&p[k], n)` and the
 `reads_range` forms, `p` a pointer parameter and `k` an expression that reads no memory, in the positions of
@@ -326,7 +346,17 @@ room for it (`1 <= k` below, `offset_of(p) + k + n < len` past the end): the tes
   stays the bare `Formal` of the parameter**, so every rule keyed by the parameter (one range atom per parameter,
   a range atom beside a cell atom, the partners' key) holds as before. An absent offset is zero, and `p + 0` is `p`.
   The offset is an `Int` expression under the count's rule (above); `check.cpp`'s `Atom` rule tests it as it tests
-  the count.
+  the count. **The Builder drops a constant-zero offset to "absent"**, so `owns_range(p + 0, n)` and
+  `owns_range(&p[0], n)` are `owns_range(p, n)` in VIR and in the emitted text, byte for byte (they pair with it,
+  and no rule of the lint sees a second spelling of the zero form). **Every atom with an offset writes `0 <= k` in
+  its shape line**, a literal `k` included.
+- **The partner rule on the VIR side is `check.cpp`'s `atom_partners`** (the il-analyst's re-survey of session 3,
+  correcting "the partner tests … of the lowering" above: the lowering has no partner rule of its own; it pairs an
+  `ensures` atom with its `requires` atom by the amount the encoder sets, and `atom_partners` is what checks that
+  pairing). So the encoder's pair test (`finish_atoms`) and `atom_partners`, each comparing kind, parameter, count
+  AND offset (absent equal to a constant 0), are the two guards, and audit round C-a reads both first.
+- **Markers** (`ref_to_uninit`, `must_init`) on a parameter whose range atom has a non-zero offset are refused by
+  `check.cpp` in Part C's first sub-step and built with the consumers (they follow the bounds, above).
 - **The consumers are listed by the compiler, not by this record's names:** the sub-step that adds the operand
   changes the type or the name of what a consumer reads as a range atom's base and bounds, so that every reader
   fails to compile until it is visited. Besides the consumers named above, the list holds whatever the compiler
