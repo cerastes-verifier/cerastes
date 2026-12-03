@@ -1,7 +1,8 @@
 # Handoff after M4.5e2 session 1 (2026-12-02/03) — session 2 of M4.5e2 is next (Step 0, Part X, then Part C)
 
 The next session reads this file after `CLAUDE.md`. **It is an execution session**, started with
-`claude --agent orchestrator --model opus --effort xhigh` and the first message
+`claude --agent orchestrator --model fable --effort high` (the owner, 2026-12-03: the orchestrator is Fable at
+`high` and the soundness-auditor Fable at `xhigh`; session 1 ran both on Opus at `xhigh`) and the first message
 `M4.5e2, session 2, from Part X (.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md)`. The plan holds
 everything specific to the row: the ensemble, the method, the box rule and the test budget, the survey facts,
 the parts with their owners and proofs, the Flips and each agent's briefing. **Record 0065 exists now**
@@ -25,12 +26,13 @@ keeps its origin in brackets. Session plans approved from M4.5b1a on are in `.cl
 
 ## 1. State
 
-- **Git.** Local `main` is `b9a35f5c` (the owner's inline answers to 450 to 465, on top of the planning commit
-  `da4264a8`, which the owner pushed: `origin/main` is `da4264a8`, and `b9a35f5c` is local, not pushed). **The branch `m4.5e2-s1` holds session 1's work, six
+- **Git.** **The owner merged `m4.5e2-s1` into `main` and pushed it (2026-12-03): local `main`, `origin/main`
+  and `m4.5e2-s1` are `b5a1f9df`.** One commit on `main` after it sets the models of 2026-12-03 (documents only),
+  and `m4.5e2-s2` is fast-forwarded to it. Before the merge, local `main` was `b9a35f5c` (the owner's inline answers
+  to 450 to 465, on top of the planning commit `da4264a8`). **The branch `m4.5e2-s1` holds session 1's work, six
   commits on top of `b9a35f5c`:** `b1344a78` (record 0065 filed), `10c2f460` (Part A), `fbe80ecf` (Flips P),
   `f9774f1b` (Part B), `7e39d4bc` (the close-out: status, this file, `internal/pending/m4.5e2/s1/`) and a corrections
-  commit of the close-out's documents, the branch's tip. Merging it
-  into `main` is a fast-forward. Nothing is pushed. **The branch `m4.5e2-s2` and the worktree
+  commit of the close-out's documents, the branch's tip. **The branch `m4.5e2-s2` and the worktree
   `.claude/worktrees/m4.5e2-s2` were made from that tip for session 2** (source only: the submodules need
   `git submodule update --init --recursive --reference` against the main checkout's stores, as session 1 did).
 - **The tree:** the full check passed on the box on Commit 4 `f9774f1b` (`CERASTES_LONG=1 CERASTES_JOBS=32`, 2026-12-03 00:24 to
@@ -57,7 +59,9 @@ keeps its origin in brackets. Session plans approved from M4.5b1a on are in `.cl
   pointer local or a comma, lint-refused; a `?:` copy source that lints clean only because its base is opaque to
   the lint; a global array of `int` beside a structure with an array member; a dropped row the lint does not
   notice).
-- **The ensemble, the box rule and the method** are the plan's (sections 2 to 4), unchanged. **The box rule**
+- **The ensemble, the box rule and the method** are the plan's (sections 2 to 4), unchanged except the models:
+  from session 2 the orchestrator is Fable at `high` and the soundness-auditor Fable at `xhigh` (the owner,
+  2026-12-03; the plan's section 2 says so, and how the advisor is reached if the session has no `advisor` tool). **The box rule**
   (outside 21:00 to 05:00 UTC everything together uses at most 24 jobs; no cap inside) was given "for the rest of
   the week", through Sunday 2026-12-06; a later session keeps the cap until the owner says otherwise.
   `scripts/box_lane.sh quota capped|window` switches the per-lane table (`build/m4.5e2/box.env` in the session
@@ -76,12 +80,13 @@ keeps its origin in brackets. Session plans approved from M4.5b1a on are in `.cl
 
 ## 2. Owner steps
 
-1. **Merge `m4.5e2-s1` into `main` and push** (a fast-forward of six commits on `b9a35f5c`). Never reset or
+1. **Done (2026-12-03):** `m4.5e2-s1` merged into `main` and pushed (`b5a1f9df`). What follows was the step's
+   advice. Merge `m4.5e2-s1` into `main` and push (a fast-forward of six commits on `b9a35f5c`). Never reset or
    rebase. **Your typo fix in the main checkout's `internal/handoff.md`** ("problematic" in §8, uncommitted there)
    **is carried in the branch:** discard the local edit (`git checkout -- internal/handoff.md` in the main
    checkout) before the merge, or the merge stops on it. **If the git client auto-stashes on a merge or a pull, commit or discard any edit in the main
    checkout first:** an earlier auto-stash silently dropped a section of this file.
-2. **Start session 2 of M4.5e2:** `claude --agent orchestrator --model opus --effort xhigh` in the worktree
+2. **Start session 2 of M4.5e2:** `claude --agent orchestrator --model fable --effort high` in the worktree
    `.claude/worktrees/m4.5e2-s2`, first message
    `M4.5e2, session 2, from Part X (.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md)`. A session
    started near 17:00 UTC has its last eight hours inside the box's uncapped window.
@@ -850,10 +855,11 @@ section 10)
   probes, IL evidence, Silicon spikes, `src/vir` + `src/viper`; test-mutator: tests, harness, compiler matrices,
   `mutate.py`; **from the plan of 2026-12-01 a fourth, the lint-owner** (a `test-mutator` instance that holds
   `scripts/lint_viper.py`, its self-test and the mutation battery; the owner, question 407; three before, with the
-  lint the test-mutator's)) and the soundness-auditor, **Opus at `xhigh` again from 2026-12-01** (owner; Fable at
-  `xhigh` from 2026-11-25; Opus before; one round per diff plus a re-audit of blocking fixes; should-fix items not
-  taken go to §3). The orchestrator is **Opus at `xhigh` from 2026-12-01** (owner; Fable at `high` from 2026-11-25;
-  Opus before): the main session, started with `claude --agent orchestrator --model opus --effort xhigh`
+  lint the test-mutator's)) and the soundness-auditor, **Fable at `xhigh` again from 2026-12-03** (owner; Opus at `xhigh`
+  from 2026-12-01; Fable at `xhigh` from 2026-11-25; Opus before; one round per diff plus a re-audit of blocking
+  fixes; should-fix items not taken go to §3). The orchestrator is **Fable at `high` again from 2026-12-03** (owner;
+  Opus at `xhigh` from 2026-12-01; Fable at `high` from 2026-11-25; Opus before): the main session, started with
+  `claude --agent orchestrator --model fable --effort high`
   (`.claude/agents/orchestrator.md` holds what the pasted opening prompts repeated; the plan names the records it
   reads and its starting section, `plan.md`'s "Session protocol"). It consults a Fable advisor (owner,
   2026-11-10); **from M4.5e1e1 every question goes to the advisor first, and to the owner only if the advisor

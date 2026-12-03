@@ -235,7 +235,7 @@ All three are on the branch `m4.5e2-s1`: four commits, the close-out `7e39d4bc` 
   - With `--optional`, it also removes S8's CI rehearsal profiles (about 37 GB).
   - It also gives the commands to remove this session's own worktree once the branch is merged.
 
-**First step of the next session:** an execution session, started with `claude --agent orchestrator --model opus --effort xhigh` and the first message `M4.5e2, session 2, from Part X (.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md)`.
+**First step of the next session:** an execution session, started with `claude --agent orchestrator --model fable --effort high` (the owner set the orchestrator to Fable at `high` and the soundness-auditor to Fable at `xhigh` on 2026-12-03; this entry first said Opus at `xhigh`) and the first message `M4.5e2, session 2, from Part X (.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md)`.
 - It runs on the branch `m4.5e2-s2` and the worktree `.claude/worktrees/m4.5e2-s2`, both made at this session's close from the close-out commit.
 - It begins with the plan's Step 0 on its own base (one hour in a later session), then Part X (question 343's row, Flips X, its own commit), then Part C.
 - Read record 0065 as amended, especially items 2, 6, 7 and 18. The trap for H1 is in item 18.

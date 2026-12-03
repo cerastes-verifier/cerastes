@@ -169,8 +169,8 @@ decision record; non-template code, one translation unit. `.c` tests run in both
 valid in both. Strictly C (owner, 2026-10-20): C++ references, `new`/`delete` and classes are M7.
 
 **Sessions.** Each is sized to one context (question 77) and lands its decision record (invariant 6), must-verify/must-fail pairs
-(invariant 2) and its docs (invariant 9), with one audit round per diff (the soundness-auditor: Opus at `xhigh` again from
-2026-12-01, owner; Fable at `xhigh` from 2026-11-25; Opus before) plus a re-audit of blocking fixes and
+(invariant 2) and its docs (invariant 9), with one audit round per diff (the soundness-auditor: Fable at `xhigh` again from
+2026-12-03, owner; Opus at `xhigh` from 2026-12-01; Fable at `xhigh` from 2026-11-25; Opus before) plus a re-audit of blocking fixes and
 `check.sh` once, at the end, after the last code change, on the x86-64 box rather than the Mac (owner, 2026-11-09: it
 now takes hours; the box is much faster and leaves the Mac free). From M4.5e1e1 (owner, 2026-11-25) every test run is on
 the box, a session's plan carries a test budget (each run listed with its reason; a run that is not listed is not
@@ -236,8 +236,9 @@ acceptance needs one (the table below the rows). No shape is added and the lower
 critical path is done: M4.5e4's planning decides, with a measurement, between one more leaf type per shape and
 building the new shapes on `vir::LeafPath` (question 421; `internal/pending/m4-replan/b-per-shape-code.md`).
 Question 238 is a false alarm, not unsoundness, and is fixed in e1f with question 242's row order (S45 (r):
-Silicon takes the form). The ensemble (the owner, 2026-12-01): the orchestrator and the soundness-auditor are Opus
-at `xhigh`, and a fourth Sonnet agent holds the lint (question 407).
+Silicon takes the form). The ensemble (the owner, 2026-12-01): a fourth Sonnet agent holds the lint (question 407); the orchestrator is
+Fable at `high` and the soundness-auditor Fable at `xhigh` (the owner, 2026-12-03; both were Opus at `xhigh` from
+2026-12-01).
 vlibc's and vlibm's implementations are named `vlibc_<name>` and `vlibm_<name>`, declared beside the standard names with
 the same contracts; neither library replaces a standard name (owner, 2026-11-04, question 128, record 0048).
 
@@ -530,8 +531,8 @@ with the planning commit and named in the status entry and the handoff.
 4. **Each part of a plan names what needs it:** an acceptance item, a port, a later session or the owner's word. A part that names none is scheduled after the critical path unless the owner says otherwise.
 
 **Execution sessions** (owner, 2026-11-25): a session that executes an approved plan starts with
-`claude --agent orchestrator --model opus --effort xhigh` and the milestone's name (owner, 2026-12-01: the orchestrator
-is Opus at `xhigh`; it was Fable at `high` from 2026-11-25). `.claude/agents/orchestrator.md` holds what the pasted opening prompts repeated, so a planning writes no opening prompt: the plan itself names
+`claude --agent orchestrator --model fable --effort high` and the milestone's name (owner, 2026-12-03: the orchestrator
+is Fable at `high` again; it was Opus at `xhigh` from 2026-12-01 and Fable at `high` from 2026-11-25). `.claude/agents/orchestrator.md` holds what the pasted opening prompts repeated, so a planning writes no opening prompt: the plan itself names
 the decision records its orchestrator reads and the section execution starts from. The flags are needed: checked on
 2026-11-25, a main session started from the file alone ran at the saved effort level, not the file's; whether a saved
 default model also wins over the file's was not checked (the owner's saved default is Fable since 2026-12-01).

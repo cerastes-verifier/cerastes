@@ -12,11 +12,13 @@ before any code (invariant 6), revised by the probe and the spikes of Step 0. **
 the rule text: where it and section 7 differ, the record wins,** and a later session reads the record, not
 section 7.
 
-**Written for this ensemble** (the owner, 2026-12-02, question 445: "Keep the lint-owner"): an **Opus
-orchestrator at `xhigh`**, the main session, started with `claude --agent orchestrator --model opus --effort
-xhigh` (the flags are needed: a saved effort level wins over the agent file's, and the owner's saved default
-model is Fable); **four Sonnet agents** (`edg-backend`, `il-analyst`, `test-mutator`, and a **lint-owner**: a
-second `test-mutator` instance that holds the lint); the **Opus `soundness-auditor` at `xhigh`**; the advisor.
+**Written for this ensemble** (the owner, 2026-12-02, question 445: "Keep the lint-owner"; the models of the
+orchestrator and the auditor changed by the owner on 2026-12-03, from session 2 on): a **Fable orchestrator at
+`high`**, the main session, started with `claude --agent orchestrator --model fable --effort high` (the flags
+are needed: a saved effort level wins over the agent file's, and a saved default model may too); **four Sonnet
+agents** (`edg-backend`, `il-analyst`, `test-mutator`, and a **lint-owner**: a second `test-mutator` instance
+that holds the lint); the **Fable `soundness-auditor` at `xhigh`**; the advisor. (Session 1 ran with the
+orchestrator and the auditor on Opus at `xhigh`, as this plan was first written.)
 Section 2 assigns every task and section 14 holds each agent's briefing, ready to send.
 
 **What the orchestrator reads before acting:** this plan, all of it; the entry of the last finished session in
@@ -144,12 +146,12 @@ session 5 if the slices land low. Section 9 has the rule that decides at each co
 
 | Role (model) | Owns | Never touches |
 |---|---|---|
-| **Orchestrator** (Opus, `xhigh`; the main session) | Step 0's first item; **record 0065**, filed before code from section 7 and amended before each part's code; the verdict on each joined proof; the user pages in `doc/` and the tutorial sections; status, handoff, `plan.md`; every commit (the joined tree exactly, `git commit-tree`), **in vlibc's clone too**; briefing (section 14), resuming and replacing the agents; `build/m4.5e2/orchestrator-state.md` (kept current, every time from `date -u`) | `src/`, `tests/`, `scripts/`, `include/` (their owners make every change there, the small ones too) |
+| **Orchestrator** (Fable, `high`, from session 2; the main session) | Step 0's first item; **record 0065**, filed before code from section 7 and amended before each part's code; the verdict on each joined proof; the user pages in `doc/` and the tutorial sections; status, handoff, `plan.md`; every commit (the joined tree exactly, `git commit-tree`), **in vlibc's clone too**; briefing (section 14), resuming and replacing the agents; `build/m4.5e2/orchestrator-state.md` (kept current, every time from `date -u`) | `src/`, `tests/`, `scripts/`, `include/` (their owners make every change there, the small ones too) |
 | **edg-backend** (Sonnet) | `src/backend/**`, `src/driver/**`, `include/cerastes.h`; the build system, `scripts/box_lane.sh`, `scripts/check.sh`; the box lanes, their job counts and the baseline; **every composed snapshot, end-to-end probe, joined proof and flip proof**, with `scripts/regen_vpr.py` and `scripts/vprdiff.py`; `internal/encoding.md`, the developer guide's paragraphs; **in Part H4, vlibc's header** (`include/vlibc/stdlib.h` in the clone `~/Documents/cerastes/vlibc`, read through `CERASTES_VLIBC_SRC` until the pin moves) | `tests/`, `scripts/lint_*`, `src/vir`, `src/viper` |
 | **il-analyst** (Sonnet; a chain of instances, section 3) | `src/vir/**`, `src/viper/**` (with `emit.cpp`, `lowered.*`, `selftest.cpp`, the session's `selftest_cases<nn>.inc`); **P86 and S51 to S54** under `build/m4.5e2/{p86,s51,…}/` and their paragraphs in a chapter `## M4.5e2` of `internal/il-inventory.md` | `src/backend`, `tests/`, `scripts/` |
 | **test-mutator** (Sonnet) | `tests/**` (tests, twins, pins, exactly the Flips of section 11), `tests/mutants-equivalent.txt`, compiler measurements, `scripts/run_tests.py`, `scripts/rejections.py`, `scripts/vlibc_contracts.py` and their self-tests, `tests/vlibc/trusted_contracts.txt`, the example files under `doc/modules/ROOT/examples/` | `src/`, `scripts/lint_*`, `scripts/testdata/` |
 | **lint-owner** (Sonnet; spawned as `test-mutator`, named `lint-owner`) | `scripts/lint_viper.py`, `scripts/test_lint_viper.py`, `scripts/testdata/**`, `scripts/lint_mutate.py`, `scripts/lintcmp.py` with their self-tests; every lint measurement and mutation battery | `src/`, `tests/`, the other scripts |
-| **soundness-auditor** (Opus, `xhigh`, read-only) | the rounds of section 8, each on a composed snapshot in `.claude/worktrees/m4.5e2-audit` and the box's `audit` lane, each before its part's commit; **a fresh instance per round**, briefed with the earlier reports | everything (never edits) |
+| **soundness-auditor** (Fable, `xhigh`, from session 2; read-only) | the rounds of section 8, each on a composed snapshot in `.claude/worktrees/m4.5e2-audit` and the box's `audit` lane, each before its part's commit; **a fresh instance per round**, briefed with the earlier reports | everything (never edits) |
 | **Advisor** | every question first (section 13), and the checkpoints below | — |
 
 - **At most four Sonnet agents alive at once:** edg-backend, the current il-analyst, the test-mutator, the
@@ -160,7 +162,10 @@ session 5 if the slices land low. Section 9 has the rule that decides at each co
   at the first sub-step boundary after 400,000 tokens (the notification's count) and at every part's end; the
   other roles at 450,000 tokens or at a part's end, whichever comes first; never in the middle of a sub-step
   or of a run it started.
-- **The advisor** is the `advisor` tool. **Each call forwards the whole transcript, so calls are batched.**
+- **The advisor** is the `advisor` tool. **Each call forwards the whole transcript, so calls are batched.** If
+  the Fable main session has no `advisor` tool, the advisor is a fresh `Agent` call with `model: fable`, briefed
+  with the question, its facts and the paths to read (`.claude/agents/orchestrator.md`, "Starting"); Step 0's
+  first question says which form answered, and the status entry says so.
   Checkpoints: (1) record 0065 as filed, with P86's and the session's spike outcomes mapped to their tables,
   and again whenever a row lands outside its first branch; (2) questions (section 13); (3) each split point;
   (4) any cut; (5) before the box check. The status entry says how many calls were made.
