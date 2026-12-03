@@ -293,6 +293,13 @@ fails loudly** (the partner tests of the encoder and of the lowering, the call r
 interval, the loop's range place, the markers, `owning(n)`'s merge): a pair `requires(owns_range(p, n))` and
 `ensures(owns_range(p + 1, n))` is refused, never matched (the plan's trap 5 of Part C: unsound if missed), and the
 lowering's first sub-step makes each consumer an internal error on a non-zero offset before the encoder passes one.
+*S52 (a), the expected branch (session 2):* with the bounds `offset_of(p) + k` and `(offset_of(p) + k) + n`, the shape
+line's `0 <= k` and the trigger unchanged, the callee, a caller whose derived base is bound to a `Ref` local first
+(as today), the return rows, `f__wf` and a loop place verify, and each twin fails once at its row. **Silicon is no
+backstop for the partner rule:** a contract written with its `ensures` at the `requires`' offset verifies, and the
+caller's read of `q[0]` after the call is accepted, so the refusal of a pair whose offsets differ is the only guard.
+A read just outside an offset range draws two rows (the bound row and the permission row) unless the test states
+room for it (`1 <= k` below, `offset_of(p) + k + n < len` past the end): the tests state the room.
 
 **9. Annotations: an atom on one element.** `owns(p[i])`, `reads(p[i])`, `owns(*(p + i))` are
 `owns_range(&p[i], 1)` and `reads_range(&p[i], 1)`: the range of one element, under item 8's rules, with the
@@ -301,11 +308,22 @@ place spelled as written in every message. For a pointer to structures it is a r
 2026-12-03; questions 494 to 496, each fail closed):** the index `i` is held to item 8's rule for `k` in what it
 names; `owns(*(p - i))` and `reads(*(p - i))` are rejected with item 8's `p - k` base; `live` of an element or of an
 offset pointer (`live(p[i])`, `live(p + i)`, `live(&p[i])`) is rejected (item 1, M8): `live` states the liveness of
-the object a pointer parameter points into, which `live(p)` already says.
+the object a pointer parameter points into, which `live(p)` already says. *S52 (b), the expected branch (session
+2):* the element atom as the range of one verifies with its call rows and a read of `p[i]` in the same clause, at 1.29
+to 1.35 times the cell atom's time on the same program (medians of five alternating rounds, 6.2 to 6.6 s against 8.4
+to 8.5 s, under another tenant's load of 7 to 27): within the table's "twice".
 
 **10. Quantifier and pure-application bases.** The pointer argument of `cerastes_forall` and of a `pure`
 application may be `&a[c]`, `&p[c]`, `a + c`, `p + c` over a base the position already accepts, `c` reading
 no memory; the read class's base is the root and the offset joins `i = q0 − offset_of(base) − c`.
+*S52 (e), the expected branch (session 2), with a rule it adds:* a quantifier whose base has an offset verifies with
+the trigger over the root. **Two pointer arguments over one root** (`forall(f, p, p + 1, n - 1)`; today's
+`forall(f, p, p, n)` already verifies in both modes, and its twin that would verify if the two read classes were
+independent fails today) are right only with the tie between the classes' slots, `q1 == offset_of(p) + c1 + (q0 −
+offset_of(p) − c0)`, under the multi-trigger over the root: with the second class's offset dropped from the tie, or
+with no tie, a false claim verifies (two spike mutants). So the lowering's tie reads each argument's offset, the
+sub-step that builds it has "the offset dropped from the tie" as its mutation, and audit round C-b reads it.
+`forall_base_ok` keeps refusing `&x` of a cell and every base item 7's amendment leaves rejected.
 
 **11. Question 343: the explicit row** (the owner, 448; 0028 item 11). Before a call, for each argument of
 structure-pointer type, and before a `return` of a structure pointer: `permission`, "passes `&p[n]`, which
@@ -573,7 +591,10 @@ table goes to the orchestrator and is not built on). The column "Taken" is fille
 | S51 (b) | Verifies; **the cost is not decided under load**: re-timed alone in the window | `s51_b_*.vpr`; `build/m4.5e2/s51/timeb.out` |
 | S51 (c) | Expected: the `WF(q)` conjunct carries `*q` (about 8 s); the meaning of the ordering alone does not | `s51_c_*.vpr` |
 | S51 (d) | Expected: the stepped parameter's loop verifies over the formal's range place; the leaving twin fails once | `s51_d_*.vpr` |
-| S52 (a) to (e) | the session that starts Part C | |
+| S52 (a) | Expected: the offset range verifies in the callee, the caller, the return, `f__wf` and a loop place; each twin one error; Silicon is no backstop for a pair of partners at different offsets | `tests/viper-smoke/memory/s52_a_*.vpr`; il-inventory "M4.5e2", "S52 rows (a), (b) and (e)" |
+| S52 (b) | Expected: the element atom as the range of one, 1.29 to 1.35 times the cell atom's time (not measured alone) | `s52_b_*.vpr`; `build/m4.5e2/s52/time-b.txt`, `time-b2.txt` |
+| S52 (e) | Expected: the trigger over the root; two arguments over one root need the tie with both offsets (two mutants verify false claims without it) | `s52_e_*.vpr`; `build/m4.5e2/s52/cx/` |
+| S52 (c), (d) | item 14's rows (Part D) | |
 | S53 (a) to (f) | before H1 | |
 | S54 (a), (b) | before H4 | |
 
