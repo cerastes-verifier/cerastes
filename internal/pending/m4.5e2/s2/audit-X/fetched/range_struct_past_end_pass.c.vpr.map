@@ -1,0 +1,72 @@
+30	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	13	6	internal check: well-formedness of the contract of `sink`
+40	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	18	6	internal check: well-formedness of the contract of `pass_past`
+41	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	18	6	internal check: well-formedness of the contract of `pass_past`
+42	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	18	6	internal check: well-formedness of the contract of `pass_past`
+43	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+44	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+45	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+46	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+47	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+48	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+49	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+50	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+51	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+52	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+53	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+54	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+55	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+56	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+57	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+58	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	19	5	internal check: well-formedness of the contract of `pass_past`
+59	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+59	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+60	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+60	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+61	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+61	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+62	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+62	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+63	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+63	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+64	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+64	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+65	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+65	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+66	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+66	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+67	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+67	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+68	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+68	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+69	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+69	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+70	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+70	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+71	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+71	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+72	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+72	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+73	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+73	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+74	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: well-formedness of the contract of `pass_past`
+74	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_pass.c	20	5	internal check: Silicon's own check of the postcondition of `pass_past`
+81	assert.failed	null-dereference	build/audit-X/t/range_struct_past_end_pass.c	23	10	forms `&p[n]`, but `p` may be null
+82	assert.failed	lifetime	build/audit-X/t/range_struct_past_end_pass.c	23	10	uses `p` after the object it points to may have ended
+83	assert.failed	out-of-bounds	build/audit-X/t/range_struct_past_end_pass.c	23	10	forms `&p[n]` beyond one past the end of the object `p` points into
+84	assert.failed	permission	build/audit-X/t/range_struct_past_end_pass.c	23	7	passes `&p[n]`, which may point outside the structures this function holds
+85	assert.failed	lifetime	build/audit-X/t/range_struct_past_end_pass.c	23	10	uses `&p[n]` after the object it points to may have ended
+86	call.precondition	internal	build/audit-X/t/range_struct_past_end_pass.c	23	7	internal check: Silicon's own check of the precondition of `sink`
+87	assert.failed[insufficient.permission]	permission	build/audit-X/t/range_struct_past_end_pass.c	24	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_pass.c:20:this is the postcondition
+88	assert.failed[insufficient.permission]	permission	build/audit-X/t/range_struct_past_end_pass.c	24	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_pass.c:20:this is the postcondition
+89	assert.failed[insufficient.permission]	permission	build/audit-X/t/range_struct_past_end_pass.c	24	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_pass.c:20:this is the postcondition
+90	assert.failed[insufficient.permission]	permission	build/audit-X/t/range_struct_past_end_pass.c	24	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_pass.c:20:this is the postcondition
+91	assert.failed	permission	build/audit-X/t/range_struct_past_end_pass.c	24	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_pass.c:20:this is the postcondition
+92	assert.failed	permission	build/audit-X/t/range_struct_past_end_pass.c	24	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_pass.c:20:this is the postcondition
+93	assert.failed	permission	build/audit-X/t/range_struct_past_end_pass.c	24	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_pass.c:20:this is the postcondition
+94	assert.failed	permission	build/audit-X/t/range_struct_past_end_pass.c	24	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_pass.c:20:this is the postcondition
+95	assert.failed	permission	build/audit-X/t/range_struct_past_end_pass.c	24	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_pass.c:20:this is the postcondition
+96	assert.failed	permission	build/audit-X/t/range_struct_past_end_pass.c	24	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_pass.c:20:this is the postcondition
+97	assert.failed	permission	build/audit-X/t/range_struct_past_end_pass.c	24	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_pass.c:20:this is the postcondition
+103	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	18	6	internal check: well-formedness of the contract of `pass_past (well-formedness)`
+104	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	18	6	internal check: well-formedness of the contract of `pass_past (well-formedness)`
+105	not.wellformed	internal	build/audit-X/t/range_struct_past_end_pass.c	18	6	internal check: well-formedness of the contract of `pass_past (well-formedness)`

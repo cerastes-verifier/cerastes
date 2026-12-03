@@ -1,0 +1,70 @@
+### x01_leaf_return_literal [c] exit=3
+cerastes: error: build/audit-X/p/x01_leaf_return_literal.c:20: internal check: the pointer a function returns is well-formed (cerastes bug: Assert might fail. Assertion res_m0 != null && offset_of(res_m0) < len(block_of(res_m0)) ==> len(member(res_m0, 0)) == 1 && len(member(res_m0, 1)) == 1 might not hold. (program.vpr@100.10--100.304))
+### x02_loop_ok [c] exit=0
+build/audit-X/p/x02_loop_ok.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+### x03_loop_wrong [c] exit=1
+build/audit-X/p/x03_loop_wrong.c:19: error: permission: passes `&p[i + 1]`, which may point outside the structures this function holds
+### x07_owning_member [c] exit=2
+"build/audit-X/p/x07_owning_member.c", line 22: error #cerastes-unsupported_expression: an element of a pointer to a structure with an `owning` or `ref_to_uninit` member, at any depth (M4.8, decision 0064 item 2) is not supported by "cerastes verify" (decision 0012)
+    so(&p[1]);
+         ^
+
+1 error detected in the compilation of "build/audit-X/p/x07_owning_member.c".
+### x10_two_args [c] exit=1
+build/audit-X/p/x10_two_args.c:19: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+build/audit-X/p/x10_two_args.c:25: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+### x11_nested_call [c] exit=0
+build/audit-X/p/x11_nested_call.c: verified (3 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+### x06_default_arg [cpp] exit=1
+build/audit-X/p/x06_default_arg.cpp:22: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+### c01_null_cond_ok [cpp] exit=0
+build/audit-X/p/c01_null_cond_ok.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+### c13_cond_wrong [cpp] exit=1
+build/audit-X/p/c13_cond_wrong.c:15: error: permission: passes a pointer, which may point outside the structures this function holds
+### b01_matrix_ok [cpp] exit=0
+build/audit-X/p/b01_matrix_ok.c: verified (4 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+### b10a_matrix_plus_wrong [cpp] exit=2
+"build/audit-X/p/b10a_matrix_plus_wrong.c", line 31: error #cerastes-unsupported_expression: an element of a pointer to a structure with a leaf path of two index steps, which the element index makes three: not built, decision 0064 item 13 ("Three dimensions"), the planning that follows this session decides it is not supported by "cerastes verify" (decision 0012)
+    gw(p + 1);
+         ^
+
+1 error detected in the compilation of "build/audit-X/p/b10a_matrix_plus_wrong.c".
+### t01_macro [cpp] exit=1
+build/audit-X/p/t01_macro.c:16: error: permission: passes a pointer, which may point outside the structures this function holds
+build/audit-X/p/t01_macro.c:22: error: permission: passes a pointer, which may point outside the structures this function holds
+build/audit-X/p/t01_macro.c:28: error: permission: returns a pointer, which may point outside the structures this function holds
+### r01_ret_cond_wrong [cpp] exit=1
+build/audit-X/p/r01_ret_cond_wrong.c:15: error: permission: returns a pointer, which may point outside the structures this function holds
+### g02_leaf_pass_literal [cpp] exit=3
+cerastes: error: build/audit-X/p/g02_leaf_pass_literal.c:24: internal check: Silicon's own check of the precondition of `takes` (cerastes bug: The precondition of method f_takes__1 might not hold. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1))) ==> 
+### c04_local_array_ok [cpp] exit=0
+build/audit-X/p/c04_local_array_ok.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+### c05_range_arith_ok [cpp] exit=0
+build/audit-X/p/c05_range_arith_ok.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+### x12_loop_assigned [c] exit=1
+build/audit-X/p/x12_loop_assigned.c:20: error: lifetime: uses `q` after the object it points to may have ended
+build/audit-X/p/x12_loop_assigned.c:20: error: permission: passes `q`, which may point outside the structures this function holds
+### x13_loop_assigned_ret [c] exit=1
+build/audit-X/p/x13_loop_assigned_ret.c:23: error: lifetime: uses `q` after the object it points to may have ended
+build/audit-X/p/x13_loop_assigned_ret.c:23: error: permission: returns `q`, which may point outside the structures this function holds
+### x14_uninit_cell [c] exit=1
+build/audit-X/p/x14_uninit_cell.c:19: error: uninitialized: `h.q` may be read here before it is given a value
+### x15_uninit_cell_int [c] exit=1
+build/audit-X/p/x15_uninit_cell_int.c:23: error: uninitialized: `h.r` may be read here before it is given a value
+### x16_uninit_cell_ret [c] exit=1
+build/audit-X/p/x16_uninit_cell_ret.c:19: error: uninitialized: `h.q` may be read here before it is given a value
+### x18_matrix_loop_assigned [c] exit=1
+build/audit-X/p/x18_matrix_loop_assigned.c:19: error: lifetime: uses `q` after the object it points to may have ended
+build/audit-X/p/x18_matrix_loop_assigned.c:19: error: permission: passes `q`, which may point outside the structures this function holds
+### x19_matrix_uninit_cell [c] exit=1
+build/audit-X/p/x19_matrix_uninit_cell.c:19: error: uninitialized: `h.w` may be read here before it is given a value
+### x20_matrix_loop_cond [c] exit=1
+build/audit-X/p/x20_matrix_loop_cond.c:19: error: lifetime: uses the pointer after the object it points to may have ended
+build/audit-X/p/x20_matrix_loop_cond.c:19: error: permission: passes a pointer, which may point outside the structures this function holds
+### x17_empty_struct [cpp] exit=2
+"build/audit-X/p/x17_empty_struct.cpp", line 2: error #cerastes-unsupported_declaration: an empty struct (decision 0043 item 2) is not supported by "cerastes verify" (decision 0012)
+  struct E {
+         ^
+
+1 error detected in the compilation of "build/audit-X/p/x17_empty_struct.cpp".
+box_lane: run 229s

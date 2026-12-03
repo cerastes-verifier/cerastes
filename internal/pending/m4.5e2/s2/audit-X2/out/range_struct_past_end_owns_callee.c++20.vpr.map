@@ -1,0 +1,107 @@
+30	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	14	6	internal check: well-formedness of the contract of `own`
+31	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	14	6	internal check: well-formedness of the contract of `own`
+32	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	15	5	internal check: well-formedness of the contract of `own`
+33	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	16	5	internal check: well-formedness of the contract of `own`
+33	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	16	5	internal check: Silicon's own check of the postcondition of `own`
+39	assert.failed	null-dereference	tests/memory/negative/range_struct_past_end_owns_callee.c	18	8	dereferences `q`, which may be null
+41	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	18	8	writes `q->x` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
+44	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	19	1	returns without owning `*q`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:16:this is the postcondition
+45	assert.failed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	19	1	internal check: WF of a pointer parameter
+46	assert.failed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	19	1	internal check: a pointer parameter points into its block
+47	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	19	1	returns without owning `*q`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:16:this is the postcondition
+48	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	19	1	returns without owning `*q`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:16:this is the postcondition
+49	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	19	1	returns without owning `*q`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:16:this is the postcondition
+50	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	19	1	returns without owning `*q`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:16:this is the postcondition
+51	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	19	1	returns without owning `*q`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:16:this is the postcondition
+52	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	19	1	returns without owning `*q`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:16:this is the postcondition
+53	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	19	1	returns without owning `*q`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:16:this is the postcondition
+54	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	19	1	returns without owning `*q`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:16:this is the postcondition
+55	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	19	1	returns without owning `*q`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:16:this is the postcondition
+61	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	21	6	internal check: well-formedness of the contract of `pass_owned`
+62	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	21	6	internal check: well-formedness of the contract of `pass_owned`
+63	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	21	6	internal check: well-formedness of the contract of `pass_owned`
+64	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+65	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+66	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+67	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+68	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+69	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+70	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+71	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+72	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+73	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+74	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+75	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+76	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+77	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+78	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+79	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	22	5	internal check: well-formedness of the contract of `pass_owned`
+80	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+80	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+81	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+81	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+82	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+82	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+83	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+83	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+84	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+84	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+85	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+85	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+86	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+86	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+87	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+87	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+88	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+88	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+89	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+89	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+90	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+90	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+91	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+91	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+92	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+92	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+93	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+93	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+94	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+94	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+95	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: well-formedness of the contract of `pass_owned`
+95	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	23	5	internal check: Silicon's own check of the postcondition of `pass_owned`
+102	assert.failed	null-dereference	tests/memory/negative/range_struct_past_end_owns_callee.c	26	9	forms `&p[n]`, but `p` may be null
+103	assert.failed	lifetime	tests/memory/negative/range_struct_past_end_owns_callee.c	26	9	uses `p` after the object it points to may have ended
+104	assert.failed	out-of-bounds	tests/memory/negative/range_struct_past_end_owns_callee.c	26	9	forms `&p[n]` beyond one past the end of the object `p` points into
+105	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	passes `&p[n]`, which may point outside the structures this function holds
+106	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	calls `own`, which needs to own `p[n]`, without owning it
+107	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	calls `own`, which needs to own `p[n]`, without owning it
+108	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	calls `own`, which needs to own `p[n]`, without owning it
+109	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	calls `own`, which needs to own `p[n]`, without owning it
+110	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	calls `own`, which needs to own `p[n]`, without owning it
+111	assert.failed	uninitialized	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	passes `&p[n]` to `own`, whose parameter `q` needs `p[n].x` to have a value; it may not have one here
+112	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	calls `own`, which needs to own `p[n]`, without owning it
+113	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	calls `own`, which needs to own `p[n]`, without owning it
+114	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	calls `own`, which needs to own `p[n]`, without owning it
+115	assert.failed	uninitialized	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	passes `&p[n]` to `own`, whose parameter `q` needs `p[n].y` to have a value; it may not have one here
+116	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	calls `own`, which needs to own `p[n]`, without owning it
+117	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	calls `own`, which needs to own `p[n]`, without owning it
+118	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	calls `own`, which needs to own `p[n]`, without owning it
+119	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	calls `own`, which needs to own `p[n]`, without owning it
+120	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	calls `own`, which needs to own `p[n]`, without owning it
+121	assert.failed	lifetime	tests/memory/negative/range_struct_past_end_owns_callee.c	26	9	uses `&p[n]` after the object it points to may have ended
+122	call.precondition	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	26	6	internal check: Silicon's own check of the precondition of `own`
+123	assert.failed[insufficient.permission]	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	27	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:23:this is the postcondition
+124	assert.failed[insufficient.permission]	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	27	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:23:this is the postcondition
+125	assert.failed[insufficient.permission]	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	27	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:23:this is the postcondition
+126	assert.failed[insufficient.permission]	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	27	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:23:this is the postcondition
+127	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	27	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:23:this is the postcondition
+128	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	27	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:23:this is the postcondition
+129	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	27	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:23:this is the postcondition
+130	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	27	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:23:this is the postcondition
+131	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	27	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:23:this is the postcondition
+132	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	27	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:23:this is the postcondition
+133	assert.failed	permission	tests/memory/negative/range_struct_past_end_owns_callee.c	27	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_owns_callee.c:23:this is the postcondition
+139	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	14	6	internal check: well-formedness of the contract of `own (well-formedness)`
+140	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	14	6	internal check: well-formedness of the contract of `own (well-formedness)`
+148	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	21	6	internal check: well-formedness of the contract of `pass_owned (well-formedness)`
+149	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	21	6	internal check: well-formedness of the contract of `pass_owned (well-formedness)`
+150	not.wellformed	internal	tests/memory/negative/range_struct_past_end_owns_callee.c	21	6	internal check: well-formedness of the contract of `pass_owned (well-formedness)`

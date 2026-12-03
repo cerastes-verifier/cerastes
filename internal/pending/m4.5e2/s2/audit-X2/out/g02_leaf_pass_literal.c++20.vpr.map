@@ -1,0 +1,87 @@
+32	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	15	6	internal check: well-formedness of the trusted contract of the allocation of a variable of type `H`
+32	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	15	6	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `H`
+33	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	15	6	internal check: well-formedness of the trusted contract of the allocation of a variable of type `H`
+33	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	15	6	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `H`
+34	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	15	6	internal check: well-formedness of the trusted contract of the allocation of a variable of type `H`
+34	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	15	6	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `H`
+35	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	15	6	internal check: well-formedness of the trusted contract of the allocation of a variable of type `H`
+35	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	15	6	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `H`
+40	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	7	6	internal check: well-formedness of the contract of `sink`
+50	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	15	6	internal check: well-formedness of the contract of `takes`
+51	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	15	6	internal check: well-formedness of the contract of `takes`
+57	call.precondition	internal	build/audit-X/p/g02_leaf_pass_literal.c	15	6	internal check: Silicon's own check of the allocation of `arg0`
+59	assert.failed	internal	build/audit-X/p/g02_leaf_pass_literal.c	15	6	internal check: the entry copy of `arg0` is writable
+63	assert.failed	internal	build/audit-X/p/g02_leaf_pass_literal.c	15	6	internal check: the entry copy of `arg0` is writable
+66	assert.failed	lifetime	build/audit-X/p/g02_leaf_pass_literal.c	18	1	the address of `arg0.q` may still be in use when its lifetime ends
+67	assert.failed	lifetime	build/audit-X/p/g02_leaf_pass_literal.c	18	1	the address of `arg0.k` may still be in use when its lifetime ends
+68	assert.failed	lifetime	build/audit-X/p/g02_leaf_pass_literal.c	18	1	the address of `arg0` may still be in use when its lifetime ends
+75	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	19	6	internal check: well-formedness of the contract of `f`
+76	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	19	6	internal check: well-formedness of the contract of `f`
+77	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	19	6	internal check: well-formedness of the contract of `f`
+78	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+79	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+83	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+84	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+85	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+86	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+87	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+88	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+89	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+90	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+91	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+92	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+93	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	20	5	internal check: well-formedness of the contract of `f`
+94	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+94	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+95	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+95	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+96	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+96	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+97	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+97	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+98	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+98	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+99	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+99	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+100	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+100	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+101	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+101	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+102	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+102	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+103	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+103	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+104	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+104	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+105	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+105	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+106	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+106	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+107	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+107	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+108	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+108	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+109	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: well-formedness of the contract of `f`
+109	postcondition.violated	internal	build/audit-X/p/g02_leaf_pass_literal.c	21	5	internal check: Silicon's own check of the postcondition of `f`
+116	assert.failed	null-dereference	build/audit-X/p/g02_leaf_pass_literal.c	24	22	forms `&p[n]`, but `p` may be null
+117	assert.failed	lifetime	build/audit-X/p/g02_leaf_pass_literal.c	24	22	uses `p` after the object it points to may have ended
+118	assert.failed	out-of-bounds	build/audit-X/p/g02_leaf_pass_literal.c	24	22	forms `&p[n]` beyond one past the end of the object `p` points into
+119	assert.failed	lifetime	build/audit-X/p/g02_leaf_pass_literal.c	24	22	uses `&p[n]` after the object it points to may have ended
+120	call.precondition	internal	build/audit-X/p/g02_leaf_pass_literal.c	24	8	internal check: Silicon's own check of the precondition of `takes`
+121	assert.failed[insufficient.permission]	permission	build/audit-X/p/g02_leaf_pass_literal.c	25	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g02_leaf_pass_literal.c:21:this is the postcondition
+122	assert.failed[insufficient.permission]	permission	build/audit-X/p/g02_leaf_pass_literal.c	25	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g02_leaf_pass_literal.c:21:this is the postcondition
+123	assert.failed[insufficient.permission]	permission	build/audit-X/p/g02_leaf_pass_literal.c	25	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g02_leaf_pass_literal.c:21:this is the postcondition
+124	assert.failed[insufficient.permission]	permission	build/audit-X/p/g02_leaf_pass_literal.c	25	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g02_leaf_pass_literal.c:21:this is the postcondition
+125	assert.failed	permission	build/audit-X/p/g02_leaf_pass_literal.c	25	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g02_leaf_pass_literal.c:21:this is the postcondition
+126	assert.failed	permission	build/audit-X/p/g02_leaf_pass_literal.c	25	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g02_leaf_pass_literal.c:21:this is the postcondition
+127	assert.failed	permission	build/audit-X/p/g02_leaf_pass_literal.c	25	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g02_leaf_pass_literal.c:21:this is the postcondition
+128	assert.failed	permission	build/audit-X/p/g02_leaf_pass_literal.c	25	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g02_leaf_pass_literal.c:21:this is the postcondition
+129	assert.failed	permission	build/audit-X/p/g02_leaf_pass_literal.c	25	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g02_leaf_pass_literal.c:21:this is the postcondition
+130	assert.failed	permission	build/audit-X/p/g02_leaf_pass_literal.c	25	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g02_leaf_pass_literal.c:21:this is the postcondition
+131	assert.failed	permission	build/audit-X/p/g02_leaf_pass_literal.c	25	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g02_leaf_pass_literal.c:21:this is the postcondition
+137	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	19	6	internal check: well-formedness of the contract of `f (well-formedness)`
+138	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	19	6	internal check: well-formedness of the contract of `f (well-formedness)`
+139	not.wellformed	internal	build/audit-X/p/g02_leaf_pass_literal.c	19	6	internal check: well-formedness of the contract of `f (well-formedness)`

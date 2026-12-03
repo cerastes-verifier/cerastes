@@ -1,0 +1,96 @@
+30	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+31	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+31	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+32	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+32	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+33	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+33	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+34	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+34	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+35	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+35	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+36	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+36	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+37	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+37	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+38	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+38	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+39	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+39	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+44	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+44	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+45	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+45	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+46	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+46	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+47	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+47	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+48	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+48	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+49	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+49	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+50	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+50	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+51	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+51	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	7	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+56	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+56	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+57	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+57	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+58	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+58	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+59	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+59	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+60	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+60	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+61	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+61	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+62	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+62	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+63	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+63	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+64	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+64	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+65	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+65	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+66	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+66	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	11	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+71	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	15	6	internal check: well-formedness of the contract of `gw`
+81	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	19	5	internal check: well-formedness of the contract of `hw`
+82	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	19	5	internal check: well-formedness of the contract of `hw`
+82	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	19	5	internal check: Silicon's own check of the postcondition of `hw`
+89	assert.failed	missing-return	build/audit-X/p/b05_matrix_cond.c	22	1	control may reach the end of `hw` without returning a value
+95	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	23	6	internal check: well-formedness of the contract of `ga`
+105	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	27	5	internal check: well-formedness of the contract of `f`
+106	not.wellformed	internal	build/audit-X/p/b05_matrix_cond.c	27	5	internal check: well-formedness of the contract of `f`
+106	postcondition.violated	internal	build/audit-X/p/b05_matrix_cond.c	27	5	internal check: Silicon's own check of the postcondition of `f`
+122	call.precondition	internal	build/audit-X/p/b05_matrix_cond.c	29	12	internal check: Silicon's own check of the allocation of `v`
+124	assert.failed	out-of-bounds	build/audit-X/p/b05_matrix_cond.c	30	12	forms `&v[0]` beyond one past the end of `v`
+127	assert.failed	out-of-bounds	build/audit-X/p/b05_matrix_cond.c	30	20	forms `&v[1]` beyond one past the end of `v`
+130	assert.failed	permission	build/audit-X/p/b05_matrix_cond.c	30	5	passes a pointer, which may point outside the structures this function holds
+131	call.precondition	internal	build/audit-X/p/b05_matrix_cond.c	30	5	internal check: Silicon's own check of the precondition of `gw`
+134	assert.failed	out-of-bounds	build/audit-X/p/b05_matrix_cond.c	31	17	forms `&v[1]` beyond one past the end of `v`
+136	assert.failed	permission	build/audit-X/p/b05_matrix_cond.c	31	14	passes `&v[1]`, which may point outside the structures this function holds
+137	call.precondition	internal	build/audit-X/p/b05_matrix_cond.c	31	14	internal check: Silicon's own check of the precondition of `hw`
+142	assert.failed[insufficient.permission]	lifetime	build/audit-X/p/b05_matrix_cond.c	32	5	the address of an element of `v` may still be in use when its lifetime ends
+143	assert.failed[insufficient.permission]	lifetime	build/audit-X/p/b05_matrix_cond.c	32	5	the address of an element of `v` may still be in use when its lifetime ends
+144	assert.failed[insufficient.permission]	lifetime	build/audit-X/p/b05_matrix_cond.c	32	5	the address of an element of `v` may still be in use when its lifetime ends
+145	assert.failed[insufficient.permission]	lifetime	build/audit-X/p/b05_matrix_cond.c	32	5	the address of an element of `v` may still be in use when its lifetime ends
+146	assert.failed	lifetime	build/audit-X/p/b05_matrix_cond.c	32	5	the address of `v` may still be in use when its lifetime ends
+155	assert.failed	out-of-bounds	build/audit-X/p/b05_matrix_cond.c	34	20	forms `&v[0]` beyond one past the end of `v`
+157	assert.failed	permission	build/audit-X/p/b05_matrix_cond.c	34	17	passes `&v[0]`, which may point outside the structures this function holds
+158	call.precondition	internal	build/audit-X/p/b05_matrix_cond.c	34	17	internal check: Silicon's own check of the precondition of `hw`
+161	assert.failed	out-of-bounds	build/audit-X/p/b05_matrix_cond.c	34	32	forms `&v[1]` beyond one past the end of `v`
+163	assert.failed	permission	build/audit-X/p/b05_matrix_cond.c	34	29	passes `&v[1]`, which may point outside the structures this function holds
+164	call.precondition	internal	build/audit-X/p/b05_matrix_cond.c	34	29	internal check: Silicon's own check of the precondition of `hw`
+169	assert.failed[insufficient.permission]	lifetime	build/audit-X/p/b05_matrix_cond.c	35	3	the address of an element of `v` may still be in use when its lifetime ends
+170	assert.failed[insufficient.permission]	lifetime	build/audit-X/p/b05_matrix_cond.c	35	3	the address of an element of `v` may still be in use when its lifetime ends
+171	assert.failed[insufficient.permission]	lifetime	build/audit-X/p/b05_matrix_cond.c	35	3	the address of an element of `v` may still be in use when its lifetime ends
+172	assert.failed[insufficient.permission]	lifetime	build/audit-X/p/b05_matrix_cond.c	35	3	the address of an element of `v` may still be in use when its lifetime ends
+173	assert.failed	lifetime	build/audit-X/p/b05_matrix_cond.c	35	3	the address of `v` may still be in use when its lifetime ends
+180	assert.failed[insufficient.permission]	lifetime	build/audit-X/p/b05_matrix_cond.c	36	1	the address of an element of `v` may still be in use when its lifetime ends
+181	assert.failed[insufficient.permission]	lifetime	build/audit-X/p/b05_matrix_cond.c	36	1	the address of an element of `v` may still be in use when its lifetime ends
+182	assert.failed[insufficient.permission]	lifetime	build/audit-X/p/b05_matrix_cond.c	36	1	the address of an element of `v` may still be in use when its lifetime ends
+183	assert.failed[insufficient.permission]	lifetime	build/audit-X/p/b05_matrix_cond.c	36	1	the address of an element of `v` may still be in use when its lifetime ends
+184	assert.failed	lifetime	build/audit-X/p/b05_matrix_cond.c	36	1	the address of `v` may still be in use when its lifetime ends
+190	assert.failed	missing-return	build/audit-X/p/b05_matrix_cond.c	36	1	control may reach the end of `f` without returning a value

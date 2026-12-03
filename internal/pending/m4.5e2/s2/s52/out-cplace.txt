@@ -1,0 +1,8 @@
+ 17:16:38 up 50 days,  4:19,  0 users,  load average: 4.46, 6.61, 12.18
+PASS  build/s52/cplace/c_place_stepped.vpr
+PASS  build/s52/cplace/c_place_stepped_count_fail.vpr
+PASS  build/s52/cplace/c_place_stepped_vacuity_fail.vpr
+
+3 passed, 0 failed, 0 skipped
+ 17:16:48 up 50 days,  4:19,  0 users,  load average: 5.37, 6.74, 12.16
+box_lane: run 11s

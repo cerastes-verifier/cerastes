@@ -1,0 +1,6 @@
+exec(open("build/e2s2-lintref/tools/mut5r.py").read())
+l=find(r"^  t__5 := loc\(block_of\(v_a__0\), offset_of\(v_a__0\) \+ 1\)")
+run("binding line `t__5 := loc(block_of(a), offset_of(a) + 1)` -> `+ 2`",l,lambda s:s.replace("+ 1)","+ 2)"))
+run("binding line -> another array local's block (v_a__0 -> t__3)",l,lambda s:s.replace("block_of(v_a__0)","block_of(t__3)"))
+run("binding line dropped (t__5 := null)",l,lambda s:s.replace("loc(block_of(v_a__0), offset_of(v_a__0) + 1)","null"))
+l=find(r"^  t__6 := 2"); run("count `t__6 := 2` -> 3 (the range one longer than the array)",l,lambda s:s.replace(":= 2",":= 3"))

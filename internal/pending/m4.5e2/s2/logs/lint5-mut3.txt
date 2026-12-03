@@ -1,0 +1,15 @@
+base problems: 0
+L111 [TRUSTED shape line `0 <= n` (requires) dropped]: NEW 0  <- CLEAN (not noticed)
+L112 [TRUSTED bound line (requires) dropped]: NEW 0  <- CLEAN (not noticed)
+L112 [TRUSTED bound line `<=` -> `<`]: NEW 0  <- CLEAN (not noticed)
+L112 [TRUSTED bound line offset dropped]: NEW 0  <- CLEAN (not noticed)
+L120 [TRUSTED shape line (ensures) dropped]: NEW 0  <- CLEAN (not noticed)
+L121 [TRUSTED bound line (ensures) dropped]: NEW 0  <- CLEAN (not noticed)
+L113 [TRUSTED requires acc row: lo offset -> 0]: NEW 1
+      r:113: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the range `exhale` and item 8's loop conjuncts (and `domain Block`'s axioms) and decision 0060 item 16's range-atom 
+L113 [TRUSTED requires acc row: hi count n -> 1]: NEW 0  <- CLEAN (not noticed)
+L113 [TRUSTED requires acc row: hi count n -> `n+n`]: NEW 0  <- CLEAN (not noticed)
+L123 [TRUSTED ensures flag-acc row: hi count n -> 1]: NEW 0  <- CLEAN (not noticed)
+L127 [TRUSTED forall class: `q0 - offset_of(p)` -> `q0 - offset_of(p) - 1` (all)]: NEW 0  <- CLEAN (not noticed)
+L127 [TRUSTED forall class: offset dropped (all) -> `q0`]: NEW 0  <- CLEAN (not noticed)
+box_lane: run 3s

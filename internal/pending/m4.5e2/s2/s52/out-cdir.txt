@@ -1,0 +1,13 @@
+ 16:56:09 up 50 days,  3:59,  0 users,  load average: 15.00, 15.93, 21.94
+PASS  build/s52/cdir/s52_c_written_range.vpr
+PASS  build/s52/cdir/s52_c_written_range_back_fail.vpr
+PASS  build/s52/cdir/s52_c_written_range_double_fail.vpr
+PASS  build/s52/cdir/s52_c_written_range_empty_write_fail.vpr
+PASS  build/s52/cdir/s52_c_written_range_entry_fail.vpr
+PASS  build/s52/cdir/s52_c_written_range_no_live_fail.vpr
+PASS  build/s52/cdir/s52_c_written_range_reads_write_fail.vpr
+PASS  build/s52/cdir/s52_c_written_range_vacuity_fail.vpr
+
+8 passed, 0 failed, 0 skipped
+ 16:56:28 up 50 days,  3:59,  0 users,  load average: 16.80, 16.31, 21.94
+box_lane: run 21s

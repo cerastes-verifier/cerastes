@@ -1,0 +1,1 @@
+tests/memory/range_struct_pass_matrix_member.c: verified (6 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

@@ -1,0 +1,1169 @@
+build/vpr: run 20261203T163205Z-feada5b2, 517 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  doc/modules/ROOT/examples/annotations/not_invalidating.c [c23]
+PASS  doc/modules/ROOT/examples/annotations/not_invalidating.c [c++20]
+PASS  doc/modules/ROOT/examples/annotations/not_invalidating.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/not_invalidating.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/not_invalidating.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/not_invalidating.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/not_invalidating_bodiless.c [c23]
+PASS  doc/modules/ROOT/examples/annotations/not_invalidating_bodiless.c [c++20]
+PASS  doc/modules/ROOT/examples/annotations/not_invalidating_bodiless.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/not_invalidating_bodiless.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/not_invalidating_bodiless.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/not_invalidating_bodiless.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/array_member.c [c23]
+PASS  doc/modules/ROOT/examples/memory/array_member.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/array_member.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/array_member.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/array_member.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/array_member.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/array_of_structs.c [c23]
+PASS  doc/modules/ROOT/examples/memory/array_of_structs.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/array_of_structs.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/array_of_structs.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/array_of_structs.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/array_of_structs.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/compound_literal.c [c23]
+PASS  doc/modules/ROOT/examples/memory/compound_literal.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/compound_literal.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/marked_pointee.c [c23]
+PASS  doc/modules/ROOT/examples/memory/marked_pointee.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/marked_pointee.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/marked_pointee.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/marked_pointee.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/marked_pointee.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/marked_pointee_local_error.c [c23]
+PASS  doc/modules/ROOT/examples/memory/marked_pointee_local_error.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/marked_pointee_must_init.c [c23]
+PASS  doc/modules/ROOT/examples/memory/marked_pointee_must_init.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/marked_pointee_must_init.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/marked_pointee_must_init.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/marked_pointee_must_init.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/marked_pointee_must_init.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/owning_field.c [c23]
+PASS  doc/modules/ROOT/examples/memory/owning_field.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/owning_field.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/owning_field.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/owning_field.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/owning_field.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/owning_field_local.c [c23]
+PASS  doc/modules/ROOT/examples/memory/owning_field_local.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/owning_field_local.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/owning_field_local.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/owning_field_local.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/owning_field_local.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/owning_field_local_error.c [c23]
+PASS  doc/modules/ROOT/examples/memory/owning_field_local_error.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked.c [c23]
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked_read_error.c [c23]
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked_read_error.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked_tied.c [c23]
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked_tied.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked_tied.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked_tied.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked_tied.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked_tied.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked_untied_error.c [c23]
+PASS  doc/modules/ROOT/examples/memory/owning_field_marked_untied_error.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/struct_member_owns.c [c23]
+PASS  doc/modules/ROOT/examples/memory/struct_member_owns.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/struct_member_owns.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/struct_member_owns.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/struct_member_owns.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/struct_member_owns.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/struct_parameter.c [c23]
+PASS  doc/modules/ROOT/examples/memory/struct_parameter.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/struct_parameter.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/struct_parameter.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/struct_parameter.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/struct_parameter.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/struct_pointer_member.c [c23]
+PASS  doc/modules/ROOT/examples/memory/struct_pointer_member.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/struct_pointer_member.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/struct_pointer_member.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/struct_pointer_member.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/struct_pointer_member.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/tutorial/aggregates_points.c [c23]
+PASS  doc/modules/ROOT/examples/tutorial/aggregates_points.c [c++20]
+PASS  doc/modules/ROOT/examples/tutorial/aggregates_points.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/tutorial/aggregates_points.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/tutorial/aggregates_points.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/tutorial/aggregates_points.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/tutorial/heap_marked_buffer.c [c23]
+PASS  doc/modules/ROOT/examples/tutorial/heap_marked_buffer.c [c++20]
+PASS  doc/modules/ROOT/examples/tutorial/heap_marked_buffer.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/tutorial/heap_marked_buffer.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/tutorial/heap_marked_buffer.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/tutorial/heap_marked_buffer.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/tutorial/heap_not_invalidating.c [c23]
+PASS  doc/modules/ROOT/examples/tutorial/heap_not_invalidating.c [c++20]
+PASS  doc/modules/ROOT/examples/tutorial/heap_not_invalidating.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/tutorial/heap_not_invalidating.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/tutorial/heap_not_invalidating.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/tutorial/heap_not_invalidating.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/tutorial/heap_owning_field.c [c23]
+PASS  doc/modules/ROOT/examples/tutorial/heap_owning_field.c [c++20]
+PASS  doc/modules/ROOT/examples/tutorial/heap_owning_field.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/tutorial/heap_owning_field.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/tutorial/heap_owning_field.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/tutorial/heap_owning_field.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/tutorial/heap_owning_field_error.c [c23]
+PASS  doc/modules/ROOT/examples/tutorial/heap_owning_field_error.c [c++20]
+PASS  doc/modules/ROOT/examples/tutorial/heap_struct.c [c23]
+PASS  doc/modules/ROOT/examples/tutorial/heap_struct.c [c++20]
+PASS  doc/modules/ROOT/examples/tutorial/heap_struct.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/tutorial/heap_struct.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/tutorial/heap_struct.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/tutorial/heap_struct.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/tutorial/structures_point.c [c23]
+PASS  doc/modules/ROOT/examples/tutorial/structures_point.c [c++20]
+PASS  doc/modules/ROOT/examples/tutorial/structures_point.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/tutorial/structures_point.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/tutorial/structures_point.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/tutorial/structures_point.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/tutorial/structures_point_write_y_error.c [c23]
+PASS  doc/modules/ROOT/examples/tutorial/structures_point_write_y_error.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_owner.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_owner.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_owner.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_owner.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_owner.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_owner.c [c++20] native-ok: GCC
+PASS  tests/memory/array_rows_param_depth3_pairing.c [c23]
+PASS  tests/memory/array_rows_param_depth3_pairing.c [c++20]
+PASS  tests/memory/array_rows_param_depth3_pairing.c [c23] native-ok: clang
+PASS  tests/memory/array_rows_param_depth3_pairing.c [c23] native-ok: GCC
+PASS  tests/memory/array_rows_param_depth3_pairing.c [c++20] native-ok: clang
+PASS  tests/memory/array_rows_param_depth3_pairing.c [c++20] native-ok: GCC
+PASS  tests/memory/array_rows_struct_elem.c [c23]
+PASS  tests/memory/array_rows_struct_elem.c [c++20]
+PASS  tests/memory/array_rows_struct_elem.c [c23] native-ok: clang
+PASS  tests/memory/array_rows_struct_elem.c [c23] native-ok: GCC
+PASS  tests/memory/array_rows_struct_elem.c [c++20] native-ok: clang
+PASS  tests/memory/array_rows_struct_elem.c [c++20] native-ok: GCC
+PASS  tests/memory/array_rows_struct_elem_call.c [c23]
+PASS  tests/memory/array_rows_struct_elem_call.c [c++20]
+PASS  tests/memory/array_rows_struct_elem_call.c [c23] native-ok: clang
+PASS  tests/memory/array_rows_struct_elem_call.c [c23] native-ok: GCC
+PASS  tests/memory/array_rows_struct_elem_call.c [c++20] native-ok: clang
+PASS  tests/memory/array_rows_struct_elem_call.c [c++20] native-ok: GCC
+PASS  tests/memory/array_rows_struct_elem_loop.c [c23]
+PASS  tests/memory/array_rows_struct_elem_loop.c [c++20]
+PASS  tests/memory/array_rows_struct_elem_loop.c [c23] native-ok: clang
+PASS  tests/memory/array_rows_struct_elem_loop.c [c23] native-ok: GCC
+PASS  tests/memory/array_rows_struct_elem_loop.c [c++20] native-ok: clang
+PASS  tests/memory/array_rows_struct_elem_loop.c [c++20] native-ok: GCC
+PASS  tests/memory/array_rows_struct_elem_marker_controls.c [c23]
+PASS  tests/memory/array_rows_struct_elem_marker_controls.c [c++20]
+PASS  tests/memory/array_rows_struct_elem_marker_controls.c [c23] native-ok: clang
+PASS  tests/memory/array_rows_struct_elem_marker_controls.c [c23] native-ok: GCC
+PASS  tests/memory/array_rows_struct_elem_marker_controls.c [c++20] native-ok: clang
+PASS  tests/memory/array_rows_struct_elem_marker_controls.c [c++20] native-ok: GCC
+PASS  tests/memory/array_struct_address.c [c23]
+PASS  tests/memory/array_struct_address.c [c++20]
+PASS  tests/memory/array_struct_address.c [c23] native-ok: clang
+PASS  tests/memory/array_struct_address.c [c23] native-ok: GCC
+PASS  tests/memory/array_struct_address.c [c++20] native-ok: clang
+PASS  tests/memory/array_struct_address.c [c++20] native-ok: GCC
+PASS  tests/memory/array_struct_cpp.cpp [c++20]
+PASS  tests/memory/array_struct_cpp.cpp [c++20] native-ok: clang
+PASS  tests/memory/array_struct_cpp.cpp [c++20] native-ok: GCC
+PASS  tests/memory/heap_block_then_load.c [c23]
+PASS  tests/memory/heap_block_then_load.c [c++20]
+PASS  tests/memory/heap_block_then_load.c [c23] native-ok: clang
+PASS  tests/memory/heap_block_then_load.c [c23] native-ok: GCC
+PASS  tests/memory/heap_block_then_load.c [c++20] native-ok: clang
+PASS  tests/memory/heap_block_then_load.c [c++20] native-ok: GCC
+PASS  tests/memory/heap_borrow_then_free.c [c23]
+PASS  tests/memory/heap_borrow_then_free.c [c++20]
+PASS  tests/memory/heap_borrow_then_free.c [c23] native-ok: clang
+PASS  tests/memory/heap_borrow_then_free.c [c23] native-ok: GCC
+PASS  tests/memory/heap_borrow_then_free.c [c++20] native-ok: clang
+PASS  tests/memory/heap_borrow_then_free.c [c++20] native-ok: GCC
+PASS  tests/memory/heap_consume.c [c23]
+PASS  tests/memory/heap_consume.c [c++20]
+PASS  tests/memory/heap_consume.c [c23] native-ok: clang
+PASS  tests/memory/heap_consume.c [c23] native-ok: GCC
+PASS  tests/memory/heap_consume.c [c++20] native-ok: clang
+PASS  tests/memory/heap_consume.c [c++20] native-ok: GCC
+PASS  tests/memory/heap_free_kinds.c [c23]
+PASS  tests/memory/heap_free_kinds.c [c++20]
+PASS  tests/memory/heap_free_kinds.c [c23] native-ok: clang
+PASS  tests/memory/heap_free_kinds.c [c23] native-ok: GCC
+PASS  tests/memory/heap_free_kinds.c [c++20] native-ok: clang
+PASS  tests/memory/heap_free_kinds.c [c++20] native-ok: GCC
+PASS  tests/memory/heap_guard_member.c [c23]
+PASS  tests/memory/heap_guard_member.c [c++20]
+PASS  tests/memory/heap_guard_member.c [c23] native-ok: clang
+PASS  tests/memory/heap_guard_member.c [c23] native-ok: GCC
+PASS  tests/memory/heap_guard_member.c [c++20] native-ok: clang
+PASS  tests/memory/heap_guard_member.c [c++20] native-ok: GCC
+PASS  tests/memory/heap_loop_call_borrow.c [c23]
+PASS  tests/memory/heap_loop_call_borrow.c [c++20]
+PASS  tests/memory/heap_loop_call_borrow.c [c23] native-ok: clang
+PASS  tests/memory/heap_loop_call_borrow.c [c23] native-ok: GCC
+PASS  tests/memory/heap_loop_call_borrow.c [c++20] native-ok: clang
+PASS  tests/memory/heap_loop_call_borrow.c [c++20] native-ok: GCC
+PASS  tests/memory/heap_loop_param_block.c [c23]
+PASS  tests/memory/heap_loop_param_block.c [c++20]
+PASS  tests/memory/heap_loop_param_block.c [c23] native-ok: clang
+PASS  tests/memory/heap_loop_param_block.c [c23] native-ok: GCC
+PASS  tests/memory/heap_loop_param_block.c [c++20] native-ok: clang
+PASS  tests/memory/heap_loop_param_block.c [c++20] native-ok: GCC
+PASS  tests/memory/heap_owning_result.c [c23]
+PASS  tests/memory/heap_owning_result.c [c++20]
+PASS  tests/memory/heap_owning_result.c [c23] native-ok: clang
+PASS  tests/memory/heap_owning_result.c [c23] native-ok: GCC
+PASS  tests/memory/heap_owning_result.c [c++20] native-ok: clang
+PASS  tests/memory/heap_owning_result.c [c++20] native-ok: GCC
+PASS  tests/memory/heap_owns_block_cpp.cpp [c++20]
+PASS  tests/memory/heap_owns_block_cpp.cpp [c++20] native-ok: clang
+PASS  tests/memory/heap_owns_block_cpp.cpp [c++20] native-ok: GCC
+PASS  tests/memory/heap_owns_block_value.c [c23]
+PASS  tests/memory/heap_owns_block_value.c [c++20]
+PASS  tests/memory/heap_owns_block_value.c [c23] native-ok: clang
+PASS  tests/memory/heap_owns_block_value.c [c23] native-ok: GCC
+PASS  tests/memory/heap_owns_block_value.c [c++20] native-ok: clang
+PASS  tests/memory/heap_owns_block_value.c [c++20] native-ok: GCC
+PASS  tests/memory/heap_ref_to_uninit_result.c [c23]
+PASS  tests/memory/heap_ref_to_uninit_result.c [c++20]
+PASS  tests/memory/heap_ref_to_uninit_result.c [c23] native-ok: clang
+PASS  tests/memory/heap_ref_to_uninit_result.c [c23] native-ok: GCC
+PASS  tests/memory/heap_ref_to_uninit_result.c [c++20] native-ok: clang
+PASS  tests/memory/heap_ref_to_uninit_result.c [c++20] native-ok: GCC
+PASS  tests/memory/heap_strict_init_free.c [c23]
+PASS  tests/memory/heap_strict_init_free.c [c++20]
+PASS  tests/memory/heap_strict_init_free.c [c23] native-ok: clang
+PASS  tests/memory/heap_strict_init_free.c [c23] native-ok: GCC
+PASS  tests/memory/heap_strict_init_free.c [c++20] native-ok: clang
+PASS  tests/memory/heap_strict_init_free.c [c++20] native-ok: GCC
+PASS  tests/memory/marked_field_alloc_fill.c [c23]
+PASS  tests/memory/marked_field_alloc_fill.c [c++20]
+PASS  tests/memory/marked_field_alloc_fill.c [c23] native-ok: clang
+PASS  tests/memory/marked_field_alloc_fill.c [c23] native-ok: GCC
+PASS  tests/memory/marked_field_alloc_fill.c [c++20] native-ok: clang
+PASS  tests/memory/marked_field_alloc_fill.c [c++20] native-ok: GCC
+PASS  tests/memory/marked_field_guarded_tie.c [c23]
+PASS  tests/memory/marked_field_guarded_tie.c [c++20]
+PASS  tests/memory/marked_field_guarded_tie.c [c23] native-ok: clang
+PASS  tests/memory/marked_field_guarded_tie.c [c23] native-ok: GCC
+PASS  tests/memory/marked_field_guarded_tie.c [c++20] native-ok: clang
+PASS  tests/memory/marked_field_guarded_tie.c [c++20] native-ok: GCC
+PASS  tests/memory/marked_field_owning_not_invalidating.c [c23]
+PASS  tests/memory/marked_field_owning_not_invalidating.c [c++20]
+PASS  tests/memory/marked_field_owning_not_invalidating.c [c23] native-ok: clang
+PASS  tests/memory/marked_field_owning_not_invalidating.c [c23] native-ok: GCC
+PASS  tests/memory/marked_field_owning_not_invalidating.c [c++20] native-ok: clang
+PASS  tests/memory/marked_field_owning_not_invalidating.c [c++20] native-ok: GCC
+PASS  tests/memory/marked_field_strict_store.c [c23]
+PASS  tests/memory/marked_field_strict_store.c [c++20]
+PASS  tests/memory/marked_field_strict_store.c [c23] native-ok: clang
+PASS  tests/memory/marked_field_strict_store.c [c23] native-ok: GCC
+PASS  tests/memory/marked_field_strict_store.c [c++20] native-ok: clang
+PASS  tests/memory/marked_field_strict_store.c [c++20] native-ok: GCC
+PASS  tests/memory/marked_field_tied_keeps_flag.c [c23]
+PASS  tests/memory/marked_field_tied_keeps_flag.c [c++20]
+PASS  tests/memory/marked_field_tied_keeps_flag.c [c23] native-ok: clang
+PASS  tests/memory/marked_field_tied_keeps_flag.c [c23] native-ok: GCC
+PASS  tests/memory/marked_field_tied_keeps_flag.c [c++20] native-ok: clang
+PASS  tests/memory/marked_field_tied_keeps_flag.c [c++20] native-ok: GCC
+PASS  tests/memory/marked_field_untied_replaces.c [c23]
+PASS  tests/memory/marked_field_untied_replaces.c [c++20]
+PASS  tests/memory/marked_field_untied_replaces.c [c23] native-ok: clang
+PASS  tests/memory/marked_field_untied_replaces.c [c23] native-ok: GCC
+PASS  tests/memory/marked_field_untied_replaces.c [c++20] native-ok: clang
+PASS  tests/memory/marked_field_untied_replaces.c [c++20] native-ok: GCC
+PASS  tests/memory/marked_pointee_chain_reset_must_init.c [c23]
+PASS  tests/memory/marked_pointee_chain_reset_must_init.c [c++20]
+PASS  tests/memory/marked_pointee_chain_reset_must_init.c [c23] native-ok: clang
+PASS  tests/memory/marked_pointee_chain_reset_must_init.c [c23] native-ok: GCC
+PASS  tests/memory/marked_pointee_chain_reset_must_init.c [c++20] native-ok: clang
+PASS  tests/memory/marked_pointee_chain_reset_must_init.c [c++20] native-ok: GCC
+PASS  tests/memory/marked_pointee_must_init.c [c23]
+PASS  tests/memory/marked_pointee_must_init.c [c++20]
+PASS  tests/memory/marked_pointee_must_init.c [c23] native-ok: clang
+PASS  tests/memory/marked_pointee_must_init.c [c23] native-ok: GCC
+PASS  tests/memory/marked_pointee_must_init.c [c++20] native-ok: clang
+PASS  tests/memory/marked_pointee_must_init.c [c++20] native-ok: GCC
+PASS  tests/memory/matrix_depth3_member_pointer.c [c23]
+PASS  tests/memory/matrix_depth3_member_pointer.c [c++20]
+PASS  tests/memory/matrix_depth3_member_pointer.c [c23] native-ok: clang
+PASS  tests/memory/matrix_depth3_member_pointer.c [c23] native-ok: GCC
+PASS  tests/memory/matrix_depth3_member_pointer.c [c++20] native-ok: clang
+PASS  tests/memory/matrix_depth3_member_pointer.c [c++20] native-ok: GCC
+PASS  tests/memory/matrix_first_member_pair.c [c23]
+PASS  tests/memory/matrix_first_member_pair.c [c++20]
+PASS  tests/memory/matrix_first_member_pair.c [c23] native-ok: clang
+PASS  tests/memory/matrix_first_member_pair.c [c23] native-ok: GCC
+PASS  tests/memory/matrix_first_member_pair.c [c++20] native-ok: clang
+PASS  tests/memory/matrix_first_member_pair.c [c++20] native-ok: GCC
+PASS  tests/memory/matrix_member.c [c23]
+PASS  tests/memory/matrix_member.c [c++20]
+PASS  tests/memory/matrix_member.c [c23] native-ok: clang
+PASS  tests/memory/matrix_member.c [c23] native-ok: GCC
+PASS  tests/memory/matrix_member.c [c++20] native-ok: clang
+PASS  tests/memory/matrix_member.c [c++20] native-ok: GCC
+PASS  tests/memory/matrix_member_cell.c [c23]
+PASS  tests/memory/matrix_member_cell.c [c++20]
+PASS  tests/memory/matrix_member_cell.c [c23] native-ok: clang
+PASS  tests/memory/matrix_member_cell.c [c23] native-ok: GCC
+PASS  tests/memory/matrix_member_cell.c [c++20] native-ok: clang
+PASS  tests/memory/matrix_member_cell.c [c++20] native-ok: GCC
+PASS  tests/memory/matrix_member_nested.c [c23]
+PASS  tests/memory/matrix_member_nested.c [c++20]
+PASS  tests/memory/matrix_member_nested.c [c23] native-ok: clang
+PASS  tests/memory/matrix_member_nested.c [c23] native-ok: GCC
+PASS  tests/memory/matrix_member_nested.c [c++20] native-ok: clang
+PASS  tests/memory/matrix_member_nested.c [c++20] native-ok: GCC
+PASS  tests/memory/matrix_member_nested_seq.c [c23]
+PASS  tests/memory/matrix_member_nested_seq.c [c++20]
+PASS  tests/memory/matrix_member_nested_seq.c [c23] native-ok: clang
+PASS  tests/memory/matrix_member_nested_seq.c [c23] native-ok: GCC
+PASS  tests/memory/matrix_member_nested_seq.c [c++20] native-ok: clang
+PASS  tests/memory/matrix_member_nested_seq.c [c++20] native-ok: GCC
+PASS  tests/memory/matrix_member_split.c [c23]
+PASS  tests/memory/matrix_member_split.c [c++20]
+PASS  tests/memory/matrix_member_split.c [c23] native-ok: clang
+PASS  tests/memory/matrix_member_split.c [c23] native-ok: GCC
+PASS  tests/memory/matrix_member_split.c [c++20] native-ok: clang
+PASS  tests/memory/matrix_member_split.c [c++20] native-ok: GCC
+PASS  tests/memory/matrix_reads_pair.c [c23]
+PASS  tests/memory/matrix_reads_pair.c [c++20]
+PASS  tests/memory/matrix_reads_pair.c [c23] native-ok: clang
+PASS  tests/memory/matrix_reads_pair.c [c23] native-ok: GCC
+PASS  tests/memory/matrix_reads_pair.c [c++20] native-ok: clang
+PASS  tests/memory/matrix_reads_pair.c [c++20] native-ok: GCC
+PASS  tests/memory/negative/account_dispose_leak.c [c23]
+PASS  tests/memory/negative/account_dispose_leak.c [c++20]
+PASS  tests/memory/negative/array_rows_param_depth3_pairing_matrices_wrong.c [c23]
+PASS  tests/memory/negative/array_rows_param_depth3_pairing_matrices_wrong.c [c++20]
+PASS  tests/memory/negative/array_struct_address_keep.c [c23]
+PASS  tests/memory/negative/array_struct_address_keep.c [c++20]
+PASS  tests/memory/negative/deposit_check_wrong.c [c23]
+PASS  tests/memory/negative/deposit_check_wrong.c [c++20]
+PASS  tests/memory/negative/heap_block_then_load_wrong.c [c23]
+PASS  tests/memory/negative/heap_block_then_load_wrong.c [c++20]
+PASS  tests/memory/negative/heap_consume_use_after.c [c23]
+PASS  tests/memory/negative/heap_consume_use_after.c [c++20]
+PASS  tests/memory/negative/heap_loop_call_borrow_freed.c [c23]
+PASS  tests/memory/negative/heap_loop_call_borrow_freed.c [c++20]
+PASS  tests/memory/negative/heap_loop_param_block_freed.c [c23]
+PASS  tests/memory/negative/heap_loop_param_block_freed.c [c++20]
+PASS  tests/memory/negative/heap_owning_caller_leak.c [c23]
+PASS  tests/memory/negative/heap_owning_caller_leak.c [c++20]
+PASS  tests/memory/negative/heap_ref_to_uninit_read.c [c23]
+PASS  tests/memory/negative/heap_ref_to_uninit_read.c [c++20]
+PASS  tests/memory/negative/marked_field_alloc_fill_read_first.c [c23]
+PASS  tests/memory/negative/marked_field_alloc_fill_read_first.c [c++20]
+PASS  tests/memory/negative/marked_field_auto_site_caller.c [c23]
+PASS  tests/memory/negative/marked_field_auto_site_caller.c [c++20]
+PASS  tests/memory/negative/marked_field_guarded_untied_caller_reads.c [c23]
+PASS  tests/memory/negative/marked_field_guarded_untied_caller_reads.c [c++20]
+PASS  tests/memory/negative/marked_field_owning_untied_caller_reads.c [c23]
+PASS  tests/memory/negative/marked_field_owning_untied_caller_reads.c [c++20]
+PASS  tests/memory/negative/marked_field_tied_caller_reads_unwritten.c [c23]
+PASS  tests/memory/negative/marked_field_tied_caller_reads_unwritten.c [c++20]
+PASS  tests/memory/negative/marked_field_tied_replaces.c [c23]
+PASS  tests/memory/negative/marked_field_tied_replaces.c [c++20]
+PASS  tests/memory/negative/marked_field_untied_replaces_caller_reads.c [c23]
+PASS  tests/memory/negative/marked_field_untied_replaces_caller_reads.c [c++20]
+PASS  tests/memory/negative/marked_field_written_site_caller.c [c23]
+PASS  tests/memory/negative/marked_field_written_site_caller.c [c++20]
+PASS  tests/memory/negative/marked_pointee_caller_holds_block.c [c23]
+PASS  tests/memory/negative/marked_pointee_caller_holds_block.c [c++20]
+PASS  tests/memory/negative/marked_pointee_chain_reset.c [c23]
+PASS  tests/memory/negative/marked_pointee_chain_reset.c [c++20]
+PASS  tests/memory/negative/marked_pointee_loop_call_false_alarm.c [c23]
+PASS  tests/memory/negative/marked_pointee_loop_call_false_alarm.c [c++20]
+PASS  tests/memory/negative/marked_pointee_ref_to_uninit_caller_leak.c [c23]
+PASS  tests/memory/negative/marked_pointee_ref_to_uninit_caller_leak.c [c++20]
+PASS  tests/memory/negative/matrix_depth3_member_pointer_wrong.c [c23]
+PASS  tests/memory/negative/matrix_depth3_member_pointer_wrong.c [c++20]
+PASS  tests/memory/negative/matrix_member_cell_wrong.c [c23]
+PASS  tests/memory/negative/matrix_member_cell_wrong.c [c++20]
+PASS  tests/memory/negative/matrix_member_nested_wrong.c [c23]
+PASS  tests/memory/negative/matrix_member_nested_wrong.c [c++20]
+PASS  tests/memory/negative/not_invalidating_bodiless_chain_body.c [c23]
+PASS  tests/memory/negative/not_invalidating_bodiless_chain_body.c [c++20]
+PASS  tests/memory/negative/not_invalidating_bodiless_chain_vacuity.c [c23]
+PASS  tests/memory/negative/not_invalidating_bodiless_chain_vacuity.c [c++20]
+PASS  tests/memory/negative/not_invalidating_bodiless_dropped.c [c23]
+PASS  tests/memory/negative/not_invalidating_bodiless_dropped.c [c++20]
+PASS  tests/memory/negative/not_invalidating_bodiless_second_untied.c [c23]
+PASS  tests/memory/negative/not_invalidating_bodiless_second_untied.c [c++20]
+PASS  tests/memory/negative/not_invalidating_bodiless_vacuity.c [c23]
+PASS  tests/memory/negative/not_invalidating_bodiless_vacuity.c [c++20]
+PASS  tests/memory/negative/not_invalidating_borrower_fills.c [c23]
+PASS  tests/memory/negative/not_invalidating_borrower_fills.c [c++20]
+PASS  tests/memory/negative/not_invalidating_borrower_nulls.c [c23]
+PASS  tests/memory/negative/not_invalidating_borrower_nulls.c [c++20]
+PASS  tests/memory/negative/not_invalidating_borrower_replaces.c [c23]
+PASS  tests/memory/negative/not_invalidating_borrower_replaces.c [c++20]
+PASS  tests/memory/negative/not_invalidating_borrower_unmarked.c [c23]
+PASS  tests/memory/negative/not_invalidating_borrower_unmarked.c [c++20]
+PASS  tests/memory/negative/not_invalidating_leading_takes.c [c23]
+PASS  tests/memory/negative/not_invalidating_leading_takes.c [c++20]
+PASS  tests/memory/negative/not_invalidating_literal_trailing_dropped.c [c23]
+PASS  tests/memory/negative/not_invalidating_literal_trailing_dropped.c [c++20]
+PASS  tests/memory/negative/not_invalidating_values_unpromised.c [c23]
+PASS  tests/memory/negative/not_invalidating_values_unpromised.c [c++20]
+PASS  tests/memory/negative/owning_field_alias_fill_leak.c [c23]
+PASS  tests/memory/negative/owning_field_alias_fill_leak.c [c++20]
+PASS  tests/memory/negative/owning_field_alloc_free_with_block.c [c23]
+PASS  tests/memory/negative/owning_field_alloc_free_with_block.c [c++20]
+PASS  tests/memory/negative/owning_field_bodiless_chain_untied.c [c23]
+PASS  tests/memory/negative/owning_field_bodiless_chain_untied.c [c++20]
+PASS  tests/memory/negative/owning_field_bodiless_untied.c [c23]
+PASS  tests/memory/negative/owning_field_bodiless_untied.c [c++20]
+PASS  tests/memory/negative/owning_field_borrow_read_null.c [c23]
+PASS  tests/memory/negative/owning_field_borrow_read_null.c [c++20]
+PASS  tests/memory/negative/owning_field_chain_no_null.c [c23]
+PASS  tests/memory/negative/owning_field_chain_no_null.c [c++20]
+PASS  tests/memory/negative/owning_field_consume_double_free.c [c23]
+PASS  tests/memory/negative/owning_field_consume_double_free.c [c++20]
+PASS  tests/memory/negative/owning_field_consume_free_parent.c [c23]
+PASS  tests/memory/negative/owning_field_consume_free_parent.c [c++20]
+PASS  tests/memory/negative/owning_field_cover_caller_free.c [c23]
+PASS  tests/memory/negative/owning_field_cover_caller_free.c [c++20]
+PASS  tests/memory/negative/owning_field_cover_fresh_leak.c [c23]
+PASS  tests/memory/negative/owning_field_cover_fresh_leak.c [c++20]
+PASS  tests/memory/negative/owning_field_gives_back_guarded_unknown.c [c23]
+PASS  tests/memory/negative/owning_field_gives_back_guarded_unknown.c [c++20]
+PASS  tests/memory/negative/owning_field_guarded_reads_free.c [c23]
+PASS  tests/memory/negative/owning_field_guarded_reads_free.c [c++20]
+PASS  tests/memory/negative/owning_field_init_stores_local.c [c23]
+PASS  tests/memory/negative/owning_field_init_stores_local.c [c++20]
+PASS  tests/memory/negative/owning_field_leaf_other_member.c [c23]
+PASS  tests/memory/negative/owning_field_leaf_other_member.c [c++20]
+PASS  tests/memory/negative/owning_field_local_addr_leak.c [c23]
+PASS  tests/memory/negative/owning_field_local_addr_leak.c [c++20]
+PASS  tests/memory/negative/owning_field_loop_alias_call_addr_leak.c [c23]
+PASS  tests/memory/negative/owning_field_loop_alias_call_addr_leak.c [c++20]
+PASS  tests/memory/negative/owning_field_loop_alias_call_leak.c [c23]
+PASS  tests/memory/negative/owning_field_loop_alias_call_leak.c [c++20]
+PASS  tests/memory/negative/owning_field_loop_escape_call_unwritten.c [c23]
+PASS  tests/memory/negative/owning_field_loop_escape_call_unwritten.c [c++20]
+PASS  tests/memory/negative/owning_field_loop_init_call_drop.c [c23]
+PASS  tests/memory/negative/owning_field_loop_init_call_drop.c [c++20]
+PASS  tests/memory/negative/owning_field_nested_no_null.c [c23]
+PASS  tests/memory/negative/owning_field_nested_no_null.c [c++20]
+PASS  tests/memory/negative/owning_field_param_no_null.c [c23]
+PASS  tests/memory/negative/owning_field_param_no_null.c [c++20]
+PASS  tests/memory/negative/owning_field_reads_free.c [c23]
+PASS  tests/memory/negative/owning_field_reads_free.c [c++20]
+PASS  tests/memory/negative/owning_field_replace_drop.c [c23]
+PASS  tests/memory/negative/owning_field_replace_drop.c [c++20]
+PASS  tests/memory/negative/owning_field_replace_no_null.c [c23]
+PASS  tests/memory/negative/owning_field_replace_no_null.c [c++20]
+PASS  tests/memory/negative/owning_field_result_stores_local.c [c23]
+PASS  tests/memory/negative/owning_field_result_stores_local.c [c++20]
+PASS  tests/memory/negative/owning_field_store_local.c [c23]
+PASS  tests/memory/negative/owning_field_store_local.c [c++20]
+PASS  tests/memory/negative/owns_block_load_member_caller_leaks.c [c23]
+PASS  tests/memory/negative/owns_block_load_member_caller_leaks.c [c++20]
+PASS  tests/memory/negative/range_struct_loop_callee_lost.c [c23]
+PASS  tests/memory/negative/range_struct_loop_callee_lost.c [c++20]
+PASS  tests/memory/negative/range_struct_loop_reach.c [c23]
+PASS  tests/memory/negative/range_struct_loop_reach.c [c++20]
+PASS  tests/memory/negative/range_struct_marker_unwritten.c [c23]
+PASS  tests/memory/negative/range_struct_marker_unwritten.c [c++20]
+PASS  tests/memory/negative/range_struct_owns_wrong_post.c [c23]
+PASS  tests/memory/negative/range_struct_owns_wrong_post.c [c++20]
+PASS  tests/memory/negative/struct_array_copy_dest_reads.c [c23]
+PASS  tests/memory/negative/struct_array_copy_dest_reads.c [c++20]
+PASS  tests/memory/negative/struct_array_heap_owns_block_leak.c [c23]
+PASS  tests/memory/negative/struct_array_heap_owns_block_leak.c [c++20]
+PASS  tests/memory/negative/struct_array_literal_check_wrong.c [c23]
+PASS  tests/memory/negative/struct_array_literal_wrong.c [c23]
+PASS  tests/memory/negative/struct_array_live_lend_keeps.c [c23]
+PASS  tests/memory/negative/struct_array_live_lend_keeps.c [c++20]
+PASS  tests/memory/negative/struct_array_loop_heap_param_give_away.c [c23]
+PASS  tests/memory/negative/struct_array_loop_heap_param_give_away.c [c++20]
+PASS  tests/memory/negative/struct_array_marked_member_read_first.c [c23]
+PASS  tests/memory/negative/struct_array_marked_member_read_first.c [c++20]
+PASS  tests/memory/negative/struct_array_marked_ref_caller_reads.c [c23]
+PASS  tests/memory/negative/struct_array_marked_ref_caller_reads.c [c++20]
+PASS  tests/memory/negative/struct_array_owner_member_leak.c [c23]
+PASS  tests/memory/negative/struct_array_owner_member_leak.c [c++20]
+PASS  tests/memory/negative/struct_array_owner_param_kept.c [c23]
+PASS  tests/memory/negative/struct_array_owner_param_kept.c [c++20]
+PASS  tests/memory/negative/struct_array_owner_result_leak.c [c23]
+PASS  tests/memory/negative/struct_array_owner_result_leak.c [c++20]
+PASS  tests/memory/negative/struct_array_ptr_elems_owns_wrong.c [c23]
+PASS  tests/memory/negative/struct_array_ptr_elems_owns_wrong.c [c++20]
+PASS  tests/memory/negative/struct_array_strict_owner_leak.c [c23]
+PASS  tests/memory/negative/struct_array_strict_owner_leak.c [c++20]
+PASS  tests/memory/negative/struct_bodiless_frame.c [c23]
+PASS  tests/memory/negative/struct_bodiless_frame.c [c++20]
+PASS  tests/memory/negative/struct_decreases_param_termination.c [c23]
+PASS  tests/memory/negative/struct_decreases_param_termination.c [c++20]
+PASS  tests/memory/negative/struct_dispose_scope.c [c23]
+PASS  tests/memory/negative/struct_dispose_scope.c [c++20]
+PASS  tests/memory/negative/struct_global_loop_param_alias_check.c [c23]
+PASS  tests/memory/negative/struct_global_loop_param_alias_check.c [c++20]
+PASS  tests/memory/negative/struct_global_loop_param_written_post.c [c23]
+PASS  tests/memory/negative/struct_global_loop_param_written_post.c [c++20]
+PASS  tests/memory/negative/struct_pointer_cell_post.c [c23]
+PASS  tests/memory/negative/struct_pointer_cell_post.c [c++20]
+PASS  tests/memory/negative/struct_ref_to_uninit_read.c [c23]
+PASS  tests/memory/negative/struct_ref_to_uninit_read.c [c++20]
+PASS  tests/memory/negative/struct_value_pass_object_noatom.c [c23]
+PASS  tests/memory/negative/struct_value_pass_object_noatom.c [c++20]
+PASS  tests/memory/negative/struct_value_result_use_check.c [c23]
+PASS  tests/memory/negative/struct_value_result_use_check.c [c++20]
+PASS  tests/memory/negative/swap_main_leak.c [c23]
+PASS  tests/memory/negative/swap_main_leak.c [c++20]
+PASS  tests/memory/negative/written_atom_member_gives_away.c [c23]
+PASS  tests/memory/negative/written_atom_member_gives_away.c [c++20]
+PASS  tests/memory/not_invalidating_bodiless.c [c23]
+PASS  tests/memory/not_invalidating_bodiless.c [c++20]
+PASS  tests/memory/not_invalidating_bodiless.c [c23] native-ok: clang
+PASS  tests/memory/not_invalidating_bodiless.c [c23] native-ok: GCC
+PASS  tests/memory/not_invalidating_bodiless.c [c++20] native-ok: clang
+PASS  tests/memory/not_invalidating_bodiless.c [c++20] native-ok: GCC
+PASS  tests/memory/not_invalidating_bodiless_chain.c [c23]
+PASS  tests/memory/not_invalidating_bodiless_chain.c [c++20]
+PASS  tests/memory/not_invalidating_bodiless_chain.c [c23] native-ok: clang
+PASS  tests/memory/not_invalidating_bodiless_chain.c [c23] native-ok: GCC
+PASS  tests/memory/not_invalidating_bodiless_chain.c [c++20] native-ok: clang
+PASS  tests/memory/not_invalidating_bodiless_chain.c [c++20] native-ok: GCC
+PASS  tests/memory/not_invalidating_bodiless_second_tied.c [c23]
+PASS  tests/memory/not_invalidating_bodiless_second_tied.c [c++20]
+PASS  tests/memory/not_invalidating_bodiless_second_tied.c [c23] native-ok: clang
+PASS  tests/memory/not_invalidating_bodiless_second_tied.c [c23] native-ok: GCC
+PASS  tests/memory/not_invalidating_bodiless_second_tied.c [c++20] native-ok: clang
+PASS  tests/memory/not_invalidating_bodiless_second_tied.c [c++20] native-ok: GCC
+PASS  tests/memory/not_invalidating_borrower.c [c23]
+PASS  tests/memory/not_invalidating_borrower.c [c++20]
+PASS  tests/memory/not_invalidating_borrower.c [c23] native-ok: clang
+PASS  tests/memory/not_invalidating_borrower.c [c23] native-ok: GCC
+PASS  tests/memory/not_invalidating_borrower.c [c++20] native-ok: clang
+PASS  tests/memory/not_invalidating_borrower.c [c++20] native-ok: GCC
+PASS  tests/memory/not_invalidating_leading.c [c23]
+PASS  tests/memory/not_invalidating_leading.c [c++20]
+PASS  tests/memory/not_invalidating_leading.c [c23] native-ok: clang
+PASS  tests/memory/not_invalidating_leading.c [c23] native-ok: GCC
+PASS  tests/memory/not_invalidating_leading.c [c++20] native-ok: clang
+PASS  tests/memory/not_invalidating_leading.c [c++20] native-ok: GCC
+PASS  tests/memory/not_invalidating_literal.c [c23]
+PASS  tests/memory/not_invalidating_literal.c [c++20]
+PASS  tests/memory/not_invalidating_literal.c [c23] native-ok: clang
+PASS  tests/memory/not_invalidating_literal.c [c23] native-ok: GCC
+PASS  tests/memory/not_invalidating_literal.c [c++20] native-ok: clang
+PASS  tests/memory/not_invalidating_literal.c [c++20] native-ok: GCC
+PASS  tests/memory/not_invalidating_values_tied.c [c23]
+PASS  tests/memory/not_invalidating_values_tied.c [c++20]
+PASS  tests/memory/not_invalidating_values_tied.c [c23] native-ok: clang
+PASS  tests/memory/not_invalidating_values_tied.c [c23] native-ok: GCC
+PASS  tests/memory/not_invalidating_values_tied.c [c++20] native-ok: clang
+PASS  tests/memory/not_invalidating_values_tied.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_alias_fill.c [c23]
+PASS  tests/memory/owning_field_alias_fill.c [c++20]
+PASS  tests/memory/owning_field_alias_fill.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_alias_fill.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_alias_fill.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_alias_fill.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_alloc.c [c23]
+PASS  tests/memory/owning_field_alloc.c [c++20]
+PASS  tests/memory/owning_field_alloc.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_alloc.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_alloc.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_alloc.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_bodiless.c [c23]
+PASS  tests/memory/owning_field_bodiless.c [c++20]
+PASS  tests/memory/owning_field_bodiless.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_bodiless.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_bodiless.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_bodiless.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_bodiless_chain.c [c23]
+PASS  tests/memory/owning_field_bodiless_chain.c [c++20]
+PASS  tests/memory/owning_field_bodiless_chain.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_bodiless_chain.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_bodiless_chain.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_bodiless_chain.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_borrow_read.c [c23]
+PASS  tests/memory/owning_field_borrow_read.c [c++20]
+PASS  tests/memory/owning_field_borrow_read.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_borrow_read.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_borrow_read.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_borrow_read.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_chain.c [c23]
+PASS  tests/memory/owning_field_chain.c [c++20]
+PASS  tests/memory/owning_field_chain.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_chain.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_chain.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_chain.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_consume.c [c23]
+PASS  tests/memory/owning_field_consume.c [c++20]
+PASS  tests/memory/owning_field_consume.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_consume.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_consume.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_consume.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_cover.c [c23]
+PASS  tests/memory/owning_field_cover.c [c++20]
+PASS  tests/memory/owning_field_cover.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_cover.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_cover.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_cover.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_gives_back_guarded.c [c23]
+PASS  tests/memory/owning_field_gives_back_guarded.c [c++20]
+PASS  tests/memory/owning_field_gives_back_guarded.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_gives_back_guarded.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_gives_back_guarded.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_gives_back_guarded.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_guarded.c [c23]
+PASS  tests/memory/owning_field_guarded.c [c++20]
+PASS  tests/memory/owning_field_guarded.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_guarded.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_guarded.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_guarded.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_leaf.c [c23]
+PASS  tests/memory/owning_field_leaf.c [c++20]
+PASS  tests/memory/owning_field_leaf.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_leaf.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_leaf.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_leaf.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_lifecycle.c [c23]
+PASS  tests/memory/owning_field_lifecycle.c [c++20]
+PASS  tests/memory/owning_field_lifecycle.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_lifecycle.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_lifecycle.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_lifecycle.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_local_addr.c [c23]
+PASS  tests/memory/owning_field_local_addr.c [c++20]
+PASS  tests/memory/owning_field_local_addr.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_local_addr.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_local_addr.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_local_addr.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_loop_alias_call.c [c23]
+PASS  tests/memory/owning_field_loop_alias_call.c [c++20]
+PASS  tests/memory/owning_field_loop_alias_call.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_loop_alias_call.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_loop_alias_call.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_loop_alias_call.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_loop_alias_call_addr.c [c23]
+PASS  tests/memory/owning_field_loop_alias_call_addr.c [c++20]
+PASS  tests/memory/owning_field_loop_alias_call_addr.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_loop_alias_call_addr.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_loop_alias_call_addr.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_loop_alias_call_addr.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_loop_init_call.c [c23]
+PASS  tests/memory/owning_field_loop_init_call.c [c++20]
+PASS  tests/memory/owning_field_loop_init_call.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_loop_init_call.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_loop_init_call.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_loop_init_call.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_nested.c [c23]
+PASS  tests/memory/owning_field_nested.c [c++20]
+PASS  tests/memory/owning_field_nested.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_nested.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_nested.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_nested.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_param.c [c23]
+PASS  tests/memory/owning_field_param.c [c++20]
+PASS  tests/memory/owning_field_param.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_param.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_param.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_param.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_reads.c [c23]
+PASS  tests/memory/owning_field_reads.c [c++20]
+PASS  tests/memory/owning_field_reads.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_reads.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_reads.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_reads.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_replace.c [c23]
+PASS  tests/memory/owning_field_replace.c [c++20]
+PASS  tests/memory/owning_field_replace.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_replace.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_replace.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_replace.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_result.c [c23]
+PASS  tests/memory/owning_field_result.c [c++20]
+PASS  tests/memory/owning_field_result.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_result.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_result.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_result.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_seq_call.c [c23]
+PASS  tests/memory/owning_field_seq_call.c [c++20]
+PASS  tests/memory/owning_field_seq_call.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_seq_call.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_seq_call.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_seq_call.c [c++20] native-ok: GCC
+PASS  tests/memory/owning_field_static_return.c [c23]
+PASS  tests/memory/owning_field_static_return.c [c++20]
+PASS  tests/memory/owning_field_static_return.c [c23] native-ok: clang
+PASS  tests/memory/owning_field_static_return.c [c23] native-ok: GCC
+PASS  tests/memory/owning_field_static_return.c [c++20] native-ok: clang
+PASS  tests/memory/owning_field_static_return.c [c++20] native-ok: GCC
+PASS  tests/memory/owns_block_load_member.c [c23]
+PASS  tests/memory/owns_block_load_member.c [c++20]
+PASS  tests/memory/owns_block_load_member.c [c23] native-ok: clang
+PASS  tests/memory/owns_block_load_member.c [c23] native-ok: GCC
+PASS  tests/memory/owns_block_load_member.c [c++20] native-ok: clang
+PASS  tests/memory/owns_block_load_member.c [c++20] native-ok: GCC
+PASS  tests/memory/range_struct_alias.c [c23]
+PASS  tests/memory/range_struct_alias.c [c++20]
+PASS  tests/memory/range_struct_alias.c [c23] native-ok: clang
+PASS  tests/memory/range_struct_alias.c [c23] native-ok: GCC
+PASS  tests/memory/range_struct_alias.c [c++20] native-ok: clang
+PASS  tests/memory/range_struct_alias.c [c++20] native-ok: GCC
+PASS  tests/memory/range_struct_forward.c [c23]
+PASS  tests/memory/range_struct_forward.c [c++20]
+PASS  tests/memory/range_struct_forward.c [c23] native-ok: clang
+PASS  tests/memory/range_struct_forward.c [c23] native-ok: GCC
+PASS  tests/memory/range_struct_forward.c [c++20] native-ok: clang
+PASS  tests/memory/range_struct_forward.c [c++20] native-ok: GCC
+PASS  tests/memory/range_struct_loop.c [c23]
+PASS  tests/memory/range_struct_loop.c [c++20]
+PASS  tests/memory/range_struct_loop.c [c23] native-ok: clang
+PASS  tests/memory/range_struct_loop.c [c23] native-ok: GCC
+PASS  tests/memory/range_struct_loop.c [c++20] native-ok: clang
+PASS  tests/memory/range_struct_loop.c [c++20] native-ok: GCC
+PASS  tests/memory/range_struct_marker.c [c23]
+PASS  tests/memory/range_struct_marker.c [c++20]
+PASS  tests/memory/range_struct_marker.c [c23] native-ok: clang
+PASS  tests/memory/range_struct_marker.c [c23] native-ok: GCC
+PASS  tests/memory/range_struct_marker.c [c++20] native-ok: clang
+PASS  tests/memory/range_struct_marker.c [c++20] native-ok: GCC
+PASS  tests/memory/range_struct_nested_cell.c [c23]
+PASS  tests/memory/range_struct_nested_cell.c [c++20]
+PASS  tests/memory/range_struct_nested_cell.c [c23] native-ok: clang
+PASS  tests/memory/range_struct_nested_cell.c [c23] native-ok: GCC
+PASS  tests/memory/range_struct_nested_cell.c [c++20] native-ok: clang
+PASS  tests/memory/range_struct_nested_cell.c [c++20] native-ok: GCC
+PASS  tests/memory/range_struct_nested_struct.c [c23]
+PASS  tests/memory/range_struct_nested_struct.c [c++20]
+PASS  tests/memory/range_struct_nested_struct.c [c23] native-ok: clang
+PASS  tests/memory/range_struct_nested_struct.c [c23] native-ok: GCC
+PASS  tests/memory/range_struct_nested_struct.c [c++20] native-ok: clang
+PASS  tests/memory/range_struct_nested_struct.c [c++20] native-ok: GCC
+PASS  tests/memory/range_struct_owning.c [c23]
+PASS  tests/memory/range_struct_owning.c [c++20]
+PASS  tests/memory/range_struct_owning.c [c23] native-ok: clang
+PASS  tests/memory/range_struct_owning.c [c23] native-ok: GCC
+PASS  tests/memory/range_struct_owning.c [c++20] native-ok: clang
+PASS  tests/memory/range_struct_owning.c [c++20] native-ok: GCC
+PASS  tests/memory/range_struct_owns.c [c23]
+PASS  tests/memory/range_struct_owns.c [c++20]
+PASS  tests/memory/range_struct_owns.c [c23] native-ok: clang
+PASS  tests/memory/range_struct_owns.c [c23] native-ok: GCC
+PASS  tests/memory/range_struct_owns.c [c++20] native-ok: clang
+PASS  tests/memory/range_struct_owns.c [c++20] native-ok: GCC
+PASS  tests/memory/range_struct_pairings.c [c23]
+PASS  tests/memory/range_struct_pairings.c [c++20]
+PASS  tests/memory/range_struct_pairings.c [c23] native-ok: clang
+PASS  tests/memory/range_struct_pairings.c [c23] native-ok: GCC
+PASS  tests/memory/range_struct_pairings.c [c++20] native-ok: clang
+PASS  tests/memory/range_struct_pairings.c [c++20] native-ok: GCC
+PASS  tests/memory/range_struct_pointer_member.c [c23]
+PASS  tests/memory/range_struct_pointer_member.c [c++20]
+PASS  tests/memory/range_struct_pointer_member.c [c23] native-ok: clang
+PASS  tests/memory/range_struct_pointer_member.c [c23] native-ok: GCC
+PASS  tests/memory/range_struct_pointer_member.c [c++20] native-ok: clang
+PASS  tests/memory/range_struct_pointer_member.c [c++20] native-ok: GCC
+PASS  tests/memory/range_struct_reads.c [c23]
+PASS  tests/memory/range_struct_reads.c [c++20]
+PASS  tests/memory/range_struct_reads.c [c23] native-ok: clang
+PASS  tests/memory/range_struct_reads.c [c23] native-ok: GCC
+PASS  tests/memory/range_struct_reads.c [c++20] native-ok: clang
+PASS  tests/memory/range_struct_reads.c [c++20] native-ok: GCC
+PASS  tests/memory/range_struct_seq.c [c23]
+PASS  tests/memory/range_struct_seq.c [c++20]
+PASS  tests/memory/range_struct_seq.c [c23] native-ok: clang
+PASS  tests/memory/range_struct_seq.c [c23] native-ok: GCC
+PASS  tests/memory/range_struct_seq.c [c++20] native-ok: clang
+PASS  tests/memory/range_struct_seq.c [c++20] native-ok: GCC
+PASS  tests/memory/result_owns_given_member.c [c23]
+PASS  tests/memory/result_owns_given_member.c [c++20]
+PASS  tests/memory/result_owns_given_member.c [c23] native-ok: clang
+PASS  tests/memory/result_owns_given_member.c [c23] native-ok: GCC
+PASS  tests/memory/result_owns_given_member.c [c++20] native-ok: clang
+PASS  tests/memory/result_owns_given_member.c [c++20] native-ok: GCC
+PASS  tests/memory/strict_owner_p4.c [c23]
+PASS  tests/memory/strict_owner_p4.c [c++20]
+PASS  tests/memory/strict_owner_p4.c [c23] native-ok: clang
+PASS  tests/memory/strict_owner_p4.c [c23] native-ok: GCC
+PASS  tests/memory/strict_owner_p4.c [c++20] native-ok: clang
+PASS  tests/memory/strict_owner_p4.c [c++20] native-ok: GCC
+PASS  tests/memory/strict_owner_p6.c [c23]
+PASS  tests/memory/strict_owner_p6.c [c++20]
+PASS  tests/memory/strict_owner_p6.c [c23] native-ok: clang
+PASS  tests/memory/strict_owner_p6.c [c23] native-ok: GCC
+PASS  tests/memory/strict_owner_p6.c [c++20] native-ok: clang
+PASS  tests/memory/strict_owner_p6.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_aggregate_ok.c [c23]
+PASS  tests/memory/struct_array_aggregate_ok.c [c++20]
+PASS  tests/memory/struct_array_aggregate_ok.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_aggregate_ok.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_aggregate_ok.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_aggregate_ok.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_alias.c [c23]
+PASS  tests/memory/struct_array_alias.c [c++20]
+PASS  tests/memory/struct_array_alias.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_alias.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_alias.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_alias.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_chain_loop.c [c23]
+PASS  tests/memory/struct_array_chain_loop.c [c++20]
+PASS  tests/memory/struct_array_chain_loop.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_chain_loop.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_chain_loop.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_chain_loop.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_chain_owns.c [c23]
+PASS  tests/memory/struct_array_chain_owns.c [c++20]
+PASS  tests/memory/struct_array_chain_owns.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_chain_owns.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_chain_owns.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_chain_owns.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_chain_read.c [c23]
+PASS  tests/memory/struct_array_chain_read.c [c++20]
+PASS  tests/memory/struct_array_chain_read.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_chain_read.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_chain_read.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_chain_read.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_chain_seq.c [c23]
+PASS  tests/memory/struct_array_chain_seq.c [c++20]
+PASS  tests/memory/struct_array_chain_seq.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_chain_seq.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_chain_seq.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_chain_seq.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_copy_pointers.c [c23]
+PASS  tests/memory/struct_array_copy_pointers.c [c++20]
+PASS  tests/memory/struct_array_copy_pointers.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_copy_pointers.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_copy_pointers.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_copy_pointers.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_cpp.cpp [c++20]
+PASS  tests/memory/struct_array_cpp.cpp [c++20] native-ok: clang
+PASS  tests/memory/struct_array_cpp.cpp [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_heap_owns_block.c [c23]
+PASS  tests/memory/struct_array_heap_owns_block.c [c++20]
+PASS  tests/memory/struct_array_heap_owns_block.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_heap_owns_block.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_heap_owns_block.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_heap_owns_block.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_heap_seq.c [c23]
+PASS  tests/memory/struct_array_heap_seq.c [c++20]
+PASS  tests/memory/struct_array_heap_seq.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_heap_seq.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_heap_seq.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_heap_seq.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_literal.c [c23]
+PASS  tests/memory/struct_array_literal.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_literal.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_live.c [c23]
+PASS  tests/memory/struct_array_live.c [c++20]
+PASS  tests/memory/struct_array_live.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_live.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_live.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_live.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_loop_heap_param.c [c23]
+PASS  tests/memory/struct_array_loop_heap_param.c [c++20]
+PASS  tests/memory/struct_array_loop_heap_param.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_loop_heap_param.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_loop_heap_param.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_loop_heap_param.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_marked_member.c [c23]
+PASS  tests/memory/struct_array_marked_member.c [c++20]
+PASS  tests/memory/struct_array_marked_member.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_marked_member.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_marked_member.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_marked_member.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_marked_ref.c [c23]
+PASS  tests/memory/struct_array_marked_ref.c [c++20]
+PASS  tests/memory/struct_array_marked_ref.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_marked_ref.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_marked_ref.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_marked_ref.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_owner_beside.c [c23]
+PASS  tests/memory/struct_array_owner_beside.c [c++20]
+PASS  tests/memory/struct_array_owner_beside.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_owner_beside.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_owner_beside.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_owner_beside.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_owner_member.c [c23]
+PASS  tests/memory/struct_array_owner_member.c [c++20]
+PASS  tests/memory/struct_array_owner_member.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_owner_member.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_owner_member.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_owner_member.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_owner_param.c [c23]
+PASS  tests/memory/struct_array_owner_param.c [c++20]
+PASS  tests/memory/struct_array_owner_param.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_owner_param.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_owner_param.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_owner_param.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_owner_result.c [c23]
+PASS  tests/memory/struct_array_owner_result.c [c++20]
+PASS  tests/memory/struct_array_owner_result.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_owner_result.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_owner_result.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_owner_result.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_owns.c [c23]
+PASS  tests/memory/struct_array_owns.c [c++20]
+PASS  tests/memory/struct_array_owns.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_owns.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_owns.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_owns.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_owns_array.c [c23]
+PASS  tests/memory/struct_array_owns_array.c [c++20]
+PASS  tests/memory/struct_array_owns_array.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_owns_array.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_owns_array.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_owns_array.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_ptr_elems_owns.c [c23]
+PASS  tests/memory/struct_array_ptr_elems_owns.c [c++20]
+PASS  tests/memory/struct_array_ptr_elems_owns.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_ptr_elems_owns.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_ptr_elems_owns.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_ptr_elems_owns.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_reads_reads_alias.c [c23]
+PASS  tests/memory/struct_array_reads_reads_alias.c [c++20]
+PASS  tests/memory/struct_array_reads_reads_alias.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_reads_reads_alias.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_reads_reads_alias.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_reads_reads_alias.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_array_strict_owner.c [c23]
+PASS  tests/memory/struct_array_strict_owner.c [c++20]
+PASS  tests/memory/struct_array_strict_owner.c [c23] native-ok: clang
+PASS  tests/memory/struct_array_strict_owner.c [c23] native-ok: GCC
+PASS  tests/memory/struct_array_strict_owner.c [c++20] native-ok: clang
+PASS  tests/memory/struct_array_strict_owner.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_chain_contract.c [c23]
+PASS  tests/memory/struct_chain_contract.c [c++20]
+PASS  tests/memory/struct_chain_contract.c [c23] native-ok: clang
+PASS  tests/memory/struct_chain_contract.c [c23] native-ok: GCC
+PASS  tests/memory/struct_chain_contract.c [c++20] native-ok: clang
+PASS  tests/memory/struct_chain_contract.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_chain_whole.c [c23]
+PASS  tests/memory/struct_chain_whole.c [c++20]
+PASS  tests/memory/struct_chain_whole.c [c23] native-ok: clang
+PASS  tests/memory/struct_chain_whole.c [c23] native-ok: GCC
+PASS  tests/memory/struct_chain_whole.c [c++20] native-ok: clang
+PASS  tests/memory/struct_chain_whole.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_copy.c [c23]
+PASS  tests/memory/struct_copy.c [c++20]
+PASS  tests/memory/struct_copy.c [c23] native-ok: clang
+PASS  tests/memory/struct_copy.c [c23] native-ok: GCC
+PASS  tests/memory/struct_copy.c [c++20] native-ok: clang
+PASS  tests/memory/struct_copy.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_cpp_spelling.cpp [c++20]
+PASS  tests/memory/struct_cpp_spelling.cpp [c++20] native-ok: clang
+PASS  tests/memory/struct_cpp_spelling.cpp [c++20] native-ok: GCC
+PASS  tests/memory/struct_decreases_member.c [c23]
+PASS  tests/memory/struct_decreases_member.c [c++20]
+PASS  tests/memory/struct_decreases_member.c [c23] native-ok: clang
+PASS  tests/memory/struct_decreases_member.c [c23] native-ok: GCC
+PASS  tests/memory/struct_decreases_member.c [c++20] native-ok: clang
+PASS  tests/memory/struct_decreases_member.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_dispose.c [c23]
+PASS  tests/memory/struct_dispose.c [c++20]
+PASS  tests/memory/struct_dispose.c [c23] native-ok: clang
+PASS  tests/memory/struct_dispose.c [c23] native-ok: GCC
+PASS  tests/memory/struct_dispose.c [c++20] native-ok: clang
+PASS  tests/memory/struct_dispose.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_field_update.c [c23]
+PASS  tests/memory/struct_field_update.c [c++20]
+PASS  tests/memory/struct_field_update.c [c23] native-ok: clang
+PASS  tests/memory/struct_field_update.c [c23] native-ok: GCC
+PASS  tests/memory/struct_field_update.c [c++20] native-ok: clang
+PASS  tests/memory/struct_field_update.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_global_loop_param_alias.c [c23]
+PASS  tests/memory/struct_global_loop_param_alias.c [c++20]
+PASS  tests/memory/struct_global_loop_param_alias.c [c23] native-ok: clang
+PASS  tests/memory/struct_global_loop_param_alias.c [c23] native-ok: GCC
+PASS  tests/memory/struct_global_loop_param_alias.c [c++20] native-ok: clang
+PASS  tests/memory/struct_global_loop_param_alias.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_global_loop_param_written.c [c23]
+PASS  tests/memory/struct_global_loop_param_written.c [c++20]
+PASS  tests/memory/struct_global_loop_param_written.c [c23] native-ok: clang
+PASS  tests/memory/struct_global_loop_param_written.c [c23] native-ok: GCC
+PASS  tests/memory/struct_global_loop_param_written.c [c++20] native-ok: clang
+PASS  tests/memory/struct_global_loop_param_written.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_literal_object.c [c23]
+PASS  tests/memory/struct_literal_object.c [c23] native-ok: clang
+PASS  tests/memory/struct_literal_object.c [c23] native-ok: GCC
+PASS  tests/memory/struct_loop_roots.c [c23]
+PASS  tests/memory/struct_loop_roots.c [c++20]
+PASS  tests/memory/struct_loop_roots.c [c23] native-ok: clang
+PASS  tests/memory/struct_loop_roots.c [c23] native-ok: GCC
+PASS  tests/memory/struct_loop_roots.c [c++20] native-ok: clang
+PASS  tests/memory/struct_loop_roots.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_member_array_struct_alias.c [c23]
+PASS  tests/memory/struct_member_array_struct_alias.c [c++20]
+PASS  tests/memory/struct_member_array_struct_alias.c [c23] native-ok: clang
+PASS  tests/memory/struct_member_array_struct_alias.c [c23] native-ok: GCC
+PASS  tests/memory/struct_member_array_struct_alias.c [c++20] native-ok: clang
+PASS  tests/memory/struct_member_array_struct_alias.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_member_array_struct_owns.c [c23]
+PASS  tests/memory/struct_member_array_struct_owns.c [c++20]
+PASS  tests/memory/struct_member_array_struct_owns.c [c23] native-ok: clang
+PASS  tests/memory/struct_member_array_struct_owns.c [c23] native-ok: GCC
+PASS  tests/memory/struct_member_array_struct_owns.c [c++20] native-ok: clang
+PASS  tests/memory/struct_member_array_struct_owns.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_member_array_struct_seq.c [c23]
+PASS  tests/memory/struct_member_array_struct_seq.c [c++20]
+PASS  tests/memory/struct_member_array_struct_seq.c [c23] native-ok: clang
+PASS  tests/memory/struct_member_array_struct_seq.c [c23] native-ok: GCC
+PASS  tests/memory/struct_member_array_struct_seq.c [c++20] native-ok: clang
+PASS  tests/memory/struct_member_array_struct_seq.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_must_init.c [c23]
+PASS  tests/memory/struct_must_init.c [c++20]
+PASS  tests/memory/struct_must_init.c [c23] native-ok: clang
+PASS  tests/memory/struct_must_init.c [c23] native-ok: GCC
+PASS  tests/memory/struct_must_init.c [c++20] native-ok: clang
+PASS  tests/memory/struct_must_init.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_nested_pointer.c [c23]
+PASS  tests/memory/struct_nested_pointer.c [c++20]
+PASS  tests/memory/struct_nested_pointer.c [c23] native-ok: clang
+PASS  tests/memory/struct_nested_pointer.c [c23] native-ok: GCC
+PASS  tests/memory/struct_nested_pointer.c [c++20] native-ok: clang
+PASS  tests/memory/struct_nested_pointer.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_node.c [c23]
+PASS  tests/memory/struct_node.c [c++20]
+PASS  tests/memory/struct_node.c [c23] native-ok: clang
+PASS  tests/memory/struct_node.c [c23] native-ok: GCC
+PASS  tests/memory/struct_node.c [c++20] native-ok: clang
+PASS  tests/memory/struct_node.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_overlap_mixed.c [c23]
+PASS  tests/memory/struct_overlap_mixed.c [c++20]
+PASS  tests/memory/struct_overlap_mixed.c [c23] native-ok: clang
+PASS  tests/memory/struct_overlap_mixed.c [c23] native-ok: GCC
+PASS  tests/memory/struct_overlap_mixed.c [c++20] native-ok: clang
+PASS  tests/memory/struct_overlap_mixed.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_overlap_nested.c [c23]
+PASS  tests/memory/struct_overlap_nested.c [c++20]
+PASS  tests/memory/struct_overlap_nested.c [c23] native-ok: clang
+PASS  tests/memory/struct_overlap_nested.c [c23] native-ok: GCC
+PASS  tests/memory/struct_overlap_nested.c [c++20] native-ok: clang
+PASS  tests/memory/struct_overlap_nested.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_overlap_reads.c [c23]
+PASS  tests/memory/struct_overlap_reads.c [c++20]
+PASS  tests/memory/struct_overlap_reads.c [c23] native-ok: clang
+PASS  tests/memory/struct_overlap_reads.c [c23] native-ok: GCC
+PASS  tests/memory/struct_overlap_reads.c [c++20] native-ok: clang
+PASS  tests/memory/struct_overlap_reads.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_overlap_trap.c [c23]
+PASS  tests/memory/struct_overlap_trap.c [c++20]
+PASS  tests/memory/struct_overlap_trap.c [c23] native-ok: clang
+PASS  tests/memory/struct_overlap_trap.c [c23] native-ok: GCC
+PASS  tests/memory/struct_overlap_trap.c [c++20] native-ok: clang
+PASS  tests/memory/struct_overlap_trap.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_owning_param.c [c23]
+PASS  tests/memory/struct_owning_param.c [c++20]
+PASS  tests/memory/struct_owning_param.c [c23] native-ok: clang
+PASS  tests/memory/struct_owning_param.c [c23] native-ok: GCC
+PASS  tests/memory/struct_owning_param.c [c++20] native-ok: clang
+PASS  tests/memory/struct_owning_param.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_owns_member.c [c23]
+PASS  tests/memory/struct_owns_member.c [c++20]
+PASS  tests/memory/struct_owns_member.c [c23] native-ok: clang
+PASS  tests/memory/struct_owns_member.c [c23] native-ok: GCC
+PASS  tests/memory/struct_owns_member.c [c++20] native-ok: clang
+PASS  tests/memory/struct_owns_member.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_owns_nested.c [c23]
+PASS  tests/memory/struct_owns_nested.c [c++20]
+PASS  tests/memory/struct_owns_nested.c [c23] native-ok: clang
+PASS  tests/memory/struct_owns_nested.c [c23] native-ok: GCC
+PASS  tests/memory/struct_owns_nested.c [c++20] native-ok: clang
+PASS  tests/memory/struct_owns_nested.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_owns_param.c [c23]
+PASS  tests/memory/struct_owns_param.c [c++20]
+PASS  tests/memory/struct_owns_param.c [c23] native-ok: clang
+PASS  tests/memory/struct_owns_param.c [c23] native-ok: GCC
+PASS  tests/memory/struct_owns_param.c [c++20] native-ok: clang
+PASS  tests/memory/struct_owns_param.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_pointer_cell.c [c23]
+PASS  tests/memory/struct_pointer_cell.c [c++20]
+PASS  tests/memory/struct_pointer_cell.c [c23] native-ok: clang
+PASS  tests/memory/struct_pointer_cell.c [c23] native-ok: GCC
+PASS  tests/memory/struct_pointer_cell.c [c++20] native-ok: clang
+PASS  tests/memory/struct_pointer_cell.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_pointer_ops.c [c23]
+PASS  tests/memory/struct_pointer_ops.c [c++20]
+PASS  tests/memory/struct_pointer_ops.c [c23] native-ok: clang
+PASS  tests/memory/struct_pointer_ops.c [c23] native-ok: GCC
+PASS  tests/memory/struct_pointer_ops.c [c++20] native-ok: clang
+PASS  tests/memory/struct_pointer_ops.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_pointer_result.c [c23]
+PASS  tests/memory/struct_pointer_result.c [c++20]
+PASS  tests/memory/struct_pointer_result.c [c23] native-ok: clang
+PASS  tests/memory/struct_pointer_result.c [c23] native-ok: GCC
+PASS  tests/memory/struct_pointer_result.c [c++20] native-ok: clang
+PASS  tests/memory/struct_pointer_result.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_reads_param.c [c23]
+PASS  tests/memory/struct_reads_param.c [c++20]
+PASS  tests/memory/struct_reads_param.c [c23] native-ok: clang
+PASS  tests/memory/struct_reads_param.c [c23] native-ok: GCC
+PASS  tests/memory/struct_reads_param.c [c++20] native-ok: clang
+PASS  tests/memory/struct_reads_param.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_ref_to_uninit.c [c23]
+PASS  tests/memory/struct_ref_to_uninit.c [c++20]
+PASS  tests/memory/struct_ref_to_uninit.c [c23] native-ok: clang
+PASS  tests/memory/struct_ref_to_uninit.c [c23] native-ok: GCC
+PASS  tests/memory/struct_ref_to_uninit.c [c++20] native-ok: clang
+PASS  tests/memory/struct_ref_to_uninit.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_strict_init.c [c23]
+PASS  tests/memory/struct_strict_init.c [c++20]
+PASS  tests/memory/struct_strict_init.c [c23] native-ok: clang
+PASS  tests/memory/struct_strict_init.c [c23] native-ok: GCC
+PASS  tests/memory/struct_strict_init.c [c++20] native-ok: clang
+PASS  tests/memory/struct_strict_init.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_value_pass_object.c [c23]
+PASS  tests/memory/struct_value_pass_object.c [c++20]
+PASS  tests/memory/struct_value_pass_object.c [c23] native-ok: clang
+PASS  tests/memory/struct_value_pass_object.c [c23] native-ok: GCC
+PASS  tests/memory/struct_value_pass_object.c [c++20] native-ok: clang
+PASS  tests/memory/struct_value_pass_object.c [c++20] native-ok: GCC
+PASS  tests/memory/struct_value_result_use.c [c23]
+PASS  tests/memory/struct_value_result_use.c [c++20]
+PASS  tests/memory/struct_value_result_use.c [c23] native-ok: clang
+PASS  tests/memory/struct_value_result_use.c [c23] native-ok: GCC
+PASS  tests/memory/struct_value_result_use.c [c++20] native-ok: clang
+PASS  tests/memory/struct_value_result_use.c [c++20] native-ok: GCC
+PASS  tests/memory/verifast/account.c [c23]
+PASS  tests/memory/verifast/account.c [c++20]
+PASS  tests/memory/verifast/account.c [c23] native-ok: clang
+PASS  tests/memory/verifast/account.c [c23] native-ok: GCC
+PASS  tests/memory/verifast/account.c [c++20] native-ok: clang
+PASS  tests/memory/verifast/account.c [c++20] native-ok: GCC
+PASS  tests/memory/verifast/deposit.c [c23]
+PASS  tests/memory/verifast/deposit.c [c++20]
+PASS  tests/memory/verifast/deposit.c [c23] native-ok: clang
+PASS  tests/memory/verifast/deposit.c [c23] native-ok: GCC
+PASS  tests/memory/verifast/deposit.c [c++20] native-ok: clang
+PASS  tests/memory/verifast/deposit.c [c++20] native-ok: GCC
+PASS  tests/memory/verifast/swap.c [c23]
+PASS  tests/memory/verifast/swap.c [c++20]
+PASS  tests/memory/verifast/swap.c [c23] native-ok: clang
+PASS  tests/memory/verifast/swap.c [c23] native-ok: GCC
+PASS  tests/memory/verifast/swap.c [c++20] native-ok: clang
+PASS  tests/memory/verifast/swap.c [c++20] native-ok: GCC
+PASS  tests/memory/verifast/swap_main.c [c23]
+PASS  tests/memory/verifast/swap_main.c [c++20]
+PASS  tests/memory/verifast/swap_main.c [c23] native-ok: clang
+PASS  tests/memory/verifast/swap_main.c [c23] native-ok: GCC
+PASS  tests/memory/verifast/swap_main.c [c++20] native-ok: clang
+PASS  tests/memory/verifast/swap_main.c [c++20] native-ok: GCC
+PASS  tests/vlibc/negative/owning_field_vlibc_free_mismatch.c [c23]
+PASS  tests/vlibc/owning_field_vlibc.c [c23]
+PASS  tests/vlibc/owning_field_vlibc.c [c23] native-ok: clang
+PASS  tests/vlibc/owning_field_vlibc.c [c23] native-ok: GCC
+PASS  tests/vlibc/vlibc_alloc_borrow_owns.c [c23]
+PASS  tests/vlibc/vlibc_alloc_borrow_owns.c [c23] native-ok: clang
+PASS  tests/vlibc/vlibc_alloc_borrow_owns.c [c23] native-ok: GCC
+PASS  tests/vlibc/vlibc_alloc_owning_platform.c [c23]
+PASS  tests/vlibc/vlibc_alloc_owning_platform.c [c23] native-ok: clang
+PASS  tests/vlibc/vlibc_alloc_owning_platform.c [c23] native-ok: GCC
+
+1165 passed, 0 failed, 0 skipped, native-ok runs: clang 322, GCC 322
+rc=0

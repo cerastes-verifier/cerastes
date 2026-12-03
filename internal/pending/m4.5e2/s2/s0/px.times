@@ -1,0 +1,36 @@
+0.0	/usr/bin/clang-21 --version
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 --version
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/gcc-16 --version
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/g++-16 --version
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.1	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_past_end_cell.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/range_struct_past_end_cell.c.c23.vpr
+9.2	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_past_end_local.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/range_struct_past_end_local.c.c23.vpr
+9.8	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_past_end_pass.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/range_struct_past_end_pass.c.c23.vpr
+10.3	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_past_end_live.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/range_struct_past_end_live.c.c23.vpr
+10.4	/work/cerastes/build/cerastes verify tests/memory/range_struct_past_end.c --std=c23 --keep-vpr=build/vpr/tests/memory/range_struct_past_end.c.c23.vpr
+10.9	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_past_end_maybe.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/range_struct_past_end_maybe.c.c23.vpr
+6.5	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_past_end_cell.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/range_struct_past_end_cell.c.c++20.vpr
+10.4	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_past_end_local.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/range_struct_past_end_local.c.c++20.vpr
+10.1	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_past_end_pass.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/range_struct_past_end_pass.c.c++20.vpr
+10.2	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_past_end_live.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/range_struct_past_end_live.c.c++20.vpr
+10.5	/work/cerastes/build/cerastes verify tests/memory/range_struct_past_end.c --std=c++20 --keep-vpr=build/vpr/tests/memory/range_struct_past_end.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+10.9	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_past_end_maybe.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/range_struct_past_end_maybe.c.c++20.vpr
+10.3	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_past_end_return.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/range_struct_past_end_return.c.c23.vpr
+11.5	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_past_end_zero.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/range_struct_past_end_zero.c.c23.vpr
+10.1	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_past_end_return.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/range_struct_past_end_return.c.c++20.vpr
+10.2	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_past_end_zero.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/range_struct_past_end_zero.c.c++20.vpr

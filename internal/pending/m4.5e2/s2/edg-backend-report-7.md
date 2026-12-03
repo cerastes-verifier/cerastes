@@ -1,0 +1,20 @@
+# edg-backend report 7 (instance 4): Task 7, joined proof of Part X on refs/tmp/e2-x21 (c80c7ba120), lane work
+
+RESULT: everything is as written EXCEPT one step: `scripts/format.sh --check` FAILS on src/viper/selftest_cases42.inc (layout only). Everything else passed.
+
+1. Ship: `box_lane.sh ship work refs/tmp/e2-x21` ok; lane HEAD c80c7ba120, `git status --short` empty. `box_lane.sh build work` (bootstrap --build-only): rc 0, 50 s.
+2. VIR self-test (ran in lane): "cerastes-vir-selftest: 3738 lowering cases written to build/e2s2-x21/vir, 641 rejection cases checked, 0 problems". `diff -r build/e2s2-x25/vir build/e2s2-x21/vir`: no difference (7476 files each) = byte-identical.
+3. scripts/regen_vpr.py --out build/e2s2-x21/regen -j 6: files expected 7832, written 7832, missing 0 (65 s). `vprdiff.py build/e2s2-x25/regen build/e2s2-x21/regen`: "24 entries only in new; compared 7832 entries (7808 in both): 7808 identical, 0 differences; 0 allowed, 0 unexpected". The 24 only-in-new (listed by diffing the file lists) are exactly 12 files x 2 modes (c23, c++20): doc/modules/ROOT/examples/memory/range_struct_past_end_error.c; tests/memory/range_struct_pass_matrix_member.c; tests/memory/range_struct_past_end.c; tests/memory/negative/range_struct_past_end_{cell,cond,live,local,maybe,owns_callee,pass,return,zero}.c. Nothing missing.
+4. `rejections.py build/e2s2-x21/rejected.txt --base build/m4.5e2/s0/rejected-base.txt -j 6`: rc 0, 2758 runs, 4221 lines, "identical to build/m4.5e2/s0/rejected-base.txt" (25 s).
+5. Preflight (script build/m4.5e2/edg/pre7.sh, logs lane work build/e2s2-x21/pre-*.log):
+ - lint_viper.py over regen (with its MANIFEST): "lint_viper: 7832 files clean (run 20261203T174720Z-15de031b)" (7,808 + 24).
+ - lint over the self-test output (`lint_viper.py build/e2s2-x21/vir/*.vpr`, as check.sh): "3738 files clean".
+ - **scripts/format.sh --check: rc 1: "format.sh: these files differ from the style: src/viper/selftest_cases42.inc"**. Cause (pinned clang-format 23.1.3 on the snapshot's blob, diff of file vs formatted): three layout changes only: line 107 and line 199 (`lc("e2x_pass_parameter_ok", "<long text>",` and `lc("e2x_return_cond_past_range_fail", "...",` want the description string on its own line, `lc("name",\n       "text",`), and lines 133-134 (`f->body = k.blkc({k.decl(v, nullptr),\n k.es(k.call(g, {...})),` want both on one line). No code or output change. The file is src/viper (not mine, not edited). A `scripts/format.sh` of that file fixes it; the worktree copy is identical to the snapshot's. Needs a re-ship of a new snapshot to re-prove nothing else (a format change cannot change the self-test output, but check.sh's `format.sh --check` would fail the full check as it stands).
+ - py_compile scripts/*.py: rc 0. shellcheck scripts/*.sh: rc 0 (no output). bash -n not separately run (shellcheck passed).
+ - run_tests.py --check-headers: "7024 of 7024 headers ok, 0 orphan golden files, 1 skipped".
+ - mutate.py --validate: rc 0 ("374 tests, 12864 mutants generated, 860 reviewed equivalents, 1433 in the safe-direction bucket if they survive (8 more files named by the list were generated too)").
+ - check_doc_examples.py: "OK: 26 pages, 428 source blocks, 429 example includes, 398 examples, 0 problems".
+ - the 13 e2x cases: copied build/e2s2-x21/vir/e2x_* (13 .vpr + 13 .map) to build/e2s2-x21/e2x; `run_tests.py --expect-passed 13 build/e2s2-x21/e2x`: "13 passed, 0 failed, 0 skipped" (27 s).
+ - walker_oracle.py: "136 goldens, 1924 facts checked, 0 failed". edg_tree.py check: clean (f0ed5525). vlibc_tree.py check: clean (6e41fbee).
+ - Not run (as briefed): harness and lint self-tests, docs build, any run of tests/ through run_tests.py. The other pre-self-test steps of check.sh (check_edg_config.sh, check_edg_options.sh, check_vlibc_headers.sh, vlibc_contracts.py check) were not in the briefing's list and were not run.
+Lane work is free for others now (at e2-x21, built). Leftovers in lane work: build/e2s2-x21/{vir,regen,e2x,logs}; local build/m4.5e2/edg/pre7.sh. Token count: about 90,000.

@@ -1,0 +1,2 @@
+tests/memory/negative/range_struct_past_end_live.c:26: error: permission: calls `watch`, which needs `&p[n]` to point to a live object
+tests/memory/negative/range_struct_past_end_live.c:26: error: permission: passes `&p[n]`, which may point outside the structures this function holds

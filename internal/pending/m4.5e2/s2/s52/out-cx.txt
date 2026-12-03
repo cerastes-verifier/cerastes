@@ -1,0 +1,13 @@
+build/vpr: run 20261203T163559Z-5d1f776f, 4 files expected
+PASS  build/s52/cx/p_plus_one_rejected.c [c23]
+PASS  build/s52/cx/p_plus_one_rejected.c [c++20]
+PASS  build/s52/cx/same_root.c [c23]
+PASS  build/s52/cx/same_root.c [c++20]
+PASS  build/s52/cx/same_root.c [c23] native-ok: clang
+PASS  build/s52/cx/same_root.c [c23] native-ok: GCC
+PASS  build/s52/cx/same_root.c [c++20] native-ok: clang
+PASS  build/s52/cx/same_root.c [c++20] native-ok: GCC
+PASS  build/s52/cx/same_root_twin.c [c23]
+PASS  build/s52/cx/same_root_twin.c [c++20]
+14 passed, 0 failed, 0 skipped, native-ok runs: clang 2, GCC 2
+box_lane: run 20s

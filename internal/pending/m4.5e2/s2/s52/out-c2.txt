@@ -1,0 +1,29 @@
+ 17:17:05 up 50 days,  4:20,  0 users,  load average: 5.44, 6.68, 12.06
+== fill.c
+build/s52/c2/fill.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit=0
+== inc_noold.c
+build/s52/c2/inc_noold.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit=0
+== walk.c
+build/s52/c2/walk.c:13: error: null-dereference: dereferences `q`, which may be null
+build/s52/c2/walk.c:13: error: permission: writes `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
+exit=1
+== diff.c
+build/s52/c2/diff.c:14: error: lifetime: uses `q` after the object it points to may have ended
+build/s52/c2/diff.c:14: error: null-dereference: adds to `q`, which may be null
+build/s52/c2/diff.c:14: error: out-of-bounds: forms `q + 1` before the start or beyond one past the end of the object `q` points into
+exit=1
+== inc_all.c
+"build/s52/c2/inc_all.c", line 22: error #cerastes-old_outside_ensures: "cerastes::old" can only be used in "cerastes::ensures"
+    CERASTES_INVARIANT(0 <= i && i <= n && cerastes_forall(added_one, a, i))
+                                                          ^
+
+"build/s52/c2/inc_all.c", line 23: error #cerastes-old_outside_ensures: "cerastes::old" can only be used in "cerastes::ensures"
+    CERASTES_INVARIANT(cerastes_forall(unchanged_from, a, n, i))
+                                      ^
+
+2 errors detected in the compilation of "build/s52/c2/inc_all.c".
+exit=2
+ 17:17:54 up 50 days,  4:20,  0 users,  load average: 8.14, 7.18, 11.94
+box_lane: run 50s

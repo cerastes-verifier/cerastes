@@ -1,0 +1,17 @@
+ 16:04:36 up 50 days,  3:07,  0 users,  load average: 11.87, 18.18, 19.52
+corpus build/e2s2-lintref/x25/regen: files 7808; base 0 problem lines, new 0; new-not-in-base 0; gone 0 (none); files newly refused 0; files newly clean 0
+corpus build/e2s2-lintref/x25/vir: files 3738; base 0 problem lines, new 0; new-not-in-base 0; gone 0 (none); files newly refused 0; files newly clean 0
+lintcmp: TOTAL files 11546, newly refused files 0, new-not-in-base lines 0, gone lines 0
+
+real	1m12.846s
+user	0m0.945s
+sys	0m0.327s
+exit=0
+plain-exit=0
+lint_viper: 7808 files clean (run 20261203T155854Z-495c38d7)
+
+real	5m36.489s
+user	5m35.010s
+sys	0m1.414s
+ 16:11:26 up 50 days,  3:14,  0 users,  load average: 16.80, 21.69, 21.08
+box_lane: run 411s

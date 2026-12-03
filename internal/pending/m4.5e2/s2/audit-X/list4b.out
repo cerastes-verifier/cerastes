@@ -1,0 +1,30 @@
+### d01_owns_callee [c] exit=1
+build/audit-X/p/d01_owns_callee.c:21: error: permission: calls `own`, which needs to own `p[n]`, without owning it
+build/audit-X/p/d01_owns_callee.c:21: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+### d02_reads_callee [c] exit=1
+build/audit-X/p/d02_reads_callee.c:21: error: permission: calls `rd`, which needs to read `p[n]`, without the permission to read it
+build/audit-X/p/d02_reads_callee.c:21: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+### d03_range_callee [c] exit=1
+build/audit-X/p/d03_range_callee.c:22: error: permission: calls `one`, which needs to own `(&p[n])[0..1)`, without owning it
+build/audit-X/p/d03_range_callee.c:22: error: permission: calls `one`, which needs to own `(&p[n])[0..1)`, without owning it (the member `x` of every element)
+build/audit-X/p/d03_range_callee.c:22: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+### d04_uninit [c] exit=1
+build/audit-X/p/d04_uninit.c:14: error: uninitialized: `q` may be read here before it is given a value
+### d05_freed [c] exit=1
+build/audit-X/p/d05_freed.c:18: error: lifetime: uses `h` after the object it points to may have ended
+### d06_scope [c] exit=1
+build/audit-X/p/d06_scope.c:18: error: lifetime: uses `q` after the object it points to may have ended
+### d07_cell_owns_callee [c] exit=1
+build/audit-X/p/d07_cell_owns_callee.c:21: error: permission: calls `own`, which needs to own `p[1]`, without owning it
+build/audit-X/p/d07_cell_owns_callee.c:21: error: permission: passes `&p[1]`, which may point outside the structures this function holds
+### d08_noatom_param [c] exit=1
+build/audit-X/p/d08_noatom_param.c:13: error: lifetime: uses `p` after the object it points to may have ended
+### t01_macro [c] exit=1
+build/audit-X/p/t01_macro.c:16: error: permission: passes a pointer, which may point outside the structures this function holds
+build/audit-X/p/t01_macro.c:22: error: permission: passes a pointer, which may point outside the structures this function holds
+build/audit-X/p/t01_macro.c:28: error: permission: returns a pointer, which may point outside the structures this function holds
+### c07_misc_ok [c] exit=0
+build/audit-X/p/c07_misc_ok.c: verified (4 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+### c15_expr_wrong [c] exit=1
+build/audit-X/p/c15_expr_wrong.c:19: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+box_lane: run 92s

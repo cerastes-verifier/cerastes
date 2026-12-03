@@ -1,0 +1,4 @@
+box_lane: bundle 1s
+box_lane: copy 10s
+3048d50527 snapshot e2-edg28 (not a session commit)
+box_lane: fetch 2s

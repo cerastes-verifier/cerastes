@@ -1,0 +1,12 @@
+exec(open("build/e2s2-lintref/tools/mut5.py").read().replace("E=sys.argv  # placeholder", ""))
+F="s52_a_offset_range.vpr"
+l=find(F,r"^  ensures res == \(")
+run(F,"ensures element read: guard lo `(offset_of(p)+k) <= off` -> `offset_of(p) <= off`",l,lambda s:s.replace("((offset_of(p_p__0) + p_k__1) <= offset_of(","(offset_of(p_p__0) <= offset_of(",1))
+run(F,"ensures element read: guard hi count dropped (`< offset_of(p)+k+n` -> `< offset_of(p)+n`)",l,lambda s:s.replace("< ((offset_of(p_p__0) + p_k__1) + p_n__2)","< (offset_of(p_p__0) + p_n__2)",1))
+run(F,"ensures element read: index k dropped from the cell `offset_of(p)+(k+i)` -> `offset_of(p)+i` (first)",l,lambda s:s.replace("offset_of(p_p__0) + (p_k__1 + p_i__3)","offset_of(p_p__0) + p_i__3",1))
+l=find(F,r"^  requires 0 <= p_k__1"); run(F,"shape line `0 <= k` dropped (requires)",l,drop)
+l=find(F,r"^  ensures 0 <= p_k__1"); run(F,"shape line `0 <= k` dropped (ensures)",l,drop)
+l=find(F,r"^  requires \(\(offset_of\(p_p__0\) \+ p_k__1\) \+ p_n__2\) <= len"); run(F,"bound line: k dropped",l,lambda s:s.replace("((offset_of(p_p__0) + p_k__1) + p_n__2)","(offset_of(p_p__0) + p_n__2)"))
+l=find(F,r"^    invariant forall k: Int .*acc\(loc\(block_of\(p_p__0\), k\)\.v_int"); run(F,"loop place: lo `(offset_of(p)+k)` -> `offset_of(p)`",l,lambda s:s.replace("((offset_of(p_p__0) + p_k__1) <= k)","(offset_of(p_p__0) <= k)"))
+run(F,"loop place: hi count dropped k",l,lambda s:s.replace("((offset_of(p_p__0) + p_k__1) + p_n__2)","(offset_of(p_p__0) + p_n__2)"))
+l=find(F,r"^  assert forall k: Int :: .*block_of\(t__4\).*acc\(loc\(block_of\(t__4\), k\)\.v_int"); run(F,"call marked row: lo/hi offsets (t__8) dropped",l,lambda s:s.replace("(offset_of(t__4) + t__8)","offset_of(t__4)"))

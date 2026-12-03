@@ -1,0 +1,37 @@
+### range_struct_past_end [c] exit=0
+build/audit-X/t/range_struct_past_end.c: verified (5 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+### range_struct_past_end [cpp] exit=0
+build/audit-X/t/range_struct_past_end.c: verified (5 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+### range_struct_past_end_pass [c] exit=1
+build/audit-X/t/range_struct_past_end_pass.c:23: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+### range_struct_past_end_pass [cpp] exit=1
+build/audit-X/t/range_struct_past_end_pass.c:23: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+### range_struct_past_end_local [c] exit=1
+build/audit-X/t/range_struct_past_end_local.c:24: error: permission: passes `q`, which may point outside the structures this function holds
+### range_struct_past_end_local [cpp] exit=1
+build/audit-X/t/range_struct_past_end_local.c:24: error: permission: passes `q`, which may point outside the structures this function holds
+### range_struct_past_end_return [c] exit=1
+build/audit-X/t/range_struct_past_end_return.c:18: error: permission: returns `&p[n]`, which may point outside the structures this function holds
+### range_struct_past_end_return [cpp] exit=1
+build/audit-X/t/range_struct_past_end_return.c:18: error: permission: returns `&p[n]`, which may point outside the structures this function holds
+### range_struct_past_end_live [c] exit=1
+build/audit-X/t/range_struct_past_end_live.c:25: error: permission: calls `watch`, which needs `&p[n]` to point to a live object
+build/audit-X/t/range_struct_past_end_live.c:25: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+### range_struct_past_end_live [cpp] exit=1
+build/audit-X/t/range_struct_past_end_live.c:25: error: permission: calls `watch`, which needs `&p[n]` to point to a live object
+build/audit-X/t/range_struct_past_end_live.c:25: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+### range_struct_past_end_zero [c] exit=1
+build/audit-X/t/range_struct_past_end_zero.c:26: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+### range_struct_past_end_zero [cpp] exit=1
+build/audit-X/t/range_struct_past_end_zero.c:26: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+### range_struct_past_end_cell [c] exit=1
+build/audit-X/t/range_struct_past_end_cell.c:22: error: permission: passes `&p[1]`, which may point outside the structures this function holds
+### range_struct_past_end_cell [cpp] exit=1
+build/audit-X/t/range_struct_past_end_cell.c:22: error: permission: passes `&p[1]`, which may point outside the structures this function holds
+### range_struct_past_end_maybe [c] exit=1
+build/audit-X/t/range_struct_past_end_maybe.c:24: error: permission: passes `&p[i]`, which may point outside the structures this function holds
+build/audit-X/t/range_struct_past_end_maybe.c:32: error: permission: returns `&p[i]`, which may point outside the structures this function holds
+### range_struct_past_end_maybe [cpp] exit=1
+build/audit-X/t/range_struct_past_end_maybe.c:24: error: permission: passes `&p[i]`, which may point outside the structures this function holds
+build/audit-X/t/range_struct_past_end_maybe.c:32: error: permission: returns `&p[i]`, which may point outside the structures this function holds
+box_lane: run 157s

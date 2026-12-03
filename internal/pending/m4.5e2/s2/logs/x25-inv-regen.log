@@ -1,0 +1,35 @@
+{
+ "base_entries": 7808,
+ "new_entries": 7808,
+ "unchanged": 6982,
+ "changed": 826,
+ "rows": 1729,
+ "bindings": 4,
+ "kinds": {
+  "passes X": 1622,
+  "returns a pointer": 16,
+  "returns X": 76,
+  "passes a pointer": 15
+ },
+ "binding_files": [
+  [
+   "tests/memory/matrix_depth3_member_pointer.c.c++20",
+   1
+  ],
+  [
+   "tests/memory/matrix_depth3_member_pointer.c.c23",
+   1
+  ],
+  [
+   "tests/memory/negative/matrix_depth3_member_pointer_wrong.c.c++20",
+   1
+  ],
+  [
+   "tests/memory/negative/matrix_depth3_member_pointer_wrong.c.c23",
+   1
+  ]
+ ],
+ "failures": 0,
+ "changed_tests": 425
+}
+box_lane: run 4s

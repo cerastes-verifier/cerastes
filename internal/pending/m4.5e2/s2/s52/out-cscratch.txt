@@ -1,0 +1,20 @@
+ 17:11:16 up 50 days,  4:14,  0 users,  load average: 8.90, 10.59, 15.28
+PASS  build/s52/cscratch/c_notauto_with_place.vpr
+FAIL  build/s52/cscratch/c_unguarded_amounts.vpr
+      expected verified, but Silicon reported errors
+        assert:assertion.false @ L76: Assert might fail. Assertion aw_v > none might not hold. (c_unguarded_amounts.vpr@76.10--76.40)
+        assert:assertion.false @ L301: Assert might fail. Assertion aw_v > none might not hold. (c_unguarded_amounts.vpr@301.10--301.40)
+        assert:assertion.false @ L379: Assert might fail. Assertion aw_v > none might not hold. (c_unguarded_amounts.vpr@379.10--379.40)
+      --- output ---
+      Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+      Silicon found 3 errors in 9.57s:
+        [0] Assert might fail. Assertion aw_v > none might not hold. (c_unguarded_amounts.vpr@76.10--76.40)
+      
+        [1] Assert might fail. Assertion aw_v > none might not hold. (c_unguarded_amounts.vpr@301.10--301.40)
+      
+        [2] Assert might fail. Assertion aw_v > none might not hold. (c_unguarded_amounts.vpr@379.10--379.40)
+      
+
+1 passed, 1 failed, 0 skipped
+ 17:11:26 up 50 days,  4:14,  0 users,  load average: 9.66, 10.71, 15.27
+box_lane: run 12s

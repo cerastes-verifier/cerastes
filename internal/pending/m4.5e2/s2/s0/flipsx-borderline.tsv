@@ -1,0 +1,101 @@
+file	outcome	modes	user_calls	bodiless_calls	heap_calls	ret_sites	ret_has_qmark	long	tag_ii	tag_ii_rows
+doc/modules/ROOT/examples/memory/heap_struct.c	verified	c++20,c23	0	0	1	0	0	0	-	
+doc/modules/ROOT/examples/memory/struct_array_heap.c	verified	c++20,c23	0	0	1	0	0	0	-	
+doc/modules/ROOT/examples/memory/struct_array_heap_error.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/long/memory/negative/owning_field_loop_chain3_drop.c	must-fail	c++20,c23	0	0	3	0	0	1	no	
+tests/long/memory/negative/owning_field_loop_chain3_free_mid.c	must-fail	c++20,c23	0	0	2	0	0	1	no	
+tests/long/memory/negative/owning_field_loop_chain_cell_write_false_alarm.c	must-fail	c++20,c23	0	0	1	0	0	1	yes	invalid-free@L57(heap)
+tests/long/memory/negative/owning_global_leaf_replace_member_false_alarm.c	must-fail	c++20,c23	0	0	1	0	0	1	no	
+tests/long/memory/negative/owning_global_leaf_replace_struct_false_alarm.c	must-fail	c++20,c23	0	0	1	0	0	1	yes	invalid-free@L54(heap)
+tests/long/memory/owning_field_loop_chain3.c	verified	c++20,c23	0	0	3	0	0	1	-	
+tests/memory/heap_calloc_struct.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/heap_loop_member_alias.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/heap_loop_member_param.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/heap_loop_reassigned_free.c	verified	c++20,c23	0	0	2	0	0	0	-	
+tests/memory/heap_struct.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/heap_struct.cpp	verified	c++20	0	0	1	0	0	0	-	
+tests/memory/marked_pointee_owning_local.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/negative/heap_calloc_struct_wrong.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/heap_free_borrowed.c	must-fail	c++20,c23	0	0	1	0	0	0	yes	invalid-free@L18(heap)
+tests/memory/negative/heap_free_uninit_member.c	must-fail	c++20,c23	0	0	2	0	0	0	no	
+tests/memory/negative/heap_loop_member_alias_double_free.c	must-fail	c++20,c23	0	0	2	0	0	0	yes	invalid-free@L30(heap)
+tests/memory/negative/heap_strict_init_double_free.c	must-fail	c++20,c23	0	0	3	0	0	0	yes	invalid-free@L29(heap)
+tests/memory/negative/heap_struct_cpp_double_free.cpp	must-fail	c++20	0	0	2	0	0	0	yes	invalid-free@L22(heap)
+tests/memory/negative/heap_struct_keeper.c	must-fail	c++20,c23	0	0	1	0	0	0	yes	invalid-free@L26(heap)
+tests/memory/negative/malloc_block_free_local.c	must-fail	c++20,c23	0	0	1	0	0	0	yes	invalid-free@L18(heap)
+tests/memory/negative/marked_field_strict_store_double_free.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/owning_field_exemption_loop_leak.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/owning_field_loop_chain3_freed_before.c	must-fail	c++20,c23	0	0	3	0	0	0	no	
+tests/memory/negative/owning_field_loop_chain_drop.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/owning_field_loop_chain_free_mid.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/owning_field_loop_chain_freed_before.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/owning_field_loop_chain_null_owner_false_alarm.c	must-fail	c++20,c23	0	0	1	0	0	0	yes	invalid-free@L36(heap)
+tests/memory/negative/owning_field_loop_global_pointer_free_gp.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/owning_field_loop_global_pointer_freed_before.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/owning_field_loop_owner_renewed_consumed.c	must-fail	c++20,c23	0	0	1	0	0	0	yes	invalid-free@L43(heap)
+tests/memory/negative/owning_field_loop_owner_replaced_alias_false_alarm.c	must-fail	c++20,c23	0	0	2	0	0	0	no	
+tests/memory/negative/owning_field_loop_owner_replaced_in_expr_no_invariant.c	must-fail	c++20,c23	0	0	2	0	0	0	no	
+tests/memory/negative/owning_field_loop_owner_replaced_no_invariant.c	must-fail	c++20,c23	0	0	2	0	0	0	no	
+tests/memory/negative/owning_field_loop_owning_local_both_drop.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/owning_field_loop_owning_local_drop.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/owning_field_loop_owning_local_free_leak.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/owning_field_loop_owning_local_maybe_null_leak.c	must-fail	c++20,c23	0	0	2	0	0	0	no	
+tests/memory/negative/owning_field_loop_owning_local_n_drop.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/owning_field_loop_owning_local_read_drop.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/owning_field_view_free_with_block.c	must-fail	c++20,c23	0	0	2	0	0	0	no	
+tests/memory/negative/owning_global_call_dangling_closure.c	must-fail	c++20,c23	0	0	2	0	0	0	no	
+tests/memory/negative/owning_global_loop_replace_call_type_false_alarm.c	must-fail	c++20,c23	0	0	2	0	0	0	no	
+tests/memory/negative/owning_global_loop_replace_expr_false_alarm.c	must-fail	c++20,c23	0	0	2	0	0	0	no	
+tests/memory/negative/owning_global_loop_replace_name_false_alarm.c	must-fail	c++20,c23	0	0	2	0	0	0	no	
+tests/memory/negative/owning_global_loop_replace_ptrptr_false_alarm.c	must-fail	c++20,c23	0	0	2	0	0	0	no	
+tests/memory/negative/strict_owner_reassigned_parameter.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/strict_owner_two_aliases.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_array_heap_calloc_cap_wrong.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_array_heap_calloc_two_wrong.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_array_heap_calloc_vacuity.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_array_heap_calloc_wrong.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_array_heap_double_free.c	must-fail	c++20,c23	0	0	2	0	0	0	yes	invalid-free@L24(heap)
+tests/memory/negative/struct_array_heap_leak.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_array_heap_read_first.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_array_heap_use_after_free.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_array_loop_heap_give_away.c	must-fail	c++20,c23	0	0	2	0	0	0	no	
+tests/memory/negative/struct_array_loop_heap_values_not_kept.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_array_loop_malloc_fill_false_alarm.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_array_loop_owner_global_reassigned_check.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_array_loop_owner_local_leak.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_array_loop_owner_member_free.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_array_loop_owner_member_reassign_false_alarm.c	must-fail	c++20,c23	0	0	1	0	0	0	yes	invalid-free@L36(heap)
+tests/memory/negative/struct_array_owner_beside_leak.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_array_owner_global_no_free.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_array_strict_init_unwritten.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/negative/struct_owning_field_free_no_null.c	must-fail	c++20,c23	0	0	1	0	0	0	no	
+tests/memory/owning_field_exemption_loop.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/owning_field_loop_chain.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/owning_field_loop_owner_replaced_in_expr_written.c	verified	c++20,c23	0	0	2	0	0	0	-	
+tests/memory/owning_field_loop_owner_replaced_written.c	verified	c++20,c23	0	0	2	0	0	0	-	
+tests/memory/owning_field_loop_owning_local.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/owning_field_loop_owning_local_both.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/owning_field_loop_owning_local_free.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/owning_field_loop_owning_local_free_empty.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/owning_field_loop_owning_local_maybe_null.c	verified	c++20,c23	0	0	2	0	0	0	-	
+tests/memory/owning_field_loop_owning_local_n.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/owning_field_loop_owning_local_read.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/owning_field_view.c	verified	c++20,c23	0	0	2	0	0	0	-	
+tests/memory/owning_local_free.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/struct_array_heap_calloc_cap.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/struct_array_heap_calloc_two.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/struct_array_heap_malloc.c	verified	c++20,c23	0	0	4	0	0	0	-	
+tests/memory/struct_array_loop_heap_fill.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/struct_array_loop_heap_values_kept.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/struct_array_loop_owner_global.c	verified	c++20,c23	0	0	2	0	0	0	-	
+tests/memory/struct_array_loop_owner_global_reassigned.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/struct_array_loop_owner_local.c	verified	c++20,c23	0	0	3	0	0	0	-	
+tests/memory/struct_array_owner_global.c	verified	c++20,c23	0	0	2	0	0	0	-	
+tests/memory/struct_array_strict_init.c	verified	c++20,c23	0	0	2	0	0	0	-	
+tests/memory/struct_owning_field.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/memory/verifast/globals_heap.c	verified	c++20,c23	0	0	1	0	0	0	-	
+tests/vlibc/negative/owning_field_vlibc_view_free_with_block.c	must-fail	c23	0	0	2	0	0	0	no	
+tests/vlibc/negative/vlibc_alloc_loop_reassigned_double_free.c	must-fail	c23	0	0	2	0	0	0	no	
+tests/vlibc/owning_field_vlibc_view.c	verified	c23	0	0	2	0	0	0	-	
+tests/vlibc/vlibc_alloc_loop_reassigned_free.c	verified	c23	0	0	2	0	0	0	-	
+tests/vlibc/vlibc_calloc_zero.c	verified	c23	0	0	1	0	0	0	-	

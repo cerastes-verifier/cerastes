@@ -1,0 +1,16 @@
+build/audit-X/t/range_struct_past_end.c c
+build/audit-X/t/range_struct_past_end.c cpp
+build/audit-X/t/range_struct_past_end_pass.c c
+build/audit-X/t/range_struct_past_end_pass.c cpp
+build/audit-X/t/range_struct_past_end_local.c c
+build/audit-X/t/range_struct_past_end_local.c cpp
+build/audit-X/t/range_struct_past_end_return.c c
+build/audit-X/t/range_struct_past_end_return.c cpp
+build/audit-X/t/range_struct_past_end_live.c c
+build/audit-X/t/range_struct_past_end_live.c cpp
+build/audit-X/t/range_struct_past_end_zero.c c
+build/audit-X/t/range_struct_past_end_zero.c cpp
+build/audit-X/t/range_struct_past_end_cell.c c
+build/audit-X/t/range_struct_past_end_cell.c cpp
+build/audit-X/t/range_struct_past_end_maybe.c c
+build/audit-X/t/range_struct_past_end_maybe.c cpp

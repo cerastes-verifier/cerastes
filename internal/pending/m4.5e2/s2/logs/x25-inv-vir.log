@@ -1,0 +1,64 @@
+{
+ "base_entries": 3725,
+ "new_entries": 3738,
+ "unchanged": 3385,
+ "changed": 340,
+ "rows": 431,
+ "bindings": 13,
+ "kinds": {
+  "passes a pointer": 39,
+  "passes X": 377,
+  "returns a pointer": 8,
+  "returns X": 7
+ },
+ "binding_files": [
+  [
+   "e1e2e_gumatrix_call_owns_member",
+   1
+  ],
+  [
+   "e1e2e_gumatrix_call_owns_member_wrong_fail",
+   1
+  ],
+  [
+   "e1e2e_gumatrix_call_owns_whole",
+   1
+  ],
+  [
+   "e1e2f_wmat_owns_owns_call_same_element_fail",
+   2
+  ],
+  [
+   "e1e2f_wmat_owns_owns_call_two_elements",
+   2
+  ],
+  [
+   "e1e2f_wmat_reads_reads_call",
+   2
+  ],
+  [
+   "e1e2f_wmat_reads_reads_call_two_elements",
+   2
+  ],
+  [
+   "e1e2f_wmat_reads_reads_call_wrong_fail",
+   2
+  ]
+ ],
+ "failures": 13,
+ "changed_tests": 340
+}
+FAIL ('e2x_pass_cond_null_ok', 'only in new')
+FAIL ('e2x_pass_cond_past_range_fail', 'only in new')
+FAIL ('e2x_pass_first_element_ok', 'only in new')
+FAIL ('e2x_pass_matrix_member_ok', 'only in new')
+FAIL ('e2x_pass_null_ok', 'only in new')
+FAIL ('e2x_pass_parameter_ok', 'only in new')
+FAIL ('e2x_pass_past_range_fail', 'only in new')
+FAIL ('e2x_return_cond_null_ok', 'only in new')
+FAIL ('e2x_return_cond_past_range_fail', 'only in new')
+FAIL ('e2x_return_first_element_ok', 'only in new')
+FAIL ('e2x_return_null_ok', 'only in new')
+FAIL ('e2x_return_parameter_ok', 'only in new')
+FAIL ('e2x_return_past_range_fail', 'only in new')
+box_lane: run 3s

@@ -1,0 +1,50 @@
+build/vpr: run 20261203T160931Z-63445628, 16 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  tests/memory/range_struct_past_end.c [c23]
+PASS  tests/memory/range_struct_past_end.c [c++20]
+PASS  tests/memory/range_struct_past_end.c [c23] native-ok: clang
+PASS  tests/memory/range_struct_past_end.c [c23] native-ok: GCC
+PASS  tests/memory/range_struct_past_end.c [c++20] native-ok: clang
+PASS  tests/memory/range_struct_past_end.c [c++20] native-ok: GCC
+PASS  tests/memory/negative/range_struct_past_end_pass.c [c23]
+PASS  tests/memory/negative/range_struct_past_end_pass.c [c++20]
+PASS  tests/memory/negative/range_struct_past_end_local.c [c23]
+PASS  tests/memory/negative/range_struct_past_end_local.c [c++20]
+PASS  tests/memory/negative/range_struct_past_end_return.c [c23]
+PASS  tests/memory/negative/range_struct_past_end_return.c [c++20]
+FAIL  tests/memory/negative/range_struct_past_end_live.c [c23]
+      unexpected error: permission @ L25: tests/memory/negative/range_struct_past_end_live.c:25: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+FAIL  tests/memory/negative/range_struct_past_end_live.c [c++20]
+      unexpected error: permission @ L25: tests/memory/negative/range_struct_past_end_live.c:25: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+PASS  tests/memory/negative/range_struct_past_end_zero.c [c23]
+PASS  tests/memory/negative/range_struct_past_end_zero.c [c++20]
+PASS  tests/memory/negative/range_struct_past_end_cell.c [c23]
+PASS  tests/memory/negative/range_struct_past_end_cell.c [c++20]
+PASS  tests/memory/negative/range_struct_past_end_maybe.c [c23]
+PASS  tests/memory/negative/range_struct_past_end_maybe.c [c++20]
+
+22 passed, 2 failed, 0 skipped, native-ok runs: clang 2, GCC 2
+harness exit=1
+cerastes-vir-selftest: 3738 lowering cases written to build/audit-X/selftest, 641 rejection cases checked, 0 problems
+selftest exit=0
+26
+PASS  build/audit-X/e2x/e2x_pass_cond_null_ok.vpr
+PASS  build/audit-X/e2x/e2x_pass_cond_past_range_fail.vpr
+PASS  build/audit-X/e2x/e2x_pass_first_element_ok.vpr
+PASS  build/audit-X/e2x/e2x_pass_matrix_member_ok.vpr
+PASS  build/audit-X/e2x/e2x_pass_null_ok.vpr
+PASS  build/audit-X/e2x/e2x_pass_parameter_ok.vpr
+PASS  build/audit-X/e2x/e2x_pass_past_range_fail.vpr
+PASS  build/audit-X/e2x/e2x_return_cond_null_ok.vpr
+PASS  build/audit-X/e2x/e2x_return_cond_past_range_fail.vpr
+PASS  build/audit-X/e2x/e2x_return_first_element_ok.vpr
+PASS  build/audit-X/e2x/e2x_return_null_ok.vpr
+PASS  build/audit-X/e2x/e2x_return_parameter_ok.vpr
+PASS  build/audit-X/e2x/e2x_return_past_range_fail.vpr
+
+13 passed, 0 failed, 0 skipped
+e2x exit=0
+box_lane: run 88s

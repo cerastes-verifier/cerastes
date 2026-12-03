@@ -1,0 +1,16 @@
+build/audit-X/p/g01_leaf_pass.c c
+build/audit-X/p/g02_leaf_pass_literal.c c
+build/audit-X/p/g03_leaf_return.c c
+build/audit-X/p/g04_leaf_ok.c c
+build/audit-X/p/g05_member_int.c c
+build/audit-X/p/g06_member_int_ret.c c
+build/audit-X/p/g07_member_struct.c c
+build/audit-X/p/g08_array_param.c c
+build/audit-X/p/g09_array_param3.c c
+build/audit-X/p/g10_void_conv.c c
+build/audit-X/p/g11_cast.c c
+build/audit-X/p/g12_cast_void.c c
+build/audit-X/p/g12b_void_param_cast.c c
+build/audit-X/p/g12c_void_param_implicit.c c
+build/audit-X/p/g12d_int_param_cast.c c
+build/audit-X/p/g13_voidparam.c c

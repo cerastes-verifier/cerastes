@@ -1,0 +1,90 @@
+30	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	13	6	internal check: well-formedness of the contract of `watch`
+31	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	13	6	internal check: well-formedness of the contract of `watch`
+32	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	14	5	internal check: well-formedness of the contract of `watch`
+33	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	15	5	internal check: well-formedness of the contract of `watch`
+33	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	15	5	internal check: Silicon's own check of the postcondition of `watch`
+38	assert.failed	lifetime	build/audit-X/t/range_struct_past_end_live.c	17	9	uses `q` after the object it points to may have ended
+39	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	18	1	returns without `q` pointing to a live object, which its contract promises	build/audit-X/t/range_struct_past_end_live.c:15:this is the postcondition
+40	assert.failed	internal	build/audit-X/t/range_struct_past_end_live.c	18	1	internal check: WF of a pointer parameter
+41	assert.failed	internal	build/audit-X/t/range_struct_past_end_live.c	18	1	internal check: a pointer parameter points into its block
+42	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	18	1	returns without `q` pointing to a live object, which its contract promises	build/audit-X/t/range_struct_past_end_live.c:15:this is the postcondition
+48	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	20	6	internal check: well-formedness of the contract of `pass_live`
+49	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	20	6	internal check: well-formedness of the contract of `pass_live`
+50	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	20	6	internal check: well-formedness of the contract of `pass_live`
+51	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+52	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+53	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+54	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+55	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+56	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+57	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+58	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+59	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+60	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+61	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+62	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+63	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+64	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+65	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+66	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	21	5	internal check: well-formedness of the contract of `pass_live`
+67	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+67	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+68	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+68	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+69	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+69	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+70	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+70	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+71	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+71	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+72	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+72	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+73	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+73	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+74	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+74	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+75	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+75	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+76	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+76	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+77	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+77	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+78	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+78	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+79	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+79	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+80	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+80	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+81	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+81	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+82	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: well-formedness of the contract of `pass_live`
+82	postcondition.violated	internal	build/audit-X/t/range_struct_past_end_live.c	22	5	internal check: Silicon's own check of the postcondition of `pass_live`
+89	assert.failed	null-dereference	build/audit-X/t/range_struct_past_end_live.c	25	11	forms `&p[n]`, but `p` may be null
+90	assert.failed	lifetime	build/audit-X/t/range_struct_past_end_live.c	25	11	uses `p` after the object it points to may have ended
+91	assert.failed	out-of-bounds	build/audit-X/t/range_struct_past_end_live.c	25	11	forms `&p[n]` beyond one past the end of the object `p` points into
+92	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	25	8	passes `&p[n]`, which may point outside the structures this function holds
+93	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	25	8	calls `watch`, which needs `&p[n]` to point to a live object
+94	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	25	8	calls `watch`, which needs `&p[n]` to point to a live object
+95	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	25	8	calls `watch`, which needs `&p[n]` to point to a live object
+96	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	25	8	calls `watch`, which needs `&p[n]` to point to a live object
+97	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	25	8	calls `watch`, which needs `&p[n]` to point to a live object
+98	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	25	8	calls `watch`, which needs `&p[n]` to point to a live object
+99	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	25	8	calls `watch`, which needs `&p[n]` to point to a live object
+100	assert.failed	lifetime	build/audit-X/t/range_struct_past_end_live.c	25	11	uses `&p[n]` after the object it points to may have ended
+101	call.precondition	internal	build/audit-X/t/range_struct_past_end_live.c	25	8	internal check: Silicon's own check of the precondition of `watch`
+102	assert.failed[insufficient.permission]	permission	build/audit-X/t/range_struct_past_end_live.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_live.c:22:this is the postcondition
+103	assert.failed[insufficient.permission]	permission	build/audit-X/t/range_struct_past_end_live.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_live.c:22:this is the postcondition
+104	assert.failed[insufficient.permission]	permission	build/audit-X/t/range_struct_past_end_live.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_live.c:22:this is the postcondition
+105	assert.failed[insufficient.permission]	permission	build/audit-X/t/range_struct_past_end_live.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_live.c:22:this is the postcondition
+106	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_live.c:22:this is the postcondition
+107	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_live.c:22:this is the postcondition
+108	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_live.c:22:this is the postcondition
+109	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_live.c:22:this is the postcondition
+110	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_live.c:22:this is the postcondition
+111	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_live.c:22:this is the postcondition
+112	assert.failed	permission	build/audit-X/t/range_struct_past_end_live.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/t/range_struct_past_end_live.c:22:this is the postcondition
+118	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	13	6	internal check: well-formedness of the contract of `watch (well-formedness)`
+119	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	13	6	internal check: well-formedness of the contract of `watch (well-formedness)`
+127	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	20	6	internal check: well-formedness of the contract of `pass_live (well-formedness)`
+128	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	20	6	internal check: well-formedness of the contract of `pass_live (well-formedness)`
+129	not.wellformed	internal	build/audit-X/t/range_struct_past_end_live.c	20	6	internal check: well-formedness of the contract of `pass_live (well-formedness)`

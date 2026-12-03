@@ -1,0 +1,79 @@
+=== d01_owns_callee.c++20.build.txt
+build/m4.5e2/s0/probes/d01_owns_callee.c:21: error: permission: calls `own`, which needs to own `p[n]`, without owning it
+build/m4.5e2/s0/probes/d01_owns_callee.c:21: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+rc=1
+=== d01_owns_callee.c++20.e2s2-frozen.txt
+build/m4.5e2/s0/probes/d01_owns_callee.c:21: error: permission: calls `own`, which needs to own `p[n]`, without owning it
+rc=1
+=== d01_owns_callee.c23.build.txt
+build/m4.5e2/s0/probes/d01_owns_callee.c:21: error: permission: calls `own`, which needs to own `p[n]`, without owning it
+build/m4.5e2/s0/probes/d01_owns_callee.c:21: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+rc=1
+=== d01_owns_callee.c23.e2s2-frozen.txt
+build/m4.5e2/s0/probes/d01_owns_callee.c:21: error: permission: calls `own`, which needs to own `p[n]`, without owning it
+rc=1
+=== g19_ret_atom_result.c++20.build.txt
+build/m4.5e2/s0/probes/g19_ret_atom_result.c:15: error: permission: returns `&p[1]`, which may point outside the structures this function holds
+build/m4.5e2/s0/probes/g19_ret_atom_result.c:15: error: permission: returns `*r` without holding it
+build/m4.5e2/s0/probes/g19_ret_atom_result.c:13: note: this is the postcondition
+rc=1
+=== g19_ret_atom_result.c++20.e2s2-frozen.txt
+build/m4.5e2/s0/probes/g19_ret_atom_result.c:15: error: permission: returns `*r` without holding it
+build/m4.5e2/s0/probes/g19_ret_atom_result.c:13: note: this is the postcondition
+rc=1
+=== g19_ret_atom_result.c23.build.txt
+build/m4.5e2/s0/probes/g19_ret_atom_result.c:15: error: permission: returns `&p[1]`, which may point outside the structures this function holds
+build/m4.5e2/s0/probes/g19_ret_atom_result.c:15: error: permission: returns `*r` without holding it
+build/m4.5e2/s0/probes/g19_ret_atom_result.c:13: note: this is the postcondition
+rc=1
+=== g19_ret_atom_result.c23.e2s2-frozen.txt
+build/m4.5e2/s0/probes/g19_ret_atom_result.c:15: error: permission: returns `*r` without holding it
+build/m4.5e2/s0/probes/g19_ret_atom_result.c:13: note: this is the postcondition
+rc=1
+=== g20_free_struct.c++20.build.txt
+"build/m4.5e2/s0/probes/g20_free_struct.c", line 13: error #144: a value of type "void *" cannot be used to initialize an entity of type "P *"
+    struct P *h = malloc(sizeof(struct P));
+                  ^
+
+1 error detected in the compilation of "build/m4.5e2/s0/probes/g20_free_struct.c".
+rc=2
+=== g20_free_struct.c++20.e2s2-frozen.txt
+"build/m4.5e2/s0/probes/g20_free_struct.c", line 13: error #144: a value of type "void *" cannot be used to initialize an entity of type "P *"
+    struct P *h = malloc(sizeof(struct P));
+                  ^
+
+1 error detected in the compilation of "build/m4.5e2/s0/probes/g20_free_struct.c".
+rc=2
+=== g20_free_struct.c23.build.txt
+build/m4.5e2/s0/probes/g20_free_struct.c:25: error: invalid-free: frees `&p[n]`, which may already be freed or may not be an allocation (a local, a global or a member)
+build/m4.5e2/s0/probes/g20_free_struct.c:25: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+rc=1
+=== g20_free_struct.c23.e2s2-frozen.txt
+build/m4.5e2/s0/probes/g20_free_struct.c:25: error: invalid-free: frees `&p[n]`, which may already be freed or may not be an allocation (a local, a global or a member)
+rc=1
+=== range_struct_past_end_live.c++20.build.txt
+tests/memory/negative/range_struct_past_end_live.c:25: error: permission: calls `watch`, which needs `&p[n]` to point to a live object
+tests/memory/negative/range_struct_past_end_live.c:25: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+rc=1
+=== range_struct_past_end_live.c++20.e2s2-frozen.txt
+tests/memory/negative/range_struct_past_end_live.c:25: error: permission: calls `watch`, which needs `&p[n]` to point to a live object
+rc=1
+=== range_struct_past_end_live.c23.build.txt
+tests/memory/negative/range_struct_past_end_live.c:25: error: permission: calls `watch`, which needs `&p[n]` to point to a live object
+tests/memory/negative/range_struct_past_end_live.c:25: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+rc=1
+=== range_struct_past_end_live.c23.e2s2-frozen.txt
+tests/memory/negative/range_struct_past_end_live.c:25: error: permission: calls `watch`, which needs `&p[n]` to point to a live object
+rc=1
+=== x28_matrix_ite_index.c++20.build.txt
+cerastes: error: Silicon's output is not a banner and one verdict (unexpected line: Prover warning: WARNING: (3006,73): 'not' cannot be used in patterns.) (exit status 0)
+rc=3
+=== x28_matrix_ite_index.c++20.e2s2-frozen.txt
+cerastes: error: Silicon's output is not a banner and one verdict (unexpected line: Prover warning: WARNING: (2702,73): 'not' cannot be used in patterns.) (exit status 0)
+rc=3
+=== x28_matrix_ite_index.c23.build.txt
+cerastes: error: Silicon's output is not a banner and one verdict (unexpected line: Prover warning: WARNING: (3006,73): 'not' cannot be used in patterns.) (exit status 0)
+rc=3
+=== x28_matrix_ite_index.c23.e2s2-frozen.txt
+cerastes: error: Silicon's output is not a banner and one verdict (unexpected line: Prover warning: WARNING: (2702,73): 'not' cannot be used in patterns.) (exit status 0)
+rc=3

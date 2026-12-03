@@ -1,0 +1,4 @@
+Command-line error: invalid option: --std=c23
+
+1 catastrophic error detected in this compilation.
+Compilation terminated.

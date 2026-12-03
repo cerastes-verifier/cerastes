@@ -1,0 +1,1 @@
+doc/modules/ROOT/examples/memory/range_struct_past_end_error.c:21: error: permission: passes `&p[n]`, which may point outside the structures this function holds

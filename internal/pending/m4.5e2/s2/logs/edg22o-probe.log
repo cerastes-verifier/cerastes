@@ -1,0 +1,104 @@
+=== q17_global_base.c c23
+"q17_global_base.c", line 4: error #cerastes-unsupported_expression: pointer arithmetic, `p + i`, over something other than a pointer parameter in a contract (a global or `static` array, an array member, a row, the result, a loaded pointer: M8, decision 0065 items 1 and 7) is not supported by "cerastes verify" (decision 0012)
+1 error detected in the compilation of "q17_global_base.c".
+=== q17_global_base.c c++20
+"q17_global_base.c", line 4: error #cerastes-unsupported_expression: pointer arithmetic, `p + i`, over something other than a pointer parameter in a contract (a global or `static` array, an array member, a row, the result, a loaded pointer: M8, decision 0065 items 1 and 7) is not supported by "cerastes verify" (decision 0012)
+1 error detected in the compilation of "q17_global_base.c".
+=== q17b_global_addr.c c23
+"q17b_global_addr.c", line 4: error #cerastes-unsupported_expression: the address of an element, `&p[e]`, over something other than a pointer parameter in a contract (a global or `static` array, an array member, a row, the result, a loaded pointer: M8, decision 0065 items 1 and 7) is not supported by "cerastes verify" (decision 0012)
+1 error detected in the compilation of "q17b_global_addr.c".
+=== q17b_global_addr.c c++20
+"q17b_global_addr.c", line 4: error #cerastes-unsupported_expression: the address of an element, `&p[e]`, over something other than a pointer parameter in a contract (a global or `static` array, an array member, a row, the result, a loaded pointer: M8, decision 0065 items 1 and 7) is not supported by "cerastes verify" (decision 0012)
+1 error detected in the compilation of "q17b_global_addr.c".
+=== q18_result_base.c c23
+"q18_result_base.c", line 3: error #cerastes-unsupported_expression: pointer arithmetic, `p + i`, over something other than a pointer parameter in a contract (a global or `static` array, an array member, a row, the result, a loaded pointer: M8, decision 0065 items 1 and 7) is not supported by "cerastes verify" (decision 0012)
+1 error detected in the compilation of "q18_result_base.c".
+=== q18_result_base.c c++20
+"q18_result_base.c", line 3: error #cerastes-unsupported_expression: pointer arithmetic, `p + i`, over something other than a pointer parameter in a contract (a global or `static` array, an array member, a row, the result, a loaded pointer: M8, decision 0065 items 1 and 7) is not supported by "cerastes verify" (decision 0012)
+1 error detected in the compilation of "q18_result_base.c".
+=== q30_check_local.c c23
+"q30_check_local.c", line 6: error #cerastes-unsupported_expression: the address `q + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+"q30_check_local.c", line 7: error #cerastes-unsupported_expression: a pointer difference `(q + 2) - q` in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+2 errors detected in the compilation of "q30_check_local.c".
+=== q30_check_local.c c++20
+"q30_check_local.c", line 5: warning #550-D: variable "q" was set but never used
+"q30_check_local.c", line 6: error #cerastes-unsupported_expression: the address `q + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+"q30_check_local.c", line 7: error #cerastes-unsupported_expression: a pointer difference `(q + 2) - q` in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+2 errors detected in the compilation of "q30_check_local.c".
+=== q31_owns_block_add.c c23
+"q31_owns_block_add.c", line 3: error #cerastes-unsupported_annotation: "cerastes_owns_block" of something that is not a pointer parameter, a global or, in an `ensures`, the result, reached through loads and members (`p`, `*pp`, `p->q`, `g`, `*gp`; a local or an element: M4.5e2, decision 0054 item 2) is not supported by "cerastes verify" (decision 0037)
+1 error detected in the compilation of "q31_owns_block_add.c".
+=== q31_owns_block_add.c c++20
+"q31_owns_block_add.c", line 3: error #cerastes-unsupported_annotation: "cerastes_owns_block" of something that is not a pointer parameter, a global or, in an `ensures`, the result, reached through loads and members (`p`, `*pp`, `p->q`, `g`, `*gp`; a local or an element: M4.5e2, decision 0054 item 2) is not supported by "cerastes verify" (decision 0037)
+1 error detected in the compilation of "q31_owns_block_add.c".
+=== q31b_owns_block_addr.c c23
+"q31b_owns_block_addr.c", line 3: error #cerastes-unsupported_annotation: "cerastes_owns_block" of something that is not a pointer parameter, a global or, in an `ensures`, the result, reached through loads and members (`p`, `*pp`, `p->q`, `g`, `*gp`; a local or an element: M4.5e2, decision 0054 item 2) is not supported by "cerastes verify" (decision 0037)
+1 error detected in the compilation of "q31b_owns_block_addr.c".
+=== q31b_owns_block_addr.c c++20
+"q31b_owns_block_addr.c", line 3: error #cerastes-unsupported_annotation: "cerastes_owns_block" of something that is not a pointer parameter, a global or, in an `ensures`, the result, reached through loads and members (`p`, `*pp`, `p->q`, `g`, `*gp`; a local or an element: M4.5e2, decision 0054 item 2) is not supported by "cerastes verify" (decision 0037)
+1 error detected in the compilation of "q31b_owns_block_addr.c".
+=== q32_inv_owns_add.c c23
+"q32_inv_owns_add.c", line 6: error #cerastes-unsupported_annotation: "cerastes_owns" of something other than a pointer variable or a place reached from one (a local or an element: M4.5e2; a global: it is held in every loop's invariant already, decision 0041 item 10) is not supported by "cerastes verify" (decision 0037)
+1 error detected in the compilation of "q32_inv_owns_add.c".
+=== q32_inv_owns_add.c c++20
+"q32_inv_owns_add.c", line 6: error #cerastes-unsupported_annotation: "cerastes_owns" of something other than a pointer variable or a place reached from one (a local or an element: M4.5e2; a global: it is held in every loop's invariant already, decision 0041 item 10) is not supported by "cerastes verify" (decision 0037)
+1 error detected in the compilation of "q32_inv_owns_add.c".
+=== q32b_inv_live_add.c c23
+"q32b_inv_live_add.c", line 6: error #cerastes-unsupported_annotation: "cerastes_live" of something other than a pointer variable or a place reached from one (a local or an element: M4.5e2; a global: it is held in every loop's invariant already, decision 0041 item 10) is not supported by "cerastes verify" (decision 0037)
+1 error detected in the compilation of "q32b_inv_live_add.c".
+=== q32b_inv_live_add.c c++20
+"q32b_inv_live_add.c", line 6: error #cerastes-unsupported_annotation: "cerastes_live" of something other than a pointer variable or a place reached from one (a local or an element: M4.5e2; a global: it is held in every loop's invariant already, decision 0041 item 10) is not supported by "cerastes verify" (decision 0037)
+1 error detected in the compilation of "q32b_inv_live_add.c".
+=== q33_count_diff.c c23
+"q33_count_diff.c", line 3: error #cerastes-unsupported_annotation: "cerastes_owns_range" with a count that is not an integer expression over parameters and constants (no result, `old` or call, decision 0060 item 3) is not supported by "cerastes verify" (decision 0037)
+1 error detected in the compilation of "q33_count_diff.c".
+=== q33_count_diff.c c++20
+"q33_count_diff.c", line 3: error #cerastes-unsupported_annotation: "cerastes_owns_range" with a count that is not an integer expression over parameters and constants (no result, `old` or call, decision 0060 item 3) is not supported by "cerastes verify" (decision 0037)
+1 error detected in the compilation of "q33_count_diff.c".
+=== q34_cast_int.c c23
+"q34_cast_int.c", line 3: error #cerastes-unsupported_expression: a conversion to or from a pointer type is not supported by "cerastes verify" (decision 0012)
+1 error detected in the compilation of "q34_cast_int.c".
+=== q34_cast_int.c c++20
+"q34_cast_int.c", line 3: error #cerastes-unsupported_expression: a conversion to or from a pointer type is not supported by "cerastes verify" (decision 0012)
+1 error detected in the compilation of "q34_cast_int.c".
+=== q35_cast_ptr.c c23
+"q35_cast_ptr.c", line 3: error #cerastes-unsupported_expression: a conversion to or from a pointer type is not supported by "cerastes verify" (decision 0012)
+1 error detected in the compilation of "q35_cast_ptr.c".
+=== q35_cast_ptr.c c++20
+"q35_cast_ptr.c", line 3: error #cerastes-unsupported_expression: a conversion to or from a pointer type is not supported by "cerastes verify" (decision 0012)
+1 error detected in the compilation of "q35_cast_ptr.c".
+=== q36_truth.c c23
+"q36_truth.c", line 3: error #cerastes-array_address_null_test: the address of an element (or a member of one) of "p" is never null, so this comparison is always true or always false (-Wpointer-bool-conversion, -Wtautological-pointer-compare, -Waddress): test something else (decisions 0059 and 0064)
+1 error detected in the compilation of "q36_truth.c".
+=== q36_truth.c c++20
+"q36_truth.c", line 3: error #cerastes-array_address_null_test: the address of an element (or a member of one) of "p" is never null, so this comparison is always true or always false (-Wpointer-bool-conversion, -Wtautological-pointer-compare, -Waddress): test something else (decisions 0059 and 0064)
+1 error detected in the compilation of "q36_truth.c".
+=== q37_old_param_add.c c23
+"q37_old_param_add.c", line 3: error #cerastes-unsupported_expression: pointer arithmetic, `p + i`, over something other than a pointer parameter in a contract (a global or `static` array, an array member, a row, the result, a loaded pointer: M8, decision 0065 items 1 and 7) is not supported by "cerastes verify" (decision 0012)
+1 error detected in the compilation of "q37_old_param_add.c".
+=== q37_old_param_add.c c++20
+"q37_old_param_add.c", line 3: error #cerastes-unsupported_expression: pointer arithmetic, `p + i`, over something other than a pointer parameter in a contract (a global or `static` array, an array member, a row, the result, a loaded pointer: M8, decision 0065 items 1 and 7) is not supported by "cerastes verify" (decision 0012)
+1 error detected in the compilation of "q37_old_param_add.c".
+=== q38_marked.c c23
+"q38_marked.c", line 3: error #cerastes-unsupported_expression: the address `p + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+"q38_marked.c", line 3: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+"q38_marked.c", line 3: error #cerastes-unsupported_expression: the address `p + n` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+3 errors detected in the compilation of "q38_marked.c".
+=== q38_marked.c c++20
+"q38_marked.c", line 3: error #cerastes-unsupported_expression: the address `p + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+"q38_marked.c", line 3: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+"q38_marked.c", line 3: error #cerastes-unsupported_expression: the address `p + n` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+3 errors detected in the compilation of "q38_marked.c".
+=== q06_read_add.c c23
+"q06_read_add.c", line 3: error #cerastes-unsupported_expression: the address `p + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+1 error detected in the compilation of "q06_read_add.c".
+=== q06_read_add.c c++20
+"q06_read_add.c", line 3: error #cerastes-unsupported_expression: the address `p + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+1 error detected in the compilation of "q06_read_add.c".
+=== q09_live_add.c c23
+"q09_live_add.c", line 3: error #cerastes-unsupported_annotation: a place of a contract reached through pointer arithmetic (`(p + i)->x`, `live(p + i)`, an atom on `*(p - i)`: M8, decision 0065 items 1, 9 and 11; an atom on `*(p + i)` or `p[i]`: Part C, item 9, not built yet) is not supported by "cerastes verify" (decision 0037)
+1 error detected in the compilation of "q09_live_add.c".
+=== q09_live_add.c c++20
+"q09_live_add.c", line 3: error #cerastes-unsupported_annotation: a place of a contract reached through pointer arithmetic (`(p + i)->x`, `live(p + i)`, an atom on `*(p - i)`: M8, decision 0065 items 1, 9 and 11; an atom on `*(p + i)` or `p[i]`: Part C, item 9, not built yet) is not supported by "cerastes verify" (decision 0037)
+1 error detected in the compilation of "q09_live_add.c".
+box_lane: run 3s

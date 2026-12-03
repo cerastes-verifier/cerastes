@@ -1,0 +1,5 @@
+build/audit-X/p/x21_array_member.c c
+build/audit-X/p/x22_free_one_past.c c
+build/audit-X/p/x24_int_loop_assigned.c c
+build/audit-X/p/x25_int_loop_assigned_ret.c c
+build/audit-X/p/x07b_owning_member_ok.c c

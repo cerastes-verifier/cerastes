@@ -1,0 +1,6 @@
+exec(open("build/e2s2-lintref/tools/mut5r.py").read())
+run("CONTROL loop inv acc row: amount amt_0 -> write",79,lambda s:s.replace("amt_0)","write)"))
+run("CONTROL loop inv acc row: trigger base changed",79,lambda s:s.replace("{ loc(block_of(p_a__0), k) }","{ loc(block_of(v_a__0), k) }"))
+run("CONTROL loop inv flags row: old label renamed",81,lambda s:s.replace("old[lh_0]","old[lh_9]"))
+run("CONTROL loop inv: base block_of(p) -> block_of(v_a__0) everywhere in the row",79,lambda s:s.replace("p_a__0","v_a__0"))
+run("loop inv acc row: lo offset_of(p) -> offset_of(v_a__0) (another base in the bound only)",79,lambda s:s.replace("(offset_of(p_a__0) <= k)","(offset_of(v_a__0) <= k)"))

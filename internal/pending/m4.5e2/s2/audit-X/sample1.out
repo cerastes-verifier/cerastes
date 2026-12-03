@@ -1,0 +1,20 @@
+build/vpr: run 20261203T163200Z-bdd5115f, 16 files expected
+PASS  tests/memory/heap_loop_reassigned_free.c [c23]
+PASS  tests/memory/heap_loop_reassigned_free.c [c++20]
+PASS  tests/memory/owning_field_loop_owning_local_free.c [c23]
+PASS  tests/memory/owning_field_loop_owning_local_free.c [c++20]
+PASS  tests/memory/owning_field_loop_owning_local.c [c23]
+PASS  tests/memory/owning_field_loop_owning_local.c [c++20]
+PASS  tests/memory/owning_field_loop_owning_local_maybe_null.c [c23]
+PASS  tests/memory/owning_field_loop_owning_local_maybe_null.c [c++20]
+PASS  tests/memory/heap_loop_call_borrow.c [c23]
+PASS  tests/memory/heap_loop_call_borrow.c [c++20]
+PASS  tests/memory/heap_loop_param_block.c [c23]
+PASS  tests/memory/heap_loop_param_block.c [c++20]
+PASS  tests/memory/struct_array_loop_owner_local.c [c23]
+PASS  tests/memory/struct_array_loop_owner_local.c [c++20]
+PASS  tests/memory/struct_array_loop_heap_param.c [c23]
+PASS  tests/memory/struct_array_loop_heap_param.c [c++20]
+
+exit=0
+box_lane: run 41s

@@ -1,0 +1,4 @@
+[0/2] Re-checking globbed directories...
+[1/3] Building CXX object src/viper/CMakeFiles/cerastes-vir-selftest.dir/selftest.cpp.o
+[2/3] Linking CXX executable /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s2/build/cerastes-vir-selftest
+rc=0

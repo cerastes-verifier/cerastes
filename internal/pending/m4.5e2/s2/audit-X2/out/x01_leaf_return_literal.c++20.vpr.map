@@ -1,0 +1,78 @@
+30	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	7	6	internal check: well-formedness of the contract of `sink`
+40	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	15	10	internal check: well-formedness of the contract of `mk`
+41	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	15	10	internal check: well-formedness of the contract of `mk`
+42	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	15	10	internal check: well-formedness of the contract of `mk`
+43	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+44	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+45	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+46	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+47	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+48	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+49	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+50	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+51	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+52	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+53	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+54	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+55	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+56	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+57	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+58	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	16	5	internal check: well-formedness of the contract of `mk`
+59	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	15	10	internal check: well-formedness of the contract of `mk`
+59	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	15	10	internal check: Silicon's own check of the postcondition of `mk`
+60	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	15	10	internal check: well-formedness of the contract of `mk`
+60	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	15	10	internal check: Silicon's own check of the postcondition of `mk`
+61	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+61	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+62	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+62	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+63	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+63	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+64	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+64	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+65	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+65	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+66	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+66	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+67	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+67	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+68	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+68	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+69	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+69	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+70	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+70	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+71	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+71	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+72	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+72	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+73	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+73	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+74	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+74	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+75	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+75	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+76	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: well-formedness of the contract of `mk`
+76	postcondition.violated	internal	build/audit-X/p/x01_leaf_return_literal.c	17	5	internal check: Silicon's own check of the postcondition of `mk`
+83	assert.failed	null-dereference	build/audit-X/p/x01_leaf_return_literal.c	20	23	forms `&p[n]`, but `p` may be null
+84	assert.failed	lifetime	build/audit-X/p/x01_leaf_return_literal.c	20	23	uses `p` after the object it points to may have ended
+85	assert.failed	out-of-bounds	build/audit-X/p/x01_leaf_return_literal.c	20	23	forms `&p[n]` beyond one past the end of the object `p` points into
+86	assert.failed	lifetime	build/audit-X/p/x01_leaf_return_literal.c	20	23	uses `&p[n]` after the object it points to may have ended
+89	assert.failed[insufficient.permission]	permission	build/audit-X/p/x01_leaf_return_literal.c	20	3	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/x01_leaf_return_literal.c:17:this is the postcondition
+90	assert.failed[insufficient.permission]	permission	build/audit-X/p/x01_leaf_return_literal.c	20	3	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/x01_leaf_return_literal.c:17:this is the postcondition
+91	assert.failed[insufficient.permission]	permission	build/audit-X/p/x01_leaf_return_literal.c	20	3	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/x01_leaf_return_literal.c:17:this is the postcondition
+92	assert.failed[insufficient.permission]	permission	build/audit-X/p/x01_leaf_return_literal.c	20	3	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/x01_leaf_return_literal.c:17:this is the postcondition
+93	assert.failed	permission	build/audit-X/p/x01_leaf_return_literal.c	20	3	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/x01_leaf_return_literal.c:17:this is the postcondition
+94	assert.failed	permission	build/audit-X/p/x01_leaf_return_literal.c	20	3	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/x01_leaf_return_literal.c:17:this is the postcondition
+95	assert.failed	permission	build/audit-X/p/x01_leaf_return_literal.c	20	3	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/x01_leaf_return_literal.c:17:this is the postcondition
+96	assert.failed	permission	build/audit-X/p/x01_leaf_return_literal.c	20	3	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/x01_leaf_return_literal.c:17:this is the postcondition
+97	assert.failed	permission	build/audit-X/p/x01_leaf_return_literal.c	20	3	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/x01_leaf_return_literal.c:17:this is the postcondition
+98	assert.failed	permission	build/audit-X/p/x01_leaf_return_literal.c	20	3	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/x01_leaf_return_literal.c:17:this is the postcondition
+99	assert.failed	permission	build/audit-X/p/x01_leaf_return_literal.c	20	3	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/x01_leaf_return_literal.c:17:this is the postcondition
+100	assert.failed	internal	build/audit-X/p/x01_leaf_return_literal.c	20	3	internal check: the pointer a function returns is well-formed
+102	assert.failed	missing-return	build/audit-X/p/x01_leaf_return_literal.c	21	1	control may reach the end of `mk` without returning a value
+108	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	15	10	internal check: well-formedness of the contract of `mk (well-formedness)`
+109	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	15	10	internal check: well-formedness of the contract of `mk (well-formedness)`
+110	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	15	10	internal check: well-formedness of the contract of `mk (well-formedness)`
+111	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	15	10	internal check: well-formedness of the contract of `mk (well-formedness)`
+112	not.wellformed	internal	build/audit-X/p/x01_leaf_return_literal.c	15	10	internal check: well-formedness of the contract of `mk (well-formedness)`

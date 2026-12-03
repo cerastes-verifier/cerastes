@@ -1,0 +1,32 @@
+340
+680
+ 15:01:15 up 50 days,  2:04,  0 users,  load average: 3.22, 11.25, 27.83
+335 passed, 5 failed, 0 skipped
+
+real	22m5.379s
+user	193m58.533s
+sys	26m26.067s
+335
+FAIL  build/e2il/x1o/e1e2f_wmat_owns_owns_call_same_element_fail.vpr
+      unrecognized error: { loc(member(loc(block_of(v_v__0), offset_of(v_v__0) + 0), 1), k) } is not a valid Trigger (e1e2f_wmat_owns_owns_call_same_element_fail.vpr@174.782--174.849)
+      unrecognized error: { loc(member(loc(block_of(v_v__0), offset_of(v_v__0) + 0), 1), k) } is not a valid Trigger (e1e2f_wmat_owns_owns_call_same_element_fail.vpr@175.782--175.849)
+      missing error: expected assert:assertion.false @ L196
+FAIL  build/e2il/x1o/e1e2f_wmat_owns_owns_call_two_elements.vpr
+      expected verified, but Silicon reported errors
+        unknown:unknown @ L174: { loc(member(loc(block_of(v_v__0), offset_of(v_v__0) + 0), 1), k) } is not a valid Trigger (e1e2f_wmat_owns_owns_call_two_elements.vpr@174.782--174.849)
+        unknown:unknown @ L175: { loc(member(loc(block_of(v_v__0), offset_of(v_v__0) + 1), 1), k) } is not a valid Trigger (e1e2f_wmat_owns_owns_call_two_elements.vpr@175.782--175.849)
+FAIL  build/e2il/x1o/e1e2f_wmat_reads_reads_call.vpr
+      expected verified, but Silicon reported errors
+        unknown:unknown @ L186: { loc(member(loc(block_of(v_v__0), offset_of(v_v__0) + 0), 1), k) } is not a valid Trigger (e1e2f_wmat_reads_reads_call.vpr@186.782--186.849)
+        unknown:unknown @ L187: { loc(member(loc(block_of(v_v__0), offset_of(v_v__0) + 0), 1), k) } is not a valid Trigger (e1e2f_wmat_reads_reads_call.vpr@187.782--187.849)
+FAIL  build/e2il/x1o/e1e2f_wmat_reads_reads_call_two_elements.vpr
+      expected verified, but Silicon reported errors
+        unknown:unknown @ L186: { loc(member(loc(block_of(v_v__0), offset_of(v_v__0) + 0), 1), k) } is not a valid Trigger (e1e2f_wmat_reads_reads_call_two_elements.vpr@186.782--186.849)
+        unknown:unknown @ L187: { loc(member(loc(block_of(v_v__0), offset_of(v_v__0) + 1), 1), k) } is not a valid Trigger (e1e2f_wmat_reads_reads_call_two_elements.vpr@187.782--187.849)
+FAIL  build/e2il/x1o/e1e2f_wmat_reads_reads_call_wrong_fail.vpr
+      unrecognized error: { loc(member(loc(block_of(v_v__0), offset_of(v_v__0) + 0), 1), k) } is not a valid Trigger (e1e2f_wmat_reads_reads_call_wrong_fail.vpr@185.782--185.849)
+      unrecognized error: { loc(member(loc(block_of(v_v__0), offset_of(v_v__0) + 0), 1), k) } is not a valid Trigger (e1e2f_wmat_reads_reads_call_wrong_fail.vpr@186.782--186.849)
+      missing error: expected assert:assertion.false @ L235
+box_lane: run 1329s
+
+[exited with code 0]

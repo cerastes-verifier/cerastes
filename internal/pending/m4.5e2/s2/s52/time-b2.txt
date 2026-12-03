@@ -1,0 +1,13 @@
+ 16:22:13 up 50 days,  3:25,  0 users,  load average: 7.58, 9.87, 14.96
+cell2_time.vpr in 5.87s load=7.37
+s52_b_elem_atom.vpr in 7.58s load=7.34
+cell2_time.vpr in 5.76s load=6.76
+s52_b_elem_atom.vpr in 7.40s load=7.10
+cell2_time.vpr in 6.45s load=7.48
+s52_b_elem_atom.vpr in 8.66s load=8.08
+cell2_time.vpr in 6.23s load=7.52
+s52_b_elem_atom.vpr in 8.38s load=7.72
+cell2_time.vpr in 6.92s load=7.74
+s52_b_elem_atom.vpr in 8.99s load=14.54
+ 16:23:29 up 50 days,  3:26,  0 users,  load average: 14.54, 10.82, 14.86
+box_lane: run 80s

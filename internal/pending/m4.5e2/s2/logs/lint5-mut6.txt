@@ -1,0 +1,14 @@
+s52_e_forall_offset.vpr wf rows [166]
+s52_e_forall_offset.vpr L166 [__wf row: class read offset - c -> - c+1 (every occurrence)]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_forall_offset.vpr L166 [__wf row: class offset dropped (q0 - offset_of(p))]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_forall_offset.vpr L166 [__wf row: bound `p_n - 1` -> `p_n` in the upper bound]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_two_classes.vpr wf rows [176]
+s52_e_two_classes.vpr L176 [__wf row: class read offset - c -> - c+1 (every occurrence)]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_two_classes.vpr L176 [__wf row: class offset dropped (q0 - offset_of(p))]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_two_classes.vpr L176 [__wf row: bound `p_n - 1` -> `p_n` in the upper bound]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+base problems: 0
+L127 [binding line `t__5 := loc(block_of(a), offset_of(a) + 1)` -> `+ 2`]: NEW 0  <- CLEAN (not noticed)
+L127 [binding line -> another array local's block (v_a__0 -> t__3)]: NEW 0  <- CLEAN (not noticed)
+L127 [binding line dropped (t__5 := null)]: NEW 0  <- CLEAN (not noticed)
+L128 [count `t__6 := 2` -> 3 (the range one longer than the array)]: NEW 0  <- CLEAN (not noticed)
+box_lane: run 3s

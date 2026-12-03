@@ -1,0 +1,8 @@
+build/e2s2-x25/regen: run 20261203T155854Z-495c38d7, 7808 files expected, -j 6
+
+files expected 7808, written 7808, missing 0 (64 s at -j 6)
+box_lane: run 76s
+
+real	1m16.239s
+user	0m0.038s
+sys	0m0.023s

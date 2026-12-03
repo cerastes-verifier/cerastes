@@ -1,0 +1,86 @@
+note: tests/scalar/negative/reject_assert_shape_no_not.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_assert_shape_second_arg.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_assert_shape_third.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_enum_system.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_enum_system_use.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_global_system_const.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_noreturn_not_first.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_quick_exit_user_declared.c: runs on macos only: not run here
+note: tests/memory/negative/matrix_row_truth_const_assert_c_macos.c: runs on macos only: not run here
+note: tests/memory/negative/matrix_row_truth_const_assert_macos.cpp: runs on macos only: not run here
+note: tests/memory/negative/reject_malloc_discarded.c: runs on macos only: not run here
+note: tests/annotations/warnings/near_miss_case.cpp: a front-end test with no expected error: not run
+note: tests/annotations/warnings/near_miss_namespace.cpp: a front-end test with no expected error: not run
+tests/scalar/negative (rejected): 1030 runs, 1070 lines
+tests/memory/negative (rejected): 1391 runs, 2805 lines
+tests/vlibc/negative (rejected): 76 runs, 79 lines
+tests/annotations/negative (rejected): 0 runs, 0 lines
+tests/annotations (frontend-error): 261 runs, 277 lines
+total: 2758 runs, 4231 lines
+wrote build/e2s2-edg29o-rej.txt: 4231 lines
+DIFFERS from build/e2s2-rejected-base.txt:
+changed: tests/memory/negative/forall_reject_base_address.c [c++20]
+  - cerastes-unsupported_annotation	15
+  + cerastes-unsupported_expression	11
+  + cerastes-unsupported_expression	15
+  + cerastes-unsupported_expression	15
+changed: tests/memory/negative/forall_reject_base_address.c [c23]
+  - cerastes-unsupported_annotation	15
+  + cerastes-unsupported_expression	11
+  + cerastes-unsupported_expression	15
+  + cerastes-unsupported_expression	15
+changed: tests/memory/negative/forall_reject_base_arithmetic.c [c++20]
+  + cerastes-unsupported_expression	11
+changed: tests/memory/negative/forall_reject_base_arithmetic.c [c23]
+  + cerastes-unsupported_expression	11
+changed: tests/memory/negative/range_struct_reject_later.c [c++20]
+  - cerastes-unsupported_expression	45
+changed: tests/memory/negative/range_struct_reject_later.c [c23]
+  - cerastes-unsupported_expression	45
+changed: tests/memory/negative/reject_pure_argument_address_in_check.c [c++20]
+  - cerastes-unsupported_annotation	19
+  + cerastes-unsupported_expression	19
+  + cerastes-unsupported_expression	19
+changed: tests/memory/negative/reject_pure_argument_address_in_check.c [c23]
+  - cerastes-unsupported_annotation	19
+  + cerastes-unsupported_expression	19
+  + cerastes-unsupported_expression	19
+changed: tests/memory/negative/reject_pure_argument_address_in_contract.c [c++20]
+  - cerastes-unsupported_annotation	18
+  + cerastes-unsupported_expression	18
+  + cerastes-unsupported_expression	18
+changed: tests/memory/negative/reject_pure_argument_address_in_contract.c [c23]
+  - cerastes-unsupported_annotation	18
+  + cerastes-unsupported_expression	18
+  + cerastes-unsupported_expression	18
+MISMATCH with the header in 10 runs (the record is complete):
+  tests/memory/negative/forall_reject_base_address.c [c23]:
+      wrong diagnostic at this line: expected error cerastes-unsupported_annotation @ L15, got cerastes-unsupported_expression @ L15: a quantifier whose body has no element read indexed by the bound variable (record 0061 item 6; M8) is not supported by "cerastes verify" (decision 0012)
+      unexpected error: cerastes-unsupported_expression @ L11: an element read under a quantifier whose pointer argument is not a pointer parameter (record 0061 item 1: a base that is not a bare pointer parameter is M4.5e2's) is not supported by "cerastes verify" (decision 0012)
+      unexpected error: cerastes-unsupported_expression @ L15: the address of an array element in a contract is a read only as the operand of `p[e]`; used as a value (`&p[e]`, `p + i`, an atom on an element) it is M4.5e2's (record 0060 item 1, question 236) is not supported by "cerastes verify" (decision 0012)
+  tests/memory/negative/forall_reject_base_address.c [c++20]:
+      wrong diagnostic at this line: expected error cerastes-unsupported_annotation @ L15, got cerastes-unsupported_expression @ L15: a quantifier whose body has no element read indexed by the bound variable (record 0061 item 6; M8) is not supported by "cerastes verify" (decision 0012)
+      unexpected error: cerastes-unsupported_expression @ L11: an element read under a quantifier whose pointer argument is not a pointer parameter (record 0061 item 1: a base that is not a bare pointer parameter is M4.5e2's) is not supported by "cerastes verify" (decision 0012)
+      unexpected error: cerastes-unsupported_expression @ L15: the address of an array element in a contract is a read only as the operand of `p[e]`; used as a value (`&p[e]`, `p + i`, an atom on an element) it is M4.5e2's (record 0060 item 1, question 236) is not supported by "cerastes verify" (decision 0012)
+  tests/memory/negative/forall_reject_base_arithmetic.c [c23]:
+      unexpected error: cerastes-unsupported_expression @ L11: an element read under a quantifier whose pointer argument is not a pointer parameter (record 0061 item 1: a base that is not a bare pointer parameter is M4.5e2's) is not supported by "cerastes verify" (decision 0012)
+      unexpected error: cerastes-unsupported_expression @ L15: the address `a + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  tests/memory/negative/forall_reject_base_arithmetic.c [c++20]:
+      unexpected error: cerastes-unsupported_expression @ L11: an element read under a quantifier whose pointer argument is not a pointer parameter (record 0061 item 1: a base that is not a bare pointer parameter is M4.5e2's) is not supported by "cerastes verify" (decision 0012)
+      unexpected error: cerastes-unsupported_expression @ L15: the address `a + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  tests/memory/negative/range_struct_reject_later.c [c23]:
+      missing error: expected cerastes-unsupported_expression @ L45
+  tests/memory/negative/range_struct_reject_later.c [c++20]:
+      missing error: expected cerastes-unsupported_expression @ L45
+  tests/memory/negative/reject_pure_argument_address_in_check.c [c23]:
+      wrong diagnostic at this line: expected error cerastes-unsupported_annotation @ L19, got cerastes-unsupported_expression @ L19: argument 1 of the application of 'sum_to' is a pointer the callee's `reads` names, and is not a pointer variable that is not address-taken or a named array (record 0062 item 4: M4.5e2) is not supported by "cerastes verify" (decision 0012)
+      unexpected error: cerastes-unsupported_expression @ L19: argument 1 of the application of 'sum_to' is a pointer the callee's `reads` names, and is not a pointer variable that is not address-taken or a named array (record 0062 item 4: M4.5e2) is not supported by "cerastes verify" (decision 0012)
+  tests/memory/negative/reject_pure_argument_address_in_check.c [c++20]:
+      wrong diagnostic at this line: expected error cerastes-unsupported_annotation @ L19, got cerastes-unsupported_expression @ L19: argument 1 of the application of 'sum_to' is a pointer the callee's `reads` names, and is not a pointer variable that is not address-taken or a named array (record 0062 item 4: M4.5e2) is not supported by "cerastes verify" (decision 0012)
+      unexpected error: cerastes-unsupported_expression @ L19: argument 1 of the application of 'sum_to' is a pointer the callee's `reads` names, and is not a pointer variable that is not address-taken or a named array (record 0062 item 4: M4.5e2) is not supported by "cerastes verify" (decision 0012)
+  tests/memory/negative/reject_pure_argument_address_in_contract.c [c23]:
+      wrong diagnostic at this line: expected error cerastes-unsupported_annotation @ L18, got cerastes-unsupported_expression @ L18: argument 1 of the application of 'sum_to' is a pointer the callee's `reads` names, and is not a parameter of the function (record 0062 item 4: M4.5e2) is not supported by "cerastes verify" (decision 0012)
+      unexpected error: cerastes-unsupported_expression @ L18: the address of an array element in a contract is a read only as the operand of `p[e]`; used as a value (`&p[e]`, `p + i`, an atom on an element) it is M4.5e2's (record 0060 item 1, question 236) is not supported by "cerastes verify" (decision 0012)
+  tests/memory/negative/reject_pure_argument_address_in_contract.c [c++20]:
+      wrong diagnostic at this line: expected error cerastes-unsupported_annotation @ L18, got cerastes-unsupported_expression @ L18: argument 1 of the application of 'sum_to' is a pointer the callee's `reads` names, and is not a parameter of the function (record 0062 item 4: M4.5e2) is not supported by "cerastes verify" (decision 0012)
+      unexpected error: cerastes-unsupported_expression @ L18: the address of an array element in a contract is a read only as the operand of `p[e]`; used as a value (`&p[e]`, `p + i`, an atom on an element) it is M4.5e2's (record 0060 item 1, question 236) is not supported by "cerastes verify" (decision 0012)

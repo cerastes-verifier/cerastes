@@ -1,0 +1,24 @@
+ 16:57:20 up 50 days,  4:00,  0 users,  load average: 19.20, 17.00, 21.87
+FAIL  build/s52/cmut/m1_end_step2.vpr
+      expected verified, but Silicon reported errors
+        assert:assertion.false @ L250: Assert might fail. Assertion !(offset_of(v_q) + 2 < 0 || len(block_of(v_q)) < offset_of(v_q) + 2) might not hold. (m1_end_step2.vpr@250.12--250.88)
+        assert:assertion.false @ L252: Assert might fail. Assertion 0 <= offset_of(v_e) - offset_of(v_q) might not hold. (m1_end_step2.vpr@252.12--252.286)
+      --- output ---
+      Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+      Silicon found 2 errors in 10.05s:
+        [0] Assert might fail. Assertion !(offset_of(v_q) + 2 < 0 || len(block_of(v_q)) < offset_of(v_q) + 2) might not hold. (m1_end_step2.vpr@250.12--250.88)
+      
+        [1] Assert might fail. Assertion 0 <= offset_of(v_e) - offset_of(v_q) might not hold. (m1_end_step2.vpr@252.12--252.286)
+      
+FAIL  build/s52/cmut/m2_write_after_step.vpr
+      expected verified, but Silicon reported errors
+        assignment:insufficient.permission @ L100: Assignment might fail. There might be insufficient permission to access v_q.v_int (m2_write_after_step.vpr@100.5--100.19)
+      --- output ---
+      Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+      Silicon found 1 error in 8.29s:
+        [0] Assignment might fail. There might be insufficient permission to access v_q.v_int (m2_write_after_step.vpr@100.5--100.19)
+      
+
+0 passed, 2 failed, 0 skipped
+ 16:57:31 up 50 days,  4:00,  0 users,  load average: 20.47, 17.36, 21.94
+box_lane: run 14s

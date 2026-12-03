@@ -1,0 +1,17 @@
+diff --git a/src/viper/selftest.cpp b/src/viper/selftest.cpp
+index b47b2ac0..aa8eb81e 100644
+--- a/src/viper/selftest.cpp
++++ b/src/viper/selftest.cpp
+@@ -1642,8 +1642,10 @@ const char* harness_category(const std::string& viper_id)
+ // older cases' `fail(...)` counts are the rows that were there.  A case that expects the row names its message.
+ bool is_struct_pointer_row(const MapRow& r)
+ {
+-    return r.category == "permission" &&
+-           r.msg.find(", which may point outside the structures this function holds") != std::string::npos;
++    // the row's two messages are `passes <pointer>, which may ...` and `returns <pointer>, which may ...`: the key is the whole shape, so a later row that only holds the phrase is counted
++    static const std::string tail {", which may point outside the structures this function holds"};
++    return r.category == "permission" && (r.msg.rfind("passes ", 0U) == 0U || r.msg.rfind("returns ", 0U) == 0U) &&
++           r.msg.size() >= tail.size() && r.msg.compare(r.msg.size() - tail.size(), tail.size(), tail) == 0;
+ }
+ 
+ bool run_lowering_case(const Case& c, const std::string& dir, std::string& problem)

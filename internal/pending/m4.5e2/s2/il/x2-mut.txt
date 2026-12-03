@@ -1,0 +1,3 @@
+-    return r.category == "permission" && (r.msg.rfind("passes ", 0U) == 0U || r.msg.rfind("returns ", 0U) == 0U) &&
++    return r.category == "permission" && !(r.msg.rfind("passes ", 0U) == 0U || r.msg.rfind("returns ", 0U) == 0U) &&
+box_lane: run 2s

@@ -1,0 +1,223 @@
+=== k01_negative_const_offset.c c23
+"build/e2s2-probe25c/k01_negative_const_offset.c", line 3: error #cerastes-unsupported_annotation: `owns_range(p, n)`: a range or an element atom at an offset has no lowering yet (decision 0065 items 8 and 9; its rows, call rows, return rows and framing are the lowering's first sub-step) is not supported by "cerastes verify" (decision 0037)
+  int f(int *p, int n) CERASTES_REQUIRES(n > 3 && cerastes_owns_range(&p[-1], n)) { return 0; }
+                                                                     ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/k01_negative_const_offset.c".
+rc=2
+=== k01_negative_const_offset.c c++20
+"build/e2s2-probe25c/k01_negative_const_offset.c", line 3: error #cerastes-unsupported_annotation: `owns_range(p, n)`: a range or an element atom at an offset has no lowering yet (decision 0065 items 8 and 9; its rows, call rows, return rows and framing are the lowering's first sub-step) is not supported by "cerastes verify" (decision 0037)
+  int f(int *p, int n) CERASTES_REQUIRES(n > 3 && cerastes_owns_range(&p[-1], n)) { return 0; }
+                                                                     ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/k01_negative_const_offset.c".
+rc=2
+=== k02_negative_const_offset_add.c c23
+"build/e2s2-probe25c/k02_negative_const_offset_add.c", line 3: error #cerastes-unsupported_annotation: `owns_range(p, n)`: a range or an element atom at an offset has no lowering yet (decision 0065 items 8 and 9; its rows, call rows, return rows and framing are the lowering's first sub-step) is not supported by "cerastes verify" (decision 0037)
+  int f(int *p, int n) CERASTES_REQUIRES(n > 3 && cerastes_owns_range(p + -1, n)) { return 0; }
+                                                                     ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/k02_negative_const_offset_add.c".
+rc=2
+=== k02_negative_const_offset_add.c c++20
+"build/e2s2-probe25c/k02_negative_const_offset_add.c", line 3: error #cerastes-unsupported_annotation: `owns_range(p, n)`: a range or an element atom at an offset has no lowering yet (decision 0065 items 8 and 9; its rows, call rows, return rows and framing are the lowering's first sub-step) is not supported by "cerastes verify" (decision 0037)
+  int f(int *p, int n) CERASTES_REQUIRES(n > 3 && cerastes_owns_range(p + -1, n)) { return 0; }
+                                                                     ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/k02_negative_const_offset_add.c".
+rc=2
+=== n01_check_cond_ptr.c c23
+"build/e2s2-probe25c/n01_check_cond_ptr.c", line 5: error #cerastes-unsupported_expression: pointer arithmetic, `p + i` in the pointer argument of a quantifier or of a `pure` function's application, below the argument's own top node (`c ? p + 1 : p`, `*(p + 1)`: only `p + c` and `&p[c]` themselves are the argument: M8, decision 0065 item 10) is not supported by "cerastes verify" (decision 0012)
+   CERASTES_CHECK(cerastes_forall(nonneg, c ? q + 1 : q, 2));
+                                                ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/n01_check_cond_ptr.c".
+rc=2
+=== n01_check_cond_ptr.c c++20
+"build/e2s2-probe25c/n01_check_cond_ptr.c", line 5: error #cerastes-unsupported_expression: pointer arithmetic, `p + i` in the pointer argument of a quantifier or of a `pure` function's application, below the argument's own top node (`c ? p + 1 : p`, `*(p + 1)`: only `p + c` and `&p[c]` themselves are the argument: M8, decision 0065 item 10) is not supported by "cerastes verify" (decision 0012)
+   CERASTES_CHECK(cerastes_forall(nonneg, c ? q + 1 : q, 2));
+                                                ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/n01_check_cond_ptr.c".
+rc=2
+=== n02_check_cond_addr.c c23
+"build/e2s2-probe25c/n02_check_cond_addr.c", line 5: error #cerastes-unsupported_annotation: an element of a pointer argument of a quantifier that is not a pointer variable (not address-taken) or a named local array (a loaded pointer: M8; a structure's member: M4.5e1e2, decisions 0061 item 1 and 0065 item 10) is not supported by "cerastes verify" (decision 0037)
+   CERASTES_CHECK(cerastes_forall(nonneg, c ? &a[1] : a, 2));
+                                 ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/n02_check_cond_addr.c".
+rc=2
+=== n02_check_cond_addr.c c++20
+"build/e2s2-probe25c/n02_check_cond_addr.c", line 5: error #cerastes-unsupported_annotation: an element of a pointer argument of a quantifier that is not a pointer variable (not address-taken) or a named local array (a loaded pointer: M8; a structure's member: M4.5e1e2, decisions 0061 item 1 and 0065 item 10) is not supported by "cerastes verify" (decision 0037)
+   CERASTES_CHECK(cerastes_forall(nonneg, c ? &a[1] : a, 2));
+                                 ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/n02_check_cond_addr.c".
+rc=2
+=== n03_check_cond_addr_apply.c c23
+"build/e2s2-probe25c/n03_check_cond_addr_apply.c", line 5: error #cerastes-unsupported_annotation: a pointer argument of "sum_to", which reads through it, that is not a pointer variable (not address-taken) or a named array (`&a[1]`, `p + 1`, a loaded pointer: M4.5e2, decision 0062 item 4) is not supported by "cerastes verify" (decision 0037)
+   CERASTES_CHECK(sum_to(c ? &a[1] : a, 2) == 0);
+                         ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/n03_check_cond_addr_apply.c".
+rc=2
+=== n03_check_cond_addr_apply.c c++20
+"build/e2s2-probe25c/n03_check_cond_addr_apply.c", line 5: error #cerastes-unsupported_annotation: a pointer argument of "sum_to", which reads through it, that is not a pointer variable (not address-taken) or a named array (`&a[1]`, `p + 1`, a loaded pointer: M4.5e2, decision 0062 item 4) is not supported by "cerastes verify" (decision 0037)
+   CERASTES_CHECK(sum_to(c ? &a[1] : a, 2) == 0);
+                         ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/n03_check_cond_addr_apply.c".
+rc=2
+=== n04_check_nested_add.c c23
+"build/e2s2-probe25c/n04_check_nested_add.c", line 5: error #cerastes-unsupported_expression: pointer arithmetic, `p + i` in the pointer argument of a quantifier or of a `pure` function's application, below the argument's own top node (`c ? p + 1 : p`, `*(p + 1)`: only `p + c` and `&p[c]` themselves are the argument: M8, decision 0065 item 10) is not supported by "cerastes verify" (decision 0012)
+   CERASTES_CHECK(cerastes_forall(nonneg, (a + 1) + 1, 2));
+                                             ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/n04_check_nested_add.c".
+rc=2
+=== n04_check_nested_add.c c++20
+"build/e2s2-probe25c/n04_check_nested_add.c", line 5: error #cerastes-unsupported_expression: pointer arithmetic, `p + i` in the pointer argument of a quantifier or of a `pure` function's application, below the argument's own top node (`c ? p + 1 : p`, `*(p + 1)`: only `p + c` and `&p[c]` themselves are the argument: M8, decision 0065 item 10) is not supported by "cerastes verify" (decision 0012)
+   CERASTES_CHECK(cerastes_forall(nonneg, (a + 1) + 1, 2));
+                                             ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/n04_check_nested_add.c".
+rc=2
+=== n05_check_neg_const.c c23
+"build/e2s2-probe25c/n05_check_neg_const.c", line 3: error #cerastes-unsupported_expression: an element read under a quantifier whose pointer argument is not a pointer variable or a named local array (record 0061 item 3: `&a[1]`, `p + 1`, a loaded pointer are M4.5e2's) is not supported by "cerastes verify" (decision 0012)
+  CERASTES_PURE bool nonneg(int i, const int *a, int n) { return !(0 <= i && i < n) || a[i] >= 0; }
+                                                                                        ^
+
+"build/e2s2-probe25c/n05_check_neg_const.c", line 5: error #cerastes-unsupported_expression: a quantifier whose body has no element read indexed by the bound variable (record 0061 item 6; M8) is not supported by "cerastes verify" (decision 0012)
+   CERASTES_CHECK(cerastes_forall(nonneg, &q[-1], 2));
+                                 ^
+
+rc=2
+=== n05_check_neg_const.c c++20
+"build/e2s2-probe25c/n05_check_neg_const.c", line 3: error #cerastes-unsupported_expression: an element read under a quantifier whose pointer argument is not a pointer variable or a named local array (record 0061 item 3: `&a[1]`, `p + 1`, a loaded pointer are M4.5e2's) is not supported by "cerastes verify" (decision 0012)
+  CERASTES_PURE bool nonneg(int i, const int *a, int n) { return !(0 <= i && i < n) || a[i] >= 0; }
+                                                                                        ^
+
+"build/e2s2-probe25c/n05_check_neg_const.c", line 5: error #cerastes-unsupported_expression: a quantifier whose body has no element read indexed by the bound variable (record 0061 item 6; M8) is not supported by "cerastes verify" (decision 0012)
+   CERASTES_CHECK(cerastes_forall(nonneg, &q[-1], 2));
+                                 ^
+
+rc=2
+=== o01_owning_beside_offset.c c23
+"build/e2s2-probe25c/o01_owning_beside_offset.c", line 3: error #cerastes-unsupported_annotation: "cerastes::owning" on `p` beside `reads`, `live`, a range atom, an atom on a member, a guarded `owns` or an `owns_block` that is in one list only of `p` in its `requires` (`p` is an owning parameter: its contract already holds `p == NULL || owns(*p)`) is not supported by "cerastes verify" (decision 0037)
+  void f(CERASTES_OWNING_N(2) int *p) CERASTES_REQUIRES(cerastes_owns_range(p + 1, 2)) { (void)p; }
+         ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/o01_owning_beside_offset.c".
+rc=2
+=== o01_owning_beside_offset.c c++20
+"build/e2s2-probe25c/o01_owning_beside_offset.c", line 3: error #cerastes-unsupported_annotation: "cerastes::owning" on `p` beside `reads`, `live`, a range atom, an atom on a member, a guarded `owns` or an `owns_block` that is in one list only of `p` in its `requires` (`p` is an owning parameter: its contract already holds `p == NULL || owns(*p)`) is not supported by "cerastes verify" (decision 0037)
+  void f(CERASTES_OWNING_N(2) int *p) CERASTES_REQUIRES(cerastes_owns_range(p + 1, 2)) { (void)p; }
+         ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/o01_owning_beside_offset.c".
+rc=2
+=== o02_owning_beside_zero.c c23
+"build/e2s2-probe25c/o02_owning_beside_zero.c", line 3: error #cerastes-unsupported_annotation: `owns_range(p + 0, 2)`: a range or an element atom at an offset has no lowering yet (decision 0065 items 8 and 9; its rows, call rows, return rows and framing are the lowering's first sub-step) is not supported by "cerastes verify" (decision 0037)
+  void f(CERASTES_OWNING_N(2) int *p) CERASTES_REQUIRES(cerastes_owns_range(p + 0, 2)) { (void)p; }
+                                                                           ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/o02_owning_beside_zero.c".
+rc=2
+=== o02_owning_beside_zero.c c++20
+"build/e2s2-probe25c/o02_owning_beside_zero.c", line 3: error #cerastes-unsupported_annotation: `owns_range(p + 0, 2)`: a range or an element atom at an offset has no lowering yet (decision 0065 items 8 and 9; its rows, call rows, return rows and framing are the lowering's first sub-step) is not supported by "cerastes verify" (decision 0037)
+  void f(CERASTES_OWNING_N(2) int *p) CERASTES_REQUIRES(cerastes_owns_range(p + 0, 2)) { (void)p; }
+                                                                           ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/o02_owning_beside_zero.c".
+rc=2
+=== o03_owning_beside_elem0.c c23
+"build/e2s2-probe25c/o03_owning_beside_elem0.c", line 3: error #cerastes-unsupported_annotation: "cerastes::owning" on `p` beside `reads`, `live`, a range atom, an atom on a member, a guarded `owns` or an `owns_block` that is in one list only of `p` in its `requires` (`p` is an owning parameter: its contract already holds `p == NULL || owns(*p)`) is not supported by "cerastes verify" (decision 0037)
+  void f(CERASTES_OWNING int *p) CERASTES_REQUIRES(cerastes_owns(p[0])) { (void)p; }
+         ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/o03_owning_beside_elem0.c".
+rc=2
+=== o03_owning_beside_elem0.c c++20
+"build/e2s2-probe25c/o03_owning_beside_elem0.c", line 3: error #cerastes-unsupported_annotation: "cerastes::owning" on `p` beside `reads`, `live`, a range atom, an atom on a member, a guarded `owns` or an `owns_block` that is in one list only of `p` in its `requires` (`p` is an owning parameter: its contract already holds `p == NULL || owns(*p)`) is not supported by "cerastes verify" (decision 0037)
+  void f(CERASTES_OWNING int *p) CERASTES_REQUIRES(cerastes_owns(p[0])) { (void)p; }
+         ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/o03_owning_beside_elem0.c".
+rc=2
+=== o04_owning_n_beside_elem1.c c23
+"build/e2s2-probe25c/o04_owning_n_beside_elem1.c", line 3: error #cerastes-unsupported_annotation: "cerastes::owning" on `p` beside `reads`, `live`, a range atom, an atom on a member, a guarded `owns` or an `owns_block` that is in one list only of `p` in its `requires` (`p` is an owning parameter: its contract already holds `p == NULL || owns(*p)`) is not supported by "cerastes verify" (decision 0037)
+  void f(CERASTES_OWNING_N(2) int *p) CERASTES_REQUIRES(cerastes_owns(p[1])) { (void)p; }
+         ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/o04_owning_n_beside_elem1.c".
+rc=2
+=== o04_owning_n_beside_elem1.c c++20
+"build/e2s2-probe25c/o04_owning_n_beside_elem1.c", line 3: error #cerastes-unsupported_annotation: "cerastes::owning" on `p` beside `reads`, `live`, a range atom, an atom on a member, a guarded `owns` or an `owns_block` that is in one list only of `p` in its `requires` (`p` is an owning parameter: its contract already holds `p == NULL || owns(*p)`) is not supported by "cerastes verify" (decision 0037)
+  void f(CERASTES_OWNING_N(2) int *p) CERASTES_REQUIRES(cerastes_owns(p[1])) { (void)p; }
+         ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/o04_owning_n_beside_elem1.c".
+rc=2
+=== o05_owning_n_plain.c c23
+build/e2s2-probe25c/o05_owning_n_plain.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+rc=0
+=== o05_owning_n_plain.c c++20
+build/e2s2-probe25c/o05_owning_n_plain.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+rc=0
+=== c01_cxx_range.cpp c++20
+"build/e2s2-probe25c/c01_cxx_range.cpp", line 3: error #cerastes-unsupported_annotation: `owns_range(p + 1, n)`: a range or an element atom at an offset has no lowering yet (decision 0065 items 8 and 9; its rows, call rows, return rows and framing are the lowering's first sub-step) is not supported by "cerastes verify" (decision 0037)
+  int f(int *p, int n) CERASTES_REQUIRES(n > 2 && cerastes::owns_range(p + 1, n)) { return 0; }
+                                                                      ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/c01_cxx_range.cpp".
+rc=2
+=== c02_cxx_elem.cpp c++20
+"build/e2s2-probe25c/c02_cxx_elem.cpp", line 3: error #cerastes-unsupported_annotation: `owns(p[1])`: a range or an element atom at an offset has no lowering yet (decision 0065 items 8 and 9; its rows, call rows, return rows and framing are the lowering's first sub-step) is not supported by "cerastes verify" (decision 0037)
+  int f(int *p, int n) CERASTES_REQUIRES(n > 2 && cerastes::owns(p[1])) { return 0; }
+                                                                ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/c02_cxx_elem.cpp".
+rc=2
+=== c03_cxx_deref.cpp c++20
+"build/e2s2-probe25c/c03_cxx_deref.cpp", line 3: error #cerastes-unsupported_annotation: `owns(*(p + 1))`: a range or an element atom at an offset has no lowering yet (decision 0065 items 8 and 9; its rows, call rows, return rows and framing are the lowering's first sub-step) is not supported by "cerastes verify" (decision 0037)
+  int f(int *p, int n) CERASTES_REQUIRES(n > 2 && cerastes::owns(*(p + 1))) { return 0; }
+                                                                ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/c03_cxx_deref.cpp".
+rc=2
+=== c04_cxx_reads_const.cpp c++20
+"build/e2s2-probe25c/c04_cxx_reads_const.cpp", line 3: error #cerastes-unsupported_annotation: `reads(p[1])`: a range or an element atom at an offset has no lowering yet (decision 0065 items 8 and 9; its rows, call rows, return rows and framing are the lowering's first sub-step) is not supported by "cerastes verify" (decision 0037)
+  int f(const int *p, int n) CERASTES_REQUIRES(n > 2 && cerastes::reads(p[1])) { return p[1]; }
+                                                                       ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/c04_cxx_reads_const.cpp".
+rc=2
+=== c05_cxx_reads_range_const.cpp c++20
+"build/e2s2-probe25c/c05_cxx_reads_range_const.cpp", line 3: error #cerastes-unsupported_annotation: `reads_range(&p[1], n - 1)`: a range or an element atom at an offset has no lowering yet (decision 0065 items 8 and 9; its rows, call rows, return rows and framing are the lowering's first sub-step) is not supported by "cerastes verify" (decision 0037)
+  int f(const int *p, int n) CERASTES_REQUIRES(n > 2 && cerastes::reads_range(&p[1], n - 1)) { return 0; }
+                                                                             ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/c05_cxx_reads_range_const.cpp".
+rc=2
+=== c06_cxx_pair_differ.cpp c++20
+"build/e2s2-probe25c/c06_cxx_pair_differ.cpp", line 3: error #cerastes-unsupported_annotation: an `ensures` `owns_range(p + 2, n)` with another count or offset than the `requires` atom of that parameter (a range is returned with the count and the offset it was taken with; M8, decisions 0060 item 1 and 0065 item 8) is not supported by "cerastes verify" (decision 0037)
+  int f(int *p, int n) CERASTES_REQUIRES(n > 2 && cerastes::owns_range(p + 1, n)) CERASTES_ENSURES(cerastes::owns_range(p + 2, n)) { return 0; }
+                                                                                                                       ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/c06_cxx_pair_differ.cpp".
+rc=2
+=== c07_cxx_live.cpp c++20
+"build/e2s2-probe25c/c07_cxx_live.cpp", line 3: error #cerastes-unsupported_annotation: "cerastes::live" of an element or of a pointer at an offset (`live(p[i])`, `live(p + i)`, `live(&p[i])`: M8, decision 0065 items 1 and 9; `live(p)` states the liveness of the object `p` points into) is not supported by "cerastes verify" (decision 0037)
+  int f(int *p, int n) CERASTES_REQUIRES(n > 2 && cerastes::live(p + 1)) { return 0; }
+                                                                ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/c07_cxx_live.cpp".
+rc=2
+=== c08_cxx_deref_sub.cpp c++20
+"build/e2s2-probe25c/c08_cxx_deref_sub.cpp", line 3: error #cerastes-unsupported_annotation: "cerastes::owns" over `p - k` (a range or an element below the pointer: M8, decision 0065 items 1 and 8; write the pointer `p` and the offset as a positive `k` of `p + k`) is not supported by "cerastes verify" (decision 0037)
+  int f(int *p, int n) CERASTES_REQUIRES(n > 2 && cerastes::owns(*(p - 1))) { return 0; }
+                                                                ^
+
+1 error detected in the compilation of "build/e2s2-probe25c/c08_cxx_deref_sub.cpp".
+rc=2
+box_lane: run 17s

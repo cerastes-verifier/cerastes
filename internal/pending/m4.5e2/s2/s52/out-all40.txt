@@ -1,0 +1,45 @@
+ 17:08:28 up 50 days,  4:11,  0 users,  load average: 6.32, 9.97, 15.93
+PASS  build/s52/all40/s52_a_callee_read_below_fail.vpr
+PASS  build/s52/all40/s52_a_callee_read_below_noroom_fail.vpr
+PASS  build/s52/all40/s52_a_callee_read_past_fail.vpr
+PASS  build/s52/all40/s52_a_caller_holds_less_fail.vpr
+PASS  build/s52/all40/s52_a_caller_shape_fail.vpr
+PASS  build/s52/all40/s52_a_loop_below_fail.vpr
+PASS  build/s52/all40/s52_a_offset_range.vpr
+PASS  build/s52/all40/s52_a_partner_body_fail.vpr
+PASS  build/s52/all40/s52_a_partner_caller_fail.vpr
+PASS  build/s52/all40/s52_a_return_offset_fail.vpr
+PASS  build/s52/all40/s52_a_vacuity_fail.vpr
+PASS  build/s52/all40/s52_a_wf_read_zero_fail.vpr
+PASS  build/s52/all40/s52_b_caller_past_fail.vpr
+PASS  build/s52/all40/s52_b_elem_atom.vpr
+PASS  build/s52/all40/s52_b_read_next_fail.vpr
+PASS  build/s52/all40/s52_b_vacuity_fail.vpr
+PASS  build/s52/all40/s52_b_value_lost_fail.vpr
+PASS  build/s52/all40/s52_b_wf_read_next_fail.vpr
+PASS  build/s52/all40/s52_c_written_range.vpr
+PASS  build/s52/all40/s52_c_written_range_back_fail.vpr
+PASS  build/s52/all40/s52_c_written_range_double_fail.vpr
+PASS  build/s52/all40/s52_c_written_range_empty_write_fail.vpr
+PASS  build/s52/all40/s52_c_written_range_entry_fail.vpr
+PASS  build/s52/all40/s52_c_written_range_no_live_fail.vpr
+PASS  build/s52/all40/s52_c_written_range_reads_write_fail.vpr
+PASS  build/s52/all40/s52_c_written_range_vacuity_fail.vpr
+PASS  build/s52/all40/s52_d_inc_all.vpr
+PASS  build/s52/all40/s52_d_inc_all_offbyone_fail.vpr
+PASS  build/s52/all40/s52_d_inc_all_vacuity_fail.vpr
+PASS  build/s52/all40/s52_d_oldframe_fail.vpr
+PASS  build/s52/all40/s52_e_forall_offset.vpr
+PASS  build/s52/all40/s52_e_forall_offset_caller_fail.vpr
+PASS  build/s52/all40/s52_e_forall_offset_read_zero_fail.vpr
+PASS  build/s52/all40/s52_e_forall_offset_wf_fail.vpr
+PASS  build/s52/all40/s52_e_forall_vacuity_fail.vpr
+PASS  build/s52/all40/s52_e_two_classes.vpr
+PASS  build/s52/all40/s52_e_two_classes_caller_fail.vpr
+PASS  build/s52/all40/s52_e_two_classes_ensures_fail.vpr
+PASS  build/s52/all40/s52_e_two_classes_post_wrong_fail.vpr
+PASS  build/s52/all40/s52_e_two_classes_vacuity_fail.vpr
+
+40 passed, 0 failed, 0 skipped
+ 17:10:12 up 50 days,  4:13,  0 users,  load average: 12.95, 11.65, 15.95
+box_lane: run 107s
