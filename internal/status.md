@@ -29,7 +29,7 @@ It filed record 0065 and built three things:
 - **the new clause on the `permission` row** of a plain dereference: "…, or `p` may be one past the end of its object". This changes position maps only.
 - **pointer updates**: `p++`, `++p`, `p--`, `--p`, `p += i`, `p -= i` on every pointer place the encoder already writes, and `*p++ = v`.
 
-All three are on the branch `m4.5e2-s1`, in four local commits plus the close-out commit. Nothing is pushed. **The full check is green** on the box at Commit 4 (`CERASTES_LONG=1`, 32 jobs, 1 h 14 min): 18,978 tests passed, 0 failed, 12 skipped, the long tier included; the Viper lint and the VIR self-test are clean.
+All three are on the branch `m4.5e2-s1`: four commits, the close-out `7e39d4bc` and a corrections commit after it. Nothing is pushed. **The full check is green** on the box at Commit 4 (`CERASTES_LONG=1`, 32 jobs, 1 h 14 min): 18,978 tests passed, 0 failed, 12 skipped, the long tier included; the Viper lint and the VIR self-test are clean.
 
 **Soundness.** Four audit rounds (A, A2, B and B2) found nothing blocking, and no wrong program that verifies is known.
 - Round B asked whether a block can be leaked without a report when an owner is stepped to an interior pointer through an alias and a loop follows. Short read B2 settled it: no missed leak (question 485).
@@ -44,6 +44,7 @@ All three are on the branch `m4.5e2-s1`, in four local commits plus the close-ou
 - **For your review, no decision waiting:**
   - question 485, written out in full: why an owner moved through an alias cannot hide a leak in a loop;
   - the advisor's answers 468 to 486;
+  - question 455's answer against what was built. You answered "Keep" to text that said a stepped owner is reported as `permission`. As built, an owning local, cell, global or local structure's member reports `leak` at the step, and only a member reached through a pointer reports `permission`. Both are reported at the step's line, so both fail closed. Record 0065 item 6 has the detail.
   - the one `expect:` row of a committed test that changed: `ptr_arith_add_null.c`'s `lifetime` row, dropped with the contract its program gained in Commit 4. §8 explains it under invariant 1.
 - **Before you merge:** your typo fix in the main checkout's `internal/handoff.md` ("problematic") is carried in the branch. Discard the local edit first (handoff §2, step 1), or the merge stops on it.
 - **The cleanup script**, `internal/pending/m4.5e2/s1/cleanup.sh`. It lists by explicit path or name what this session and earlier ones leave and no later session needs: worktrees, refs, box directories and Docker containers. Running it is your decision; it deletes nothing that is live.
@@ -85,11 +86,12 @@ All three are on the branch `m4.5e2-s1`, in four local commits plus the close-ou
      - under `--strict-init`, a marked local, global or member stepped by name (475, narrowed by 482).
    - The bound row's words for the `Add`/`Sub` forms say "before the start or beyond one past the end" (question 486).
    - Also: 36 Part B test files, the pins round B and short read B2 asked for (the alias, loop, `main` and `?:` copy pins, 12 files, the slowest 82 s), the doc example `memory/pointer_step.c`, the record amendments, `internal/encoding.md`, and `check.sh`'s `VIR_CASES_MIN` raised from 3,644 to 3,725.
-5. The close-out commit (the branch tip): this entry, the handoff, `internal/pending/m4.5e2/s1/` (the session's reports, probes and logs) and the cleanup script.
+5. `7e39d4bc`, the close-out: this entry, the handoff, `internal/pending/m4.5e2/s1/` (the session's reports, probes and logs) and the cleanup script.
+6. A corrections commit after it, documents only. It fixes statements of the close-out the advisor found wrong or missing: the hours, the commit counts, item 18's status, the note on 455, the full check's commands for a cold start, and the box's quota.
 
 **Not done:**
 - Parts X, C, D, E and H1 to H4: sessions 2 to 6 by the plan's section 9.
-- Record 0065 is accepted for items 2 to 6 and 18 as built; the other items stay "filed".
+- Record 0065 is accepted for items 2 to 6 and for item 1's rows of those forms. Item 18 is amended (question 485) and stays filed: it is Part H1's. The other items stay "filed".
 - `plan.md`'s Done row waits for H4.
 
 **Sizes and hours** (the plan's section 1 and section 9):
@@ -104,8 +106,8 @@ All three are on the branch `m4.5e2-s1`, in four local commits plus the close-ou
   - Part A to Commit 2: 2 h 55 min (3.5).
   - Flips P (Commit 3, beside Part B): 45 min.
   - Part B to Commit 4: 3 h 04 min from Commit 2, with Flips P's commit inside it (2.5).
-  - Close-out: about 2 h 10 min, the full check's 1 h 14 min included (3).
-  - Total: about 9 h 20 min, 16:35 to about 01:55 UTC.
+  - Close-out: 1 h 58 min to the close-out commit, the full check's 1 h 14 min included (3).
+  - Total: 9 h 09 min, 16:35 to 01:44 UTC. The corrections commit took about 15 minutes more.
 - **The split.** Session 1 closed at Commit 4, the plan's split point 1. That was not by hours alone.
   - At Commit 4, 7 h 11 min were used. Part X's estimate is 1.5 h and the close-out's 3 h, so 11 h 41 min in all, under twelve. By section 9's rule alone, Part X would have started.
   - It did not, because of question 465: "question 343's row is the first part of the second session, not of the first". You answered "Ok".
@@ -206,7 +208,13 @@ All three are on the branch `m4.5e2-s1`, in four local commits plus the close-ou
 
 **Runs outside section 4's table:** deviations 1, 2, 4, 9, 14 and 15 above. Also the extra runs the audits asked for: the pins of rounds A, B and B2, and the timed runs of `cg3` and `md` alone.
 
-**Advisor calls:** eight before the close-out commit. They were the check that it answers, checkpoint 1, four batches of questions (calls 3 to 6), checkpoint 3 (the split), and checkpoint 5.
+**Advisor calls:** nine:
+- the check that it answers;
+- checkpoint 1;
+- four batches of questions (calls 3 to 6);
+- checkpoint 3 (the split);
+- checkpoint 5;
+- the review of the close-out commit, which led to the corrections commit.
 
 **Surprises:**
 - **The lint needed no change.** Every Part A and Part B row lints clean on its real text. The plan had budgeted 150 to 400 lines.

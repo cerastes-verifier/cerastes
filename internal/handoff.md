@@ -6,7 +6,7 @@ The next session reads this file after `CLAUDE.md`. **It is an execution session
 everything specific to the row: the ensemble, the method, the box rule and the test budget, the survey facts,
 the parts with their owners and proofs, the Flips and each agent's briefing. **Record 0065 exists now**
 (`internal/decisions/0065-pointer-arithmetic-and-heap-arrays.md`): it is the plan's section 7 as filed and
-amended by session 1, accepted for items 2 to 6 and 18 as built. Where the record and the plan's section 7
+amended by session 1, accepted for items 2 to 6 (and item 1's rows of those forms) as built; item 18 is amended and stays filed (Part H1's). Where the record and the plan's section 7
 differ, the record is newer. `internal/status.md` has session 1's entry first. This file adds what a cold start
 would otherwise have to rediscover, and holds only what is live (owner, 2026-10-26).
 
@@ -26,9 +26,10 @@ keeps its origin in brackets. Session plans approved from M4.5b1a on are in `.cl
 ## 1. State
 
 - **Git.** Local `main` is `b9a35f5c` (the owner's inline answers to 450 to 465, on top of the planning commit
-  `da4264a8`, which the owner pushed: `origin/main` is `da4264a8`, and `b9a35f5c` is local, not pushed). **The branch `m4.5e2-s1` holds session 1's work, five
+  `da4264a8`, which the owner pushed: `origin/main` is `da4264a8`, and `b9a35f5c` is local, not pushed). **The branch `m4.5e2-s1` holds session 1's work, six
   commits on top of `b9a35f5c`:** `b1344a78` (record 0065 filed), `10c2f460` (Part A), `fbe80ecf` (Flips P),
-  `f9774f1b` (Part B) and the close-out commit, the branch's tip (status, this file, `internal/pending/m4.5e2/s1/`). Merging it
+  `f9774f1b` (Part B), `7e39d4bc` (the close-out: status, this file, `internal/pending/m4.5e2/s1/`) and a corrections
+  commit of the close-out's documents, the branch's tip. Merging it
   into `main` is a fast-forward. Nothing is pushed. **The branch `m4.5e2-s2` and the worktree
   `.claude/worktrees/m4.5e2-s2` were made from that tip for session 2** (source only: the submodules need
   `git submodule update --init --recursive --reference` against the main checkout's stores, as session 1 did).
@@ -67,14 +68,15 @@ keeps its origin in brackets. Session plans approved from M4.5b1a on are in `.cl
   `16a15583`, audit `54578a0a`). **The full check's container is
   `cerastes-fullcheck-ubuntu-26.04`** (the owner asked for a descriptive name; it replaced
   `cerastes-s8-ubuntu-26.04`, which the owner removed on 2026-12-02) over `~/cerastes-s8/p-ubuntu-26.04`. The
-  box's quota: 146 GB used after the owner's cleanup of 2026-12-02 (it had reached 298 GB of 290 GB soft).
+  box's quota: 172 GB used at 01:42 UTC on 2026-12-03, after session 1's removals (it had reached 298 GB of 290 GB
+  soft before the owner's cleanup of 2026-12-02).
   The box's own clock reads UTC+1.
 - **CI:** recorded only (question 176, the owner's). **vlibc** `6e41fbe` (Part H4 changes its header), **vlibm**
   `1e6982e`, the website and **the EDG pin** `f0ed5525af` are unchanged.
 
 ## 2. Owner steps
 
-1. **Merge `m4.5e2-s1` into `main` and push** (a fast-forward of five commits on `b9a35f5c`). Never reset or
+1. **Merge `m4.5e2-s1` into `main` and push** (a fast-forward of six commits on `b9a35f5c`). Never reset or
    rebase. **Your typo fix in the main checkout's `internal/handoff.md`** ("problematic" in §8, uncommitted there)
    **is carried in the branch:** discard the local edit (`git checkout -- internal/handoff.md` in the main
    checkout) before the merge, or the merge stops on it. **If the git client auto-stashes on a merge or a pull, commit or discard any edit in the main
@@ -86,8 +88,9 @@ keeps its origin in brackets. Session plans approved from M4.5b1a on are in `.cl
 3. **Answer, when convenient, the four questions of §8's last subsection** (453, 454, 460, 462), written out in
    full with their options as you asked on 2026-12-02. None blocks session 2; 460 is needed before session 3
    (Part D), 453 and 454 before session 4 (Part H1). Each is fail closed either way and has a recommended default.
-4. **Review, when convenient, the questions settled with the advisor in session 1** (468 to 486, §8); each
-   stands unless you write otherwise.
+4. **Review, when convenient, the questions settled with the advisor in session 1** (468 to 486, §8), and the
+   two review items at the end of §8's last subsection (455: what a stepped owner reports against your "Keep"; 485:
+   why an alias-moved owner cannot hide a leak in a loop); each stands unless you write otherwise.
 5. **Run, if you agree, `internal/pending/m4.5e2/s1/cleanup.sh`** (a dry run by default; `--run` to act;
    `--optional` adds S8's CI rehearsal profiles). It removes, by explicit path and name, what earlier sessions
    left and no later session needs: ten worktrees and four merged branches of M4.5e1e2, 810 temporary refs, seven
@@ -140,6 +143,18 @@ note names a session worktree's `build/` directory, in a worktree that may be go
 - **At each session's end** (the owner, 2026-12-02): remove what the session made and no one needs (lane
   outputs, bundles, containers, temporary refs, worktrees) or hand the owner a script with explicit paths and
   names; containers get descriptive names [session 1].
+- **The full check, as session 1 ran it** (`~/cerastes-s8/run.sh check` names the removed container
+  `cerastes-s8-<profile>` and does not work any more). On the Mac: `git bundle create <file> <ref>` of the commit;
+  `scp` it to `~/cerastes-s8/`. On the box: `git -C ~/cerastes-s8/p-ubuntu-26.04 fetch -q ~/cerastes-s8/<file>
+  "<ref>:refs/remotes/bundle/<name>"`, `git -C ~/cerastes-s8/p-ubuntu-26.04 checkout -q -f --detach
+  refs/remotes/bundle/<name>`, then check that `rev-parse HEAD` is the commit, that `status --short
+  --untracked-files=no` is empty and that `submodule status` shows the pins; then, detached so that a dropped ssh
+  cannot stop it, `docker exec -d -e CERASTES_LONG=1 -e CERASTES_JOBS=32 cerastes-fullcheck-ubuntu-26.04 bash -c
+  "cd /work/cerastes && scripts/check.sh > check-<name>.log 2>&1; echo \$? > check-<name>.exit"` (24 jobs outside the
+  window, every lane idle), and wait for the exit file. **Accept only** exit 0 with both `check.sh: all green` and
+  `check.sh: long tier: ran (CERASTES_LONG=1)` in the log. Session 1's run took 1 h 14 min at 32 jobs [session 1].
+- **An owner given another pointer's interior value** (`o = q + 1`, `o = q - 1` with `o` owning) was not run in
+  session 1; Part H1's owner tests pin it beside `o = &q[1]` [session 1, the advisor's close-out review].
 - **What session 1 deferred** is in `plan.md`: S9's row (the copy forms above; a global array of `int` beside a
   structure with an array member, the type witness's gap; a dropped row the lint does not notice), M4.8's row
   (refusing `&q` of a marked local under `--strict-init`, question 482; value rows at alias stores into owners,
@@ -856,7 +871,7 @@ section 10)
 - **`check.sh` once, at the end, after the last code change** (owner, 2026-11-09: "Since each run of check.sh now
   takes hours we should change our future work to run it less"; targeted runs and the neutrality regeneration
   before it), **on the x86-64 box only, never the Mac** (owner, 2026-11-09: "limit to just the linux because it's
-  much faster, and doesn't lock up the local machine"): the branch as a git bundle into S8's `ubuntu-26.04`
+  much faster, and doesn't lock up the local machine"): the branch as a git bundle into the full check's directory (commands: §3, "M4.5e2's later sessions"), not S8's `ubuntu-26.04`
   container, `~/cerastes-s8/p-ubuntu-26.04`, then `scripts/check.sh` there. Every other test run is on the box too
   (owner, 2026-11-24; §6): the Mac builds to compile.
 - **A test budget** (owner, 2026-11-25: "I believe a wasteful amount of testing is occuring and these sessions are
@@ -1625,7 +1640,7 @@ by the session that touches each; the two quantifier-argument diagnostics say M8
 
 ### The planner's defaults 450 to 465, with the owner's inline answers (2026-12-02)
 
-**Answered** inline in the main checkout on 2026-12-02 and committed as written (`b9a35f5c`). How session 1 acted on them: **451** "Decide in M4.5f1": pointer arithmetic, differences and orderings in a `pure` body are rejected with the home M4.5f1 (record 0065 items 1 and 7; `plan.md`'s M4.5f1 row); **453, 454, 460 and 462** are asked again in full, with their options, in the last subsection (the owner's closing note); **458** "Keep for now, but we should address this later": C++'s `null + 0` stays reported (question 481); **455** "Keep": as built, the report of a stepped owner differs from 455's text, which said `permission`: for an owning local, a cell, a global and a local structure's member the first row to fail at the step is the owner's ending row, `leak` (the block it held is lost), and for an owning member reached through a pointer it is the value row, `permission` (record 0065 item 6, one fault one report); `o = q + 1` is the same assignment of the same node as `o = &q[1]` and takes the same owner rows; `owns_block(&p[i])` stays rejected; **17** and **18**: nothing changed; every other default stands as the owner answered. The text below is as it was asked.
+**Answered** inline in the main checkout on 2026-12-02 and committed as written (`b9a35f5c`). How session 1 acted on them: **451** "Decide in M4.5f1": pointer arithmetic, differences and orderings in a `pure` body are rejected with the home M4.5f1 (record 0065 items 1 and 7; `plan.md`'s M4.5f1 row); **453, 454, 460 and 462** are asked again in full, with their options, in the last subsection (the owner's closing note); **458** "Keep for now, but we should address this later": C++'s `null + 0` stays reported (question 481); **455** "Keep": as built, the report of a stepped owner differs from 455's text, which said `permission`: for an owning local, a cell, a global and a local structure's member the first row to fail at the step is the owner's ending row, `leak` (the block it held is lost), and for an owning member reached through a pointer it is the value row, `permission` (record 0065 item 6, one fault one report); what `o = q + 1` (an owner given another pointer's interior value) reports was not run this session (an assignment of an `ElemAddr` of form `Add`, where `o = &q[1]` is one of form `Subscript`; to be pinned with Part H1's owner tests: §3); `owns_block(&p[i])` stays rejected; **17** and **18**: nothing changed; every other default stands as the owner answered. The text below is as it was asked.
 
 Each says first whether the matter is fail closed or unsound. **None is unsound; none blocks the first
 execution session.** They are the planner's defaults (450 to 465; the plan's section 15 has the same list);
@@ -2004,6 +2019,10 @@ pointer inside an array (there was no `q++` or `q = q + 1`). Existing loops that
 
 Fail closed either way: each option only decides which correct loops verify without help from the user, and
 none can make a wrong program verify (the `WF` fact is true of every pointer the encoder forms).
+
+#### 455 — for your review: what a stepped owner reports, against your "Keep" (fail closed either way; no decision is waiting)
+
+Question 455 said that an owner never holds an interior pointer, and that a store of `p + 1` into an owning pointer and a step of one (`p++`) are reported as `permission`. You answered "Keep". **As built, the category differs for most owners.** For an owning local, a cell, a global and a local structure's member, the first row to fail at the step is the owner's *ending* row, `leak`, because the block the owner held is lost by the step. That row comes before the value row, so the program gets one report, at the step's line. For an owning member reached through a pointer (`p->q++`) there is no ending row, and the report is the value row, `permission`. Either way the wrong program is reported at the line of the step; only the category's name differs from what 455 said (record 0065 item 6). **Options:** (1) keep as built (recommended: the report names the real loss, a block nobody owns); (2) make every stepped owner report `permission` first, which needs the order of the owner rows the lowering writes at an assignment changed, and so, likely, the Viper of existing owner programs (to be measured; a flip of its own commit).
 
 #### 485 — for your review: why an owner moved through an alias cannot hide a leak in a loop (fail closed: no missed leak was found; no decision is waiting; it matters again in Part H1, session 4)
 
