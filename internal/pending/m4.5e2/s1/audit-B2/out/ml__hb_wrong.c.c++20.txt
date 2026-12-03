@@ -1,0 +1,5 @@
+"ml__hb_wrong.c", line 35: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+ml__hb_wrong.c:43: error: permission: calls `buf_destroy`, which needs to own the whole allocation `p->q` points to, without owning it

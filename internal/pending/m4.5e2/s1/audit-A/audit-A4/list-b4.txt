@@ -1,0 +1,10 @@
+build/audit-A/b4/o_free_sub_ok.c c23
+build/audit-A/b4/o_free_sub_ok.c c++20
+build/audit-A/b4/o_owning_assign_plus.c c23
+build/audit-A/b4/o_owning_assign_plus.c c++20
+build/audit-A/b4/o_owning_back.c c23
+build/audit-A/b4/o_owning_back.c c++20
+build/audit-A/b4/o_owning_global.c c23
+build/audit-A/b4/o_owning_global.c c++20
+build/audit-A/b4/o_owning_init_plus.c c23
+build/audit-A/b4/o_owning_init_plus.c c++20

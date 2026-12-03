@@ -1,0 +1,2 @@
+build/audit-A2/w26_elem_addr_plus.c:7: error: out-of-bounds: forms `(&gm[0][2]) + 2` beyond one past the end of the object `&gm[0][2]` points into
+rc=1 time=9s

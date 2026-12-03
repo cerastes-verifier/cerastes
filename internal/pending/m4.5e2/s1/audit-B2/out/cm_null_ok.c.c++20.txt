@@ -1,0 +1,9 @@
+"cm_null_ok.c", line 22: warning #177-D: variable "in" was declared but never referenced
+    int *in = start + 1;
+         ^
+
+"cm_null_ok.c", line 23: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+cm_null_ok.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

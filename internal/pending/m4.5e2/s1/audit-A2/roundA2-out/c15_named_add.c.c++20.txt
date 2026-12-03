@@ -1,0 +1,6 @@
+"build/audit-A2/c15_named_add.c", line 6: error #cerastes-unsupported_expression: a whole-structure copy, with an array member, from a pointer formed by arithmetic, `*(q + k)` or `*(q - k)` (M8, decision 0065 item 2) is not supported by "cerastes verify" (decision 0012)
+    struct Q t = *(v + 1);
+               ^
+
+1 error detected in the compilation of "build/audit-A2/c15_named_add.c".
+rc=2 time=0s

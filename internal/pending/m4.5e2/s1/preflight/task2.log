@@ -1,0 +1,44 @@
+
+#### 1a regen_vpr.py --out build/e2-c4-regen (default selection)
+exit 0 (38s)
+build/e2-c4-regen: run 20261203T001531Z-495c38d7, 7808 files expected, -j 32
+
+files expected 7808, written 7808, missing 0 (28 s at -j 32)
+
+#### 1b vprdiff.py build/e2-jb2-regen build/e2-c4-regen
+exit 1
+10 build/e2-c4-vprdiff.txt
+24 entries only in new (new tests; not compared, see --strict-new)
+compared 7808 entries (7784 in both): 7780 identical, 4 differences
+
+UNEXPECTED (4):
+  tests/memory/negative/ptr_arith_add_null.c.c++20: differs: vpr and vpr.map
+  tests/memory/negative/ptr_arith_add_null.c.c23: differs: vpr and vpr.map
+  tests/memory/ptr_step_seq_call.c.c++20: differs: vpr and vpr.map
+  tests/memory/ptr_step_seq_call.c.c23: differs: vpr and vpr.map
+
+0 allowed, 4 unexpected
+
+#### 1c lint_viper.py build/e2-c4-regen
+exit 0 (319s)
+lint_viper: 7808 files clean (run 20261203T001531Z-495c38d7)
+
+#### 2 VIR cases e2a_ e2b_ through the harness
+files 162 cases 81
+exit 0 (20s)
+PASS  build/e2-c4-vir-e2/e2b_trap9_walk_one_too_far_fail.vpr
+PASS  build/e2-c4-vir-e2/e2b_trap9_walk_the_array.vpr
+
+81 passed, 0 failed, 0 skipped
+
+#### 3 rejections.py build/e2-c4-rej.txt --base build/e2-jb2-rej.txt
+exit 0 (14s)
+tests/scalar/negative (rejected): 1030 runs, 1070 lines
+tests/memory/negative (rejected): 1391 runs, 2795 lines
+tests/vlibc/negative (rejected): 76 runs, 79 lines
+tests/annotations/negative (rejected): 0 runs, 0 lines
+tests/annotations (frontend-error): 261 runs, 277 lines
+total: 2758 runs, 4221 lines
+wrote build/e2-c4-rej.txt: 4221 lines
+identical to build/e2-jb2-rej.txt
+TOTAL 391s

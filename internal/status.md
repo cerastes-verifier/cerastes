@@ -19,7 +19,218 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 42880a1:internal/status.md`, the third session of its continuation's
 `git show cd6ffb4:internal/status.md`, and the fourth session of its continuation's
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
-2026-12-01) are `git show 9b785a0a:internal/status.md`.
+2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`.
+
+## M4.5e2, session 1 (2026-12-02/03): pointer arithmetic in code (Part A), the `*p` row's new clause (Flips P) and pointer updates (Part B); record 0065 filed; four commits and the close-out; the full check green on the box (18,978 tests passed, 0 failed); closed at split point 1; session 2 of M4.5e2 starts from Part X
+
+**What a reader needs first.** This was the first execution session of M4.5e2 (`.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md`).
+It filed record 0065 and built three things:
+- **pointer arithmetic in code**: `p + i`, `p - i`, `*(p ± i)`, `p - q`, and `<`, `<=`, `>`, `>=` on pointers;
+- **the new clause on the `permission` row** of a plain dereference: "…, or `p` may be one past the end of its object". This changes position maps only.
+- **pointer updates**: `p++`, `++p`, `p--`, `--p`, `p += i`, `p -= i` on every pointer place the encoder already writes, and `*p++ = v`.
+
+All three are on the branch `m4.5e2-s1`, in four local commits plus the close-out commit. Nothing is pushed. **The full check is green** on the box at Commit 4 (`CERASTES_LONG=1`, 32 jobs, 1 h 14 min): 18,978 tests passed, 0 failed, 12 skipped, the long tier included; the Viper lint and the VIR self-test are clean.
+
+**Soundness.** Four audit rounds (A, A2, B and B2) found nothing blocking, and no wrong program that verifies is known.
+- Round B asked whether a block can be leaked without a report when an owner is stepped to an interior pointer through an alias and a loop follows. Short read B2 settled it: no missed leak (question 485).
+- The session closed at the plan's split point 1. Part X is next and has not started.
+
+**Sessions used against planned** (`plan.md`, "Against depth", rule 3): **1 of 5** (likely 6 to 7). The plan expected session 1 to be Step 0, A and B, and that is what it did.
+
+**What the owner is asked** (handoff §8, last subsection; each is written out in full with its options, as you asked on 2026-12-02):
+- **Four questions you answered inline, re-asked in full:** 453 (`calloc`'s zero facts), 454 (`free`'s form; the paper you pointed to is summarised there), 460 (the fact a walking pointer needs in a loop) and 462 (sorting in M4.5e2).
+  - None blocks session 2. 460 is Part D's (session 3); 453 and 454 are H1's (session 4); 462 concerns the row's close.
+  - Each is fail closed either way, and each has a recommended default.
+- **For your review, no decision waiting:**
+  - question 485, written out in full: why an owner moved through an alias cannot hide a leak in a loop;
+  - the advisor's answers 468 to 486;
+  - the one `expect:` row of a committed test that changed: `ptr_arith_add_null.c`'s `lifetime` row, dropped with the contract its program gained in Commit 4. §8 explains it under invariant 1.
+- **Before you merge:** your typo fix in the main checkout's `internal/handoff.md` ("problematic") is carried in the branch. Discard the local edit first (handoff §2, step 1), or the merge stops on it.
+- **The cleanup script**, `internal/pending/m4.5e2/s1/cleanup.sh`. It lists by explicit path or name what this session and earlier ones leave and no later session needs: worktrees, refs, box directories and Docker containers. Running it is your decision; it deletes nothing that is live.
+
+**Done** (local commits on `m4.5e2-s1`, no Claude trailer):
+1. `b1344a78`, Commit 1: record 0065 filed from the plan's section 7, revised by probe P86 and spike S51 and by the advisor's checkpoint 1. Also in it:
+   - `internal/il-inventory.md`'s chapter "M4.5e2";
+   - spike S51's 40 Viper fixtures (`tests/viper-smoke/memory/s51_*.vpr`);
+   - eight staging pins;
+   - `plan.md`'s move of the pure-body form to M4.5f1's row (your answer 451).
+2. `10c2f460`, Commit 2: Part A (record 0065 items 2 to 5).
+   - In VIR, `ElemAddr` gains a form (`Subscript`, `Add`, `Sub`) and there is a new `PtrDiff` node.
+   - Rows: null, lifetime and an `out-of-bounds` row for `p ± i`, with one past the end allowed. `lifetime`, `pointer-comparison` ("may not point into one object") and `overflow` for `p - q`. `lifetime` and `pointer-comparison` for the orderings.
+   - In the encoder, the gate `kPointerArithmetic` opens in code only (the annotations are Part C's).
+   - Rejected, each with its home in record 0065 item 1's table:
+     - the folded integer forms over addresses;
+     - row-pointer arithmetic (M8; question 479);
+     - arithmetic on `void *` and on function pointers (M8);
+     - the pure body (M4.5f1; question 451);
+     - an ordering against a null constant (item 5);
+     - a structure copy whose source is formed by `+`/`-` and has an array leaf (question 480).
+   - Flips A as pre-approved, except the C++ file `global_address_arith_cpp.cpp` (below).
+   - 44 test files and four doc examples; the `memory.adoc` section "Pointer arithmetic" and the error-messages paragraphs.
+   - `run_tests.py` allows EDG's #170-D (`pointer_outside_base_object`) beside an `out-of-bounds` row (question 480).
+   - Part B's encoder half went into this commit behind its closed gate (`kPointerUpdates` false).
+3. `fbe80ecf`, Commit 3: Flips P (record 0065 item 3; your answer 447).
+   - The clause is keyed on the VIR node: a place reached by dereferencing a pointer value with no bound row before it. `p[i]` places and places reached by name keep their text.
+   - No `.vpr` line changed over 7,708 regenerated programs and 3,698 VIR self-test cases.
+   - The maps of 2,849 regenerated programs and 562 self-test cases changed, every line explained by the inverse rule.
+   - The tutorial's and the reference's console blocks were updated, and 21 lines of lint test data.
+4. `f9774f1b`, Commit 4: Part B (record 0065 item 6) and the session's close-out.
+   - Every update kind is built as an `Assign`, `AssignE`, `Store` or `StoreE` through `compound_value`'s pointer arm (trap 6), so `assigned_params` and `--strict-init` see it.
+   - The new value carries Part A's rows.
+   - A stepped owner is reported: `leak` at the step for a local, a cell, a global and a local structure's member; `permission` for a member reached through a pointer.
+   - Rejected:
+     - `*p++ = *p` and kin (`unsequenced_modification`, both modes; question 470);
+     - C++'s `bool += p` (472);
+     - updates of `void *`, function pointers and row pointers;
+     - under `--strict-init`, a marked local, global or member stepped by name (475, narrowed by 482).
+   - The bound row's words for the `Add`/`Sub` forms say "before the start or beyond one past the end" (question 486).
+   - Also: 36 Part B test files, the pins round B and short read B2 asked for (the alias, loop, `main` and `?:` copy pins, 12 files, the slowest 82 s), the doc example `memory/pointer_step.c`, the record amendments, `internal/encoding.md`, and `check.sh`'s `VIR_CASES_MIN` raised from 3,644 to 3,725.
+5. The close-out commit (the branch tip): this entry, the handoff, `internal/pending/m4.5e2/s1/` (the session's reports, probes and logs) and the cleanup script.
+
+**Not done:**
+- Parts X, C, D, E and H1 to H4: sessions 2 to 6 by the plan's section 9.
+- Record 0065 is accepted for items 2 to 6 and 18 as built; the other items stay "filed".
+- `plan.md`'s Done row waits for H4.
+
+**Sizes and hours** (the plan's section 1 and section 9):
+- `src/` and `include/` without the self-test cases: **+1,082 −134**, against Parts A and B's 1,000 to 1,800.
+  - Commit 2: +1,011 −127, with Part B's encoder half (about +117).
+  - Flips P: +33 −4.
+  - Commit 4: +48 −13.
+- The VIR self-test cases: +2,017.
+- The lint: **0 lines**, against 150 to 400 estimated. `scripts/lint_viper.py` is byte for byte unchanged all session (md5 `aa1469078ea236105ae3cf3144f5f195`): the current lint accepts every new row on its real text, so no lint audit round was owed.
+- Hours from 16:35 UTC, against the plan's estimates:
+  - Step 0 and Commit 1: 1 h 12 min (estimate 2).
+  - Part A to Commit 2: 2 h 55 min (3.5).
+  - Flips P (Commit 3, beside Part B): 45 min.
+  - Part B to Commit 4: 3 h 04 min from Commit 2, with Flips P's commit inside it (2.5).
+  - Close-out: about 2 h 10 min, the full check's 1 h 14 min included (3).
+  - Total: about 9 h 20 min, 16:35 to about 01:55 UTC.
+- **The split.** Session 1 closed at Commit 4, the plan's split point 1. That was not by hours alone.
+  - At Commit 4, 7 h 11 min were used. Part X's estimate is 1.5 h and the close-out's 3 h, so 11 h 41 min in all, under twelve. By section 9's rule alone, Part X would have started.
+  - It did not, because of question 465: "question 343's row is the first part of the second session, not of the first". You answered "Ok".
+  - Flips X also re-runs every test whose Viper it changes, and that run belongs inside the box's window together with the full check.
+  - The advisor confirmed the close at checkpoint 3 (23:29 UTC).
+
+**The acceptance runs** (all on Commit 4, `f9774f1b`):
+- **The session's 152 new or changed test files, once on the Mac** (107 in `tests/memory`, 40 S51 fixtures, 5 doc examples; 3 min 36 s): **412 passed, 0 failed**. Native compiles: Apple clang 79 and GCC 79.
+- **The preflight on the box** (lane `work`, inside the window; `build/m4.5e2/preflight/`): every step of `check.sh` but `tests` exited 0.
+  - The cheap checks: `shellcheck`, `format.sh --check` (98 files), `py_compile`, 6,972 test headers, 397 doc examples, `mutate.py --validate` (12,864 mutants), the EDG configuration, the vlibc headers.
+  - The eight harness self-tests: `run_tests` 1,288, `lint_viper` 1,490, `walker_oracle` 79 and the rest.
+  - The VIR self-test: 3,725 lowering and 640 rejection cases, 0 problems, all 3,725 lint clean.
+  - The walker oracle (136 goldens) and the docs, built with `--html` checked.
+  - At advisor checkpoint 5's request, the three items the first briefing left out:
+    - The regeneration of all 7,808 programs against `e2-jb2`'s: only the two test files changed since then and the 12 new pins differ. All 7,808 lint clean.
+    - The session's 81 VIR cases through the harness: 81 passed.
+    - `rejections.py --base`: identical to `e2-jb2`'s.
+- **The full check** on the box, once, after the last code change (`CERASTES_LONG=1 CERASTES_JOBS=32 scripts/check.sh` on `f9774f1b` in the container `cerastes-fullcheck-ubuntu-26.04`, 2026-12-03 00:24 to 01:38 UTC): exit 0, `check.sh: all green` and `long tier: ran`. 18,978 tests passed, 0 failed, 12 skipped (native compiles: clang 3,590, GCC 3,590); the Viper lint 7,808 files clean; the VIR self-test's 3,725 cases passed and lint clean; the walker oracle and the docs green. No full check ran on macOS; the session's new tests passed there (above). The close-out commit after it changes only `internal/` and `plan.md`.
+
+**Audits** (reports in `internal/pending/m4.5e2/s1/`):
+- **Round A** (Part A, on `e2-a01`): about 480 probe runs. Nothing blocking.
+  - Should-fix: a call message (`*p + 2`); the copy of an array-leaf structure from a `Sub` element (fixed as the rejection of question 480); pins.
+  - An older internal row at `return &(p + 3)->x;` after the right error (exit 3, fail closed) went to M4.8.
+- **Short read A2** (the final Part A tree `e2-j2`): 261 verify runs. Nothing blocking: `gm[0] + 4` is `out-of-bounds`, and the dangling-return callers fail.
+  - Should-fix: the copy guard missed a macro-written source (fixed in `e2-edg11`) and a pointer-local source (lint-refused, fail closed; S9, with question 442).
+- **Round B** (Part B and Flips P's diff, on `e2-jb1`): nothing blocking. Trap 6 holds, and Flips P holds (166 programs re-emitted, `.vpr` identical).
+  - Finding 3: a store through an `int **` alias into an owning member or global reaches no value row at the update.
+  - Finding 4: a marked local stepped through an alias under `--strict-init`.
+  - Missing tests.
+- **Short read B2** (`e2-a03`, whose `src/` is Commit 4's): 177 verify runs. No missed leak, so nothing blocking.
+  - Item 1 holds, for a reason other than the one the record gave. Each loop exemption term without an offset carries a token its invariant holds, and every exit row carries `offset_of == 0`. Record 0065 item 18 and record 0059 item 10 are restated (question 485).
+  - The copy guard does not cover value wrappers: a comma source is lint-refused, and a `?:` source is pinned (question 484).
+
+**Settled with the advisor** (handoff §8, numbered from 468; each says first whether it is fail closed; each fail closed or without soundness content):
+- 468: C++'s `null + 0` (S51 (b)).
+- 469: Flips P's classes.
+- 470: the compiler cells (shapes the compilers warn about, rejected).
+- 471: the `owns_block` staging pins' homes.
+- 472: `bool += p`.
+- 473: `m + i` of a row; reversed by 479.
+- 474: the folded-constant gate, corrected by 478.
+- 475: a stepped marked target under `--strict-init`.
+- 476: wording and backstops.
+- 477: the end-to-end probe's rows.
+- 478: C++ folds `&g + 1 == &h`, so Flips A's C++ file keeps its rejection.
+- 479: all row-pointer arithmetic rejected, M8.
+- 480: audit round A's copy rejection and #170-D.
+- 481: S51 (b) re-timed. `null + 0`'s non-null form stays, and this was not a clean measurement.
+- 482: the strict-init alias route listed under record 0042 item 8, for M4.8.
+- 483, corrected by 485: alias stores into owners, and the restated argument.
+- 484: comma and `?:` copy sources.
+- 486: six committed self-test cases' expected wording.
+
+**Cases re-pointed:**
+- **Six committed VIR self-test cases** (`selftest_cases40.inc`): their expected message gains "before the start or" with the wording fix. Category, line and count are unchanged, checked by the inverse rewrite (question 486).
+- Flips A:
+  - `array_reject_pointer_arith.c` and `reject_struct_member_arith.c` are deleted, since what they rejected is accepted now;
+  - `global_array_reject_expressions.c` line 37 is lifted;
+  - `global_address_arith_cpp.cpp` keeps its rejection (478), and only its pin comment is re-pointed.
+- Flips B: the two staging pins `reject_ptr_step_incdec.c` and `reject_ptr_step_compound.c` are deleted.
+
+**Corrections under question 160** (each on a test file new this session, before its first green run; no existing `expect:` line changed outside Flips A, B and P):
+- A precondition that could overflow, rewritten (several Part A files).
+- A `lifetime` row beside `null-dereference`, and a `permission` row beside `out-of-bounds` (as `range_index_bound_high.c` has).
+- `take(int *p)` → `take(int *)` in two files: a named parameter with no contract draws `lifetime`.
+- `ptr_step_owning_member.c`: it lacked `<stddef.h>`, and its row is `permission @ L17` at the step.
+- `ptr_step_owning_loop.c` and `ptr_arith_add_null.c` rewritten to fail once (the advisor).
+  - `add_null` was committed in Commit 2 with two rows, `lifetime` and `null-dereference` at L11.
+  - Its program now carries `CERASTES_REQUIRES(p == NULL || cerastes_owns_range(p, 2))`, so only the null row can fail. Commit 4 drops the `lifetime` row.
+  - This is the one change to an `expect:` line of a committed test. The test is this session's own, and the change came with the program that justifies it.
+- `ptr_step_seq_call.c` gains the `live(q)` its callee keeps.
+- Two tag corrections after Part A's first joined proof.
+
+**Deviations from the plan** (the state log has each with its time):
+1. edg-backend ran one single-file probe in lane `edg` during the read-only site table.
+2. A glob copied 11 existing `reject_owns_block_*.c` tests into the test-mutator's pin directory, and they ran once (all passed). The permission check refused removing the copies; they stay as scratch.
+3. The test-mutator ran one `ls` in another agent's lane.
+4. The lint-owner ran the three lint self-tests at Step 0, which section 4's Step 0 rows do not list, and copied the baseline by raw `ssh`/`scp`.
+5. Agents were replaced before the plan's 450k-token line, each at a task boundary:
+   - edg-backend-1 at 427k and edg-backend-2 at 419k;
+   - test-mutator-1 at 398k and test-mutator-2 at 394k.
+
+   One agent went past the line: il-analyst-3 ran to 466k while finishing its line of sub-steps, `e2-il14` to `e2-il16`. Four il-analysts were used in all.
+6. **Flips A's C++ row did not happen:** C++ folds the whole comparison to an integer constant (478).
+7. **Your box cleanup at 19:24** removed four of the six lanes in the middle of Part A, including Part A's first joined-proof outputs and audit round A's lane outputs. Round A's sources survived on the Mac.
+   - edg-backend rebuilt the lanes from `base` (a `docker restart`, no container removed).
+   - Part A's joined proof was rerun on the final tree.
+   - You removed the full check's container at 19:44. It was recreated as `cerastes-fullcheck-ubuntu-26.04` over the same directory, as you asked.
+8. Permission denials, each stopped and not worked around: three removals of scratch files by agents.
+9. il-analyst-4 ran the VIR self-test once on the Mac; the lane's run of the same cases gave identical outputs.
+10. The composed tree `e2-j2` had lost the executable bit of two scripts; Commit 2 restores it.
+11. S51 (b)'s re-timing ran inside the window but at the capped 4 jobs.
+12. Flips P's 200-file sample ran on the tree with Part B (`e2-jb1`), whose maps for existing programs equal Flips P's own.
+13. The test caps were passed: Part A has 51 files against 30, and Part B 36 plus the B2 pins against 26. Each extra file is a pin an audit or the advisor asked for.
+14. Part A's tests ran on two joined trees, because the tree changed (questions 479 and 480) and the first run's outputs were lost with the lanes.
+15. Task 18's first run of the short read B2 pins ran copies in a temporary directory, so the twin headers did not resolve. This was a mechanics failure, not a result. The pins were rerun once from their real paths in lane `work` and the copies removed.
+16. The preflight was run by a fresh test-mutator (instance 4), not shared among the test-mutator, the lint owner and edg-backend as section 4's row says, because the other agents had ended. It ran `check.sh`'s steps except `tests` and the VIR self-test's harness run. The session's new and changed VIR cases had gone through the harness at each sub-step.
+
+**Runs outside section 4's table:** deviations 1, 2, 4, 9, 14 and 15 above. Also the extra runs the audits asked for: the pins of rounds A, B and B2, and the timed runs of `cg3` and `md` alone.
+
+**Advisor calls:** eight before the close-out commit. They were the check that it answers, checkpoint 1, four batches of questions (calls 3 to 6), checkpoint 3 (the split), and checkpoint 5.
+
+**Surprises:**
+- **The lint needed no change.** Every Part A and Part B row lints clean on its real text. The plan had budgeted 150 to 400 lines.
+- **edg-backend found an unsoundness in its own first draft** of Part A's encoder half, before any audit: the structure copy's `stable()` dropped the element form, so `*(p - 1)` would have been read as `p[1]`. It was fixed before the first snapshot (log, 18:03).
+- **C++ folds `&g + 1 == &h` to an integer constant.** So the widening the advisor first gave for Flips A's C++ file (474) had no consumer. It was corrected (478) and narrowed to `+`/`-` in address constants.
+- **Row-pointer arithmetic had no consumer:** `m + i` of a row is never what an accepted program needs. All of it went to M8 (479, which reverses 473).
+- **The argument for the loop terms without an offset was wrong, though the conclusion holds.** The record said every owner update passes a value row; an alias store passes none. What holds is that each loop exemption term without an offset only carries a token the invariant holds, and every exit row carries `offset_of == 0`. This is a trap for Part H1, when an owner may first hold an interior pointer.
+- **The box's quota:** at 19:08 the box was at 298 GB of a 290 GB soft quota.
+
+**Cleanup** (the owner, 2026-12-02: remove what the session made and no one needs, or hand over a script).
+- **Removed by the session** on 2026-12-03 around 01:45 UTC:
+  - its outputs in the six lanes, 5.5 GB (`build/e2-*`, `e2il`, the audit rounds' probe directories, the frozen base lint), whose sources and reports are in `internal/pending/m4.5e2/s1/`;
+  - its 27 bundles on the box;
+  - its audit worktree `.claude/worktrees/m4.5e2-audit`.
+- **Kept for session 2:** the six lanes with clean checkouts, and the full check's container `cerastes-fullcheck-ubuntu-26.04`, which the session created, under the descriptive name the owner asked for. The `refs/tmp/e2-*` refs stay until M4.5e2 closes, since its reports name them.
+- **For the owner:** `internal/pending/m4.5e2/s1/cleanup.sh`, a dry run by default.
+  - It removes, by explicit path and name, what earlier sessions left: ten worktrees and four merged branches of M4.5e1e2, 810 temporary refs, seven containers whose directories are gone, an unused image, old bundles and about 25 GB of M4.5e1e2's lane outputs.
+  - With `--optional`, it also removes S8's CI rehearsal profiles (about 37 GB).
+  - It also gives the commands to remove this session's own worktree once the branch is merged.
+
+**First step of the next session:** an execution session, started with `claude --agent orchestrator --model opus --effort xhigh` and the first message `M4.5e2, session 2, from Part X (.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md)`.
+- It runs on the branch `m4.5e2-s2` and the worktree `.claude/worktrees/m4.5e2-s2`, both made at this session's close from the close-out commit.
+- It begins with the plan's Step 0 on its own base (one hour in a later session), then Part X (question 343's row, Flips X, its own commit), then Part C.
+- Read record 0065 as amended, especially items 2, 6, 7 and 18. The trap for H1 is in item 18.
 
 ## Planning of M4.5e2 (2026-12-02): one plan for five sessions expected, approved; the handoff, this file and `plan.md` consolidated; no `src/`, no test, nothing run on the box; an EXECUTION session of M4.5e2 is next
 
@@ -145,181 +356,11 @@ starts at the plan's section 6 (Step 0) on the branch `m4.5e2-s1`: the box lanes
 spike S51, record 0065 filed from section 7, then Parts A and B.
 
 
-## M4.5e1e2, Part W — the type witness in the emitted Viper and the lint's proving tools (2026-12-01/02): three commits; the full check green on the box (18,577 tests passed, 0 failed); M4.5e1e2 is done; a PLANNING session for M4.5e2 is next; for the owner: six questions (438 to 443), and nine settled with the advisor while you were away (429 to 437)
-
-**What a reader needs first.** The Viper that cerastes emits now names, on the head line of each method
-built from a C function and on `program_start`'s, the structure type of every structure-pointer formal and result
-and of every global or `static` local of structure type: `// cerastes:struct-types p_p__0=struct_0_S …` (record
-0064 item 17, "The type witness"; question 405, approved by the owner as question 413). The comment adds no line,
-so no position map moved, and the existing Viper of every test changed by that comment and nothing else (Flips
-W, proved by byte identity after stripping it). The Viper lint reads each row group rooted at such a name under
-the table of the type the head names, so a unit with two global arrays of structures of two element types lints
-clean when its text is right, and question 405's mutants (a group stated at the other type's counts, entry
-intact) are refused, **except** a structure global's group in `program_start` restated together with its own
-length fact, which lints clean in one-type and two-type units alike (question 439). The lint's mutation battery and its corpus comparison are committed tools
-(`scripts/lint_mutate.py`, `scripts/lintcmp.py`, each with a self-test that `check.sh` runs). The diagnostics that
-named M4.5e2 for forms the re-plan sent elsewhere are re-pointed (the owner's answer to question 423; their own
-commit). **Three audit readings (round LW, its re-audit LW2 and a third reading LW3) found no wrong program that
-verifies and no internal error.** The third reading found no blocking item: it corrected the record's account of what pins the run of the
-entry's type (a should-fix, text only, taken in the record; a test docstring that says the same goes to S9, because
-the code was frozen for the full check by then). What they did find were verified programs that the new lint refused
-although the lint before Part W accepted them (the way two structure types' tables are combined, question 433):
-fixed twice, the second time by withdrawing the rule's clause that caused it. Three lint admissions remain, each
-equal to the lint before Part W and pinned as a test: questions 439, 438 and 440 below. **Part W's stated proof
-item "an entry dropped … is refused" is NOT met** for a unit with a row or matrix allocation of scalars at the
-same member key (question 440). **M4.5e1e2 is done** (`plan.md`'s Done row); **a planning session for M4.5e2 is
-next.**
-
-Plan: `.claude/plans/m4-5e1e2f-arrays-of-structures.md` as amended on 2026-12-01 (Step 0, Part W with audit round
-LW and Commit 1, the close-out). The owner's first message was "M4.5e1e2W". Record 0064 item 17 ("The type
-witness", written before its code and amended before each lint change), accepted for the items built. Branch
-`m4.5e1e2f-arrays-of-structures`, worktree `.claude/worktrees/m4.5e1e2f`. Session from 2026-12-01 16:25:55 UTC to
-2026-12-02 03:21 UTC (10 hours 56 minutes). **Sessions used against planned for this row: one of one, at about 1.4 times the plan's
-eight hours** (Step 0 planned 1 h, took 22 minutes; Part W planned 3.5 h, took about ten and a quarter hours (16:31 to the commits at 02:50, three of them a wait on one agent) including three audit
-readings; the close-out planned 3 h). M4.5e1e2 as a whole took six execution sessions under its name (the first, the continuation's four, and Part W)
-and three plannings.
-
-**Before the branch, on local `main`:** `8a323319`, the owner's inline answers to the re-plan's questions 421 to
-428 and to the merge, committed as written (the main checkout held them uncommitted; handoff §2 warns that an
-auto-stash merge once dropped a section). Merged into the branch as `8ae0d0f2` (one conflict, in handoff §8's
-last section; main's text taken, since it holds the answers). `8ae0d0f2` is the session's base.
-
-**Done** (commits on `m4.5e1e2f-arrays-of-structures`, local, no Claude trailer):
-- `352bd50c` **Commit 1**: the type witness (`src/vir/lower.cpp`, `lowered.h`, `src/viper/emit.cpp`), the 13
-  self-test cases, the lint's reading of the witness, `scripts/lint_mutate.py` and `scripts/lintcmp.py` with their
-  self-tests, `scripts/box_lane.sh`'s job counts, the six tests, the fixtures, record 0064 item 17,
-  `internal/encoding.md` §6 and the developer guide. Its tree is the snapshot `refs/tmp/e1e2f-j5`.
-- `2a7f2463` **Commit 2**: question 429, the re-pointed diagnostics (`src/backend/encode.cpp` 49 lines,
-  `src/vir/check.cpp` 14). Its tree is `refs/tmp/e1e2f-j5q`.
-- the closing commit: record 0064's status line, this entry, `internal/handoff.md`, `plan.md` (M4.5e1e2's Done row,
-  M4.5e2 without a seam, S9's row), `internal/pending/m4.5e1e2f/` (the session's reports, briefings, state log,
-  tools and the audit probes' sources): `b573ca98`.
-- a corrections commit after it: the handoff's §3 and §4.2 still named Part W as to come; this entry's advisor
-  count, a section title and its end time.
-
-**What was built, by size.** `src/`: `src/vir/lower.cpp` +59, `src/vir/lowered.h` +3, `src/viper/emit.cpp` +5
-(the plan estimated 80 to 200 lines), and 13 VIR self-test cases `e1e2w_*` (`selftest_cases39.inc` +410,
-`selftest.cpp` +2), two-type units among them. Question 429: 49 string literals in `src/backend/encode.cpp` and 14
-in `src/vir/check.cpp`, one token each. `scripts/`: `lint_viper.py` +412/−31, `test_lint_viper.py` +618/−25, `lint_mutate.py` 578 and `lintcmp.py` 217 new with self-tests (433 and 154), `box_lane.sh` +265/−14 (the box
-rule's job counts per lane and its window table), `check.sh` (the two new self-tests; `VIR_CASES_MIN` 3631 →
-3644), `bootstrap.sh`; `scripts/testdata/`: 79 fixtures given an entry (46 and 7 taken from the regeneration, 26 by
-hand and checked from source), 19 new fixtures (8 from the two-type self-test cases, 9 from the audit
-rounds' probes and the shapes written for them, 2 others). Tests: six new files
-(`tests/memory/lint_two_types_main.c` and `lint_two_types_atoms.c`, verified and `native-ok`; four error twins).
-Docs: `internal/encoding.md` §6, the developer guide's `soundness.adoc` and `testing.adoc`; no user page describes
-the lint's tags, so none changed (plan §12).
-
-**Hours, by step** (times from `date -u`, in the state log `internal/pending/m4.5e1e2f/orchestrator-state.md`):
-Step 0 16:26–16:48. The lowering 16:31–17:55 (il-analyst; the joined proof j1 at 17:48; the six tests' first run
-17:49–17:54). The lint 16:31–21:09 (lint-owner-1 to its 450k-token replacement at 17:44, lint-owner-2 until
-21:09; nothing else could move from 17:56 to 21:08). The box's window opened at 21:09:29. Audit LW 21:29–22:53 on
-the joined tree; the fixes 22:59–23:50; the re-audit LW2 23:52–00:40; the preflight 23:55–00:13 (and the harness
-self-test, 16 minutes); the second fix 00:47–01:54; LW3 01:57–02:46; the full check 02:01:34–03:15;
-the close-out from 02:02.
-
-**Runs** (plan section 4's budget; the capped table until 21:09 UTC, the window's after):
-- Step 0: the baseline (regeneration and VIR self-test output at the base), R1 and R3 on frozen binaries, the
-  lint's corpora.
-- Each lowering snapshot's proof (il-analyst, lane `il`: 3644 lowering cases, 586 rejection cases, 0 errors at
-  il04); the joined proof on j1 and again on j2 (edg-backend, lane `work`): **the regeneration of every test's
-  Viper and the VIR self-test output differ from the baseline only by the witness comment** (1437 regenerated and
-  726 VIR files witness-only, 0 other; every `.map` identical); `rejections.py --base` identical.
-- The six new tests once, timed (lane `work`, 17:49–17:54): five passed (24 to 53 s);
-  `lint_two_types_atoms_call.c` ran past 120 s in c23 and was withdrawn undecided (question 435); its replacement
-  `lint_two_types_atoms_one_call.c` passed in both modes in 43 s (21:19).
-- The lint: at each snapshot (lint34, lint39, lint42, lint47) its self-tests, `lintcmp.py` against the base lint
-  over the joined tree's regenerated and VIR files (j1's, then j2's: 7,643 and 3,644 files; **0 real files newly
-  refused** each time; newly clean only the
-  80 lines of the two-type global units) and over the twelve kept audit corpora (0 newly clean), `lint_mutate.py
-  --base` (**0 regressions** in every class; `program_start` count-restated 0 of 238 and `ensures false` 0 of 430, each
-  restating one row group at a time, so they do not cover question 439's consistent restatement),
-  the plain lint (0 problems on 11,287 files). Phase B on lint47 reproduced every figure of the phase B before it
-  line for line.
-- Question 429 on its trial tree (lane `work`): the regeneration (7,643 files) and the VIR output (3,644 files)
-  identical to the tree without it; `rejections.py --base` identical (2,720 runs).
-- The preflight (23:55–00:13, on j3q, whose `src/` and `tests/` equal the final tree's): `format.sh --check`,
-  `py_compile`, shellcheck, `VIR_CASES_MIN`, the EDG configuration, the walker oracle, the docs build and
-  `check_doc_examples.py` (source and `--html`), `--check-headers`, `mutate.py --validate`, the harness
-  self-test, the 13 new VIR cases through the harness; its lint items are phase B on lint47.
-- The audits' probes (lane `audit`); LW3 stopped one uncapped `lint_mutate.py` run at ten minutes and reported it
-  as a timeout, then ran it capped.
-- **The session's six new test files once on the Mac** (02:01:49–02:02:13, on the tree of j4q, which is Commit 2's but for record 0064's text): 24 passed, 0
-  failed, `native-ok` Apple clang 4, GCC 4.
-- **The full check** (`CERASTES_LONG=1 CERASTES_JOBS=32 scripts/check.sh`, `~/cerastes-s8/p-ubuntu-26.04`, tree
-  `69b92060` of j4q, which is Commit 2's but for record 0064's text: `git diff --stat refs/tmp/e1e2f-j4q 2a7f2463`
-  shows only that file, +16/−7, which no step of `check.sh` reads but by its name): **green**: `check.sh: all green`, exit 0,
-  long tier ran; started 02:01:34 UTC, last written 03:15:09 UTC (73 minutes, the audit lane busy beside it until
-  02:46). Tests 18,577 passed, 0 failed, 12 skipped (the directory of VeriFast originals and eleven `platform: macos`
-  files), `native-ok` runs clang 3,511 and GCC 3,511; the Viper lint over the regeneration: 7,643 files clean; the VIR
-  self-test: 3,644 lowering cases and 586 rejection cases, 0 problems, its Viper 3,644 passed and lint clean;
-  `test_lint_viper.py` 1,482 OK, `test_lint_mutate.py` 33 OK, `test_lintcmp.py` 12 OK. These counts are Part W's,
-  so the binaries were rebuilt for it. The summary lines are `internal/pending/m4.5e1e2f/reports/check-summary.txt`.
-- **Outside the budget:** edg-backend ran `test_lint_mutate.py` and `test_lintcmp.py` once on the Mac (16:48;
-  python unit self-tests); lint-owner-1 and -2, the auditors and edg-backend ran some python scripts with the box
-  host's python 3.14 over ssh rather than in a lane container (counting and comparison scripts, no test).
-
-**Deviations:**
-1. `8a323319` on local `main` before the branch (above).
-2. The re-pointing of question 423's alternative is work the plan did not hold (the owner's answer; question
-   429 says how it ran; its own commit).
-3. The il-analyst began editing the lowering from the plan's section 7 a few minutes before record 0064 item 17's
-   text landed (16:3x UTC; invariant 6's order). The record says what section 7 says, plus the cases.
-4. The snapshot name `il04` was used for unproved attempts first and re-pointed to the proved commit.
-5. Audit round LW started on the joined tree before the bound-local reader (question 436) was snapshotted; the
-   delta went to the same auditor in the same round.
-6. The replacement twin of question 435 uses the positive test's own callee with a `reads` atom, not `owns` as
-   the advisor's ruling worded it (it stays one edit from a verified program).
-7. lint-owner-3 also typed a local that is a plain copy of a witnessed formal (a tightening beyond its brief;
-   in the record).
-8. Three audit readings instead of one round and one re-audit: the advisor ruled the third the last cycle.
-9. The full check started before the third audit's verdict and before the commits, on Commit 2's tree but for record 0064's text, corrected after LW3 (the
-   advisor, call 7: the code was frozen first, since under the last-cycle ruling no audit outcome changes
-   `src/`, `tests/`, `scripts/` or `doc/` in this session).
-10. The Mac run was made on the same tree (j4q) before the commits were cut.
-11. Commit 1's tree is the tree LW3 read (j4) but for the two sentences of record 0064 item 17 that LW3 asked for
-    (its finding 1 and note 2), written after its report and not read again by an auditor.
-
-**Expectation corrections:** none. No `expect:` line was edited. One new error twin was withdrawn undecided
-before any row of it was settled (question 435) and replaced by a twin under a new name, registered before its
-one run.
-
-**Cuts:** none of Part W's scope. Not met: Part W's proof item that a dropped entry is refused, for units with a
-row or matrix allocation of scalars at the same member key (question 440).
-
-**Questions settled with the advisor** (handoff §8, "Part W (2026-12-01/02)"): 429 (how 423's re-pointing runs),
-430 (no witness on a Viper `function`'s head; M4.5f1's), 431 (which roots carry an entry), 432 (an entry whose
-type has no allocation), 433 (how the lint combines its runs when two types' tables collide: settled three times,
-after two audit readings), 434 (the stale audit corpora), 435 (the slow twin), 436 (the bound local's count),
-437 (an entry on a formal that is not a structure pointer). Advisor calls: nine (checkpoint 5 the eighth; the ninth read the close).
-
-**For the owner** (handoff §8, "Questions for the owner (after Part W, 2026-12-02)"): 439 first (a structure
-global's group in `program_start`, restated consistently, lints clean; `program_start`'s facts are assumed),
-then 438, 440, 441, 442, 443.
-
-**Surprises:**
-- The lint's combine was the hard part: a clause meant to keep loaded pointers honest refused verified programs
-  in every shape where a group loads a pointer of a colliding type, and only the audit's hand-built programs
-  showed it (the regeneration has no such file). Withdrawing it moved no figure of any battery.
-- What the run pinned to the entry's type decides: no emitted text measured (lint47 equals "any run clears" on
-  2,264 files) and no mutant of `lint_mutate.py`'s classes, since the per-fact reader refuses a full restatement in
-  every run (88 of 88). But a partial restatement (the rows and the quantified per-element facts at the other
-  type's count, the root's own fact left) is refused by the pinned run alone, and a real-text self-test already
-  pinned it: the lint-owner's report 7 said otherwise, and audit LW3 corrected it (finding 1; the record says so).
-- The test-mutator's `atoms_call` twin ran past 120 s; the replacement, one edit from a verified program,
-  passes in 43 s.
-- `scripts/box_lane.sh --self-test` fails inside the lane containers (no git identity there); it runs on the Mac,
-  where the tool runs, and is not a step of `check.sh`.
-- The lint-owner lost two tests from its file in a batch edit between two of its own snapshots (lint46); the
-  self-test count showed it and lint47 restored them. Nothing was cited from the snapshots in between.
-
-**First step of the next session:** a planning session for M4.5e2 (`plan.md`, "Session protocol": the opening
-prompt with `M4.5e2`, in plan mode). Handoff §4.2 has its brief, record 0065 is its record, and the owner's answer
-to question 427 stands: M4.5e2 has no seam.
-
 ## History (one row per session; the full entries are in `git show 1fcc43b:internal/status.md`)
 
 | Session | Date | Branch, merge | Records | Outcome |
 |---|---|---|---|---|
+| M4.5e2, session 1: pointer arithmetic in code, Flips P, pointer updates | 2026-12-02/03 | `m4.5e2-s1` (not merged; nothing pushed) | 0065 filed; accepted for items 2 to 6 and item 1's rows of those forms; 0028, 0039, 0042, 0059 amended | `p + i`, `p - i`, `*(p ± i)`, `p - q` and the orderings in code with their rows; the `*p` row's one-past-the-end clause (maps only); `p++`, `p += i` and kin on every pointer place, a stepped owner reported; four audit rounds, no wrong program verifies, no missed leak; the lint unchanged and clean; the full check green (18,978 passed, 0 failed, long tier); 1 of 5 sessions; questions 468 to 486 settled with the advisor, 453, 454, 460 and 462 re-asked in full |
 | Planning of M4.5e2 (documents only) | 2026-12-02 | local `main` (not pushed) | none (record 0065 is filed by the first session) | the plan `.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md` approved; the handoff, this file and `plan.md` consolidated; the entry above |
 | Re-plan of M4 (documents only) | 2026-12-01 | local `main`, `c84e5c12` | none | the order of what is left, a home for every form deferred to M4.5e2, the rule against depth (`.claude/plans/m4-replan-order-and-homes.md`; questions 420 to 428); the full entry is `git show 9b785a0a:internal/status.md` |
 | Planning of what is left of M4.5e1e2 (documents only) | 2026-12-01 | local `main`, `3d325a7b` | none | `.claude/plans/m4-5e1e2f-arrays-of-structures.md` approved (Part W; Parts G, M and F, which the re-plan moved to M4.5e4 and M4.5e3; questions 407 to 419); the full entry is `git show 9b785a0a:internal/status.md` |

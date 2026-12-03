@@ -1,0 +1,11 @@
+box_lane: fetch 3s
+box_lane: build 52s
+cerastes-vir-selftest: 3725 lowering cases written to build/e2il/e1, 640 rejection cases checked, 0 problems
+e2b=27
+PASS  build/e2il/e1c/e2b_trap9_walk_the_array.vpr
+
+27 passed, 0 failed, 0 skipped
+0
+54
+lint_viper: 27 files clean
+box_lane: run 51s

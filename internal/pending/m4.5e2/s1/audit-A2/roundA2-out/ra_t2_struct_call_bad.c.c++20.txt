@@ -1,0 +1,2 @@
+build/audit-A2/ra_t2_struct_call_bad.c:13: error: permission: calls `g`, which needs to own `*(p + 3)`, without owning it
+rc=1 time=10s

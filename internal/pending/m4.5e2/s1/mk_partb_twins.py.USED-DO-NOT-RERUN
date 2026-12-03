@@ -1,0 +1,62 @@
+import re
+base='tests/memory/negative/'
+src=open(base+'ptr_step_value_wrong.c').read()
+code=src[src.index('#include <cerastes.h>'):]
+funcs={m.group(1):m.group(0) for m in re.finditer(r'^int (\w+)\(.*?^}\n',code,re.S|re.M)}
+struct='struct S {\n  int *p;\n};\n'
+glob='static int garr[3] = {1, 2, 3};\nstatic int *gp = NULL;\n'
+walk_wrong='''int walk_wrong(int n)
+    CERASTES_REQUIRES(0 <= n && n <= 3)
+    CERASTES_ENSURES(r, r == n + 1)
+{
+  int a[3] = {1, 2, 3};
+  [[maybe_unused]] int *q = a;
+  int i = 0;
+  CERASTES_INVARIANT(0 <= i && i <= n)
+  CERASTES_INVARIANT(q == &a[i])
+  CERASTES_DECREASES(n - i)
+  while (i < n) {
+    q++;
+    i += 1;
+  }
+  return i;  // <- here
+}
+'''
+funcs['walk_wrong']=walk_wrong
+files=[
+ ('ptr_step_cell_wrong.c','ptr_step_cell.c',['pp_wrong','taken_wrong'],'', 'a wrong claim after a step through a cell ((*pp)++ claims *q == 3) and on an address-taken local (q++ with &q taken): each postcondition fails at the return'),
+ ('ptr_step_element_wrong.c','ptr_step_element.c',['element_wrong'],'#include <stddef.h>\n','a wrong claim after ps[1]++ on an element of an array of pointers: the postcondition fails at the return'),
+ ('ptr_step_global_wrong.c','ptr_step_global.c',['global_wrong'],'#include <stddef.h>\n\n'+glob,'a wrong claim after gp++ on a global pointer (r == garr[0], the value is garr[1]): the postcondition fails at the return'),
+ ('ptr_step_loop_wrong.c','ptr_step_loop.c',['walk_wrong'],'','a wrong claim after a loop that walks a local array with a stepped pointer (r == n + 1, the loop returns n): the postcondition fails at the return'),
+ ('ptr_step_member_wrong.c','ptr_step_member.c',['ps_wrong','s_wrong'],struct,'a wrong claim after a step of a pointer member, through a structure pointer (ps->p++) and by name (s.p++): each postcondition fails at the return'),
+ ('ptr_step_param_wrong.c','ptr_step_param.c',['param_wrong'],'','a wrong claim after p++ on a pointer parameter under owns_range (r == p[0], the cell read is p[1]): the postcondition fails at the return'),
+ ('ptr_step_store_wrong.c','ptr_step_store.c',['fill_wrong','copy_wrong'],'','a wrong claim after *p++ = v on a parameter under a range (p[1] == 9, it is 2) and after *q++ = *p++ over two local arrays (b[0] + b[1] is 3, not 4): each postcondition fails at the return'),
+]
+res={}
+for name,twin,fl,pre,pins in files:
+    head=('// mode: c23, c++20\n// twin: tests/memory/%s\n// Pins: 0065 item 6: %s\n'
+          '// Pre-registered from record 0065 item 6 (Part B; the wrong-value functions are those of ptr_step_value_wrong.c, split per positive for the harness\'s twin rule), before any run on the joined build\n'
+          '#include <cerastes.h>\n')%(twin,pins)
+    if pre: head+=pre
+    body=head+'\n'+'\n'.join(funcs[f] for f in fl)
+    lines=body.rstrip('\n').split('\n')
+    hd=[]
+    for _ in range(3):
+        t=hd+lines
+        rn=[n+1 for n,l in enumerate(t) if '<- here' in l]
+        hd=['// expect: error postcondition @ L%d'%r for r in rn]
+    open(base+name,'w').write('\n'.join(hd+lines)+'\n')
+    res[name]=rn
+print(res)
+# value_wrong keeps the eight local functions
+keep=['inc_post_wrong','inc_pre_wrong','dec_post_wrong','dec_pre_wrong','add_wrong','sub_wrong','post_value_wrong','pre_value_wrong']
+head=('// mode: c23, c++20\n// twin: tests/memory/ptr_step_local.c\n// Pins: 0065 item 6: each update form on a pointer local promises a wrong value and fails for that reason alone at the return: the four increments and decrements and += and -= (an off-by-one claim), the postfix value claimed as the new pointer\'s and the prefix value as the old one\'s; the wrong claims for the other targets are the twins of their own positives (ptr_step_cell_wrong.c, ptr_step_element_wrong.c, ptr_step_global_wrong.c, ptr_step_loop_wrong.c, ptr_step_member_wrong.c, ptr_step_param_wrong.c, ptr_step_store_wrong.c)\n'
+      '// Pre-registered from record 0065 item 6, before any run\n#include <cerastes.h>\n')
+lines=(head+'\n'+'\n'.join(funcs[f] for f in keep)).rstrip('\n').split('\n')
+hd=[]
+for _ in range(3):
+    t=hd+lines
+    rn=[n+1 for n,l in enumerate(t) if '<- here' in l]
+    hd=['// expect: error postcondition @ L%d'%r for r in rn]
+open(base+'ptr_step_value_wrong.c','w').write('\n'.join(hd+lines)+'\n')
+print(rn)

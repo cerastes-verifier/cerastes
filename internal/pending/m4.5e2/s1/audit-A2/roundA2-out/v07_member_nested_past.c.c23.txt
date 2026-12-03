@@ -1,0 +1,2 @@
+build/audit-A2/v07_member_nested_past.c:9: error: permission: reads `*q` without owning it: the object it points to may have ended
+rc=1 time=9s

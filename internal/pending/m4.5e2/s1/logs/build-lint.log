@@ -1,0 +1,13 @@
+==> git submodule update --init third_party/edg
+Submodule path 'third_party/edg': checked out 'f0ed5525af135a139630d9b5840bd13b7d2d158c'
+==> git submodule update --init third_party/silicon
+Submodule path 'third_party/silicon': checked out '6b540aa45e5af214f4727b7be463ce84b328fabd'
+==> git submodule update --init third_party/silicon/silver
+Submodule path 'silver': checked out 'f02e7010639f314447d74732146644565aa8d135'
+==> git submodule update --init third_party/vlibc
+Submodule path 'third_party/vlibc': checked out '6e41fbeef496ef49be21c51ee66698cf449472a1'
+==> ninja -C build/edg
+==> sbt assembly (third_party/silicon, JDK: jdk17 OpenJDK Runtime Environment (build 17.0.20.1+1-1-26.04-Ubuntu))
+warning: node v22.22.1 found; doc/.node-version asks for 26 (CI uses it)
+bootstrap.sh: error: doc/node_modules is missing or stale; run scripts/bootstrap.sh
+exit 1

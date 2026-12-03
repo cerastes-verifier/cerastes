@@ -1,0 +1,26 @@
+k01_cond.c.c++20.vpr: lint_viper: 1 files clean 
+k01_cond.c.c23.vpr: lint_viper: 1 files clean 
+k01b_cond_bad.c.c++20.vpr: lint_viper: 1 files clean 
+k01b_cond_bad.c.c23.vpr: lint_viper: 1 files clean 
+k02_comma.c.c23.vpr: build/audit-B2/out/copy/k02_comma.c.c23.vpr:191: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the range `exhale` and item 8's loop conjuncts (and `domain Block`'s axioms) and decision 0060 item 16's range-atom rows (the quantifiers of a method's `requires` and `ensures` and their pure `assert` rows): the local `t__11` is bound to `loc(member(v_copy_base__4,0), 0)`, whose block is neither `GB_g()` of a declared array global nor `member(<chain>, k)` over the canonical chain rooted at a Viper variable (a formal, a result, a structure local from an `alloc_struct_*` call or a temporary assigned once; decision 0043 item 13) lint_viper: 1 problems in 1 files 
+k02_comma_bad.c.c23.vpr: build/audit-B2/out/copy/k02_comma_bad.c.c23.vpr:191: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the range `exhale` and item 8's loop conjuncts (and `domain Block`'s axioms) and decision 0060 item 16's range-atom rows (the quantifiers of a method's `requires` and `ensures` and their pure `assert` rows): the local `t__11` is bound to `loc(member(v_copy_base__4,0), 0)`, whose block is neither `GB_g()` of a declared array global nor `member(<chain>, k)` over the canonical chain rooted at a Viper variable (a formal, a result, a structure local from an `alloc_struct_*` call or a temporary assigned once; decision 0043 item 13) lint_viper: 1 problems in 1 files 
+k08_assign_dest.c.c++20.vpr: lint_viper: 1 files clean 
+k08_assign_dest.c.c23.vpr: lint_viper: 1 files clean 
+k08_assign_dest_bad.c.c++20.vpr: lint_viper: 1 files clean 
+k08_assign_dest_bad.c.c23.vpr: lint_viper: 1 files clean 
+k09_cond_macro.c.c++20.vpr: lint_viper: 1 files clean 
+k09_cond_macro.c.c23.vpr: lint_viper: 1 files clean 
+k09_cond_macro_bad.c.c++20.vpr: lint_viper: 1 files clean 
+k09_cond_macro_bad.c.c23.vpr: lint_viper: 1 files clean 
+k13_cond_ptr_local.c.c++20.vpr: lint_viper: 1 files clean 
+k13_cond_ptr_local.c.c23.vpr: lint_viper: 1 files clean 
+k13_cond_ptr_local_bad.c.c++20.vpr: lint_viper: 1 files clean 
+k13_cond_ptr_local_bad.c.c23.vpr: lint_viper: 1 files clean 
+k14_cond_dest.c.c++20.vpr: lint_viper: 1 files clean 
+k14_cond_dest.c.c23.vpr: lint_viper: 1 files clean 
+k14_cond_dest_bad.c.c++20.vpr: lint_viper: 1 files clean 
+k14_cond_dest_bad.c.c23.vpr: lint_viper: 1 files clean 
+kc20_ptr_local.c.c++20.vpr: build/audit-B2/out/copy/kc20_ptr_local.c.c++20.vpr:174: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the range `exhale` and item 8's loop conjuncts (and `domain Block`'s axioms) and decision 0060 item 16's range-atom rows (the quantifiers of a method's `requires` and `ensures` and their pure `assert` rows): the local `t__11` is bound to `loc(member(v_r__2,0), 0)`, whose block is neither `GB_g()` of a declared array global nor `member(<chain>, k)` over the canonical chain rooted at a Viper variable (a formal, a result, a structure local from an `alloc_struct_*` call or a temporary assigned once; decision 0043 item 13) lint_viper: 1 problems in 1 files 
+kc20_ptr_local.c.c23.vpr: build/audit-B2/out/copy/kc20_ptr_local.c.c23.vpr:174: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the range `exhale` and item 8's loop conjuncts (and `domain Block`'s axioms) and decision 0060 item 16's range-atom rows (the quantifiers of a method's `requires` and `ensures` and their pure `assert` rows): the local `t__11` is bound to `loc(member(v_r__2,0), 0)`, whose block is neither `GB_g()` of a declared array global nor `member(<chain>, k)` over the canonical chain rooted at a Viper variable (a formal, a result, a structure local from an `alloc_struct_*` call or a temporary assigned once; decision 0043 item 13) lint_viper: 1 problems in 1 files 
+kc_sub_ok.c.c++20.vpr: lint_viper: 1 files clean 
+kc_sub_ok.c.c23.vpr: lint_viper: 1 files clean 

@@ -1,0 +1,2 @@
+cerastes-vir-selftest: 3725 lowering cases written to build/vir-selftest, 640 rejection cases checked, 0 problems
+VIR cases: 3725 (>= 3725)

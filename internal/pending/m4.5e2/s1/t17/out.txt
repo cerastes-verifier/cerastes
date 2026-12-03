@@ -1,0 +1,220 @@
+build/vpr: run 20261202T214214Z-fd4ee9ca, 70 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  build/e2-t17/t/pointer_step.c [c23]
+PASS  build/e2-t17/t/pointer_step.c [c++20]
+PASS  build/e2-t17/t/pointer_step.c [c23] native-ok: clang
+PASS  build/e2-t17/t/pointer_step.c [c23] native-ok: GCC
+PASS  build/e2-t17/t/pointer_step.c [c++20] native-ok: clang
+PASS  build/e2-t17/t/pointer_step.c [c++20] native-ok: GCC
+FAIL  build/e2-t17/t/ptr_arith_add_null.c [c23]
+      wrong reason: expected null-dereference @ L11, got out-of-bounds @ L11: build/e2-t17/t/ptr_arith_add_null.c:11: error: out-of-bounds: forms `p + 1` before the start or beyond one past the end of the object `p` points into
+      --- output ---
+      build/e2-t17/t/ptr_arith_add_null.c:11: error: out-of-bounds: forms `p + 1` before the start or beyond one past the end of the object `p` points into
+FAIL  build/e2-t17/t/ptr_arith_add_null.c [c++20]
+      wrong reason: expected null-dereference @ L11, got out-of-bounds @ L11: build/e2-t17/t/ptr_arith_add_null.c:11: error: out-of-bounds: forms `p + 1` before the start or beyond one past the end of the object `p` points into
+      --- output ---
+      build/e2-t17/t/ptr_arith_add_null.c:11: error: out-of-bounds: forms `p + 1` before the start or beyond one past the end of the object `p` points into
+PASS  build/e2-t17/t/ptr_arith_global_rows.c [c23]
+PASS  build/e2-t17/t/ptr_arith_global_rows.c [c++20]
+PASS  build/e2-t17/t/ptr_arith_global_rows.c [c23] native-ok: clang
+PASS  build/e2-t17/t/ptr_arith_global_rows.c [c23] native-ok: GCC
+PASS  build/e2-t17/t/ptr_arith_global_rows.c [c++20] native-ok: clang
+PASS  build/e2-t17/t/ptr_arith_global_rows.c [c++20] native-ok: GCC
+PASS  build/e2-t17/t/ptr_arith_global_rows_wrong.c [c23]
+PASS  build/e2-t17/t/ptr_arith_global_rows_wrong.c [c++20]
+PASS  build/e2-t17/t/ptr_arith_member_widen.c [c23]
+PASS  build/e2-t17/t/ptr_arith_member_widen.c [c++20]
+PASS  build/e2-t17/t/ptr_arith_member_widen.c [c23] native-ok: clang
+PASS  build/e2-t17/t/ptr_arith_member_widen.c [c23] native-ok: GCC
+PASS  build/e2-t17/t/ptr_arith_member_widen.c [c++20] native-ok: clang
+PASS  build/e2-t17/t/ptr_arith_member_widen.c [c++20] native-ok: GCC
+PASS  build/e2-t17/t/ptr_arith_member_widen_wrong.c [c23]
+PASS  build/e2-t17/t/ptr_arith_member_widen_wrong.c [c++20]
+PASS  build/e2-t17/t/ptr_arith_reject_copy_macro.c [c23]
+PASS  build/e2-t17/t/ptr_arith_reject_copy_macro.c [c++20]
+PASS  build/e2-t17/t/ptr_arith_scalar_one_past.cpp [c++20]
+PASS  build/e2-t17/t/ptr_arith_scalar_one_past.cpp [c++20] native-ok: clang
+PASS  build/e2-t17/t/ptr_arith_scalar_one_past.cpp [c++20] native-ok: GCC
+PASS  build/e2-t17/t/ptr_arith_scalar_one_past_wrong.cpp [c++20]
+PASS  build/e2-t17/t/ptr_step_bounds.c [c23]
+PASS  build/e2-t17/t/ptr_step_bounds.c [c++20]
+PASS  build/e2-t17/t/ptr_step_cell.c [c23]
+PASS  build/e2-t17/t/ptr_step_cell.c [c++20]
+PASS  build/e2-t17/t/ptr_step_cell.c [c23] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_cell.c [c23] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_cell.c [c++20] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_cell.c [c++20] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_cell_wrong.c [c23]
+PASS  build/e2-t17/t/ptr_step_cell_wrong.c [c++20]
+PASS  build/e2-t17/t/ptr_step_cpp_lvalue.cpp [c++20]
+PASS  build/e2-t17/t/ptr_step_cpp_lvalue.cpp [c++20] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_cpp_lvalue.cpp [c++20] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_cpp_lvalue_wrong.cpp [c++20]
+PASS  build/e2-t17/t/ptr_step_element.c [c23]
+PASS  build/e2-t17/t/ptr_step_element.c [c++20]
+PASS  build/e2-t17/t/ptr_step_element.c [c23] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_element.c [c23] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_element.c [c++20] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_element.c [c++20] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_element_wrong.c [c23]
+PASS  build/e2-t17/t/ptr_step_element_wrong.c [c++20]
+PASS  build/e2-t17/t/ptr_step_global.c [c23]
+PASS  build/e2-t17/t/ptr_step_global.c [c++20]
+PASS  build/e2-t17/t/ptr_step_global.c [c23] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_global.c [c23] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_global.c [c++20] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_global.c [c++20] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_global_wrong.c [c23]
+PASS  build/e2-t17/t/ptr_step_global_wrong.c [c++20]
+PASS  build/e2-t17/t/ptr_step_local.c [c23]
+PASS  build/e2-t17/t/ptr_step_local.c [c++20]
+PASS  build/e2-t17/t/ptr_step_local.c [c23] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_local.c [c23] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_local.c [c++20] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_local.c [c++20] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_loop.c [c23]
+PASS  build/e2-t17/t/ptr_step_loop.c [c++20]
+PASS  build/e2-t17/t/ptr_step_loop.c [c23] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_loop.c [c23] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_loop.c [c++20] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_loop.c [c++20] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_loop_relation_wrong.c [c23]
+PASS  build/e2-t17/t/ptr_step_loop_relation_wrong.c [c++20]
+PASS  build/e2-t17/t/ptr_step_loop_wrong.c [c23]
+PASS  build/e2-t17/t/ptr_step_loop_wrong.c [c++20]
+PASS  build/e2-t17/t/ptr_step_member.c [c23]
+PASS  build/e2-t17/t/ptr_step_member.c [c++20]
+PASS  build/e2-t17/t/ptr_step_member.c [c23] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_member.c [c23] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_member.c [c++20] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_member.c [c++20] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_member_wrong.c [c23]
+PASS  build/e2-t17/t/ptr_step_member_wrong.c [c++20]
+PASS  build/e2-t17/t/ptr_step_owning.c [c23]
+PASS  build/e2-t17/t/ptr_step_owning.c [c++20]
+PASS  build/e2-t17/t/ptr_step_owning_loop.c [c23]
+PASS  build/e2-t17/t/ptr_step_owning_loop.c [c++20]
+PASS  build/e2-t17/t/ptr_step_owning_member.c [c23]
+PASS  build/e2-t17/t/ptr_step_owning_member.c [c++20]
+PASS  build/e2-t17/t/ptr_step_param.c [c23]
+PASS  build/e2-t17/t/ptr_step_param.c [c++20]
+PASS  build/e2-t17/t/ptr_step_param.c [c23] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_param.c [c23] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_param.c [c++20] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_param.c [c++20] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_param_wrong.c [c23]
+PASS  build/e2-t17/t/ptr_step_param_wrong.c [c++20]
+PASS  build/e2-t17/t/ptr_step_reject_bool.cpp [c++20]
+PASS  build/e2-t17/t/ptr_step_reject_cpp_lvalue.cpp [c++20]
+PASS  build/e2-t17/t/ptr_step_reject_operands.c [c23]
+PASS  build/e2-t17/t/ptr_step_reject_operands.c [c++20]
+PASS  build/e2-t17/t/ptr_step_reject_pointee.c [c23]
+PASS  build/e2-t17/t/ptr_step_reject_pointee.c [c++20]
+PASS  build/e2-t17/t/ptr_step_reject_strict_marked.c [c23]
+PASS  build/e2-t17/t/ptr_step_reject_strict_marked.c [c++20]
+PASS  build/e2-t17/t/ptr_step_reject_strict_uninit.c [c23]
+PASS  build/e2-t17/t/ptr_step_reject_strict_uninit.c [c++20]
+PASS  build/e2-t17/t/ptr_step_reject_unsequenced.c [c23]
+PASS  build/e2-t17/t/ptr_step_reject_unsequenced.c [c++20]
+FAIL  build/e2-t17/t/ptr_step_seq_call.c [c23]
+      expected verified, but verification errors were reported:
+        lifetime @ L49: build/e2-t17/t/ptr_step_seq_call.c:49: error: lifetime: the address of `a` may still be in use when its lifetime ends
+        lifetime @ L59: build/e2-t17/t/ptr_step_seq_call.c:59: error: lifetime: the address of `a` may still be in use when its lifetime ends
+        lifetime @ L80: build/e2-t17/t/ptr_step_seq_call.c:80: error: lifetime: the address of `a` may still be in use when its lifetime ends
+      --- output ---
+      build/e2-t17/t/ptr_step_seq_call.c:49: error: lifetime: the address of `a` may still be in use when its lifetime ends
+      build/e2-t17/t/ptr_step_seq_call.c:59: error: lifetime: the address of `a` may still be in use when its lifetime ends
+      build/e2-t17/t/ptr_step_seq_call.c:80: error: lifetime: the address of `a` may still be in use when its lifetime ends
+FAIL  build/e2-t17/t/ptr_step_seq_call.c [c++20]
+      expected verified, but verification errors were reported:
+        lifetime @ L49: build/e2-t17/t/ptr_step_seq_call.c:49: error: lifetime: the address of `a` may still be in use when its lifetime ends
+        lifetime @ L59: build/e2-t17/t/ptr_step_seq_call.c:59: error: lifetime: the address of `a` may still be in use when its lifetime ends
+        lifetime @ L80: build/e2-t17/t/ptr_step_seq_call.c:80: error: lifetime: the address of `a` may still be in use when its lifetime ends
+      --- output ---
+      build/e2-t17/t/ptr_step_seq_call.c:49: error: lifetime: the address of `a` may still be in use when its lifetime ends
+      build/e2-t17/t/ptr_step_seq_call.c:59: error: lifetime: the address of `a` may still be in use when its lifetime ends
+      build/e2-t17/t/ptr_step_seq_call.c:80: error: lifetime: the address of `a` may still be in use when its lifetime ends
+PASS  build/e2-t17/t/ptr_step_seq_call.c [c23] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_seq_call.c [c23] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_seq_call.c [c++20] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_seq_call.c [c++20] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_seq_call_wrong.c [c23]
+PASS  build/e2-t17/t/ptr_step_seq_call_wrong.c [c++20]
+PASS  build/e2-t17/t/ptr_step_store.c [c23]
+PASS  build/e2-t17/t/ptr_step_store.c [c++20]
+PASS  build/e2-t17/t/ptr_step_store.c [c23] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_store.c [c23] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_store.c [c++20] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_store.c [c++20] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_store_wrong.c [c23]
+PASS  build/e2-t17/t/ptr_step_store_wrong.c [c++20]
+PASS  build/e2-t17/t/ptr_step_struct.c [c23]
+PASS  build/e2-t17/t/ptr_step_struct.c [c++20]
+PASS  build/e2-t17/t/ptr_step_struct.c [c23] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_struct.c [c23] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_struct.c [c++20] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_struct.c [c++20] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_struct_wrong.c [c23]
+PASS  build/e2-t17/t/ptr_step_struct_wrong.c [c++20]
+PASS  build/e2-t17/t/ptr_step_value_wrong.c [c23]
+PASS  build/e2-t17/t/ptr_step_value_wrong.c [c++20]
+PASS  build/e2-t17/t/ptr_step_values.c [c23]
+PASS  build/e2-t17/t/ptr_step_values.c [c++20]
+PASS  build/e2-t17/t/ptr_step_values.c [c23] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_values.c [c23] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_values.c [c++20] native-ok: clang
+PASS  build/e2-t17/t/ptr_step_values.c [c++20] native-ok: GCC
+PASS  build/e2-t17/t/ptr_step_values_wrong.c [c23]
+PASS  build/e2-t17/t/ptr_step_values_wrong.c [c++20]
+
+144 passed, 4 failed, 0 skipped, native-ok runs: clang 30, GCC 30
+TOTAL wall 33.4 s
+TIME   23.0 s  build/e2-t17/t/ptr_step_values_wrong.c
+TIME   22.9 s  build/e2-t17/t/ptr_step_values.c
+TIME   19.0 s  build/e2-t17/t/ptr_step_bounds.c
+TIME   17.7 s  build/e2-t17/t/ptr_step_seq_call.c
+TIME   17.2 s  build/e2-t17/t/ptr_step_cell.c
+TIME   17.0 s  build/e2-t17/t/ptr_step_member.c
+TIME   16.9 s  build/e2-t17/t/ptr_step_seq_call_wrong.c
+TIME   16.8 s  build/e2-t17/t/ptr_step_global.c
+TIME   16.5 s  build/e2-t17/t/ptr_step_element.c
+TIME   15.0 s  build/e2-t17/t/ptr_step_value_wrong.c
+TIME   14.9 s  build/e2-t17/t/ptr_step_loop_relation_wrong.c
+TIME   14.8 s  build/e2-t17/t/ptr_step_param.c
+TIME   14.4 s  build/e2-t17/t/ptr_arith_global_rows_wrong.c
+TIME   14.0 s  build/e2-t17/t/ptr_arith_member_widen_wrong.c
+TIME   14.0 s  build/e2-t17/t/ptr_step_local.c
+TIME   13.9 s  build/e2-t17/t/ptr_step_store.c
+TIME   13.9 s  build/e2-t17/t/ptr_step_loop.c
+TIME   13.8 s  build/e2-t17/t/ptr_arith_member_widen.c
+TIME   13.8 s  build/e2-t17/t/pointer_step.c
+TIME   13.7 s  build/e2-t17/t/ptr_step_store_wrong.c
+TIME   13.7 s  build/e2-t17/t/ptr_step_struct_wrong.c
+TIME   13.6 s  build/e2-t17/t/ptr_arith_global_rows.c
+TIME   13.4 s  build/e2-t17/t/ptr_step_loop_wrong.c
+TIME   13.2 s  build/e2-t17/t/ptr_step_global_wrong.c
+TIME   13.2 s  build/e2-t17/t/ptr_step_element_wrong.c
+TIME   13.1 s  build/e2-t17/t/ptr_step_struct.c
+TIME   12.8 s  build/e2-t17/t/ptr_step_member_wrong.c
+TIME   12.6 s  build/e2-t17/t/ptr_step_cell_wrong.c
+TIME   12.5 s  build/e2-t17/t/ptr_step_param_wrong.c
+TIME   11.6 s  build/e2-t17/t/ptr_step_owning_member.c
+TIME   11.5 s  build/e2-t17/t/ptr_step_owning_loop.c
+TIME    9.9 s  build/e2-t17/t/ptr_step_owning.c
+TIME    9.4 s  build/e2-t17/t/ptr_arith_add_null.c
+TIME    6.6 s  build/e2-t17/t/ptr_step_cpp_lvalue_wrong.cpp
+TIME    6.4 s  build/e2-t17/t/ptr_step_cpp_lvalue.cpp
+TIME    5.3 s  build/e2-t17/t/ptr_arith_scalar_one_past_wrong.cpp
+TIME    5.3 s  build/e2-t17/t/ptr_arith_scalar_one_past.cpp
+TIME    0.1 s  build/e2-t17/t/ptr_arith_reject_copy_macro.c
+TIME    0.1 s  build/e2-t17/t/ptr_step_reject_operands.c
+TIME    0.1 s  build/e2-t17/t/ptr_step_reject_strict_marked.c
+TIME    0.0 s  build/e2-t17/t/ptr_step_reject_pointee.c
+TIME    0.0 s  build/e2-t17/t/ptr_step_reject_strict_uninit.c
+TIME    0.0 s  build/e2-t17/t/ptr_step_reject_unsequenced.c
+TIME    0.0 s  build/e2-t17/t/ptr_step_reject_cpp_lvalue.cpp
+TIME    0.0 s  build/e2-t17/t/ptr_step_reject_bool.cpp
+rc=1

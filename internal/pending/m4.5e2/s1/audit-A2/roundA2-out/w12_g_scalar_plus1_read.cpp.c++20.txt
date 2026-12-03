@@ -1,0 +1,2 @@
+build/audit-A2/w12_g_scalar_plus1_read.cpp:9: error: permission: reads `*e` without owning it: the object it points to may have ended
+rc=1 time=6s

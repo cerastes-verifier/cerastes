@@ -1,0 +1,1 @@
+check_doc_examples: OK: 26 pages, 427 source blocks, 428 example includes, 397 examples, 0 problems

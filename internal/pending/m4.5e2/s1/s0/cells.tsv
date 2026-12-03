@@ -1,0 +1,336 @@
+c01_arr_plus_truth	clang	c	none	rc=0	errors=0	warnings=0	
+c01_arr_plus_truth	clang	c	Wall	rc=0	errors=0	warnings=0	
+c01_arr_plus_truth	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c01_arr_plus_truth	clang	c++	none	rc=0	errors=0	warnings=0	
+c01_arr_plus_truth	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c01_arr_plus_truth	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c01_arr_plus_truth	gcc	c	none	rc=0	errors=0	warnings=0	
+c01_arr_plus_truth	gcc	c	Wall	rc=0	errors=0	warnings=1	[-Waddress]
+c01_arr_plus_truth	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Waddress]
+c01_arr_plus_truth	gcc	c++	none	rc=0	errors=0	warnings=0	
+c01_arr_plus_truth	gcc	c++	Wall	rc=0	errors=0	warnings=1	[-Waddress]
+c01_arr_plus_truth	gcc	c++	WallWextra	rc=0	errors=0	warnings=1	[-Waddress]
+c02_ptr_lt_null	clang	c	none	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c02_ptr_lt_null	clang	c	Wall	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c02_ptr_lt_null	clang	c	WallWextra	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c02_ptr_lt_null	clang	c++	none	rc=1	errors=1	warnings=0	
+c02_ptr_lt_null	clang	c++	Wall	rc=1	errors=1	warnings=0	
+c02_ptr_lt_null	clang	c++	WallWextra	rc=1	errors=1	warnings=0	
+c02_ptr_lt_null	gcc	c	none	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c02_ptr_lt_null	gcc	c	Wall	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c02_ptr_lt_null	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c02_ptr_lt_null	gcc	c++	none	rc=1	errors=1	warnings=0	
+c02_ptr_lt_null	gcc	c++	Wall	rc=1	errors=1	warnings=0	
+c02_ptr_lt_null	gcc	c++	WallWextra	rc=1	errors=1	warnings=0	
+c03_star_postinc_read	clang	c	none	rc=0	errors=0	warnings=1	[-Wunsequenced]
+c03_star_postinc_read	clang	c	Wall	rc=0	errors=0	warnings=1	[-Wunsequenced]
+c03_star_postinc_read	clang	c	WallWextra	rc=0	errors=0	warnings=1	[-Wunsequenced]
+c03_star_postinc_read	clang	c++	none	rc=0	errors=0	warnings=0	
+c03_star_postinc_read	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c03_star_postinc_read	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c03_star_postinc_read	gcc	c	none	rc=0	errors=0	warnings=0	
+c03_star_postinc_read	gcc	c	Wall	rc=0	errors=0	warnings=1	[-Wsequence-point]
+c03_star_postinc_read	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Wsequence-point]
+c03_star_postinc_read	gcc	c++	none	rc=0	errors=0	warnings=0	
+c03_star_postinc_read	gcc	c++	Wall	rc=0	errors=0	warnings=2	[-Wsequence-point]
+c03_star_postinc_read	gcc	c++	WallWextra	rc=0	errors=0	warnings=2	[-Wsequence-point]
+c04_arr_plus_eq_null	clang	c	none	rc=0	errors=0	warnings=0	
+c04_arr_plus_eq_null	clang	c	Wall	rc=0	errors=0	warnings=0	
+c04_arr_plus_eq_null	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c04_arr_plus_eq_null	clang	c++	none	rc=0	errors=0	warnings=0	
+c04_arr_plus_eq_null	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c04_arr_plus_eq_null	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c04_arr_plus_eq_null	gcc	c	none	rc=0	errors=0	warnings=0	
+c04_arr_plus_eq_null	gcc	c	Wall	rc=0	errors=0	warnings=1	[-Waddress]
+c04_arr_plus_eq_null	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Waddress]
+c04_arr_plus_eq_null	gcc	c++	none	rc=0	errors=0	warnings=0	
+c04_arr_plus_eq_null	gcc	c++	Wall	rc=0	errors=0	warnings=1	[-Waddress]
+c04_arr_plus_eq_null	gcc	c++	WallWextra	rc=0	errors=0	warnings=1	[-Waddress]
+c05_p_plus_ne_null	clang	c	none	rc=0	errors=0	warnings=0	
+c05_p_plus_ne_null	clang	c	Wall	rc=0	errors=0	warnings=0	
+c05_p_plus_ne_null	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c05_p_plus_ne_null	clang	c++	none	rc=0	errors=0	warnings=0	
+c05_p_plus_ne_null	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c05_p_plus_ne_null	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c05_p_plus_ne_null	gcc	c	none	rc=0	errors=0	warnings=0	
+c05_p_plus_ne_null	gcc	c	Wall	rc=0	errors=0	warnings=1	[-Waddress]
+c05_p_plus_ne_null	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Waddress]
+c05_p_plus_ne_null	gcc	c++	none	rc=0	errors=0	warnings=0	
+c05_p_plus_ne_null	gcc	c++	Wall	rc=0	errors=0	warnings=1	[-Waddress]
+c05_p_plus_ne_null	gcc	c++	WallWextra	rc=0	errors=0	warnings=1	[-Waddress]
+c06_not_p_plus	clang	c	none	rc=0	errors=0	warnings=0	
+c06_not_p_plus	clang	c	Wall	rc=0	errors=0	warnings=0	
+c06_not_p_plus	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c06_not_p_plus	clang	c++	none	rc=0	errors=0	warnings=0	
+c06_not_p_plus	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c06_not_p_plus	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c06_not_p_plus	gcc	c	none	rc=0	errors=0	warnings=0	
+c06_not_p_plus	gcc	c	Wall	rc=0	errors=0	warnings=1	[-Waddress]
+c06_not_p_plus	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Waddress]
+c06_not_p_plus	gcc	c++	none	rc=0	errors=0	warnings=0	
+c06_not_p_plus	gcc	c++	Wall	rc=0	errors=0	warnings=1	[-Waddress]
+c06_not_p_plus	gcc	c++	WallWextra	rc=0	errors=0	warnings=1	[-Waddress]
+c07_p1_eq_p1	clang	c	none	rc=0	errors=0	warnings=0	
+c07_p1_eq_p1	clang	c	Wall	rc=0	errors=0	warnings=0	
+c07_p1_eq_p1	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c07_p1_eq_p1	clang	c++	none	rc=0	errors=0	warnings=0	
+c07_p1_eq_p1	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c07_p1_eq_p1	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c07_p1_eq_p1	gcc	c	none	rc=0	errors=0	warnings=0	
+c07_p1_eq_p1	gcc	c	Wall	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c07_p1_eq_p1	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c07_p1_eq_p1	gcc	c++	none	rc=0	errors=0	warnings=0	
+c07_p1_eq_p1	gcc	c++	Wall	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c07_p1_eq_p1	gcc	c++	WallWextra	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c08_p_lt_p	clang	c	none	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c08_p_lt_p	clang	c	Wall	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c08_p_lt_p	clang	c	WallWextra	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c08_p_lt_p	clang	c++	none	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c08_p_lt_p	clang	c++	Wall	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c08_p_lt_p	clang	c++	WallWextra	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c08_p_lt_p	gcc	c	none	rc=0	errors=0	warnings=0	
+c08_p_lt_p	gcc	c	Wall	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c08_p_lt_p	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c08_p_lt_p	gcc	c++	none	rc=0	errors=0	warnings=0	
+c08_p_lt_p	gcc	c++	Wall	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c08_p_lt_p	gcc	c++	WallWextra	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c09_p_minus_p	clang	c	none	rc=0	errors=0	warnings=0	
+c09_p_minus_p	clang	c	Wall	rc=0	errors=0	warnings=0	
+c09_p_minus_p	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c09_p_minus_p	clang	c++	none	rc=0	errors=0	warnings=0	
+c09_p_minus_p	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c09_p_minus_p	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c09_p_minus_p	gcc	c	none	rc=0	errors=0	warnings=0	
+c09_p_minus_p	gcc	c	Wall	rc=0	errors=0	warnings=0	
+c09_p_minus_p	gcc	c	WallWextra	rc=0	errors=0	warnings=0	
+c09_p_minus_p	gcc	c++	none	rc=0	errors=0	warnings=0	
+c09_p_minus_p	gcc	c++	Wall	rc=0	errors=0	warnings=0	
+c09_p_minus_p	gcc	c++	WallWextra	rc=0	errors=0	warnings=0	
+c10_addr_elem_plus	clang	c	none	rc=0	errors=0	warnings=0	
+c10_addr_elem_plus	clang	c	Wall	rc=0	errors=0	warnings=0	
+c10_addr_elem_plus	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c10_addr_elem_plus	clang	c++	none	rc=0	errors=0	warnings=0	
+c10_addr_elem_plus	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c10_addr_elem_plus	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c10_addr_elem_plus	gcc	c	none	rc=0	errors=0	warnings=0	
+c10_addr_elem_plus	gcc	c	Wall	rc=0	errors=0	warnings=0	
+c10_addr_elem_plus	gcc	c	WallWextra	rc=0	errors=0	warnings=0	
+c10_addr_elem_plus	gcc	c++	none	rc=0	errors=0	warnings=0	
+c10_addr_elem_plus	gcc	c++	Wall	rc=0	errors=0	warnings=0	
+c10_addr_elem_plus	gcc	c++	WallWextra	rc=0	errors=0	warnings=0	
+c11_arr_plus_plus	clang	c	none	rc=0	errors=0	warnings=0	
+c11_arr_plus_plus	clang	c	Wall	rc=0	errors=0	warnings=0	
+c11_arr_plus_plus	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c11_arr_plus_plus	clang	c++	none	rc=0	errors=0	warnings=0	
+c11_arr_plus_plus	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c11_arr_plus_plus	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c11_arr_plus_plus	gcc	c	none	rc=0	errors=0	warnings=0	
+c11_arr_plus_plus	gcc	c	Wall	rc=0	errors=0	warnings=0	
+c11_arr_plus_plus	gcc	c	WallWextra	rc=0	errors=0	warnings=0	
+c11_arr_plus_plus	gcc	c++	none	rc=0	errors=0	warnings=0	
+c11_arr_plus_plus	gcc	c++	Wall	rc=0	errors=0	warnings=0	
+c11_arr_plus_plus	gcc	c++	WallWextra	rc=0	errors=0	warnings=0	
+c12_p_lt_zero	clang	c	none	rc=0	errors=0	warnings=0	
+c12_p_lt_zero	clang	c	Wall	rc=0	errors=0	warnings=0	
+c12_p_lt_zero	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c12_p_lt_zero	clang	c++	none	rc=1	errors=1	warnings=0	
+c12_p_lt_zero	clang	c++	Wall	rc=1	errors=1	warnings=0	
+c12_p_lt_zero	clang	c++	WallWextra	rc=1	errors=1	warnings=0	
+c12_p_lt_zero	gcc	c	none	rc=0	errors=0	warnings=0	
+c12_p_lt_zero	gcc	c	Wall	rc=0	errors=0	warnings=0	
+c12_p_lt_zero	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Wextra]
+c12_p_lt_zero	gcc	c++	none	rc=1	errors=1	warnings=0	
+c12_p_lt_zero	gcc	c++	Wall	rc=1	errors=1	warnings=0	
+c12_p_lt_zero	gcc	c++	WallWextra	rc=1	errors=1	warnings=0	
+c13_p_gt_zero	clang	c	none	rc=0	errors=0	warnings=0	
+c13_p_gt_zero	clang	c	Wall	rc=0	errors=0	warnings=0	
+c13_p_gt_zero	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c13_p_gt_zero	clang	c++	none	rc=1	errors=1	warnings=0	
+c13_p_gt_zero	clang	c++	Wall	rc=1	errors=1	warnings=0	
+c13_p_gt_zero	clang	c++	WallWextra	rc=1	errors=1	warnings=0	
+c13_p_gt_zero	gcc	c	none	rc=0	errors=0	warnings=0	
+c13_p_gt_zero	gcc	c	Wall	rc=0	errors=0	warnings=0	
+c13_p_gt_zero	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Wextra]
+c13_p_gt_zero	gcc	c++	none	rc=1	errors=1	warnings=0	
+c13_p_gt_zero	gcc	c++	Wall	rc=1	errors=1	warnings=0	
+c13_p_gt_zero	gcc	c++	WallWextra	rc=1	errors=1	warnings=0	
+c14_arrow_of_sum	clang	c	none	rc=0	errors=0	warnings=0	
+c14_arrow_of_sum	clang	c	Wall	rc=0	errors=0	warnings=0	
+c14_arrow_of_sum	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c14_arrow_of_sum	clang	c++	none	rc=0	errors=0	warnings=0	
+c14_arrow_of_sum	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c14_arrow_of_sum	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c14_arrow_of_sum	gcc	c	none	rc=0	errors=0	warnings=0	
+c14_arrow_of_sum	gcc	c	Wall	rc=0	errors=0	warnings=0	
+c14_arrow_of_sum	gcc	c	WallWextra	rc=0	errors=0	warnings=0	
+c14_arrow_of_sum	gcc	c++	none	rc=0	errors=0	warnings=0	
+c14_arrow_of_sum	gcc	c++	Wall	rc=0	errors=0	warnings=0	
+c14_arrow_of_sum	gcc	c++	WallWextra	rc=0	errors=0	warnings=0	
+c15_char_plus_p	clang	c	none	rc=0	errors=0	warnings=0	
+c15_char_plus_p	clang	c	Wall	rc=0	errors=0	warnings=0	
+c15_char_plus_p	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c15_char_plus_p	clang	c++	none	rc=0	errors=0	warnings=0	
+c15_char_plus_p	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c15_char_plus_p	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c15_char_plus_p	gcc	c	none	rc=0	errors=0	warnings=0	
+c15_char_plus_p	gcc	c	Wall	rc=0	errors=0	warnings=0	
+c15_char_plus_p	gcc	c	WallWextra	rc=0	errors=0	warnings=0	
+c15_char_plus_p	gcc	c++	none	rc=0	errors=0	warnings=0	
+c15_char_plus_p	gcc	c++	Wall	rc=0	errors=0	warnings=0	
+c15_char_plus_p	gcc	c++	WallWextra	rc=0	errors=0	warnings=0	
+c16_bool_plus_p	clang	c	none	rc=0	errors=0	warnings=0	
+c16_bool_plus_p	clang	c	Wall	rc=0	errors=0	warnings=0	
+c16_bool_plus_p	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c16_bool_plus_p	clang	c++	none	rc=0	errors=0	warnings=0	
+c16_bool_plus_p	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c16_bool_plus_p	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c16_bool_plus_p	gcc	c	none	rc=0	errors=0	warnings=0	
+c16_bool_plus_p	gcc	c	Wall	rc=0	errors=0	warnings=0	
+c16_bool_plus_p	gcc	c	WallWextra	rc=0	errors=0	warnings=0	
+c16_bool_plus_p	gcc	c++	none	rc=0	errors=0	warnings=0	
+c16_bool_plus_p	gcc	c++	Wall	rc=0	errors=0	warnings=0	
+c16_bool_plus_p	gcc	c++	WallWextra	rc=0	errors=0	warnings=0	
+c17_return_arr_plus	clang	c	none	rc=0	errors=0	warnings=1	[-Wreturn-stack-address]
+c17_return_arr_plus	clang	c	Wall	rc=0	errors=0	warnings=1	[-Wreturn-stack-address]
+c17_return_arr_plus	clang	c	WallWextra	rc=0	errors=0	warnings=1	[-Wreturn-stack-address]
+c17_return_arr_plus	clang	c++	none	rc=0	errors=0	warnings=1	[-Wreturn-stack-address]
+c17_return_arr_plus	clang	c++	Wall	rc=0	errors=0	warnings=1	[-Wreturn-stack-address]
+c17_return_arr_plus	clang	c++	WallWextra	rc=0	errors=0	warnings=1	[-Wreturn-stack-address]
+c17_return_arr_plus	gcc	c	none	rc=0	errors=0	warnings=1	[-Wreturn-local-addr]
+c17_return_arr_plus	gcc	c	Wall	rc=0	errors=0	warnings=1	[-Wreturn-local-addr]
+c17_return_arr_plus	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Wreturn-local-addr]
+c17_return_arr_plus	gcc	c++	none	rc=0	errors=0	warnings=0	
+c17_return_arr_plus	gcc	c++	Wall	rc=0	errors=0	warnings=0	
+c17_return_arr_plus	gcc	c++	WallWextra	rc=0	errors=0	warnings=0	
+c18_return_addr_plus	clang	c	none	rc=0	errors=0	warnings=1	[-Wreturn-stack-address]
+c18_return_addr_plus	clang	c	Wall	rc=0	errors=0	warnings=1	[-Wreturn-stack-address]
+c18_return_addr_plus	clang	c	WallWextra	rc=0	errors=0	warnings=1	[-Wreturn-stack-address]
+c18_return_addr_plus	clang	c++	none	rc=0	errors=0	warnings=1	[-Wreturn-stack-address]
+c18_return_addr_plus	clang	c++	Wall	rc=0	errors=0	warnings=1	[-Wreturn-stack-address]
+c18_return_addr_plus	clang	c++	WallWextra	rc=0	errors=0	warnings=1	[-Wreturn-stack-address]
+c18_return_addr_plus	gcc	c	none	rc=0	errors=0	warnings=1	[-Wreturn-local-addr]
+c18_return_addr_plus	gcc	c	Wall	rc=0	errors=0	warnings=1	[-Wreturn-local-addr]
+c18_return_addr_plus	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Wreturn-local-addr]
+c18_return_addr_plus	gcc	c++	none	rc=0	errors=0	warnings=0	
+c18_return_addr_plus	gcc	c++	Wall	rc=0	errors=0	warnings=0	
+c18_return_addr_plus	gcc	c++	WallWextra	rc=0	errors=0	warnings=0	
+c19_p_le_null	clang	c	none	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c19_p_le_null	clang	c	Wall	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c19_p_le_null	clang	c	WallWextra	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c19_p_le_null	clang	c++	none	rc=1	errors=1	warnings=0	
+c19_p_le_null	clang	c++	Wall	rc=1	errors=1	warnings=0	
+c19_p_le_null	clang	c++	WallWextra	rc=1	errors=1	warnings=0	
+c19_p_le_null	gcc	c	none	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c19_p_le_null	gcc	c	Wall	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c19_p_le_null	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c19_p_le_null	gcc	c++	none	rc=1	errors=1	warnings=0	
+c19_p_le_null	gcc	c++	Wall	rc=1	errors=1	warnings=0	
+c19_p_le_null	gcc	c++	WallWextra	rc=1	errors=1	warnings=0	
+c20_null_lt_p	clang	c	none	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c20_null_lt_p	clang	c	Wall	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c20_null_lt_p	clang	c	WallWextra	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c20_null_lt_p	clang	c++	none	rc=1	errors=1	warnings=0	
+c20_null_lt_p	clang	c++	Wall	rc=1	errors=1	warnings=0	
+c20_null_lt_p	clang	c++	WallWextra	rc=1	errors=1	warnings=0	
+c20_null_lt_p	gcc	c	none	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c20_null_lt_p	gcc	c	Wall	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c20_null_lt_p	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Wcompare-distinct-pointer-types]
+c20_null_lt_p	gcc	c++	none	rc=1	errors=1	warnings=0	
+c20_null_lt_p	gcc	c++	Wall	rc=1	errors=1	warnings=0	
+c20_null_lt_p	gcc	c++	WallWextra	rc=1	errors=1	warnings=0	
+c21_p_eq_p	clang	c	none	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c21_p_eq_p	clang	c	Wall	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c21_p_eq_p	clang	c	WallWextra	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c21_p_eq_p	clang	c++	none	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c21_p_eq_p	clang	c++	Wall	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c21_p_eq_p	clang	c++	WallWextra	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c21_p_eq_p	gcc	c	none	rc=0	errors=0	warnings=0	
+c21_p_eq_p	gcc	c	Wall	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c21_p_eq_p	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c21_p_eq_p	gcc	c++	none	rc=0	errors=0	warnings=0	
+c21_p_eq_p	gcc	c++	Wall	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c21_p_eq_p	gcc	c++	WallWextra	rc=0	errors=0	warnings=1	[-Wtautological-compare]
+c22_p_lt_q	clang	c	none	rc=0	errors=0	warnings=0	
+c22_p_lt_q	clang	c	Wall	rc=0	errors=0	warnings=0	
+c22_p_lt_q	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c22_p_lt_q	clang	c++	none	rc=0	errors=0	warnings=0	
+c22_p_lt_q	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c22_p_lt_q	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c22_p_lt_q	gcc	c	none	rc=0	errors=0	warnings=0	
+c22_p_lt_q	gcc	c	Wall	rc=0	errors=0	warnings=0	
+c22_p_lt_q	gcc	c	WallWextra	rc=0	errors=0	warnings=0	
+c22_p_lt_q	gcc	c++	none	rc=0	errors=0	warnings=0	
+c22_p_lt_q	gcc	c++	Wall	rc=0	errors=0	warnings=0	
+c22_p_lt_q	gcc	c++	WallWextra	rc=0	errors=0	warnings=0	
+c23_unsigned_p	clang	c	none	rc=0	errors=0	warnings=0	
+c23_unsigned_p	clang	c	Wall	rc=0	errors=0	warnings=0	
+c23_unsigned_p	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c23_unsigned_p	clang	c++	none	rc=0	errors=0	warnings=0	
+c23_unsigned_p	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c23_unsigned_p	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c23_unsigned_p	gcc	c	none	rc=0	errors=0	warnings=0	
+c23_unsigned_p	gcc	c	Wall	rc=0	errors=0	warnings=0	
+c23_unsigned_p	gcc	c	WallWextra	rc=0	errors=0	warnings=0	
+c23_unsigned_p	gcc	c++	none	rc=0	errors=0	warnings=0	
+c23_unsigned_p	gcc	c++	Wall	rc=0	errors=0	warnings=0	
+c23_unsigned_p	gcc	c++	WallWextra	rc=0	errors=0	warnings=0	
+c24_p_minus_u	clang	c	none	rc=0	errors=0	warnings=0	
+c24_p_minus_u	clang	c	Wall	rc=0	errors=0	warnings=0	
+c24_p_minus_u	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c24_p_minus_u	clang	c++	none	rc=0	errors=0	warnings=0	
+c24_p_minus_u	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c24_p_minus_u	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c24_p_minus_u	gcc	c	none	rc=0	errors=0	warnings=0	
+c24_p_minus_u	gcc	c	Wall	rc=0	errors=0	warnings=0	
+c24_p_minus_u	gcc	c	WallWextra	rc=0	errors=0	warnings=0	
+c24_p_minus_u	gcc	c++	none	rc=0	errors=0	warnings=0	
+c24_p_minus_u	gcc	c++	Wall	rc=0	errors=0	warnings=0	
+c24_p_minus_u	gcc	c++	WallWextra	rc=0	errors=0	warnings=0	
+c25_i_minus_p	clang	c	none	rc=1	errors=1	warnings=0	
+c25_i_minus_p	clang	c	Wall	rc=1	errors=1	warnings=0	
+c25_i_minus_p	clang	c	WallWextra	rc=1	errors=1	warnings=0	
+c25_i_minus_p	clang	c++	none	rc=1	errors=1	warnings=0	
+c25_i_minus_p	clang	c++	Wall	rc=1	errors=1	warnings=0	
+c25_i_minus_p	clang	c++	WallWextra	rc=1	errors=1	warnings=0	
+c25_i_minus_p	gcc	c	none	rc=1	errors=1	warnings=0	
+c25_i_minus_p	gcc	c	Wall	rc=1	errors=1	warnings=0	
+c25_i_minus_p	gcc	c	WallWextra	rc=1	errors=1	warnings=0	
+c25_i_minus_p	gcc	c++	none	rc=1	errors=1	warnings=0	
+c25_i_minus_p	gcc	c++	Wall	rc=1	errors=1	warnings=0	
+c25_i_minus_p	gcc	c++	WallWextra	rc=1	errors=1	warnings=0	
+c26_postinc_unsequenced	clang	c	none	rc=0	errors=0	warnings=1	[-Wunsequenced]
+c26_postinc_unsequenced	clang	c	Wall	rc=0	errors=0	warnings=1	[-Wunsequenced]
+c26_postinc_unsequenced	clang	c	WallWextra	rc=0	errors=0	warnings=1	[-Wunsequenced]
+c26_postinc_unsequenced	clang	c++	none	rc=0	errors=0	warnings=1	[-Wunsequenced]
+c26_postinc_unsequenced	clang	c++	Wall	rc=0	errors=0	warnings=1	[-Wunsequenced]
+c26_postinc_unsequenced	clang	c++	WallWextra	rc=0	errors=0	warnings=1	[-Wunsequenced]
+c26_postinc_unsequenced	gcc	c	none	rc=0	errors=0	warnings=0	
+c26_postinc_unsequenced	gcc	c	Wall	rc=0	errors=0	warnings=1	[-Wsequence-point]
+c26_postinc_unsequenced	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Wsequence-point]
+c26_postinc_unsequenced	gcc	c++	none	rc=0	errors=0	warnings=0	
+c26_postinc_unsequenced	gcc	c++	Wall	rc=0	errors=0	warnings=2	[-Wsequence-point]
+c26_postinc_unsequenced	gcc	c++	WallWextra	rc=0	errors=0	warnings=2	[-Wsequence-point]
+c27_plus_assign_self	clang	c	none	rc=0	errors=0	warnings=0	
+c27_plus_assign_self	clang	c	Wall	rc=0	errors=0	warnings=0	
+c27_plus_assign_self	clang	c	WallWextra	rc=0	errors=0	warnings=0	
+c27_plus_assign_self	clang	c++	none	rc=0	errors=0	warnings=0	
+c27_plus_assign_self	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c27_plus_assign_self	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c27_plus_assign_self	gcc	c	none	rc=0	errors=0	warnings=0	
+c27_plus_assign_self	gcc	c	Wall	rc=0	errors=0	warnings=0	
+c27_plus_assign_self	gcc	c	WallWextra	rc=0	errors=0	warnings=0	
+c27_plus_assign_self	gcc	c++	none	rc=0	errors=0	warnings=0	
+c27_plus_assign_self	gcc	c++	Wall	rc=0	errors=0	warnings=0	
+c27_plus_assign_self	gcc	c++	WallWextra	rc=0	errors=0	warnings=0	
+c28_incdec_twice	clang	c	none	rc=0	errors=0	warnings=1	[-Wunsequenced]
+c28_incdec_twice	clang	c	Wall	rc=0	errors=0	warnings=1	[-Wunsequenced]
+c28_incdec_twice	clang	c	WallWextra	rc=0	errors=0	warnings=1	[-Wunsequenced]
+c28_incdec_twice	clang	c++	none	rc=0	errors=0	warnings=0	
+c28_incdec_twice	clang	c++	Wall	rc=0	errors=0	warnings=0	
+c28_incdec_twice	clang	c++	WallWextra	rc=0	errors=0	warnings=0	
+c28_incdec_twice	gcc	c	none	rc=0	errors=0	warnings=0	
+c28_incdec_twice	gcc	c	Wall	rc=0	errors=0	warnings=1	[-Wsequence-point]
+c28_incdec_twice	gcc	c	WallWextra	rc=0	errors=0	warnings=1	[-Wsequence-point]
+c28_incdec_twice	gcc	c++	none	rc=0	errors=0	warnings=0	
+c28_incdec_twice	gcc	c++	Wall	rc=0	errors=0	warnings=2	[-Wsequence-point]
+c28_incdec_twice	gcc	c++	WallWextra	rc=0	errors=0	warnings=2	[-Wsequence-point]

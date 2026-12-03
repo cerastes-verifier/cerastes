@@ -1,0 +1,32 @@
+=== r2_q343_pass.c c23
+cerastes: error: build/s0/probes/r2_q343_pass.c:15: internal check: Silicon's own check of the precondition of `callee` (cerastes bug: The precondition of method f_callee__0 might not hold. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1))) ==> len(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 0)) == 1 && len(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 1)) == 1 might not hold. (program.vpr@71.3--71.65))
+=== r2_q343_pass.c c++20
+cerastes: error: build/s0/probes/r2_q343_pass.c:15: internal check: Silicon's own check of the precondition of `callee` (cerastes bug: The precondition of method f_callee__0 might not hold. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1))) ==> len(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 0)) == 1 && len(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 1)) == 1 might not hold. (program.vpr@71.3--71.65))
+=== r2_owns_block_local_invariant.c c23
+build/s0/probes/r2_owns_block_local_invariant.c:10: error: uninitialized: the invariant of this loop needs `*p` to have a value; it may not have one here
+=== r2_owns_block_local_invariant.c c++20
+build/s0/probes/r2_owns_block_local_invariant.c:10: error: uninitialized: the invariant of this loop needs `*p` to have a value; it may not have one here
+=== r2_owns_block_element_invariant.c c23
+"build/s0/probes/r2_owns_block_element_invariant.c", line 7: warning #550-D: variable "a" was set but never used
+    int *a[2] = {NULL, NULL};
+"build/s0/probes/r2_owns_block_element_invariant.c", line 10: error #cerastes-unsupported_annotation: "cerastes_owns_block" in a loop invariant of something other than a pointer variable, a place reached from one through loads (`*pp`, `s->q`) or a global's pointer value (`g`; a local or an element: M4.5e2, record 0054 item 4) is not supported by "cerastes verify" (decision 0037)
+    CERASTES_INVARIANT(a[1] == NULL || cerastes_owns_block(a[1]))
+1 error detected in the compilation of "build/s0/probes/r2_owns_block_element_invariant.c".
+=== r2_owns_block_element_invariant.c c++20
+"build/s0/probes/r2_owns_block_element_invariant.c", line 7: warning #550-D: variable "a" was set but never used
+    int *a[2] = {NULL, NULL};
+"build/s0/probes/r2_owns_block_element_invariant.c", line 10: error #cerastes-unsupported_annotation: "cerastes_owns_block" in a loop invariant of something other than a pointer variable, a place reached from one through loads (`*pp`, `s->q`) or a global's pointer value (`g`; a local or an element: M4.5e2, record 0054 item 4) is not supported by "cerastes verify" (decision 0037)
+    CERASTES_INVARIANT(a[1] == NULL || cerastes_owns_block(a[1]))
+1 error detected in the compilation of "build/s0/probes/r2_owns_block_element_invariant.c".
+=== r2_owns_block_local_invariant.c c23
+build/s0/probes/r2_owns_block_local_invariant.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+=== r2_owns_block_local_invariant.c c++20
+build/s0/probes/r2_owns_block_local_invariant.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+=== r2_owns_block_element_invariant.c c23
+"build/s0/probes/r2_owns_block_element_invariant.c", line 10: error #cerastes-unsupported_annotation: "cerastes_owns_block" in a loop invariant of something other than a pointer variable, a place reached from one through loads (`*pp`, `s->q`) or a global's pointer value (`g`; a local or an element: M4.5e2, record 0054 item 4) is not supported by "cerastes verify" (decision 0037)
+    CERASTES_INVARIANT(a[1] == NULL || cerastes_owns_block(a[1]))
+1 error detected in the compilation of "build/s0/probes/r2_owns_block_element_invariant.c".
+=== r2_owns_block_element_invariant.c c++20
+"build/s0/probes/r2_owns_block_element_invariant.c", line 10: error #cerastes-unsupported_annotation: "cerastes_owns_block" in a loop invariant of something other than a pointer variable, a place reached from one through loads (`*pp`, `s->q`) or a global's pointer value (`g`; a local or an element: M4.5e2, record 0054 item 4) is not supported by "cerastes verify" (decision 0037)
+    CERASTES_INVARIANT(a[1] == NULL || cerastes_owns_block(a[1]))
+1 error detected in the compilation of "build/s0/probes/r2_owns_block_element_invariant.c".

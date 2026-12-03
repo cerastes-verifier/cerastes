@@ -1,0 +1,305 @@
+# Task 3: widens Part A's tests to the filed record 0065 (edits the 29 files of mk_parta.py, writes the new ones).
+# Run once; NEVER RUN AGAIN.  Expect lines' "@ L<n>" are recomputed from the "// <- here" markers at the end.
+import os, re, sys, glob
+ROOT = sys.argv[1]
+P = lambda *a: os.path.join(ROOT, *a)
+def rd(f): return open(P(f)).read()
+def wr(f, s): open(P(f), "w").write(s)
+def append(f, s):
+    t = rd(f)
+    if not t.endswith("\n"): t += "\n"
+    wr(f, t + "\n" + s)
+STRUCT_B = "struct B {\n  int a[3];\n  int k;\n};\n\n"
+def insert_after_include(f, s):
+    t = rd(f); k = "#include <cerastes.h>\n"; i = t.index(k) + len(k)
+    wr(f, t[:i] + "\n" + s.rstrip("\n") + "\n" + t[i:])
+
+# ---- positives
+f = "tests/memory/ptr_arith_add_array.c"
+insert_after_include(f, STRUCT_B)
+append(f, """int member_elem(void)
+    CERASTES_ENSURES(r, r == 2)
+{
+  struct B s = {{1, 2, 3}, 4};
+  return *(s.a + 1);
+}
+
+int member_symbolic(int i)
+    CERASTES_REQUIRES(0 <= i && i <= 3)
+    CERASTES_ENSURES(r, r == 1)
+{
+  struct B s = {{1, 2, 3}, 4};
+  [[maybe_unused]] int *e = s.a + i;
+  return s.a[0];
+}
+
+int composed(int i, int j)
+    CERASTES_REQUIRES(0 <= i && i <= 2 && 0 <= j && i + j <= 3)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  [[maybe_unused]] int *e = (a + i) + j;
+  return a[0];
+}
+""")
+t = rd("tests/memory/ptr_arith_add_array.c")
+t = t.replace("// Pins: 0065 item 2: a + i on a named array:", "// Pins: 0065 item 2: s.a + i on an array member and (a + i) + j composed, and a + i on a named array:", 1)
+wr("tests/memory/ptr_arith_add_array.c", t)
+
+f = "tests/memory/ptr_arith_add_param.c"
+append(f, """int row_elem(int m[][3], int n, int i, int j)
+    CERASTES_REQUIRES(cerastes_owns_range(m, n) && 0 <= i && i < n && 0 <= j && j < 3)
+    CERASTES_ENSURES(r, cerastes_owns_range(m, n) && r == m[i][j])
+{
+  (void)n;
+  return *(m[i] + j);
+}
+
+int row_step(int m[][3], int n, int i)
+    CERASTES_REQUIRES(cerastes_owns_range(m, n) && 0 <= i && i < n)
+    CERASTES_ENSURES(r, cerastes_owns_range(m, n) && r == m[i][0])
+{
+  (void)n;
+  return (*(m + i))[0];
+}
+
+int addr_of_deref(int *p, int n, int i)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 <= i && i < n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p[i])
+{
+  (void)n;
+  int *e = &*(p + i);
+  return *e;
+}
+""")
+t = rd(f)
+t = t.replace("// Pins: 0065 item 2: p + i, i + p and p + n on a pointer parameter under owns_range(p, n):", "// Pins: 0065 item 2: m[i] + j and m + i of a row parameter, &*(p + i) (folded to p + i in C, &*e in C++), p + i, i + p and p + n on a pointer parameter under owns_range(p, n):", 1)
+wr(f, t)
+
+# ---- negatives
+f = "tests/memory/negative/ptr_arith_add_bounds.c"
+insert_after_include(f, STRUCT_B)
+append(f, """int member_past_end(int i)
+    CERASTES_REQUIRES(0 <= i && i <= 4)
+    CERASTES_ENSURES(r, r == 1)
+{
+  struct B s = {{1, 2, 3}, 4};
+  [[maybe_unused]] int *e = s.a + i;  // <- here
+  return s.a[0];
+}
+
+int composed_past_end(int i, int j)
+    CERASTES_REQUIRES(0 <= i && i <= 2 && 0 <= j && j <= 2)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  [[maybe_unused]] int *e = (a + i) + j;  // <- here
+  return a[0];
+}
+""")
+t = rd(f)
+t = t.replace("// expect: error out-of-bounds @ L33\n", "// expect: error out-of-bounds @ L33\n// expect: error out-of-bounds @ L0\n// expect: error out-of-bounds @ L0\n", 1)
+t = t.replace("and the commuted i + a with i == 4", "the commuted i + a with i == 4, s.a + i on an array member with i == 4, and (a + i) + j composed to 4", 1)
+wr(f, t)
+
+f = "tests/memory/negative/ptr_arith_add_param_past.c"
+append(f, """int row_past_end(int m[][3], int n, int i, int j)
+    CERASTES_REQUIRES(cerastes_owns_range(m, n) && 0 <= i && i < n && 0 <= j && j <= 4)
+    CERASTES_ENSURES(r, cerastes_owns_range(m, n))
+{
+  (void)n;
+  [[maybe_unused]] int *e = m[i] + j;  // <- here
+  return 0;
+}
+
+int rows_past_end(int m[][3], int n, int i)
+    CERASTES_REQUIRES(cerastes_owns_range(m, n) && 0 < n && 0 <= i && i <= n + 1)
+    CERASTES_ENSURES(r, cerastes_owns_range(m, n))
+{
+  (void)n;
+  [[maybe_unused]] int (*q)[3] = m + i;  // <- here
+  return 0;
+}
+
+int addr_of_deref_past_end(int *p, int n, int i)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 < n && 0 <= i && i <= n + 1)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n))
+{
+  (void)n;
+  [[maybe_unused]] int *e = &*(p + i);  // <- here
+  return 0;
+}
+""")
+t = rd(f)
+t = t.replace("// expect: error out-of-bounds @ L13\n", "// expect: error out-of-bounds @ L13\n// expect: error out-of-bounds @ L0\n// expect: error out-of-bounds @ L0\n// expect: error out-of-bounds @ L0\n", 1)
+t = t.replace("(the range's shape gives off + n <= len only)", "(the range's shape gives off + n <= len only); the same for m[i] + j past a row of three, m + i of a row parameter past n and &*(p + i) past n", 1)
+wr(f, t)
+
+# diff: merge distinct_params into two_objects
+f = "tests/memory/negative/ptr_arith_diff_two_objects.c"
+t = rd(f)
+t = t.replace("// expect: error pointer-comparison @ L12\n", "// expect: error pointer-comparison @ L0\n// expect: error pointer-comparison @ L0\n", 1)
+t = t.replace('pointer-comparison ("subtracts q from p, which may not point into one object")', 'pointer-comparison ("subtracts q from p, which may not point into one object"), for pointers into two arrays and for two parameters that each own their own object (two owned objects are two blocks)', 1)
+wr(f, t)
+append(f, """long dist(int *p, int *q)
+    CERASTES_REQUIRES(cerastes_owns(*p) && cerastes_owns(*q))
+    CERASTES_ENSURES(r, cerastes_owns(*p) && cerastes_owns(*q))
+{
+  return p - q;  // <- here
+}
+""")
+os.remove(P("tests/memory/negative/ptr_arith_diff_distinct_params.c"))
+
+# the rejected shapes of record 0065 item 2 and 5 (both modes)
+os.remove(P("tests/memory/negative/ptr_arith_reject_array_truth.c"))
+os.remove(P("tests/memory/negative/ptr_arith_reject_order_null.c"))
+rows = [("array_address_null_test", "a + 1 in a truth test of a named array"),
+        ("array_address_null_test", "p + 1 != NULL on a pointer parameter"),
+        ("array_address_null_test", "!(p + 1) on a pointer parameter"),
+        ("return_local_address", "return a + 1;"),
+        ("return_local_address", "return &a[0] + 1;"),
+        ("self_comparison", "p + 1 == p + 1"),
+        ("self_comparison", "p < p"),
+        ("unsupported_expression", "p < NULL"),
+        ("unsupported_expression", "p <= NULL"),
+        ("unsupported_expression", "NULL < p"),
+        ("unsupported_expression", "p < (int *)0"),
+        ("unsupported_expression", "a pure function's application in code with p + 1 as its pointer argument, the function not reading through it")]
+body = """#include <cerastes.h>
+#include <stddef.h>
+
+CERASTES_PURE int pick(const int *a, int i)
+{
+  return i;
+}
+
+int truth(void)
+{
+  int a[3] = {1, 2, 3};
+  if (a + 1) {  // <- here
+    return a[0];
+  }
+  return 0;
+}
+
+int ne_null(int *p)
+{
+  return p + 1 != NULL;  // <- here
+}
+
+int not_plus(int *p)
+{
+  return !(p + 1);  // <- here
+}
+
+int *return_plus(void)
+{
+  int a[3] = {1, 2, 3};
+  return a + 1;  // <- here
+}
+
+int *return_addr_plus(void)
+{
+  int a[3] = {1, 2, 3};
+  return &a[0] + 1;  // <- here
+}
+
+int self_eq(int *p)
+{
+  return p + 1 == p + 1;  // <- here
+}
+
+int self_lt(int *p)
+{
+  return p < p;  // <- here
+}
+
+int lt_null(int *p)
+{
+  return p < NULL;  // <- here
+}
+
+int le_null(int *p)
+{
+  return p <= NULL;  // <- here
+}
+
+int null_lt(int *p)
+{
+  return NULL < p;  // <- here
+}
+
+int lt_zero_cast(int *p)
+{
+  return p < (int *)0;  // <- here
+}
+
+int use_pure(int *p)
+    CERASTES_REQUIRES(cerastes_owns_range(p, 3))
+    CERASTES_ENSURES(r, cerastes_owns_range(p, 3))
+{
+  return pick(p + 1, 0);  // <- here
+}
+"""
+hdr = "".join("// expect: rejected cerastes-%s @ L0\n" % d for d, _ in rows)
+hdr += ("// mode: c23, c++20\n// twin: tests/memory/ptr_arith_add_array.c\n"
+ "// Pins: 0065 items 2, 5 and 7 (the compiler cells of Step 0, build/m4.5e2/s0/cells-table.txt): the shapes the compilers warn about are rejected, one row per function: a + 1 in a truth test, p + 1 != NULL and !(p + 1) (GCC -Waddress at -Wall, both modes) are array_address_null_test as &p[i] is; return a + 1; and return &a[0] + 1; of a local array are return_local_address in both modes; p + 1 == p + 1 and p < p are self_comparison; an ordering against a null constant (p < NULL, p <= NULL, NULL < p, p < (int *)0) is unsupported_expression in both modes (cerastes' front end accepts it in C++ too, P86 (e)); a pure function's application in code with p + 1 as its pointer argument stays refused until Part C even though pick does not read through it (record item 7's last bullet; the tag is the closest sibling's, forall_reject_base_arithmetic.c, to be decided at the joined run). frontend-warning rows (returning_ptr_to_local_variable for the two returns, a constant-condition warning for the truth test) are NOT registered: the joined run decides\n"
+ "// Pre-registered from record 0065 items 2, 5 and 7 (as filed), before any run: rejected\n")
+wr("tests/memory/negative/ptr_arith_reject_shapes.c", hdr + body)
+
+# void * and function pointers (C only)
+rows2 = ["unsupported_expression"] * 4
+hdr = "".join("// expect: rejected cerastes-%s @ L0\n" % d for d in rows2)
+hdr += ("// mode: c23\n// twin: tests/memory/ptr_arith_add_array.c\n"
+ "// Pins: 0065 item 1 (row 4) and item 2 (\"The pointee is tested\"): C23's front end accepts arithmetic and ordering on void * and on a function pointer with warning #1143-D only, so the encoder rejects them (unsupported_expression, M8): vp + 1, vp - wp, vp < wp and fp + 1; C only (C++'s front end refuses them, #852). The joined run decides the exact tag and whether a frontend-warning row is needed\n"
+ "// Pre-registered from record 0065 items 1 and 2 (as filed), before any run: rejected\n")
+body = """#include <cerastes.h>
+
+typedef void fn(void);
+
+void *void_add(void *vp)
+{
+  return vp + 1;  // <- here
+}
+
+long void_diff(void *vp, void *wp)
+{
+  return vp - wp;  // <- here
+}
+
+int void_lt(void *vp, void *wp)
+{
+  return vp < wp;  // <- here
+}
+
+fn *fn_add(fn *fp)
+{
+  return fp + 1;  // <- here
+}
+"""
+wr("tests/memory/negative/ptr_arith_reject_pointee.c", hdr + body)
+
+# i - p: the front end refuses it (measured: build/m4.5e2/s0/p3)
+for name, mode, tag in (("ptr_arith_reject_int_minus_ptr.c", "c23", "expr_not_arithmetic"),
+                        ("ptr_arith_reject_int_minus_ptr.cpp", "c++20", "expr_not_arithmetic_or_unscoped_enum")):
+    wr("tests/memory/negative/" + name,
+       "// expect: frontend-error %s @ L0\n// mode: %s\n// twin: tests/memory/ptr_arith_sub.c\n"
+       "// Pins: 0065 item 2 (last sentence): i - p is not an expression of any compiler (clang and GCC refuse it) and cerastes' front end refuses it before the back end in both modes (EDG #32 in C, #2138 in C++; measured with build/e2-frozen/cerastes-fe.sh): no IL reaches the encoder. The tag differs by mode, so one file per mode\n"
+       "// Pre-registered from record 0065 item 2 and the front-end measurement of report 3, before any run\n"
+       "#include <cerastes.h>\n\nlong minus(int *p, int i)\n{\n  return i - p;  // <- here\n}\n" % (tag, mode))
+
+# ---- recompute every "@ L<n>" of every ptr_arith negative from its markers
+for path in sorted(glob.glob(P("tests/memory/negative/ptr_arith_*"))):
+    lines = open(path).read().split("\n")
+    here = [i + 1 for i, l in enumerate(lines) if l.endswith("// <- here")]
+    k = 0
+    for i, l in enumerate(lines):
+        if l.startswith("// expect:") and "@ L" in l:
+            lines[i] = re.sub(r"@ L\d+", "@ L%d" % here[k], l); k += 1
+    assert k == len(here), (path, k, here)
+    open(path, "w").write("\n".join(lines))
+    print(os.path.basename(path), here)
+
+# (post-run, by hand with python, once: rows_past_end's `int (*q)[3] = m + i;` became `return (*(m + i))[0];  // <- here`,
+#  because a local pointer to an array is itself rejected (record item 1's row 4); the marker's line did not move.)
+# (post-run, by hand, once: ptr_arith_order_two_objects.c gained `members` (&s.x < &s.y, pointer-comparison) and its second expect row.)

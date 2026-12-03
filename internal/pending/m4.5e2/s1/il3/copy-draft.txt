@@ -1,0 +1,36 @@
+
+    // ---- the copy relation: a `p - i` element of a named array's structures (the chain ends at the difference, so the guarded copy), and `(v + 0) + 1` (composed offsets) ----
+    // struct P { int n; int a[3]; } v[2] (zero filled); v[<from>].n = 3; v[<from>].a[2] = 3; <dst> = <src>;  check(<dst>.n == 3 && <dst>.a[2] == <want>);   the elements are given as address expressions
+    using Elem = std::function<const Expr*(Kit&, Var*)>;
+    const auto copy_case = [=](Kit& k, int from, const Elem& dst, const Elem& dst2, const Elem& src, const Elem& src2,
+                               const Elem& dst3, const char* want) -> SrcLoc
+    {
+        StructType* P {k.strukt("P", {{"n", k.i32}, {"a", k.prog.array_of(k.i32, 3U)}})};
+        Function* f {k.fn("f", k.vd)};
+        Var* v {f->new_local("v", k.prog.array_of(k.st(P), 2U), k.at())};
+        f->mark_address_taken(v);
+        v->zero_filled = true;
+        const auto el = [&](int i)
+        {
+            return subscript(k, k.addr(v), N(k, i == 0 ? "0" : "1"));
+        };
+        const auto cellp = [&](const Expr* e)
+        {
+            return k.b.member_addr(e, 0, k.at());
+        };
+        const auto arrp = [&](const Expr* e)
+        {
+            return k.b.member_addr(e, 1, k.at());
+        };
+        const Expr* de {dst(k, v)};
+        const Expr* se {src(k, v)};
+        const Stmt* cp {k.b.array_copy(arrp(dst2(k, v)), arrp(src2(k, v)), k.at())};
+        const Stmt* chk {k.chk(k.land(k.eq(k.deref(cellp(dst3(k, v))), N(k, "3")),
+                                      k.eq(k.deref(subscript(k, arrp(dst3(k, v)), N(k, "2"))), N(k, want))))};
+        f->body = k.blkc({k.decl(v, nullptr), k.store(cellp(el(from)), N(k, "3")),
+                          k.store(subscript(k, arrp(el(from)), N(k, "2")), N(k, "3")),
+                          k.store(cellp(de), k.deref(cellp(se))), cp, chk});
+        k.done(f);
+        return chk->loc;
+    };
+    (void)copy_case;

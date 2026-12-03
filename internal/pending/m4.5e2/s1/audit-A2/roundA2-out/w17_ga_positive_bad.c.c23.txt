@@ -1,0 +1,5 @@
+build/audit-A2/w17_ga_positive_bad.c:10: error: postcondition: the postcondition of `f` may not hold
+build/audit-A2/w17_ga_positive_bad.c:6: note: this is the postcondition
+build/audit-A2/w17_ga_positive_bad.c:18: error: postcondition: the postcondition of `g2` may not hold
+build/audit-A2/w17_ga_positive_bad.c:14: note: this is the postcondition
+rc=1 time=8s

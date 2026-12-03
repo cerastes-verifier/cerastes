@@ -1,0 +1,33 @@
+build/vpr: run 20261202T192322Z-3589c6bc, 11 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  build/e2-t7b/t/ptr_arith_add_array.c [c23]
+PASS  build/e2-t7b/t/ptr_arith_add_array.c [c++20]
+PASS  build/e2-t7b/t/ptr_arith_add_array.c [c23] native-ok: clang
+PASS  build/e2-t7b/t/ptr_arith_add_array.c [c23] native-ok: GCC
+PASS  build/e2-t7b/t/ptr_arith_add_array.c [c++20] native-ok: clang
+PASS  build/e2-t7b/t/ptr_arith_add_array.c [c++20] native-ok: GCC
+PASS  build/e2-t7b/t/ptr_arith_add_null.c [c23]
+PASS  build/e2-t7b/t/ptr_arith_add_null.c [c++20]
+PASS  build/e2-t7b/t/ptr_arith_add_param_past.c [c23]
+PASS  build/e2-t7b/t/ptr_arith_add_param_past.c [c++20]
+PASS  build/e2-t7b/t/ptr_arith_addr_of_deref_past.c [c23]
+PASS  build/e2-t7b/t/ptr_arith_deref_add_one_past.c [c23]
+PASS  build/e2-t7b/t/ptr_arith_deref_add_one_past.c [c++20]
+FAIL  build/e2-t7b/t/ptr_arith_global_add_past_end.c
+      bad header: `frontend-warning pointer_outside_base_object` is not allowed in a `verified` or `error` test (allowed: assign_where_compare_meant); fix the warning, or ask for the tag to be added to VERIFY_WARNING_TAGS with a decision
+PASS  build/e2-t7b/t/ptr_arith_struct_elem_past_end.c [c23]
+PASS  build/e2-t7b/t/ptr_arith_struct_elem_past_end.c [c++20]
+
+19 passed, 1 failed, 0 skipped, native-ok runs: clang 2, GCC 2
+TOTAL wall 19.1 s
+TIME   18.2 s  build/e2-t7b/t/ptr_arith_add_array.c
+TIME   17.4 s  build/e2-t7b/t/ptr_arith_struct_elem_past_end.c
+TIME   16.6 s  build/e2-t7b/t/ptr_arith_add_param_past.c
+TIME   16.2 s  build/e2-t7b/t/ptr_arith_deref_add_one_past.c
+TIME    9.1 s  build/e2-t7b/t/ptr_arith_add_null.c
+TIME    7.3 s  build/e2-t7b/t/ptr_arith_addr_of_deref_past.c
+TIME    0.0 s  build/e2-t7b/t/ptr_arith_global_add_past_end.c
+rc=1

@@ -1,0 +1,180 @@
+# Task 5 additions to Part A's and Part B's tests (record 0065 as amended; questions 474 to 476).  Run once; NEVER RUN AGAIN.
+import re, sys, glob, os
+ROOT = sys.argv[1]
+P = lambda f: os.path.join(ROOT, f)
+def rd(f): return open(P(f)).read()
+def wr(f, s): open(P(f), "w").write(s)
+def append(f, s):
+    t = rd(f)
+    if not t.endswith("\n"): t += "\n"
+    wr(f, t + "\n" + s)
+def add_rows(f, rows):
+    t = rd(f); i = t.index("// mode:")
+    wr(f, t[:i] + "".join("// expect: %s @ L0\n" % r for r in rows) + t[i:])
+def pins(f, extra):
+    t = rd(f); L = t.split("\n")
+    i = [k for k, l in enumerate(L) if l.startswith("// Pins:")][0]
+    L[i] += extra
+    wr(f, "\n".join(L))
+def after_include(f, s):
+    t = rd(f); k = "#include <cerastes.h>\n"; i = t.index(k) + len(k)
+    wr(f, t[:i] + "\n" + s.rstrip("\n") + "\n" + t[i:])
+
+# (1) address constants and two different globals
+append("tests/memory/ptr_arith_global.c", """int *address_constant(void)
+{
+  return g + 2;
+}
+
+int through_constant(void)
+    CERASTES_REQUIRES(cerastes_owns(g))
+    CERASTES_ENSURES(r, cerastes_owns(g) && r == g[2])
+{
+  int *q = g + 2;
+  return *q;
+}
+""")
+pins("tests/memory/ptr_arith_global.c", "; and the address constant g + 2 (the front end's ck_address with a byte offset, read from its original expression: record 0065 item 2, 'Folded forms', question 474) as a returned value and as an initializer of a local")
+f = "tests/memory/negative/ptr_arith_global_add_past_end.c"
+add_rows(f, ["error out-of-bounds"])
+append(f, """int *constant_past_end(void)
+{
+  return g + 5;  // <- here
+}
+""")
+pins(f, "; and the address constant g + 5 on four elements (question 474): out-of-bounds")
+f = "tests/memory/negative/ptr_arith_diff_two_objects.c"
+add_rows(f, ["error pointer-comparison"])
+after_include(f, "static int g = 0;\nstatic int h = 0;\n")
+append(f, """long globals(void)
+{
+  return &g - &h;  // <- here
+}
+""")
+pins(f, "; and &g - &h of two different globals (not folded: item 4's one-object row)")
+f = "tests/memory/negative/ptr_arith_order_two_objects.c"
+add_rows(f, ["error pointer-comparison"])
+after_include(f, "static int g = 0;\nstatic int h = 0;\n")
+append(f, """int globals(void)
+{
+  return &g < &h;  // <- here
+}
+""")
+pins(f, "; and &g < &h of two different globals (not folded: item 5's one-object row)")
+
+# (3) row parameters, in the shapes file (both modes)
+f = "tests/memory/negative/ptr_arith_reject_shapes.c"
+add_rows(f, ["rejected cerastes-unsupported_expression", "rejected cerastes-unsupported_expression", "rejected cerastes-unsupported_expression", "rejected cerastes-array_address_null_test"])
+append(f, """void row_minus_int(int m[][3], int i)
+{
+  (void)(m - i);  // <- here
+}
+
+long row_difference(int m1[][3], int m2[][3])
+{
+  return m1 - m2;  // <- here
+}
+
+int row_order(int m1[][3], int m2[][3])
+{
+  return m1 < m2;  // <- here
+}
+
+int row_not_null(int m[][3])
+{
+  return m + 1 != NULL;  // <- here
+}
+""")
+pins(f, "; and the row parameter's forms (question 474: only m + i is built): m - i, m1 - m2 and m1 < m2 are unsupported_expression (rejected by the encoder at the C line, M8; the tag is decided at the joined run), and m + 1 != NULL is array_address_null_test as p + 1 != NULL is")
+
+# (2) the folded forms: one pin file, both modes, today's rows (frozen binaries, both modes: build/m4.5e2/s0/folded/)
+body = """#include <cerastes.h>
+
+static int ga[4] = {1, 2, 3, 4};
+
+struct GS {
+  int x;
+  int y;
+};
+
+static struct GS gs = {1, 2};
+
+int lt(void)
+{
+  return &ga[1] < &ga[2];  // <- here
+}
+
+long diff(void)
+{
+  return &ga[3] - ga;  // <- here
+}
+
+int members(void)
+{
+  return &gs.x < &gs.y;  // <- here
+}
+"""
+hdr = ("// expect: rejected cerastes-unsupported_expression @ L0\n" * 3 +
+ "// mode: c23, c++20\n// twin: tests/memory/ptr_arith_global.c\n"
+ "// Pins: 0065 item 2 ('Folded forms', question 474): the front end folds an ordering or a difference of two addresses inside one global object to an integer constant (&ga[1] < &ga[2], &ga[3] - ga, &gs.x < &gs.y); the encoder reads the constant's original expression inside the fold, where the address and difference forms stay closed, so each keeps today's rejection and text, fail closed (M8): measured with the frozen binaries at b9a35f5c, both modes, the same three lines (the first and third say 'taking an address in a contract, an invariant or a measure, or in an expression the compiler folded to a constant', the second 'a difference of pointers'); the tag is unsupported_expression; Part A may reword the text but not the tag\n"
+ "// Pre-registered from record 0065 item 2 and the frozen-binary measurement (build/m4.5e2/s0/folded/ptr_arith_folded_all.c), before any run on the joined build\n")
+wr("tests/memory/negative/ptr_arith_reject_folded.c", hdr + body)
+
+# (4) Part B: a stepped ref_to_uninit local, under --strict-init
+f = "tests/memory/negative/ptr_step_reject_strict_uninit.c"
+add_rows(f, ["rejected cerastes-uninit_ref_initialized", "rejected cerastes-uninit_ref_initialized"])
+append(f, """int stepped_marked_local(void)
+{
+  CERASTES_UNINIT int x;
+  CERASTES_REF_TO_UNINIT int *q = &x;
+  q++;  // <- here
+  x = 0;
+  return x;
+}
+
+int stepped_marked_local_add(void)
+{
+  CERASTES_UNINIT int x;
+  CERASTES_REF_TO_UNINIT int *q = &x;
+  q += 1;  // <- here
+  x = 0;
+  return x;
+}
+""")
+pins(f, "; and a marked pointer that is not a parameter (a ref_to_uninit local): a step is none of the values record 0052 item 3 allows (a null pointer, a marked call, &x of an uninit local, another marked pointer), so under --strict-init it is uninit_ref_initialized at the update (question 475); the same twin, and strict_marked_local_alloc.c is a positive of a marked local")
+
+# (5) sequencing over a Sub element
+append("tests/memory/ptr_arith_deref_forms.c", """int distinct_cells(void)
+    CERASTES_ENSURES(r, r == 6)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a + 1;
+  return *(q - 1) + (a[2] = 5);
+}
+""")
+pins("tests/memory/ptr_arith_deref_forms.c", "; and *(q - 1) beside a write of a different element, a[2] (record 0039 item 3: the pair is two cells, no row)")
+f = "tests/memory/negative/ptr_arith_deref_add_one_past.c"
+add_rows(f, ["error unsequenced"])
+append(f, """int same_element(void)
+    CERASTES_ENSURES(r, r == 6)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a + 1;
+  return *(q - 1) + (a[0] = 5);  // <- here
+}
+""")
+pins(f, "; and *(q - 1) read beside a write of the same element, a[0], in one expression (record 0039 item 3: the operands are unsequenced and the cells may be one: unsequenced at the return; the Sequencer keys *q by the variable q and a[0] by the array, so only the path-precise row sees that they meet)")
+
+# ---- recompute every "@ L<n>" of the touched negatives from their markers
+for path in ["tests/memory/negative/ptr_arith_global_add_past_end.c", "tests/memory/negative/ptr_arith_diff_two_objects.c",
+             "tests/memory/negative/ptr_arith_order_two_objects.c", "tests/memory/negative/ptr_arith_reject_shapes.c",
+             "tests/memory/negative/ptr_arith_reject_folded.c", "tests/memory/negative/ptr_step_reject_strict_uninit.c",
+             "tests/memory/negative/ptr_arith_deref_add_one_past.c"]:
+    L = rd(path).split("\n")
+    here = [i + 1 for i, l in enumerate(L) if l.endswith("// <- here")]
+    k = 0
+    for i, l in enumerate(L):
+        if l.startswith("// expect:") and "@ L" in l:
+            L[i] = re.sub(r"@ L\d+", "@ L%d" % here[k], l); k += 1
+    assert k == len(here), (path, k, here)
+    wr(path, "\n".join(L)); print(os.path.basename(path), here)

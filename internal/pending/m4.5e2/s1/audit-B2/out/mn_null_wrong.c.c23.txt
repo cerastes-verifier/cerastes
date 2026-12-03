@@ -1,0 +1,5 @@
+"mn_null_wrong.c", line 16: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+mn_null_wrong.c:26: error: permission: the loop needs owning global `g` to point to a block the function holds, or to be null

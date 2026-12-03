@@ -1,0 +1,16 @@
+build/audit-A/b3/c3_copy_add.c c23
+build/audit-A/b3/c3_copy_add.c c++20
+build/audit-A/b3/c3_copy_past_text.c c23
+build/audit-A/b3/c3_copy_past_text.c c++20
+build/audit-A/b3/c3_copy_subscript_neg.c c23
+build/audit-A/b3/c3_copy_subscript_neg.c c++20
+build/audit-A/b3/c3_copy_subscript_zero.c c23
+build/audit-A/b3/c3_copy_subscript_zero.c c++20
+build/audit-A/b3/c3_member_write_past_text.c c23
+build/audit-A/b3/c3_member_write_past_text.c c++20
+build/audit-A/b3/c3_ret_member_addr_ok.c c23
+build/audit-A/b3/c3_ret_member_addr_ok.c c++20
+build/audit-A/b3/c3_ret_past_bad.c c23
+build/audit-A/b3/c3_ret_past_bad.c c++20
+build/audit-A/b3/c3_store_past_text.c c23
+build/audit-A/b3/c3_store_past_text.c c++20

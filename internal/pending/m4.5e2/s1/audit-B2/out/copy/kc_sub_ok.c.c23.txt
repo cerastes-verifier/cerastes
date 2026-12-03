@@ -1,0 +1,1 @@
+copy/kc_sub_ok.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

@@ -1,0 +1,2 @@
+build/audit-A2/v01_nested_base_ok.c: verified (4 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+rc=0 time=10s

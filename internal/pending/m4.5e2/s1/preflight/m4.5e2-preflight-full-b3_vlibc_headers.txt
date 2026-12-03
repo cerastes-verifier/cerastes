@@ -1,0 +1,1 @@
+check_vlibc_headers.sh: 4 compilations of vlibc's headers as non-system files: no diagnostics

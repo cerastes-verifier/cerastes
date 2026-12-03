@@ -1,0 +1,5 @@
+"copy/k07_addr_deref.c", line 11: error #cerastes-unsupported_expression: a whole-structure copy, with an array member, from a pointer formed by arithmetic, `*(q + k)` or `*(q - k)` (M8, decision 0065 item 2) is not supported by "cerastes verify" (decision 0012)
+    struct Q t = *&*(p - 1);
+               ^
+
+1 error detected in the compilation of "copy/k07_addr_deref.c".

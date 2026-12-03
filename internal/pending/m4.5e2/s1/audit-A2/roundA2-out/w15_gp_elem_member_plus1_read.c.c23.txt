@@ -1,0 +1,2 @@
+build/audit-A2/w15_gp_elem_member_plus1_read.c:9: error: permission: reads `*q` without owning it: the object it points to may have ended
+rc=1 time=9s

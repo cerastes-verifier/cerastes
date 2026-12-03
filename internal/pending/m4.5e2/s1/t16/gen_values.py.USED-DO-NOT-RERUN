@@ -1,0 +1,46 @@
+# writes tests/memory/ptr_step_values.c and tests/memory/negative/ptr_step_values_wrong.c; never run again once they exist
+import re
+src = open('build/m4.5e2/audit-B/v_values.c').read().split('\n')
+body = src[1:]            # from '#include <cerastes.h>' on
+assert body[0] == '#include <cerastes.h>'
+pos_head = [
+ '// expect: verified',
+ '// expect: native-ok',
+ '// mode: c23, c++20',
+ "// Pins: 0065 item 6 (audit round B, finding 5 (b)): the VALUE of every update form, as a value and not as a statement: the old pointer of p++ and p--, the new one of ++p, --p, (p += 2) and (p -= 2), *p++ = v twice, a pointer cell through StoreE (the old value of (*pp)++, ++*pp, (*pp += 2)), a member (s.p++, (ps->p -= 2)), an element with a side-effecting index (ps[i++]++), a global pointer (gp++), *p++ three times, a step to one past the end and back, p -= u and p += u with an unsigned u, p += b with a bool b; eighteen functions, each with a postcondition that names the value; the twin is tests/memory/negative/ptr_step_values_wrong.c (each postcondition one off)",
+ "// Pre-registered from the auditor's probe v_values.c (verified, both modes, build/m4.5e2/audit-B), before any run on the recomposed joined build: verifies",
+]
+open('tests/memory/ptr_step_values.c','w').write('\n'.join(pos_head + body))
+# wrong: each ENSURES r == N -> N + 1; rows at the return lines of the functions
+wb = list(body)
+for i, l in enumerate(wb):
+    m = re.search(r'r == (\d+)\)$', l)
+    if m:
+        wb[i] = l[:m.start()] + 'r == %d)' % (int(m.group(1)) + 1)
+# the return line of each function: the last 'return' before the closing '}' at column 0
+rows = []
+fn_names = []
+cur = None
+for i, l in enumerate(wb):
+    m = re.match(r'int (\w+)\(void\)', l)
+    if m: cur = m.group(1)
+    if l.startswith('  return') and cur:
+        rows.append((cur, i)); 
+    if l == '}': 
+        cur = None
+# keep only the last return per function (each function has exactly one return)
+names = [n for n,_ in rows]
+assert len(names) == len(set(names)) == 18, (len(names), names)
+H = 4 + len(rows) + 1 + 1   # placeholder, recomputed below
+head = []
+nrows = len(rows)
+nhead = nrows + 1 + 1 + 1 + 1   # rows, mode, twin, Pins, Pre-registered
+for n, i in rows:
+    head.append('// expect: error postcondition @ L%d' % (i + nhead + 1))
+head += [
+ '// mode: c23, c++20',
+ '// twin: tests/memory/ptr_step_values.c',
+ "// Pins: 0065 item 6 (audit round B, finding 5 (b)): the twin of ptr_step_values.c, each of the eighteen postconditions one off (r == N + 1 for the value N the positive proves): each function fails its postcondition at its return, in its own error (postcondition at the return line, as the auditor's v_values_wrong.c)",
+ "// Pre-registered from the auditor's probe v_values_wrong.c (18 postcondition errors, both modes, build/m4.5e2/audit-B), before any run on the recomposed joined build",
+]
+open('tests/memory/negative/ptr_step_values_wrong.c','w').write('\n'.join(head + wb))

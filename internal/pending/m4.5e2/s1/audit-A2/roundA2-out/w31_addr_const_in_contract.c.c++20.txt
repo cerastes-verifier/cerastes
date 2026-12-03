@@ -1,0 +1,6 @@
+"build/audit-A2/w31_addr_const_in_contract.c", line 4: error #cerastes-unsupported_expression: pointer arithmetic, `p + i` in a contract, a loop invariant, a measure or a `check` (M4.5e2, Part C, decision 0065 item 7) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_REQUIRES(cerastes_owns(ga) && *(ga + 2) == 3)
+                                                  ^
+
+1 error detected in the compilation of "build/audit-A2/w31_addr_const_in_contract.c".
+rc=2 time=0s

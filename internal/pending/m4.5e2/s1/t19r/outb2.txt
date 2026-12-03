@@ -1,0 +1,8 @@
+build/vpr: run 20261202T233913Z-71daa48d, 2 files expected
+PASS  tests/memory/negative/ptr_step_global_alias_loop_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_global_alias_loop_wrong.c [c++20]
+
+2 passed, 0 failed, 0 skipped
+TOTAL wall 83.2 s
+TIME   82.0 s  tests/memory/negative/ptr_step_global_alias_loop_wrong.c
+rc=0

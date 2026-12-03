@@ -1,0 +1,6 @@
+"build/audit-A2/r15_row_addr_subscript_of_sum.c", line 6: error #cerastes-unsupported_expression: pointer arithmetic, `p + i`, on a pointer to an array, a row pointer (`m + i`, `m - i`, `m1 - m2`, an ordering, `m++`, `m += i`: M8, decision 0065 items 1 and 2) is not supported by "cerastes verify" (decision 0012)
+    int *q = &(m + 1)[0][1];
+               ^
+
+1 error detected in the compilation of "build/audit-A2/r15_row_addr_subscript_of_sum.c".
+rc=2 time=0s

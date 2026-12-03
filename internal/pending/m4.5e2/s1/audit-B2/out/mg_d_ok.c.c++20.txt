@@ -1,0 +1,5 @@
+"mg_d_ok.c", line 16: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+mg_d_ok.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

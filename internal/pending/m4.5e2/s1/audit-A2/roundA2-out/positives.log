@@ -1,0 +1,104 @@
+build/vpr: run 20261202T202806Z-77d87497, 31 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  tests/memory/ptr_arith_add_array.c [c23]
+PASS  tests/memory/ptr_arith_add_array.c [c++20]
+PASS  tests/memory/ptr_arith_add_array.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_add_array.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_add_array.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_add_array.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_add_param.c [c23]
+PASS  tests/memory/ptr_arith_add_param.c [c++20]
+PASS  tests/memory/ptr_arith_add_param.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_add_param.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_add_param.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_add_param.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_addr_of_deref.c [c23]
+PASS  tests/memory/ptr_arith_addr_of_deref.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_addr_of_deref.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_call_interior.c [c23]
+PASS  tests/memory/ptr_arith_call_interior.c [c++20]
+PASS  tests/memory/ptr_arith_call_interior.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_call_interior.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_call_interior.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_call_interior.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_copy_sub.c [c23]
+PASS  tests/memory/ptr_arith_copy_sub.c [c++20]
+PASS  tests/memory/ptr_arith_copy_sub.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_copy_sub.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_copy_sub.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_copy_sub.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_deref_forms.c [c23]
+PASS  tests/memory/ptr_arith_deref_forms.c [c++20]
+PASS  tests/memory/ptr_arith_deref_forms.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_deref_forms.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_deref_forms.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_deref_forms.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_diff.c [c23]
+PASS  tests/memory/ptr_arith_diff.c [c++20]
+PASS  tests/memory/ptr_arith_diff.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_diff.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_diff.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_diff.c [c++20] native-ok: GCC
+FAIL  tests/memory/ptr_arith_global.c [c23]
+      expected verified, but verification errors were reported:
+        lifetime @ L38: tests/memory/ptr_arith_global.c:38: error: lifetime: uses `p` after the object it points to may have ended
+FAIL  tests/memory/ptr_arith_global.c [c++20]
+      expected verified, but verification errors were reported:
+        lifetime @ L38: tests/memory/ptr_arith_global.c:38: error: lifetime: uses `p` after the object it points to may have ended
+PASS  tests/memory/ptr_arith_global.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_global.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_global.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_global.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_heap_one_past.c [c23]
+PASS  tests/memory/ptr_arith_heap_one_past.c [c++20]
+PASS  tests/memory/ptr_arith_heap_one_past.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_heap_one_past.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_heap_one_past.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_heap_one_past.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_member_address.c [c23]
+PASS  tests/memory/ptr_arith_member_address.c [c++20]
+PASS  tests/memory/ptr_arith_member_address.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_member_address.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_member_address.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_member_address.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_null_param.c [c23]
+PASS  tests/memory/ptr_arith_null_param.c [c++20]
+PASS  tests/memory/ptr_arith_null_param.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_null_param.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_null_param.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_null_param.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_operand_types.c [c23]
+PASS  tests/memory/ptr_arith_operand_types.c [c++20]
+PASS  tests/memory/ptr_arith_operand_types.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_operand_types.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_operand_types.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_operand_types.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_order.c [c23]
+PASS  tests/memory/ptr_arith_order.c [c++20]
+PASS  tests/memory/ptr_arith_order.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_order.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_order.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_order.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_seq_sub.c [c23]
+PASS  tests/memory/ptr_arith_seq_sub.c [c++20]
+PASS  tests/memory/ptr_arith_seq_sub.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_seq_sub.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_seq_sub.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_seq_sub.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_struct_elem.c [c23]
+PASS  tests/memory/ptr_arith_struct_elem.c [c++20]
+PASS  tests/memory/ptr_arith_struct_elem.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_struct_elem.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_struct_elem.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_struct_elem.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_sub.c [c23]
+PASS  tests/memory/ptr_arith_sub.c [c++20]
+PASS  tests/memory/ptr_arith_sub.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_sub.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_sub.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_sub.c [c++20] native-ok: GCC
+
+95 passed, 2 failed, 0 skipped, native-ok runs: clang 31, GCC 31

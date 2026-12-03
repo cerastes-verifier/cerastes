@@ -1,0 +1,6 @@
+"gl2__gfresh_b_wrong.c", line 15: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+gl2__gfresh_b_wrong.c:26: error: leak: an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+gl2__gfresh_b_wrong.c:26: error: permission: the loop needs owning global `g` to point to a block the function holds, or to be null

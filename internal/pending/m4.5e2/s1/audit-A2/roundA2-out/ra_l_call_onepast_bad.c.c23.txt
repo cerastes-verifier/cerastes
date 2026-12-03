@@ -1,0 +1,2 @@
+build/audit-A2/ra_l_call_onepast_bad.c:12: error: permission: calls `set`, which needs to own `*(p + 2)`, without owning it
+rc=1 time=8s

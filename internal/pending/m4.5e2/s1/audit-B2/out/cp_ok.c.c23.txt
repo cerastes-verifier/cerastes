@@ -1,0 +1,9 @@
+"cp_ok.c", line 25: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"cp_ok.c", line 11: warning #177-D: variable "g" was declared but never referenced
+  CERASTES_OWNING static int *g = NULL;
+                              ^
+
+cerastes: error: interrupted (the program was not checked)

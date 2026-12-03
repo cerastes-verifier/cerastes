@@ -1,0 +1,6 @@
+[0/2] Re-checking globbed directories...
+[1/5] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/encode.cpp.o
+[2/5] Linking CXX static library src/backend/libcerastes_backend.a
+[3/5] Linking CXX executable /Users/mattborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s1/build/cerastes-fe
+[4/5] Linking CXX executable /Users/mattborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s1/build/cerastes
+ld: warning: ignoring duplicate libraries: 'src/vir/libcerastes_vir.a'

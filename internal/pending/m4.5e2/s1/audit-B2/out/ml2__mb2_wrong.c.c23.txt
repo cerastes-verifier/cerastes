@@ -1,0 +1,9 @@
+"ml2__mb2_wrong.c", line 22: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+ml2__mb2_wrong.c:27: error: lifetime: uses `p->q` after the object it points to may have ended
+ml2__mb2_wrong.c:28: error: out-of-bounds: forms `(*pp) + 1` before the start or beyond one past the end of the object `*pp` points into
+ml2__mb2_wrong.c:33: error: leak: `mb2_wrong` may return while it still owns an allocation that its `ensures` does not hand back
+ml2__mb2_wrong.c:33: error: permission: returns without owning the whole allocation `p->q` points to, which its contract promises
+ml2__mb2_wrong.c:14: note: this is the postcondition

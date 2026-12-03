@@ -1,0 +1,7 @@
+"cg_wrong.c", line 25: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+cg_wrong.c:34: error: permission: returns while owning global `g` does not hold its block: set it to `NULL` after freeing it
+cg_wrong.c:15: note: this is the postcondition
+cg_wrong.c:35: error: leak: `f` may return while it still owns an allocation that its `ensures` does not hand back

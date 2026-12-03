@@ -1,0 +1,6 @@
+"mg_d2_ok.c", line 11: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+mg_d2_ok.c:20: error: uninitialized: the invariant of this loop needs, at the end of an iteration, `**pp` to have a value; it may not have one here
+mg_d2_ok.c:22: error: leak: `main` may return while it still owns an allocation that its `ensures` does not hand back

@@ -1,7 +1,11 @@
 # 0065 — Pointer arithmetic and heap arrays (M4.5e2)
 
 - **Status:** filed (Commit 1 of M4.5e2's first session, after advisor checkpoint 1); accepted for the items built
-  at each session's close. Written on 2026-12-02 by the orchestrator of M4.5e2's first execution session, before any code
+  at each session's close. **Session 1 (2026-12-02/03, commits `10c2f460`, `fbe80ecf` and `f9774f1b`): accepted for
+  items 2 to 6 (pointer arithmetic, differences and orderings in code; Flips P; the updates) and for item 1's rows of
+  those forms (their rejections and homes, as amended); item 25 needed no new lint shape for them and item 26 holds
+  (no new category). Item 18 is amended (its argument restated, question 485) and stays filed: it is Part H1's.
+  Every other item stays filed.** Written on 2026-12-02 by the orchestrator of M4.5e2's first execution session, before any code
   (invariant 6), from the rule text in section 7 of the approved plan
   `.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md` (the owner, question 444: "Plan carries it"). It is
   revised by probe P86 and spike S51 before the first `src/` change is briefed, and becomes "accepted for the items

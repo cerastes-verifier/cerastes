@@ -1,0 +1,6 @@
+"build/audit-A2/w21_global_init_scalar.cpp", line 3: error #cerastes-unsupported_expression: the address of an array member of `g` or of one of its elements as an initializer (`int *gp = s.a;`, `&s.a[k]`: M4.5e2, decision 0063 items 1 and 9) is not supported by "cerastes verify" (decision 0012)
+  int *gp = &g + 1;
+       ^
+
+1 error detected in the compilation of "build/audit-A2/w21_global_init_scalar.cpp".
+rc=2 time=0s

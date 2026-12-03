@@ -1,0 +1,1 @@
+copy/k14_cond_dest.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

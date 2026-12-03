@@ -1,0 +1,140 @@
+### c01_arr_plus_truth
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: [-Waddress]                                   Wall+Wextra: [-Waddress]
+  gcc   c++  none: -                                             Wall: [-Waddress]                                   Wall+Wextra: [-Waddress]
+### c02_ptr_lt_null
+  clang c    none: [-Wcompare-distinct-pointer-types]            Wall: [-Wcompare-distinct-pointer-types]            Wall+Wextra: [-Wcompare-distinct-pointer-types]
+  clang c++  none: ERROR                                         Wall: ERROR                                         Wall+Wextra: ERROR
+  gcc   c    none: [-Wcompare-distinct-pointer-types]            Wall: [-Wcompare-distinct-pointer-types]            Wall+Wextra: [-Wcompare-distinct-pointer-types]
+  gcc   c++  none: ERROR                                         Wall: ERROR                                         Wall+Wextra: ERROR
+### c03_star_postinc_read
+  clang c    none: [-Wunsequenced]                               Wall: [-Wunsequenced]                               Wall+Wextra: [-Wunsequenced]
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: [-Wsequence-point]                            Wall+Wextra: [-Wsequence-point]
+  gcc   c++  none: -                                             Wall: [-Wsequence-point]                            Wall+Wextra: [-Wsequence-point]
+### c04_arr_plus_eq_null
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: [-Waddress]                                   Wall+Wextra: [-Waddress]
+  gcc   c++  none: -                                             Wall: [-Waddress]                                   Wall+Wextra: [-Waddress]
+### c05_p_plus_ne_null
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: [-Waddress]                                   Wall+Wextra: [-Waddress]
+  gcc   c++  none: -                                             Wall: [-Waddress]                                   Wall+Wextra: [-Waddress]
+### c06_not_p_plus
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: [-Waddress]                                   Wall+Wextra: [-Waddress]
+  gcc   c++  none: -                                             Wall: [-Waddress]                                   Wall+Wextra: [-Waddress]
+### c07_p1_eq_p1
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: [-Wtautological-compare]                      Wall+Wextra: [-Wtautological-compare]
+  gcc   c++  none: -                                             Wall: [-Wtautological-compare]                      Wall+Wextra: [-Wtautological-compare]
+### c08_p_lt_p
+  clang c    none: [-Wtautological-compare]                      Wall: [-Wtautological-compare]                      Wall+Wextra: [-Wtautological-compare]
+  clang c++  none: [-Wtautological-compare]                      Wall: [-Wtautological-compare]                      Wall+Wextra: [-Wtautological-compare]
+  gcc   c    none: -                                             Wall: [-Wtautological-compare]                      Wall+Wextra: [-Wtautological-compare]
+  gcc   c++  none: -                                             Wall: [-Wtautological-compare]                      Wall+Wextra: [-Wtautological-compare]
+### c09_p_minus_p
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c++  none: -                                             Wall: -                                             Wall+Wextra: -
+### c10_addr_elem_plus
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c++  none: -                                             Wall: -                                             Wall+Wextra: -
+### c11_arr_plus_plus
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c++  none: -                                             Wall: -                                             Wall+Wextra: -
+### c12_p_lt_zero
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: ERROR                                         Wall: ERROR                                         Wall+Wextra: ERROR
+  gcc   c    none: -                                             Wall: -                                             Wall+Wextra: [-Wextra]
+  gcc   c++  none: ERROR                                         Wall: ERROR                                         Wall+Wextra: ERROR
+### c13_p_gt_zero
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: ERROR                                         Wall: ERROR                                         Wall+Wextra: ERROR
+  gcc   c    none: -                                             Wall: -                                             Wall+Wextra: [-Wextra]
+  gcc   c++  none: ERROR                                         Wall: ERROR                                         Wall+Wextra: ERROR
+### c14_arrow_of_sum
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c++  none: -                                             Wall: -                                             Wall+Wextra: -
+### c15_char_plus_p
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c++  none: -                                             Wall: -                                             Wall+Wextra: -
+### c16_bool_plus_p
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c++  none: -                                             Wall: -                                             Wall+Wextra: -
+### c17_return_arr_plus
+  clang c    none: [-Wreturn-stack-address]                      Wall: [-Wreturn-stack-address]                      Wall+Wextra: [-Wreturn-stack-address]
+  clang c++  none: [-Wreturn-stack-address]                      Wall: [-Wreturn-stack-address]                      Wall+Wextra: [-Wreturn-stack-address]
+  gcc   c    none: [-Wreturn-local-addr]                         Wall: [-Wreturn-local-addr]                         Wall+Wextra: [-Wreturn-local-addr]
+  gcc   c++  none: -                                             Wall: -                                             Wall+Wextra: -
+### c18_return_addr_plus
+  clang c    none: [-Wreturn-stack-address]                      Wall: [-Wreturn-stack-address]                      Wall+Wextra: [-Wreturn-stack-address]
+  clang c++  none: [-Wreturn-stack-address]                      Wall: [-Wreturn-stack-address]                      Wall+Wextra: [-Wreturn-stack-address]
+  gcc   c    none: [-Wreturn-local-addr]                         Wall: [-Wreturn-local-addr]                         Wall+Wextra: [-Wreturn-local-addr]
+  gcc   c++  none: -                                             Wall: -                                             Wall+Wextra: -
+### c19_p_le_null
+  clang c    none: [-Wcompare-distinct-pointer-types]            Wall: [-Wcompare-distinct-pointer-types]            Wall+Wextra: [-Wcompare-distinct-pointer-types]
+  clang c++  none: ERROR                                         Wall: ERROR                                         Wall+Wextra: ERROR
+  gcc   c    none: [-Wcompare-distinct-pointer-types]            Wall: [-Wcompare-distinct-pointer-types]            Wall+Wextra: [-Wcompare-distinct-pointer-types]
+  gcc   c++  none: ERROR                                         Wall: ERROR                                         Wall+Wextra: ERROR
+### c20_null_lt_p
+  clang c    none: [-Wcompare-distinct-pointer-types]            Wall: [-Wcompare-distinct-pointer-types]            Wall+Wextra: [-Wcompare-distinct-pointer-types]
+  clang c++  none: ERROR                                         Wall: ERROR                                         Wall+Wextra: ERROR
+  gcc   c    none: [-Wcompare-distinct-pointer-types]            Wall: [-Wcompare-distinct-pointer-types]            Wall+Wextra: [-Wcompare-distinct-pointer-types]
+  gcc   c++  none: ERROR                                         Wall: ERROR                                         Wall+Wextra: ERROR
+### c21_p_eq_p
+  clang c    none: [-Wtautological-compare]                      Wall: [-Wtautological-compare]                      Wall+Wextra: [-Wtautological-compare]
+  clang c++  none: [-Wtautological-compare]                      Wall: [-Wtautological-compare]                      Wall+Wextra: [-Wtautological-compare]
+  gcc   c    none: -                                             Wall: [-Wtautological-compare]                      Wall+Wextra: [-Wtautological-compare]
+  gcc   c++  none: -                                             Wall: [-Wtautological-compare]                      Wall+Wextra: [-Wtautological-compare]
+### c22_p_lt_q
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c++  none: -                                             Wall: -                                             Wall+Wextra: -
+### c23_unsigned_p
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c++  none: -                                             Wall: -                                             Wall+Wextra: -
+### c24_p_minus_u
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c++  none: -                                             Wall: -                                             Wall+Wextra: -
+### c25_i_minus_p
+  clang c    none: ERROR                                         Wall: ERROR                                         Wall+Wextra: ERROR
+  clang c++  none: ERROR                                         Wall: ERROR                                         Wall+Wextra: ERROR
+  gcc   c    none: ERROR                                         Wall: ERROR                                         Wall+Wextra: ERROR
+  gcc   c++  none: ERROR                                         Wall: ERROR                                         Wall+Wextra: ERROR
+### c26_postinc_unsequenced
+  clang c    none: [-Wunsequenced]                               Wall: [-Wunsequenced]                               Wall+Wextra: [-Wunsequenced]
+  clang c++  none: [-Wunsequenced]                               Wall: [-Wunsequenced]                               Wall+Wextra: [-Wunsequenced]
+  gcc   c    none: -                                             Wall: [-Wsequence-point]                            Wall+Wextra: [-Wsequence-point]
+  gcc   c++  none: -                                             Wall: [-Wsequence-point]                            Wall+Wextra: [-Wsequence-point]
+### c27_plus_assign_self
+  clang c    none: -                                             Wall: -                                             Wall+Wextra: -
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c++  none: -                                             Wall: -                                             Wall+Wextra: -
+### c28_incdec_twice
+  clang c    none: [-Wunsequenced]                               Wall: [-Wunsequenced]                               Wall+Wextra: [-Wunsequenced]
+  clang c++  none: -                                             Wall: -                                             Wall+Wextra: -
+  gcc   c    none: -                                             Wall: [-Wsequence-point]                            Wall+Wextra: [-Wsequence-point]
+  gcc   c++  none: -                                             Wall: [-Wsequence-point]                            Wall+Wextra: [-Wsequence-point]

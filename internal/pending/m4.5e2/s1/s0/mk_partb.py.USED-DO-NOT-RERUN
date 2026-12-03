@@ -1,0 +1,564 @@
+# Part B's tests (M4.5e2 session 1, test-mutator task 4(b)).  Run once; NEVER RUN AGAIN.
+import os, re, sys
+ROOT = sys.argv[1]
+files = {}
+FORMS = [  # name, start offset, step template, final index
+    ("inc_post", 0, "{x}++", 1), ("inc_pre", 0, "++{x}", 1),
+    ("dec_post", 2, "{x}--", 1), ("dec_pre", 2, "--{x}", 1),
+    ("add", 0, "{x} += 2", 2), ("sub", 2, "{x} -= 2", 0)]
+def start(off): return "a" if off == 0 else "a + %d" % off
+POS_HEAD = "// expect: verified\n// expect: native-ok\n// mode: c23, c++20\n"
+def pos(name, pins, body):
+    files["tests/memory/" + name] = POS_HEAD + "// Pins: %s\n// Pre-registered from record 0065 item 6, before any run: verifies\n#include <cerastes.h>\n\n%s" % (pins, body)
+def neg(name, rows, twin, pins, body, mode="c23, c++20", opts=""):
+    h = "".join("// expect: %s @ @@\n" % r for r in rows)
+    files["tests/memory/negative/" + name] = h + "// mode: %s\n%s// twin: %s\n// Pins: %s\n// Pre-registered from record 0065 item 6, before any run\n#include <cerastes.h>\n\n%s" % (mode, opts, twin, pins, body)
+
+# ---------------------------------------------------------------- positives: each form on each target
+def fn_local(f):
+    n, off, st, idx = f
+    return ("int %s(void)\n    CERASTES_ENSURES(r, r == %d)\n{\n  int a[3] = {1, 2, 3};\n  int *q = %s;\n  %s;\n  return *q;\n}\n"
+            % (n, idx + 1, start(off), st.format(x="q")))
+body = "\n".join(fn_local(f) for f in FORMS) + """
+int post_value(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a;
+  int *o = q++;
+  return *o + *q;
+}
+
+int pre_value(void)
+    CERASTES_ENSURES(r, r == 4)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a;
+  int *o = ++q;
+  return *o + *q;
+}
+"""
+pos("ptr_step_local.c", "0065 item 6: p++, ++p, p--, --p, p += i and p -= i on a pointer local that is a Viper variable, each read back through the stepped pointer; the postfix value is the old pointer (post_value: 1 + 2) and the prefix value the new one (pre_value: 2 + 2)", body)
+
+def fn_param(f):
+    n, off, st, idx = f
+    pre = "" if off == 0 else "  p = p + 2;\n"
+    return ("int %s(int *p, int n)\n    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 3 <= n)\n    CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p[%d])\n{\n  (void)n;\n%s  %s;\n  return *p;\n}\n"
+            % (n, idx, pre, st.format(x="p")))
+pos("ptr_step_param.c", "0065 item 6: the six update forms on a pointer parameter's copy under owns_range(p, n): the formal p of the contract is unchanged, the body's copy moves, and the cell read through it is the range's p[k]", "\n".join(fn_param(f) for f in FORMS))
+
+def fn_cell(f, kind):
+    n, off, st, idx = f
+    if kind == "pp":
+        return ("int pp_%s(void)\n    CERASTES_ENSURES(r, r == %d)\n{\n  int a[3] = {1, 2, 3};\n  int *q = %s;\n  int **pp = &q;\n  %s;\n  return *q;\n}\n"
+                % (n, idx + 1, start(off), st.format(x="(*pp)")))
+    return ("int taken_%s(void)\n    CERASTES_ENSURES(r, r == %d)\n{\n  int a[3] = {1, 2, 3};\n  int *q = %s;\n  [[maybe_unused]] int **pp = &q;\n  %s;\n  return *q;\n}\n"
+            % (n, idx + 1, start(off), st.format(x="q")))
+pos("ptr_step_cell.c", "0065 item 6: the six update forms on a pointer that lives in a cell: through a pointer to it ((*pp)++ and the rest, StoreE on the cell) and on an address-taken local by name (q++ with &q taken)", "\n".join(fn_cell(f, "pp") for f in FORMS) + "\n" + "\n".join(fn_cell(f, "taken") for f in FORMS))
+
+def fn_member(f, kind):
+    n, off, st, idx = f
+    if kind == "ps":
+        return ("int ps_%s(void)\n    CERASTES_ENSURES(r, r == %d)\n{\n  int a[3] = {1, 2, 3};\n  struct S s;\n  s.p = %s;\n  struct S *ps = &s;\n  %s;\n  return *s.p;\n}\n"
+                % (n, idx + 1, start(off), st.format(x="ps->p")))
+    return ("int s_%s(void)\n    CERASTES_ENSURES(r, r == %d)\n{\n  int a[3] = {1, 2, 3};\n  struct S s;\n  s.p = %s;\n  %s;\n  return *s.p;\n}\n"
+            % (n, idx + 1, start(off), st.format(x="s.p")))
+pos("ptr_step_member.c", "0065 item 6: the six update forms on a pointer member of a structure, through a structure pointer (ps->p) and on the local structure's own leaf (s.p)", "struct S {\n  int *p;\n};\n\n" + "\n".join(fn_member(f, "ps") for f in FORMS) + "\n" + "\n".join(fn_member(f, "s") for f in FORMS))
+
+def fn_global(f):
+    n, off, st, idx = f
+    return ("int %s(void)\n    CERASTES_REQUIRES(cerastes_owns(gp) && cerastes_owns(garr))\n    CERASTES_ENSURES(r, cerastes_owns(gp) && cerastes_owns(garr) && r == garr[%d])\n{\n  gp = %s;\n  %s;\n  return *gp;\n}\n"
+            % (n, idx, "garr" if off == 0 else "garr + %d" % off, st.format(x="gp")))
+pos("ptr_step_global.c", "0065 item 6: the six update forms on a global pointer that is set to a global array (a pointer global's cell is owned by the contract), read back through the stepped pointer", "static int garr[3] = {1, 2, 3};\nstatic int *gp = NULL;\n\n" + "\n".join(fn_global(f) for f in FORMS))
+
+def fn_elem(f):
+    n, off, st, idx = f
+    return ("int %s(void)\n    CERASTES_ENSURES(r, r == %d)\n{\n  int a[3] = {1, 2, 3};\n  int *ps[2] = {NULL, NULL};\n  ps[1] = %s;\n  %s;\n  return *ps[1];\n}\n"
+            % (n, idx + 1, start(off), st.format(x="ps[1]")))
+pos("ptr_step_element.c", "0065 item 6: the six update forms on an element of a local array of pointers (ps[1]++ and the rest), read back through the element", "\n".join(fn_elem(f) for f in FORMS))
+
+pos("ptr_step_store.c", "0065 item 6: *p++ = v (the address is the old value: the sequencing of the integer forms) on a parameter under a range, and *q++ = *p++ over two local arrays (distinct pointer variables; one element read and one written per expression)",
+"""int fill(int *p, int n)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 2 <= n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p[0] == 1 && p[1] == 2 && r == 0)
+{
+  (void)n;
+  *p++ = 1;
+  *p++ = 2;
+  return 0;
+}
+
+int copy(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[2] = {1, 2};
+  int b[2] = {0, 0};
+  int *p = a;
+  int *q = b;
+  *q++ = *p++;
+  *q++ = *p++;
+  return b[0] + b[1];
+}
+""")
+
+pos("ptr_step_loop.c", "0065 item 6: a loop that walks a local array with a pointer stepped each iteration and q == &a[i] in its invariant (the equality form: it needs no new fact; record item 13's walking pointers whose invariant is an ordering are open with the owner), reading nothing, and writing through it while i < n; the pointer ends one past the last element when n == 3",
+"""int walk(int n)
+    CERASTES_REQUIRES(0 <= n && n <= 3)
+    CERASTES_ENSURES(r, r == n)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a;
+  int i = 0;
+  CERASTES_INVARIANT(0 <= i && i <= n)
+  CERASTES_INVARIANT(q == &a[i])
+  CERASTES_DECREASES(n - i)
+  while (i < n) {
+    q++;
+    i += 1;
+  }
+  CERASTES_CHECK(q == &a[n]);
+  return i;
+}
+
+int fill_ok(int n)
+    CERASTES_REQUIRES(0 <= n && n <= 2)
+    CERASTES_ENSURES(r, r == n)
+{
+  int a[2] = {1, 2};
+  int *q = a;
+  int i = 0;
+  CERASTES_INVARIANT(0 <= i && i <= n)
+  CERASTES_INVARIANT(q == &a[i])
+  CERASTES_DECREASES(n - i)
+  while (i < n) {
+    *q = 7;
+    q++;
+    i += 1;
+  }
+  return i;
+}
+""")
+
+# ---------------------------------------------------------------- negatives
+def past(n, setup, step, extra_req="", pre="", sig="void", post=""):
+    return None
+bounds = """struct S {
+  int *p;
+};
+
+static int garr[3] = {1, 2, 3};
+static int *gp = NULL;
+
+int local_past(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a + 3;
+  q++;  // <- here
+  return a[0];
+}
+
+int local_before(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a;
+  q--;  // <- here
+  return a[0];
+}
+
+int local_add_far(int i)
+    CERASTES_REQUIRES(0 <= i && i <= 4)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a;
+  q += i;  // <- here
+  return a[0];
+}
+
+int local_sub_far(int i)
+    CERASTES_REQUIRES(0 <= i && i <= 4)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a + 3;
+  q -= i;  // <- here
+  return a[0];
+}
+
+int param_past(int *p, int n)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 < n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == 0)
+{
+  p = p + n;
+  p++;  // <- here
+  return 0;
+}
+
+int cell_past(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a + 3;
+  int **pp = &q;
+  (*pp)++;  // <- here
+  return a[0];
+}
+
+int taken_past(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a + 3;
+  [[maybe_unused]] int **pp = &q;
+  q++;  // <- here
+  return a[0];
+}
+
+int member_ps_past(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  struct S s;
+  s.p = a + 3;
+  struct S *ps = &s;
+  ps->p++;  // <- here
+  return a[0];
+}
+
+int member_s_past(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  struct S s;
+  s.p = a + 3;
+  s.p++;  // <- here
+  return a[0];
+}
+
+int global_past(void)
+    CERASTES_REQUIRES(cerastes_owns(gp) && cerastes_owns(garr))
+    CERASTES_ENSURES(r, cerastes_owns(gp) && cerastes_owns(garr) && r == 0)
+{
+  gp = garr + 3;
+  gp++;  // <- here
+  return 0;
+}
+
+int element_past(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *ps[2] = {NULL, NULL};
+  ps[1] = a + 3;
+  ps[1]++;  // <- here
+  return a[0];
+}
+
+int loop_past(int n)
+    CERASTES_REQUIRES(n == 2)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[2] = {1, 2};
+  int *q = a;
+  int i = 0;
+  CERASTES_INVARIANT(0 <= i && i <= 2)
+  CERASTES_INVARIANT(q == &a[i])
+  CERASTES_DECREASES(n + 1 - i)
+  while (i <= n) {
+    *q = 7;  // <- here
+    q++;
+    i += 1;
+  }
+  return i;
+}
+"""
+brows = ["error out-of-bounds"] * 11 + ["error permission"]
+neg("ptr_step_bounds.c", brows, "tests/memory/ptr_step_local.c",
+    "0065 item 6: one step too many is out-of-bounds at the update, on each target (a local after one past the end, before the start, += and -= beyond, a parameter under a range, through a cell, an address-taken local, a structure's member through a pointer and by name, a global pointer, an element of an array of pointers), and a loop that walks one element past its array writes through the one-past pointer: permission at the write (a plain *q keeps its rows)", bounds)
+
+def wrong(name, decl, body, claim, ret="return *q;"):
+    return None
+vw = """struct S {
+  int *p;
+};
+
+static int garr[3] = {1, 2, 3};
+static int *gp = NULL;
+
+int inc_post_wrong(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a;
+  q++;
+  return *q;  // <- here
+}
+
+int inc_pre_wrong(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a;
+  ++q;
+  return *q;  // <- here
+}
+
+int dec_post_wrong(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a + 2;
+  q--;
+  return *q;  // <- here
+}
+
+int dec_pre_wrong(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a + 2;
+  --q;
+  return *q;  // <- here
+}
+
+int add_wrong(void)
+    CERASTES_ENSURES(r, r == 2)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a;
+  q += 2;
+  return *q;  // <- here
+}
+
+int sub_wrong(void)
+    CERASTES_ENSURES(r, r == 2)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a + 2;
+  q -= 2;
+  return *q;  // <- here
+}
+
+int post_value_wrong(void)
+    CERASTES_ENSURES(r, r == 4)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a;
+  int *o = q++;
+  return *o + *q;  // <- here
+}
+
+int pre_value_wrong(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a;
+  int *o = ++q;
+  return *o + *q;  // <- here
+}
+
+int param_wrong(int *p, int n)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 3 <= n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p[0])
+{
+  (void)n;
+  p++;
+  return *p;  // <- here
+}
+
+int pp_wrong(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a;
+  int **pp = &q;
+  (*pp)++;
+  return *q;  // <- here
+}
+
+int taken_wrong(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a;
+  [[maybe_unused]] int **pp = &q;
+  q++;
+  return *q;  // <- here
+}
+
+int ps_wrong(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[3] = {1, 2, 3};
+  struct S s;
+  s.p = a;
+  struct S *ps = &s;
+  ps->p++;
+  return *s.p;  // <- here
+}
+
+int s_wrong(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[3] = {1, 2, 3};
+  struct S s;
+  s.p = a;
+  s.p++;
+  return *s.p;  // <- here
+}
+
+int global_wrong(void)
+    CERASTES_REQUIRES(cerastes_owns(gp) && cerastes_owns(garr))
+    CERASTES_ENSURES(r, cerastes_owns(gp) && cerastes_owns(garr) && r == garr[0])
+{
+  gp = garr;
+  gp++;
+  return *gp;  // <- here
+}
+
+int element_wrong(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[3] = {1, 2, 3};
+  int *ps[2] = {NULL, NULL};
+  ps[1] = a;
+  ps[1]++;
+  return *ps[1];  // <- here
+}
+
+int fill_wrong(int *p, int n)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 2 <= n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p[1] == 9 && r == 0)
+{
+  (void)n;
+  *p++ = 1;
+  *p++ = 2;
+  return 0;  // <- here
+}
+
+int copy_wrong(void)
+    CERASTES_ENSURES(r, r == 4)
+{
+  int a[2] = {1, 2};
+  int b[2] = {0, 0};
+  int *p = a;
+  int *q = b;
+  *q++ = *p++;
+  *q++ = *p++;
+  return b[0] + b[1];  // <- here
+}
+"""
+neg("ptr_step_value_wrong.c", ["error postcondition"] * 17, "tests/memory/ptr_step_local.c",
+    "0065 item 6: each update form promises a wrong value and fails for that reason alone at the return: the six forms on a local (an off-by-one claim), the postfix value claimed as the new pointer's and the prefix value as the old one's, and a wrong claim for each other target (a parameter, through a cell, an address-taken local, a member through a pointer and by name, a global pointer, an element of an array of pointers), *p++ = v and *q++ = *p++ (twins in ptr_step_param.c, ptr_step_cell.c, ptr_step_member.c, ptr_step_global.c, ptr_step_element.c and ptr_step_store.c)", vw)
+
+neg("ptr_step_owning.c", ["error permission"], "tests/memory/owning_local_free.c",
+    "0065 item 6 and item 18: an owning pointer cannot be stepped: p++ gives the owner a pointer that is not the start of a block the function holds: permission at the update (the owner's value row, 'owning v receives a pointer that is not the start of a block the function holds')",
+"""#include <stdlib.h>
+
+int stepped_owner(void)
+{
+  CERASTES_OWNING int *p = (int *)malloc(sizeof(int));
+  if (p == NULL) {
+    return -1;
+  }
+  *p = 7;
+  p++;  // <- here
+  return 0;
+}
+""")
+
+neg("ptr_step_reject_strict_uninit.c", ["rejected cerastes-uninit_ref_initialized"] * 2, "tests/memory/init_strict_ok.c",
+    "0065 item 6 (trap 6): a must_init or ref_to_uninit parameter that is stepped and then passed on to a marked parameter is uninit_ref_initialized under --strict-init: the update is an Assign, so assigned_params sees it and the parameter is no longer 'passed unchanged' (unsound if the step were another node kind)",
+"""void init(int *p CERASTES_MUST_INIT)
+    CERASTES_REQUIRES(cerastes_owns(*p))
+    CERASTES_ENSURES(cerastes_owns(*p) && *p == 0);
+
+void stepped_must(int *p CERASTES_MUST_INIT)
+    CERASTES_REQUIRES(cerastes_owns(*p))
+    CERASTES_ENSURES(cerastes_owns(*p))
+{
+  p++;
+  init(p);  // <- here
+}
+
+void stepped_ref(int *p CERASTES_REF_TO_UNINIT)
+    CERASTES_REQUIRES(cerastes_owns(*p))
+    CERASTES_ENSURES(cerastes_owns(*p))
+{
+  p += 1;
+  init(p);  // <- here
+}
+""", opts="// verify-options: --strict-init\n")
+
+neg("ptr_step_reject_unsequenced.c", ["rejected cerastes-unsequenced_modification"] * 3, "tests/memory/ptr_step_store.c",
+    "0065 item 6 and record 0039 item 3: *p++ = *p, p = p++ and *q++ + *q are rejected in both modes like their integer analogues (GCC's -Wsequence-point at -Wall in both modes, clang's -Wunsequenced in C; compiler cells c03, c28 and c26)",
+"""int store_read(int *p)
+{
+  *p++ = *p;  // <- here
+  return 0;
+}
+
+int self_assign(int *p)
+{
+  p = p++;  // <- here
+  return 0;
+}
+
+int sum(int *p)
+{
+  int *q = p;
+  return *q++ + *q;  // <- here
+}
+""")
+
+neg("ptr_step_reject_bool.cpp", ["rejected cerastes-unsupported_expression"], "tests/memory/ptr_step_local.c",
+    "0065 item 6 (question 472; P86 (a) R-a2): b += p with a bool target is padd_assign over a bool in C++: rejected (unsupported_expression, M8): the encoder tests the target's type",
+"""bool flip(bool b, int *p)
+{
+  b += p;  // <- here
+  return b;
+}
+""", mode="c++20")
+
+neg("ptr_step_reject_pointee.c", ["rejected cerastes-unsupported_expression"] * 3, "tests/memory/ptr_step_local.c",
+    "0065 item 6 and item 1 (row 4) (P86 (a) R-a1): vp++ and vp += 1 on a void * and fp++ on a function pointer reach the encoder in C (warning #1143-D only) and are rejected there (unsupported_expression, M8); C only (C++'s front end refuses them, #852)",
+"""typedef void fn(void);
+
+void *void_inc(void *vp)
+{
+  vp++;  // <- here
+  return vp;
+}
+
+void *void_add(void *vp)
+{
+  vp += 1;  // <- here
+  return vp;
+}
+
+fn *fn_inc(fn *fp)
+{
+  fp++;  // <- here
+  return fp;
+}
+""", mode="c23")
+
+for path, text in files.items():
+    lines = text.split("\n")
+    here = [i + 1 for i, l in enumerate(lines) if l.endswith("// <- here")]
+    k = 0
+    for i, l in enumerate(lines):
+        if l.startswith("// expect:") and "@@" in l:
+            lines[i] = l.replace("@@", "L%d" % here[k]); k += 1
+    assert k == len(here), (path, k, here)
+    full = os.path.join(ROOT, path)
+    assert not os.path.exists(full), full
+    open(full, "w").write("\n".join(lines))
+    print(path, here)
+
+# (post-run fix, by hand with python, once, after the native compile: `#include <stddef.h>` added after cerastes.h in
+#  ptr_step_element.c, ptr_step_global.c, negative/ptr_step_bounds.c and negative/ptr_step_value_wrong.c (NULL); walk's `int *q` in
+#  ptr_step_loop.c became `[[maybe_unused]] int *q` (set but not used natively, the CERASTES_CHECK is empty); the two negatives'
+#  `@ L<n>` were recomputed from their markers.)

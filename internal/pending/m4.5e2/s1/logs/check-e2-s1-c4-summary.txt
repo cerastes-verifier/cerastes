@@ -1,0 +1,68 @@
+# The full check of M4.5e2 session 1 (f9774f1b; CERASTES_LONG=1 CERASTES_JOBS=32; cerastes-fullcheck-ubuntu-26.04; 2026-12-03 00:24-01:38 UTC; exit 0)
+2:==== edg tree
+3:EDG tree: fork third_party/edg @ f0ed5525 (gitlink, clean)
+5:==== vlibc tree
+6:vlibc tree: third_party/vlibc @ 6e41fbee (gitlink, clean)
+8:==== build
+31:==== lint
+35:check_doc_examples: OK: 26 pages, 427 source blocks, 428 example includes, 397 examples, 0 problems
+38:==== edg configuration
+43:==== harness self-test
+85:==== tests
+19078:18978 passed, 0 failed, 12 skipped, native-ok runs: clang 3590, GCC 3590
+19080:==== viper lint
+19081:lint_viper: 7808 files clean (run 20261203T004442Z-495c38d7)
+19083:==== vir self-test
+19084:cerastes-vir-selftest: 3725 lowering cases written to build/vir-selftest, 640 rejection cases checked, 0 problems
+22811:3725 passed, 0 failed, 0 skipped
+22812:lint_viper: 3725 files clean
+22814:==== walker oracle
+22815:walker_oracle: 136 goldens, 1924 facts checked, 0 failed; unverifiable by il_display: attribute-entry-not-dumped=6, constant-entry-not-dumped (kind of tconst)=8, constant-entry-not-dumped (kind, value, operand)=1, dependent-type-kind (<tptk_*>)=246, listing-warning-line=2, statement-attribute-name-and-arg-lines=66, statement-attribute-tokens=57, unnamed-type-attribute-owner (the type has no 
+22817:==== docs
+22819:check_doc_examples --html: OK: 27 html files, 427 code blocks in a cerastes language, 0 problems
+22820:EDG tree: fork third_party/edg @ f0ed5525 (gitlink, clean)
+22821:vlibc tree: third_party/vlibc @ 6e41fbee (gitlink, clean)
+22823:check.sh: all green
+22824:check.sh: long tier: ran (CERASTES_LONG=1)
+
+# the last 40 lines
+PASS  build/vir-selftest/vl_free_platform_with_vlibc.vpr
+PASS  build/vir-selftest/vl_free_vlibc_with_platform.vpr
+PASS  build/vir-selftest/vl_give_platform.vpr
+PASS  build/vir-selftest/vl_give_vlibc.vpr
+PASS  build/vir-selftest/vl_leak.vpr
+PASS  build/vir-selftest/vl_life.vpr
+PASS  build/vir-selftest/vl_life_platform.vpr
+PASS  build/vir-selftest/vl_loop_carry.vpr
+PASS  build/vir-selftest/vl_loop_free_in_body.vpr
+PASS  build/vir-selftest/void_postcondition_at_end_fails.vpr
+PASS  build/vir-selftest/void_postcondition_ok.vpr
+PASS  build/vir-selftest/vs_borrow.vpr
+PASS  build/vir-selftest/vs_borrow_platform_block.vpr
+PASS  build/vir-selftest/vs_consume.vpr
+PASS  build/vir-selftest/vs_consume_platform_free.vpr
+PASS  build/vir-selftest/wf_ensures_guarded_by_requires.vpr
+PASS  build/vir-selftest/wf_ensures_may_assume_earlier_ensures.vpr
+PASS  build/vir-selftest/wf_ensures_unguarded.vpr
+PASS  build/vir-selftest/wf_ensures_unsigned_difference.vpr
+PASS  build/vir-selftest/wf_requires_ok.vpr
+PASS  build/vir-selftest/wf_requires_order_matters.vpr
+PASS  build/vir-selftest/wf_requires_overflow.vpr
+PASS  build/vir-selftest/wf_requires_unsigned_ok.vpr
+PASS  build/vir-selftest/wf_requires_unsigned_overflow.vpr
+PASS  build/vir-selftest/wf_trusted_contract_is_checked_too.vpr
+
+3725 passed, 0 failed, 0 skipped
+lint_viper: 3725 files clean
+
+==== walker oracle
+walker_oracle: 136 goldens, 1924 facts checked, 0 failed; unverifiable by il_display: attribute-entry-not-dumped=6, constant-entry-not-dumped (kind of tconst)=8, constant-entry-not-dumped (kind, value, operand)=1, dependent-type-kind (<tptk_*>)=246, listing-warning-line=2, statement-attribute-name-a
+
+==== docs
+==> antora doc/local-playbook.yml
+check_doc_examples --html: OK: 27 html files, 427 code blocks in a cerastes language, 0 problems
+EDG tree: fork third_party/edg @ f0ed5525 (gitlink, clean)
+vlibc tree: third_party/vlibc @ 6e41fbee (gitlink, clean)
+
+check.sh: all green
+check.sh: long tier: ran (CERASTES_LONG=1)

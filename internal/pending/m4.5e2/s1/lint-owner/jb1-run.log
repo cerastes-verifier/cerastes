@@ -1,0 +1,13 @@
+aa1469078ea236105ae3cf3144f5f195  scripts/lint_viper.py
+corpus build/e2-jb1/e2-jb1-regen: files 7746; base 0 problem lines, new 0; new-not-in-base 0; gone 0 (none); files newly refused 0; files newly clean 0
+corpus build/e2-jb1/e2-jb1-vir: files 3725; base 0 problem lines, new 0; new-not-in-base 0; gone 0 (none); files newly refused 0; files newly clean 0
+lintcmp: TOTAL files 11471, newly refused files 0, new-not-in-base lines 0, gone lines 0
+build/e2-jb1/e2-jb1-regen/MANIFEST: `tests/memory/negative/ptr_step_owning_member.c.c++20.vpr` is listed but not there (fewer files than the 7748 the run expects)
+build/e2-jb1/e2-jb1-regen/MANIFEST: `tests/memory/negative/ptr_step_owning_member.c.c23.vpr` is listed but not there (fewer files than the 7748 the run expects)
+lint_viper: 2 problems in 7746 files
+lint_viper: 3725 files clean
+----------------------------------------------------------------------
+Ran 1490 tests in 144.755s
+
+OK
+box_lane: run 706s

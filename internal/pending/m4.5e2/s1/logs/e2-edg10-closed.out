@@ -1,0 +1,12 @@
+rejections rc=1
+added: tests/memory/negative/reject_range_at_offset.c [c++20]
+  + cerastes-unsupported_annotation	10
+added: tests/memory/negative/reject_range_at_offset.c [c23]
+  + cerastes-unsupported_annotation	10
+regen rc=0
+
+files expected 7643, written 7643, missing 0 (88 s at -j 4)
+compared 7643 entries (7643 in both): 7643 identical, 0 differences
+
+0 allowed, 0 unexpected
+box_lane: run 133s

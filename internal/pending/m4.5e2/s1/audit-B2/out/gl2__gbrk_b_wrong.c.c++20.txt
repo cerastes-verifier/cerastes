@@ -1,0 +1,6 @@
+"gl2__gbrk_b_wrong.c", line 20: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+gl2__gbrk_b_wrong.c:32: error: permission: returns while owning global `g` does not hold its block: set it to `NULL` after freeing it
+gl2__gbrk_b_wrong.c:12: note: this is the postcondition

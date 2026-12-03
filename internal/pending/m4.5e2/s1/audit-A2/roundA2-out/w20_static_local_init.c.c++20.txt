@@ -1,0 +1,6 @@
+"build/audit-A2/w20_static_local_init.c", line 5: error #cerastes-unsupported_declaration: an address into the array `ga` that is not exactly its decay `ga` (`&ga[k]`, `ga + k`, `&ga`: M4.5e2, decision 0063 items 1 and 9) is not supported by "cerastes verify" (decision 0012)
+    static int *sp = ga + 2;
+                ^
+
+1 error detected in the compilation of "build/audit-A2/w20_static_local_init.c".
+rc=2 time=0s

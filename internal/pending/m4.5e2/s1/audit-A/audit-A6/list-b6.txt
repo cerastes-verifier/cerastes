@@ -1,0 +1,6 @@
+build/audit-A/b6/a_owning_n_add2.c c23
+build/audit-A/b6/a_owning_n_add2.c c++20
+build/audit-A/b6/a_owning_n_diff2.c c23
+build/audit-A/b6/a_owning_n_diff2.c c++20
+build/audit-A/b6/cu_incr_add_bad2.c c23
+build/audit-A/b6/cu_incr_add_bad2.c c++20

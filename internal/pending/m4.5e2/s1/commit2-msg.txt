@@ -1,0 +1,28 @@
+M4.5e2 session 1, Commit 2: Part A, pointer arithmetic in code (record 0065 items 2 to 5)
+
+`p + i`, `i + p`, `p - i`, `*(p ± i)`, `(p ± i)->m`, `p - q` and the orderings `<`, `<=`, `>`, `>=` on pointers in
+code, built as record 0028 items 2 and 3 have them: VIR's ElemAddr gains a form (Subscript, Add, Sub) and a PtrDiff
+node; the rows are null, lifetime and out-of-bounds (one past the end formed, never read) for `p ± i`; lifetime of
+each operand, `pointer-comparison` (one object) and `overflow` for `p - q`; lifetime of each and `pointer-comparison`
+for an ordering. Both modes require a non-null pointer (C++'s `null + 0` is reported until its re-timing, question
+468). An address constant the front end folds (`int *q = ga + 2;`, `set(ga + 2)`) is read from its original
+expression, never from its byte offset (474, 478); a folded integer constant over addresses keeps today's rejection.
+Rejected, each at its C line: `void *` and function-pointer arithmetic (C23's front end lets them through with a
+warning), all arithmetic on a row pointer (479), a structure copy from a pointer formed by arithmetic whose
+structure has an array leaf (480), an ordering against a null constant, and the shapes the compilers warn about
+(null tests of `p + i`, `return a + 1;`, self-comparisons). Annotations and `pure` bodies keep refusing every new
+form (Part C; a pure body's: M4.5f1, 451).
+
+Proof (refs/tmp/e2-j2, lane work): every existing program's .vpr and .map byte-identical (7,643), every older VIR
+self-test case byte-identical (3,644; 3,695 lowering and 637 rejection cases, 0 problems); rejections.py differs by
+exactly Flips A; the lint unchanged and clean over 11,403 files; Part A's 44 new tests, 4 doc examples and the Flips A
+files run once on the box (166 passed after two question-160 corrections of new files; none over 60 s). Audit round A
+(e2-a01) and short read A2 (e2-j2): nothing blocking; their should-fix items 1(a) (a macro-written copy source) and 3
+(C pins for the widening on row, member and scalar bases) land with Part B's commit; the routes by which a correct
+copy's Viper is refused by the lint through a pointer local are listed for S9 (question 480).
+
+Flips A (plan section 11, as amended): array_reject_pointer_arith.c and reject_struct_member_arith.c deleted (their
+programs return as new tests), global_array_reject_expressions.c L37 lifted; global_address_arith_cpp.cpp stays
+rejected (C++ folds the whole comparison to an integer constant, 478). run_tests.py allows EDG's discretionary
+#170-D (pointer_outside_base_object) beside an out-of-bounds row. Pages: memory.adoc's "Pointer arithmetic",
+error-messages.adoc's out-of-bounds and pointer-comparison; four examples.

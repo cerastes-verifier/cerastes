@@ -1,0 +1,8 @@
+#include <cerastes.h>
+int gm[2][3];
+int f(void)
+    CERASTES_REQUIRES(cerastes_reads(gm))
+    CERASTES_ENSURES(r, cerastes_reads(gm))
+{
+  return *(gm[0] + 3);
+}

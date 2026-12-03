@@ -1,0 +1,16 @@
+build/audit-A2/w01_gm_cross_init.c c23
+build/audit-A2/w01_gm_cross_init.c c++20
+build/audit-A2/w02_gm_cross_call.c c23
+build/audit-A2/w02_gm_cross_call.c c++20
+build/audit-A2/w16_ga_positive.c c23
+build/audit-A2/w16_ga_positive.c c++20
+build/audit-A2/w28_set_ga_positive.c c23
+build/audit-A2/w28_set_ga_positive.c c++20
+build/audit-A2/ra_d_ret_dangling_caller.c c23
+build/audit-A2/ra_d_ret_dangling_caller.c c++20
+build/audit-A2/ra_d_ret_dangling_subscript.c c23
+build/audit-A2/ra_d_ret_dangling_subscript.c c++20
+build/audit-A2/r01_rowparam_add.c c23
+build/audit-A2/r01_rowparam_add.c c++20
+build/audit-A2/r09_rowelem_ok.c c23
+build/audit-A2/r09_rowelem_ok.c c++20

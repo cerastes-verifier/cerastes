@@ -1,0 +1,6 @@
+"gsl__gs_fresh_b_wrong.c", line 19: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+gsl__gs_fresh_b_wrong.c:30: error: leak: an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+gsl__gs_fresh_b_wrong.c:30: error: permission: the loop needs owning field `gs.q` to point to a block the function holds, or to be null

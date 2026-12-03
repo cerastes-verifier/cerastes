@@ -1,0 +1,2 @@
+build/audit-A2/m02_call_msg_struct.c:13: error: permission: calls `setx`, which needs to own `(p + 2)->x`, without owning it
+rc=1 time=11s

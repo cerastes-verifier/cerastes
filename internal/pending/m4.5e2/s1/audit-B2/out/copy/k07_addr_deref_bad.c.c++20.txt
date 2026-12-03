@@ -1,0 +1,5 @@
+"copy/k07_addr_deref_bad.c", line 11: error #cerastes-unsupported_expression: taking the address of anything but a local variable or a member of a struct is not supported by "cerastes verify" (decision 0012)
+    struct Q t = *&*(p - 1);
+                  ^
+
+1 error detected in the compilation of "copy/k07_addr_deref_bad.c".

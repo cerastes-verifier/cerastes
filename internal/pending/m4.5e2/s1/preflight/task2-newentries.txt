@@ -1,0 +1,29 @@
+only new:
+tests/memory/negative/ptr_arith_copy_cond_wrong.c.c++20.vpr
+tests/memory/negative/ptr_arith_copy_cond_wrong.c.c23.vpr
+tests/memory/negative/ptr_step_global_alias_loop_wrong.c.c++20.vpr
+tests/memory/negative/ptr_step_global_alias_loop_wrong.c.c23.vpr
+tests/memory/negative/ptr_step_main_alias_loop_wrong.c.c++20.vpr
+tests/memory/negative/ptr_step_main_alias_loop_wrong.c.c23.vpr
+tests/memory/negative/ptr_step_main_null_loop_wrong.c.c++20.vpr
+tests/memory/negative/ptr_step_main_null_loop_wrong.c.c23.vpr
+tests/memory/negative/ptr_step_member_alias_loop_wrong.c.c++20.vpr
+tests/memory/negative/ptr_step_member_alias_loop_wrong.c.c23.vpr
+tests/memory/negative/ptr_step_owner_alias_wrong.c.c++20.vpr
+tests/memory/negative/ptr_step_owner_alias_wrong.c.c23.vpr
+tests/memory/ptr_arith_copy_cond.c.c++20.vpr
+tests/memory/ptr_arith_copy_cond.c.c23.vpr
+tests/memory/ptr_step_global_alias_loop.c.c++20.vpr
+tests/memory/ptr_step_global_alias_loop.c.c23.vpr
+tests/memory/ptr_step_main_alias_loop.c.c++20.vpr
+tests/memory/ptr_step_main_alias_loop.c.c23.vpr
+tests/memory/ptr_step_main_null_loop.c.c++20.vpr
+tests/memory/ptr_step_main_null_loop.c.c23.vpr
+tests/memory/ptr_step_member_alias_loop.c.c++20.vpr
+tests/memory/ptr_step_member_alias_loop.c.c23.vpr
+tests/memory/ptr_step_owner_alias.c.c++20.vpr
+tests/memory/ptr_step_owner_alias.c.c23.vpr
+only old:
+  7784 /tmp/c4m_old.1822548
+  7808 /tmp/c4m_new.1822548
+ 15592 total

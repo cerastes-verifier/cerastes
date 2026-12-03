@@ -1,0 +1,2 @@
+build/audit-A2/w09_gm_row1_minus_read.c:7: error: out-of-bounds: forms `(&gm[1][0]) - 1` beyond one past the end of the object `&gm[1][0]` points into
+rc=1 time=9s

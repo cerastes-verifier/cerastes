@@ -1,0 +1,4 @@
+build/audit-A2/c19d_macro_param_past.c:9: error: out-of-bounds: forms `p - 2` beyond one past the end of the object `p` points into
+build/audit-A2/c19d_macro_param_past.c:3: note: in the macro (this is where the macro defines it)
+build/audit-A2/c19d_macro_param_past.c:9: error: permission: reads `(<pointer>)->k` without owning it: the object it points to may have ended
+rc=1 time=11s

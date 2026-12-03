@@ -1,0 +1,5 @@
+"ml__hb2_wrong.c", line 35: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+ml__hb2_wrong.c:45: error: leak: `hb2_wrong` may return while it still owns an allocation that its `ensures` does not hand back

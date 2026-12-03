@@ -1,0 +1,5 @@
+"ml2__ma_ok.c", line 22: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+ml2__ma_ok.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

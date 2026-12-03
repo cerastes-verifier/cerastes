@@ -1,0 +1,2 @@
+build/audit-A2/w29_cpp_member_plus1.cpp:9: error: permission: reads `*q` without owning it: the object it points to may have ended
+rc=1 time=6s

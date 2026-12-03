@@ -1,0 +1,2 @@
+build/audit-A2/w01_gm_cross_init.c:7: error: out-of-bounds: forms `(&gm[0][0]) + 4` beyond one past the end of the object `&gm[0][0]` points into
+rc=1 time=8s

@@ -1,0 +1,6 @@
+"build/audit-A2/r04_rowparam_order.c", line 4: error #cerastes-unsupported_expression: a pointer to a row (a parameter `int a[][3]`) used as a value (it is indexed, `a[i][j]`, named by `owns_range(a, n)` and passed whole to a pointer-to-row parameter; a comparison, a truth test, an assignment or a cast of it: M8, decision 0064 item 13) is not supported by "cerastes verify" (decision 0012)
+    return m1 < m2;
+           ^
+
+1 error detected in the compilation of "build/audit-A2/r04_rowparam_order.c".
+rc=2 time=0s

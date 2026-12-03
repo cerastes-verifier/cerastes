@@ -1,0 +1,6 @@
+"mg_fresh_ok.c", line 11: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+mg_fresh_ok.c:16: error: invalid-free: frees `*pp`, which may already be freed or may not be an allocation (a local, a global or a member)
+mg_fresh_ok.c:20: error: leak: an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration

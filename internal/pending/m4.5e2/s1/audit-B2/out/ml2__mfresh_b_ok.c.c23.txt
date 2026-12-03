@@ -1,0 +1,8 @@
+"ml2__mfresh_b_ok.c", line 16: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+ml2__mfresh_b_ok.c:21: error: invalid-free: frees `p->q`, which may already be freed or may not be an allocation (a local, a global or a member)
+ml2__mfresh_b_ok.c:29: error: leak: an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+ml2__mfresh_b_ok.c:30: error: permission: returns without owning the whole allocation `p->q` points to, which its contract promises
+ml2__mfresh_b_ok.c:13: note: this is the postcondition

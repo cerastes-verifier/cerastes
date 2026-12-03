@@ -1,0 +1,105 @@
+143 writes `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object    <- arr_seq_pointer.vpr.map
+117 reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object    <- e1e2e_matrix_split_for_a_pointer_from_a_call.vpr.map
+113 writes the object the pointer points to without owning it: the object it points to may have ended, or the pointer may be one past the end of its object    <- arr_scope_exit_returned.vpr.map
+86 reads the object the pointer points to without owning it: the object it points to may have ended, or the pointer may be one past the end of its object    <- arr_scope_exit_returned.vpr.map
+35 reads `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object    <- bg_guard_requires.vpr.map
+30 writes `p->q` without owning it: the object it points to may have ended, or `p` may be one past the end of its object    <- global_leaf_alias_call_drop.vpr.map
+29 writes `*t` without owning it: the object it points to may have ended, or `t` may be one past the end of its object    <- global_leaf_alias_call_drop.vpr.map
+28 writes `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object    <- e1e2c1_loop_beside_cell.vpr.map
+24 reads `*pp` without owning it: the object it points to may have ended, or `pp` may be one past the end of its object    <- hbl_borrow_frees.vpr.map
+23 writes `*v` without owning it: the object it points to may have ended, or `v` may be one past the end of its object    <- ol_freed.vpr.map
+22 writes `p->n` without owning it: the object it points to may have ended, or `p` may be one past the end of its object    <- e1e2d_heap_array_member.vpr.map
+19 writes `*a` without owning it: the object it points to may have ended, or `a` may be one past the end of its object    <- olp_alias.vpr.map
+16 reads `p->q` without owning it: the object it points to may have ended, or `p` may be one past the end of its object    <- global_leaf_alias_call_drop.vpr.map
+15 writes `*pp` without owning it: the object it points to may have ended, or `pp` may be one past the end of its object    <- hbl_given.vpr.map
+15 reads `*s.q` without owning it: the object it points to may have ended, or `s.q` may be one past the end of its object    <- hr_leaf.vpr.map
+15 writes `p->x` without owning it: the object it points to may have ended, or `p` may be one past the end of its object    <- struct_loop_pointer.vpr.map
+13 reads `(a.b)->c` without owning it: the object it points to may have ended, or `a.b` may be one past the end of its object    <- loop_chain3_drop.vpr.map
+12 reads `p->x` without owning it: the object it points to may have ended, or `p` may be one past the end of its object    <- struct_literal.vpr.map
+11 writes `**pp` without owning it: the object it points to may have ended, or `*pp` may be one past the end of its object    <- hr_decreases.vpr.map
+10 reads `r->q` without owning it: the object it points to may have ended, or `r` may be one past the end of its object    <- e1e2d_loop_owner_member.vpr.map
+9 reads `**pp` without owning it: the object it points to may have ended, or `*pp` may be one past the end of its object    <- hr_decreases.vpr.map
+9 reads `v->q` without owning it: the object it points to may have ended, or `v` may be one past the end of its object    <- loop_maybe_null_owner.vpr.map
+7 writes `*s.q` without owning it: the object it points to may have ended, or `s.q` may be one past the end of its object    <- loop_site_cannot_fill.vpr.map
+7 reads `*a` without owning it: the object it points to may have ended, or `a` may be one past the end of its object    <- mem_loop_reads_alias.vpr.map
+6 writes `*g` without owning it: the object it points to may have ended, or `g` may be one past the end of its object    <- hbl_global.vpr.map
+6 writes `*s` without owning it: the object it points to may have ended, or `s` may be one past the end of its object    <- mem_atom_two.vpr.map
+6 reads `*b` without owning it: the object it points to may have ended, or `b` may be one past the end of its object    <- mem_loop_reads_alias.vpr.map
+6 reads `*s` without owning it: the object it points to may have ended, or `s` may be one past the end of its object    <- mem_scope_exits.vpr.map
+6 writes `*b` without owning it: the object it points to may have ended, or `b` may be one past the end of its object    <- olp_two_owners.vpr.map
+6 writes `*px` without owning it: the object it points to may have ended, or `px` may be one past the end of its object    <- rngd_beside.vpr.map
+6 writes `p->y` without owning it: the object it points to may have ended, or `p` may be one past the end of its object    <- struct_loop_pointer.vpr.map
+5 writes `s->x` without owning it: the object it points to may have ended, or `s` may be one past the end of its object    <- hl_member_alias.vpr.map
+5 writes `*x` without owning it: the object it points to may have ended, or `x` may be one past the end of its object    <- hl_member_alias.vpr.map
+5 writes `gp->x` without owning it: the object it points to may have ended, or `gp` may be one past the end of its object    <- loop_global_pointer_closure.vpr.map
+5 reads `p->y` without owning it: the object it points to may have ended, or `p` may be one past the end of its object    <- struct_literal.vpr.map
+4 writes `g->n` without owning it: the object it points to may have ended, or `g` may be one past the end of its object    <- e1e2d_loop_owner_global_reassigned.vpr.map
+4 writes `m[0][0]` without owning it: the object it points to may have ended, or the pointer may be one past the end of its object    <- e1e2e_dcopy_struct_store_writes_another_pointers_cell.vpr.map
+4 writes `m[0][1]` without owning it: the object it points to may have ended, or the pointer may be one past the end of its object    <- e1e2e_dcopy_struct_store_writes_another_pointers_cell.vpr.map
+4 writes `m[1][0]` without owning it: the object it points to may have ended, or the pointer may be one past the end of its object    <- e1e2e_dcopy_struct_store_writes_another_pointers_cell.vpr.map
+4 writes `m[1][1]` without owning it: the object it points to may have ended, or the pointer may be one past the end of its object    <- e1e2e_dcopy_struct_store_writes_another_pointers_cell.vpr.map
+4 writes `*gp` without owning it: the object it points to may have ended, or `gp` may be one past the end of its object    <- glob_ptr_global.vpr.map
+4 writes `s->y` without owning it: the object it points to may have ended, or `s` may be one past the end of its object    <- hl_member_alias.vpr.map
+4 reads `((a.b)->c)->x` without owning it: the object it points to may have ended, or `(a.b)->c` may be one past the end of its object    <- loop_chain3_drop.vpr.map
+3 reads `p->n` without owning it: the object it points to may have ended, or `p` may be one past the end of its object    <- e1e2d_heap_calloc_array_member.vpr.map
+3 writes `n` without owning it: the object it points to may have ended, or the pointer may be one past the end of its object    <- e1e2f_wmat_aggregate_store_through_a_pointer_is_the_depth_two_rule.vpr.map
+3 writes `m[0][2]` without owning it: the object it points to may have ended, or the pointer may be one past the end of its object    <- e1e2f_wmat_aggregate_store_through_a_pointer_is_the_depth_two_rule.vpr.map
+3 writes `m[1][2]` without owning it: the object it points to may have ended, or the pointer may be one past the end of its object    <- e1e2f_wmat_aggregate_store_through_a_pointer_is_the_depth_two_rule.vpr.map
+3 writes `s->bal` without owning it: the object it points to may have ended, or `s` may be one past the end of its object    <- ho_give.vpr.map
+3 writes `(a.b)->c` without owning it: the object it points to may have ended, or `a.b` may be one past the end of its object    <- loop_chain3_drop.vpr.map
+3 writes `((a.b)->c)->x` without owning it: the object it points to may have ended, or `(a.b)->c` may be one past the end of its object    <- loop_chain3_drop.vpr.map
+3 reads `gp->x` without owning it: the object it points to may have ended, or `gp` may be one past the end of its object    <- loop_global_pointer_closure.vpr.map
+3 reads `(a.b)->x` without owning it: the object it points to may have ended, or `a.b` may be one past the end of its object    <- owning_leaf_chain_loop.vpr.map
+2 reads `q->v` without owning it: the object it points to may have ended, or `q` may be one past the end of its object    <- e1e2c2_range_pointer_to_struct_member.vpr.map
+2 reads `a->bal` without owning it: the object it points to may have ended, or `a` may be one past the end of its object    <- ho_give.vpr.map
+2 reads `(p->q)->x` without owning it: the object it points to may have ended, or `p->q` may be one past the end of its object    <- hr_chain.vpr.map
+2 writes `(p->q)->x` without owning it: the object it points to may have ended, or `p->q` may be one past the end of its object    <- hr_chain.vpr.map
+2 reads `*gp` without owning it: the object it points to may have ended, or `gp` may be one past the end of its object    <- hr_global_target.vpr.map
+2 reads `z->b` without owning it: the object it points to may have ended, or `z` may be one past the end of its object    <- hv_calloc_struct.vpr.map
+2 writes `o->k` without owning it: the object it points to may have ended, or `o` may be one past the end of its object    <- hv_nested.vpr.map
+2 writes `o->in.a` without owning it: the object it points to may have ended, or `o` may be one past the end of its object    <- hv_nested.vpr.map
+2 writes `o->q` without owning it: the object it points to may have ended, or `o` may be one past the end of its object    <- hv_nested.vpr.map
+2 reads `o->in.a` without owning it: the object it points to may have ended, or `o` may be one past the end of its object    <- hv_nested.vpr.map
+2 reads `s->y` without owning it: the object it points to may have ended, or `s` may be one past the end of its object    <- hv_struct.vpr.map
+2 writes `*pz` without owning it: the object it points to may have ended, or `pz` may be one past the end of its object    <- loop_escape_store.vpr.map
+2 reads `*pa` without owning it: the object it points to may have ended, or `pa` may be one past the end of its object    <- mem_loop_return_param_cell.vpr.map
+2 writes `*pc` without owning it: the object it points to may have ended, or `pc` may be one past the end of its object    <- mem_pointer_kinds.vpr.map
+2 writes `*pg` without owning it: the object it points to may have ended, or `pg` may be one past the end of its object    <- mem_pointer_kinds.vpr.map
+2 reads `*pb` without owning it: the object it points to may have ended, or `pb` may be one past the end of its object    <- mem_pointer_kinds.vpr.map
+2 reads `*pc` without owning it: the object it points to may have ended, or `pc` may be one past the end of its object    <- mem_pointer_kinds.vpr.map
+2 reads `*ppp` without owning it: the object it points to may have ended, or `ppp` may be one past the end of its object    <- mem_ptrcell_depth3.vpr.map
+2 reads `**ppp` without owning it: the object it points to may have ended, or `*ppp` may be one past the end of its object    <- mem_ptrcell_depth3.vpr.map
+2 writes `***ppp` without owning it: the object it points to may have ended, or `**ppp` may be one past the end of its object    <- mem_ptrcell_depth3.vpr.map
+2 writes `*pw` without owning it: the object it points to may have ended, or `pw` may be one past the end of its object    <- mem_scope_exits.vpr.map
+2 reads `*pw` without owning it: the object it points to may have ended, or `pw` may be one past the end of its object    <- mem_scope_exits.vpr.map
+2 writes `v->n` without owning it: the object it points to may have ended, or `v` may be one past the end of its object    <- mv_local_loop_marked_touches_n.vpr.map
+2 reads `*v` without owning it: the object it points to may have ended, or `v` may be one past the end of its object    <- olp_read_keeps_value.vpr.map
+2 writes `p->s.q` without owning it: the object it points to may have ended, or `p` may be one past the end of its object    <- owning_field_value_nested.vpr.map
+2 writes `(a.b)->x` without owning it: the object it points to may have ended, or `a.b` may be one past the end of its object    <- owning_leaf_chain_loop.vpr.map
+2 writes `v->q` without owning it: the object it points to may have ended, or `v` may be one past the end of its object    <- owning_ptr_loop_drop.vpr.map
+2 reads `*r` without owning it: the object it points to may have ended, or `r` may be one past the end of its object    <- seq_noreturn_divide_nonzero.vpr.map
+2 writes `*r` without owning it: the object it points to may have ended, or `r` may be one past the end of its object    <- seq_noreturn_store_null.vpr.map
+2 reads `q->y` without owning it: the object it points to may have ended, or `q` may be one past the end of its object    <- struct_literal_loop.vpr.map
+2 writes `q->y` without owning it: the object it points to may have ended, or `q` may be one past the end of its object    <- struct_loop_roots.vpr.map
+1 writes `*a[0]` without owning it: the object it points to may have ended, or `a[0]` may be one past the end of its object    <- arr_ptr_elems.vpr.map
+1 reads `*v[0].p` without owning it: the object it points to may have ended, or `v[0].p` may be one past the end of its object    <- e1e2b_loop_pointer_leaf.vpr.map
+1 writes `a` without owning it: the object it points to may have ended, or the pointer may be one past the end of its object    <- e1e2e_dcopy_struct_store_writes_another_pointers_cell.vpr.map
+1 writes `b[0]` without owning it: the object it points to may have ended, or the pointer may be one past the end of its object    <- e1e2e_dcopy_struct_store_writes_another_pointers_cell.vpr.map
+1 writes `b[1]` without owning it: the object it points to may have ended, or the pointer may be one past the end of its object    <- e1e2e_dcopy_struct_store_writes_another_pointers_cell.vpr.map
+1 writes `c` without owning it: the object it points to may have ended, or the pointer may be one past the end of its object    <- e1e2e_dcopy_struct_store_writes_another_pointers_cell.vpr.map
+1 reads `z->n` without owning it: the object it points to may have ended, or `z` may be one past the end of its object    <- hv_calloc_struct.vpr.map
+1 reads `z->q` without owning it: the object it points to may have ended, or `z` may be one past the end of its object    <- hv_calloc_struct.vpr.map
+1 reads `z->c` without owning it: the object it points to may have ended, or `z` may be one past the end of its object    <- hv_calloc_struct.vpr.map
+1 reads `s->x` without owning it: the object it points to may have ended, or `s` may be one past the end of its object    <- hv_struct.vpr.map
+1 reads `gp->q` without owning it: the object it points to may have ended, or `gp` may be one past the end of its object    <- loop_global_freed_before.vpr.map
+1 writes `gp->q` without owning it: the object it points to may have ended, or `gp` may be one past the end of its object    <- loop_global_freed_before.vpr.map
+1 writes `*pk` without owning it: the object it points to may have ended, or `pk` may be one past the end of its object    <- loop_nonescape_return.vpr.map
+1 writes `*pb` without owning it: the object it points to may have ended, or `pb` may be one past the end of its object    <- mem_pointer_kinds.vpr.map
+1 writes `*ppp` without owning it: the object it points to may have ended, or `ppp` may be one past the end of its object    <- mem_ptrcell_depth3_null.vpr.map
+1 writes `gp->k` without owning it: the object it points to may have ended, or `gp` may be one past the end of its object    <- mv_global_loop_marked_untouched.vpr.map
+1 writes `(g.b)->x` without owning it: the object it points to may have ended, or `g.b` may be one past the end of its object    <- owning_main_chain_exempt.vpr.map
+1 writes `(g.b)->y` without owning it: the object it points to may have ended, or `g.b` may be one past the end of its object    <- owning_main_chain_plain_leak.vpr.map
+1 writes `gp->y` without owning it: the object it points to may have ended, or `gp` may be one past the end of its object    <- owning_main_pointer_plain_leak.vpr.map
+1 reads `*t` without owning it: the object it points to may have ended, or `t` may be one past the end of its object    <- ptr_result_pick_caller.vpr.map
+1 writes `w->x` without owning it: the object it points to may have ended, or `w` may be one past the end of its object    <- struct_seq_alias.vpr.map
+1 writes `q->x` without owning it: the object it points to may have ended, or `q` may be one past the end of its object    <- struct_seq_two_pointers.vpr.map

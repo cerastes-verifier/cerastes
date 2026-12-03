@@ -1,0 +1,152 @@
+rc=1
+MISMATCH with the header in 12 runs (the record is complete):
+  tests/memory/negative/array_reject_pointer_arith.c [c23]:
+      expected a rejection, but verification errors were reported (exit status 1)
+  tests/memory/negative/array_reject_pointer_arith.c [c++20]:
+      expected a rejection, but verification errors were reported (exit status 1)
+  tests/memory/negative/global_array_reject_expressions.c [c23]:
+      missing error: expected cerastes-unsupported_expression @ L37
+  tests/memory/negative/global_array_reject_expressions.c [c++20]:
+      missing error: expected cerastes-unsupported_expression @ L37
+  tests/memory/negative/ptr_arith_reject_shapes.c [c23]:
+      missing error: expected cerastes-array_address_null_test @ L32
+      missing error: expected cerastes-array_address_null_test @ L40
+      missing error: expected cerastes-array_address_null_test @ L45
+      missing error: expected cerastes-return_local_address @ L51
+      missing error: expected cerastes-return_local_address @ L57
+      missing error: expected cerastes-self_comparison @ L62
+      missing error: expected cerastes-self_comparison @ L67
+      missing error: expected cerastes-unsupported_expression @ L72
+      missing error: expected cerastes-unsupported_expression @ L77
+      missing error: expected cerastes-unsupported_expression @ L82
+      missing error: expected cerastes-unsupported_expression @ L87
+      wrong diagnostic at this line: expected error cerastes-unsupported_expression @ L94, got cerastes-spec_call_in_code @ L94: specification function "pick" cannot be called from ordinary code
+      missing error: expected cerastes-unsupported_expression @ L99
+      missing error: expected cerastes-unsupported_expression @ L104
+      missing error: expected cerastes-unsupported_expression @ L109
+      missing error: expected cerastes-array_address_null_test @ L114
+      unexpected warning: returning_ptr_to_local_variable @ L51: returning pointer to local variable
+      unexpected warning: returning_ptr_to_local_variable @ L57: returning pointer to local variable
+  tests/memory/negative/ptr_arith_reject_shapes.c [c++20]:
+      missing error: expected cerastes-array_address_null_test @ L32
+      missing error: expected cerastes-array_address_null_test @ L40
+      missing error: expected cerastes-array_address_null_test @ L45
+      missing error: expected cerastes-return_local_address @ L51
+      missing error: expected cerastes-return_local_address @ L57
+      missing error: expected cerastes-self_comparison @ L62
+      missing error: expected cerastes-self_comparison @ L67
+      missing error: expected cerastes-unsupported_expression @ L72
+      missing error: expected cerastes-unsupported_expression @ L77
+      missing error: expected cerastes-unsupported_expression @ L82
+      missing error: expected cerastes-unsupported_expression @ L87
+      wrong diagnostic at this line: expected error cerastes-unsupported_expression @ L94, got cerastes-spec_call_in_code @ L94: specification function "pick" cannot be called from ordinary code
+      missing error: expected cerastes-unsupported_expression @ L99
+      missing error: expected cerastes-unsupported_expression @ L104
+      missing error: expected cerastes-unsupported_expression @ L109
+      missing error: expected cerastes-array_address_null_test @ L114
+      unexpected warning: returning_ptr_to_local_variable @ L51: returning pointer to local variable
+      unexpected warning: returning_ptr_to_local_variable @ L57: returning pointer to local variable
+  tests/memory/negative/ptr_step_reject_strict_uninit.c [c23]:
+      missing error: expected cerastes-uninit_ref_initialized @ L21
+      missing error: expected cerastes-uninit_ref_initialized @ L29
+      wrong diagnostic at this line: expected error cerastes-uninit_ref_initialized @ L36, got cerastes-unsupported_expression @ L36: an increment or decrement of a pointer is not supported by "cerastes verify" (decision
+      wrong diagnostic at this line: expected error cerastes-uninit_ref_initialized @ L45, got cerastes-unsupported_expression @ L45: the operation eok_padd_assign is not supported by "cerastes verify" (decision 0012)
+      unexpected error: cerastes-unsupported_expression @ L20: an increment or decrement of a pointer is not supported by "cerastes verify" (decision 0012)
+      unexpected error: cerastes-unsupported_expression @ L28: the operation eok_padd_assign is not supported by "cerastes verify" (decision 0012)
+  tests/memory/negative/ptr_step_reject_strict_uninit.c [c++20]:
+      missing error: expected cerastes-uninit_ref_initialized @ L21
+      missing error: expected cerastes-uninit_ref_initialized @ L29
+      wrong diagnostic at this line: expected error cerastes-uninit_ref_initialized @ L36, got cerastes-unsupported_expression @ L36: an increment or decrement of a pointer is not supported by "cerastes verify" (decision
+      wrong diagnostic at this line: expected error cerastes-uninit_ref_initialized @ L45, got cerastes-unsupported_expression @ L45: the operation eok_padd_assign is not supported by "cerastes verify" (decision 0012)
+      unexpected error: cerastes-unsupported_expression @ L20: an increment or decrement of a pointer is not supported by "cerastes verify" (decision 0012)
+      unexpected error: cerastes-unsupported_expression @ L28: the operation eok_padd_assign is not supported by "cerastes verify" (decision 0012)
+  tests/memory/negative/ptr_step_reject_unsequenced.c [c23]:
+      wrong diagnostic at this line: expected error cerastes-unsequenced_modification @ L12, got cerastes-unsupported_expression @ L12: an increment or decrement of a pointer is not supported by "cerastes verify" (decisi
+      wrong diagnostic at this line: expected error cerastes-unsequenced_modification @ L18, got cerastes-unsupported_expression @ L18: an increment or decrement of a pointer is not supported by "cerastes verify" (decisi
+      wrong diagnostic at this line: expected error cerastes-unsequenced_modification @ L25, got cerastes-unsupported_expression @ L25: an increment or decrement of a pointer is not supported by "cerastes verify" (decisi
+  tests/memory/negative/ptr_step_reject_unsequenced.c [c++20]:
+      wrong diagnostic at this line: expected error cerastes-unsequenced_modification @ L12, got cerastes-unsupported_expression @ L12: an increment or decrement of a pointer is not supported by "cerastes verify" (decisi
+      wrong diagnostic at this line: expected error cerastes-unsequenced_modification @ L18, got cerastes-unsupported_expression @ L18: an increment or decrement of a pointer is not supported by "cerastes verify" (decisi
+      wrong diagnostic at this line: expected error cerastes-unsequenced_modification @ L25, got cerastes-unsupported_expression @ L25: an increment or decrement of a pointer is not supported by "cerastes verify" (decisi
+  tests/memory/negative/reject_struct_member_arith.c [c23]:
+      expected a rejection, but verification errors were reported (exit status 1)
+  tests/memory/negative/reject_struct_member_arith.c [c++20]:
+      expected a rejection, but verification errors were reported (exit status 1)
+tests/scalar/negative (rejected): 1030 runs, 1070 lines
+tests/memory/negative (rejected): 1379 runs, 2751 lines
+tests/vlibc/negative (rejected): 76 runs, 79 lines
+tests/annotations/negative (rejected): 0 runs, 0 lines
+tests/annotations (frontend-error): 261 runs, 277 lines
+total: 2746 runs, 4177 lines
+wrote build/e2-a03o-rej.txt: 4177 lines
+DIFFERS from build/e2-closed5-rej.txt:
+changed: tests/memory/negative/array_reject_pointer_arith.c [c++20]
+  - cerastes-unsupported_expression	12
+  - cerastes-unsupported_expression	17
+  - cerastes-unsupported_expression	22
+  + <error:lifetime>	12
+  + <error:null-dereference>	12
+  + <error:lifetime>	17
+  + <error:lifetime>	17
+  + <error:pointer-comparison>	17
+  + <error:lifetime>	22
+  + <error:lifetime>	22
+  + <error:pointer-comparison>	22
+changed: tests/memory/negative/array_reject_pointer_arith.c [c23]
+  - cerastes-unsupported_expression	12
+  - cerastes-unsupported_expression	17
+  - cerastes-unsupported_expression	22
+  + <error:lifetime>	12
+  + <error:null-dereference>	12
+  + <error:lifetime>	17
+  + <error:lifetime>	17
+  + <error:pointer-comparison>	17
+  + <error:lifetime>	22
+  + <error:lifetime>	22
+  + <error:pointer-comparison>	22
+changed: tests/memory/negative/global_array_reject_expressions.c [c++20]
+  - cerastes-unsupported_expression	37
+changed: tests/memory/negative/global_array_reject_expressions.c [c23]
+  - cerastes-unsupported_expression	37
+added: tests/memory/negative/ptr_arith_reject_folded.c [c++20]
+  + cerastes-unsupported_expression	21
+  + cerastes-unsupported_expression	26
+  + cerastes-unsupported_expression	31
+added: tests/memory/negative/ptr_arith_reject_folded.c [c23]
+  + cerastes-unsupported_expression	21
+  + cerastes-unsupported_expression	26
+  + cerastes-unsupported_expression	31
+added: tests/memory/negative/ptr_arith_reject_int_minus_ptr.cpp [c++20]
+  + expr_not_arithmetic_or_unscoped_enum	11
+  + incompatible_operands	16
+added: tests/memory/negative/ptr_arith_reject_shapes.c [c++20]
+  + cerastes-spec_call_in_code	94
+added: tests/memory/negative/ptr_arith_reject_shapes.c [c23]
+  + cerastes-spec_call_in_code	94
+added: tests/memory/negative/ptr_step_reject_bool.cpp [c++20]
+  + cerastes-unsupported_expression	10
+added: tests/memory/negative/ptr_step_reject_strict_uninit.c [c++20]
+  + cerastes-unsupported_expression	20
+  + cerastes-unsupported_expression	28
+  + cerastes-unsupported_expression	36
+  + cerastes-unsupported_expression	45
+added: tests/memory/negative/ptr_step_reject_strict_uninit.c [c23]
+  + cerastes-unsupported_expression	20
+  + cerastes-unsupported_expression	28
+  + cerastes-unsupported_expression	36
+  + cerastes-unsupported_expression	45
+added: tests/memory/negative/ptr_step_reject_unsequenced.c [c++20]
+  + cerastes-unsupported_expression	12
+  + cerastes-unsupported_expression	18
+  + cerastes-unsupported_expression	25
+added: tests/memory/negative/ptr_step_reject_unsequenced.c [c23]
+  + cerastes-unsupported_expression	12
+  + cerastes-unsupported_expression	18
+  + cerastes-unsupported_expression	25
+changed: tests/memory/negative/reject_struct_member_arith.c [c++20]
+  - cerastes-unsupported_expression	15
+  + <error:pointer-comparison>	16
+changed: tests/memory/negative/reject_struct_member_arith.c [c23]
+  - cerastes-unsupported_expression	15
+  + <error:pointer-comparison>	16
+box_lane: run 30s

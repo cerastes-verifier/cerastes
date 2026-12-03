@@ -1,0 +1,10 @@
+24 entries only in new (new tests; not compared, see --strict-new)
+compared 7808 entries (7784 in both): 7780 identical, 4 differences
+
+UNEXPECTED (4):
+  tests/memory/negative/ptr_arith_add_null.c.c++20: differs: vpr and vpr.map
+  tests/memory/negative/ptr_arith_add_null.c.c23: differs: vpr and vpr.map
+  tests/memory/ptr_step_seq_call.c.c++20: differs: vpr and vpr.map
+  tests/memory/ptr_step_seq_call.c.c23: differs: vpr and vpr.map
+
+0 allowed, 4 unexpected

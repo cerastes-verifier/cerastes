@@ -1,0 +1,17 @@
+box_lane: bundle 1s
+box_lane: copy 23s
+7480628821 snapshot e2-j2 (not a session commit)
+box_lane: fetch 3s
+ninja: Entering directory `build/cmake'
+[0/2] Re-checking globbed directories...
+[1/10] Building CXX object src/vir/CMakeFiles/cerastes_vir.dir/check.cpp.o
+[2/10] Building CXX object src/vir/CMakeFiles/cerastes_vir.dir/lower.cpp.o
+[3/10] Linking CXX static library src/vir/libcerastes_vir.a
+[4/10] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/encode.cpp.o
+[5/10] Linking CXX static library src/backend/libcerastes_backend.a
+[6/10] Linking CXX executable /work/cerastes/build/cerastes-fe
+[7/10] Linking CXX executable /work/cerastes/build/cerastes
+[8/10] Building CXX object src/viper/CMakeFiles/cerastes-vir-selftest.dir/selftest.cpp.o
+[9/10] Linking CXX executable /work/cerastes/build/cerastes-vir-selftest
+box_lane: build 53s
+exit 0

@@ -1,0 +1,10 @@
+"gl2__gfresh_name_wrong.c", line 14: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"gl2__gfresh_name_wrong.c", line 7: warning #550-D: variable "g" was set but never used
+  CERASTES_OWNING static int *g = NULL;
+                              ^
+
+gl2__gfresh_name_wrong.c:19: error: leak: assigning to owning `g` still holds its block
+gl2__gfresh_name_wrong.c:22: error: uninitialized: an iteration of this loop may end with `g` having no value, though it had one when the loop began

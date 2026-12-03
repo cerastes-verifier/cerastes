@@ -1,0 +1,14 @@
+build/audit-A2/v08_two_globals_no_arith.c c23
+build/audit-A2/v08_two_globals_no_arith.c c++20
+build/audit-A2/c20_ptr_local_sub_copy.c c23
+build/audit-A2/c20_ptr_local_sub_copy.c c++20
+build/audit-A2/c20b_ptr_local_sub_copy_bad.c c23
+build/audit-A2/c20b_ptr_local_sub_copy_bad.c c++20
+build/audit-A2/c21_ptr_local_subscript_copy.c c23
+build/audit-A2/c21_ptr_local_subscript_copy.c c++20
+build/audit-A2/c22_macro_plain_pointer.c c23
+build/audit-A2/c22_macro_plain_pointer.c c++20
+build/audit-A2/c23_macro_subscript.c c23
+build/audit-A2/c23_macro_subscript.c c++20
+build/audit-A2/w30_addr_const_in_check.c c23
+build/audit-A2/w30_addr_const_in_check.c c++20

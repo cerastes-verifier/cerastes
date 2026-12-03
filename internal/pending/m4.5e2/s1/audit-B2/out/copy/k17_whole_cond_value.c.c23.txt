@@ -1,0 +1,5 @@
+"copy/k17_whole_cond_value.c", line 11: error #cerastes-unsupported_expression: a struct `?:`, comma, assignment or cast used as a value (M8, decision 0044 item 5: copy it with a statement, or pass a variable, `*p`, a member or a call) is not supported by "cerastes verify" (decision 0012)
+    struct Q t = c ? *(p - 1) : v[0];
+                   ^
+
+1 error detected in the compilation of "copy/k17_whole_cond_value.c".

@@ -1,0 +1,63 @@
+
+// The gaps of Part A's consumer audit (sub-step A2c): a `p - i` element beside an unsequenced access of the same element, in the copy relation, in a loop's derived base, as a call
+// argument and as a returned value.
+void define_e2a_gap_cases()
+{
+    auto N = [](Kit& k, const char* v)
+    {
+        return k.num(k.i32, v);
+    };
+    auto PI = [](Kit& k)
+    {
+        return k.ptr(k.i32);
+    };
+    auto arr = [](Kit& k, Function* f, const char* name, Type element, unsigned long long count, bool zero_filled)
+    {
+        Var* x {f->new_local(name, k.prog.array_of(element, count), k.at())};
+        f->mark_address_taken(x);
+        x->zero_filled = zero_filled;
+        return x;
+    };
+    auto sub_of = [](Kit& k, const Expr* base, const Expr* i)
+    {
+        return k.b.elem_addr(base, i, k.at(), ElemForm::Sub);
+    };
+    auto add_of = [](Kit& k, const Expr* base, const Expr* i)
+    {
+        return k.b.elem_addr(base, i, k.at(), ElemForm::Add);
+    };
+    auto subscript = [](Kit& k, const Expr* base, const Expr* i)
+    {
+        return k.b.elem_addr(base, i, k.at());
+    };
+    // ---- the Sequencer: `p - i` over a pointer base keeps no key; the lowering's path-precise row must report what the Sequencer would have refused ----
+    // int a[3] = {0}; int *p = a + 1; int kk = <init_k>; <statement built from p and kk>;  returns the node at which the failure is reported
+    using Make = std::function<const Stmt*(Kit&, Var*, Var*, const Expr*&)>;
+    const auto pointer_body = [=](Kit& k, const char* init_k, const Make& make) -> const Expr*
+    {
+        Function* f {k.fn("f", k.vd)};
+        Var* a {arr(k, f, "a", k.i32, 3U, true)};
+        Var* p {k.local(f, "p", PI(k))};
+        Var* kk {k.local(f, "kk", k.i32)};
+        std::vector<const Stmt*> body {k.decl(a, nullptr), k.decl(p, add_of(k, k.addr(a), N(k, "1"))),
+                                       k.decl(kk, N(k, init_k))};
+        const Expr* at {nullptr};
+        body.push_back(make(k, p, kk, at));
+        f->body = k.blkc(body);
+        k.done(f);
+        return at;
+    };
+    // int x = <read> + (*(p - 1) = 3);  with `read` the load of the element the caller names
+    const auto read_plus_write_sub = [=](Kit& k, const char* init_k,
+                                         const std::function<const Expr*(Kit&, Var*, Var*)>& read) -> const Expr*
+    {
+        return pointer_body(k, init_k,
+                            [&](Kit& k2, Var* p, Var* kk, const Expr*& at)
+                            {
+                                Var* x {k2.cur->new_local("x", k2.i32, k2.at())};
+                                at = k2.b.store_expr(sub_of(k2, k2.pn(p), N(k2, "1")), N(k2, "3"), k2.at());
+                                return k2.decl(x, k2.add(read(k2, p, kk), at));
+                            });
+    };
+    (void)read_plus_write_sub;
+}

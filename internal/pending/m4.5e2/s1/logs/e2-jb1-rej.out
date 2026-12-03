@@ -1,0 +1,71 @@
+MISMATCH with the header in 4 runs (the record is complete):
+  tests/memory/negative/reject_ptr_step_compound.c [c23]:
+      expected a rejection, but verification errors were reported (exit status 1)
+  tests/memory/negative/reject_ptr_step_compound.c [c++20]:
+      expected a rejection, but verification errors were reported (exit status 1)
+  tests/memory/negative/reject_ptr_step_incdec.c [c23]:
+      expected a rejection, but verification errors were reported (exit status 1)
+  tests/memory/negative/reject_ptr_step_incdec.c [c++20]:
+      expected a rejection, but verification errors were reported (exit status 1)
+tests/scalar/negative (rejected): 1030 runs, 1070 lines
+tests/memory/negative (rejected): 1388 runs, 2777 lines
+tests/vlibc/negative (rejected): 76 runs, 79 lines
+tests/annotations/negative (rejected): 0 runs, 0 lines
+tests/annotations (frontend-error): 261 runs, 277 lines
+total: 2755 runs, 4203 lines
+wrote build/e2-jb1-rej.txt: 4203 lines
+DIFFERS from build/e2-fp1-rej.txt:
+added: tests/memory/negative/ptr_step_reject_bool.cpp [c++20]
+  + cerastes-unsupported_expression	10
+added: tests/memory/negative/ptr_step_reject_pointee.c [c++20]
+  + cerastes-unsupported_expression	13
+  + cerastes-unsupported_expression	19
+  + cerastes-unsupported_expression	25
+  + cerastes-unsupported_expression	31
+added: tests/memory/negative/ptr_step_reject_pointee.c [c23]
+  + cerastes-unsupported_expression	13
+  + cerastes-unsupported_expression	19
+  + cerastes-unsupported_expression	25
+  + cerastes-unsupported_expression	31
+added: tests/memory/negative/ptr_step_reject_strict_uninit.c [c++20]
+  + cerastes-uninit_ref_initialized	21
+  + cerastes-uninit_ref_initialized	29
+  + cerastes-uninit_ref_initialized	36
+  + cerastes-uninit_ref_initialized	45
+added: tests/memory/negative/ptr_step_reject_strict_uninit.c [c23]
+  + cerastes-uninit_ref_initialized	21
+  + cerastes-uninit_ref_initialized	29
+  + cerastes-uninit_ref_initialized	36
+  + cerastes-uninit_ref_initialized	45
+added: tests/memory/negative/ptr_step_reject_unsequenced.c [c++20]
+  + cerastes-unsequenced_modification	12
+  + cerastes-unsequenced_modification	18
+  + cerastes-unsequenced_modification	25
+added: tests/memory/negative/ptr_step_reject_unsequenced.c [c23]
+  + cerastes-unsequenced_modification	12
+  + cerastes-unsequenced_modification	18
+  + cerastes-unsequenced_modification	25
+changed: tests/memory/negative/reject_ptr_step_compound.c [c++20]
+  - cerastes-unsupported_expression	15
+  - cerastes-unsupported_expression	23
+  - cerastes-unsupported_expression	30
+  + <error:out-of-bounds>	23
+changed: tests/memory/negative/reject_ptr_step_compound.c [c23]
+  - cerastes-unsupported_expression	15
+  - cerastes-unsupported_expression	23
+  - cerastes-unsupported_expression	30
+  + <error:out-of-bounds>	23
+changed: tests/memory/negative/reject_ptr_step_incdec.c [c++20]
+  - cerastes-unsupported_expression	17
+  - cerastes-unsupported_expression	25
+  - cerastes-unsupported_expression	33
+  - cerastes-unsupported_expression	40
+  - cerastes-unsupported_expression	49
+  + <error:out-of-bounds>	33
+changed: tests/memory/negative/reject_ptr_step_incdec.c [c23]
+  - cerastes-unsupported_expression	17
+  - cerastes-unsupported_expression	25
+  - cerastes-unsupported_expression	33
+  - cerastes-unsupported_expression	40
+  - cerastes-unsupported_expression	49
+  + <error:out-of-bounds>	33

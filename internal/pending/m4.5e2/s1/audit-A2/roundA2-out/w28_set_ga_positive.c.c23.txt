@@ -1,0 +1,4 @@
+build/audit-A2/w28_set_ga_positive.c:21: error: postcondition: the postcondition of `f_bad` may not hold
+build/audit-A2/w28_set_ga_positive.c:18: note: this is the postcondition
+build/audit-A2/w28_set_ga_positive.c:27: error: permission: calls `set`, which needs to own `*(ga + 4)`, without owning it
+rc=1 time=9s

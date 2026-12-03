@@ -1,0 +1,41 @@
+M4.5e2 session 1, Commit 4: Part B, pointer updates (record 0065 item 6), with the session's last fixes, pins and documents
+
+`p++`, `++p`, `p--`, `--p`, `p += i` and `p -= i` on a pointer local, a parameter's copy and every pointer cell the
+encoder writes (`*pp`, `s->p`, a global pointer, an element of an array of pointers, an address-taken local), as a
+statement and as a value, and `*p++ = v`. The gate kPointerUpdates is open (its encoder half came with Commit 2,
+closed). Every update kind is built as an Assign, AssignE, Store or StoreE through Builder::compound_value's
+pointer arm (`ElemAddr(x, rhs or 1, Add|Sub)` over the node that holds the old value), and nothing else, so
+assigned_params and --strict-init see a stepped parameter (trap 6). The new value carries record item 2's rows;
+lowering adds none. A stepped owner is reported: `leak` at the step for an owning local, cell, global and a local
+structure's member, `permission` for an owning member reached through a pointer. Rejected, both modes:
+`*p++ = *p`, `p = p++`, `*q++ + *q` (unsequenced_modification, question 470); C++'s `bool += p` (472); updates of
+`void *`, function pointers and row pointers (479); under --strict-init a marked local, global or member stepped by
+name (uninit_ref_initialized, 475, narrowed by 482). The bound row of the Add and Sub forms reads "forms `p - 1`
+before the start or beyond one past the end of ..." (audit A2's note; six committed self-test expectations take the
+words, message text only, question 486). A structure copy whose source place holds an Add or Sub element at any
+depth, through MemberAddr, ReportAt and Subscript steps, with an array leaf, is rejected at its line (480; a
+macro-written source included); a copy through a pointer local, a comma or `?:` is listed (484: S9).
+
+src/ is exactly refs/tmp/e2-jb2's (e2-il18 + e2-edg11, both gates true), whose src tree is the audited snapshot
+e2-a03's (56fc1bd8). Joined proof on e2-jb2: regen 7,784 programs, 7,653 identical to Flips P's tree, 45 maps
+changed by the wording rule only, the rest new or explained; VIR self-test 3,725 lowering and 640 rejection cases,
+0 problems, 27 new e2b_* cases; rejections.py: Flips B (the two staging pins removed), the copy pin, the new
+rejection files, nothing else, no exit 3. Part B's final run on e2-jb2 (45 files: Part B's and audit round A2's
+pins; lane work, 32 jobs): 144 passed, 4 failed in two files, both corrected and rerun green: ptr_step_seq_call.c
+(new; its callee's `live(q)` added, question 160) and ptr_arith_add_null.c (Commit 2's; rewritten to fail once, the
+advisor: a contract `p == NULL || owns_range(p, 2)` keeps only its `null-dereference @ L11` row, so its `lifetime`
+row goes); the 12 pins of short read B2 (alias stores
+and steps into owners, loops, `main`; the `?:` copy) passed on e2-jb2, the slowest 82 s. The lint is unchanged all
+session (lint_viper.py md5 aa1469078ea236105ae3cf3144f5f195) and clean: 0 problem lines over 11,509 files and
+over the 24 Viper files of the last pins.
+
+Audits: round B (e2-jb1, Part B and Flips P's diff) and short read B2 (e2-a03): nothing blocks, no missed leak (177
+verify runs of loops over alias-stepped owners); record 0065 item 18 and record 0059 item 10 restate why the loop
+terms without an offset hold (485).
+
+Also: 36 Part B test files and 19 audit pins (Task 14's widening and macro-copy pins, B2's alias, loop, `main` and
+copy pins); ptr_arith_add_null.c fails once (`p == NULL || owns_range(p, 2)`); the doc example memory/pointer_step.c
+and memory.adoc's Part B paragraph; the bound-row quotes in memory.adoc and error-messages.adoc; records 0065,
+0059, 0042, 0039 and 0028 amended (questions 481 to 486); internal/encoding.md (§2, §3, §8: pointer arithmetic and
+updates); plan.md (S9, M4.8 and M8 entries for this session's deferrals); check.sh's VIR_CASES_MIN 3644 -> 3725; the
+five part_a lint maps in the new wording (23 lines).

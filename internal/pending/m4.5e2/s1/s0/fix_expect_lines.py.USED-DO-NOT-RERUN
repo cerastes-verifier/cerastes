@@ -1,0 +1,11 @@
+# Copy of the inline script that rewrote the "@ L<n>" of the seven staging pins' expect: lines from their "// <- here"
+# markers (new files only). It has been run; the files are in the tree: NEVER RUN AGAIN.
+import sys,re
+p=sys.argv[1]
+L=open(p).read().split('\n')
+here=[i+1 for i,l in enumerate(L) if '// <- here' in l]
+exp=[i for i,l in enumerate(L) if l.startswith('// expect:')]
+assert len(here)==len(exp),(p,here,exp)
+for i,h in zip(exp,here):
+    L[i]=re.sub(r'@ L\d+','@ L%d'%h,L[i])
+open(p,'w').write('\n'.join(L))

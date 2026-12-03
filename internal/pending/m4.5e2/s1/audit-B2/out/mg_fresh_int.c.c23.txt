@@ -1,0 +1,6 @@
+"mg_fresh_int.c", line 16: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+mg_fresh_int.c:24: error: leak: an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+mg_fresh_int.c:26: error: leak: `main` may return while it still owns an allocation that its `ensures` does not hand back

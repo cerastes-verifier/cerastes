@@ -1,0 +1,122 @@
+"gl.c", line 20: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"gl.c", line 41: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"gl.c", line 64: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"gl.c", line 88: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"gl.c", line 111: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"gl.c", line 135: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"gl.c", line 158: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"gl.c", line 181: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"gl.c", line 206: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"gl.c", line 226: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"gl.c", line 243: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"gl.c", line 267: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"gl.c", line 284: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"gl.c", line 307: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"gl.c", line 331: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+gl.c:28: error: permission: returns while owning global `g` does not hold its block: set it to `NULL` after freeing it
+gl.c:12: note: this is the postcondition
+gl.c:50: error: uninitialized: returns `*g` without a value, but its contract promises the whole allocation with its contents
+gl.c:33: note: this is the postcondition
+gl.c:68: error: permission: the invariant of this loop needs to own the whole allocation `g` points to, without owning it
+gl.c:98: error: uninitialized: returns `*g` without a value, but its contract promises the whole allocation with its contents
+gl.c:79: note: this is the postcondition
+gl.c:121: error: permission: the invariant of this loop needs, at the end of an iteration, to own the whole allocation `g` points to, without owning it
+gl.c:122: error: uninitialized: returns `*g` without a value, but its contract promises the whole allocation with its contents
+gl.c:104: note: this is the postcondition
+gl.c:141: error: lifetime: uses `*pp` after the object it points to may have ended
+gl.c:141: error: null-dereference: adds to `*pp`, which may be null
+gl.c:141: error: out-of-bounds: forms `(*pp) + 1` before the start or beyond one past the end of the object `*pp` points into
+gl.c:146: error: permission: returns while owning global `g` does not hold its block: set it to `NULL` after freeing it
+gl.c:128: note: this is the postcondition
+gl.c:146: error: uninitialized: returns `*g` without a value, but its contract promises the whole allocation with its contents
+gl.c:128: note: this is the postcondition
+gl.c:147: error: leak: `gc_wrong` may return while it still owns an allocation that its `ensures` does not hand back
+gl.c:163: error: lifetime: uses `*pp` after the object it points to may have ended
+gl.c:163: error: null-dereference: adds to `*pp`, which may be null
+gl.c:163: error: out-of-bounds: forms `(*pp) + 1` before the start or beyond one past the end of the object `*pp` points into
+gl.c:168: error: permission: returns while owning global `g` does not hold its block: set it to `NULL` after freeing it
+gl.c:151: note: this is the postcondition
+gl.c:168: error: uninitialized: returns `*g` without a value, but its contract promises the whole allocation with its contents
+gl.c:151: note: this is the postcondition
+gl.c:169: error: leak: `gc_ok` may return while it still owns an allocation that its `ensures` does not hand back
+gl.c:188: error: lifetime: uses `*pp` after the object it points to may have ended
+gl.c:188: error: null-dereference: adds to `*pp`, which may be null
+gl.c:188: error: out-of-bounds: forms `(*pp) + 1` before the start or beyond one past the end of the object `*pp` points into
+gl.c:193: error: permission: returns while owning global `g` does not hold its block: set it to `NULL` after freeing it
+gl.c:174: note: this is the postcondition
+gl.c:193: error: uninitialized: returns `*g` without a value, but its contract promises the whole allocation with its contents
+gl.c:174: note: this is the postcondition
+gl.c:194: error: leak: `gbrk_wrong` may return while it still owns an allocation that its `ensures` does not hand back
+gl.c:208: error: uninitialized: the invariant of this loop needs `*g` to have a value; it may not have one here
+gl.c:216: error: permission: the invariant of this loop needs, at the end of an iteration, to own the whole allocation `g` points to, without owning it
+gl.c:234: error: leak: an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+gl.c:235: error: permission: returns while owning global `g` does not hold its block: set it to `NULL` after freeing it
+gl.c:223: note: this is the postcondition
+gl.c:248: error: invalid-free: frees `*pp`, which may already be freed or may not be an allocation (a local, a global or a member)
+gl.c:252: error: leak: an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+gl.c:253: error: permission: returns while owning global `g` does not hold its block: set it to `NULL` after freeing it
+gl.c:240: note: this is the postcondition
+gl.c:275: error: leak: an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+gl.c:276: error: permission: returns while owning global `g` does not hold its block: set it to `NULL` after freeing it
+gl.c:259: note: this is the postcondition
+gl.c:276: error: uninitialized: returns `*g` without a value, but its contract promises the whole allocation with its contents
+gl.c:259: note: this is the postcondition
+gl.c:277: error: leak: `gfresh_interior_wrong` may return while it still owns an allocation that its `ensures` does not hand back
+gl.c:289: error: leak: assigning to owning `g` still holds its block
+gl.c:292: error: uninitialized: an iteration of this loop may end with `g` having no value, though it had one when the loop began
+gl.c:311: error: permission: the invariant of this loop needs to own the whole allocation `g` points to, without owning it
+gl.c:336: error: lifetime: uses `*pp` after the object it points to may have ended
+gl.c:336: error: null-dereference: subtracts from `*pp`, which may be null
+gl.c:336: error: out-of-bounds: forms `(*pp) - 1` before the start or beyond one past the end of the object `*pp` points into
+gl.c:341: error: lifetime: uses `*pp` after the object it points to may have ended
+gl.c:341: error: null-dereference: subtracts from `*pp`, which may be null
+gl.c:341: error: out-of-bounds: forms `(*pp) - 1` before the start or beyond one past the end of the object `*pp` points into
+gl.c:342: error: permission: returns while owning global `g` does not hold its block: set it to `NULL` after freeing it
+gl.c:323: note: this is the postcondition
+gl.c:342: error: uninitialized: returns `*g` without a value, but its contract promises the whole allocation with its contents
+gl.c:323: note: this is the postcondition

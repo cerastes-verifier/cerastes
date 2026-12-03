@@ -1,0 +1,7 @@
+mg_fresh_int.c c23 rc=1 15s
+mg_d.c c23 rc=1 23s
+mg_d_ok.c c23 rc=0 22s
+mg_d2.c c23 rc=1 74s
+mg_d2_ok.c c23 rc=1 42s
+ml2__ma_ok.c c23 rc=0 47s
+ml2__ma_wrong.c c23 rc=1 51s

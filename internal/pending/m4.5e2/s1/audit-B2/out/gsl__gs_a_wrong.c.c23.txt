@@ -1,0 +1,6 @@
+"gsl__gs_a_wrong.c", line 25: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+gsl__gs_a_wrong.c:33: error: permission: returns without owning the whole allocation `gs.q` points to, which its contract promises
+gsl__gs_a_wrong.c:16: note: this is the postcondition

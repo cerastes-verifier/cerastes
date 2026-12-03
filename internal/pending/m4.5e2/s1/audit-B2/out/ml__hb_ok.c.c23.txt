@@ -1,0 +1,5 @@
+"ml__hb_ok.c", line 34: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+ml__hb_ok.c:43: error: uninitialized: calls `buf_destroy`, which needs `*p->q` to have a value; it may not have one here

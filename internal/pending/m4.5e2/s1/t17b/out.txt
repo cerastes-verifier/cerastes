@@ -1,0 +1,16 @@
+build/vpr: run 20261202T214322Z-2ac60c0e, 2 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  build/e2-t17b/t/ptr_step_seq_call.c [c23]
+PASS  build/e2-t17b/t/ptr_step_seq_call.c [c++20]
+PASS  build/e2-t17b/t/ptr_step_seq_call.c [c23] native-ok: clang
+PASS  build/e2-t17b/t/ptr_step_seq_call.c [c23] native-ok: GCC
+PASS  build/e2-t17b/t/ptr_step_seq_call.c [c++20] native-ok: clang
+PASS  build/e2-t17b/t/ptr_step_seq_call.c [c++20] native-ok: GCC
+
+10 passed, 0 failed, 0 skipped, native-ok runs: clang 2, GCC 2
+TOTAL wall 25.6 s
+TIME   24.4 s  build/e2-t17b/t/ptr_step_seq_call.c
+rc=0

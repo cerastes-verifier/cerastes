@@ -1,0 +1,2 @@
+build/audit-A2/w04_gm_onepast_call.c:13: error: permission: calls `set`, which needs to own `*(gm[0] + 3)`, without owning it
+rc=1 time=9s

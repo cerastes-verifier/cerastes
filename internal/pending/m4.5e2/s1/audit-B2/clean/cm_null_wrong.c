@@ -1,0 +1,33 @@
+// audit B2 clean probe cm_null_wrong.c: main, owning global g: the loop stores NULL into the owner through the alias; the block is never freed
+#include <cerastes.h>
+#include <stdlib.h>
+#include <stddef.h>
+
+struct buf {
+  int *q CERASTES_OWNING;
+  int n;
+};
+
+CERASTES_OWNING static int *g = NULL;
+
+int main(void)
+{
+  g = (int *)malloc(sizeof(int));
+  if (g == NULL) {
+    return 1;
+  }
+  *g = 1;
+  int **pp = &g;
+  int *start = *pp;
+  int *in = start + 1;
+  int a[3] = {0, 0, 0};
+  int i = 0;
+  CERASTES_INVARIANT(0 <= i && i <= 3)
+  CERASTES_DECREASES(3 - i)
+  while (i < 3) {
+    a[i] = *start;
+    *pp = NULL;
+    i += 1;
+  }
+  return 0;
+}

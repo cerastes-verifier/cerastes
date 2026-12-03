@@ -1,0 +1,6 @@
+"build/audit-A2/w06_ga_five.c", line 5: warning #170-D: pointer points outside of underlying object
+    int *q = ga + 5;
+                ^
+
+build/audit-A2/w06_ga_five.c:5: error: out-of-bounds: forms `ga + 5` beyond one past the end of `ga`
+rc=1 time=8s

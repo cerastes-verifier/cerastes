@@ -1,0 +1,36 @@
+"sl.c", line 22: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"sl.c", line 43: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"sl.c", line 66: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"sl.c", line 89: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"sl.c", line 113: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"sl.c", line 135: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+"sl.c", line 154: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+sl.c:30: error: leak: owning field `s.q` still holds its block
+sl.c:76: error: permission: the invariant of this loop needs, at the end of an iteration, to own the whole allocation `s.q` points to, without owning it
+sl.c:77: error: leak: owning field `s.q` still holds its block
+sl.c:125: error: leak: owning field `s.q` still holds its block
+sl.c:143: error: leak: an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+sl.c:143: error: permission: the loop needs owning field `s.q` to point to a block the function holds, or to be null
+sl.c:143: error: uninitialized: an iteration of this loop may end with `s.q` having no value, though it had one when the loop began
+sl.c:163: error: permission: the loop needs owning field `s.q` to point to a block the function holds, or to be null

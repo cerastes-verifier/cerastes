@@ -1,0 +1,106 @@
+# writes Task 18's new files; never run again once they exist
+import re, os
+A = 'build/m4.5e2/'
+def rd(p): return open(A + p).read()
+def body_of(p):
+    L = rd(p).split('\n')
+    return '\n'.join(L[1:])        # drop the probe's first comment line
+def fix550(s):
+    return s.replace('  int a[3] = {0, 0, 0};', '  [[maybe_unused]] int a[3] = {0, 0, 0};')
+def line_of(body, anchor, start=0):
+    i = body.index(anchor, start)
+    return body.count('\n', 0, i) + 1
+def closing(body, fn):
+    i = body.index(fn)
+    j = body.index('\n}\n', i) + 1
+    return body.count('\n', 0, j) + 1
+def write(path, kind_rows, mode, twin, pins, pre, body, native=False):
+    head = []
+    for r in kind_rows:
+        head.append('// expect: ' + r[0])     # placeholder: replaced below
+    nh = len(kind_rows) + (1 if native else 0) + 1 + (1 if twin else 0) + 2
+    head = []
+    for cat, ln in kind_rows:
+        head.append('// expect: %s @ L%d' % (cat, ln + nh) if ln else '// expect: %s' % cat)
+    if native: head.append('// expect: native-ok')
+    head.append('// mode: ' + mode)
+    if twin: head.append('// twin: ' + twin)
+    head.append('// Pins: ' + pins)
+    head.append('// Pre-registered ' + pre)
+    open(path, 'w').write('\n'.join(head) + '\n' + body)
+M = 'c23, c++20'
+T = 'tests/memory/'; N = 'tests/memory/negative/'
+# ---- (1) owner alias: positive (x2 to x4) and must-fail (x5, x9, x10)
+oa = body_of('audit-B/o_alias.c')
+pre_inc = oa[:oa.index('CERASTES_OWNING static int *g2')]
+x2 = oa[oa.index('int x2_member_local_alias'):oa.index('void x3_member_ptr_alias')]
+x3 = oa[oa.index('void x3_member_ptr_alias'):oa.index('int x4_member_local_alias_leak')]
+x4 = oa[oa.index('int x4_member_local_alias_leak'):]
+pos = pre_inc + x2 + x3 + x4
+if not pos.endswith('\n'): pos += '\n'
+write(T + 'ptr_step_owner_alias.c', [('verified', 0)], M, None,
+ "0065 items 6 and 18 (audit round B, finding 3): an owner in memory stepped through an int ** alias, and the alias route's correct uses: an owning member of a local structure stepped ((*pp)++) and stepped back ((*pp)--) before it is freed (the auditor's x2), the same member reached through a pointer parameter and handed back (x3), and the interior only while a copy of the start (keep) is held, then freed and nulled (x4). A store through an alias reaches no value row at the update; the consumers report the interior value (the twin, tests/memory/negative/ptr_step_owner_alias_wrong.c)",
+ "from the auditor's probe o_alias.c (x2 to x4 verify, both modes, build/m4.5e2/audit-B), before any run on the recomposed joined build: verifies", pos, native=True) if False else None
+write(T + 'ptr_step_owner_alias.c', [], M, None, "", "", "") if False else None
+# (kind_rows needs 'verified' without a line: write with a custom head)
+def write2(path, head_rows, mode, twin, pins, pre, body, native=False):
+    nh = len(head_rows) + (1 if native else 0) + 1 + (1 if twin else 0) + 2
+    head = []
+    for cat, ln in head_rows:
+        head.append(('// expect: %s @ L%d' % (cat, ln + nh)) if ln else ('// expect: ' + cat))
+    if native: head.append('// expect: native-ok')
+    head.append('// mode: ' + mode)
+    if twin: head.append('// twin: ' + twin)
+    head.append('// Pins: ' + pins)
+    head.append('// Pre-registered ' + pre)
+    open(path, 'w').write('\n'.join(head) + '\n' + body)
+    return nh
+write2(T + 'ptr_step_owner_alias.c', [('verified', 0)], M, None,
+ "0065 items 6 and 18 (audit round B, finding 3): an owner in memory stepped through an int ** alias, and the alias route's correct uses: an owning member of a local structure stepped ((*pp)++) and stepped back ((*pp)--) before it is freed (the auditor's x2), the same member reached through a pointer parameter and handed back (x3), and the interior only while a copy of the start (keep) is held, then freed and nulled (x4). A store through an alias reaches no value row at the update; the consumers report the interior value (the twin, tests/memory/negative/ptr_step_owner_alias_wrong.c)",
+ "from the auditor's probe o_alias.c (x2 to x4 verify, both modes, build/m4.5e2/audit-B), before any run on the recomposed joined build: verifies", pos, native=True)
+oa2 = body_of('audit-B/o_alias2.c')
+head2 = oa2[:oa2.index('void buf_destroy')]
+x5 = oa2[oa2.index('void x5_return_interior('):oa2.index('void x5b_return_interior_preexisting')]
+x9 = oa2[oa2.index('int x9_free_interior_member'):oa2.index('int x10_leak_member')]
+x10 = oa2[oa2.index('int x10_leak_member'):]
+neg = head2 + x5 + x9 + x10
+if not neg.endswith('\n'): neg += '\n'
+r5 = closing(neg, 'x5_return_interior')
+r9 = line_of(neg, '  free(s.q);')
+r10 = line_of(neg, '  (*pp)++;\n  return 0;', neg.index('x10_leak_member'))
+r10 += 1
+write2(N + 'ptr_step_owner_alias_wrong.c', [('error permission', r5), ('error invalid-free', r9), ('error leak', r10)], M, 'tests/memory/ptr_step_owner_alias.c',
+ "0065 items 6 and 18 (audit round B, finding 3): an owning member stepped through an int ** alias (the update itself reaches no value row, as the audit found: the alias store goes through a Store the owner rules do not see), so each CONSUMER of the interior value reports it: the hand-back of a stepped member (x5: the postcondition promises the whole allocation, permission at the end of the function), free of the stepped member (x9: invalid-free at the free, the pointer is not the start of an allocation) and the end of the scope with the member still holding its block (x10: leak at the return). The positive is ptr_step_owner_alias.c",
+ "from the auditor's probe o_alias2.c (x5 L26 permission, x9 L82 invalid-free, x10 L96 leak, both modes, build/m4.5e2/audit-B), before any run on the recomposed joined build", neg)
+# ---- (2) B2's loop pairs
+def pair(okname, wrongname, okp, wrongp, ok_pins, wrong_pins, wrong_cat, wrong_anchor_fn, native=True):
+    okb = fix550(body_of(okp)); wb = fix550(body_of(wrongp))
+    write2(T + okname, [('verified', 0)], M, None, ok_pins, "from the auditor's probe " + os.path.basename(okp) + " (verified, both modes, audit round B2, build/m4.5e2/audit-B2/clean), before any run on the recomposed joined build: verifies", okb, native=native)
+    ln = wrong_anchor_fn(wb)
+    write2(N + wrongname, [(wrong_cat, ln)], M, 'tests/memory/' + okname, wrong_pins, "from the auditor's probe " + os.path.basename(wrongp) + " (audit round B2, build/m4.5e2/audit-B2/clean; both modes, same row), before any run on the recomposed joined build", wb)
+pair('ptr_step_main_alias_loop.c', 'ptr_step_main_alias_loop_wrong.c', 'audit-B2/clean/cm3_ok.c', 'audit-B2/clean/cm3_wrong.c',
+ "0065 items 6 and 18 (audit round B2): main's owning global g stepped through an int ** alias inside a loop, the owner holding the start at entry and at every back edge (invariant *pp == start) and the interior only inside the body: verifies (the loop allocates and frees a scratch block, so the back-edge leak row and the place term are emitted)",
+ "0065 items 6 and 18 (audit round B2): the same loop with the owner holding the INTERIOR pointer at entry and at every back edge (invariant *pp == in) and no free of the owner's block: main may return while it still owns an allocation: leak, at the end of main",
+ 'error leak', lambda b: closing(b, 'int main'))
+pair('ptr_step_main_null_loop.c', 'ptr_step_main_null_loop_wrong.c', 'audit-B2/clean/mn_null_ok.c', 'audit-B2/clean/mn_null_wrong.c',
+ "0065 items 6 and 18 (audit round B2): main's owning global g, a loop that frees g by name and then stores NULL through the alias: verifies (the owner is the block or null at every back edge)",
+ "0065 items 6 and 18 (audit round B2): the loop stores NULL through the alias with no free and no allocating call, so the block is lost: permission, reported at the end of the loop body ('the loop needs owning global g to point to a block the function holds, or to be null': the back-edge held row), at the loop's closing brace",
+ 'error permission', lambda b: line_of(b, '    *pp = NULL;\n    i += 1;\n  }') + 2)
+# (3) the slow pairs (timed alone before they stay)
+pair('ptr_step_global_alias_loop.c', 'ptr_step_global_alias_loop_wrong.c', 'audit-B2/clean/cg3_ok.c', 'audit-B2/clean/cg3_wrong.c',
+ "0065 items 6 and 18 (audit round B2): an owning global g handed back by ensures owns(g), stepped through an int ** alias in a loop, the owner holding the start at entry and at every back edge: verifies (the slowest of the loop pairs: 70 to 75 s in the audit)",
+ "0065 items 6 and 18 (audit round B2): the same function with the owner holding the interior pointer at every back edge and not the start: it returns while owning global g does not hold its block: permission at the end of the function",
+ 'error permission', lambda b: closing(b, 'int f(void)'))
+pair('ptr_step_member_alias_loop.c', 'ptr_step_member_alias_loop_wrong.c', 'audit-B2/split/ml2__md_ok.c', 'audit-B2/split/ml2__md_wrong.c',
+ "0065 items 6 and 18 (audit round B2): an owning member reached through a pointer parameter, a loop with a written invariant on p->q (p->q == NULL || owns_block(p->q)), the member stepped and stepped back in the body: verifies",
+ "0065 items 6 and 18 (audit round B2): the member stepped and not stepped back (on the first iteration): the invariant needs the whole allocation at the end of an iteration: permission at the loop's closing brace",
+ 'error permission', lambda b: line_of(b, '    a[i] = i;\n    i += 1;\n  }') + 2)
+# (4) k01
+okb = body_of('audit-B2/copy/k01_cond.c'); wb = body_of('audit-B2/copy/k01b_cond_bad.c')
+write2(T + 'ptr_arith_copy_cond.c', [('verified', 0)], M, None,
+ "0065 item 2 (question 480; audit round B2, k01): a whole-structure copy whose structure has an array member and whose source is a conditional of two address forms, *(c ? p - 1 : &v[0]): accepted (the rejection of the source *(p - k) looks for the form itself, and this one has the conditional as the wrapper; the audit found it verifies and its Viper passes the lint), the copied element a[1] is 2 on both arms; the twin claims 5",
+ "from the auditor's probe k01_cond.c (verified, both modes, build/m4.5e2/audit-B2/copy), before any run on the recomposed joined build: verifies", okb, native=True)
+ln = line_of(wb, '  return t.a[1];')
+write2(N + 'ptr_arith_copy_cond_wrong.c', [('error postcondition', ln)], M, 'tests/memory/ptr_arith_copy_cond.c',
+ "0065 item 2 (audit round B2, k01): the twin of ptr_arith_copy_cond.c: the copied element is a[1] == 2 on both arms, the postcondition claims 5: postcondition at the return. NOT pinned: the comma source (k02, *(c, p - 1)): it verifies and its Viper is refused by the lint (listed for S9: no test may hold it)",
+ "from the auditor's probe k01b_cond_bad.c (both modes, build/m4.5e2/audit-B2/copy), before any run on the recomposed joined build", wb)

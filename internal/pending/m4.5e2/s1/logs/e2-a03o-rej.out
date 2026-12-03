@@ -1,0 +1,5 @@
+rc=2
+rejections.py: tests/memory/negative/ptr_arith_reject_int_minus_ptr.c: bad header: a .c test under tests/memory/ must run in both modes (`// mode: c23, c++20`: the code is valid C and C++) or carry `// c-only: <reason>`
+tests/memory/negative/ptr_arith_reject_pointee.c: bad header: a .c test under tests/memory/ must run in both modes (`// mode: c23, c++20`: the code is valid C and C++) or carry `// c-only: <reason>`
+tests/memory/negative/ptr_step_reject_pointee.c: bad header: a .c test under tests/memory/ must run in both modes (`// mode: c23, c++20`: the code is valid C and C++) or carry `// c-only: <reason>`
+box_lane: run 10s

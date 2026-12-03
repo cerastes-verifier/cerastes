@@ -1,0 +1,4 @@
+build/audit-A/b7/d_ret_dangling_caller.c c23
+build/audit-A/b7/d_ret_dangling_caller.c c++20
+build/audit-A/b7/d_ret_dangling_subscript.c c23
+build/audit-A/b7/d_ret_dangling_subscript.c c++20

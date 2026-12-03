@@ -1,0 +1,128 @@
+build/vpr: run 20261202T202310Z-6216b9d4, 40 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  build/e2-t13/t/ptr_step_bounds.c [c23]
+PASS  build/e2-t13/t/ptr_step_bounds.c [c++20]
+PASS  build/e2-t13/t/ptr_step_cell.c [c23]
+PASS  build/e2-t13/t/ptr_step_cell.c [c++20]
+PASS  build/e2-t13/t/ptr_step_cell.c [c23] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_cell.c [c23] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_cell.c [c++20] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_cell.c [c++20] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_cell_wrong.c [c23]
+PASS  build/e2-t13/t/ptr_step_cell_wrong.c [c++20]
+PASS  build/e2-t13/t/ptr_step_element.c [c23]
+PASS  build/e2-t13/t/ptr_step_element.c [c++20]
+PASS  build/e2-t13/t/ptr_step_element.c [c23] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_element.c [c23] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_element.c [c++20] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_element.c [c++20] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_element_wrong.c [c23]
+PASS  build/e2-t13/t/ptr_step_element_wrong.c [c++20]
+PASS  build/e2-t13/t/ptr_step_global.c [c23]
+PASS  build/e2-t13/t/ptr_step_global.c [c++20]
+PASS  build/e2-t13/t/ptr_step_global.c [c23] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_global.c [c23] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_global.c [c++20] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_global.c [c++20] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_global_wrong.c [c23]
+PASS  build/e2-t13/t/ptr_step_global_wrong.c [c++20]
+PASS  build/e2-t13/t/ptr_step_local.c [c23]
+PASS  build/e2-t13/t/ptr_step_local.c [c++20]
+PASS  build/e2-t13/t/ptr_step_local.c [c23] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_local.c [c23] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_local.c [c++20] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_local.c [c++20] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_loop.c [c23]
+PASS  build/e2-t13/t/ptr_step_loop.c [c++20]
+PASS  build/e2-t13/t/ptr_step_loop.c [c23] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_loop.c [c23] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_loop.c [c++20] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_loop.c [c++20] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_loop_wrong.c [c23]
+PASS  build/e2-t13/t/ptr_step_loop_wrong.c [c++20]
+PASS  build/e2-t13/t/ptr_step_member.c [c23]
+PASS  build/e2-t13/t/ptr_step_member.c [c++20]
+PASS  build/e2-t13/t/ptr_step_member.c [c23] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_member.c [c23] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_member.c [c++20] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_member.c [c++20] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_member_wrong.c [c23]
+PASS  build/e2-t13/t/ptr_step_member_wrong.c [c++20]
+PASS  build/e2-t13/t/ptr_step_owning.c [c23]
+PASS  build/e2-t13/t/ptr_step_owning.c [c++20]
+FAIL  build/e2-t13/t/ptr_step_owning_loop.c [c23]
+      unexpected error: null-dereference @ L21: build/e2-t13/t/ptr_step_owning_loop.c:21: error: null-dereference: adds to `p`, which may be null
+      --- output ---
+      build/e2-t13/t/ptr_step_owning_loop.c:21: error: leak: assigning to owning `p` still holds its block
+      build/e2-t13/t/ptr_step_owning_loop.c:21: error: null-dereference: adds to `p`, which may be null
+FAIL  build/e2-t13/t/ptr_step_owning_loop.c [c++20]
+      unexpected error: null-dereference @ L21: build/e2-t13/t/ptr_step_owning_loop.c:21: error: null-dereference: adds to `p`, which may be null
+      --- output ---
+      build/e2-t13/t/ptr_step_owning_loop.c:21: error: leak: assigning to owning `p` still holds its block
+      build/e2-t13/t/ptr_step_owning_loop.c:21: error: null-dereference: adds to `p`, which may be null
+FAIL  build/e2-t13/t/ptr_step_owning_member.c [c23]
+      missing error: expected leak @ L18
+      unexpected error: permission @ L17: build/e2-t13/t/ptr_step_owning_member.c:17: error: permission: owning field `p->q` receives a pointer that is not the start of a block the function holds
+      --- output ---
+      build/e2-t13/t/ptr_step_owning_member.c:17: error: permission: owning field `p->q` receives a pointer that is not the start of a block the function holds
+FAIL  build/e2-t13/t/ptr_step_owning_member.c [c++20]
+      missing error: expected leak @ L18
+      unexpected error: permission @ L17: build/e2-t13/t/ptr_step_owning_member.c:17: error: permission: owning field `p->q` receives a pointer that is not the start of a block the function holds
+      --- output ---
+      build/e2-t13/t/ptr_step_owning_member.c:17: error: permission: owning field `p->q` receives a pointer that is not the start of a block the function holds
+PASS  build/e2-t13/t/ptr_step_param.c [c23]
+PASS  build/e2-t13/t/ptr_step_param.c [c++20]
+PASS  build/e2-t13/t/ptr_step_param.c [c23] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_param.c [c23] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_param.c [c++20] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_param.c [c++20] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_param_wrong.c [c23]
+PASS  build/e2-t13/t/ptr_step_param_wrong.c [c++20]
+PASS  build/e2-t13/t/ptr_step_reject_bool.cpp [c++20]
+PASS  build/e2-t13/t/ptr_step_reject_pointee.c [c23]
+PASS  build/e2-t13/t/ptr_step_reject_pointee.c [c++20]
+PASS  build/e2-t13/t/ptr_step_reject_strict_uninit.c [c23]
+PASS  build/e2-t13/t/ptr_step_reject_strict_uninit.c [c++20]
+PASS  build/e2-t13/t/ptr_step_reject_unsequenced.c [c23]
+PASS  build/e2-t13/t/ptr_step_reject_unsequenced.c [c++20]
+PASS  build/e2-t13/t/ptr_step_store.c [c23]
+PASS  build/e2-t13/t/ptr_step_store.c [c++20]
+PASS  build/e2-t13/t/ptr_step_store.c [c23] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_store.c [c23] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_store.c [c++20] native-ok: clang
+PASS  build/e2-t13/t/ptr_step_store.c [c++20] native-ok: GCC
+PASS  build/e2-t13/t/ptr_step_store_wrong.c [c23]
+PASS  build/e2-t13/t/ptr_step_store_wrong.c [c++20]
+PASS  build/e2-t13/t/ptr_step_value_wrong.c [c23]
+PASS  build/e2-t13/t/ptr_step_value_wrong.c [c++20]
+
+79 passed, 4 failed, 0 skipped, native-ok runs: clang 16, GCC 16
+TOTAL wall 99.7 s
+TIME   23.9 s  build/e2-t13/t/ptr_step_bounds.c
+TIME   21.5 s  build/e2-t13/t/ptr_step_global.c
+TIME   21.0 s  build/e2-t13/t/ptr_step_element.c
+TIME   20.5 s  build/e2-t13/t/ptr_step_member.c
+TIME   20.4 s  build/e2-t13/t/ptr_step_loop.c
+TIME   20.3 s  build/e2-t13/t/ptr_step_loop_wrong.c
+TIME   20.3 s  build/e2-t13/t/ptr_step_cell.c
+TIME   19.6 s  build/e2-t13/t/ptr_step_local.c
+TIME   19.0 s  build/e2-t13/t/ptr_step_value_wrong.c
+TIME   18.9 s  build/e2-t13/t/ptr_step_store.c
+TIME   18.7 s  build/e2-t13/t/ptr_step_global_wrong.c
+TIME   18.3 s  build/e2-t13/t/ptr_step_element_wrong.c
+TIME   18.2 s  build/e2-t13/t/ptr_step_store_wrong.c
+TIME   17.5 s  build/e2-t13/t/ptr_step_param.c
+TIME   17.4 s  build/e2-t13/t/ptr_step_member_wrong.c
+TIME   16.9 s  build/e2-t13/t/ptr_step_cell_wrong.c
+TIME   16.8 s  build/e2-t13/t/ptr_step_param_wrong.c
+TIME   13.2 s  build/e2-t13/t/ptr_step_owning_loop.c
+TIME   12.1 s  build/e2-t13/t/ptr_step_owning_member.c
+TIME   10.4 s  build/e2-t13/t/ptr_step_owning.c
+TIME    0.1 s  build/e2-t13/t/ptr_step_reject_strict_uninit.c
+TIME    0.1 s  build/e2-t13/t/ptr_step_reject_bool.cpp
+TIME    0.0 s  build/e2-t13/t/ptr_step_reject_unsequenced.c
+TIME    0.0 s  build/e2-t13/t/ptr_step_reject_pointee.c
+rc=1

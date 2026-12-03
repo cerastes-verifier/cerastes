@@ -1,0 +1,2 @@
+build/audit-A2/c24_ptr_local_add_copy.c c23
+build/audit-A2/c25_ptr_local_negsub_copy.c c23

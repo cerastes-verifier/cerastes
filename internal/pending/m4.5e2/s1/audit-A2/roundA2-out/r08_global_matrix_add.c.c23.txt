@@ -1,0 +1,6 @@
+"build/audit-A2/r08_global_matrix_add.c", line 7: error #cerastes-unsupported_expression: an element of an array that is not a local, a global or a `static` local array, an array member or a compound literal's (a string literal: M4.6, decision 0063 item 1) is not supported by "cerastes verify" (decision 0012)
+    return (*(gm + 1))[1];
+                      ^
+
+1 error detected in the compilation of "build/audit-A2/r08_global_matrix_add.c".
+rc=2 time=0s

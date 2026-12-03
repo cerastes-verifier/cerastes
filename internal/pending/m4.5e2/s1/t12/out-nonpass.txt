@@ -1,0 +1,58 @@
+1:build/vpr: run 20261202T200840Z-b5ea0a51, 73 files expected
+87:FAIL  build/e2-t12/t/ptr_arith_global.c [c23]
+88:      expected verified, but verification errors were reported:
+89:        lifetime @ L38: build/e2-t12/t/ptr_arith_global.c:38: error: lifetime: uses `p` after the object it points to may have ended
+90:      --- output ---
+91:      build/e2-t12/t/ptr_arith_global.c:38: error: lifetime: uses `p` after the object it points to may have ended
+92:FAIL  build/e2-t12/t/ptr_arith_global.c [c++20]
+93:      expected verified, but verification errors were reported:
+94:        lifetime @ L38: build/e2-t12/t/ptr_arith_global.c:38: error: lifetime: uses `p` after the object it points to may have ended
+95:      --- output ---
+96:      build/e2-t12/t/ptr_arith_global.c:38: error: lifetime: uses `p` after the object it points to may have ended
+101:FAIL  build/e2-t12/t/ptr_arith_global_add_past_end.c [c23]
+102:      unexpected error: lifetime @ L36: build/e2-t12/t/ptr_arith_global_add_past_end.c:36: error: lifetime: uses `p` after the object it points to may have ended
+103:      --- output ---
+104:      build/e2-t12/t/ptr_arith_global_add_past_end.c:20: error: out-of-bounds: forms `g + i` beyond one past the end of `g`
+105:      build/e2-t12/t/ptr_arith_global_add_past_end.c:25: error: out-of-bounds: forms `g + 5` beyond one past the end of `g`
+106:      build/e2-t12/t/ptr_arith_global_add_past_end.c:30: error: out-of-bounds: forms `g + 5` beyond one past the end of `g`
+107:      build/e2-t12/t/ptr_arith_global_add_past_end.c:36: error: lifetime: uses `p` after the object it points to may have ended
+108:      build/e2-t12/t/ptr_arith_global_add_past_end.c:41: error: out-of-bounds: forms `g + 5` beyond one past the end of `g`
+109:      build/e2-t12/t/ptr_arith_global_add_past_end.c:47: error: out-of-bounds: forms `q + 5` beyond one past the end of the object `q` points into
+110:      "build/e2-t12/t/ptr_arith_global_add_past_end.c", line 25: warning #170-D: pointer points outside of underlying object
+111:          return g + 5;  // <- here
+112:                   ^
+113:      
+114:      "build/e2-t12/t/ptr_arith_global_add_past_end.c", line 30: warning #170-D: pointer points outside of underlying object
+115:          int *q = g + 5;  // <- here
+116:                     ^
+117:      
+118:      "build/e2-t12/t/ptr_arith_global_add_past_end.c", line 41: warning #170-D: pointer points outside of underlying object
+119:          take(g + 5);  // <- here
+120:                 ^
+121:      
+122:FAIL  build/e2-t12/t/ptr_arith_global_add_past_end.c [c++20]
+123:      unexpected error: lifetime @ L36: build/e2-t12/t/ptr_arith_global_add_past_end.c:36: error: lifetime: uses `p` after the object it points to may have ended
+124:      --- output ---
+125:      build/e2-t12/t/ptr_arith_global_add_past_end.c:20: error: out-of-bounds: forms `g + i` beyond one past the end of `g`
+126:      build/e2-t12/t/ptr_arith_global_add_past_end.c:25: error: out-of-bounds: forms `g + 5` beyond one past the end of `g`
+127:      build/e2-t12/t/ptr_arith_global_add_past_end.c:30: error: out-of-bounds: forms `g + 5` beyond one past the end of `g`
+128:      build/e2-t12/t/ptr_arith_global_add_past_end.c:36: error: lifetime: uses `p` after the object it points to may have ended
+129:      build/e2-t12/t/ptr_arith_global_add_past_end.c:41: error: out-of-bounds: forms `g + 5` beyond one past the end of `g`
+130:      build/e2-t12/t/ptr_arith_global_add_past_end.c:47: error: out-of-bounds: forms `q + 5` beyond one past the end of the object `q` points into
+131:      "build/e2-t12/t/ptr_arith_global_add_past_end.c", line 25: warning #170-D: pointer points outside of underlying object
+132:          return g + 5;  // <- here
+133:                   ^
+134:      
+135:      "build/e2-t12/t/ptr_arith_global_add_past_end.c", line 30: warning #170-D: pointer points outside of underlying object
+136:          int *q = g + 5;  // <- here
+137:                     ^
+138:      
+139:      "build/e2-t12/t/ptr_arith_global_add_past_end.c", line 41: warning #170-D: pointer points outside of underlying object
+140:          take(g + 5);  // <- here
+141:                 ^
+142:      
+220:
+221:166 passed, 4 failed, 0 skipped, native-ok runs: clang 37, GCC 37
+222:TOTAL wall 72.8 s
+273:rc=1
+box_lane: run 40s

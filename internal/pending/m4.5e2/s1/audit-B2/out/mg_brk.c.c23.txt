@@ -1,0 +1,8 @@
+"mg_brk.c", line 15: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+mg_brk.c:22: error: lifetime: uses `*pp` after the object it points to may have ended
+mg_brk.c:22: error: null-dereference: adds to `*pp`, which may be null
+mg_brk.c:22: error: out-of-bounds: forms `(*pp) + 1` before the start or beyond one past the end of the object `*pp` points into
+mg_brk.c:28: error: leak: `main` may return while it still owns an allocation that its `ensures` does not hand back

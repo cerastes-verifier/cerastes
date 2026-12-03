@@ -1,0 +1,8 @@
+build/vpr: run 20261202T214514Z-feb2920f, 2 files expected
+PASS  build/e2-t18/t/ptr_arith_add_null.c [c23]
+PASS  build/e2-t18/t/ptr_arith_add_null.c [c++20]
+
+2 passed, 0 failed, 0 skipped
+TOTAL wall 17.5 s
+TIME   16.7 s  build/e2-t18/t/ptr_arith_add_null.c
+rc=0

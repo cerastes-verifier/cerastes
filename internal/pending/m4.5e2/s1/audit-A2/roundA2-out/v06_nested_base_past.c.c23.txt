@@ -1,0 +1,6 @@
+"build/audit-A2/v06_nested_base_past.c", line 5: warning #170-D: pointer points outside of underlying object
+    int *q = &ga[3] + 2;
+                    ^
+
+build/audit-A2/v06_nested_base_past.c:5: error: out-of-bounds: forms `(&ga[3]) + 2` beyond one past the end of the object `&ga[3]` points into
+rc=1 time=7s

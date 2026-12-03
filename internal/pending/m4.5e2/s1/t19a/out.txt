@@ -1,0 +1,49 @@
+build/vpr: run 20261202T233346Z-dc3bd5a7, 8 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  build/e2-t19a/t/ptr_arith_copy_cond.c [c23]
+PASS  build/e2-t19a/t/ptr_arith_copy_cond.c [c++20]
+PASS  build/e2-t19a/t/ptr_arith_copy_cond.c [c23] native-ok: clang
+PASS  build/e2-t19a/t/ptr_arith_copy_cond.c [c23] native-ok: GCC
+PASS  build/e2-t19a/t/ptr_arith_copy_cond.c [c++20] native-ok: clang
+PASS  build/e2-t19a/t/ptr_arith_copy_cond.c [c++20] native-ok: GCC
+FAIL  build/e2-t19a/t/ptr_arith_copy_cond_wrong.c
+      bad header: `twin: tests/memory/ptr_arith_copy_cond.c` does not exist (a dangling twin)
+PASS  build/e2-t19a/t/ptr_step_main_alias_loop.c [c23]
+PASS  build/e2-t19a/t/ptr_step_main_alias_loop.c [c++20]
+PASS  build/e2-t19a/t/ptr_step_main_alias_loop.c [c23] native-ok: clang
+PASS  build/e2-t19a/t/ptr_step_main_alias_loop.c [c23] native-ok: GCC
+PASS  build/e2-t19a/t/ptr_step_main_alias_loop.c [c++20] native-ok: clang
+PASS  build/e2-t19a/t/ptr_step_main_alias_loop.c [c++20] native-ok: GCC
+FAIL  build/e2-t19a/t/ptr_step_main_alias_loop_wrong.c
+      bad header: `twin: tests/memory/ptr_step_main_alias_loop.c` does not exist (a dangling twin)
+PASS  build/e2-t19a/t/ptr_step_main_null_loop.c [c23]
+PASS  build/e2-t19a/t/ptr_step_main_null_loop.c [c++20]
+PASS  build/e2-t19a/t/ptr_step_main_null_loop.c [c23] native-ok: clang
+PASS  build/e2-t19a/t/ptr_step_main_null_loop.c [c23] native-ok: GCC
+PASS  build/e2-t19a/t/ptr_step_main_null_loop.c [c++20] native-ok: clang
+PASS  build/e2-t19a/t/ptr_step_main_null_loop.c [c++20] native-ok: GCC
+FAIL  build/e2-t19a/t/ptr_step_main_null_loop_wrong.c
+      bad header: `twin: tests/memory/ptr_step_main_null_loop.c` does not exist (a dangling twin)
+PASS  build/e2-t19a/t/ptr_step_owner_alias.c [c23]
+PASS  build/e2-t19a/t/ptr_step_owner_alias.c [c++20]
+PASS  build/e2-t19a/t/ptr_step_owner_alias.c [c23] native-ok: clang
+PASS  build/e2-t19a/t/ptr_step_owner_alias.c [c23] native-ok: GCC
+PASS  build/e2-t19a/t/ptr_step_owner_alias.c [c++20] native-ok: clang
+PASS  build/e2-t19a/t/ptr_step_owner_alias.c [c++20] native-ok: GCC
+FAIL  build/e2-t19a/t/ptr_step_owner_alias_wrong.c
+      bad header: `twin: tests/memory/ptr_step_owner_alias.c` does not exist (a dangling twin)
+
+28 passed, 4 failed, 0 skipped, native-ok runs: clang 8, GCC 8
+TOTAL wall 59.0 s
+TIME   57.9 s  build/e2-t19a/t/ptr_arith_copy_cond.c
+TIME   40.0 s  build/e2-t19a/t/ptr_step_main_alias_loop.c
+TIME   36.2 s  build/e2-t19a/t/ptr_step_main_null_loop.c
+TIME   14.5 s  build/e2-t19a/t/ptr_step_owner_alias.c
+TIME    0.0 s  build/e2-t19a/t/ptr_step_main_null_loop_wrong.c
+TIME    0.0 s  build/e2-t19a/t/ptr_arith_copy_cond_wrong.c
+TIME    0.0 s  build/e2-t19a/t/ptr_step_owner_alias_wrong.c
+TIME    0.0 s  build/e2-t19a/t/ptr_step_main_alias_loop_wrong.c
+rc=1

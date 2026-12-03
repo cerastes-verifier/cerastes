@@ -1,0 +1,5 @@
+"cm_brk_wrong.c", line 23: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+cm_brk_wrong.c:36: error: leak: `main` may return while it still owns an allocation that its `ensures` does not hand back

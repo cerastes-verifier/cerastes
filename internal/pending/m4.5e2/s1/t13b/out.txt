@@ -1,0 +1,11 @@
+build/vpr: run 20261202T202544Z-2a6d81db, 4 files expected
+PASS  build/e2-t13b/t/ptr_step_owning_loop.c [c23]
+PASS  build/e2-t13b/t/ptr_step_owning_loop.c [c++20]
+PASS  build/e2-t13b/t/ptr_step_owning_member.c [c23]
+PASS  build/e2-t13b/t/ptr_step_owning_member.c [c++20]
+
+4 passed, 0 failed, 0 skipped
+TOTAL wall 15.3 s
+TIME   14.7 s  build/e2-t13b/t/ptr_step_owning_loop.c
+TIME   13.9 s  build/e2-t13b/t/ptr_step_owning_member.c
+rc=0

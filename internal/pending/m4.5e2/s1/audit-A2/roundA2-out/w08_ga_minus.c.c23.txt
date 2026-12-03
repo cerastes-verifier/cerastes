@@ -1,0 +1,6 @@
+"build/audit-A2/w08_ga_minus.c", line 5: warning #170-D: pointer points outside of underlying object
+    int *q = ga - 1;
+                ^
+
+build/audit-A2/w08_ga_minus.c:5: error: out-of-bounds: forms `ga - 1` beyond one past the end of `ga`
+rc=1 time=7s

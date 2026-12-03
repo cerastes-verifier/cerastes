@@ -1,0 +1,27 @@
+build/vpr: run 20261202T233628Z-fcfae8dd, 4 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  tests/memory/ptr_step_global_alias_loop.c [c23]
+PASS  tests/memory/ptr_step_global_alias_loop.c [c++20]
+PASS  tests/memory/ptr_step_global_alias_loop.c [c23] native-ok: clang
+PASS  tests/memory/ptr_step_global_alias_loop.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_global_alias_loop.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_step_global_alias_loop.c [c++20] native-ok: GCC
+FAIL  tests/memory/negative/ptr_step_global_alias_loop_wrong.c [c23]
+      wrong line: expected permission @ L43, got permission @ L42: tests/memory/negative/ptr_step_global_alias_loop_wrong.c:42: error: permission: returns while owning global `g` does not hold its block: set it to `NULL` after freeing it
+      --- output ---
+      tests/memory/negative/ptr_step_global_alias_loop_wrong.c:42: error: permission: returns while owning global `g` does not hold its block: set it to `NULL` after freeing it
+      tests/memory/negative/ptr_step_global_alias_loop_wrong.c:19: note: this is the postcondition
+FAIL  tests/memory/negative/ptr_step_global_alias_loop_wrong.c [c++20]
+      wrong line: expected permission @ L43, got permission @ L42: tests/memory/negative/ptr_step_global_alias_loop_wrong.c:42: error: permission: returns while owning global `g` does not hold its block: set it to `NULL` after freeing it
+      --- output ---
+      tests/memory/negative/ptr_step_global_alias_loop_wrong.c:42: error: permission: returns while owning global `g` does not hold its block: set it to `NULL` after freeing it
+      tests/memory/negative/ptr_step_global_alias_loop_wrong.c:19: note: this is the postcondition
+
+10 passed, 2 failed, 0 skipped, native-ok runs: clang 2, GCC 2
+TOTAL wall 85.0 s
+TIME   83.5 s  tests/memory/negative/ptr_step_global_alias_loop_wrong.c
+TIME   79.4 s  tests/memory/ptr_step_global_alias_loop.c
+rc=1

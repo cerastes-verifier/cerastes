@@ -1,0 +1,9 @@
+"copy/k10_member_struct.c", line 9: error #cerastes-unsupported_type: type "struct O [2] (an element structure whose array member does not stand directly in it as an array of scalars: a by-value member structure that has an array member (`struct N { struct P p; } v[2]`, `v[i].p.a[j]`) or an array member of structures or of arrays (M8, decision 0064 item 2, question 382))" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+    struct O w[2] = {{{{1, 2}, 3}, 4}, {{{5, 6}, 7}, 8}};
+             ^
+
+"copy/k10_member_struct.c", line 11: error #cerastes-unsupported_expression: an element of a pointer to a structure whose array member does not stand directly in it as an array of scalars (a by-value member structure that has an array member, `p[i].p.a[j]`, or an array member of structures or of arrays: M8, decision 0064 item 2, question 382) is not supported by "cerastes verify" (decision 0012)
+    struct Q t = (o - 1)->in;
+                    ^
+
+2 errors detected in the compilation of "copy/k10_member_struct.c".

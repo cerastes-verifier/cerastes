@@ -1,0 +1,6 @@
+"build/audit-A2/w02_gm_cross_call.c", line 13: warning #170-D: pointer points outside of underlying object
+    set(gm[0] + 4);
+              ^
+
+build/audit-A2/w02_gm_cross_call.c:13: error: out-of-bounds: forms `gm[0] + 4` beyond one past the end of `gm[0]`
+rc=1 time=9s

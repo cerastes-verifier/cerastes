@@ -1,0 +1,144 @@
+tests/scalar/negative (rejected): 1030 runs, 1070 lines
+tests/memory/negative (rejected): 1381 runs, 2766 lines
+tests/vlibc/negative (rejected): 76 runs, 79 lines
+tests/annotations/negative (rejected): 0 runs, 0 lines
+tests/annotations (frontend-error): 261 runs, 277 lines
+total: 2748 runs, 4192 lines
+wrote build/e2-j2-rej.txt: 4192 lines
+DIFFERS from build/e2-rejected-base.txt:
+removed: tests/memory/negative/array_reject_pointer_arith.c [c++20]
+  - cerastes-unsupported_expression	12
+  - cerastes-unsupported_expression	17
+  - cerastes-unsupported_expression	22
+removed: tests/memory/negative/array_reject_pointer_arith.c [c23]
+  - cerastes-unsupported_expression	12
+  - cerastes-unsupported_expression	17
+  - cerastes-unsupported_expression	22
+changed: tests/memory/negative/global_array_reject_expressions.c [c++20]
+  - cerastes-unsupported_expression	37
+changed: tests/memory/negative/global_array_reject_expressions.c [c23]
+  - cerastes-unsupported_expression	37
+added: tests/memory/negative/ptr_arith_reject_addr_of_deref.cpp [c++20]
+  + cerastes-unsupported_expression	13
+added: tests/memory/negative/ptr_arith_reject_copy_array_member.c [c++20]
+  + cerastes-unsupported_expression	18
+added: tests/memory/negative/ptr_arith_reject_copy_array_member.c [c23]
+  + cerastes-unsupported_expression	18
+added: tests/memory/negative/ptr_arith_reject_folded.c [c++20]
+  + cerastes-unsupported_expression	21
+  + cerastes-unsupported_expression	26
+  + cerastes-unsupported_expression	31
+added: tests/memory/negative/ptr_arith_reject_folded.c [c23]
+  + cerastes-unsupported_expression	21
+  + cerastes-unsupported_expression	26
+  + cerastes-unsupported_expression	31
+added: tests/memory/negative/ptr_arith_reject_int_minus_ptr.c [c23]
+  + expr_not_arithmetic	12
+  + incompatible_operands	17
+added: tests/memory/negative/ptr_arith_reject_int_minus_ptr.cpp [c++20]
+  + expr_not_arithmetic_or_unscoped_enum	11
+  + incompatible_operands	16
+added: tests/memory/negative/ptr_arith_reject_pointee.c [c23]
+  + cerastes-unsupported_expression	16
+  + cerastes-unsupported_type	21
+  + cerastes-unsupported_expression	27
+added: tests/memory/negative/ptr_arith_reject_pointee_add.c [c++20]
+  + cerastes-unsupported_expression	15
+  + cerastes-unsupported_expression	20
+added: tests/memory/negative/ptr_arith_reject_pointee_add.c [c23]
+  + cerastes-unsupported_expression	15
+  + cerastes-unsupported_expression	20
+added: tests/memory/negative/ptr_arith_reject_pure_arg.c [c++20]
+  + cerastes-unsupported_expression	17
+added: tests/memory/negative/ptr_arith_reject_pure_arg.c [c23]
+  + cerastes-unsupported_expression	17
+added: tests/memory/negative/ptr_arith_reject_row_add.c [c++20]
+  + cerastes-unsupported_expression	20
+  + cerastes-unsupported_expression	28
+  + cerastes-unsupported_type	36
+added: tests/memory/negative/ptr_arith_reject_row_add.c [c23]
+  + cerastes-unsupported_expression	20
+  + cerastes-unsupported_expression	28
+  + cerastes-unsupported_type	36
+added: tests/memory/negative/ptr_arith_reject_shapes.c [c++20]
+  + cerastes-array_address_null_test	28
+  + cerastes-array_address_null_test	36
+  + cerastes-array_address_null_test	41
+  + cerastes-return_local_address	47
+  + cerastes-return_local_address	53
+  + cerastes-self_comparison	58
+  + cerastes-self_comparison	63
+  + cerastes-unsupported_expression	68
+  + cerastes-unsupported_expression	73
+  + cerastes-unsupported_expression	78
+  + cerastes-unsupported_expression	83
+  + cerastes-unsupported_expression	88
+  + cerastes-unsupported_expression	93
+  + cerastes-unsupported_expression	98
+  + cerastes-array_address_null_test	103
+added: tests/memory/negative/ptr_arith_reject_shapes.c [c23]
+  + cerastes-array_address_null_test	28
+  + cerastes-array_address_null_test	36
+  + cerastes-array_address_null_test	41
+  + cerastes-return_local_address	47
+  + cerastes-return_local_address	53
+  + cerastes-self_comparison	58
+  + cerastes-self_comparison	63
+  + cerastes-unsupported_expression	68
+  + cerastes-unsupported_expression	73
+  + cerastes-unsupported_expression	78
+  + cerastes-unsupported_expression	83
+  + cerastes-unsupported_expression	88
+  + cerastes-unsupported_expression	93
+  + cerastes-unsupported_expression	98
+  + cerastes-array_address_null_test	103
+added: tests/memory/negative/reject_contract_pointer_add.c [c++20]
+  + cerastes-unsupported_expression	10
+added: tests/memory/negative/reject_contract_pointer_add.c [c23]
+  + cerastes-unsupported_expression	10
+added: tests/memory/negative/reject_owns_block_element_contract.c [c++20]
+  + cerastes-unsupported_annotation	14
+added: tests/memory/negative/reject_owns_block_element_contract.c [c23]
+  + cerastes-unsupported_annotation	14
+added: tests/memory/negative/reject_owns_block_element_loop.c [c++20]
+  + cerastes-unsupported_annotation	14
+added: tests/memory/negative/reject_owns_block_element_loop.c [c23]
+  + cerastes-unsupported_annotation	14
+added: tests/memory/negative/reject_owns_block_local_object.c [c++20]
+  + cerastes-unsupported_annotation	20
+  + cerastes-unsupported_annotation	34
+added: tests/memory/negative/reject_owns_block_local_object.c [c23]
+  + cerastes-unsupported_annotation	20
+  + cerastes-unsupported_annotation	34
+added: tests/memory/negative/reject_ptr_step_compound.c [c++20]
+  + cerastes-unsupported_expression	15
+  + cerastes-unsupported_expression	23
+  + cerastes-unsupported_expression	30
+added: tests/memory/negative/reject_ptr_step_compound.c [c23]
+  + cerastes-unsupported_expression	15
+  + cerastes-unsupported_expression	23
+  + cerastes-unsupported_expression	30
+added: tests/memory/negative/reject_ptr_step_incdec.c [c++20]
+  + cerastes-unsupported_expression	17
+  + cerastes-unsupported_expression	25
+  + cerastes-unsupported_expression	33
+  + cerastes-unsupported_expression	40
+  + cerastes-unsupported_expression	49
+added: tests/memory/negative/reject_ptr_step_incdec.c [c23]
+  + cerastes-unsupported_expression	17
+  + cerastes-unsupported_expression	25
+  + cerastes-unsupported_expression	33
+  + cerastes-unsupported_expression	40
+  + cerastes-unsupported_expression	49
+added: tests/memory/negative/reject_range_at_element_address.c [c++20]
+  + cerastes-unsupported_annotation	10
+added: tests/memory/negative/reject_range_at_element_address.c [c23]
+  + cerastes-unsupported_annotation	10
+added: tests/memory/negative/reject_range_at_offset.c [c++20]
+  + cerastes-unsupported_annotation	10
+added: tests/memory/negative/reject_range_at_offset.c [c23]
+  + cerastes-unsupported_annotation	10
+removed: tests/memory/negative/reject_struct_member_arith.c [c++20]
+  - cerastes-unsupported_expression	15
+removed: tests/memory/negative/reject_struct_member_arith.c [c23]
+  - cerastes-unsupported_expression	15

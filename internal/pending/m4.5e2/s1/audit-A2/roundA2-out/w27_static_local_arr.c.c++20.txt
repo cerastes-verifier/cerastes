@@ -1,0 +1,2 @@
+build/audit-A2/w27_static_local_arr.c:6: error: permission: reads `*q` without owning it: the object it points to may have ended
+rc=1 time=8s

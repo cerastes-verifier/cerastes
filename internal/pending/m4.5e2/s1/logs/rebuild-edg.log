@@ -1,0 +1,45 @@
+ninja: Entering directory `build/cmake'
+[0/2] Re-checking globbed directories...
+[1/2] Re-running CMake...
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /work/cerastes/build/cmake
+[0/4] Re-checking globbed directories...
+[1/40] Building CXX object src/vir/CMakeFiles/cerastes_vir.dir/lowered.cpp.o
+[2/40] Building CXX object src/vir/CMakeFiles/cerastes_vir.dir/vir.cpp.o
+[3/40] Building CXX object src/viper/CMakeFiles/cerastes_viper.dir/emit.cpp.o
+[4/40] Building CXX object src/vir/CMakeFiles/cerastes_vir.dir/check.cpp.o
+[5/40] Building CXX object src/viper/CMakeFiles/cerastes_viper.dir/posmap.cpp.o
+[6/40] Building CXX object src/viper/CMakeFiles/cerastes_viper.dir/prelude.cpp.o
+[7/40] Building CXX object src/vir/CMakeFiles/cerastes_vir.dir/lower.cpp.o
+[8/40] Linking CXX static library src/vir/libcerastes_vir.a
+[9/40] Linking CXX static library src/viper/libcerastes_viper.a
+[10/40] Generating il_names.inc
+[11/40] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/options.cpp.o
+[12/40] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/run_state.cpp.o
+[13/40] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/back_end.cpp.o
+[14/40] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/il_names.cpp.o
+[15/40] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/register_attributes.cpp.o
+[16/40] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/render.cpp.o
+[17/40] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/expr_tree.cpp.o
+[18/40] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/diagnostics.cpp.o
+[19/40] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/il_query.cpp.o
+[20/40] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/walker.cpp.o
+[21/40] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/annotation_checks.cpp.o
+[22/40] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/verify_config.cpp.o
+[23/40] Building CXX object src/driver/CMakeFiles/cerastes-fe.dir/main.cpp.o
+[24/40] Building CXX object src/driver/CMakeFiles/cerastes-fe.dir/edg_args.cpp.o
+[25/40] Building CXX object src/driver/CMakeFiles/cerastes.dir/edg_args.cpp.o
+[26/40] Building CXX object src/driver/CMakeFiles/cerastes.dir/silicon.cpp.o
+[27/40] Building CXX object src/driver/CMakeFiles/cerastes.dir/verify_main.cpp.o
+[28/40] Building CXX object src/driver/CMakeFiles/cerastes.dir/report.cpp.o
+[29/40] Building CXX object src/driver/CMakeFiles/cerastes.dir/pipeline.cpp.o
+[30/40] Building CXX object src/driver/CMakeFiles/cerastes.dir/silicon_output.cpp.o
+[31/40] Building CXX object src/driver/CMakeFiles/cerastes.dir/selftest.cpp.o
+[32/40] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/encode.cpp.o
+[33/40] Linking CXX static library src/backend/libcerastes_backend.a
+[34/40] Linking CXX executable /work/cerastes/build/cerastes-fe
+[35/40] Linking CXX executable /work/cerastes/build/cerastes
+[36/40] Building CXX object src/viper/CMakeFiles/cerastes-vir-selftest.dir/selftest.cpp.o
+[37/40] Linking CXX executable /work/cerastes/build/cerastes-vir-selftest
+box_lane: build 53s

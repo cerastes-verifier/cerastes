@@ -1,0 +1,22 @@
+note: tests/scalar/negative/reject_assert_shape_no_not.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_assert_shape_second_arg.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_assert_shape_third.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_enum_system.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_enum_system_use.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_global_system_const.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_noreturn_not_first.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_quick_exit_user_declared.c: runs on macos only: not run here
+note: tests/memory/negative/matrix_row_truth_const_assert_c_macos.c: runs on macos only: not run here
+note: tests/memory/negative/matrix_row_truth_const_assert_macos.cpp: runs on macos only: not run here
+note: tests/memory/negative/reject_malloc_discarded.c: runs on macos only: not run here
+note: tests/annotations/warnings/near_miss_case.cpp: a front-end test with no expected error: not run
+note: tests/annotations/warnings/near_miss_namespace.cpp: a front-end test with no expected error: not run
+tests/scalar/negative (rejected): 1030 runs, 1070 lines
+tests/memory/negative (rejected): 1353 runs, 2688 lines
+tests/vlibc/negative (rejected): 76 runs, 79 lines
+tests/annotations/negative (rejected): 0 runs, 0 lines
+tests/annotations (frontend-error): 261 runs, 277 lines
+total: 2720 runs, 4114 lines
+wrote build/m4.5e2/s0/rejected-base.txt: 4114 lines
+box_lane: run 23s
+scripts/box_lane.sh run work python3 scripts/rejections.py  --bin-dir  -j 6  0.03s user 0.04s system 0% cpu 23.843 total

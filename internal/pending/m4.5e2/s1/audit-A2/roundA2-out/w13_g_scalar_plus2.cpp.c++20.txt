@@ -1,0 +1,6 @@
+"build/audit-A2/w13_g_scalar_plus2.cpp", line 5: warning #170-D: pointer points outside of underlying object
+    int *e = &g + 2;
+                ^
+
+build/audit-A2/w13_g_scalar_plus2.cpp:5: error: out-of-bounds: forms `(&g) + 2` beyond one past the end of the object `&g` points into
+rc=1 time=5s

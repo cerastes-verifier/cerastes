@@ -1,0 +1,1 @@
+check_doc_examples --html: OK: 27 html files, 427 code blocks in a cerastes language, 0 problems

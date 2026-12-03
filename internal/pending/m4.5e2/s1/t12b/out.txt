@@ -1,0 +1,67 @@
+build/vpr: run 20261202T201212Z-d1dea373, 4 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  build/e2-t12b/t/ptr_arith_global.c [c23]
+PASS  build/e2-t12b/t/ptr_arith_global.c [c++20]
+FAIL  build/e2-t12b/t/ptr_arith_global.c [c23] native-ok: clang
+      clang rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      clang printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        build/e2-t12b/t/ptr_arith_global.c:36:16: error: unused parameter 'p' [-Werror,-Wunused-parameter]
+           36 | void take(int *p)
+              |                ^
+        1 error generated.
+      --- output ---
+      build/e2-t12b/t/ptr_arith_global.c:36:16: error: unused parameter 'p' [-Werror,-Wunused-parameter]
+         36 | void take(int *p)
+            |                ^
+      1 error generated.
+FAIL  build/e2-t12b/t/ptr_arith_global.c [c23] native-ok: GCC
+      GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        build/e2-t12b/t/ptr_arith_global.c: In function ‘take’:
+        build/e2-t12b/t/ptr_arith_global.c:36:16: error: unused parameter ‘p’ [-Werror=unused-parameter]
+           36 | void take(int *p)
+              |           ~~~~~^
+        cc1: all warnings being treated as errors
+      --- output ---
+      build/e2-t12b/t/ptr_arith_global.c: In function ‘take’:
+      build/e2-t12b/t/ptr_arith_global.c:36:16: error: unused parameter ‘p’ [-Werror=unused-parameter]
+         36 | void take(int *p)
+            |           ~~~~~^
+      cc1: all warnings being treated as errors
+FAIL  build/e2-t12b/t/ptr_arith_global.c [c++20] native-ok: clang
+      clang rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      clang printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        build/e2-t12b/t/ptr_arith_global.c:36:16: error: unused parameter 'p' [-Werror,-Wunused-parameter]
+           36 | void take(int *p)
+              |                ^
+        1 error generated.
+      --- output ---
+      build/e2-t12b/t/ptr_arith_global.c:36:16: error: unused parameter 'p' [-Werror,-Wunused-parameter]
+         36 | void take(int *p)
+            |                ^
+      1 error generated.
+FAIL  build/e2-t12b/t/ptr_arith_global.c [c++20] native-ok: GCC
+      GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        build/e2-t12b/t/ptr_arith_global.c: In function ‘void take(int*)’:
+        build/e2-t12b/t/ptr_arith_global.c:36:16: error: unused parameter ‘p’ [-Werror=unused-parameter]
+           36 | void take(int *p)
+              |           ~~~~~^
+        cc1plus: all warnings being treated as errors
+      --- output ---
+      build/e2-t12b/t/ptr_arith_global.c: In function ‘void take(int*)’:
+      build/e2-t12b/t/ptr_arith_global.c:36:16: error: unused parameter ‘p’ [-Werror=unused-parameter]
+         36 | void take(int *p)
+            |           ~~~~~^
+      cc1plus: all warnings being treated as errors
+PASS  build/e2-t12b/t/ptr_arith_global_add_past_end.c [c23]
+PASS  build/e2-t12b/t/ptr_arith_global_add_past_end.c [c++20]
+
+8 passed, 4 failed, 0 skipped, native-ok runs: clang 2, GCC 2
+TOTAL wall 16.5 s
+TIME   15.4 s  build/e2-t12b/t/ptr_arith_global.c
+TIME   15.1 s  build/e2-t12b/t/ptr_arith_global_add_past_end.c
+rc=1

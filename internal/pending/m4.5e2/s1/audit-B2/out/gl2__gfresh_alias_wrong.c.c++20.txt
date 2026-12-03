@@ -1,0 +1,7 @@
+"gl2__gfresh_alias_wrong.c", line 15: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+gl2__gfresh_alias_wrong.c:23: error: leak: an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+gl2__gfresh_alias_wrong.c:24: error: permission: returns while owning global `g` does not hold its block: set it to `NULL` after freeing it
+gl2__gfresh_alias_wrong.c:12: note: this is the postcondition

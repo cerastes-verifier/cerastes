@@ -1,0 +1,2 @@
+copy/k09_cond_macro_bad.c:13: error: postcondition: the postcondition of `f` may not hold
+copy/k09_cond_macro_bad.c:8: note: this is the postcondition

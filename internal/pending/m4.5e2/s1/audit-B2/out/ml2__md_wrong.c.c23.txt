@@ -1,0 +1,5 @@
+"ml2__md_wrong.c", line 22: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+ml2__md_wrong.c:32: error: permission: the invariant of this loop needs, at the end of an iteration, to own the whole allocation `p->q` points to, without owning it

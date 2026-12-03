@@ -1,0 +1,2 @@
+build/audit-A2/ra_c3_copy_subscript_neg.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+rc=0 time=12s

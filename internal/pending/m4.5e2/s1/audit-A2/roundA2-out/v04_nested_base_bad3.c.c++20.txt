@@ -1,0 +1,3 @@
+build/audit-A2/v04_nested_base_bad3.c:10: error: postcondition: the postcondition of `f3` may not hold
+build/audit-A2/v04_nested_base_bad3.c:6: note: this is the postcondition
+rc=1 time=11s

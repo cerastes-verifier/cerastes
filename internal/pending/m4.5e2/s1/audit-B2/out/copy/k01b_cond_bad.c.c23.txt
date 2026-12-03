@@ -1,0 +1,2 @@
+copy/k01b_cond_bad.c:12: error: postcondition: the postcondition of `f` may not hold
+copy/k01b_cond_bad.c:7: note: this is the postcondition

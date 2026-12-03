@@ -1,0 +1,6 @@
+"ml2__ma_wrong.c", line 23: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+ml2__ma_wrong.c:31: error: permission: returns without owning the whole allocation `p->q` points to, which its contract promises
+ml2__ma_wrong.c:14: note: this is the postcondition

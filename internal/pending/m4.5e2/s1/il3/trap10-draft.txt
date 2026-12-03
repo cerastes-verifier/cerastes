@@ -1,0 +1,5 @@
+
+    // ---- B0, trap 10: an owner's value rows at every write path that Part B adds (record 0065 item 18): an owner stepped receives `p + 1`, which is not the start of a block ----
+    // `owning int *v = malloc();` (a one-slot block, the null path returned): the step of every kind and target, each probed with `permission` at the update
+    {
+    }

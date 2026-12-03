@@ -1,0 +1,2 @@
+build/audit-A2/w32_cpp_g_plus1_eq_h.cpp:7: error: pointer-comparison: compares `e` and `&h`, which may point into different objects, one of them one past its end
+rc=1 time=5s

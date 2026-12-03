@@ -1,0 +1,6 @@
+"build/audit-A2/d05_dangling_static_ok.c", line 5: error #cerastes-unsupported_expression: the address of an element, `&p[e]`, in a contract (an element's address and `p + i`: M4.5e2, decision 0060 item 1, owner question 236) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns(s) && r == &s[1])
+                                                   ^
+
+1 error detected in the compilation of "build/audit-A2/d05_dangling_static_ok.c".
+rc=2 time=0s

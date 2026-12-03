@@ -1,0 +1,584 @@
+# Writes Part A's new test files (M4.5e2 session 1, test-mutator task 2). Run once; the files are in the tree: NEVER RUN AGAIN.
+# In a negative, the line marked "// <- here" is the expect line's target; "@@" in an expect line is replaced by those lines in order.
+import os, re, sys
+ROOT = sys.argv[1]
+POS = "// expect: verified\n// expect: native-ok\n// mode: c23, c++20\n"
+HDR = "#include <cerastes.h>\n"
+files = {}
+
+def pos(name, pins, body, extra_inc="", mode=None):
+    h = POS if mode is None else "// expect: verified\n// expect: native-ok\n// mode: %s\n" % mode
+    files["tests/memory/" + name] = h + "// Pins: %s\n// Pre-registered from record 0065 %s, before any run: verifies\n" % pins + HDR + extra_inc + "\n" + body
+
+def neg(name, rows, twin, pins, body, mode="c23, c++20", extra_inc=""):
+    h = "".join("// expect: %s @ @@\n" % r for r in rows)
+    files["tests/memory/negative/" + name] = h + "// mode: %s\n// twin: %s\n// Pins: %s\n// Pre-registered from record 0065 %s, before any run\n" % ((mode, twin) + pins) + HDR + extra_inc + "\n" + body
+
+# ---------------------------------------------------------------- positives
+pos("ptr_arith_add_array.c", ("0065 item 2: a + i on a named array: the bound row only, with one past the end allowed (a + 3, a + i with i == 3), the commuted i + a, a read through a + 2", "item 2"),
+"""int third(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[3] = {1, 2, 3};
+  int *q = a + 2;
+  return *q;
+}
+
+int past(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  [[maybe_unused]] int *e = a + 3;
+  return a[0];
+}
+
+int symbolic(int i)
+    CERASTES_REQUIRES(0 <= i && i <= 3)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  [[maybe_unused]] int *e = a + i;
+  return a[0];
+}
+
+int commuted(int i)
+    CERASTES_REQUIRES(0 <= i && i <= 3)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  [[maybe_unused]] int *e = i + a;
+  return a[0];
+}
+""")
+pos("ptr_arith_add_param.c", ("0065 item 2: p + i, i + p and p + n on a pointer parameter under owns_range(p, n): the null, liveness and bound rows pass, one past the end is formed and never read", "item 2"),
+"""int third(int *p, int n)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 3 <= n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p[2])
+{
+  (void)n;
+  return *(p + 2);
+}
+
+int commuted(int *p, int n, int i)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 <= i && i < n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p[i])
+{
+  (void)n;
+  return *(i + p);
+}
+
+int one_past(int *p, int n)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 < n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p[0])
+{
+  [[maybe_unused]] int *e = p + n;
+  return p[0];
+}
+""")
+pos("ptr_arith_sub.c", ("0065 item 2: p - i is the exact subtraction of the offset: e - 1 read back, e - i with i <= 2 from a + 2, and (p + k) - k on a parameter", "item 2"),
+"""int back(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[3] = {1, 2, 3};
+  int *e = a + 3;
+  return *(e - 1);
+}
+
+int symbolic(int i)
+    CERASTES_REQUIRES(0 <= i && i <= 2)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *e = a + 2;
+  [[maybe_unused]] int *q = e - i;
+  return a[0];
+}
+
+int round_trip(int *p, int n, int k)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 < n && 0 <= k && k < n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p[0])
+{
+  (void)n;
+  int *q = p + k;
+  int *s = q - k;
+  return *s;
+}
+""")
+pos("ptr_arith_diff.c", ("0065 item 4: p - q of two pointers into one object: the one-object row passes, the value is the difference of the offsets (named array, locals, a parameter)", "item 4"),
+"""long span(void)
+    CERASTES_ENSURES(r, r == 2)
+{
+  int a[4] = {1, 2, 3, 4};
+  return &a[3] - &a[1];
+}
+
+long locals(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  int a[4] = {1, 2, 3, 4};
+  int *e = a + 3;
+  int *s = a;
+  return e - s;
+}
+
+long param_span(int *p, int n)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 < n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == n)
+{
+  (void)n;
+  return (p + n) - p;
+}
+""")
+pos("ptr_arith_order.c", ("0065 item 5: <, <=, >, >= of two pointers into one object, one of them one past the end: the rows pass and the value is the comparison of the offsets (true and false results)", "item 5"),
+"""int lt(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *p = a + 1;
+  int *q = a + 2;
+  return p < q;
+}
+
+int le(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *p = a + 1;
+  int *q = a + 2;
+  return p <= q;
+}
+
+int gt(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *p = a + 1;
+  int *q = a + 2;
+  return q > p;
+}
+
+int ge(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *p = a + 1;
+  int *q = a + 2;
+  return q >= p;
+}
+
+int not_gt(void)
+    CERASTES_ENSURES(r, r == 0)
+{
+  int a[3] = {1, 2, 3};
+  int *p = a + 1;
+  int *q = a + 2;
+  return p > q;
+}
+
+int past_order(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *e = a + 3;
+  int *l = a + 2;
+  return e > l;
+}
+""")
+pos("ptr_arith_struct_elem.c", ("0065 item 2: p + i over a pointer to a two-leaf structure: (v + 1)->x on a named array, (p + i)->x and (p + i)->y = 9 under owns_range(p, n)", "items 2 and 3"),
+"""struct P {
+  int x;
+  int y;
+};
+
+int second_x(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  struct P v[3] = {{1, 2}, {3, 4}, {5, 6}};
+  return (v + 1)->x;
+}
+
+int param_x(struct P *p, int n, int i)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 <= i && i < n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p[i].x)
+{
+  (void)n;
+  return (p + i)->x;
+}
+
+void write_y(struct P *p, int n, int i)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 <= i && i < n)
+    CERASTES_ENSURES(cerastes_owns_range(p, n) && p[i].y == 9)
+{
+  (void)n;
+  (p + i)->y = 9;
+}
+""")
+pos("ptr_arith_member_address.c", ("0065 item 2 and 0028 item 3: the address of a member plus one is formed (one past the member's object) and compared or subtracted with the member's own address: the same object, so the rows pass (the program of the retired pin reject_struct_member_arith.c compares it with another member: negative/ptr_arith_member_past_eq_other.c)", "items 2 and 4"),
+"""struct S {
+  int x;
+  int y;
+};
+
+int one_past_member(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+  struct S s = {1, 2};
+  int *p = &s.x;
+  int *q = &s.x + 1;
+  return (int)(q - p);
+}
+
+int same_object(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+  struct S s = {1, 2};
+  int *q = &s.x + 1;
+  return q == &s.x + 1;
+}
+""")
+pos("ptr_arith_global.c", ("0065 item 2: g + i on a global array in code (the program of the retired row of global_array_reject_expressions.c L37) with one past the end allowed, and *(g + 2) under owns(g)", "item 2"),
+"""static int g[4] = {1, 2, 3, 4};
+
+int *plus(int i)
+    CERASTES_REQUIRES(0 <= i && i <= 4)
+{
+  return g + i;
+}
+
+int third(void)
+    CERASTES_REQUIRES(cerastes_owns(g))
+    CERASTES_ENSURES(r, cerastes_owns(g) && r == g[2])
+{
+  return *(g + 2);
+}
+""")
+pos("ptr_arith_operand_types.c", ("0065 item 2: the integer operand is any integer type and its value the offset: an unsigned operand added and subtracted (the exact subtraction, never a negation: trap 3), a plain char (no char_subscripts: no compiler warns) and a bool, on either side", "item 2"),
+"""int unsigned_add(unsigned u)
+    CERASTES_REQUIRES(u <= 2U)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  [[maybe_unused]] int *e = a + u;
+  return a[0];
+}
+
+int unsigned_sub(unsigned u)
+    CERASTES_REQUIRES(u <= 2U)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *e = a + 2;
+  [[maybe_unused]] int *q = e - u;
+  return a[0];
+}
+
+int char_operand(char c)
+    CERASTES_REQUIRES(0 <= c && c <= 2)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  [[maybe_unused]] int *e = c + a;
+  return a[0];
+}
+
+int bool_operand(bool b)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  [[maybe_unused]] int *e = a + b;
+  return a[0];
+}
+""")
+pos("ptr_arith_deref_forms.c", ("0065 item 3: *(p + i) as a read and a write and *(e - 1) with e == p + n are p[i] and p[n - 1]: the place rows of record 0059 item 4, framed by the range", "item 3"),
+"""int read_add(int *p, int n)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 2 <= n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p[1])
+{
+  (void)n;
+  return *(p + 1);
+}
+
+void write_add(int *p, int n)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 2 <= n)
+    CERASTES_ENSURES(cerastes_owns_range(p, n) && p[1] == 7)
+{
+  (void)n;
+  *(p + 1) = 7;
+}
+
+int read_sub(int *p, int n)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 < n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p[n - 1])
+{
+  int *e = p + n;
+  return *(e - 1);
+}
+""")
+pos("ptr_arith_null_param.c", ("0065 item 2: p + 1 on a parameter that owns a range of two: not null (a positive count), live, in bounds (the control of negative/ptr_arith_add_null.c)", "item 2"),
+"""int *shift(int *p)
+    CERASTES_REQUIRES(cerastes_owns_range(p, 2))
+    CERASTES_ENSURES(r, cerastes_owns_range(p, 2))
+{
+  return p + 1;
+}
+""")
+pos("ptr_arith_heap_one_past.c", ("0065 item 2 (and 0047 item 6): p + 1 on a one-int heap block is one past the end of its object: formed while the block is live (the control of negative/ptr_arith_add_after_free.c)", "item 2"),
+"""#include <stdlib.h>
+
+int one_past_heap(void)
+    CERASTES_ENSURES(r, r == 0 || r == -1)
+{
+  int *p = (int *)malloc(sizeof(int));
+  if (p == NULL) {
+    return -1;
+  }
+  *p = 0;
+  [[maybe_unused]] int *e = p + 1;
+  free(p);
+  return 0;
+}
+""")
+pos("ptr_arith_call_interior.c", ("0065 item 2: a + 1 and a + i passed to a callee that owns the one element (set(&a[i])'s analogue): the callee's atom lends the cell, the caller reads it back", "item 2"),
+"""void set(int *p)
+    CERASTES_REQUIRES(cerastes_owns(*p))
+    CERASTES_ENSURES(cerastes_owns(*p) && *p == 7)
+{
+  *p = 7;
+}
+
+int fixed(void)
+    CERASTES_ENSURES(r, r == 7)
+{
+  int a[3] = {1, 2, 3};
+  set(a + 1);
+  return a[1];
+}
+
+int symbolic(int i)
+    CERASTES_REQUIRES(0 <= i && i < 3)
+    CERASTES_ENSURES(r, r == 7)
+{
+  int a[3] = {1, 2, 3};
+  set(a + i);
+  return a[i];
+}
+""")
+
+# ---------------------------------------------------------------- negatives
+neg("ptr_arith_add_bounds.c", ["error out-of-bounds"] * 3, "tests/memory/ptr_arith_add_array.c",
+    ("0065 item 2: forming a + i beyond one past the end or before the start is out-of-bounds at the form, whatever the operand order: i == 4 on three elements, i == -1, and the commuted i + a with i == 4", "item 2"),
+"""int past_end(int i)
+    CERASTES_REQUIRES(0 <= i && i <= 4)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  [[maybe_unused]] int *e = a + i;  // <- here
+  return a[0];
+}
+
+int before_start(int i)
+    CERASTES_REQUIRES(-1 <= i && i <= 3)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  [[maybe_unused]] int *e = a + i;  // <- here
+  return a[0];
+}
+
+int commuted_past_end(int i)
+    CERASTES_REQUIRES(0 <= i && i <= 4)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  [[maybe_unused]] int *e = i + a;  // <- here
+  return a[0];
+}
+""")
+neg("ptr_arith_add_param_past.c", ["error out-of-bounds"], "tests/memory/ptr_arith_add_param.c",
+    ("0065 item 2: p + i with i == n + 1 on a parameter that owns n elements is more than one past the end: out-of-bounds (the range's shape gives off + n <= len only)", "item 2"),
+"""int past_param(int *p, int n, int i)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 < n && 0 <= i && i <= n + 1)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n))
+{
+  (void)n;
+  [[maybe_unused]] int *e = p + i;  // <- here
+  return 0;
+}
+""")
+neg("ptr_arith_sub_before_start.c", ["error out-of-bounds"] * 2, "tests/memory/ptr_arith_sub.c",
+    ("0065 item 2 (trap 3): e - i with e == a + 1 and i == 2 is before the start of a: out-of-bounds, for a signed operand and for an unsigned one (a negation would wrap the unsigned operand into range)", "item 2"),
+"""int before(int i)
+    CERASTES_REQUIRES(0 <= i && i <= 2)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *e = a + 1;
+  [[maybe_unused]] int *q = e - i;  // <- here
+  return a[0];
+}
+
+int before_unsigned(unsigned u)
+    CERASTES_REQUIRES(u <= 2U)
+    CERASTES_ENSURES(r, r == 1)
+{
+  int a[3] = {1, 2, 3};
+  int *e = a + 1;
+  [[maybe_unused]] int *q = e - u;  // <- here
+  return a[0];
+}
+""")
+neg("ptr_arith_add_null.c", ["error null-dereference"], "tests/memory/ptr_arith_null_param.c",
+    ("0065 item 2: p + 1 on a pointer parameter that may be null: null-dereference (\"adds to p, which may be null\"), the first row of a non-named base", "item 2"),
+"""int *shift(int *p)
+{
+  return p + 1;  // <- here
+}
+""")
+neg("ptr_arith_add_after_free.c", ["error lifetime"], "tests/memory/ptr_arith_heap_one_past.c",
+    ("0065 item 2 and 0028 item 3a: p + 1 after free(p) uses a pointer whose object ended: lifetime, the row before the bound row", "item 2"),
+"""#include <stdlib.h>
+
+int after_free(void)
+{
+  int *p = (int *)malloc(sizeof(int));
+  if (p == NULL) {
+    return -1;
+  }
+  free(p);
+  [[maybe_unused]] int *e = p + 1;  // <- here
+  return 0;
+}
+""")
+neg("ptr_arith_diff_two_objects.c", ["error pointer-comparison"], "tests/memory/ptr_arith_diff.c",
+    ("0065 item 4: p - q of pointers into two arrays: pointer-comparison (\"subtracts q from p, which may not point into one object\")", "item 4"),
+"""long across(void)
+{
+  int a[3] = {1, 2, 3};
+  int b[3] = {4, 5, 6};
+  return &a[1] - &b[1];  // <- here
+}
+""")
+neg("ptr_arith_diff_distinct_params.c", ["error pointer-comparison"], "tests/memory/ptr_arith_diff.c",
+    ("0065 item 4: p - q of two parameters that each own their own object: pointer-comparison (two owned objects are two blocks)", "item 4"),
+"""long dist(int *p, int *q)
+    CERASTES_REQUIRES(cerastes_owns(*p) && cerastes_owns(*q))
+    CERASTES_ENSURES(r, cerastes_owns(*p) && cerastes_owns(*q))
+{
+  return p - q;  // <- here
+}
+""")
+neg("ptr_arith_order_two_objects.c", ["error pointer-comparison"], "tests/memory/ptr_arith_order.c",
+    ("0065 item 5: &a[0] < &b[0] across two arrays: pointer-comparison (\"compares p and q for order, which may not point into one object\")", "item 5"),
+"""int across(void)
+{
+  int a[3] = {1, 2, 3};
+  int b[3] = {4, 5, 6};
+  return &a[0] < &b[0];  // <- here
+}
+""")
+neg("ptr_arith_deref_add_one_past.c", ["error out-of-bounds"], "tests/memory/ptr_arith_deref_forms.c",
+    ("0065 item 3: *(p + n) under owns_range(p, n) is p[n]: out-of-bounds at the access (the bound row of record 0059 item 4, ahead of the permission row)", "item 3"),
+"""int past(int *p, int n)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 < n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n))
+{
+  return *(p + n);  // <- here
+}
+""")
+neg("ptr_arith_deref_one_past_pointer.c", ["error permission"], "tests/memory/ptr_arith_deref_forms.c",
+    ("0065 item 3 and the owner's 447: a plain *q on the pointer p + n (one past the end) keeps its rows: permission (the cell at offset n is not held), after the form passed its own rows", "item 3"),
+"""int past_q(int *p, int n)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 < n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n))
+{
+  int *q = p + n;
+  return *q;  // <- here
+}
+""")
+neg("ptr_arith_member_past_eq_other.c", ["error pointer-comparison"], "tests/memory/ptr_arith_member_address.c",
+    ("0028 item 3 and 0065 item 2 (Flips A: the program of the retired pin reject_struct_member_arith.c): &s.x + 1 is one past the member's object and may equal another object's address: pointer-comparison at the comparison with &s.y", "items 2 and 5"),
+"""struct S {
+  int x;
+  int y;
+};
+
+int past_member(void)
+{
+  struct S s = {1, 2};
+  int *q = &s.x + 1;
+  return q == &s.y;  // <- here
+}
+""")
+neg("ptr_arith_global_past_eq_other.cpp", ["error pointer-comparison"], "tests/memory/global_unnamed_namespace.cpp",
+    ("0041 item 6 (audit B2) and 0065 item 2 (Flips A: the program of the retired pin global_address_arith_cpp.cpp): the front end folds &g + 1 == &h to false, though a one-past-the-end pointer may equal the next object: the original expression is encoded and reported as pointer-comparison", "item 2"),
+"""static int g = 0;
+static int h = 0;
+
+int main()
+{
+  if (&g + 1 == &h) {  // <- here
+    return 1;
+  }
+  return 0;
+}
+""", mode="c++20")
+neg("ptr_arith_global_add_past_end.c", ["error out-of-bounds"], "tests/memory/ptr_arith_global.c",
+    ("0065 item 2 (Flips A: the program of the retired row of global_array_reject_expressions.c L37, with the bound loosened by one): g + i with i == 5 on four elements is more than one past the end: out-of-bounds", "item 2"),
+"""static int g[4] = {1, 2, 3, 4};
+
+int *plus(int i)
+    CERASTES_REQUIRES(0 <= i && i <= 5)
+{
+  return g + i;  // <- here
+}
+""")
+neg("ptr_arith_struct_elem_past_end.c", ["error out-of-bounds"], "tests/memory/ptr_arith_struct_elem.c",
+    ("0065 items 2 and 3: (p + i)->x with i == n under owns_range(p, n) is the element one past the end: out-of-bounds", "items 2 and 3"),
+"""struct P {
+  int x;
+  int y;
+};
+
+int past_x(struct P *p, int n, int i)
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 < n && 0 <= i && i <= n)
+    CERASTES_ENSURES(r, cerastes_owns_range(p, n))
+{
+  return (p + i)->x;  // <- here
+}
+""")
+# rejected pins, tags TENTATIVE (the compiler cells decide; see report 2)
+files["tests/memory/negative/ptr_arith_reject_array_truth.c"] = (
+"// expect: rejected cerastes-array_address_null_test @ @@\n// mode: c23, c++20\n// twin: tests/memory/ptr_arith_add_array.c\n"
+"// Pins: 0065 item 2 (trap 7) and 0059 item 4: a + 1 in a truth test of a named array is never null and GCC says so (-Waddress at -Wall, both modes; clang is silent): rejected like the array address tests; the tag is the test-mutator's reading, to confirm\n"
+"// Pre-registered from record 0065 item 2 and the compiler cells (build/m4.5e2/s0/cells-table.txt c01), before any run\n" + HDR + "\n"
+"""int truth(void)
+{
+  int a[3] = {1, 2, 3};
+  if (a + 1) {  // <- here
+    return a[0];
+  }
+  return 0;
+}
+""")
+files["tests/memory/negative/ptr_arith_reject_order_null.c"] = (
+"// expect: rejected cerastes-unsupported_expression @ @@\n// mode: c23\n// twin: tests/memory/ptr_arith_order.c\n"
+"// Pins: 0065 item 5: an ordering against a null constant is rejected (clang and GCC warn in C by default, -Wcompare-distinct-pointer-types, and both refuse it in C++, so this pin is C only: EDG's C++ front end may refuse first); the tag is the test-mutator's reading, to confirm\n"
+"// Pre-registered from record 0065 item 5 and the compiler cells (build/m4.5e2/s0/cells-table.txt c02), before any run\n" + HDR + "#include <stddef.h>\n\n"
+"""int ordered_null(int *p)
+{
+  return p < NULL;  // <- here
+}
+""")
+
+for path, text in files.items():
+    lines = text.split("\n")
+    here = [i + 1 for i, l in enumerate(lines) if l.endswith("// <- here")]
+    k = 0
+    for i, l in enumerate(lines):
+        if l.startswith("// expect:") and "@@" in l:
+            lines[i] = l.replace("@@", "L%d" % here[k]); k += 1
+    assert k == len(here), (path, k, here)
+    full = os.path.join(ROOT, path)
+    assert not os.path.exists(full), full
+    open(full, "w").write("\n".join(lines))
+    print(path, here)

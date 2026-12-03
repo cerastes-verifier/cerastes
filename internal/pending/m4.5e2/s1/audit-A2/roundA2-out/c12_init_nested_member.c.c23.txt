@@ -1,0 +1,6 @@
+"build/audit-A2/c12_init_nested_member.c", line 8: error #cerastes-unsupported_declaration: a struct member initialized from a struct value in an initializer list (M8, decision 0044 item 15: initialize its leaves, or assign the member afterwards) is not supported by "cerastes verify" (decision 0012)
+    struct R w = {*(p - 1), 3};
+                  ^
+
+1 error detected in the compilation of "build/audit-A2/c12_init_nested_member.c".
+rc=2 time=0s

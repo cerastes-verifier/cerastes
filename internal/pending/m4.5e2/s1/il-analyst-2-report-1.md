@@ -1,0 +1,6 @@
+A1 snapshot: refs/tmp/e2-il01 (sent to the orchestrator at once; A0 followed as refs/tmp/e2-il02).
+
+# il-analyst-2, report 1 (A1 and A0)
+Order used: A1 first (edg-backend waited on it), then A0. Details of every snapshot are in report 2's table; this is the short account.
+- A1 (e2-il01): `ElemForm {Subscript, Add, Sub}` + `Expr::elem_form`; `Expr::Kind::PtrDiff` appended after ElemValue; `Builder::elem_addr(base, index, loc, form = Subscript)`, `Builder::ptr_diff(a, b, result, loc)`; spellings (`p + i`, place `*(p + i)`, member `(p + i)->m`); check_program refused both new nodes everywhere and lowering raised an internal error on both (8 e2a_a1_* cases).
+- A0 (e2-il02): trap 1 (lower.cpp `binary()` guard: an arithmetic node with a non-integer type or a pointer operand is an internal error; MUTATION: without the guard the self-test SEGFAULTS (exit 139) on e2a_a0_binary_*_reaches_lowering, so the trap was real); trap 2 (`Builder::compound_value`: a pointer target is built as the ill-typed `Binary p op rhs`, never the right-hand side; `compound_assign` no longer takes the early `assign(x, rhs)` for a pointer; check.cpp `binary()` refuses a pointer operand of arithmetic by name); 13 e2a_a0_* cases (8 builders, 3 hand-built Binaries refused, 3 Raw).

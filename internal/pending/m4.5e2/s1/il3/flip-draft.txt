@@ -1,0 +1,37 @@
+
+// Sub-step A5 (Flips P, record 0065 item 3): the `permission` row of a place reached by dereferencing a pointer value says that the pointer may be one past the end of its object.
+// A pointer formed one past the end of the object a parameter owns is the case; the place by name and the element place keep their words.
+void define_e2a_flip_cases()
+{
+    auto N = [](Kit& k, const char* v)
+    {
+        return k.num(k.i32, v);
+    };
+    auto PI = [](Kit& k)
+    {
+        return k.ptr(k.i32);
+    };
+    const char* const ended {" without owning it: the object it points to may have ended, or `q` may be one past the end of its object"};
+    // void f(int *p) requires(owns(*p)) ensures(owns(*p)) { int *q = p + 1; <use of *q> }
+    const auto past = [=](Kit& k, bool write) -> const Expr*
+    {
+        Function* f {k.fn("f", k.vd, {{"p", PI(k)}})};
+        k.req(f, k.b.atom(AtomKind::Owns, k.b.text(k.F(f, 0), "p"), 0, k.at()));
+        k.ens(f, k.b.atom(AtomKind::Owns, k.b.text(k.F(f, 0), "p"), 0, k.at()));
+        Var* q {k.local(f, "q", PI(k))};
+        Var* x {k.local(f, "x", k.i32)};
+        const Expr* use {write ? nullptr : k.deref(k.pn(q))};
+        const Stmt* st {write ? k.store(k.pn(q), N(k, "1")) : k.decl(x, use)};
+        f->body = k.blkc({k.decl(q, k.b.elem_addr(k.pn(f->param_var(0)), N(k, "1"), k.at(), ElemForm::Add)), st});
+        k.done(f);
+        return write ? nullptr : use;
+    };
+    lc("e2a_flipsp_read_one_past_the_end",
+       "int *q = p + 1; int x = *q; with owns(*p): the read is a permission error, and the message says q may be one past the end of its object",
+       [=](Kit& k)
+       {
+           k.fail("permission", past(k, false)->loc, 1U, "",
+                  std::string("reads `*q`") + "" + " without owning it: the object it points to may have ended, or `q` may be one past the end of its object");
+       });
+    (void)ended;
+}

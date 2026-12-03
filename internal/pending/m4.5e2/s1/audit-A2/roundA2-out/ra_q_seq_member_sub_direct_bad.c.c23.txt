@@ -1,0 +1,2 @@
+build/audit-A2/ra_q_seq_member_sub_direct_bad.c:7: error: unsequenced: modifies `s.b[1]` and accesses `*(s.b - n)` with no sequence point between, and they may be one object
+rc=1 time=8s

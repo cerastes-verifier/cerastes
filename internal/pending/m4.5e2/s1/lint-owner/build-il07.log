@@ -1,0 +1,18 @@
+ninja: Entering directory `build/cmake'
+[0/2] Re-checking globbed directories...
+[1/16] Building CXX object src/vir/CMakeFiles/cerastes_vir.dir/lowered.cpp.o
+[2/16] Building CXX object src/viper/CMakeFiles/cerastes_viper.dir/emit.cpp.o
+[3/16] Building CXX object src/viper/CMakeFiles/cerastes_viper.dir/prelude.cpp.o
+[4/16] Building CXX object src/vir/CMakeFiles/cerastes_vir.dir/vir.cpp.o
+[5/16] Building CXX object src/vir/CMakeFiles/cerastes_vir.dir/check.cpp.o
+[6/16] Building CXX object src/vir/CMakeFiles/cerastes_vir.dir/lower.cpp.o
+[7/16] Linking CXX static library src/vir/libcerastes_vir.a
+[8/16] Linking CXX static library src/viper/libcerastes_viper.a
+[9/16] Building CXX object src/driver/CMakeFiles/cerastes.dir/selftest.cpp.o
+[10/16] Building CXX object src/backend/CMakeFiles/cerastes_backend.dir/encode.cpp.o
+[11/16] Linking CXX static library src/backend/libcerastes_backend.a
+[12/16] Linking CXX executable /work/cerastes/build/cerastes-fe
+[13/16] Linking CXX executable /work/cerastes/build/cerastes
+[14/16] Building CXX object src/viper/CMakeFiles/cerastes-vir-selftest.dir/selftest.cpp.o
+[15/16] Linking CXX executable /work/cerastes/build/cerastes-vir-selftest
+box_lane: build 48s

@@ -1,0 +1,3 @@
+build/audit-A2/c08b_dest_form_bad.c:9: error: postcondition: the postcondition of `f` may not hold
+build/audit-A2/c08b_dest_form_bad.c:4: note: this is the postcondition
+rc=1 time=14s

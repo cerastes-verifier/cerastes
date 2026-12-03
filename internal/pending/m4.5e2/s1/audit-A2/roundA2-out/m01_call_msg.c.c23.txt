@@ -1,0 +1,4 @@
+build/audit-A2/m01_call_msg.c:13: error: permission: calls `set`, which needs to own `*(p + 2)`, without owning it
+build/audit-A2/m01_call_msg.c:19: error: permission: calls `set`, which needs to own `p[2]`, without owning it
+build/audit-A2/m01_call_msg.c:23: error: permission: calls `set`, which needs to own `*(ga + 2)`, without owning it
+rc=1 time=9s

@@ -1,0 +1,25 @@
+// audit B2 probe gl2.c (gl.c with *g = 1 after each malloc, so the twins can verify): an owning global given an interior value through an int ** alias, a loop that touches memory, no free [split: gfresh_alias_wrong]
+// (each function: one fault, or none for a twin marked _ok)
+#include <cerastes.h>
+#include <stdlib.h>
+#include <stddef.h>
+
+CERASTES_OWNING static int *g = NULL;
+
+// fresh malloc through the alias each iteration, no free: every earlier block is lost
+int gfresh_alias_wrong(void)
+    CERASTES_REQUIRES(cerastes_owns(g) && g == NULL)
+    CERASTES_ENSURES(r, cerastes_owns(g))
+{
+  int **pp = &g;
+  int a[3] = {0, 0, 0};
+  int i = 0;
+  CERASTES_INVARIANT(0 <= i && i <= 3)
+  CERASTES_DECREASES(3 - i)
+  while (i < 3) {
+    *pp = (int *)malloc(sizeof(int));
+    a[i] = i;
+    i += 1;
+  }
+  return 0;
+}

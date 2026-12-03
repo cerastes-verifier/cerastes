@@ -1,0 +1,8 @@
+"ol__hl_wrong.c", line 14: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+ol__hl_wrong.c:20: error: lifetime: uses `h` after the object it points to may have ended
+ol__hl_wrong.c:20: error: null-dereference: adds to `h`, which may be null
+ol__hl_wrong.c:20: error: out-of-bounds: forms `h + 1` before the start or beyond one past the end of the object `h` points into
+ol__hl_wrong.c:26: error: leak: `hl_wrong` may return while it still owns an allocation that its `ensures` does not hand back

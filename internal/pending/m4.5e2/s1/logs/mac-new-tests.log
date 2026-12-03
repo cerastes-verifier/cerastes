@@ -1,0 +1,417 @@
+build/vpr: run 20261202T234727Z-80ec83e0, 165 files expected
+PASS  canary native-ok [Apple clang, c]
+PASS  canary native-ok [Apple clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  doc/modules/ROOT/examples/error-messages/pointer_order_error.c [c23]
+PASS  doc/modules/ROOT/examples/error-messages/pointer_order_error.c [c++20]
+PASS  doc/modules/ROOT/examples/error-messages/pointer_order_fixed.c [c23]
+PASS  doc/modules/ROOT/examples/error-messages/pointer_order_fixed.c [c++20]
+PASS  doc/modules/ROOT/examples/error-messages/pointer_order_fixed.c [c23] native-ok: Apple clang
+PASS  doc/modules/ROOT/examples/error-messages/pointer_order_fixed.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/error-messages/pointer_order_fixed.c [c++20] native-ok: Apple clang
+PASS  doc/modules/ROOT/examples/error-messages/pointer_order_fixed.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/pointer_arithmetic.c [c23]
+PASS  doc/modules/ROOT/examples/memory/pointer_arithmetic.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/pointer_arithmetic.c [c23] native-ok: Apple clang
+PASS  doc/modules/ROOT/examples/memory/pointer_arithmetic.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/pointer_arithmetic.c [c++20] native-ok: Apple clang
+PASS  doc/modules/ROOT/examples/memory/pointer_arithmetic.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/pointer_compare_order.c [c23]
+PASS  doc/modules/ROOT/examples/memory/pointer_compare_order.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/pointer_compare_order.c [c23] native-ok: Apple clang
+PASS  doc/modules/ROOT/examples/memory/pointer_compare_order.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/pointer_compare_order.c [c++20] native-ok: Apple clang
+PASS  doc/modules/ROOT/examples/memory/pointer_compare_order.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/pointer_step.c [c23]
+PASS  doc/modules/ROOT/examples/memory/pointer_step.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/pointer_step.c [c23] native-ok: Apple clang
+PASS  doc/modules/ROOT/examples/memory/pointer_step.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/pointer_step.c [c++20] native-ok: Apple clang
+PASS  doc/modules/ROOT/examples/memory/pointer_step.c [c++20] native-ok: GCC
+PASS  tests/memory/negative/global_address_arith_cpp.cpp [c++20]
+PASS  tests/memory/negative/global_array_reject_expressions.c [c23]
+PASS  tests/memory/negative/global_array_reject_expressions.c [c++20]
+PASS  tests/memory/negative/ptr_arith_add_after_free.c [c23]
+PASS  tests/memory/negative/ptr_arith_add_after_free.c [c++20]
+PASS  tests/memory/negative/ptr_arith_add_bounds.c [c23]
+PASS  tests/memory/negative/ptr_arith_add_bounds.c [c++20]
+PASS  tests/memory/negative/ptr_arith_add_null.c [c23]
+PASS  tests/memory/negative/ptr_arith_add_null.c [c++20]
+PASS  tests/memory/negative/ptr_arith_add_param_past.c [c23]
+PASS  tests/memory/negative/ptr_arith_add_param_past.c [c++20]
+PASS  tests/memory/negative/ptr_arith_addr_of_deref_past.c [c23]
+PASS  tests/memory/negative/ptr_arith_call_interior_wrong.c [c23]
+PASS  tests/memory/negative/ptr_arith_call_interior_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_arith_copy_cond_wrong.c [c23]
+PASS  tests/memory/negative/ptr_arith_copy_cond_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_arith_copy_sub_wrong.c [c23]
+PASS  tests/memory/negative/ptr_arith_copy_sub_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_arith_deref_add_one_past.c [c23]
+PASS  tests/memory/negative/ptr_arith_deref_add_one_past.c [c++20]
+PASS  tests/memory/negative/ptr_arith_deref_one_past_pointer.c [c23]
+PASS  tests/memory/negative/ptr_arith_deref_one_past_pointer.c [c++20]
+PASS  tests/memory/negative/ptr_arith_diff_two_objects.c [c23]
+PASS  tests/memory/negative/ptr_arith_diff_two_objects.c [c++20]
+PASS  tests/memory/negative/ptr_arith_global_add_past_end.c [c23]
+PASS  tests/memory/negative/ptr_arith_global_add_past_end.c [c++20]
+PASS  tests/memory/negative/ptr_arith_global_past_eq_other.c [c23]
+PASS  tests/memory/negative/ptr_arith_global_rows_wrong.c [c23]
+PASS  tests/memory/negative/ptr_arith_global_rows_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_arith_member_past_eq_other.c [c23]
+PASS  tests/memory/negative/ptr_arith_member_past_eq_other.c [c++20]
+PASS  tests/memory/negative/ptr_arith_member_widen_wrong.c [c23]
+PASS  tests/memory/negative/ptr_arith_member_widen_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_arith_operand_types_wrong.c [c23]
+PASS  tests/memory/negative/ptr_arith_operand_types_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_arith_order_two_objects.c [c23]
+PASS  tests/memory/negative/ptr_arith_order_two_objects.c [c++20]
+PASS  tests/memory/negative/ptr_arith_reject_addr_of_deref.cpp [c++20]
+PASS  tests/memory/negative/ptr_arith_reject_copy_array_member.c [c23]
+PASS  tests/memory/negative/ptr_arith_reject_copy_array_member.c [c++20]
+PASS  tests/memory/negative/ptr_arith_reject_copy_macro.c [c23]
+PASS  tests/memory/negative/ptr_arith_reject_copy_macro.c [c++20]
+PASS  tests/memory/negative/ptr_arith_reject_folded.c [c23]
+PASS  tests/memory/negative/ptr_arith_reject_folded.c [c++20]
+PASS  tests/memory/negative/ptr_arith_reject_int_minus_ptr.c [c23]
+PASS  tests/memory/negative/ptr_arith_reject_int_minus_ptr.cpp [c++20]
+PASS  tests/memory/negative/ptr_arith_reject_pointee.c [c23]
+PASS  tests/memory/negative/ptr_arith_reject_pointee_add.c [c23]
+PASS  tests/memory/negative/ptr_arith_reject_pointee_add.c [c++20]
+PASS  tests/memory/negative/ptr_arith_reject_pure_arg.c [c23]
+PASS  tests/memory/negative/ptr_arith_reject_pure_arg.c [c++20]
+PASS  tests/memory/negative/ptr_arith_reject_row_add.c [c23]
+PASS  tests/memory/negative/ptr_arith_reject_row_add.c [c++20]
+PASS  tests/memory/negative/ptr_arith_reject_shapes.c [c23]
+PASS  tests/memory/negative/ptr_arith_reject_shapes.c [c++20]
+PASS  tests/memory/negative/ptr_arith_scalar_one_past_wrong.cpp [c++20]
+PASS  tests/memory/negative/ptr_arith_seq_sub_bad.c [c23]
+PASS  tests/memory/negative/ptr_arith_seq_sub_bad.c [c++20]
+PASS  tests/memory/negative/ptr_arith_struct_elem_past_end.c [c23]
+PASS  tests/memory/negative/ptr_arith_struct_elem_past_end.c [c++20]
+PASS  tests/memory/negative/ptr_arith_sub_before_start.c [c23]
+PASS  tests/memory/negative/ptr_arith_sub_before_start.c [c++20]
+PASS  tests/memory/negative/ptr_step_bounds.c [c23]
+PASS  tests/memory/negative/ptr_step_bounds.c [c++20]
+PASS  tests/memory/negative/ptr_step_cell_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_cell_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_cpp_lvalue_wrong.cpp [c++20]
+PASS  tests/memory/negative/ptr_step_element_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_element_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_global_alias_loop_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_global_alias_loop_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_global_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_global_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_loop_relation_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_loop_relation_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_loop_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_loop_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_main_alias_loop_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_main_alias_loop_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_main_null_loop_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_main_null_loop_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_member_alias_loop_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_member_alias_loop_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_member_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_member_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_owner_alias_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_owner_alias_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_owning.c [c23]
+PASS  tests/memory/negative/ptr_step_owning.c [c++20]
+PASS  tests/memory/negative/ptr_step_owning_loop.c [c23]
+PASS  tests/memory/negative/ptr_step_owning_loop.c [c++20]
+PASS  tests/memory/negative/ptr_step_owning_member.c [c23]
+PASS  tests/memory/negative/ptr_step_owning_member.c [c++20]
+PASS  tests/memory/negative/ptr_step_param_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_param_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_reject_bool.cpp [c++20]
+PASS  tests/memory/negative/ptr_step_reject_cpp_lvalue.cpp [c++20]
+PASS  tests/memory/negative/ptr_step_reject_operands.c [c23]
+PASS  tests/memory/negative/ptr_step_reject_operands.c [c++20]
+PASS  tests/memory/negative/ptr_step_reject_pointee.c [c23]
+PASS  tests/memory/negative/ptr_step_reject_pointee.c [c++20]
+PASS  tests/memory/negative/ptr_step_reject_strict_marked.c [c23]
+PASS  tests/memory/negative/ptr_step_reject_strict_marked.c [c++20]
+PASS  tests/memory/negative/ptr_step_reject_strict_uninit.c [c23]
+PASS  tests/memory/negative/ptr_step_reject_strict_uninit.c [c++20]
+PASS  tests/memory/negative/ptr_step_reject_unsequenced.c [c23]
+PASS  tests/memory/negative/ptr_step_reject_unsequenced.c [c++20]
+PASS  tests/memory/negative/ptr_step_seq_call_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_seq_call_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_store_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_store_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_struct_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_struct_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_value_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_value_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_step_values_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_values_wrong.c [c++20]
+PASS  tests/memory/negative/reject_contract_pointer_add.c [c23]
+PASS  tests/memory/negative/reject_contract_pointer_add.c [c++20]
+PASS  tests/memory/negative/reject_owns_block_element_contract.c [c23]
+PASS  tests/memory/negative/reject_owns_block_element_contract.c [c++20]
+PASS  tests/memory/negative/reject_owns_block_element_loop.c [c23]
+PASS  tests/memory/negative/reject_owns_block_element_loop.c [c++20]
+PASS  tests/memory/negative/reject_owns_block_local_object.c [c23]
+PASS  tests/memory/negative/reject_owns_block_local_object.c [c++20]
+PASS  tests/memory/negative/reject_range_at_element_address.c [c23]
+PASS  tests/memory/negative/reject_range_at_element_address.c [c++20]
+PASS  tests/memory/negative/reject_range_at_offset.c [c23]
+PASS  tests/memory/negative/reject_range_at_offset.c [c++20]
+PASS  tests/memory/ptr_arith_add_array.c [c23]
+PASS  tests/memory/ptr_arith_add_array.c [c++20]
+PASS  tests/memory/ptr_arith_add_array.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_add_array.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_add_array.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_add_array.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_add_param.c [c23]
+PASS  tests/memory/ptr_arith_add_param.c [c++20]
+PASS  tests/memory/ptr_arith_add_param.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_add_param.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_add_param.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_add_param.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_addr_of_deref.c [c23]
+PASS  tests/memory/ptr_arith_addr_of_deref.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_addr_of_deref.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_call_interior.c [c23]
+PASS  tests/memory/ptr_arith_call_interior.c [c++20]
+PASS  tests/memory/ptr_arith_call_interior.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_call_interior.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_call_interior.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_call_interior.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_copy_cond.c [c23]
+PASS  tests/memory/ptr_arith_copy_cond.c [c++20]
+PASS  tests/memory/ptr_arith_copy_cond.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_copy_cond.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_copy_cond.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_copy_cond.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_copy_sub.c [c23]
+PASS  tests/memory/ptr_arith_copy_sub.c [c++20]
+PASS  tests/memory/ptr_arith_copy_sub.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_copy_sub.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_copy_sub.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_copy_sub.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_deref_forms.c [c23]
+PASS  tests/memory/ptr_arith_deref_forms.c [c++20]
+PASS  tests/memory/ptr_arith_deref_forms.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_deref_forms.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_deref_forms.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_deref_forms.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_diff.c [c23]
+PASS  tests/memory/ptr_arith_diff.c [c++20]
+PASS  tests/memory/ptr_arith_diff.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_diff.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_diff.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_diff.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_global.c [c23]
+PASS  tests/memory/ptr_arith_global.c [c++20]
+PASS  tests/memory/ptr_arith_global.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_global.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_global.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_global.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_global_rows.c [c23]
+PASS  tests/memory/ptr_arith_global_rows.c [c++20]
+PASS  tests/memory/ptr_arith_global_rows.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_global_rows.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_global_rows.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_global_rows.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_heap_one_past.c [c23]
+PASS  tests/memory/ptr_arith_heap_one_past.c [c++20]
+PASS  tests/memory/ptr_arith_heap_one_past.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_heap_one_past.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_heap_one_past.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_heap_one_past.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_member_address.c [c23]
+PASS  tests/memory/ptr_arith_member_address.c [c++20]
+PASS  tests/memory/ptr_arith_member_address.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_member_address.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_member_address.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_member_address.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_member_widen.c [c23]
+PASS  tests/memory/ptr_arith_member_widen.c [c++20]
+PASS  tests/memory/ptr_arith_member_widen.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_member_widen.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_member_widen.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_member_widen.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_null_param.c [c23]
+PASS  tests/memory/ptr_arith_null_param.c [c++20]
+PASS  tests/memory/ptr_arith_null_param.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_null_param.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_null_param.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_null_param.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_operand_types.c [c23]
+PASS  tests/memory/ptr_arith_operand_types.c [c++20]
+PASS  tests/memory/ptr_arith_operand_types.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_operand_types.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_operand_types.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_operand_types.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_order.c [c23]
+PASS  tests/memory/ptr_arith_order.c [c++20]
+PASS  tests/memory/ptr_arith_order.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_order.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_order.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_order.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_scalar_one_past.cpp [c++20]
+PASS  tests/memory/ptr_arith_scalar_one_past.cpp [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_scalar_one_past.cpp [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_seq_sub.c [c23]
+PASS  tests/memory/ptr_arith_seq_sub.c [c++20]
+PASS  tests/memory/ptr_arith_seq_sub.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_seq_sub.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_seq_sub.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_seq_sub.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_struct_elem.c [c23]
+PASS  tests/memory/ptr_arith_struct_elem.c [c++20]
+PASS  tests/memory/ptr_arith_struct_elem.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_struct_elem.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_struct_elem.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_struct_elem.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_arith_sub.c [c23]
+PASS  tests/memory/ptr_arith_sub.c [c++20]
+PASS  tests/memory/ptr_arith_sub.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_sub.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_sub.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_arith_sub.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_cell.c [c23]
+PASS  tests/memory/ptr_step_cell.c [c++20]
+PASS  tests/memory/ptr_step_cell.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_cell.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_cell.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_cell.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_cpp_lvalue.cpp [c++20]
+PASS  tests/memory/ptr_step_cpp_lvalue.cpp [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_cpp_lvalue.cpp [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_element.c [c23]
+PASS  tests/memory/ptr_step_element.c [c++20]
+PASS  tests/memory/ptr_step_element.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_element.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_element.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_element.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_global.c [c23]
+PASS  tests/memory/ptr_step_global.c [c++20]
+PASS  tests/memory/ptr_step_global.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_global.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_global.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_global.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_global_alias_loop.c [c23]
+PASS  tests/memory/ptr_step_global_alias_loop.c [c++20]
+PASS  tests/memory/ptr_step_global_alias_loop.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_global_alias_loop.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_global_alias_loop.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_global_alias_loop.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_local.c [c23]
+PASS  tests/memory/ptr_step_local.c [c++20]
+PASS  tests/memory/ptr_step_local.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_local.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_local.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_local.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_loop.c [c23]
+PASS  tests/memory/ptr_step_loop.c [c++20]
+PASS  tests/memory/ptr_step_loop.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_loop.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_loop.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_loop.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_main_alias_loop.c [c23]
+PASS  tests/memory/ptr_step_main_alias_loop.c [c++20]
+PASS  tests/memory/ptr_step_main_alias_loop.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_main_alias_loop.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_main_alias_loop.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_main_alias_loop.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_main_null_loop.c [c23]
+PASS  tests/memory/ptr_step_main_null_loop.c [c++20]
+PASS  tests/memory/ptr_step_main_null_loop.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_main_null_loop.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_main_null_loop.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_main_null_loop.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_member.c [c23]
+PASS  tests/memory/ptr_step_member.c [c++20]
+PASS  tests/memory/ptr_step_member.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_member.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_member.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_member.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_member_alias_loop.c [c23]
+PASS  tests/memory/ptr_step_member_alias_loop.c [c++20]
+PASS  tests/memory/ptr_step_member_alias_loop.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_member_alias_loop.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_member_alias_loop.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_member_alias_loop.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_owner_alias.c [c23]
+PASS  tests/memory/ptr_step_owner_alias.c [c++20]
+PASS  tests/memory/ptr_step_owner_alias.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_owner_alias.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_owner_alias.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_owner_alias.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_param.c [c23]
+PASS  tests/memory/ptr_step_param.c [c++20]
+PASS  tests/memory/ptr_step_param.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_param.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_param.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_param.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_seq_call.c [c23]
+PASS  tests/memory/ptr_step_seq_call.c [c++20]
+PASS  tests/memory/ptr_step_seq_call.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_seq_call.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_seq_call.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_seq_call.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_store.c [c23]
+PASS  tests/memory/ptr_step_store.c [c++20]
+PASS  tests/memory/ptr_step_store.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_store.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_store.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_store.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_struct.c [c23]
+PASS  tests/memory/ptr_step_struct.c [c++20]
+PASS  tests/memory/ptr_step_struct.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_struct.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_struct.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_struct.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_step_values.c [c23]
+PASS  tests/memory/ptr_step_values.c [c++20]
+PASS  tests/memory/ptr_step_values.c [c23] native-ok: Apple clang
+PASS  tests/memory/ptr_step_values.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_values.c [c++20] native-ok: Apple clang
+PASS  tests/memory/ptr_step_values.c [c++20] native-ok: GCC
+PASS  tests/viper-smoke/memory/s51_a_add_dead_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_add_named_past_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_add_null_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_add_ptr_past_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_add_sub.vpr
+PASS  tests/viper-smoke/memory/s51_a_deref_add_past_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_deref_ok.vpr
+PASS  tests/viper-smoke/memory/s51_a_deref_one_past_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_diff.vpr
+PASS  tests/viper-smoke/memory/s51_a_diff_dead_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_diff_null_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_diff_overflow_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_diff_overflow_ok.vpr
+PASS  tests/viper-smoke/memory/s51_a_diff_two_arrays_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_order.vpr
+PASS  tests/viper-smoke/memory/s51_a_order_dead_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_order_null_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_order_two_arrays_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_order_value_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_sub_before_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_sub_unsigned.vpr
+PASS  tests/viper-smoke/memory/s51_a_sub_unsigned_fail.vpr
+PASS  tests/viper-smoke/memory/s51_a_vacuity_fail.vpr
+PASS  tests/viper-smoke/memory/s51_b1_loop_c.vpr
+PASS  tests/viper-smoke/memory/s51_b1_loop_cpp.vpr
+PASS  tests/viper-smoke/memory/s51_b2_writes_c.vpr
+PASS  tests/viper-smoke/memory/s51_b2_writes_cpp.vpr
+PASS  tests/viper-smoke/memory/s51_b3_walk_c.vpr
+PASS  tests/viper-smoke/memory/s51_b3_walk_cpp.vpr
+PASS  tests/viper-smoke/memory/s51_b_nonnull_plus_one.vpr
+PASS  tests/viper-smoke/memory/s51_b_null_plus_one_fail.vpr
+PASS  tests/viper-smoke/memory/s51_b_null_plus_zero.vpr
+PASS  tests/viper-smoke/memory/s51_c_walk_cmpwf.vpr
+PASS  tests/viper-smoke/memory/s51_c_walk_leave_fail.vpr
+PASS  tests/viper-smoke/memory/s51_c_walk_nolower_fail.vpr
+PASS  tests/viper-smoke/memory/s51_c_walk_nowf_fail.vpr
+PASS  tests/viper-smoke/memory/s51_c_walk_vacuity_fail.vpr
+PASS  tests/viper-smoke/memory/s51_c_walk_wfconj.vpr
+PASS  tests/viper-smoke/memory/s51_d_stepped_param.vpr
+PASS  tests/viper-smoke/memory/s51_d_stepped_param_leave_fail.vpr
+
+412 passed, 0 failed, 0 skipped, native-ok runs: Apple clang 79, GCC 79
+python3 scripts/run_tests.py -j 8 $(cat build/m4.5e2/mac-new-tests.list) >  2  2675.48s user 217.55s system 1336% cpu 3:36.49 total
+rc=0

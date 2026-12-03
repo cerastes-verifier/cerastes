@@ -1,0 +1,210 @@
+=== r2_contract_padd.c c23
+"build/s0/probes/r2_contract_padd.c", line 5: error #cerastes-unsupported_expression: pointer arithmetic, `p + i` (M4.5e2, decision 0059 item 1) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_REQUIRES(cerastes_owns_range(p, 3) && p + 1 != p)
+                                                       ^
+
+1 error detected in the compilation of "build/s0/probes/r2_contract_padd.c".
+[rc ]
+=== r2_contract_padd.c c++20
+"build/s0/probes/r2_contract_padd.c", line 5: error #cerastes-unsupported_expression: pointer arithmetic, `p + i` (M4.5e2, decision 0059 item 1) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_REQUIRES(cerastes_owns_range(p, 3) && p + 1 != p)
+                                                       ^
+
+1 error detected in the compilation of "build/s0/probes/r2_contract_padd.c".
+[rc ]
+=== r2_element_atom.c c23
+"build/s0/probes/r2_element_atom.c", line 5: error #cerastes-unsupported_annotation: "cerastes_owns" of a place other than `*P` of a pointer P read from a parameter, a global or the result, or a member of one (`*local`: not a place; an atom on one element, `owns(p[i])`: M4.5e2, decision 0060 item 1) is not supported by "cerastes verify" (decision 0037)
+      CERASTES_REQUIRES(cerastes_owns(p[1]))
+                                     ^
+
+1 error detected in the compilation of "build/s0/probes/r2_element_atom.c".
+[rc ]
+=== r2_element_atom.c c++20
+"build/s0/probes/r2_element_atom.c", line 5: error #cerastes-unsupported_annotation: "cerastes_owns" of a place other than `*P` of a pointer P read from a parameter, a global or the result, or a member of one (`*local`: not a place; an atom on one element, `owns(p[i])`: M4.5e2, decision 0060 item 1) is not supported by "cerastes verify" (decision 0037)
+      CERASTES_REQUIRES(cerastes_owns(p[1]))
+                                     ^
+
+1 error detected in the compilation of "build/s0/probes/r2_element_atom.c".
+[rc ]
+=== r2_owns_block_count_local.c c23
+"build/s0/probes/r2_owns_block_count_local.c", line 6: error #cerastes-unsupported_annotation: "cerastes::owning(n)" on `p` (an owned range beyond a parameter: M4.5e2, decision 0060 item 13) is not supported by "cerastes verify" (decision 0037)
+    [[cerastes::owning(3)]] int *p = NULL;
+      ^
+
+1 error detected in the compilation of "build/s0/probes/r2_owns_block_count_local.c".
+[rc ]
+=== r2_owns_block_count_local.c c++20
+"build/s0/probes/r2_owns_block_count_local.c", line 6: error #cerastes-unsupported_annotation: "cerastes::owning(n)" on `p` (an owned range beyond a parameter: M4.5e2, decision 0060 item 13) is not supported by "cerastes verify" (decision 0037)
+    [[cerastes::owning(3)]] int *p = NULL;
+      ^
+
+1 error detected in the compilation of "build/s0/probes/r2_owns_block_count_local.c".
+[rc ]
+=== r2_owns_block_element.c c23
+"build/s0/probes/r2_owns_block_element.c", line 9: error #cerastes-unsupported_annotation: "cerastes_owns_block" of something that is not a pointer parameter, a global or, in an `ensures`, the result, reached through loads and members (`p`, `*pp`, `p->q`, `g`, `*gp`; a local or an element: M4.5e2, decision 0054 item 2) is not supported by "cerastes verify" (decision 0037)
+      CERASTES_REQUIRES(cerastes_owns_range(a, 2) && cerastes_owns_block(a[1].q))
+                                                                        ^
+
+1 error detected in the compilation of "build/s0/probes/r2_owns_block_element.c".
+[rc ]
+=== r2_owns_block_element.c c++20
+"build/s0/probes/r2_owns_block_element.c", line 9: error #cerastes-unsupported_annotation: "cerastes_owns_block" of something that is not a pointer parameter, a global or, in an `ensures`, the result, reached through loads and members (`p`, `*pp`, `p->q`, `g`, `*gp`; a local or an element: M4.5e2, decision 0054 item 2) is not supported by "cerastes verify" (decision 0037)
+      CERASTES_REQUIRES(cerastes_owns_range(a, 2) && cerastes_owns_block(a[1].q))
+                                                                        ^
+
+1 error detected in the compilation of "build/s0/probes/r2_owns_block_element.c".
+[rc ]
+=== r2_owns_block_element_addr.c c23
+"build/s0/probes/r2_owns_block_element_addr.c", line 5: error #cerastes-unsupported_expression: the address of an element, `&p[e]`, in a contract (an element's address and `p + i`: M4.5e2, decision 0060 item 1, owner question 236) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_REQUIRES(cerastes_owns_range(p, 3) && cerastes_owns_block(&p[1]))
+                                                                         ^
+
+1 error detected in the compilation of "build/s0/probes/r2_owns_block_element_addr.c".
+[rc ]
+=== r2_owns_block_element_addr.c c++20
+"build/s0/probes/r2_owns_block_element_addr.c", line 5: error #cerastes-unsupported_expression: the address of an element, `&p[e]`, in a contract (an element's address and `p + i`: M4.5e2, decision 0060 item 1, owner question 236) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_REQUIRES(cerastes_owns_range(p, 3) && cerastes_owns_block(&p[1]))
+                                                                         ^
+
+1 error detected in the compilation of "build/s0/probes/r2_owns_block_element_addr.c".
+[rc ]
+=== r2_owns_block_local.c c23
+"build/s0/probes/r2_owns_block_local.c", line 10: error #cerastes-call_in_annotation: a call to "cerastes_owns_block" is not allowed in an annotation: only "cerastes::old" and "pure" functions can be called here
+    CERASTES_CHECK(cerastes_owns_block(p));
+                                      ^
+
+1 error detected in the compilation of "build/s0/probes/r2_owns_block_local.c".
+[rc ]
+=== r2_owns_block_local.c c++20
+"build/s0/probes/r2_owns_block_local.c", line 10: error #cerastes-call_in_annotation: a call to "cerastes_owns_block" is not allowed in an annotation: only "cerastes::old" and "pure" functions can be called here
+    CERASTES_CHECK(cerastes_owns_block(p));
+                                      ^
+
+1 error detected in the compilation of "build/s0/probes/r2_owns_block_local.c".
+[rc ]
+=== r2_pluseq.c c23
+"build/s0/probes/r2_pluseq.c", line 8: error #cerastes-unsupported_expression: the operation eok_padd_assign is not supported by "cerastes verify" (decision 0012)
+    q += 1;
+      ^
+
+"build/s0/probes/r2_pluseq.c", line 15: error #cerastes-unsupported_expression: pointer arithmetic, `p + i` (M4.5e2, decision 0059 item 1) is not supported by "cerastes verify" (decision 0012)
+    int *q = p + 0 == p ? p : p;
+               ^
+
+"build/s0/probes/r2_pluseq.c", line 16: error #cerastes-unsupported_expression: the operation eok_psubtract_assign is not supported by "cerastes verify" (decision 0012)
+    q -= 1;
+      ^
+
+"build/s0/probes/r2_pluseq.c", line 23: error #cerastes-unsupported_expression: the operation eok_padd_assign is not supported by "cerastes verify" (decision 0012)
+    p += 1;
+      ^
+
+4 errors detected in the compilation of "build/s0/probes/r2_pluseq.c".
+[rc ]
+=== r2_pluseq.c c++20
+"build/s0/probes/r2_pluseq.c", line 8: error #cerastes-unsupported_expression: the operation eok_padd_assign is not supported by "cerastes verify" (decision 0012)
+    q += 1;
+      ^
+
+"build/s0/probes/r2_pluseq.c", line 15: error #cerastes-unsupported_expression: pointer arithmetic, `p + i` (M4.5e2, decision 0059 item 1) is not supported by "cerastes verify" (decision 0012)
+    int *q = p + 0 == p ? p : p;
+               ^
+
+"build/s0/probes/r2_pluseq.c", line 16: error #cerastes-unsupported_expression: the operation eok_psubtract_assign is not supported by "cerastes verify" (decision 0012)
+    q -= 1;
+      ^
+
+"build/s0/probes/r2_pluseq.c", line 23: error #cerastes-unsupported_expression: the operation eok_padd_assign is not supported by "cerastes verify" (decision 0012)
+    p += 1;
+      ^
+
+4 errors detected in the compilation of "build/s0/probes/r2_pluseq.c".
+[rc ]
+=== r2_postinc.c c23
+"build/s0/probes/r2_postinc.c", line 8: error #cerastes-unsupported_expression: an increment or decrement of a pointer is not supported by "cerastes verify" (decision 0012)
+    q++;
+     ^
+
+"build/s0/probes/r2_postinc.c", line 16: error #cerastes-unsupported_expression: an increment or decrement of a pointer is not supported by "cerastes verify" (decision 0012)
+    ++q;
+    ^
+
+"build/s0/probes/r2_postinc.c", line 24: error #cerastes-unsupported_expression: an increment or decrement of a pointer is not supported by "cerastes verify" (decision 0012)
+    q--;
+     ^
+
+"build/s0/probes/r2_postinc.c", line 31: error #cerastes-unsupported_expression: an increment or decrement of a pointer is not supported by "cerastes verify" (decision 0012)
+    p++;
+     ^
+
+"build/s0/probes/r2_postinc.c", line 40: error #cerastes-unsupported_expression: an increment or decrement of a pointer is not supported by "cerastes verify" (decision 0012)
+    (*pp)++;
+         ^
+
+5 errors detected in the compilation of "build/s0/probes/r2_postinc.c".
+[rc ]
+=== r2_postinc.c c++20
+"build/s0/probes/r2_postinc.c", line 8: error #cerastes-unsupported_expression: an increment or decrement of a pointer is not supported by "cerastes verify" (decision 0012)
+    q++;
+     ^
+
+"build/s0/probes/r2_postinc.c", line 16: error #cerastes-unsupported_expression: an increment or decrement of a pointer is not supported by "cerastes verify" (decision 0012)
+    ++q;
+    ^
+
+"build/s0/probes/r2_postinc.c", line 24: error #cerastes-unsupported_expression: an increment or decrement of a pointer is not supported by "cerastes verify" (decision 0012)
+    q--;
+     ^
+
+"build/s0/probes/r2_postinc.c", line 31: error #cerastes-unsupported_expression: an increment or decrement of a pointer is not supported by "cerastes verify" (decision 0012)
+    p++;
+     ^
+
+"build/s0/probes/r2_postinc.c", line 40: error #cerastes-unsupported_expression: an increment or decrement of a pointer is not supported by "cerastes verify" (decision 0012)
+    (*pp)++;
+         ^
+
+5 errors detected in the compilation of "build/s0/probes/r2_postinc.c".
+[rc ]
+=== r2_q343_pass.c c23
+build/s0/probes/r2_q343_pass.c:10: error: lifetime: uses `q` after the object it points to may have ended
+cerastes: error: build/s0/probes/r2_q343_pass.c:16: internal check: Silicon's own check of the precondition of `callee` (cerastes bug: The precondition of method f_callee__0 might not hold. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1))) ==> len(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 0)) == 1 && len(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 1)) == 1 might not hold. (program.vpr@72.3--72.65))
+[rc ]
+=== r2_q343_pass.c c++20
+build/s0/probes/r2_q343_pass.c:10: error: lifetime: uses `q` after the object it points to may have ended
+cerastes: error: build/s0/probes/r2_q343_pass.c:16: internal check: Silicon's own check of the precondition of `callee` (cerastes bug: The precondition of method f_callee__0 might not hold. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1))) ==> len(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 0)) == 1 && len(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 1)) == 1 might not hold. (program.vpr@72.3--72.65))
+[rc ]
+=== r2_q343_return.c c23
+cerastes: error: build/s0/probes/r2_q343_return.c:11: internal check: the pointer a function returns is well-formed (cerastes bug: Assert might fail. Assertion res != null && offset_of(res) < len(block_of(res)) ==> len(member(res, 0)) == 1 && len(member(res, 1)) == 1 might not hold. (program.vpr@62.10--62.268))
+[rc ]
+=== r2_q343_return.c c++20
+cerastes: error: build/s0/probes/r2_q343_return.c:11: internal check: the pointer a function returns is well-formed (cerastes bug: Assert might fail. Assertion res != null && offset_of(res) < len(block_of(res)) ==> len(member(res, 0)) == 1 && len(member(res, 1)) == 1 might not hold. (program.vpr@62.10--62.268))
+[rc ]
+=== r2_range_at_address.c c23
+"build/s0/probes/r2_range_at_address.c", line 5: error #cerastes-unsupported_annotation: "cerastes_owns_range" of something other than a pointer parameter (the result, a global, a member, a loaded pointer or a place: M4.5e2; a part of an array member: M4.5e2, decision 0060 item 1) is not supported by "cerastes verify" (decision 0037)
+      CERASTES_REQUIRES(cerastes_owns_range(&p[1], 2))
+                                           ^
+
+1 error detected in the compilation of "build/s0/probes/r2_range_at_address.c".
+[rc ]
+=== r2_range_at_address.c c++20
+"build/s0/probes/r2_range_at_address.c", line 5: error #cerastes-unsupported_annotation: "cerastes_owns_range" of something other than a pointer parameter (the result, a global, a member, a loaded pointer or a place: M4.5e2; a part of an array member: M4.5e2, decision 0060 item 1) is not supported by "cerastes verify" (decision 0037)
+      CERASTES_REQUIRES(cerastes_owns_range(&p[1], 2))
+                                           ^
+
+1 error detected in the compilation of "build/s0/probes/r2_range_at_address.c".
+[rc ]
+=== r2_range_at_offset.c c23
+"build/s0/probes/r2_range_at_offset.c", line 5: error #cerastes-unsupported_annotation: "cerastes_owns_range" of something other than a pointer parameter (the result, a global, a member, a loaded pointer or a place: M4.5e2; a part of an array member: M4.5e2, decision 0060 item 1) is not supported by "cerastes verify" (decision 0037)
+      CERASTES_REQUIRES(cerastes_owns_range(p + 1, 2))
+                                           ^
+
+1 error detected in the compilation of "build/s0/probes/r2_range_at_offset.c".
+[rc ]
+=== r2_range_at_offset.c c++20
+"build/s0/probes/r2_range_at_offset.c", line 5: error #cerastes-unsupported_annotation: "cerastes_owns_range" of something other than a pointer parameter (the result, a global, a member, a loaded pointer or a place: M4.5e2; a part of an array member: M4.5e2, decision 0060 item 1) is not supported by "cerastes verify" (decision 0037)
+      CERASTES_REQUIRES(cerastes_owns_range(p + 1, 2))
+                                           ^
+
+1 error detected in the compilation of "build/s0/probes/r2_range_at_offset.c".
+[rc ]

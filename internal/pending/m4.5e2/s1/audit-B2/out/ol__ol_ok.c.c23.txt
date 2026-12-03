@@ -1,0 +1,5 @@
+"ol__ol_ok.c", line 14: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+ol__ol_ok.c:20: error: leak: assigning to owning `v` still holds its block

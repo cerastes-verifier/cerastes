@@ -1,0 +1,16 @@
+M4.5e2 session 1, Commit 3: Flips P, the one-past-the-end clause in the permission row of a plain dereference (record 0065 item 3; the owner's answer 447)
+
+The `permission` row of a place reached by dereferencing a pointer value with no bound row before it (`*p`, `p->m`,
+the last step of `p->q->m`, an unnamed object) gains ", or `p` may be one past the end of its object" (the pointer as
+the row spells it; "the pointer" when unnamed), at `deref`, `store`, `cell_write` and the leaf-store loop; keyed on
+the VIR node (question 469). A `p[i]` place (its out-of-bounds row comes first) and a place by name keep their text.
+Position maps only: no assert and no .vpr line changes.
+
+Proof (refs/tmp/e2-fp1 = Commit 2's src with e2-il15's src/vir and src/viper): 0 .vpr differences over 7,708 programs
+and 3,698 VIR cases; 2,849 regenerated maps (7,031 lines) and 562 VIR maps (1,016 lines) changed, every changed line
+explained by the inverse rule (the clause removed, the line equals its baseline); rejections.py identical; the lint
+unchanged and clean over 11,406 files (no rule reads the message); a sample of 200 of the 1,470 programs whose map
+changed (175 tests, 25 doc examples) re-run on the box: 784 passed, 0 failed. Audit round B (e2-jb1) item 8 read the
+diff and re-emitted round A2's 166 programs: holds. The console blocks that quote the message (error-messages.adoc's
+permission example, the tutorial's pointers and structures chapters) and 21 lines of the lint's test maps (message
+text only) follow the new text.

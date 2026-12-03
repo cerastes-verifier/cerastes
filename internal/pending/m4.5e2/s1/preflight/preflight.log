@@ -1,0 +1,166 @@
+
+#### a1_bash_n  (exit 0, 0s)
+$ bashn
+
+
+#### a2_shellcheck  (exit 0, 2s)
+$ shellcheck scripts/bootstrap.sh scripts/box_lane.sh scripts/build_docs.sh scripts/cerastes-fe.sh scripts/check.sh scripts/check_edg_config.sh scripts/check_edg_options.sh scripts/check_vlibc_headers.sh scripts/ci-linux.sh scripts/ci.sh scripts/cpfe.sh scripts/format.sh
+
+
+#### a3_format  (exit 0, 6s)
+$ scripts/format.sh --check
+format.sh: 98 files conform
+
+#### a4_py_compile  (exit 0, 1s)
+$ python3 -m py_compile scripts/check_doc_examples.py scripts/ci_profile.py scripts/edg_tree.py scripts/lint_mutate.py scripts/lint_viper.py scripts/lintcmp.py scripts/mutate.py scripts/object_identity.py scripts/regen_vpr.py scripts/rejections.py scripts/run_tests.py scripts/test_lint_mutate.py scripts/test_lint_viper.py scripts/test_lintcmp.py scripts/test_mutate.py scripts/test_object_identity.py scripts/test_run_tests.py scripts/test_vlibc_contracts.py scripts/test_walker_oracle.py scripts/vlibc_contracts.py scripts/vlibc_tree.py scripts/vprdiff.py scripts/walker_oracle.py
+
+
+#### a5_check_headers  (exit 0, 10s)
+$ python3 scripts/run_tests.py --check-headers
+SKIP  tests/differential/verifast: Unmodified VeriFast originals with //@ annotations and no expect headers; ported to [[cerastes::]] syntax in M4.
+6972 of 6972 headers ok, 0 orphan golden files, 1 skipped
+
+#### a6_doc_examples  (exit 0, 1s)
+$ python3 scripts/check_doc_examples.py
+check_doc_examples: OK: 26 pages, 427 source blocks, 428 example includes, 397 examples, 0 problems
+
+#### a7_vlibc_contracts  (exit 0, 0s)
+$ python3 scripts/vlibc_contracts.py check --include-dir /work/cerastes/third_party/vlibc/include/vlibc --list tests/vlibc/trusted_contracts.txt
+
+
+#### a8_mutate_validate  (exit 0, 5s)
+$ python3 scripts/mutate.py --validate
+mutate: 374 tests, 12864 mutants generated, 860 reviewed equivalents, 1433 in the safe-direction bucket if they survive (8 more files named by the list were generated too)
+
+#### b1_edg_config  (exit 0, 1s)
+$ scripts/check_edg_config.sh
+edg configuration: ok
+
+#### b2_edg_options  (exit 0, 6s)
+$ scripts/check_edg_options.sh
+edg options: 386 options match /work/cerastes/third_party/edg/src/cmd_line.c (compiled into the front end)
+
+#### b3_vlibc_headers  (exit 0, 0s)
+$ scripts/check_vlibc_headers.sh
+check_vlibc_headers.sh: 4 compilations of vlibc's headers as non-system files: no diagnostics
+
+#### c_test_run_tests  (exit 0, 778s)
+$ python3 scripts/test_run_tests.py
+...................................................................................................................................................................................................................................................................................................................................................s....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 1288 tests in 777.667s
+
+OK (skipped=1)
+
+#### c_test_walker_oracle  (exit 0, 21s)
+$ python3 scripts/test_walker_oracle.py
+...................................x...........................................
+----------------------------------------------------------------------
+Ran 79 tests in 19.829s
+
+OK (expected failures=1)
+
+#### c_test_lint_viper  (exit 0, 147s)
+$ python3 scripts/test_lint_viper.py
+..................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 1490 tests in 146.969s
+
+OK
+
+#### c_test_lint_mutate  (exit 0, 0s)
+$ python3 scripts/test_lint_mutate.py
+.................................
+----------------------------------------------------------------------
+Ran 33 tests in 0.150s
+
+OK
+
+#### c_test_lintcmp  (exit 0, 1s)
+$ python3 scripts/test_lintcmp.py
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.490s
+
+OK
+
+#### c_test_mutate  (exit 0, 14s)
+$ python3 scripts/test_mutate.py
+...........................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 299 tests in 14.057s
+
+OK
+
+#### c_test_vlibc_contracts  (exit 0, 0s)
+$ python3 scripts/test_vlibc_contracts.py
+...................s.........................................................ss..........................................................s...
+----------------------------------------------------------------------
+Ran 141 tests in 0.219s
+
+OK (skipped=4)
+
+#### c_test_object_identity  (exit 0, 7s)
+$ python3 scripts/test_object_identity.py
+.............................................
+----------------------------------------------------------------------
+Ran 45 tests in 6.583s
+
+OK
+
+#### d1_vir_generate  (exit 0, 13s)
+$ vir_step
+cerastes-vir-selftest: 3725 lowering cases written to build/vir-selftest, 640 rejection cases checked, 0 problems
+VIR cases: 3725 (>= 3725)
+
+#### d2_vir_lint  (exit 0, 100s)
+$ bash -c python3 scripts/lint_viper.py build/vir-selftest/*.vpr
+lint_viper: 3725 files clean
+
+#### e_walker_oracle  (exit 0, 10s)
+$ python3 scripts/walker_oracle.py
+walker_oracle: 136 goldens, 1924 facts checked, 0 failed; unverifiable by il_display: attribute-entry-not-dumped=6, constant-entry-not-dumped (kind of tconst)=8, constant-entry-not-dumped (kind, value, operand)=1, dependent-type-kind (<tptk_*>)=246, listing-warning-line=2, statement-attribute-name-and-arg-lines=66, statement-attribute-tokens=57, unnamed-type-attribute-owner (the type has no position in il_display)=4; 9.9s
+
+#### f1_build_docs  (exit 0, 9s)
+$ scripts/build_docs.sh
+==> antora doc/local-playbook.yml
+
+#### f2_doc_examples_html  (exit 0, 1s)
+$ python3 scripts/check_doc_examples.py --html build/doc
+check_doc_examples --html: OK: 27 html files, 427 code blocks in a cerastes language, 0 problems
+
+#### g1_edg_tree  (exit 0, 0s)
+$ python3 scripts/edg_tree.py describe --verify-build
+EDG tree: fork third_party/edg @ f0ed5525 (gitlink, clean)
+
+#### g2_vlibc_tree  (exit 0, 0s)
+$ python3 scripts/vlibc_tree.py describe
+vlibc tree: third_party/vlibc @ 6e41fbee (gitlink, clean)
+
+==== SUMMARY (total 1133s)
+a1_bash_n: exit 0 (0s)
+a2_shellcheck: exit 0 (2s)
+a3_format: exit 0 (6s)
+a4_py_compile: exit 0 (1s)
+a5_check_headers: exit 0 (10s)
+a6_doc_examples: exit 0 (1s)
+a7_vlibc_contracts: exit 0 (0s)
+a8_mutate_validate: exit 0 (5s)
+b1_edg_config: exit 0 (1s)
+b2_edg_options: exit 0 (6s)
+b3_vlibc_headers: exit 0 (0s)
+c_test_run_tests: exit 0 (778s)
+c_test_walker_oracle: exit 0 (21s)
+c_test_lint_viper: exit 0 (147s)
+c_test_lint_mutate: exit 0 (0s)
+c_test_lintcmp: exit 0 (1s)
+c_test_mutate: exit 0 (14s)
+c_test_vlibc_contracts: exit 0 (0s)
+c_test_object_identity: exit 0 (7s)
+d1_vir_generate: exit 0 (13s)
+d2_vir_lint: exit 0 (100s)
+e_walker_oracle: exit 0 (10s)
+f1_build_docs: exit 0 (9s)
+f2_doc_examples_html: exit 0 (1s)
+g1_edg_tree: exit 0 (0s)
+g2_vlibc_tree: exit 0 (0s)

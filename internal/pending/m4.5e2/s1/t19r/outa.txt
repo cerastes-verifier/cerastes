@@ -1,0 +1,49 @@
+build/vpr: run 20261202T233519Z-9edd5473, 16 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  tests/memory/ptr_step_owner_alias.c [c23]
+PASS  tests/memory/ptr_step_owner_alias.c [c++20]
+PASS  tests/memory/ptr_step_owner_alias.c [c23] native-ok: clang
+PASS  tests/memory/ptr_step_owner_alias.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_owner_alias.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_step_owner_alias.c [c++20] native-ok: GCC
+PASS  tests/memory/negative/ptr_step_owner_alias_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_owner_alias_wrong.c [c++20]
+PASS  tests/memory/ptr_step_main_alias_loop.c [c23]
+PASS  tests/memory/ptr_step_main_alias_loop.c [c++20]
+PASS  tests/memory/ptr_step_main_alias_loop.c [c23] native-ok: clang
+PASS  tests/memory/ptr_step_main_alias_loop.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_main_alias_loop.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_step_main_alias_loop.c [c++20] native-ok: GCC
+PASS  tests/memory/negative/ptr_step_main_alias_loop_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_main_alias_loop_wrong.c [c++20]
+PASS  tests/memory/ptr_step_main_null_loop.c [c23]
+PASS  tests/memory/ptr_step_main_null_loop.c [c++20]
+PASS  tests/memory/ptr_step_main_null_loop.c [c23] native-ok: clang
+PASS  tests/memory/ptr_step_main_null_loop.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_step_main_null_loop.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_step_main_null_loop.c [c++20] native-ok: GCC
+PASS  tests/memory/negative/ptr_step_main_null_loop_wrong.c [c23]
+PASS  tests/memory/negative/ptr_step_main_null_loop_wrong.c [c++20]
+PASS  tests/memory/ptr_arith_copy_cond.c [c23]
+PASS  tests/memory/ptr_arith_copy_cond.c [c++20]
+PASS  tests/memory/ptr_arith_copy_cond.c [c23] native-ok: clang
+PASS  tests/memory/ptr_arith_copy_cond.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_arith_copy_cond.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_arith_copy_cond.c [c++20] native-ok: GCC
+PASS  tests/memory/negative/ptr_arith_copy_cond_wrong.c [c23]
+PASS  tests/memory/negative/ptr_arith_copy_cond_wrong.c [c++20]
+
+36 passed, 0 failed, 0 skipped, native-ok runs: clang 8, GCC 8
+TOTAL wall 58.5 s
+TIME   56.5 s  tests/memory/negative/ptr_arith_copy_cond_wrong.c
+TIME   55.5 s  tests/memory/ptr_arith_copy_cond.c
+TIME   44.4 s  tests/memory/negative/ptr_step_main_alias_loop_wrong.c
+TIME   40.4 s  tests/memory/ptr_step_main_alias_loop.c
+TIME   34.6 s  tests/memory/ptr_step_main_null_loop.c
+TIME   25.8 s  tests/memory/negative/ptr_step_main_null_loop_wrong.c
+TIME   14.1 s  tests/memory/ptr_step_owner_alias.c
+TIME   13.3 s  tests/memory/negative/ptr_step_owner_alias_wrong.c
+rc=0

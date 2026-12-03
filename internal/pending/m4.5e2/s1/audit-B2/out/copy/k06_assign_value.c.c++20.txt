@@ -1,0 +1,9 @@
+"copy/k06_assign_value.c", line 11: warning #550-D: variable "r" was set but never used
+    struct Q *r = NULL;
+              ^
+
+"copy/k06_assign_value.c", line 12: error #cerastes-unsequenced_calls: the two sides of a struct copy, one with a side effect and the other not a plain variable or pointer, whose order C leaves open: C may call either of them first, and something this expression checks, or evaluates on one path only, depends on only one of them, so a call that does not return could keep it from being checked; write the calls as separate statements (decision 0021)
+    struct Q t = *(r = p - 1);
+               ^
+
+1 error detected in the compilation of "copy/k06_assign_value.c".

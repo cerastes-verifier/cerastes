@@ -1,0 +1,5 @@
+"mg_d.c", line 16: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+mg_d.c:29: error: leak: `main` may return while it still owns an allocation that its `ensures` does not hand back

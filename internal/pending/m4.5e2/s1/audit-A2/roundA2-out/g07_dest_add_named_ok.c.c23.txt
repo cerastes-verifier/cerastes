@@ -1,0 +1,2 @@
+build/audit-A2/g07_dest_add_named_ok.c: verified (3 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+rc=0 time=11s

@@ -1,0 +1,8 @@
+build/audit-A2/g07_dest_add_named_ok.c c23
+build/audit-A2/g07_dest_add_named_ok.c c++20
+build/audit-A2/g08_dest_add_named_bad.c c23
+build/audit-A2/g08_dest_add_named_bad.c c++20
+build/audit-A2/g09_dest_self_bad.c c23
+build/audit-A2/g09_dest_self_bad.c c++20
+build/audit-A2/g10_dest_sub_self_bad.c c23
+build/audit-A2/g10_dest_sub_self_bad.c c++20

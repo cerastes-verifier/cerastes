@@ -1,0 +1,236 @@
+build/vpr: run 20261202T192043Z-cc01a805, 53 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  build/e2-t7/t/global_address_arith_cpp.cpp [c++20]
+PASS  build/e2-t7/t/global_array_reject_expressions.c [c23]
+PASS  build/e2-t7/t/global_array_reject_expressions.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_add_after_free.c [c23]
+PASS  build/e2-t7/t/ptr_arith_add_after_free.c [c++20]
+FAIL  build/e2-t7/t/ptr_arith_add_array.c [c23]
+      expected verified, but verification errors were reported:
+        overflow @ L64: build/e2-t7/t/ptr_arith_add_array.c:64: error: overflow: signed `int` addition may overflow
+      --- output ---
+      build/e2-t7/t/ptr_arith_add_array.c:64: error: overflow: signed `int` addition may overflow
+FAIL  build/e2-t7/t/ptr_arith_add_array.c [c++20]
+      expected verified, but verification errors were reported:
+        overflow @ L64: build/e2-t7/t/ptr_arith_add_array.c:64: error: overflow: signed `int` addition may overflow
+      --- output ---
+      build/e2-t7/t/ptr_arith_add_array.c:64: error: overflow: signed `int` addition may overflow
+PASS  build/e2-t7/t/ptr_arith_add_array.c [c23] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_add_array.c [c23] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_add_array.c [c++20] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_add_array.c [c++20] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_add_bounds.c [c23]
+PASS  build/e2-t7/t/ptr_arith_add_bounds.c [c++20]
+FAIL  build/e2-t7/t/ptr_arith_add_null.c [c23]
+      unexpected error: lifetime @ L10: build/e2-t7/t/ptr_arith_add_null.c:10: error: lifetime: uses `p` after the object it points to may have ended
+      --- output ---
+      build/e2-t7/t/ptr_arith_add_null.c:10: error: lifetime: uses `p` after the object it points to may have ended
+      build/e2-t7/t/ptr_arith_add_null.c:10: error: null-dereference: adds to `p`, which may be null
+FAIL  build/e2-t7/t/ptr_arith_add_null.c [c++20]
+      unexpected error: lifetime @ L10: build/e2-t7/t/ptr_arith_add_null.c:10: error: lifetime: uses `p` after the object it points to may have ended
+      --- output ---
+      build/e2-t7/t/ptr_arith_add_null.c:10: error: lifetime: uses `p` after the object it points to may have ended
+      build/e2-t7/t/ptr_arith_add_null.c:10: error: null-dereference: adds to `p`, which may be null
+PASS  build/e2-t7/t/ptr_arith_add_param.c [c23]
+PASS  build/e2-t7/t/ptr_arith_add_param.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_add_param.c [c23] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_add_param.c [c23] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_add_param.c [c++20] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_add_param.c [c++20] native-ok: GCC
+FAIL  build/e2-t7/t/ptr_arith_add_param_past.c [c23]
+      unexpected error: overflow @ L10: build/e2-t7/t/ptr_arith_add_param_past.c:10: error: overflow: signed `int` addition may overflow
+      --- output ---
+      build/e2-t7/t/ptr_arith_add_param_past.c:10: error: overflow: signed `int` addition may overflow
+      build/e2-t7/t/ptr_arith_add_param_past.c:14: error: out-of-bounds: forms `p + i` beyond one past the end of the object `p` points into
+      build/e2-t7/t/ptr_arith_add_param_past.c:23: error: out-of-bounds: forms `m[i] + j` beyond one past the end of `m[i]`
+FAIL  build/e2-t7/t/ptr_arith_add_param_past.c [c++20]
+      unexpected error: overflow @ L10: build/e2-t7/t/ptr_arith_add_param_past.c:10: error: overflow: signed `int` addition may overflow
+      --- output ---
+      build/e2-t7/t/ptr_arith_add_param_past.c:10: error: overflow: signed `int` addition may overflow
+      build/e2-t7/t/ptr_arith_add_param_past.c:14: error: out-of-bounds: forms `p + i` beyond one past the end of the object `p` points into
+      build/e2-t7/t/ptr_arith_add_param_past.c:23: error: out-of-bounds: forms `m[i] + j` beyond one past the end of `m[i]`
+PASS  build/e2-t7/t/ptr_arith_addr_of_deref.c [c23]
+PASS  build/e2-t7/t/ptr_arith_addr_of_deref.c [c23] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_addr_of_deref.c [c23] native-ok: GCC
+FAIL  build/e2-t7/t/ptr_arith_addr_of_deref_past.c [c23]
+      unexpected error: overflow @ L10: build/e2-t7/t/ptr_arith_addr_of_deref_past.c:10: error: overflow: signed `int` addition may overflow
+      --- output ---
+      build/e2-t7/t/ptr_arith_addr_of_deref_past.c:10: error: overflow: signed `int` addition may overflow
+      build/e2-t7/t/ptr_arith_addr_of_deref_past.c:14: error: out-of-bounds: forms `p + i` beyond one past the end of the object `p` points into
+PASS  build/e2-t7/t/ptr_arith_call_interior.c [c23]
+PASS  build/e2-t7/t/ptr_arith_call_interior.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_call_interior.c [c23] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_call_interior.c [c23] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_call_interior.c [c++20] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_call_interior.c [c++20] native-ok: GCC
+FAIL  build/e2-t7/t/ptr_arith_deref_add_one_past.c [c23]
+      unexpected error: permission @ L13: build/e2-t7/t/ptr_arith_deref_add_one_past.c:13: error: permission: reads `*(p + n)` without owning it: the object it points to may have ended
+      --- output ---
+      build/e2-t7/t/ptr_arith_deref_add_one_past.c:13: error: out-of-bounds: reads `*(p + n)` outside the object `p` points into
+      build/e2-t7/t/ptr_arith_deref_add_one_past.c:13: error: permission: reads `*(p + n)` without owning it: the object it points to may have ended
+      build/e2-t7/t/ptr_arith_deref_add_one_past.c:21: error: unsequenced: modifies `a[0]` and accesses `*(q - 1)` with no sequence point between, and they may be one object
+FAIL  build/e2-t7/t/ptr_arith_deref_add_one_past.c [c++20]
+      unexpected error: permission @ L13: build/e2-t7/t/ptr_arith_deref_add_one_past.c:13: error: permission: reads `*(p + n)` without owning it: the object it points to may have ended
+      --- output ---
+      build/e2-t7/t/ptr_arith_deref_add_one_past.c:13: error: out-of-bounds: reads `*(p + n)` outside the object `p` points into
+      build/e2-t7/t/ptr_arith_deref_add_one_past.c:13: error: permission: reads `*(p + n)` without owning it: the object it points to may have ended
+      build/e2-t7/t/ptr_arith_deref_add_one_past.c:21: error: unsequenced: modifies `a[0]` and accesses `*(q - 1)` with no sequence point between, and they may be one object
+PASS  build/e2-t7/t/ptr_arith_deref_forms.c [c23]
+PASS  build/e2-t7/t/ptr_arith_deref_forms.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_deref_forms.c [c23] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_deref_forms.c [c23] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_deref_forms.c [c++20] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_deref_forms.c [c++20] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_deref_one_past_pointer.c [c23]
+PASS  build/e2-t7/t/ptr_arith_deref_one_past_pointer.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_diff.c [c23]
+PASS  build/e2-t7/t/ptr_arith_diff.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_diff.c [c23] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_diff.c [c23] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_diff.c [c++20] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_diff.c [c++20] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_diff_two_objects.c [c23]
+PASS  build/e2-t7/t/ptr_arith_diff_two_objects.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_global.c [c23]
+PASS  build/e2-t7/t/ptr_arith_global.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_global.c [c23] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_global.c [c23] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_global.c [c++20] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_global.c [c++20] native-ok: GCC
+FAIL  build/e2-t7/t/ptr_arith_global_add_past_end.c [c23]
+      a front-end diagnostic in a run that reached Silicon (a warning is unexpected output; tests are warning-free): "build/e2-t7/t/ptr_arith_global_add_past_end.c", line 19: warning #170-D: pointer points outside of underlying object
+      --- output ---
+      build/e2-t7/t/ptr_arith_global_add_past_end.c:14: error: out-of-bounds: forms `g + i` beyond one past the end of `g`
+      build/e2-t7/t/ptr_arith_global_add_past_end.c:19: error: out-of-bounds: forms `g + 5` beyond one past the end of `g`
+      "build/e2-t7/t/ptr_arith_global_add_past_end.c", line 19: warning #170-D: pointer points outside of underlying object
+          return g + 5;  // <- here
+                   ^
+      
+FAIL  build/e2-t7/t/ptr_arith_global_add_past_end.c [c++20]
+      a front-end diagnostic in a run that reached Silicon (a warning is unexpected output; tests are warning-free): "build/e2-t7/t/ptr_arith_global_add_past_end.c", line 19: warning #170-D: pointer points outside of underlying object
+      --- output ---
+      build/e2-t7/t/ptr_arith_global_add_past_end.c:14: error: out-of-bounds: forms `g + i` beyond one past the end of `g`
+      build/e2-t7/t/ptr_arith_global_add_past_end.c:19: error: out-of-bounds: forms `g + 5` beyond one past the end of `g`
+      "build/e2-t7/t/ptr_arith_global_add_past_end.c", line 19: warning #170-D: pointer points outside of underlying object
+          return g + 5;  // <- here
+                   ^
+      
+PASS  build/e2-t7/t/ptr_arith_global_past_eq_other.c [c23]
+PASS  build/e2-t7/t/ptr_arith_heap_one_past.c [c23]
+PASS  build/e2-t7/t/ptr_arith_heap_one_past.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_heap_one_past.c [c23] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_heap_one_past.c [c23] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_heap_one_past.c [c++20] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_heap_one_past.c [c++20] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_member_address.c [c23]
+PASS  build/e2-t7/t/ptr_arith_member_address.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_member_address.c [c23] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_member_address.c [c23] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_member_address.c [c++20] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_member_address.c [c++20] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_member_past_eq_other.c [c23]
+PASS  build/e2-t7/t/ptr_arith_member_past_eq_other.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_null_param.c [c23]
+PASS  build/e2-t7/t/ptr_arith_null_param.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_null_param.c [c23] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_null_param.c [c23] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_null_param.c [c++20] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_null_param.c [c++20] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_operand_types.c [c23]
+PASS  build/e2-t7/t/ptr_arith_operand_types.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_operand_types.c [c23] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_operand_types.c [c23] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_operand_types.c [c++20] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_operand_types.c [c++20] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_order.c [c23]
+PASS  build/e2-t7/t/ptr_arith_order.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_order.c [c23] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_order.c [c23] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_order.c [c++20] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_order.c [c++20] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_order_two_objects.c [c23]
+PASS  build/e2-t7/t/ptr_arith_order_two_objects.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_reject_addr_of_deref.cpp [c++20]
+PASS  build/e2-t7/t/ptr_arith_reject_folded.c [c23]
+PASS  build/e2-t7/t/ptr_arith_reject_folded.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_reject_int_minus_ptr.c [c23]
+PASS  build/e2-t7/t/ptr_arith_reject_int_minus_ptr.cpp [c++20]
+PASS  build/e2-t7/t/ptr_arith_reject_pointee.c [c23]
+PASS  build/e2-t7/t/ptr_arith_reject_pointee_add.c [c23]
+PASS  build/e2-t7/t/ptr_arith_reject_pointee_add.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_reject_pure_arg.c [c23]
+PASS  build/e2-t7/t/ptr_arith_reject_pure_arg.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_reject_row_add.c [c23]
+PASS  build/e2-t7/t/ptr_arith_reject_row_add.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_reject_shapes.c [c23]
+PASS  build/e2-t7/t/ptr_arith_reject_shapes.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_struct_elem.c [c23]
+PASS  build/e2-t7/t/ptr_arith_struct_elem.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_struct_elem.c [c23] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_struct_elem.c [c23] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_struct_elem.c [c++20] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_struct_elem.c [c++20] native-ok: GCC
+FAIL  build/e2-t7/t/ptr_arith_struct_elem_past_end.c [c23]
+      unexpected error: permission @ L17: build/e2-t7/t/ptr_arith_struct_elem_past_end.c:17: error: permission: reads `(p + i)->x` without owning it: the object it points to may have ended
+      --- output ---
+      build/e2-t7/t/ptr_arith_struct_elem_past_end.c:17: error: out-of-bounds: reads `*(p + i)` outside the object `p` points into
+      build/e2-t7/t/ptr_arith_struct_elem_past_end.c:17: error: permission: reads `(p + i)->x` without owning it: the object it points to may have ended
+FAIL  build/e2-t7/t/ptr_arith_struct_elem_past_end.c [c++20]
+      unexpected error: permission @ L17: build/e2-t7/t/ptr_arith_struct_elem_past_end.c:17: error: permission: reads `(p + i)->x` without owning it: the object it points to may have ended
+      --- output ---
+      build/e2-t7/t/ptr_arith_struct_elem_past_end.c:17: error: out-of-bounds: reads `*(p + i)` outside the object `p` points into
+      build/e2-t7/t/ptr_arith_struct_elem_past_end.c:17: error: permission: reads `(p + i)->x` without owning it: the object it points to may have ended
+PASS  build/e2-t7/t/ptr_arith_sub.c [c23]
+PASS  build/e2-t7/t/ptr_arith_sub.c [c++20]
+PASS  build/e2-t7/t/ptr_arith_sub.c [c23] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_sub.c [c23] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_sub.c [c++20] native-ok: clang
+PASS  build/e2-t7/t/ptr_arith_sub.c [c++20] native-ok: GCC
+PASS  build/e2-t7/t/ptr_arith_sub_before_start.c [c23]
+PASS  build/e2-t7/t/ptr_arith_sub_before_start.c [c++20]
+
+115 passed, 13 failed, 0 skipped, native-ok runs: clang 27, GCC 27
+TOTAL wall 78.5 s
+TIME   19.9 s  build/e2-t7/t/ptr_arith_struct_elem.c
+TIME   19.8 s  build/e2-t7/t/ptr_arith_diff_two_objects.c
+TIME   18.8 s  build/e2-t7/t/ptr_arith_order_two_objects.c
+TIME   18.2 s  build/e2-t7/t/ptr_arith_struct_elem_past_end.c
+TIME   17.5 s  build/e2-t7/t/ptr_arith_diff.c
+TIME   17.2 s  build/e2-t7/t/ptr_arith_sub_before_start.c
+TIME   17.2 s  build/e2-t7/t/ptr_arith_deref_forms.c
+TIME   16.8 s  build/e2-t7/t/ptr_arith_deref_add_one_past.c
+TIME   16.4 s  build/e2-t7/t/ptr_arith_call_interior.c
+TIME   16.1 s  build/e2-t7/t/ptr_arith_operand_types.c
+TIME   16.1 s  build/e2-t7/t/ptr_arith_order.c
+TIME   16.1 s  build/e2-t7/t/ptr_arith_add_param.c
+TIME   15.5 s  build/e2-t7/t/ptr_arith_add_bounds.c
+TIME   15.3 s  build/e2-t7/t/ptr_arith_add_array.c
+TIME   15.3 s  build/e2-t7/t/ptr_arith_null_param.c
+TIME   15.3 s  build/e2-t7/t/ptr_arith_deref_one_past_pointer.c
+TIME   14.9 s  build/e2-t7/t/ptr_arith_global.c
+TIME   14.9 s  build/e2-t7/t/ptr_arith_sub.c
+TIME   14.3 s  build/e2-t7/t/ptr_arith_add_param_past.c
+TIME   13.9 s  build/e2-t7/t/ptr_arith_global_add_past_end.c
+TIME   11.4 s  build/e2-t7/t/ptr_arith_member_past_eq_other.c
+TIME   11.2 s  build/e2-t7/t/ptr_arith_heap_one_past.c
+TIME   11.2 s  build/e2-t7/t/ptr_arith_member_address.c
+TIME    9.5 s  build/e2-t7/t/ptr_arith_add_after_free.c
+TIME    8.5 s  build/e2-t7/t/ptr_arith_add_null.c
+TIME    7.3 s  build/e2-t7/t/ptr_arith_addr_of_deref_past.c
+TIME    7.3 s  build/e2-t7/t/ptr_arith_addr_of_deref.c
+TIME    6.1 s  build/e2-t7/t/ptr_arith_global_past_eq_other.c
+TIME    0.2 s  build/e2-t7/t/global_array_reject_expressions.c
+TIME    0.1 s  build/e2-t7/t/ptr_arith_reject_shapes.c
+TIME    0.1 s  build/e2-t7/t/ptr_arith_reject_pointee_add.c
+TIME    0.1 s  build/e2-t7/t/ptr_arith_reject_pointee.c
+TIME    0.0 s  build/e2-t7/t/ptr_arith_reject_int_minus_ptr.cpp
+TIME    0.0 s  build/e2-t7/t/ptr_arith_reject_row_add.c
+TIME    0.0 s  build/e2-t7/t/ptr_arith_reject_folded.c
+TIME    0.0 s  build/e2-t7/t/ptr_arith_reject_pure_arg.c
+TIME    0.0 s  build/e2-t7/t/global_address_arith_cpp.cpp
+TIME    0.0 s  build/e2-t7/t/ptr_arith_reject_addr_of_deref.cpp
+TIME    0.0 s  build/e2-t7/t/ptr_arith_reject_int_minus_ptr.c
+rc=1

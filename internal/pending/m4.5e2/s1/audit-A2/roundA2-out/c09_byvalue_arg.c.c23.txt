@@ -1,0 +1,2 @@
+build/audit-A2/c09_byvalue_arg.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+rc=0 time=13s

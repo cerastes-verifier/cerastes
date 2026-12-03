@@ -1,0 +1,15 @@
+aa1469078ea236105ae3cf3144f5f195  scripts/lint_viper.py
+corpus build/e2-jb2/e2-jb2-regen: files 7784; base 0 problem lines, new 0; new-not-in-base 0; gone 0 (none); files newly refused 0; files newly clean 0
+corpus build/e2-jb2/e2-jb2-vir: files 3725; base 0 problem lines, new 0; new-not-in-base 0; gone 0 (none); files newly refused 0; files newly clean 0
+lintcmp: TOTAL files 11509, newly refused files 0, new-not-in-base lines 0, gone lines 0
+lint_viper: 7784 files clean (run 20261202T213645Z-b6697f49)
+lint_viper: 3725 files clean
+----------------------------------------------------------------------
+Ran 1490 tests in 145.600s
+
+OK
+
+OK
+
+OK
+box_lane: run 726s

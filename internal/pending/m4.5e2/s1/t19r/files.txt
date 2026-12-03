@@ -1,0 +1,12 @@
+negative/ptr_arith_copy_cond_wrong.c
+negative/ptr_step_global_alias_loop_wrong.c
+negative/ptr_step_main_alias_loop_wrong.c
+negative/ptr_step_main_null_loop_wrong.c
+negative/ptr_step_member_alias_loop_wrong.c
+negative/ptr_step_owner_alias_wrong.c
+ptr_arith_copy_cond.c
+ptr_step_global_alias_loop.c
+ptr_step_main_alias_loop.c
+ptr_step_main_null_loop.c
+ptr_step_member_alias_loop.c
+ptr_step_owner_alias.c

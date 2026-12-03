@@ -1,106 +1,103 @@
-# Handoff after the planning of M4.5e2 (2026-12-02) — an EXECUTION session of M4.5e2 is next (session 1: Step 0, Parts A and B)
+# Handoff after M4.5e2 session 1 (2026-12-02/03) — session 2 of M4.5e2 is next (Step 0, Part X, then Part C)
 
 The next session reads this file after `CLAUDE.md`. **It is an execution session**, started with
 `claude --agent orchestrator --model opus --effort xhigh` and the first message
-`M4.5e2 (.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md)`. The plan holds everything that is
-specific to it: the ensemble, the method, the box rule and the test budget, the survey facts, the rule text of
-record 0065 (which the session files before any code), the parts with their owners and proofs, the Flips and
-each agent's briefing. `internal/status.md` has the planning's entry first, then Part W's. This file adds what a
-cold start would otherwise have to rediscover, and holds only what is live (owner, 2026-10-26).
+`M4.5e2, session 2, from Part X (.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md)`. The plan holds
+everything specific to the row: the ensemble, the method, the box rule and the test budget, the survey facts,
+the parts with their owners and proofs, the Flips and each agent's briefing. **Record 0065 exists now**
+(`internal/decisions/0065-pointer-arithmetic-and-heap-arrays.md`): it is the plan's section 7 as filed and
+amended by session 1, accepted for items 2 to 6 and 18 as built. Where the record and the plan's section 7
+differ, the record is newer. `internal/status.md` has session 1's entry first. This file adds what a cold start
+would otherwise have to rediscover, and holds only what is live (owner, 2026-10-26).
 
-**What the session needs here:** §1, §2, the rules of §4 and §6, and §8's standing answers and last subsection.
-§3 holds the notes of later sessions; the notes M4.5e2 consumes are in its plan's section 15.
+**What session 2 needs here:** §1, §2, the rules of §4 and §6, §3's first block ("M4.5e2's later sessions"),
+and §8's standing answers, its subsection of questions settled in session 1 (468 to 486) and its last
+subsection.
 
-**Consolidated on 2026-12-02, at M4.5e2's planning and at the owner's request** (it had grown to 3,059 lines; it has about 1,650 now):
-§3 was regrouped by the session that consumes each note, and the notes of finished sessions and the ones
-M4.5e2's plan consumes were taken out; §8's answered questions 287 to 443 became a digest; the head, §1 and §2
-were rewritten; §4.2 lost its table of finished sub-sessions and M4.5e2's brief (the plan replaces it). **The file
-as it stood before is `git show 9b785a0a:internal/handoff.md`**, with the owner's answers to questions 438 to 443
-written inline. Older states: `git show 840576e6:internal/handoff.md` (before the re-plan of M4),
-`git show 2e622c8f:internal/handoff.md` (before the planning of 2026-12-01), `git show 2430529:internal/handoff.md`
-(the narrative of M4.5b1 to d2's splits; questions 65 to 187). It was consolidated before at the plannings of
-M4.5d2b2b, d2b2c, e1, e1b, e1c, e1d, e1e, e1e2 and its continuation (2026-11-09 to 2026-11-25). Each note keeps
-its origin in brackets. Session plans approved from M4.5b1a on are in `.claude/plans/`; the notes a session
-consumes move into its plan's "Inputs".
+**Consolidated on 2026-12-02, at M4.5e2's planning and at the owner's request** (it had grown to 3,059 lines):
+§3 was regrouped by the session that consumes each note; §8's answered questions 287 to 443 became a digest.
+**The file as it stood before that is `git show 9b785a0a:internal/handoff.md`**, with the owner's answers to
+questions 438 to 443 written inline; the file at the planning's close is `git show b9a35f5c:internal/handoff.md`,
+with the owner's inline answers to 450 to 465. Older states: `git show 840576e6:internal/handoff.md` (before the
+re-plan of M4), `git show 2e622c8f:internal/handoff.md` (before the planning of 2026-12-01),
+`git show 2430529:internal/handoff.md` (the narrative of M4.5b1 to d2's splits; questions 65 to 187). Each note
+keeps its origin in brackets. Session plans approved from M4.5b1a on are in `.claude/plans/`.
 
 ## 1. State
 
-- **Git.** `origin/main` is `c84e5c12` (the re-plan's commit, after PR #40's merge) and is an ancestor of local
-  `main`, which is **twelve commits ahead** (`git log origin/main..main`): the local commits that the merge
-  `8ae0d0f2` brought together (`2e622c8f`, `f8c6e4c2`, `840576e6`, `a77c2b3e` and `8a323319`, the owner's inline
-  answers to questions 421 to 428), that merge, Part W's four commits (`352bd50c` the type witness, `2a7f2463`
-  question 429's re-pointed diagnostics, `b573ca98` the close, `d3438ec6` its corrections; the branch
-  `m4.5e1e2f-arrays-of-structures` is the same commit), `9b785a0a` (the owner's inline answers to questions 438 to
-  443, as written) and the planning commit of M4.5e2 (the plan, this file, `status.md`, `plan.md`). A push is a
-  fast-forward. Nothing is pushed. The branch `m4.5e2-s1` and the worktree `.claude/worktrees/m4.5e2-s1` (source
-  only) were made from the planning commit for the first session.
-- **The tree:** the full check passed on the box on Part W's tree (`CERASTES_LONG=1 CERASTES_JOBS=32`,
-  2026-12-02 02:01 to 03:15 UTC: 18,577 tests passed, 0 failed, 12 skipped, the long tier included; 7,643
-  regenerated files and 3,644 VIR self-test files lint clean; tree `69b92060`, which is `2a7f2463`'s but for
-  record 0064's text). Every later commit changes only `internal/`, `plan.md` and `.claude/`. On macOS no full
-  check ran; Part W's six new test files passed there once.
-- **Built:** everything in `plan.md`'s Done table, M4.5e1e2 last (record 0064: arrays of structures and arrays
-  of arrays through two dimensions in every storage, three dimensions for automatic locals and for a parameter
-  that takes matrices, the lint step with the type witness). **No wrong program that verifies is known.** The
-  lint has three admissions found by Part W's audits, each equal to the lint before Part W and pinned as a
-  test (questions 439, 438 and 440: S9's).
-- **Planned, not started: M4.5e2** (`.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md`, approved
-  2026-12-02). One plan for every session of the row: **five expected, six to seven likely** (the owner,
-  question 446, after the surveys sized it at two and a half times `plan.md`'s old figure). Order: pointer
-  arithmetic first (Parts A values in code, B updates, X question 343's row, C annotations, D loops, E global
-  initializers), then heap arrays (H1 scalars, H2 structures, H3 counted ownership, H4 `realloc` and the sized
-  and aligned forms). **Record 0065 does not exist yet:** the first session files it from the plan's section 7
-  (the owner, question 444). Three changes to existing programs' Viper or maps are pre-approved, each its own
-  commit: Flips P (the `*p` row's message), Flips X (question 343's row) and Flips D1 (question 237's range
-  place).
-- **The order after it** (`plan.md`, "The order of what is left"): M4.5f1, f2, f3; M4.6; M4.7; M4.5e3 (was Part
-  F); M4.5e4 (was Parts G and M); S10, the security evaluation; M4.8. M4.5e1f and S9 run at any time.
-- **Sessions used against planned** (`plan.md`, "Against depth", rule 3): M4.5e2 has used none of five. Each
-  status entry reports the figure; at the close of a tenth session the owner is asked.
-- **The Viper lint** (`scripts/lint_viper.py`; record 0064 item 17): everything listed for it is the lint
-  session S9's (`plan.md`'s row, with questions 438 to 442, which the owner confirmed on 2026-12-02). S9 has
-  taken in more than ten forms, so it is planned again before it runs. M4.5e2 adds rules for its own new text
-  and loosens no amount, guard, kept-flag or offset-zero rule.
-- **The ensemble** (the owner, 2026-12-01 and question 445): the orchestrator and the soundness-auditor are
-  **Opus at `xhigh`**; four Sonnet agents may be alive at once, the fourth a lint-owner (a `test-mutator`
-  instance that holds `scripts/lint_viper.py`); the advisor as before, its calls batched.
-- **The box rule** (the owner, 2026-12-01; the plan's section 4): outside 21:00 to 05:00 UTC (16:00 to 24:00 US
-  Eastern) everything a session runs on `clang4.cpp.al` together uses at most 24 jobs; inside that window
-  there is no cap. It was given "for the rest of the week": through Sunday 2026-12-06; a later session keeps
-  the cap until the owner says otherwise. `scripts/box_lane.sh` enforces it per lane (`quota capped|window`).
-- **The box:** six lanes `~/cerastes-e1e2/{base,il,edg,work,lint,audit}`, each a container with its own clean
-  checkout of a Part W snapshot; their `build/e1e2f-*` directories hold Part W's corpora, probes and audit
-  reports. M4.5e2 reuses the six lanes (its plan's Step 0 ships its own base to each). The check lane
-  `~/cerastes-s8/p-ubuntu-26.04` is detached at `09f4922d` (tree `69b92060`). The box's own clock reads UTC+1.
-- **CI:** recorded only (question 176, the owner's). **vlibc** `6e41fbe` (the working clone is
-  `~/Documents/cerastes/vlibc`; Part H4 of M4.5e2 changes its header), **vlibm** `1e6982e`, the website and
-  **the EDG pin** `f0ed5525af` are unchanged.
+- **Git.** Local `main` is `b9a35f5c` (the owner's inline answers to 450 to 465, on top of the planning commit
+  `da4264a8`, which the owner pushed: `origin/main` is `da4264a8`, and `b9a35f5c` is local, not pushed). **The branch `m4.5e2-s1` holds session 1's work, five
+  commits on top of `b9a35f5c`:** `b1344a78` (record 0065 filed), `10c2f460` (Part A), `fbe80ecf` (Flips P),
+  `f9774f1b` (Part B) and the close-out commit, the branch's tip (status, this file, `internal/pending/m4.5e2/s1/`). Merging it
+  into `main` is a fast-forward. Nothing is pushed. **The branch `m4.5e2-s2` and the worktree
+  `.claude/worktrees/m4.5e2-s2` were made from that tip for session 2** (source only: the submodules need
+  `git submodule update --init --recursive --reference` against the main checkout's stores, as session 1 did).
+- **The tree:** the full check passed on the box on Commit 4 `f9774f1b` (`CERASTES_LONG=1 CERASTES_JOBS=32`, 2026-12-03 00:24 to
+  01:38 UTC: 18,978 tests passed, 0 failed, 12 skipped, the long tier included; 7,808 regenerated files and 3,725 VIR
+  self-test files lint clean). The close-out commit changes only `internal/` and `plan.md`. On macOS no full check
+  ran; the session's 152 new or changed test files passed there once (412 runs, 0 failed).
+- **Built:** everything in `plan.md`'s Done table, and of M4.5e2 (record 0065):
+  - **items 2 to 5, pointer arithmetic in code:** `p + i`, `p - i`, `*(p ± i)`, `p - q` and the four orderings, with their rows. VIR gains `ElemAddr`'s form and `PtrDiff`.
+  - **item 3, Flips P:** the `permission` row of a plain dereference says the pointer may be one past the end.
+  - **item 6, the updates:** `p++` and its kin and `p += i`, `p -= i` on every pointer place the encoder writes. `*p++ = v`.
+
+  In annotations every form is still rejected. That is Part C's: the gate `kPointerArithmetic` reads
+  `!cx_.contract && !cx_.annotation`. **No wrong program that verifies is known**, after four audit rounds
+  (A, A2, B and B2).
+- **Not built, in the plan's order:** X (question 343's explicit row, Flips X, its own commit), C (annotations:
+  pointer arithmetic, differences and orderings in contracts and invariants, a range atom at `p + k`, an element
+  atom, the `forall` bases), D (loops that assign a range parameter, Flips D1; walking pointers; `cerastes_old`
+  in invariants; the insertion sort), E (an address with an offset as a global initializer), H1 to H4 (the
+  heap). Sessions by the plan's section 9: **(2)** X, C; **(3)** D, E; **(4)** H1; **(5)** H2, H3; **(6)** H4.
+- **Sessions used against planned** (`plan.md`, "Against depth", rule 3): **1 of 5** (likely 6 to 7).
+- **The Viper lint** is unchanged since Part W (`scripts/lint_viper.py`, md5 `aa1469078ea236105ae3cf3144f5f195`):
+  every row of Parts A and B lints clean on its real text. The lint's test data gained `scripts/testdata/part_a/`
+  and Flips P's 21 lines. What this session found for S9 is in `plan.md`'s S9 row (a structure copy through a
+  pointer local or a comma, lint-refused; a `?:` copy source that lints clean only because its base is opaque to
+  the lint; a global array of `int` beside a structure with an array member; a dropped row the lint does not
+  notice).
+- **The ensemble, the box rule and the method** are the plan's (sections 2 to 4), unchanged. **The box rule**
+  (outside 21:00 to 05:00 UTC everything together uses at most 24 jobs; no cap inside) was given "for the rest of
+  the week", through Sunday 2026-12-06; a later session keeps the cap until the owner says otherwise.
+  `scripts/box_lane.sh quota capped|window` switches the per-lane table (`build/m4.5e2/box.env` in the session
+  worktree has the lane variables; session 2 writes its own).
+- **The box:** the six lanes `~/cerastes-e1e2/{base,il,edg,work,lint,audit}` (containers `cerastes-e1e2-<lane>`,
+  image `cerastes-e1d:26.04`) are live; session 2's Step 0 ships its own base to each. Session 1's outputs in the
+  lanes (`build/e2-*`) and its bundles were removed at its close; the lanes keep their checkouts, each clean (base `b9a35f5c`, il `42b17e39`, edg `f91ade10`, work `f9774f1b`, lint
+  `16a15583`, audit `54578a0a`). **The full check's container is
+  `cerastes-fullcheck-ubuntu-26.04`** (the owner asked for a descriptive name; it replaced
+  `cerastes-s8-ubuntu-26.04`, which the owner removed on 2026-12-02) over `~/cerastes-s8/p-ubuntu-26.04`. The
+  box's quota: 146 GB used after the owner's cleanup of 2026-12-02 (it had reached 298 GB of 290 GB soft).
+  The box's own clock reads UTC+1.
+- **CI:** recorded only (question 176, the owner's). **vlibc** `6e41fbe` (Part H4 changes its header), **vlibm**
+  `1e6982e`, the website and **the EDG pin** `f0ed5525af` are unchanged.
 
 ## 2. Owner steps
 
-1. **Push local `main`** (twelve commits ahead of `origin/main`, a fast-forward: Part W, your answers, the
-   planning). Never reset or
-   rebase. **If the git client auto-stashes on a merge or a pull, commit or discard any edit in the main
+1. **Merge `m4.5e2-s1` into `main` and push** (a fast-forward of five commits on `b9a35f5c`). Never reset or
+   rebase. **Your typo fix in the main checkout's `internal/handoff.md`** ("problematic" in §8, uncommitted there)
+   **is carried in the branch:** discard the local edit (`git checkout -- internal/handoff.md` in the main
+   checkout) before the merge, or the merge stops on it. **If the git client auto-stashes on a merge or a pull, commit or discard any edit in the main
    checkout first:** an earlier auto-stash silently dropped a section of this file.
-2. **Start the first execution session of M4.5e2:** `claude --agent orchestrator --model opus --effort xhigh`,
-   first message `M4.5e2 (.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md)`. A session started near
-   17:00 UTC has its last eight hours inside the box's uncapped window.
-3. **Review, when convenient, the planner's defaults 450 to 465** (§8's last subsections; none blocks the
-   session, each is fail closed): an answer is written inline under the question, as before.
-4. **Say when the box rule ends or changes** (assumed through 2026-12-06 and kept afterwards until told
+2. **Start session 2 of M4.5e2:** `claude --agent orchestrator --model opus --effort xhigh` in the worktree
+   `.claude/worktrees/m4.5e2-s2`, first message
+   `M4.5e2, session 2, from Part X (.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md)`. A session
+   started near 17:00 UTC has its last eight hours inside the box's uncapped window.
+3. **Answer, when convenient, the four questions of §8's last subsection** (453, 454, 460, 462), written out in
+   full with their options as you asked on 2026-12-02. None blocks session 2; 460 is needed before session 3
+   (Part D), 453 and 454 before session 4 (Part H1). Each is fail closed either way and has a recommended default.
+4. **Review, when convenient, the questions settled with the advisor in session 1** (468 to 486, §8); each
+   stands unless you write otherwise.
+5. **Run, if you agree, `internal/pending/m4.5e2/s1/cleanup.sh`** (a dry run by default; `--run` to act;
+   `--optional` adds S8's CI rehearsal profiles). It removes, by explicit path and name, what earlier sessions
+   left and no later session needs: ten worktrees and four merged branches of M4.5e1e2, 810 temporary refs, seven
+   Docker containers whose directories are gone, an unused image, old bundles and about 25 GB of M4.5e1e2's lane
+   outputs on the box. It saves the two uncommitted files of `.claude/worktrees/m4.5e1e2c-e` as a diff before
+   removing it. Nothing live is touched.
+6. **Say when the box rule ends or changes** (assumed through 2026-12-06 and kept afterwards until told
    otherwise).
-5. **Remove, when convenient** (none of it is needed by the next session):
-   - the branch `m4.5e1e2f-arrays-of-structures` once `main` is pushed (it is the same commit as `d3438ec6`), its
-     worktree `.claude/worktrees/m4.5e1e2f` and `m4.5e1e2f-audit`; the refs `refs/tmp/e1e2f-*` (82); on the box
-     the lanes' `build/e1e2f-*` directories and the bundles in `~/cerastes-e1e2/` and `~/cerastes-s8/`;
-   - earlier sessions' (still present on 2026-12-02): the worktrees `.claude/worktrees/m4.5e1e2e`,
-     `m4.5e1e2e-audit` and `-audit3`, `m4.5e1e2-audit`, `m4.5e1e2b`, `m4.5e1e2c-audit`, `m4.5e1e2c-e`,
-     `m4.5e1e2d-audit`; the refs `refs/tmp/e1e2-*`, `e1e2b-*` to `e1e2e-*`, `e1e1-*`, `mut*` (874 of the 956 refs
-     under `refs/tmp`); in the main checkout `build/m4.5e1e2d-recovered/` (28 MB); on the box the fourth
-     session's `build/e1e2e-*` directories, `/tmp/e1e2e-*.tgz`, `/tmp/e1e2d-probes.*`, and the check container's
-     defunct `z3` entries (a restart clears them).
-6. **CI** (question 176): unchanged.
-7. **Later, when the session that builds Part H4 closes:** vlibc's header will then use two specification
+7. **CI** (question 176): unchanged.
+8. **Later, when the session that builds Part H4 closes:** vlibc's header will then use two specification
    functions that exist only in the cerastes commit that declares them, so cerastes is pushed first, then
    vlibc's CI moves its `CERASTES_COMMIT` and vlibc is pushed. That session's handoff repeats this.
 
@@ -112,6 +109,43 @@ One note per bullet, its origin in brackets (session and audit item). The notes 
 the authority for where a deferred form is built. The section as it stood before this consolidation is
 `git show 9b785a0a:internal/handoff.md` §3; the reports the notes cite are under `internal/pending/` or, where a
 note names a session worktree's `build/` directory, in a worktree that may be gone by now.
+
+**M4.5e2's later sessions (from session 1, 2026-12-02/03; record 0065 and the plan's section 15 have the rest)**
+- **The trap for Part H1** (record 0065 item 18, questions 483 and 485). The loop exemption terms without an
+  offset (record 0059 item 10) are sound because each only carries a token the loop invariant holds and every
+  exit row (end of function, end of `main`, a hand-back) carries `offset_of == 0`. It is NOT that every owner update
+  passes a value row: a store through an `int **` alias into an owning member or global (`(*pp)++`,
+  `*pp = &(*pp)[1]`) reaches none and is reported by its first consumer. When H1 makes a heap array's owner, both
+  facts must still hold; the pins are `tests/memory/ptr_step_*alias_loop*.c`, `ptr_step_owner_alias*.c` and
+  `ptr_step_main_null_loop*.c` [session 1, audit round B finding 3, short read B2].
+- **Part C opens the annotations.** Two refusals stand until it does: the encoder's position test
+  (`pointer_arithmetic_position()`: not a contract, an annotation, a quantifier's function or a `pure` body) and
+  `check.cpp`'s `pointer_arithmetic_position(ctx)` (`Add`/`Sub` elements, `PtrDiff` and pointer orderings refused
+  outside `Body`, `LoopCond` and `Assert`, "(record 0065 item 7: Part C)"). The guards that refuse `p + c` and
+  `&p[c]` as the pointer argument of a `pure` application and of a quantifier say "M4.5e2, Part C, decision 0065
+  item 10". The `pure`-body refusal stays (M4.5f1, the owner's 451) [session 1].
+- **C++'s `null + 0` and `null - null` are reported** (`null-dereference`, both modes the non-null form; question
+  481, the owner's 458 "address later"): whoever lifts it re-times S51 (b)'s pairs on a quiet box; the two
+  measurements so far were under another tenant's load [session 1].
+- **The copy guard covers place steps only** (question 484): a whole-structure copy with an array leaf through a
+  pointer local or a comma is lint-refused (S9 with 442), through `?:` it lints clean only because its base local
+  is opaque to the lint (pinned: `tests/memory/ptr_arith_copy_cond.c`). A part that adds a copy source form reads
+  `copy_struct`'s guard first [session 1, short read B2].
+- **The box lanes keep their names** `cerastes-e1e2-<lane>` for the rest of M4.5e2 (`build/m4.5e2/box.env` and
+  `scripts/box_lane.sh` name them; a rename mid-row would change both); a new lane or container gets a
+  descriptive name (the owner, 2026-12-02). The full check's container is `cerastes-fullcheck-ubuntu-26.04` over
+  `~/cerastes-s8/p-ubuntu-26.04` [session 1].
+- **Agents' contexts:** edg-backend and the test-mutator each reached about 400k tokens in two hours of Part A;
+  il-analyst-3 ran to 466k, past the plan's 450k line. Replace at a task boundary before a run [session 1].
+- **At each session's end** (the owner, 2026-12-02): remove what the session made and no one needs (lane
+  outputs, bundles, containers, temporary refs, worktrees) or hand the owner a script with explicit paths and
+  names; containers get descriptive names [session 1].
+- **What session 1 deferred** is in `plan.md`: S9's row (the copy forms above; a global array of `int` beside a
+  structure with an array member, the type witness's gap; a dropped row the lint does not notice), M4.8's row
+  (refusing `&q` of a marked local under `--strict-init`, question 482; value rows at alias stores into owners,
+  question 483; the internal row after the right error at `return &(p + 3)->x;`, audit round A finding 3; a call
+  message spelled `(<pointer>)->k`), and M8's entry "From M4.5e2's plan" (folded integer constants over addresses,
+  C++'s `&*(p + i)`, all row-pointer arithmetic, `bool += p`, the copy forms, C++'s `null + 0`) [session 1].
 
 **M4.5e1f Range call rows** (owner, 2026-11-23; after e1c, from its spike S45 (r); `.claude/plans/m4-5e1-arrays.md`
 section 10)
@@ -948,7 +982,7 @@ M4.5e1e2's first session the owner had the rest planned again, since that sessio
 items, found a soundness hole outside its scope and left four owner questions; the continuation's sessions run
 from that second plan, with no third planning.
 
-**M4.5e2 Pointer arithmetic and heap arrays** (planned 2026-12-02; **its first execution session is next**).
+**M4.5e2 Pointer arithmetic and heap arrays** (planned 2026-12-02; **session 1 is done, 2026-12-02/03: Step 0, Parts A and B and Flips P, record 0065 filed; session 2 is next, from Part X**).
 Everything is in its plan, `.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md`: the scope by part with
 what needs each part, the survey facts and the traps (section 5), record 0065's rule text with the tables of
 probe P86 and spikes S51 to S54 (section 7), the parts with their owners, proofs and audit rounds (section 8),
@@ -1589,7 +1623,9 @@ by the session that touches each; the two quantifier-argument diagnostics say M8
   narrow form (only where a loop reads or writes through the assigned parameter) if the trial changes an
   outcome or takes a test past 120 s. *Alternatives:* narrow only; leave the false alarm pinned for M4.8.
 
-### Questions for the owner (after the planning of M4.5e2, 2026-12-02)
+### The planner's defaults 450 to 465, with the owner's inline answers (2026-12-02)
+
+**Answered** inline in the main checkout on 2026-12-02 and committed as written (`b9a35f5c`). How session 1 acted on them: **451** "Decide in M4.5f1": pointer arithmetic, differences and orderings in a `pure` body are rejected with the home M4.5f1 (record 0065 items 1 and 7; `plan.md`'s M4.5f1 row); **453, 454, 460 and 462** are asked again in full, with their options, in the last subsection (the owner's closing note); **458** "Keep for now, but we should address this later": C++'s `null + 0` stays reported (question 481); **455** "Keep": as built, the report of a stepped owner differs from 455's text, which said `permission`: for an owning local, a cell, a global and a local structure's member the first row to fail at the step is the owner's ending row, `leak` (the block it held is lost), and for an owning member reached through a pointer it is the value row, `permission` (record 0065 item 6, one fault one report); `o = q + 1` is the same assignment of the same node as `o = &q[1]` and takes the same owner rows; `owns_block(&p[i])` stays rejected; **17** and **18**: nothing changed; every other default stands as the owner answered. The text below is as it was asked.
 
 Each says first whether the matter is fail closed or unsound. **None is unsound; none blocks the first
 execution session.** They are the planner's defaults (450 to 465; the plan's section 15 has the same list);
@@ -1706,6 +1742,277 @@ Ok
     otherwise. Two of them left work behind that §3 now lists: 378 (a sequencing sub-step never built: M4.8)
     and 416 (rejection texts that still name "Part F": M4.5e3).
 
-Keep as is unless it's problamatic
+Keep as is unless it's problematic
 
 These questions are getting way more terse than they have been. Write out the complete question with the options rather than a one sentence statement as some of these are difficult for me to understand what you are asking.
+
+### Settled with the advisor in M4.5e2 session 1 (questions 468 to 486, 2026-12-02/03)
+
+Each says first whether it is fail closed or unsound; **none is unsound**. The taken answer is built (or listed where it says so) and the alternative is given; each stands unless you write otherwise under it. Records 0065, 0059, 0042, 0039 and 0028 carry what each decided; the reports are in `internal/pending/m4.5e2/s1/`.
+
+- **468 (Part A, S51 (b))** Fail closed: until the C++ conditional value is built, C++'s `null + 0` is reported
+  (`null-dereference`), a false alarm in C++. S51 (b) verified the conditional value, but its cost was measured
+  under a box load of 5 to 67 from another tenant (medians 0.94 to 1.07 of C's, spread ±25%), which does not
+  decide the 10% line. **Taken:** the lowering builds the non-null form first in both modes; the conditional form
+  for C++ is a sub-step of its own, built only if a re-timing inside the window on interleaved C and C++ pairs
+  shows no more than 10%. *Alternative:* build the conditional form now and switch if the re-timing fails.
+- **469 (Part A, Flips P)** No soundness content (a message in position maps). The `*p` row's new clause ("…, or
+  `p` may be one past the end of its object") goes on the `permission` rows of a place reached by dereferencing a
+  pointer value with no bound row before it (`*p`, `p->m`, the last step of `p->q->m`, an unnamed object), at
+  `deref`, `store`, `cell_write` and the leaf-store loop: inside A5's named functions, so inside the pre-approved
+  flip. Not on `p[i]` (its `out-of-bounds` row comes first) nor on places by name. Keyed on the VIR node, not the
+  message text; the clause names the dereferenced pointer as the row spells it ("the pointer" when unnamed).
+  Counts over the baseline's maps: about 1,900 programs. *Alternative:* plain `*p` only (about 1,145 programs).
+- **470 (Part A, the compiler cells)** Fail closed (each a rejection of a correct-but-warned program, as the
+  owner's strict-reading rule has it). Rejected: `p + i`/`a + i` in a truth test or a null comparison, as `&p[i]`
+  is (`array_address_null_test`; GCC `-Waddress` at `-Wall`); `return a + 1;` (`return_local_address`, both modes;
+  clang in both, GCC in C); `p + 1 == p + 1` and `p < p` (`self_comparison`; after edg-backend lists every caller of
+  `same_pure_expr`); `*p++ = *p`, `p = p++`, `*q++ + *q` (`unsequenced_modification`, both modes; GCC
+  `-Wsequence-point` at `-Wall`); an ordering against a null constant, by the encoder in both modes (cerastes'
+  front end accepts it in C++ too, P86 (e)). Accepted (no compiler warns): `i + p` with `char`/`bool`, `p - p`,
+  `(a + 1) + 1`, `&a[1] + 1`, `(p + i)->x`, `p ± u`. *Alternative:* follow clang only.
+- **471 (Step 0, staging pins)** Fail closed. `owns_block` of an element's value (`owns_block(a[1])`,
+  `owns_block(a[1].q)`) is record 0065 item 1's M4.8 row; `owns_block` of the address of a local object (a local
+  array's decay, `&s.q`) is never the start of an allocation and is rejected with no session (record item 18).
+- **472 (Part B)** Fail closed: C++'s `bool += p` (P86 (a) R-a2) is rejected by the target's type
+  (`unsupported_expression`, M8).
+- **473 (Part A)** Fail closed either way: `m + i` of a row parameter is `&m[i]` (P86 (d), the expected branch), so
+  the record's conditional M8 row for row pointers is lifted. *Alternative:* keep it rejected (the plan's cut 4).
+- **(Part A, soundness, no choice)** Arithmetic and ordering on `void *` and on function pointers reach the encoder
+  in C (P86 (a) R-a1: warning #1143-D only); every new case tests the pointee and rejects them, with a check.cpp
+  backstop and must-reject pins; audit round A reads it first.
+- **474 (Part A, folded forms and row pointers)** Fail closed either way. The gate opens in code and in an address
+  constant the front end folds (`const_depth <= addr_const`): `ga + 2` and `&g + 1` are read as `&ga[2]` and
+  `&g[1]` (consistency with `&ga[2]`, which is accepted in code today; the reason first given, that Flips A's C++
+  `&g + 1 == &h` needs it, was wrong: C++ folds that whole comparison to an integer constant, question 478); a folded
+  integer constant over addresses (`&ga[1] < &ga[2]`, `&gs.x < &gs.y`, `&ga[3] - ga`) keeps today's rejection (M8). Of a row
+  parameter only `m + i` is built; `m - i`, a difference and an ordering of two row pointers are rejected by the
+  encoder at their C line (M8). *Alternative:* keep every folded form rejected (`const_depth == 0`), which would
+  have contradicted Flips A.
+- **475 (Part B)** Fail closed: a stepped `ref_to_uninit` local, global or member under `--strict-init` is
+  `uninit_ref_initialized` at the update (its assignment rule admits no step). *Alternative:* report it only when
+  passed on, as for a parameter.
+- **476 (Part A, wording and backstops)** No soundness content: "subtracts from `p`, which may be null"; a null
+  constant operand of an ordering or a difference refused by `check.cpp` too; a `PtrDiff` result a signed
+  non-enumeration integer; an annotation's refusal names record item 7 (Part C).
+- **477 (Part A, the end-to-end probe)** Fail closed, each: `*(m ± i)` of a row stays rejected as `*m` is (record 0064
+  item 13); C's folded `&a[3] - &a[1]` over a local array keeps today's rejection (C++ does not fold it); C++'s `&*(p +
+  i)` stays rejected (as `&*p` is in C++, to be measured); for two pointers into different objects the `overflow` row
+  fails beside `pointer-comparison` and the tests expect both; `void *` and function-pointer arithmetic is reachable
+  only through casts. *Alternative:* build C++'s `&*e`.
+- **478 (Part A, folded comparisons)** Fail closed: C++ folds `&g + 1 == &h` to an integer constant, so it keeps
+  today's rejection (no rule opens `padd` inside a folded integer constant: it would reach `case` labels and array
+  bounds, where the record has no rule); the plan's Flips A row for `global_address_arith_cpp.cpp` does not happen.
+  The widening of 474 is narrowed to `p + i` and `p - i`: a difference and an ordering stay closed inside any folded
+  constant. *Alternative:* option B, `padd` and a scalar global's `&g` opened inside a folded integer constant in a
+  function body.
+- **479 (Part A, row pointers; reverses 473)** Fail closed: all pointer arithmetic on a row pointer (`m + i` too) is
+  rejected at its C line (M8). A frozen measurement found that no position takes `&m[1]` as a value today (a call
+  argument, an initializer and a comparison are each `unsupported_type`), so `m + i` would have no consumer and no
+  positive test (invariant 2). *Alternative:* keep `m + i` accepted with no position that uses it.
+- **480 (Part A, audit round A)** Fail closed, each. (1) A structure copy from a pointer formed by arithmetic whose
+  structure has an array member is rejected at its C line (M8): its Viper is correct but the lint refuses it, and an
+  accepted shape no test may hold cannot meet invariant 2. *Alternative:* a lint rule admitting a minus offset and a
+  nested `loc` base in the slot-root reader (beside the amount and kept-flag rows: the owner's). (2) EDG's
+  discretionary warning #170-D (`pointer_outside_base_object`) is allowed in a verified or failing test's rows, by a
+  sentence in record 0065. (3) Audit finding 1 (a call's message spells `*p + 2`) is fixed for the new forms only, so
+  no existing map changes. (4) Audit finding 3 (`return &(p + 3)->x;` and the older `return &p[3].x;` reach an
+  `internal` row after the right user error: exit 3) is not taken: it predates Part A and fails closed; listed for
+  M4.8.
+- **481 (Part A, S51 (b))** Fail closed: the re-timing in the window (medians of C++ against C: 1.127, 1.076, 0.977,
+  at a box load of 24 to 45 from another tenant) puts one program over the 10% line on a measurement that is not
+  clean, so the non-null form stays in both modes and C++'s `null + 0` and `null - null` are reported, a listed limit
+  (M8; the owner's 458); whoever lifts it re-times on a quiet box. *Alternative:* re-time again before deciding.
+- **482 (Part B, audit round B finding 4)** Fail closed (strict mode only adds rejections): a marked local stepped
+  through an alias under `--strict-init` is not refused (nor was `*qq = &y;` before); listed in record 0042 item 8,
+  with refusing `&q` of a marked local under strict mode as M4.8's; question 475's "refused at the update" narrowed
+  to a step by name. *Alternative:* refuse `&q` of a marked local under `--strict-init` now.
+- **483 (Part B, audit round B finding 3)** Fail closed in straight-line code (every consumer reports the interior
+  value), open in loops until probed: a store through an `int **` alias into an owning member or global (the step and
+  the older `*pp = &(*pp)[1]`) reaches no value row at the update. Record 0065 item 18 says so and carries it to
+  Part H1 as a trap; a loop probe decides before Part B's commit (a missed leak, if one verifies, goes to the owner).
+  *Alternative:* add value rows for alias stores into owning leaves and globals (changes existing Viper: the owner's).
+- **(Part A/B, test mechanics; for your review under invariant 1)** `ptr_step_owning_loop.c` and
+  `ptr_arith_add_null.c` are rewritten to fail once, not given a second row (the advisor). `ptr_step_owning_loop.c`
+  was new in Commit 4. **`ptr_arith_add_null.c` was committed in Commit 2 with two rows, `lifetime @ L11` and
+  `null-dereference @ L11`** (a parameter with no contract fails both); Commit 4 gives its program the contract
+  `CERASTES_REQUIRES(p == NULL || cerastes_owns_range(p, 2))`, so the parameter is live and holds two elements unless
+  it is null, and **removes the `lifetime` row**: the one `expect:` line of a committed test that changed this
+  session. The test is the session's own, it still pins the row it was written for (`p + 1` on a pointer that may be
+  null: "adds to `p`, which may be null"), and the change came with the program change that makes the row go
+  (with `cerastes_live(p)` alone the pointer is non-null and the bound row would fail instead). *Alternative:* keep
+  Commit 2's program and both rows.
+- **483, corrected by 485 (Part B, round B finding 3 and short read B2)** No missed leak (fail closed): the loop probe
+  found every interior value in an owner reported where its block would leave. The reason is not "every owner update
+  passes a value row" (false: an alias store reaches none) but that each offset-less loop exemption term only carries a
+  token its invariant holds, and every exit row carries `offset_of == 0` (record 0065 item 18, record 0059 item 10
+  amended). Stale held ghosts add false alarms only. Pins: the cm3 and mn_null pairs (and cg3, md if under 120 s), the
+  o_alias pins. A trap for Part H1. *Alternative:* value rows at alias stores into owning leaves and globals (changes
+  existing Viper: the owner's).
+- **484 (Part A, short read B2 finding 2)** Fail closed (each verifies correctly): the copy guard covers place steps,
+  not value roots; a copy through a comma (C23) and through a pointer local is lint-refused (S9, with 442; no test may
+  hold it); a copy through `?:` lints clean only because the copy's base is opaque to the lint (an S9 admission;
+  pinned). *Alternative:* reject a `?:` or comma root in the guard (a src change before Commit 4).
+- **486 (Part B, short read B2 finding 3)** No soundness content: six committed self-test cases' expected message
+  text gains "before the start or" with the wording fix; category, line and count unchanged (checked by the inverse
+  rewrite): a re-point by name, listed in status.
+
+### Questions for the owner (after M4.5e2 session 1, 2026-12-03)
+
+You asked on 2026-12-02 that questions be written out in full with their options. Each below says first whether it is fail closed or unsound and which session needs the answer. **None is unsound; none blocks session 2** (Parts X and C). Write an answer inline under the question, as before; a recommended default is marked and is what a session builds if no answer is written by the time it needs one.
+
+#### 453 — the shape of `calloc`'s zero facts for the programs that work today (fail closed either way; Part H1, session 4)
+
+**What it is about.** When a program calls `calloc`, cerastes gives the new block a fact that every value in it is
+zero. Today it writes that fact as one line per value ("cell 0 is zero, cell 1 is zero, …"), and because each line
+costs Silicon work, it caps it at 24 values: `calloc` of a structure holding more than 24 values (for example a
+structure with a 100-element array member) is rejected today (question 354; `struct_array_heap_calloc_over_cap.c`).
+
+**What M4.5e2 builds regardless of your answer.** Heap arrays (`calloc(n, sizeof(int))` with any `n`) and
+structures above the cap get a single *quantified* zero line instead: "for every slot k from 0 to n, the value is
+zero". So after M4.5e2, `calloc` can represent more than 24 values in every case you can write. Your answer
+("if the alternative is that path, take it") was conditional on that, and the condition is already met by the
+default.
+
+**The actual choice** is only about the `calloc` calls that work today (one scalar, or a structure of at most 24
+values):
+1. **Keep their one-line-per-value form** (the planner's default). Their emitted Viper does not change; the lint
+   pins two shapes (per-value and quantified).
+2. **Use the quantified line for every `calloc`.** One shape everywhere (simpler code and lint), but the Viper of
+   every existing `calloc` program changes: a flip of its own (its own commit, every affected test re-run, any
+   changed outcome back to you). Quantified permissions are the harder case for Silicon's default algorithm (see
+   454), so small structures may get slower.
+3. **Decide by measurement (recommended):** spike S53 (c), which already runs before H1, also times both shapes on
+   the existing `calloc` tests; take (2) if no test is more than 10% slower with it, otherwise (1). The result and
+   the choice are reported to you; a flip under (2) is its own commit as above.
+
+#### 454 — one form of `free` for every heap program, or only where a type is allocated as an array (fail closed either way; Part H1, session 4)
+
+**What it is about.** Today every heap block holds exactly one object, so `free(p)` checks and gives up exactly one
+cell, written as plain (unquantified) permission rows. Once `malloc(n * sizeof(T))` exists, `free(p)` must check
+and give up all `n` cells of the block, which needs *quantified* rows ("for every slot k below the block's
+length …"), and a one-object block is just the case `n == 1`.
+
+**The two forms.**
+1. **Per type (the planner's default).** Only a type that the translation unit allocates as an array somewhere
+   (a counted `malloc`/`calloc`, a `realloc`, an aligned allocation, or a counted `owns_block`) gets the quantified
+   `free` rows and quantified loop places; every other heap program keeps its Viper byte for byte.
+2. **Uniform.** Every heap program uses the quantified form for every type; the Viper of every existing heap
+   program changes (a flip of its own: own commit, every affected test re-run, any changed outcome back to you).
+   One shape: less code in the lowering and the lint.
+
+**What the paper says** (Eilers, Schwerhoff, Müller, "Verification Algorithms for Automated Separation Logic
+Verifiers", CAV 2024; read from the PDF you linked). It compares five verification algorithms implemented in
+Viper. Silicon's default (symbolic execution over a partial heap, "SE-PS") "shows the best completeness and
+performance" overall. Two findings bear on this choice: "the heavy use of heap-dependent functions framed by
+quantified resources is problematic for partial heap algorithms" (Silicon's default was incomplete on 15 of 16
+examples of that group), and for programs with "comparably few quantifiers, no quantified resources … SE-PS
+performs the best in terms of both completeness and performance". Quantified permissions such as `forall k ::
+acc(loc(b, k).v_int)` are exactly those "quantified resources". The paper also recommends running a *portfolio*
+of algorithms (for example Silicon and Viper's other back end, Carbon) in parallel; that is a much larger change
+(a second back end and its pins) and is not proposed here.
+
+**What the paper does and does not settle.** Its negative finding is about heap-dependent *functions framed by*
+quantified permissions, on an older Viper (23.07) and Z3 (4.8.7); cerastes pins Z3 4.16.0 and a newer Silicon, and
+the `free` rows in question are not functions. So the paper suggests form (1) would be the faster, but it cannot
+stand in for a measurement on cerastes' own Viper. Your answer asks for the most efficient encoding even at the cost
+of rework.
+
+**Options.**
+1. Per type, as the default (expected to be the faster by the paper).
+2. Uniform, accepting the flip.
+3. **Decide by measurement (recommended):** spike S53 (a), before H1, times both forms on the existing heap tests
+   and on new heap-array programs; the faster form is built (if that is (2), the flip is its own commit as above),
+   and the numbers are reported to you. A portfolio of back ends is recorded as an M8/M9 entry for you to schedule,
+   not built.
+
+#### 462 — pulling the sorting ports into M4.5e2 (no soundness content)
+
+**What it is about.** You asked to pull sorting into M4.5e2 if it can be done by the end of the milestone. The
+plan has one sort in M4.5e2 (an array insertion sort written for cerastes, Part D) and lists VeriFast's
+`examples/quicksort.c` and `examples/mergesort_and_binarysearch.c` as candidates for M4.8's comparison with
+VeriFast.
+
+**What those VeriFast examples prove, and what they need** (read in `~/Documents/verifast` at `0fb63506`): both
+prove that the result is sorted AND that it is a permutation of the input, using ghost lists (`list<int>`), multiset
+counting (`count_eq`, `mplus`) and about twenty lemmas; `quicksort.c`'s `partition` returns its range split into
+three parts of one array (`a[lo..result]`, `a[result]`, `a[result + 1..hi + 1]`). In cerastes terms that needs
+ghost sequences and lemmas (M4.5f3) and two or more range atoms on one parameter (M4.8, your answer to question
+466). Neither is in M4.5e2.
+
+**What M4.5e2 can do by its end (a sketch, not yet tried):** sorts that prove *sortedness* (and, for quicksort, that every element stays
+within the bounds it started in, which is what the recursion needs without a permutation proof), written for
+cerastes with `cerastes_forall`, ranges based at an offset (`owns_range(a + lo, n)`, Part C) and, for merge sort,
+a temporary array on the heap (Part H1).
+
+**Options.**
+1. **(Recommended)** M4.5e2's close adds a sortedness-only quicksort and merge sort written for cerastes (tests,
+   each with a wrong twin), beside the insertion sort; the full VeriFast ports with the permutation proof stay in
+   M4.8's comparison set, after M4.5f3.
+2. As planned: the insertion sort only in M4.5e2; both ports in M4.8.
+3. Pull the split of one range into several (question 466's M4.8 deferral) into M4.5e2 too, so `partition`'s
+   contract reads like VeriFast's; about one more session, and the permutation proof still waits for M4.5f3.
+
+#### 460 — the fact a "walking pointer" needs in a loop, and whether existing loops change (fail closed either way; Part D, session 3)
+
+**What it is about.** A common C loop walks a pointer instead of an index:
+
+```c
+void zero(int *a, int n)            // requires owns_range(a, n)
+{
+    int *q = a;
+    // invariant: a <= q && q <= a + n
+    while (q < a + n) { *q = 0; q++; }
+}
+```
+
+To verify `*q = 0`, Silicon must find the permission for the cell `q` points to among the loop's permissions,
+which are held as "every slot k of `a`'s block from `a` to `a + n`". Spike S51 (c) (this session, files
+`tests/viper-smoke/memory/s51_c_*.vpr`) measured what that takes. Silicon needs two facts about `q`: (1) `q` is a
+well-formed pointer, that is `q` *is* the slot `loc(block_of(q), offset_of(q))` of its block (in the model every
+pointer value is such a slot or null, but Silicon does not know that about an arbitrary `Ref` unless told), and
+(2) `q` is in `a`'s block within `[a, a + n)`. The user's invariant `a <= q && q <= a + n` together with the loop
+condition gives (2). Nothing in the program gives (1).
+
+**What gives fact (1).** Two places verified the loop in S51 (c), each in about 8 seconds:
+- an **automatic loop invariant** `WF(q)` (the well-formedness fact) that cerastes adds for a pointer the loop
+  assigns; or
+- making a pointer ordering in an annotation (`a <= q`) also *mean* "both are well-formed slots" (record 0065
+  item 7 would then say so).
+Without either, `*q` is reported (`permission`) although the program is correct: a false alarm, never a wrong
+"verified".
+
+**Where cerastes stands today.** Heap programs already get an automatic `WF` invariant for every pointer a loop
+assigns (record 0047 item 10); programs without heap blocks get none, because until now no loop could move a
+pointer inside an array (there was no `q++` or `q = q + 1`). Existing loops that assign pointers (for example
+`q = p` or `q = &x`) verify today without it.
+
+**The choice.**
+1. **(Recommended)** Add the automatic `WF(q)` invariant only for a pointer that the loop assigns with the new
+   forms (`q++`, `q += i`, `q = q + 1`, `q = &q[1]`, ...). No existing program's Viper changes. Two kinds of loop
+   then differ in what they carry (heap loops: every assigned pointer; other loops: only stepped ones), which the
+   lint and the record have to state.
+2. **Add it for every pointer every loop assigns, in every program.** One rule, simpler to state and audit, but
+   the Viper of every existing program with such a loop changes (a flip of its own: own commit, every affected
+   test re-run, any changed outcome back to you), and each such loop carries one more invariant (a small cost per
+   loop). The planner had sent this to M4.8.
+3. **Put the fact in the meaning of an ordering in annotations** (`a <= q` also says both are well-formed). No
+   automatic invariant at all. A loop whose invariant places `q` by an equality with an arithmetic term (`q == a +
+   i`) gets the fact anyway, from the model's axiom that a slot's block and offset name it (`loc_inv`, record 0028
+   item 2); a loop that places `q` only by a difference (`q - a == i`) would need the difference's meaning to say
+   it too. The cost: the meaning of an ordering in annotations grows, and every annotation ordering carries it.
+
+Fail closed either way: each option only decides which correct loops verify without help from the user, and
+none can make a wrong program verify (the `WF` fact is true of every pointer the encoder forms).
+
+#### 485 — for your review: why an owner moved through an alias cannot hide a leak in a loop (fail closed: no missed leak was found; no decision is waiting; it matters again in Part H1, session 4)
+
+**What it is about.** An owning pointer (`owning` on a local, a global or a structure member) must hold the start of its block or null; cerastes checks that with a *value row* where an owner is assigned. Part B lets a program step a pointer (`q++`), so an owner can now be moved into the inside of its block. Stepped by its own name, the owner is reported at the step (`leak` or `permission`). Stepped through another pointer to it (`int **pp = &s.q; (*pp)++;`, and the older `*pp = &(*pp)[1]`), an owning member or global reaches no value row at that line (audit round B, finding 3); in straight-line code the next use of the owner reports it (a hand-back, `free`, the end of the scope or of `main`).
+
+**The doubt.** Loops carry what an owner holds with *exemption terms* that leave out the offset (record 0059 item 10), and the records justified them by "every owner update passes a value row", which the alias route shows is false. If a loop could then carry an interior pointer out unseen, a leak could verify: unsound.
+
+**What was found.** Short read B2 probed exactly that (177 verify runs, both modes: owners as globals and as members reached through a pointer, alias stores and steps, loops that touch memory, with and without `free`, a fresh `malloc` on every iteration with and without freeing the old block). **Every wrong program was reported.** The reason is another one: each exemption term only carries a permission token that the loop invariant already holds (it neither creates nor drops one), and every exit row carries `offset_of == 0`, so an interior pointer in an owner is caught where the block would leave. The advisor settled it (question 485): both records restate the argument, the probe's programs are pinned as tests (`tests/memory/ptr_step_*alias_loop*.c`, `ptr_step_owner_alias*.c`, `ptr_step_main_null_loop*.c`), and it is a trap for Part H1, where an owner first holds a block of n slots.
+
+**Options.**
+1. **Keep as built (recommended).** The argument holds and the pins guard it; the alias route is reported at the owner's next use rather than at the store.
+2. **Add value rows at alias stores into owning members and globals now,** so the store itself is reported. This changes the Viper of existing programs that store through an alias into an owner (your approval; a flip of its own commit, every affected test re-run). It is listed in M4.8's row today.

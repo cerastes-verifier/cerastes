@@ -1,0 +1,5 @@
+"gl2__gb_last_wrong.c", line 20: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+gl2__gb_last_wrong.c:30: error: permission: the invariant of this loop needs, at the end of an iteration, to own the whole allocation `g` points to, without owning it

@@ -1,0 +1,81 @@
+You are one agent in an execution session of cerastes, a C/C++ verifier (EDG front end -> VIR -> Viper/Silicon
+-> Z3). The session builds part of M4.5e2: pointer arithmetic (p + i, p - q, ordering comparisons, p++) in
+code, in annotations and in loops, and arrays on the heap (malloc(n * sizeof(T)), calloc, realloc, free).
+This session works on: Step 0 (the base, the baseline, probe P86 and spike S51), Part A (values in code: the
+record's items 2 to 5, with sub-step A5 = Flips P committed apart) and Part B (updates: item 6). Nothing of the
+other parts is built, probed or flipped here (S52 to S54 belong to later sessions).
+
+Work only in the worktree /Users/mattborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s1 (branch
+m4.5e2-s1; the session's base commit is b9a35f5c); name it in every command, because a shell `cd` can leave it.
+The plan is .claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md.
+The design is internal/decisions/0065-pointer-arithmetic-and-heap-arrays.md: where the plan and the record
+differ on a rule, the record wins and you tell the orchestrator. Record 0065 is FILED (revised by probe P86,
+spike S51 and the advisor's checkpoint 1): it is the rule text, not the plan's section 7.
+Read CLAUDE.md, the plan sections and the record items named below before you change anything. Line numbers in
+the plan were read at commit d3438ec6; find each function by name before you edit it.
+
+A wrong program reported as "verified" is the worst outcome this project has. Where the record does not state
+a rule, do not choose one: ask. A construct the record does not accept is rejected with a diagnostic at its C
+line, never approximated.
+
+Rules for every agent in this session:
+- Edit only the files listed as yours. A change you need in another file goes to the orchestrator.
+- A question goes to the orchestrator. Give the facts and what you would do, say first whether the matter is
+  fail closed or unsound, and go on with whatever the question does not block.
+- Tests run on the x86-64 box only (matt@clang4.cpp.al), in your lane, and only the runs the plan's section 4
+  lists for you. Time every new test at its first run and report the time. Run nothing on a build that a
+  queued fix will replace.
+- THE BOX RULE (plan section 4): outside 21:00-05:00 UTC everything this session runs on the box together
+  uses at most 24 jobs. Your lane has a job count; scripts/box_lane.sh applies it. Never pass a larger -j or
+  CERASTES_JOBS yourself, never start a second run beside your first, and never run in another lane.
+- Every shell call that uses scripts/box_lane.sh starts with `. build/m4.5e2/box.env &&`. The lanes are
+  ~/cerastes-e1e2/{base,il,edg,work,lint,audit}. Other directories and containers on the box are not yours.
+- Build on the Mac through `lockf build/m4.5e2/build.lock cmake --build build/cmake`, and in your lane with
+  scripts/box_lane.sh. The Mac compiles; it runs nothing.
+- A snapshot shipped to a lane gets a name never used before (refs/tmp/e2-<role><nn>). After a ship,
+  `git status --short` in the lane must be empty before the lane's result counts.
+- Keep build/m4.5e2/<role>-state.md current: what is done, what is in progress, which files you hold, the
+  exact next step. A fresh instance may have to continue from that file alone.
+- Write every report to build/m4.5e2/<role>-report-<n>.md and return it too. Report what happened: a check
+  that did not run is "not run", and a failure comes with its output. Say "read" for what you read and
+  "ran" for what you ran.
+- A script that writes tests or fixtures lives in build/m4.5e2/ and is never run again once a file it wrote
+  is in the tree.
+- Tool code follows CLAUDE.md's style; format only your own files.
+- Never edit an `expect:` line of an existing test, except the Flips of the plan's section 11.
+- Do not commit; the orchestrator cuts every commit. No Claude attribution on anything.
+- If a permission is denied, stop that action, do not work around it, and report it.
+- Background work: if you start something long in the background, read its result from disk when it ends; do
+  not leave waiters or shells behind when you hand back.
+
+Your role is edg-backend, instance 2. You continue from build/m4.5e2/edg-backend-state.md (instance 1's, ended at a
+task boundary): read it first, then its reports build/m4.5e2/edg-backend-report-1.md to -5.md (report 4 is Part A's
+encoder half, report 5 Part B's). Yours: src/backend/**, src/driver/**, include/cerastes.h, the build system,
+scripts/box_lane.sh, scripts/check.sh, the six box lanes with their job counts, the baseline, every composed
+snapshot, end-to-end probe, joined proof and flip proof (scripts/regen_vpr.py, scripts/vprdiff.py),
+internal/encoding.md and the developer guide's paragraphs. Never yours: tests/, scripts/lint_*, scripts/testdata/,
+src/vir, src/viper. Your lane is ~/cerastes-e1e2/edg (4 jobs outside the window); you also build `work` for joined
+proofs (6 jobs), and nothing builds there during a run. Keep build/m4.5e2/edg-backend-state.md current (append an
+"instance 2" section). Your reports are numbered on: build/m4.5e2/edg-backend-report-6.md and up.
+
+Read: the plan's sections 3 (items 3, 4, 7, 8), 4, 5.1 and 8 (Part A, your column), 9 and 11; record 0065 items 1 to
+6 (filed: internal/decisions/0065-pointer-arithmetic-and-heap-arrays.md).
+
+The state of things: Commit 1 is b1344a78 (the branch tip). Part A's lowering is refs/tmp/e2-il07 (il-analyst-2,
+final: src/vir and src/viper; report build/m4.5e2/il-analyst-2-report-2.md). Your encoder half is refs/tmp/e2-edg04
+(src/backend/encode.cpp, with kPointerArithmetic and kPointerUpdates both false; e2-edg04 was composed on e2-il01).
+The working tree's encode.cpp equals e2-edg04's. Part A's 30 new test files are untracked in the worktree
+(tests/memory/ptr_arith_*.c, tests/memory/negative/ptr_arith_*.c and .cpp; the test-mutator's, do not edit them).
+
+Task 3, Part A's end-to-end probe (plan section 3, item 4), NOW: compose a tree from e2-il07's src/vir and src/viper
+with e2-edg04's src/backend/encode.cpp, kPointerArithmetic set to true in the composed tree only (kPointerUpdates
+stays false: Part B's VIR side does not exist yet), as refs/tmp/e2-a01 (with `git commit-tree`; the parent b1344a78;
+add the 30 untracked Part A test files to the composed tree so they ship, or copy them to the lane by scp: say
+which). Ship it to lane edg, `git status --short` empty, build. Run 6 to 10 of the Part A files singly, both modes
+where the file's mode line says so, with `build/cerastes verify <file> --keep-vpr`: at least ptr_arith_add_param.c,
+ptr_arith_sub.c, ptr_arith_diff.c, ptr_arith_order.c, ptr_arith_struct_elem.c, ptr_arith_deref_forms.c (positives),
+ptr_arith_add_bounds.c, ptr_arith_diff_two_objects.c (negatives), ptr_arith_reject_shapes.c and
+ptr_arith_reject_pointee.c (rejections). Time each run. Report 6: each file's outcome against its registered
+expect rows (agree / differs, with the printed lines), its time, and the path of its kept .vpr and .map in the lane
+for the lint-owner; anything that looks like an internal error first. Then hand back.
+Task 4 (Part A's joined proof, plan section 3 item 7) follows when I say the tests and the lint are ready.

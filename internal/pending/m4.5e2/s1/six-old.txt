@@ -1,0 +1,6 @@
+           k.fail("out-of-bounds", ea->loc, 1U, "", "forms `a + 5` beyond one past the end of `a`");
+           k.fail("out-of-bounds", ea->loc, 1U, "", "forms `a - 1` beyond one past the end of `a`");
+                  "forms `p + 2` beyond one past the end of the object `p` points into");
+                  "forms `p - 1` beyond one past the end of the object `p` points into");
+                  "forms `p + 2` beyond one past the end of the object `p` points into");
+                  "forms `p - 1` beyond one past the end of the object `p` points into");

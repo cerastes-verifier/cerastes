@@ -1,0 +1,2 @@
+build/audit-A2/c08_dest_form_ok.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+rc=0 time=13s

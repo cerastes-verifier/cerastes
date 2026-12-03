@@ -1,0 +1,89 @@
+// DRAFT of the Part A/B prose for doc/modules/ROOT/pages/memory.adoc (orchestrator; finalized after the joined run,
+// with the messages as printed and the examples the test-mutator writes under doc/modules/ROOT/examples/memory/).
+
+// (1) "Comparing pointers": replace the paragraph "Comparisons of order (`<`, `>`) and arithmetic on pointers are not
+// supported yet, nor conversions ..." with:
+
+Conversions between pointer types other than adding `const` to the object
+pointed to are not supported (<<pointers-to-pointers>>). Comparisons of order
+(`<`, `+<=+`, `>`, `>=`) and the difference of two pointers are described with
+pointer arithmetic (<<pointer-arithmetic>>).
+
+// (2) A new section before "[#globals] == Global variables":
+
+[#pointer-arithmetic]
+== Pointer arithmetic
+
+`p + i`, `i + p` and `p - i` form the pointer `i` elements after or before `p`
+in the object `p` points into. C allows the result to point at any element of
+that object or one past its last element, and nowhere else. cerastes checks
+each step where it is written:
+
+* `p` is not null (xref:error-messages.adoc#_null_dereference[`null-dereference`]:
+  "adds to `p`, which may be null");
+* the object has not ended (xref:error-messages.adoc#_lifetime[`lifetime`]);
+* the result lies between the start of the object and one past its end
+  (xref:error-messages.adoc#_out_of_bounds[`out-of-bounds`]: "forms `p + i`
+  beyond one past the end of the object `p` points into").
+
+`a + i` of an array is `&a[i]`, and needs only the last check. The integer may
+have any integer type, signed or unsigned: its value is the number of elements,
+so `p - u` with an `unsigned u` of 2 steps back two elements, never forward by
+a wrapped amount.
+
+[source,c]
+----
+include::example$memory/pointer_arithmetic.c[tag=source]
+----
+
+`*(p + i)` is `p[i]`: the element is checked to lie inside the object
+(`out-of-bounds`). A plain `*p` is checked for permission only, so reading or
+writing through a pointer one past the end is reported as
+xref:error-messages.adoc#_permission[`permission`], whose message says that the
+pointer may be one past the end of its object. `(p + i)->x` is `p[i].x`.
+
+`p - q` is the number of elements from `q` to `p`. Both must point into the same
+object, or one past its end
+(xref:error-messages.adoc#_pointer_comparison[`pointer-comparison`]: "subtracts
+`q` from `p`, which may not point into one object"), and the result must fit its
+type (xref:error-messages.adoc#_overflow[`overflow`]). The same holds for `<`,
+`+<=+`, `>` and `>=`: they compare the places of two pointers in one object, and
+two pointers that may point into different objects are reported
+(`pointer-comparison`: "compares `p` and `q` for order, which may not point into
+one object"). C defines the order of the members of one structure, but in
+cerastes each member is an object of its own, so `&s.x < &s.y` is reported as
+well (a known limit). A comparison of order with a null pointer (`p < NULL`) is
+rejected.
+
+[source,c]
+----
+include::example$memory/pointer_compare_order.c[tag=source]
+----
+
+`p++`, `++p`, `p--`, `--p`, `p += i` and `p -= i` move a pointer held in a local,
+a parameter or a memory cell (`*pp`, `s->p`, a global, an element of an array of
+pointers) with the checks of `p + i`. `*p++ = v` writes through the old value.
+A pointer whose ownership a variable holds (`CERASTES_OWNING`) cannot be moved:
+it must always point to the start of the block it owns, so `p++` on it is
+reported as `permission`.
+
+Rejected, as the compilers warn about them
+(xref:verifying.adoc#_shapes_the_compilers_warn_about[Shapes the compilers warn
+about]): a truth test or a null comparison of `p + i` (`if (a + 1)`,
+`p + 1 != NULL`: never null), `return a + 1;` of a local array, a comparison of an
+expression with itself (`p < p`), and `*p++ = *p` (unsequenced). Arithmetic and
+comparisons of order on `void *` and on function pointers are rejected, and so is
+C++'s `null + 0` (C++ allows it; cerastes reports it as `null-dereference`).
+
+Pointer arithmetic in contracts, loop invariants and `check` (`ensures(result ==
+p + i)`, `cerastes_owns_range(p + 1, n - 1)`) comes in a later step of this
+milestone, and so does a loop that walks a pointer through an array with an
+invariant `a <= q && q <= a + n`; a loop whose invariant says `q == &a[i]` works
+now.
+
+// (3) error-messages.adoc: out-of-bounds gains "`&a[n]` ... `p + i` formed beyond one past the end"; pointer-comparison
+// gains the ordering and difference messages and an example (pointer_comparison_order_error.c / _fixed.c).
+// (4) memory.adoc 703-706 ("`&a[n]` ... reading or writing through it is reported as permission") gains "the message says the
+// pointer may be one past the end".
+// (5) #not-yet: remove "`table + i`" for a global array; add void * arithmetic, null + 0 in C++, pointer arithmetic in
+// annotations (later in M4.5e2).

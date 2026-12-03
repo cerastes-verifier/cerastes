@@ -1,0 +1,5 @@
+# test-mutator report 15 (Task 15: Part B's doc example), 2026-12-02
+File: doc/modules/ROOT/examples/memory/pointer_step.c (new, untracked; the page memory.adoc includes `tag=source`, lines between `// tag::source[]` and `// end::source[]`).
+Rows (registered before any run): `// expect: verified`, `// expect: native-ok`, `// mode: c23, c++20`.
+Content: `int fill(int n)` with `0 <= n && n <= 3`, `r == n`; a local `int a[3]`, `int *q = a;`, a loop with invariants `0 <= i && i <= n` and `q == &a[i]`, `*q = 7; q++; i += 1;` in the body, then `CERASTES_CHECK(q == &a[n]);` and `return i;` (about 22 lines in the tag). It combines two parts of tests/memory/ptr_step_loop.c, each of which passed on e2-jb1 (the equality-invariant walk with the one-past check, in `walk`; the write through q then step, in `fill_ok`): the combination itself is not yet run.
+Checked: `clang -std=c23` and `clang++ -std=c++20`, `-Wall -Wextra -Werror -fsyntax-only` (the Mac's clang, not the box's clang 21/GCC 16): clean; `--check-headers`: 1 of 1 ok. NOT run: verification (it runs with Task 14's files on the recomposed build).

@@ -1,0 +1,4 @@
+build/audit-A2/d04_dangling_live_contract.c:7: error: permission: returns `r` pointing to an object without holding its liveness
+build/audit-A2/d04_dangling_live_contract.c:3: note: this is the postcondition
+build/audit-A2/d04_dangling_live_contract.c:12: error: permission: reads `*r` without owning it: the object it points to may have ended
+rc=1 time=8s

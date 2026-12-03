@@ -1,0 +1,14 @@
+rejections rc=1
+added: tests/memory/negative/reject_range_at_offset.c [c++20]
+  + cerastes-unsupported_annotation	10
+added: tests/memory/negative/reject_range_at_offset.c [c23]
+  + cerastes-unsupported_annotation	10
+record identical to e2-edg04-rej.txt
+regen rc=120
+  tests/vlibc/vlibc_owning_loop_null_entry.c.c23: only in base
+  tests/vlibc/vlibc_owning_loop_replace.c.c23: only in base
+  tests/vlibc/vlibc_owns_vlibc_block.c.c23: only in base
+  tests/vlibc/vlibc_strict_marked_local.c.c23: only in base
+
+0 allowed, 852 unexpected
+box_lane: run 120s

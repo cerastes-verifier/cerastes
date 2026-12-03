@@ -1,0 +1,1 @@
+copy/k13_cond_ptr_local.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

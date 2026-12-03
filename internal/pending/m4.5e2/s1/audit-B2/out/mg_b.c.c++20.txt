@@ -1,0 +1,5 @@
+"mg_b.c", line 15: warning #550-D: variable "a" was set but never used
+    int a[3] = {0, 0, 0};
+        ^
+
+mg_b.c:25: error: permission: the invariant of this loop needs, at the end of an iteration, to own the whole allocation `g` points to, without owning it

@@ -1,0 +1,9 @@
+"copy/k02_comma_bad.c", line 11: error #cerastes-unsupported_expression: a constant that is not an integer or a bool is not supported by "cerastes verify" (decision 0012)
+    struct Q t = *((void)0, p - 1);
+                   ^
+
+"copy/k02_comma_bad.c", line 11: error #cerastes-comma_without_effect: an operand of this comma operator has no side effect, so the value it computes is thrown away (decision 0020)
+    struct Q t = *((void)0, p - 1);
+                          ^
+
+2 errors detected in the compilation of "copy/k02_comma_bad.c".
