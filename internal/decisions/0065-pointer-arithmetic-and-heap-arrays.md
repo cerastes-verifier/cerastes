@@ -67,7 +67,8 @@ known; every form this record builds is rejected with a diagnostic, except quest
 |---|---|
 | two range atoms, or a range atom and a cell atom, on one parameter (so `owns(a[i]) && owns(a[j])`, `owns_range(p, k) && owns_range(p + k, n - k)`) | M4.8 (record 0060 item 1) |
 | an element atom or a range whose base is the result, a global, a member or a loaded pointer; an atom on a member of an element (`owns(p[i].x)`); a base offset that reads memory | M8, theme (c), the rest |
-| pointer arithmetic, a pointer difference or an ordering comparison inside a `pure` function's body, or in a function a quantifier names other than as the read's index (such a function is a `pure` function) | **M4.5f1** (the owner, 2026-12-02, question 451: "Decide in M4.5f1") |
+| pointer arithmetic, a pointer difference or an ordering comparison inside a `pure` function's body, or in a function a quantifier names other than as the read's index (such a function is a `pure` function); the same forms in a `pure` function's own `requires` or `ensures` (they become the precondition and postcondition of the one Viper function, so question 451's reason covers them: question 493, session 2) | **M4.5f1** (the owner, 2026-12-02, question 451: "Decide in M4.5f1") |
+| in a contract, `p ± i` or `&p[e]` as a value over a base that is not a pointer parameter (a global or `static` array, an array member, a row, the result: `g + 1`, `&s.a[1]`, `result + 1`; question 491); a range or an element atom based below its pointer (`owns_range(p - k, n)`, `owns(*(p - i))`, `reads(*(p - i))`; question 494); `live` of an element or of an offset pointer (`live(p + i)`, `live(&p[i])`, `live(p[i])`; question 496); a row-pointer parameter at an offset as the base of an atom or as a contract value (the row-pointer row below applies before the atom is read: question 492) | M8, theme (c), the rest (session 2, 2026-12-03) |
 | arithmetic, a difference, an ordering or an update on a row pointer (`m + i`, `m - i`, `m++`, `m1 - m2`, `m1 < m2` of a parameter that takes rows), each rejected at its C line (question 479: no position takes `&m[1]` as a value today, so `m + i` would have no consumer and no positive test; question 473 reversed); arithmetic or ordering on `void *`, on a function pointer, on a pointer to an array other than a row parameter (item 2); a comparison of a pointer with an integer other than a null constant (P86 (a), R-a1: the front end accepts `void *` and function-pointer arithmetic with warning #1143-D only, in C23 and, for `(void *)p + 1` and a function pointer plus an integer, in C++ too (Task 6's measurement), so the IL reaches the encoder and the rejection is the encoder's; C++'s front end refuses only the difference of two `void *` pointers, #852) | M8 |
 | `malloc(n)` and `calloc(n, 1)` for a `char` type | M4.6 |
 | a heap array of structures with an array member, an `owning` member or a marked member; a heap array of owning pointers; `owns_block` of an element's value (`owns_block(pp[i])`) | M4.8 |
@@ -254,6 +255,29 @@ parameter that is stepped and then passed on is `uninit_ref_initialized` under `
 - Until Part C lifts it (item 10), `p + c` and `&p[c]` stay refused as the pointer argument of a quantifier and of a
   `pure` function's application, in code as in annotations, whether or not the function reads through the
   argument (today's guards refuse `p + 1` only when the callee reads through it: Part A extends them).
+- **Amended before Part C's code (session 2, 2026-12-03; questions 490 to 493, settled with the advisor; each fail
+  closed):**
+  - **The positions Part C builds** are a `requires`, an `ensures`, a loop invariant and a `check`. **A loop measure
+    and a function's `decreases`** take these forms in Part D (the plan's sub-step D5, with its test); until then the
+    encoder refuses `p ± i` as a value, a pointer difference and a pointer ordering there, with a text that names
+    Part D. A function's `decreases` is encoded under the contract flag, so the encoder excludes it by name. The
+    refusal has a backstop keyed on the new forms only (an `Add` or `Sub` element address, a `PtrDiff`, an ordering
+    of two pointers): `p[e]` and `*p` in a measure are built (records 0039 and 0060) and do not change (question 490).
+  - **Bases in a contract** (question 491): the pointer operand of `p ± i` and of `&p[e]` as a value is a pointer
+    parameter (`result == p + i`, `p <= r && r < p + n`, `q - p == k`, where a difference and an ordering take the
+    result as an operand as they take any pointer value). Every other base of the value form (a global or `static`
+    array, an array member, a row, the result) is rejected at its C line (item 1, M8). In a `check` and in a loop
+    invariant the bases are the code's (item 2).
+  - **`*(p ± i)` and `cerastes_old(*(p ± i))` in a contract** are the element read `p[±i]` (item 3) and take record
+    0060 item 5's element path, with its framing row and its refusals (a marked read, a structure element under
+    `old`); they are never read as "a pointer read from an element".
+  - **A row-pointer parameter** at an offset is rejected by item 1's row before any annotation form is read
+    (question 492): the atom's and the contract value's base recognition tests the pointee first.
+  - **A `pure` function's own `requires` and `ensures`** stay closed to all of these forms (item 1, M4.5f1; question
+    493).
+  - **Each refusal that the encoder's position test makes has something behind it** (the plan's method, item 3): a
+    `check.cpp` rule where the checker can tell the position, or a loud lowering site with a case (Part C's first
+    sub-step) where it cannot (the measure shares the checker's context with the invariant).
 
 **8. Annotations: a range based at an offset.** `owns_range(p + k, n)`, `owns_range(&p[k], n)` and the
 `reads_range` forms, `p` a pointer parameter and `k` an expression that reads no memory, in the positions of
@@ -261,11 +285,23 @@ record 0060 item 3. Meaning: record 0060 item 4 with the bounds `offset_of(p) + 
 n` and the trigger unchanged (`loc(block_of(p), slot)`); the shape line gains `0 <= k`. One range atom per
 parameter stays (item 1): the key is the parameter. Partners need the same `k` and `n`. Call rows, return
 rows, `f__wf` framing, the loop's range place (bounds at their entry values) and markers follow the bounds.
+**Amended before Part C's code (session 2, 2026-12-03; questions 494 and 495, each fail closed):** `k` is held to
+the count's rule (record 0060 item 3: parameters and constants; no result, no `old`, no call), since partners need
+the same `k`; its type and value follow item 2's operand rule. A base below the pointer (`owns_range(p - k, n)`) is
+rejected (item 1, M8). **Every consumer of a range atom that is keyed by the parameter alone reads the offset or
+fails loudly** (the partner tests of the encoder and of the lowering, the call rows, the return rows, the framing
+interval, the loop's range place, the markers, `owning(n)`'s merge): a pair `requires(owns_range(p, n))` and
+`ensures(owns_range(p + 1, n))` is refused, never matched (the plan's trap 5 of Part C: unsound if missed), and the
+lowering's first sub-step makes each consumer an internal error on a non-zero offset before the encoder passes one.
 
 **9. Annotations: an atom on one element.** `owns(p[i])`, `reads(p[i])`, `owns(*(p + i))` are
 `owns_range(&p[i], 1)` and `reads_range(&p[i], 1)`: the range of one element, under item 8's rules, with the
 place spelled as written in every message. For a pointer to structures it is a range over one structure
-(record 0064 item 7). It is accepted exactly where item 8's atom is.
+(record 0064 item 7). It is accepted exactly where item 8's atom is. **Amended before Part C's code (session 2,
+2026-12-03; questions 494 to 496, each fail closed):** the index `i` is held to item 8's rule for `k` in what it
+names; `owns(*(p - i))` and `reads(*(p - i))` are rejected with item 8's `p - k` base; `live` of an element or of an
+offset pointer (`live(p[i])`, `live(p + i)`, `live(&p[i])`) is rejected (item 1, M8): `live` states the liveness of
+the object a pointer parameter points into, which `live(p)` already says.
 
 **10. Quantifier and pure-application bases.** The pointer argument of `cerastes_forall` and of a `pure`
 application may be `&a[c]`, `&p[c]`, `a + c`, `p + c` over a base the position already accepts, `c` reading
