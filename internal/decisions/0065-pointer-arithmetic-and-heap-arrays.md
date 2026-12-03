@@ -261,6 +261,16 @@ parameter that is stepped and then passed on is `uninit_ref_initialized` under `
   `==` stays identity (0037 item 12).
 - `p - q` in an annotation is the offsets' difference with the one-object row as an obligation of the
   position (`pointer-comparison`), so `q - p == k` is written after `p <= q`.
+  **The one-object row is its ONLY row there** (session 3, 2026-12-03, question 522, settled with the advisor
+  after the first end-to-end probe; fail closed either way): the code's `overflow` row (item 4) is not written
+  for a difference in a `requires`, an `ensures`, a loop invariant or a `check`. As first built it was, and a
+  correct `ensures(p <= r && r - p == k)` was reported: in `f__wf` the only facts are `0 <= offset_of(x) <=
+  len(block_of(x))`, and nothing in the model bounds a block's `len`, so the row could not be proved there. In an
+  annotation the difference states a relation between two offsets, as an ordering does; no fact is assumed from
+  it, so dropping the row lets nothing false verify. It makes the difference the one integer-typed annotation
+  value that may lie outside its type: an operation on it (`(q - p) + 1`, a conversion `(int)(q - p)`, a bitwise
+  operator, a `pure` application's argument) draws that operation's own row over the true value, with a case
+  each, and none may reach an internal error. In CODE the difference keeps item 4's `overflow` row.
 - The front end gives the code's operation kinds in every position, unfolded; a contract's parameters are
   `enk_param_ref`, a loop clause's and a `check`'s are `enk_variable` (P86 (j)).
 - Rejected in a `pure` function's body and in the function a quantifier names (item 1; home M4.5f1, question 451).
@@ -356,6 +366,9 @@ room for it (`1 <= k` below, `offset_of(p) + k + n < len` past the end): the tes
   `ensures` atom with its `requires` atom by the amount the encoder sets, and `atom_partners` is what checks that
   pairing). So the encoder's pair test (`finish_atoms`) and `atom_partners`, each comparing kind, parameter, count
   AND offset (absent equal to a constant 0), are the two guards, and audit round C-a reads both first.
+- **A range over rows at an offset** (`owns_range(m + 1, n)` of a row-pointer parameter) is refused by the
+  encoder (item 1's row-pointer row, question 492); `check.cpp` refuses it too, with a rejection case, and the
+  lowering keeps an internal error behind both (question 525).
 - **Markers** (`ref_to_uninit`, `must_init`) on a parameter whose range atom has a non-zero offset are refused by
   `check.cpp` in Part C's first sub-step and built with the consumers (they follow the bounds, above).
 - **The consumers are listed by the compiler, not by this record's names:** the sub-step that adds the operand
