@@ -1,0 +1,112 @@
+### BASE-EMULATION x12_loop_assigned.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 3 errors in 7.91s:
+   orig vpr L116: lifetime C-line 20: uses `q` after the object it points to may have ended
+       silicon: [0] Assert might fail. Assertion v_q__2 != null ==> perm(lvloc(block_of(v_q__2)).lv) > none might not hold. (x12_loop_assigned.c.base.vpr@115.12--115.74)
+   orig vpr L117: internal C-line 20: internal check: Silicon's own check of the precondition of `sink`
+       silicon: [1] The precondition of method f_sink__0 might not hold. Assertion v_q__2 == null || v_q__2 == loc(block_of(v_q__2), offset_of(v_q__2)) && 0 <= offset_of(v_q__2) && offset_of(v_q__2) <= len(block_of(v_q__2)) might not hold. (x12_l
+   orig vpr L117: internal C-line 20: internal check: Silicon's own check of the precondition of `sink`
+       silicon: [2] The precondition of method f_sink__0 might not hold. Assertion v_q__2 != null && offset_of(v_q__2) < len(block_of(v_q__2)) ==> len(member(v_q__2, 0)) == 1 && len(member(v_q__2, 1)) == 1 might not hold. (x12_loop_assigned.c.bas
+### BASE-EMULATION x13_loop_assigned_ret.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 3 errors in 8.92s:
+   orig vpr L130: lifetime C-line 23: uses `q` after the object it points to may have ended
+       silicon: [0] Assert might fail. Assertion v_q__2 != null ==> perm(lvloc(block_of(v_q__2)).lv) > none might not hold. (x13_loop_assigned_ret.c.base.vpr@130.10--130.72)
+   orig vpr L144: internal C-line 23: internal check: the pointer a function returns is well-formed
+       silicon: [1] Assert might fail. Assertion res == null || res == loc(block_of(res), offset_of(res)) && 0 <= offset_of(res) && offset_of(res) <= len(block_of(res)) might not hold. (x13_loop_assigned_ret.c.base.vpr@143.10--143.268)
+   orig vpr L144: internal C-line 23: internal check: the pointer a function returns is well-formed
+       silicon: [2] Assert might fail. Assertion res != null && offset_of(res) < len(block_of(res)) ==> len(member(res, 0)) == 1 && len(member(res, 1)) == 1 might not hold. (x13_loop_assigned_ret.c.base.vpr@143.10--143.268)
+### BASE-EMULATION x18_matrix_loop_assigned.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 3 errors in 8.16s:
+   orig vpr L100: lifetime C-line 19: uses `q` after the object it points to may have ended
+       silicon: [0] Assert might fail. Assertion v_q__1 != null ==> perm(lvloc(block_of(v_q__1)).lv) > none might not hold. (x18_matrix_loop_assigned.c.base.vpr@99.12--99.74)
+   orig vpr L101: internal C-line 19: internal check: Silicon's own check of the precondition of `gw`
+       silicon: [1] The precondition of method f_gw__0 might not hold. Assertion v_q__1 == null || v_q__1 == loc(block_of(v_q__1), offset_of(v_q__1)) && 0 <= offset_of(v_q__1) && offset_of(v_q__1) <= len(block_of(v_q__1)) might not hold. (x18_mat
+   orig vpr L101: internal C-line 19: internal check: Silicon's own check of the precondition of `gw`
+       silicon: [2] The precondition of method f_gw__0 might not hold. Assertion v_q__1 != null && offset_of(v_q__1) < len(block_of(v_q__1)) ==> len(member(v_q__1, 0)) == 1 && len(member(v_q__1, 1)) == 2 && (forall k: Int :: { loc(member(v_q__1, 
+### BASE-EMULATION x20_matrix_loop_cond.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 3 errors in 8.29s:
+   orig vpr L107: lifetime C-line 19: uses the pointer after the object it points to may have ended
+       silicon: [0] Assert might fail. Assertion t__0 != null ==> perm(lvloc(block_of(t__0)).lv) > none might not hold. (x20_matrix_loop_cond.c.base.vpr@106.12--106.70)
+   orig vpr L108: internal C-line 19: internal check: Silicon's own check of the precondition of `gw`
+       silicon: [1] The precondition of method f_gw__0 might not hold. Assertion t__0 == null || t__0 == loc(block_of(t__0), offset_of(t__0)) && 0 <= offset_of(t__0) && offset_of(t__0) <= len(block_of(t__0)) might not hold. (x20_matrix_loop_cond.
+   orig vpr L108: internal C-line 19: internal check: Silicon's own check of the precondition of `gw`
+       silicon: [2] The precondition of method f_gw__0 might not hold. Assertion t__0 != null && offset_of(t__0) < len(block_of(t__0)) ==> len(member(t__0, 0)) == 1 && len(member(t__0, 1)) == 2 && (forall k: Int :: { loc(member(t__0, 1), k) } 0 <
+### BASE-EMULATION g07_member_struct.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 3 errors in 8.00s:
+   orig vpr L97: out-of-bounds C-line 20: forms `&p[n]`, whose index may be outside the object `p` points into
+       silicon: [0] Assert might fail. Assertion !(offset_of(v_p__0) + v_n__1 < 0 || len(block_of(v_p__0)) <= offset_of(v_p__0) + v_n__1) might not hold. (g07_member_struct.c.base.vpr@97.10--97.106)
+   orig vpr L99: internal C-line 20: internal check: Silicon's own check of the precondition of `sink`
+       silicon: [1] The precondition of method f_sink__0 might not hold. Assertion loc(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 1), 0) == null || loc(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 1), 0) == loc(block_o
+   orig vpr L99: internal C-line 20: internal check: Silicon's own check of the precondition of `sink`
+       silicon: [2] The precondition of method f_sink__0 might not hold. Assertion loc(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 1), 0) != null && offset_of(loc(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 1), 0)) < l
+### BASE-EMULATION c11_arith_wrong.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 1 error in 5.81s:
+   orig vpr L86: internal C-line 15: internal check: Silicon's own check of the precondition of `sink`
+       silicon: [0] The precondition of method f_sink__0 might not hold. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offs
+### BASE-EMULATION c13_cond_wrong.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 1 error in 6.63s:
+   orig vpr L96: internal C-line 15: internal check: Silicon's own check of the precondition of `sink`
+       silicon: [0] The precondition of method f_sink__0 might not hold. Assertion t__0 != null && offset_of(t__0) < len(block_of(t__0)) ==> len(member(t__0, 0)) == 1 && len(member(t__0, 1)) == 1 might not hold. (c13_cond_wrong.c.base.vpr@95.3--9
+### BASE-EMULATION c17_bodiless_wrong.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 1 error in 6.12s:
+   orig vpr L92: internal C-line 16: internal check: Silicon's own check of the precondition of `ext`
+       silicon: [0] The precondition of method f_ext__1 might not hold. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offse
+### BASE-EMULATION r01_ret_cond_wrong.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 1 error in 5.84s:
+   orig vpr L109: internal C-line 15: internal check: the pointer a function returns is well-formed
+       silicon: [0] Assert might fail. Assertion res != null && offset_of(res) < len(block_of(res)) ==> len(member(res, 0)) == 1 && len(member(res, 1)) == 1 might not hold. (r01_ret_cond_wrong.c.base.vpr@108.10--108.268)
+### BASE-EMULATION r05_ret_loop_wrong.c.vpr: removed 2 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 1 error in 6.48s:
+   orig vpr L130: internal C-line 20: internal check: the pointer a function returns is well-formed
+       silicon: [0] Assert might fail. Assertion res != null && offset_of(res) < len(block_of(res)) ==> len(member(res, 0)) == 1 && len(member(res, 1)) == 1 might not hold. (r05_ret_loop_wrong.c.base.vpr@129.14--129.272)
+### BASE-EMULATION x03_loop_wrong.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 1 error in 6.08s:
+   orig vpr L113: internal C-line 19: internal check: Silicon's own check of the precondition of `sink`
+       silicon: [0] The precondition of method f_sink__0 might not hold. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + (v_i__2 + 1)) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + (v_i__2 + 1))) < len(block_of(loc(block_of(v
+### BASE-EMULATION x21_array_member.c.vpr: removed 5 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 1 error in 13.74s:
+   orig vpr L257: internal C-line 25: internal check: Silicon's own check of the precondition of `sq`
+       silicon: [0] The precondition of method f_sq__0 might not hold. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offset
+cases with Part X rows: 353; rows: 445; categories: {'permission': 445}; bindings: 15 in 9 cases
+cases where a Part X row shares its source line with an EXPECTED-failing permission row, or is itself expected (name, X rows, other expected permission rows at the line, expected X rows):
+  e1e2b_pairing_same_element_fail x=1 other_expected=1 x_expected=0
+  e1e2c1_call_local_array_too_long_fail x=1 other_expected=1 x_expected=0
+  e1e2c1_call_owns_needed_reads_held_fail x=1 other_expected=1 x_expected=0
+  e1e2c1_owning_caller_too_long_fail x=1 other_expected=1 x_expected=0
+  e1e2c1_owning_forward_one_more_fail x=1 other_expected=3 x_expected=0
+  e1e2c1_pair_cell_alias_fail x=1 other_expected=1 x_expected=0
+  e1e2c1_pair_cell_alias_other_leaf_fail x=1 other_expected=1 x_expected=0
+  e1e2c1_pair_nested_range_alias_fail x=2 other_expected=1 x_expected=0
+  e1e2c1_pair_nested_s_ranges_overlap_fail x=2 other_expected=1 x_expected=0
+  e1e2c1_pair_reads_over_owns_overlap_fail x=2 other_expected=1 x_expected=0
+  e1e2c1_pair_reads_range_owns_cell_alias_fail x=1 other_expected=1 x_expected=0
+  e1e2c1_pair_struct_atom_alias_fail x=2 other_expected=1 x_expected=0
+  e1e2c1_pair_two_ranges_overlap_fail x=2 other_expected=1 x_expected=0
+  e1e2c1_pair_via_cell_alias_fail x=1 other_expected=1 x_expected=0
+  e1e2c2_member_alias_fail x=2 other_expected=1 x_expected=0
+  e1e2c2_member_cell_alias_fail x=1 other_expected=1 x_expected=0
+  e1e2c2_member_folded_element_address_alias_fail x=2 other_expected=1 x_expected=0
+  e1e2c2_member_nested_slot_alias_fail x=2 other_expected=1 x_expected=0
+  e1e2c2_member_two_structures_alias_fail x=2 other_expected=1 x_expected=0
+  e1e2d_partnerless_array_member_returns_null_fail x=1 other_expected=1 x_expected=0
+  e1e2e_mmember_pair_member_and_cell_alias_fail x=1 other_expected=1 x_expected=0
+  e1e2e_mmember_pair_two_structures_alias_fail x=2 other_expected=1 x_expected=0
+  e1e2e_rrcall_u2_meet_kept_fail x=2 other_expected=1 x_expected=0
+  e1e2e_rrcall_u_meet_kept_fail x=2 other_expected=1 x_expected=0
+  e1e2e_srange_call_local_array_too_long_fail x=1 other_expected=1 x_expected=0
+  e1e2e_srange_call_owns_needed_reads_held_fail x=1 other_expected=1 x_expected=0
+  e1e2e_srange_pair_array_cell_alias_fail x=1 other_expected=1 x_expected=0
+  e1e2e_srange_pair_member_cell_alias_fail x=1 other_expected=1 x_expected=0
+  e1e2e_tsarr_pair_member_and_cell_alias_fail x=1 other_expected=1 x_expected=0
+  e1e2f_wmat_owns_owns_call_same_element_fail x=2 other_expected=1 x_expected=0
+  e2x_pass_cond_past_range_fail x=1 other_expected=0 x_expected=1
+  e2x_pass_past_range_fail x=1 other_expected=0 x_expected=1
+  e2x_return_cond_past_range_fail x=1 other_expected=0 x_expected=1
+  e2x_return_past_range_fail x=1 other_expected=0 x_expected=1
+  marr_alias_trap x=1 other_expected=1 x_expected=0
+  marr_two_leaves_alias x=2 other_expected=1 x_expected=0
+  owning_cover_closure_dropped x=1 other_expected=1 x_expected=0
+  struct_loop_roots_alias x=2 other_expected=1 x_expected=0
+  struct_overlap_mixed_alias x=1 other_expected=1 x_expected=0
+  struct_overlap_nested_alias x=2 other_expected=1 x_expected=0
+  struct_overlap_trap_alias x=1 other_expected=1 x_expected=0
+box_lane: run 101s

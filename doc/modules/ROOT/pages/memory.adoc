@@ -1140,6 +1140,32 @@ The structure of a range may have array members of scalars
 array member, and the contract reads `p[e].a[e2]` with the first index checked
 against the range and the second against the member.
 
+A pointer to an element that the contract does not cover, `&p[n]` one past the
+range or `&p[1]` under `cerastes_owns(*p)`, may be formed, but not handed on. A function that takes a pointer to a structure, and a caller that
+gets one back, may rely on it being null, pointing at a structure, or pointing
+one past the last structure of an array, and the function knows nothing about
+what lies at `&p[n]`, one past the range its contract gives. So passing such a
+pointer to a function, or returning it, is reported as
+xref:error-messages.adoc#_permission[`permission`] at the call or the `return`,
+whatever the other function does with it:
+
+[source,c]
+----
+include::example$memory/range_struct_past_end_error.c[tag=source]
+----
+
+[source,console]
+----
+range_struct_past_end_error.c:21: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+----
+
+Where the called function also asks for what the pointer points to
+(`cerastes_owns(*q)`, `cerastes_live(q)`), the same line carries that report as
+well ("calls `watch`, which needs `&p[n]` to point to a live object"). An
+argument or a result written as a `?:`, with a comma operator, in parentheses
+or by a macro is reported as "passes a pointer, which may point outside the
+structures this function holds".
+
 Not supported yet, each rejected with a diagnostic unless said otherwise: a
 range of structures that have an owning or marked member, or an array member
 that holds structures or arrays; `cerastes::ref_to_uninit` or
@@ -1151,12 +1177,11 @@ loop invariant (`*p[0].q`, `p[0].q->x`). Two known limits: a function marked
 `cerastes::must_init` that gives the elements their values in a loop is
 reported as not keeping its promise, because a loop cannot say yet which
 members it has written; and a pointer to an element that the contract does not
-cover, `&p[n]` one past the range or `&p[1]` under `cerastes_owns(*p)`, may be
-formed, but passing it to a function that neither owns nor reads what it
-points to, or returning it, stops `cerastes verify` with an internal error
-instead of a diagnostic. Nothing is reported as verified in either case. A
-function that reads two ranges of the same structure type and has a loop is
-slow to verify, and may run into the time limit.
+cover, written as a member of a structure that is passed or returned by value
+in place (`takes((struct holder){&p[n], 0})`), stops `cerastes verify` with an
+internal error instead of the diagnostic above. Nothing is reported as verified
+in either case. A function that reads two ranges of the same structure type and
+has a loop is slow to verify, and may run into the time limit.
 
 [#array-parameters]
 === Array parameters

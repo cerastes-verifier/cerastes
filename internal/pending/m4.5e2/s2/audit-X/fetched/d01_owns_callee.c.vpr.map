@@ -1,0 +1,108 @@
+30	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	7	6	internal check: well-formedness of the contract of `sink`
+40	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	11	6	internal check: well-formedness of the contract of `own`
+41	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	11	6	internal check: well-formedness of the contract of `own`
+42	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	12	5	internal check: well-formedness of the contract of `own`
+43	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	13	5	internal check: well-formedness of the contract of `own`
+43	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	13	5	internal check: Silicon's own check of the postcondition of `own`
+49	assert.failed	null-dereference	build/audit-X/p/d01_owns_callee.c	15	8	dereferences `q`, which may be null
+51	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	15	8	writes `q->x` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
+54	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	16	1	returns without owning `*q`, which its contract promises	build/audit-X/p/d01_owns_callee.c:13:this is the postcondition
+55	assert.failed	internal	build/audit-X/p/d01_owns_callee.c	16	1	internal check: WF of a pointer parameter
+56	assert.failed	internal	build/audit-X/p/d01_owns_callee.c	16	1	internal check: a pointer parameter points into its block
+57	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	16	1	returns without owning `*q`, which its contract promises	build/audit-X/p/d01_owns_callee.c:13:this is the postcondition
+58	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	16	1	returns without owning `*q`, which its contract promises	build/audit-X/p/d01_owns_callee.c:13:this is the postcondition
+59	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	16	1	returns without owning `*q`, which its contract promises	build/audit-X/p/d01_owns_callee.c:13:this is the postcondition
+60	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	16	1	returns without owning `*q`, which its contract promises	build/audit-X/p/d01_owns_callee.c:13:this is the postcondition
+61	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	16	1	returns without owning `*q`, which its contract promises	build/audit-X/p/d01_owns_callee.c:13:this is the postcondition
+62	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	16	1	returns without owning `*q`, which its contract promises	build/audit-X/p/d01_owns_callee.c:13:this is the postcondition
+63	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	16	1	returns without owning `*q`, which its contract promises	build/audit-X/p/d01_owns_callee.c:13:this is the postcondition
+64	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	16	1	returns without owning `*q`, which its contract promises	build/audit-X/p/d01_owns_callee.c:13:this is the postcondition
+65	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	16	1	returns without owning `*q`, which its contract promises	build/audit-X/p/d01_owns_callee.c:13:this is the postcondition
+71	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	17	6	internal check: well-formedness of the contract of `f`
+72	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	17	6	internal check: well-formedness of the contract of `f`
+73	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	17	6	internal check: well-formedness of the contract of `f`
+74	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+75	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+76	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+77	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+78	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+79	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+83	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+84	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+85	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+86	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+87	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+88	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+89	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	18	5	internal check: well-formedness of the contract of `f`
+90	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+90	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+91	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+91	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+92	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+92	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+93	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+93	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+94	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+94	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+95	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+95	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+96	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+96	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+97	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+97	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+98	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+98	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+99	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+99	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+100	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+100	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+101	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+101	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+102	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+102	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+103	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+103	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+104	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+104	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+105	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: well-formedness of the contract of `f`
+105	postcondition.violated	internal	build/audit-X/p/d01_owns_callee.c	19	5	internal check: Silicon's own check of the postcondition of `f`
+112	assert.failed	null-dereference	build/audit-X/p/d01_owns_callee.c	21	9	forms `&p[n]`, but `p` may be null
+113	assert.failed	lifetime	build/audit-X/p/d01_owns_callee.c	21	9	uses `p` after the object it points to may have ended
+114	assert.failed	out-of-bounds	build/audit-X/p/d01_owns_callee.c	21	9	forms `&p[n]` beyond one past the end of the object `p` points into
+115	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	21	6	passes `&p[n]`, which may point outside the structures this function holds
+116	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	21	6	calls `own`, which needs to own `p[n]`, without owning it
+117	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	21	6	calls `own`, which needs to own `p[n]`, without owning it
+118	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	21	6	calls `own`, which needs to own `p[n]`, without owning it
+119	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	21	6	calls `own`, which needs to own `p[n]`, without owning it
+120	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	21	6	calls `own`, which needs to own `p[n]`, without owning it
+121	assert.failed	uninitialized	build/audit-X/p/d01_owns_callee.c	21	6	passes `&p[n]` to `own`, whose parameter `q` needs `p[n].x` to have a value; it may not have one here
+122	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	21	6	calls `own`, which needs to own `p[n]`, without owning it
+123	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	21	6	calls `own`, which needs to own `p[n]`, without owning it
+124	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	21	6	calls `own`, which needs to own `p[n]`, without owning it
+125	assert.failed	uninitialized	build/audit-X/p/d01_owns_callee.c	21	6	passes `&p[n]` to `own`, whose parameter `q` needs `p[n].y` to have a value; it may not have one here
+126	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	21	6	calls `own`, which needs to own `p[n]`, without owning it
+127	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	21	6	calls `own`, which needs to own `p[n]`, without owning it
+128	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	21	6	calls `own`, which needs to own `p[n]`, without owning it
+129	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	21	6	calls `own`, which needs to own `p[n]`, without owning it
+130	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	21	6	calls `own`, which needs to own `p[n]`, without owning it
+131	assert.failed	lifetime	build/audit-X/p/d01_owns_callee.c	21	9	uses `&p[n]` after the object it points to may have ended
+132	call.precondition	internal	build/audit-X/p/d01_owns_callee.c	21	6	internal check: Silicon's own check of the precondition of `own`
+133	assert.failed[insufficient.permission]	permission	build/audit-X/p/d01_owns_callee.c	22	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/d01_owns_callee.c:19:this is the postcondition
+134	assert.failed[insufficient.permission]	permission	build/audit-X/p/d01_owns_callee.c	22	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/d01_owns_callee.c:19:this is the postcondition
+135	assert.failed[insufficient.permission]	permission	build/audit-X/p/d01_owns_callee.c	22	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/d01_owns_callee.c:19:this is the postcondition
+136	assert.failed[insufficient.permission]	permission	build/audit-X/p/d01_owns_callee.c	22	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/d01_owns_callee.c:19:this is the postcondition
+137	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	22	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/d01_owns_callee.c:19:this is the postcondition
+138	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	22	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/d01_owns_callee.c:19:this is the postcondition
+139	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	22	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/d01_owns_callee.c:19:this is the postcondition
+140	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	22	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/d01_owns_callee.c:19:this is the postcondition
+141	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	22	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/d01_owns_callee.c:19:this is the postcondition
+142	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	22	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/d01_owns_callee.c:19:this is the postcondition
+143	assert.failed	permission	build/audit-X/p/d01_owns_callee.c	22	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/d01_owns_callee.c:19:this is the postcondition
+149	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	11	6	internal check: well-formedness of the contract of `own (well-formedness)`
+150	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	11	6	internal check: well-formedness of the contract of `own (well-formedness)`
+158	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	17	6	internal check: well-formedness of the contract of `f (well-formedness)`
+159	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	17	6	internal check: well-formedness of the contract of `f (well-formedness)`
+160	not.wellformed	internal	build/audit-X/p/d01_owns_callee.c	17	6	internal check: well-formedness of the contract of `f (well-formedness)`

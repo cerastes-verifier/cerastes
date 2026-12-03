@@ -1,0 +1,4 @@
+box_lane: bundle 0s
+box_lane: copy 8s
+8261509e03 gate-open probe of refs/tmp/e2-edg30 (not a session commit)
+box_lane: fetch 3s

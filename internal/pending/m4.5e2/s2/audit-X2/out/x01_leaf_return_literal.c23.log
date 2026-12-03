@@ -1,0 +1,1 @@
+cerastes: error: build/audit-X/p/x01_leaf_return_literal.c:20: internal check: the pointer a function returns is well-formed (cerastes bug: Assert might fail. Assertion res_m0 != null && offset_of(res_m0) < len(block_of(res_m0)) ==> len(member(res_m0, 0)) == 1 && len(member(res_m0, 1)) == 1 might not hold. (program.vpr@100.10--100.304))

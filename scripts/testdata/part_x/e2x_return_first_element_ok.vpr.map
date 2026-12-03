@@ -1,0 +1,78 @@
+32	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `h`
+33	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `h`
+34	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `h`
+35	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `h`
+36	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+37	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+38	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+39	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+40	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+41	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+42	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+43	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+44	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+45	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+46	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+47	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+48	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+49	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+50	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+51	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+52	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `h`
+53	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `h`
+53	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the postcondition of `h`
+54	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+54	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+55	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+55	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+56	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+56	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+57	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+57	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+58	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+58	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+59	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+59	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+60	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+60	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+61	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+61	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+62	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+62	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+63	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+63	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+64	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+64	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+65	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+65	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+66	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+66	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+67	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+67	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+68	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+68	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+69	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+69	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `h`
+78	assert.failed	null-dereference	t.c	25	3	forms `&p[0]`, but `p` may be null
+79	assert.failed	lifetime	t.c	25	3	uses `p` after the object it points to may have ended
+80	assert.failed	out-of-bounds	t.c	25	3	forms `&p[0]` beyond one past the end of the object `p` points into
+81	assert.failed	lifetime	t.c	25	3	uses `&p[0]` after the object it points to may have ended
+83	assert.failed	permission	t.c	26	3	returns `&p[0]`, which may point outside the structures this function holds
+84	assert.failed[insufficient.permission]	permission	t.c	26	3	returns without owning `p[0..n)`, which its contract promises	t.c:19:this is the postcondition
+85	assert.failed[insufficient.permission]	permission	t.c	26	3	returns without owning `p[0..n)`, which its contract promises	t.c:19:this is the postcondition
+86	assert.failed[insufficient.permission]	permission	t.c	26	3	returns without owning `p[0..n)`, which its contract promises	t.c:19:this is the postcondition
+87	assert.failed[insufficient.permission]	permission	t.c	26	3	returns without owning `p[0..n)`, which its contract promises	t.c:19:this is the postcondition
+88	assert.failed	permission	t.c	26	3	returns without owning `p[0..n)`, which its contract promises	t.c:19:this is the postcondition
+89	assert.failed	permission	t.c	26	3	returns without owning `p[0..n)`, which its contract promises	t.c:19:this is the postcondition
+90	assert.failed	permission	t.c	26	3	returns without owning `p[0..n)`, which its contract promises	t.c:19:this is the postcondition
+91	assert.failed	permission	t.c	26	3	returns without owning `p[0..n)`, which its contract promises	t.c:19:this is the postcondition
+92	assert.failed	permission	t.c	26	3	returns without owning `p[0..n)`, which its contract promises	t.c:19:this is the postcondition
+93	assert.failed	permission	t.c	26	3	returns without owning `p[0..n)`, which its contract promises	t.c:19:this is the postcondition
+94	assert.failed	permission	t.c	26	3	returns without owning `p[0..n)`, which its contract promises	t.c:19:this is the postcondition
+95	assert.failed	internal	t.c	26	3	internal check: the pointer a function returns is well-formed
+97	assert.failed	missing-return	t.c	29	3	control may reach the end of `h` without returning a value
+103	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `h (well-formedness)`
+104	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `h (well-formedness)`
+105	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `h (well-formedness)`
+106	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `h (well-formedness)`
+107	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `h (well-formedness)`

@@ -1,0 +1,73 @@
+### g01_leaf_pass [c] exit=1
+build/audit-X/p/g01_leaf_pass.c:24: error: lifetime: uses the pointer after the object it points to may have ended
+### g02_leaf_pass_literal [c] exit=3
+cerastes: error: build/audit-X/p/g02_leaf_pass_literal.c:24: internal check: Silicon's own check of the precondition of `takes` (cerastes bug: The precondition of method f_takes__1 might not hold. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1))) ==> 
+### g03_leaf_return [c] exit=1
+build/audit-X/p/g03_leaf_return.c:20: error: lifetime: uses the pointer after the object it points to may have ended
+### g04_leaf_ok [c] exit=0
+build/audit-X/p/g04_leaf_ok.c: verified (4 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+### g05_member_int [c] exit=3
+cerastes: error: build/audit-X/p/g05_member_int.c:20: internal check: Silicon's own check of the precondition of `sinki` (cerastes bug: The precondition of method f_sinki__1 might not hold. Assertion loc(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 0), 0) == null || loc(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 0), 0) == loc(block_of(loc(member(loc(block_of(v_p__0), of
+build/audit-X/p/g05_member_int.c:20: error: out-of-bounds: forms `&p[n]`, whose index may be outside the object `p` points into
+### g06_member_int_ret [c] exit=3
+cerastes: error: build/audit-X/p/g06_member_int_ret.c:16: internal check: the pointer a function returns is well-formed (cerastes bug: Assert might fail. Assertion res == null || res == loc(block_of(res), offset_of(res)) && 0 <= offset_of(res) && offset_of(res) <= len(block_of(res)) might not hold. (program.vpr@97.10--97.141))
+build/audit-X/p/g06_member_int_ret.c:16: error: out-of-bounds: forms `&p[n]`, whose index may be outside the object `p` points into
+### g07_member_struct [c] exit=1
+build/audit-X/p/g07_member_struct.c:20: error: out-of-bounds: forms `&p[n]`, whose index may be outside the object `p` points into
+build/audit-X/p/g07_member_struct.c:20: error: permission: passes `&p[n].t`, which may point outside the structures this function holds
+### g08_array_param [c] exit=1
+build/audit-X/p/g08_array_param.c:13: error: lifetime: uses `a` after the object it points to may have ended
+build/audit-X/p/g08_array_param.c:20: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+### g09_array_param3 [c] exit=1
+build/audit-X/p/g09_array_param3.c:13: error: lifetime: uses `a` after the object it points to may have ended
+build/audit-X/p/g09_array_param3.c:20: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+### g10_void_conv [c] exit=2
+"build/audit-X/p/g10_void_conv.c", line 16: error #cerastes-unsupported_type: type "void * (a pointer to void)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+    void *v = &p[n];
+          ^
+
+"build/audit-X/p/g10_void_conv.c", line 17: error #cerastes-unsupported_expression: a conversion between a pointer to a struct and a pointer to another type (`(int *)&s`, `(struct T *)p`): `&s` and `&s.x` would be one address in C and two in the model (decisions 0028 item 1, 0043 item 5) is not supported by "cerastes verify" (decision 0012)
+    sink(v);
+         ^
+
+"build/audit-X/p/g10_void_conv.c", line 17: error #cerastes-unsupported_type: type "void * (a pointer to void)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+    sink(v);
+         ^
+
+### g11_cast [c] exit=1
+build/audit-X/p/g11_cast.c:16: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+### g12_cast_void [c] exit=2
+"build/audit-X/p/g12_cast_void.c", line 16: error #cerastes-unsupported_expression: a conversion between a pointer to a struct and a pointer to another type (`(int *)&s`, `(struct T *)p`): `&s` and `&s.x` would be one address in C and two in the model (decisions 0028 item 1, 0043 item 5) is not supported by "cerastes verify" (decision 0012)
+    sink((struct P *)(void *)&p[n]);
+         ^
+
+"build/audit-X/p/g12_cast_void.c", line 16: error #cerastes-unsupported_type: type "void * (a pointer to void)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+    sink((struct P *)(void *)&p[n]);
+                     ^
+
+2 errors detected in the compilation of "build/audit-X/p/g12_cast_void.c".
+### g12b_void_param_cast [c] exit=2
+"build/audit-X/p/g12b_void_param_cast.c", line 11: error #cerastes-unsupported_type: type "void * (a pointer to void)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+  void f(void *vp)
+       ^
+
+1 error detected in the compilation of "build/audit-X/p/g12b_void_param_cast.c".
+### g12c_void_param_implicit [c] exit=2
+"build/audit-X/p/g12c_void_param_implicit.c", line 11: error #cerastes-unsupported_type: type "void * (a pointer to void)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+  void f(void *vp)
+       ^
+
+1 error detected in the compilation of "build/audit-X/p/g12c_void_param_implicit.c".
+### g12d_int_param_cast [c] exit=2
+"build/audit-X/p/g12d_int_param_cast.c", line 15: error #cerastes-unsupported_expression: a conversion between a pointer to a struct and a pointer to another type (`(int *)&s`, `(struct T *)p`): `&s` and `&s.x` would be one address in C and two in the model (decisions 0028 item 1, 0043 item 5) is not supported by "cerastes verify" (decision 0012)
+    sink((struct P *)ip);
+         ^
+
+1 error detected in the compilation of "build/audit-X/p/g12d_int_param_cast.c".
+### g13_voidparam [c] exit=2
+"build/audit-X/p/g13_voidparam.c", line 11: error #cerastes-unsupported_type: type "void * (a pointer to void)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+  void sinkv(void *)
+       ^
+
+1 error detected in the compilation of "build/audit-X/p/g13_voidparam.c".
+box_lane: run 110s

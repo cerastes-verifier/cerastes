@@ -1,0 +1,14 @@
+01	python3 -m py_compile scripts/check_doc_examples.py scripts/ci_profile.py scripts/edg_tree.py scripts/lint_mutate.py scripts/lint_viper.py scripts/lintcmp.py scripts/mutate.py scripts/object_identity.py scripts/regen_vpr.py scripts/rejections.py scripts/run_tests.py scripts/test_lint_mutate.py sc
+02	python3 scripts/run_tests.py --check-headers	rc=0	11s	7024 of 7024 headers ok, 0 orphan golden files, 1 skipped
+03	python3 scripts/check_doc_examples.py	rc=0	0s	check_doc_examples: OK: 26 pages, 428 source blocks, 429 example includes, 398 examples, 0 problems
+04	python3 scripts/vlibc_contracts.py check --include-dir /work/cerastes/third_party/vlibc/include/vlibc --list tests/vlibc/trusted_contracts.txt	rc=0	0s	
+05	python3 scripts/mutate.py --validate	rc=0	5s	mutate: 374 tests, 12864 mutants generated, 860 reviewed equivalents, 1433 in the safe-direction bucket if they survive (8 more files named by the list were generated too)
+06	python3 scripts/test_run_tests.py	rc=0	930s	OK (skipped=1)
+07	python3 scripts/test_walker_oracle.py	rc=0	19s	OK (expected failures=1)
+08	python3 scripts/test_lint_viper.py	rc=0	146s	OK
+09	python3 scripts/test_lint_mutate.py	rc=0	0s	OK
+10	python3 scripts/test_lintcmp.py	rc=0	1s	OK
+11	python3 scripts/test_mutate.py	rc=0	13s	OK
+12	python3 scripts/test_vlibc_contracts.py	rc=0	1s	OK (skipped=4)
+13	python3 scripts/test_object_identity.py	rc=0	5s	OK
+box_lane: run 2s

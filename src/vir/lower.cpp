@@ -2570,6 +2570,8 @@ private:
         std::vector<std::string> var_names; // by Var::id
         std::vector<low::LVar> temps;
         int ntemp {0};
+        int nbind {
+            0}; // the locals `b__<n>` the rows of Part X bind a structure pointer to (they take no number of `ntemp`: no older function's temporaries are renamed)
         // Decision 0019: the locals declared without an initializer (by Var::id) each get a ghost flag `d_<name>`, true exactly
         // when the object holds a value; a loop that assigns one declared outside it gets a snapshot `ds_<name>__<loop>`.
         std::set<int> flagged;
@@ -3875,6 +3877,33 @@ private:
                 return name;
             }
         }
+    }
+    // whether a lowered expression holds a quantifier
+    static bool lexpr_has_forall(const E& e)
+    {
+        if (!e)
+        {
+            return false;
+        }
+        if (e->kind == low::LExpr::Kind::Forall)
+        {
+            return true;
+        }
+        for (const E& x : {e->a, e->b, e->c})
+        {
+            if (lexpr_has_forall(x))
+            {
+                return true;
+            }
+        }
+        for (const E& x : e->args)
+        {
+            if (lexpr_has_forall(x))
+            {
+                return true;
+            }
+        }
+        return false;
     }
     // `len(member(X, k)) == 1` for every member block of the struct slot `slot`, recursively through nested members, then the slot facts (WF_S, decision 0043 item 8).
     // `quants`: when given, the quantifier of a member that is an array of structures is appended there and left out of the conjunction (the facts of the globals state it as a clause of its own)
@@ -15599,6 +15628,45 @@ private:
         return amounts;
     }
 
+    // Record 0065 item 11 (Part X; question 343, the owner's answer 448: the uniform form).  The callee's `requires` states `wf_expr(<parameter>, <its type>)` for every pointer
+    // parameter (the method `function` builds states it for each pointer leaf of a parameter: `p == null || (p == loc(block_of(p), offset_of(p)) && 0 <= offset_of(p) && offset_of(p) <=
+    // len(block_of(p)))`, and for a pointer to a structure the member blocks of the structure it points to have length 1), and Silicon checks it at the call as `call.precondition`
+    // (an internal error when it fails).  A structure pointer the function forms outside the slots its atoms cover (`&p[n]`) cannot be shown well-formed: the same formula, over the same
+    // argument and the callee's own parameter type, is the user's `permission` row here, before any row of the callee's.  Only a parameter of structure-pointer type has the clause that
+    // reads more than the shape (a `void *` parameter states the shape alone and is not a structure pointer to the callee).
+    void struct_pointer_rows(const Expr& e, const Function& callee, const std::vector<LV>& args, const Deps& pre,
+                             Full& full)
+    {
+        for (size_t k {0U}; k < e.args.size() && k < callee.params.size() && k < args.size(); ++k)
+        {
+            const Type& pt {callee.params[k].type};
+            if (!pt.is_ptr() || pt.pointee == nullptr || !pt.pointee->is_struct() || !args[k].leaves.empty() ||
+                args[k].e == nullptr)
+            {
+                continue;
+            }
+            low::Meta m {meta("permission", e.loc,
+                              "passes " + quoted(e.args[k]->c_text, "a pointer") +
+                                  ", which may point outside the structures this function holds")};
+            E value {args[k].e};
+            const E formula {wf_expr(value, &pt)};
+            if (value->kind != low::LExpr::Kind::Var && lexpr_has_forall(formula))
+            {
+                // The formula quantifies over the slots of a member (an array of structures, a matrix): Silicon's own check instantiates the callee's quantifier at the argument's VALUE, and
+                // a trigger over the argument's expression (`loc(block_of(p), offset_of(p) + 0)`) holds arithmetic, which is no trigger.  The value is assigned to a local, once, in the
+                // statements of this row (immediately before it), and nothing else reads the local; the row is the callee's formula over it.
+                const std::string name {"b__" + std::to_string(fn_.nbind++)};
+                fn_.temps.push_back(low::LVar {name, low::LType::Ref});
+                obl(full, nullptr, {}, low::bool_lit(true), args[k].dep,
+                    meta("internal", e.loc, "internal check: a structure pointer a call passes bound to a local"),
+                    &pre.ex);
+                assign(full.obls.back().stmts, name, value);
+                value = low::var(name);
+            }
+            obl(full, nullptr, {}, wf_expr(value, &pt), args[k].dep, std::move(m), &pre.ex);
+        }
+    }
+
     LV call(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
         const Function& callee {*e.callee};
@@ -15651,6 +15719,8 @@ private:
         const bool saved_both {call_pre_both_};
         // audit S3: the arguments write a cell, so the checks of the call follow the write in both halves
         call_pre_both_ = args_write_cell;
+        // Record 0065 item 11 (Part X, question 343): the well-formedness of a structure pointer the call passes, as a row of its own before the callee's rows
+        struct_pointer_rows(e, callee, args, pre, full);
         // the base of a range atom, bound to a local, is what the call passes for that parameter (record 0060 item 8: the callee's quantifiers are then instantiated at a variable)
         std::vector<E> bound_args;
         std::vector<E> amounts {call_atoms(e, callee, args, cenv, pre, full, &bound_args)};
@@ -18136,6 +18206,16 @@ private:
         }
         else
         {
+            // Record 0065 item 11 (Part X, question 343): the result's well-formedness, which `postconditions` asserts as an `internal` check, as the user's `permission` row first.  The
+            // formula is that assertion's: `wf_expr(result, <the function's result type>)`, for a function that returns a pointer to a structure.
+            if (s.expr != nullptr && fn_.f->ret.is_ptr() && fn_.f->ret.pointee != nullptr &&
+                fn_.f->ret.pointee->is_struct())
+            {
+                emit_assert(out, wf_expr(contract_env().result, &fn_.f->ret),
+                            meta("permission", s.loc,
+                                 "returns " + quoted(s.expr->c_text, "a pointer") +
+                                     ", which may point outside the structures this function holds"));
+            }
             postconditions(s.loc, out);
         }
         low::LStmt g;

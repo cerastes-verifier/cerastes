@@ -1,0 +1,103 @@
+### b01_matrix_ok [c] exit=0
+build/audit-X/p/b01_matrix_ok.c: verified (4 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+### b02_matrix_loop [c] exit=0
+build/audit-X/p/b02_matrix_loop.c: verified (4 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+### b03_matrix_two_calls [c] exit=0
+build/audit-X/p/b03_matrix_two_calls.c: verified (4 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+### b04_matrix_sum_calls [c] exit=1
+build/audit-X/p/b04_matrix_sum_calls.c:30: error: overflow: signed `int` addition may overflow
+### b05_matrix_cond [c] exit=0
+build/audit-X/p/b05_matrix_cond.c: verified (4 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+### b06_matrix_cell [c] exit=2
+"build/audit-X/p/b06_matrix_cell.c", line 31: error #cerastes-unsupported_annotation: a place of a contract reached through a heap read (a pointer loaded from memory) with a structure that has an array member of structures or arrays on its path (`owns(*p->q)`, `p->q->v[i].x`: M8, decision 0064 item 15, question 348) is not supported by "cerastes verify" (decision 0037)
+      CERASTES_REQUIRES(cerastes_reads(*h) && cerastes_live(h->w))
+                                                           ^
+
+"build/audit-X/p/b06_matrix_cell.c", line 32: error #cerastes-unsupported_annotation: a place of a contract reached through a heap read (a pointer loaded from memory) with a structure that has an array member of structures or arrays on its path (`owns(*p->q)`, `p->q->v[i].x`: M8, decision 0064 item 15, question 348) is not supported by "cerastes verify" (decision 0037)
+      CERASTES_ENSURES(cerastes_reads(*h) && cerastes_live(h->w))
+                                                          ^
+
+2 errors detected in the compilation of "build/audit-X/p/b06_matrix_cell.c".
+### b07_matrix_cell_noperm [c] exit=1
+build/audit-X/p/b07_matrix_cell_noperm.c:32: error: null-dereference: dereferences `h`, which may be null
+build/audit-X/p/b07_matrix_cell_noperm.c:32: error: permission: reads `h->w` without owning it: the object it points to may have ended, or `h` may be one past the end of its object
+### b08_plain_cell_noperm [c] exit=1
+build/audit-X/p/b08_plain_cell_noperm.c:36: error: null-dereference: dereferences `h`, which may be null
+build/audit-X/p/b08_plain_cell_noperm.c:36: error: permission: reads `h->q` without owning it: the object it points to may have ended, or `h` may be one past the end of its object
+### b09_arrstruct_range [c] exit=2
+"build/audit-X/p/b09_arrstruct_range.c", line 28: error #cerastes-unsupported_annotation: "cerastes_owns_range" over structures whose element has an array member that does not stand directly in it as an array of scalars (a by-value member structure that has an array member, `p[i].p.a[j]`, or an array member of structures or of arrays: M8, decision 0064 items 2 and 7, question 382) is not supported
+      CERASTES_REQUIRES(cerastes_owns_range(q, m) && m == 1)
+                                           ^
+
+"build/audit-X/p/b09_arrstruct_range.c", line 29: error #cerastes-unsupported_annotation: "cerastes_owns_range" over structures whose element has an array member that does not stand directly in it as an array of scalars (a by-value member structure that has an array member, `p[i].p.a[j]`, or an array member of structures or of arrays: M8, decision 0064 items 2 and 7, question 382) is not supported
+      CERASTES_ENSURES(cerastes_owns_range(q, m))
+                                          ^
+
+"build/audit-X/p/b09_arrstruct_range.c", line 36: error #cerastes-unsupported_type: type "struct A [2] (an element structure whose array member does not stand directly in it as an array of scalars: a by-value member structure that has an array member (`struct N { struct P p; } v[2]`, `v[i].p.a[j]`) or an array member of structures or of arrays (M8, decision 0064 item 2, question 382))" is not supp
+    struct A v[2] = {{0, {{0, 0}, {0, 0}}}, {0, {{0, 0}, {0, 0}}}};
+             ^
+
+### b10a_matrix_plus_wrong [c] exit=2
+"build/audit-X/p/b10a_matrix_plus_wrong.c", line 31: error #cerastes-unsupported_expression: an element of a pointer to a structure with a leaf path of two index steps, which the element index makes three: not built, decision 0064 item 13 ("Three dimensions"), the planning that follows this session decides it is not supported by "cerastes verify" (decision 0012)
+    gw(p + 1);
+         ^
+
+1 error detected in the compilation of "build/audit-X/p/b10a_matrix_plus_wrong.c".
+### b10b_matrix_inc_wrong [c] exit=2
+"build/audit-X/p/b10b_matrix_inc_wrong.c", line 32: error #cerastes-unsupported_expression: an element of a pointer to a structure with a leaf path of two index steps, which the element index makes three: not built, decision 0064 item 13 ("Three dimensions"), the planning that follows this session decides it is not supported by "cerastes verify" (decision 0012)
+    q++;
+     ^
+
+1 error detected in the compilation of "build/audit-X/p/b10b_matrix_inc_wrong.c".
+### b10c_matrix_local_plus_wrong [c] exit=2
+"build/audit-X/p/b10c_matrix_local_plus_wrong.c", line 31: error #cerastes-unsupported_expression: an element of a pointer to a structure with a leaf path of two index steps, which the element index makes three: not built, decision 0064 item 13 ("Three dimensions"), the planning that follows this session decides it is not supported by "cerastes verify" (decision 0012)
+    struct W *q = p + 1;
+                    ^
+
+1 error detected in the compilation of "build/audit-X/p/b10c_matrix_local_plus_wrong.c".
+### b10d_arrstruct_plus_wrong [c] exit=2
+"build/audit-X/p/b10d_arrstruct_plus_wrong.c", line 31: error #cerastes-unsupported_expression: an element of a pointer to a structure whose array member does not stand directly in it as an array of scalars (a by-value member structure that has an array member, `p[i].p.a[j]`, or an array member of structures or of arrays: M8, decision 0064 item 2, question 382) is not supported by "cerastes verify
+    ga(p + 1);
+         ^
+
+1 error detected in the compilation of "build/audit-X/p/b10d_arrstruct_plus_wrong.c".
+### b10e_arrstruct_elem [c] exit=2
+"build/audit-X/p/b10e_arrstruct_elem.c", line 31: error #cerastes-unsupported_expression: an element of a pointer to a structure whose array member does not stand directly in it as an array of scalars (a by-value member structure that has an array member, `p[i].p.a[j]`, or an array member of structures or of arrays: M8, decision 0064 item 2, question 382) is not supported by "cerastes verify" (dec
+    ga(&p[1]);
+         ^
+
+1 error detected in the compilation of "build/audit-X/p/b10e_arrstruct_elem.c".
+### b10f_matrix_cond_plus_wrong [c] exit=2
+"build/audit-X/p/b10f_matrix_cond_plus_wrong.c", line 31: error #cerastes-unsupported_expression: an element of a pointer to a structure with a leaf path of two index steps, which the element index makes three: not built, decision 0064 item 13 ("Three dimensions"), the planning that follows this session decides it is not supported by "cerastes verify" (decision 0012)
+    gw(c ? p + 1 : p);
+             ^
+
+1 error detected in the compilation of "build/audit-X/p/b10f_matrix_cond_plus_wrong.c".
+### b10g_matrix_ret_plus_wrong [c] exit=2
+"build/audit-X/p/b10g_matrix_ret_plus_wrong.c", line 31: error #cerastes-unsupported_expression: an element of a pointer to a structure with a leaf path of two index steps, which the element index makes three: not built, decision 0064 item 13 ("Three dimensions"), the planning that follows this session decides it is not supported by "cerastes verify" (decision 0012)
+    return p + 1;
+             ^
+
+1 error detected in the compilation of "build/audit-X/p/b10g_matrix_ret_plus_wrong.c".
+### b10h_matrix_param_ok [c] exit=2
+"build/audit-X/p/b10h_matrix_param_ok.c", line 33: error #cerastes-unsupported_expression: an element of a pointer to a structure with a leaf path of two index steps, which the element index makes three: not built, decision 0064 item 13 ("Three dimensions"), the planning that follows this session decides it is not supported by "cerastes verify" (decision 0012)
+    struct W *q = p + 1;
+                    ^
+
+"build/audit-X/p/b10h_matrix_param_ok.c", line 34: error #cerastes-unsupported_expression: an element of a pointer to a structure with a leaf path of two index steps, which the element index makes three: not built, decision 0064 item 13 ("Three dimensions"), the planning that follows this session decides it is not supported by "cerastes verify" (decision 0012)
+    gw(q - 1);
+         ^
+
+"build/audit-X/p/b10h_matrix_param_ok.c", line 35: error #cerastes-unsupported_expression: an element of a pointer to a structure with a leaf path of two index steps, which the element index makes three: not built, decision 0064 item 13 ("Three dimensions"), the planning that follows this session decides it is not supported by "cerastes verify" (decision 0012)
+    return q - 1;
+             ^
+
+### b11_matrix_sideeffect [c] exit=2
+"build/audit-X/p/b11_matrix_sideeffect.c", line 35: error #cerastes-unsupported_expression: an element of a pointer to a structure with a leaf path of two index steps, which the element index makes three: not built, decision 0064 item 13 ("Three dimensions"), the planning that follows this session decides it is not supported by "cerastes verify" (decision 0012)
+    gw(q++);
+        ^
+
+1 error detected in the compilation of "build/audit-X/p/b11_matrix_sideeffect.c".
+### b12_matrix_while_cond [c] exit=0
+build/audit-X/p/b12_matrix_while_cond.c: verified (4 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+box_lane: run 75s

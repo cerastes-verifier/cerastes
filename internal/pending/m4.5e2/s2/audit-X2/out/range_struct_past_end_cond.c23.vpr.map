@@ -1,0 +1,75 @@
+30	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	14	6	internal check: well-formedness of the contract of `sink`
+40	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	19	6	internal check: well-formedness of the contract of `pass_cond`
+41	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	19	6	internal check: well-formedness of the contract of `pass_cond`
+42	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	19	6	internal check: well-formedness of the contract of `pass_cond`
+43	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	19	6	internal check: well-formedness of the contract of `pass_cond`
+44	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+45	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+46	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+47	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+48	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+49	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+50	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+51	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+52	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+53	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+54	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+55	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+56	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+57	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+58	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+59	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+60	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	20	5	internal check: well-formedness of the contract of `pass_cond`
+61	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+61	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+62	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+62	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+63	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+63	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+64	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+64	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+65	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+65	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+66	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+66	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+67	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+67	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+68	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+68	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+69	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+69	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+70	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+70	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+71	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+71	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+72	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+72	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+73	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+73	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+74	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+74	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+75	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+75	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+76	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: well-formedness of the contract of `pass_cond`
+76	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cond.c	21	5	internal check: Silicon's own check of the postcondition of `pass_cond`
+87	assert.failed	null-dereference	tests/memory/negative/range_struct_past_end_cond.c	24	14	forms `&p[n]`, but `p` may be null
+88	assert.failed	lifetime	tests/memory/negative/range_struct_past_end_cond.c	24	14	uses `p` after the object it points to may have ended
+89	assert.failed	out-of-bounds	tests/memory/negative/range_struct_past_end_cond.c	24	14	forms `&p[n]` beyond one past the end of the object `p` points into
+94	assert.failed	permission	tests/memory/negative/range_struct_past_end_cond.c	24	7	passes a pointer, which may point outside the structures this function holds
+95	assert.failed	lifetime	tests/memory/negative/range_struct_past_end_cond.c	24	10	uses the pointer after the object it points to may have ended
+96	call.precondition	internal	tests/memory/negative/range_struct_past_end_cond.c	24	7	internal check: Silicon's own check of the precondition of `sink`
+97	assert.failed[insufficient.permission]	permission	tests/memory/negative/range_struct_past_end_cond.c	25	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_cond.c:21:this is the postcondition
+98	assert.failed[insufficient.permission]	permission	tests/memory/negative/range_struct_past_end_cond.c	25	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_cond.c:21:this is the postcondition
+99	assert.failed[insufficient.permission]	permission	tests/memory/negative/range_struct_past_end_cond.c	25	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_cond.c:21:this is the postcondition
+100	assert.failed[insufficient.permission]	permission	tests/memory/negative/range_struct_past_end_cond.c	25	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_cond.c:21:this is the postcondition
+101	assert.failed	permission	tests/memory/negative/range_struct_past_end_cond.c	25	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_cond.c:21:this is the postcondition
+102	assert.failed	permission	tests/memory/negative/range_struct_past_end_cond.c	25	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_cond.c:21:this is the postcondition
+103	assert.failed	permission	tests/memory/negative/range_struct_past_end_cond.c	25	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_cond.c:21:this is the postcondition
+104	assert.failed	permission	tests/memory/negative/range_struct_past_end_cond.c	25	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_cond.c:21:this is the postcondition
+105	assert.failed	permission	tests/memory/negative/range_struct_past_end_cond.c	25	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_cond.c:21:this is the postcondition
+106	assert.failed	permission	tests/memory/negative/range_struct_past_end_cond.c	25	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_cond.c:21:this is the postcondition
+107	assert.failed	permission	tests/memory/negative/range_struct_past_end_cond.c	25	1	returns without owning `p[0..n)`, which its contract promises	tests/memory/negative/range_struct_past_end_cond.c:21:this is the postcondition
+113	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	19	6	internal check: well-formedness of the contract of `pass_cond (well-formedness)`
+114	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	19	6	internal check: well-formedness of the contract of `pass_cond (well-formedness)`
+115	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	19	6	internal check: well-formedness of the contract of `pass_cond (well-formedness)`
+116	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cond.c	19	6	internal check: well-formedness of the contract of `pass_cond (well-formedness)`

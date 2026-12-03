@@ -1,0 +1,5 @@
+cell2_r9.c:23: error: postcondition: the postcondition of `caller` may not hold
+cell2_r9.c:18: note: this is the postcondition
+base1.c:16: error: postcondition: the postcondition of `caller` may not hold
+base1.c:12: note: this is the postcondition
+box_lane: run 15s

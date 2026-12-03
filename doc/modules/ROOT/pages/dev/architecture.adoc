@@ -134,6 +134,14 @@ The permission atoms over a range of elements (`owns_range` and `reads_range`, d
 guard), and a call, a return and a framed element read have their own explicit rows, so Silicon's check of the quantified
 permission never fails first. The lint admits exactly these shapes and the quantifiers below, and no other `forall`.
 
+A call to a function that takes a pointer to a structure, and a return of one, also have an explicit `permission` row that
+asserts the well-formedness formula the callee's `requires` (the function's `ensures`) states for that pointer (decision
+{gh}/internal/decisions/0065-pointer-arithmetic-and-heap-arrays.md[0065], item 11), so a pointer formed outside the structures
+the function holds is reported at its C line, not by Silicon's own check of the call. Where a call's argument is not a plain
+variable and the structure's shape holds a quantifier, the row is written over a fresh `Ref` local (`+b__<n>+`) assigned on the
+line before it, because Silicon refuses an address expression in a quantifier's trigger; a return's row is over the result and
+needs none.
+
 A user quantifier (`cerastes_forall(f, ...)`, decision
 {gh}/internal/decisions/0061-quantifiers.md[0061]) is the other: the encoder reads the body of the `pure` function `f` at the
 site, and `lower.cpp` writes one `forall` over the absolute slots of the elements it reads. Each read of the form

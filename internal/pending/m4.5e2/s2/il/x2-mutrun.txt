@@ -1,0 +1,7 @@
+rc=1
+    [24] vpr line 219 assert.failed: calls `mix`, which needs to own `t.v`, without owning it (the member `a` of every element)
+    [25] vpr line 220 assert.failed: calls `mix`, which needs to own `t.v`, without owning it
+    [26] vpr line 221 assert.failed: calls `mix`, which needs to own `t.v[1].a[2]`, without owning it
+cerastes-vir-selftest: 3738 lowering cases written to build/e2il/x4m, 641 rejection cases checked, 17 problems
+429
+box_lane: run 15s

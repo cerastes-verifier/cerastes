@@ -1,0 +1,26 @@
+30	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cell.c	13	6	internal check: well-formedness of the contract of `sink`
+40	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cell.c	18	6	internal check: well-formedness of the contract of `pass_second`
+41	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cell.c	18	6	internal check: well-formedness of the contract of `pass_second`
+42	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cell.c	19	5	internal check: well-formedness of the contract of `pass_second`
+43	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cell.c	20	5	internal check: well-formedness of the contract of `pass_second`
+43	postcondition.violated	internal	tests/memory/negative/range_struct_past_end_cell.c	20	5	internal check: Silicon's own check of the postcondition of `pass_second`
+48	assert.failed	null-dereference	tests/memory/negative/range_struct_past_end_cell.c	22	10	forms `&p[1]`, but `p` may be null
+49	assert.failed	lifetime	tests/memory/negative/range_struct_past_end_cell.c	22	10	uses `p` after the object it points to may have ended
+50	assert.failed	out-of-bounds	tests/memory/negative/range_struct_past_end_cell.c	22	10	forms `&p[1]` beyond one past the end of the object `p` points into
+51	assert.failed	permission	tests/memory/negative/range_struct_past_end_cell.c	22	7	passes `&p[1]`, which may point outside the structures this function holds
+52	assert.failed	lifetime	tests/memory/negative/range_struct_past_end_cell.c	22	10	uses `&p[1]` after the object it points to may have ended
+53	call.precondition	internal	tests/memory/negative/range_struct_past_end_cell.c	22	7	internal check: Silicon's own check of the precondition of `sink`
+54	assert.failed	permission	tests/memory/negative/range_struct_past_end_cell.c	23	1	returns without owning `*p`, which its contract promises	tests/memory/negative/range_struct_past_end_cell.c:20:this is the postcondition
+55	assert.failed	internal	tests/memory/negative/range_struct_past_end_cell.c	23	1	internal check: WF of a pointer parameter
+56	assert.failed	internal	tests/memory/negative/range_struct_past_end_cell.c	23	1	internal check: a pointer parameter points into its block
+57	assert.failed	permission	tests/memory/negative/range_struct_past_end_cell.c	23	1	returns without owning `*p`, which its contract promises	tests/memory/negative/range_struct_past_end_cell.c:20:this is the postcondition
+58	assert.failed	permission	tests/memory/negative/range_struct_past_end_cell.c	23	1	returns without owning `*p`, which its contract promises	tests/memory/negative/range_struct_past_end_cell.c:20:this is the postcondition
+59	assert.failed	permission	tests/memory/negative/range_struct_past_end_cell.c	23	1	returns without owning `*p`, which its contract promises	tests/memory/negative/range_struct_past_end_cell.c:20:this is the postcondition
+60	assert.failed	permission	tests/memory/negative/range_struct_past_end_cell.c	23	1	returns without owning `*p`, which its contract promises	tests/memory/negative/range_struct_past_end_cell.c:20:this is the postcondition
+61	assert.failed	permission	tests/memory/negative/range_struct_past_end_cell.c	23	1	returns without owning `*p`, which its contract promises	tests/memory/negative/range_struct_past_end_cell.c:20:this is the postcondition
+62	assert.failed	permission	tests/memory/negative/range_struct_past_end_cell.c	23	1	returns without owning `*p`, which its contract promises	tests/memory/negative/range_struct_past_end_cell.c:20:this is the postcondition
+63	assert.failed	permission	tests/memory/negative/range_struct_past_end_cell.c	23	1	returns without owning `*p`, which its contract promises	tests/memory/negative/range_struct_past_end_cell.c:20:this is the postcondition
+64	assert.failed	permission	tests/memory/negative/range_struct_past_end_cell.c	23	1	returns without owning `*p`, which its contract promises	tests/memory/negative/range_struct_past_end_cell.c:20:this is the postcondition
+65	assert.failed	permission	tests/memory/negative/range_struct_past_end_cell.c	23	1	returns without owning `*p`, which its contract promises	tests/memory/negative/range_struct_past_end_cell.c:20:this is the postcondition
+71	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cell.c	18	6	internal check: well-formedness of the contract of `pass_second (well-formedness)`
+72	not.wellformed	internal	tests/memory/negative/range_struct_past_end_cell.c	18	6	internal check: well-formedness of the contract of `pass_second (well-formedness)`

@@ -1,0 +1,8 @@
+a4d7dd7bcba305496ad6b02b10e5d5dcdab9a904
+cerastes-vir-selftest: 3738 lowering cases written to build/e2il/x5, 641 rejection cases checked, 0 problems
+IDENTICAL
+7476
+format.sh: 99 files conform
+fmt=0
+src/viper/selftest_cases42.inc
+box_lane: run 21s

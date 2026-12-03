@@ -1,0 +1,23 @@
+#include <cerastes.h>
+#include <stddef.h>
+struct O {
+  CERASTES_OWNING int *q;
+  int k;
+};
+void so(struct O *)
+{
+  (void)0;
+}
+void ok(struct O *p)
+    CERASTES_REQUIRES(cerastes_owns(*p))
+    CERASTES_ENSURES(cerastes_owns(*p))
+{
+  so(p);
+  so(NULL);
+}
+void bad(struct O *p)
+    CERASTES_REQUIRES(cerastes_owns(*p))
+    CERASTES_ENSURES(cerastes_owns(*p))
+{
+  so(&p[1]);
+}

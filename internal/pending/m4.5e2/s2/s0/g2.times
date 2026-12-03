@@ -1,0 +1,1177 @@
+0.0	/usr/bin/clang-21 --version
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 --version
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/gcc-16 --version
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/g++-16 --version
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+4.4	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/marked_pointee.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/marked_pointee.c.c23.vpr
+4.9	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/compound_literal.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/compound_literal.c.c23.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+5.9	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/annotations/not_invalidating.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/annotations/not_invalidating.c.c23.vpr
+6.3	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/annotations/not_invalidating_bodiless.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/annotations/not_invalidating_bodiless.c.c23.vpr
+6.6	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/array_member.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/array_member.c.c23.vpr
+4.3	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/marked_pointee.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/marked_pointee.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+4.4	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/marked_pointee_local_error.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/marked_pointee_local_error.c.c23.vpr
+10.3	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/array_of_structs.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/array_of_structs.c.c23.vpr
+6.4	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/annotations/not_invalidating.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/annotations/not_invalidating.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.4	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/annotations/not_invalidating_bodiless.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/annotations/not_invalidating_bodiless.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.9	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/array_member.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/array_member.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+4.4	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/marked_pointee_local_error.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/marked_pointee_local_error.c.c++20.vpr
+5.0	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/marked_pointee_must_init.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/marked_pointee_must_init.c.c23.vpr
+6.3	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/owning_field_local.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/owning_field_local.c.c23.vpr
+5.3	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/marked_pointee_must_init.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/marked_pointee_must_init.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.1	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/owning_field_marked.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/owning_field_marked.c.c23.vpr
+6.4	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/owning_field_local_error.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/owning_field_local_error.c.c23.vpr
+10.1	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/array_of_structs.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/array_of_structs.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+9.3	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/owning_field.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/owning_field.c.c23.vpr
+6.2	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/owning_field_marked_read_error.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/owning_field_marked_read_error.c.c23.vpr
+6.5	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/owning_field_local.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/owning_field_local.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.0	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/owning_field_marked.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/owning_field_marked.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+5.6	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/owning_field_marked_tied.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/owning_field_marked_tied.c.c23.vpr
+6.1	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/owning_field_local_error.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/owning_field_local_error.c.c++20.vpr
+4.0	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/struct_member_owns.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/struct_member_owns.c.c23.vpr
+8.5	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/owning_field.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/owning_field.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+4.3	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/struct_parameter.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/struct_parameter.c.c23.vpr
+5.8	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/owning_field_marked_read_error.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/owning_field_marked_read_error.c.c++20.vpr
+5.5	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/owning_field_marked_untied_error.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/owning_field_marked_untied_error.c.c23.vpr
+5.8	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/owning_field_marked_tied.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/owning_field_marked_tied.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+3.9	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/struct_member_owns.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/struct_member_owns.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+4.0	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/struct_parameter.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/struct_parameter.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+5.6	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/struct_pointer_member.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/struct_pointer_member.c.c23.vpr
+5.4	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/owning_field_marked_untied_error.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/owning_field_marked_untied_error.c.c++20.vpr
+5.5	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/heap_marked_buffer.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/heap_marked_buffer.c.c23.vpr
+5.4	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/heap_not_invalidating.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/heap_not_invalidating.c.c23.vpr
+8.6	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/aggregates_points.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/aggregates_points.c.c23.vpr
+5.7	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/heap_owning_field.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/heap_owning_field.c.c23.vpr
+5.4	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/memory/struct_pointer_member.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/struct_pointer_member.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+5.7	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/heap_owning_field_error.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/heap_owning_field_error.c.c23.vpr
+5.5	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/heap_marked_buffer.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/heap_marked_buffer.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.5	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/heap_not_invalidating.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/heap_not_invalidating.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+4.9	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/heap_struct.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/heap_struct.c.c23.vpr
+6.2	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/heap_owning_field.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/heap_owning_field.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+4.6	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/structures_point.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/structures_point.c.c23.vpr
+6.7	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/heap_owning_field_error.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/heap_owning_field_error.c.c++20.vpr
+9.3	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/aggregates_points.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/aggregates_points.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+4.1	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/structures_point_write_y_error.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/structures_point_write_y_error.c.c23.vpr
+4.5	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/heap_struct.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/heap_struct.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+5.1	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/verifying/strict_owner.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/verifying/strict_owner.c.c23.vpr --strict-owner
+4.9	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/structures_point.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/structures_point.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+4.5	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/tutorial/structures_point_write_y_error.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/tutorial/structures_point_write_y_error.c.c++20.vpr
+5.2	/work/cerastes/build/cerastes verify doc/modules/ROOT/examples/verifying/strict_owner.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/verifying/strict_owner.c.c++20.vpr --strict-owner
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+17.1	/work/cerastes/build/cerastes verify tests/memory/array_rows_struct_elem.c --std=c23 --keep-vpr=build/vpr/tests/memory/array_rows_struct_elem.c.c23.vpr
+9.6	/work/cerastes/build/cerastes verify tests/memory/array_struct_address.c --std=c23 --keep-vpr=build/vpr/tests/memory/array_struct_address.c.c23.vpr
+14.3	/work/cerastes/build/cerastes verify tests/memory/array_rows_struct_elem_marker_controls.c --std=c23 --keep-vpr=build/vpr/tests/memory/array_rows_struct_elem_marker_controls.c.c23.vpr
+16.7	/work/cerastes/build/cerastes verify tests/memory/array_rows_struct_elem_loop.c --std=c23 --keep-vpr=build/vpr/tests/memory/array_rows_struct_elem_loop.c.c23.vpr
+20.5	/work/cerastes/build/cerastes verify tests/memory/array_rows_param_depth3_pairing.c --std=c23 --keep-vpr=build/vpr/tests/memory/array_rows_param_depth3_pairing.c.c23.vpr
+23.6	/work/cerastes/build/cerastes verify tests/memory/array_rows_struct_elem_call.c --std=c23 --keep-vpr=build/vpr/tests/memory/array_rows_struct_elem_call.c.c23.vpr
+10.1	/work/cerastes/build/cerastes verify tests/memory/array_struct_address.c --std=c++20 --keep-vpr=build/vpr/tests/memory/array_struct_address.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+15.6	/work/cerastes/build/cerastes verify tests/memory/array_rows_struct_elem.c --std=c++20 --keep-vpr=build/vpr/tests/memory/array_rows_struct_elem.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+14.9	/work/cerastes/build/cerastes verify tests/memory/array_rows_struct_elem_marker_controls.c --std=c++20 --keep-vpr=build/vpr/tests/memory/array_rows_struct_elem_marker_controls.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+14.5	/work/cerastes/build/cerastes verify tests/memory/array_rows_struct_elem_loop.c --std=c++20 --keep-vpr=build/vpr/tests/memory/array_rows_struct_elem_loop.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.2	/work/cerastes/build/cerastes verify tests/memory/heap_block_then_load.c --std=c23 --keep-vpr=build/vpr/tests/memory/heap_block_then_load.c.c23.vpr
+4.6	/work/cerastes/build/cerastes verify tests/memory/heap_consume.c --std=c23 --keep-vpr=build/vpr/tests/memory/heap_consume.c.c23.vpr
+4.9	/work/cerastes/build/cerastes verify tests/memory/heap_borrow_then_free.c --std=c23 --keep-vpr=build/vpr/tests/memory/heap_borrow_then_free.c.c23.vpr
+19.5	/work/cerastes/build/cerastes verify tests/memory/array_rows_param_depth3_pairing.c --std=c++20 --keep-vpr=build/vpr/tests/memory/array_rows_param_depth3_pairing.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+4.6	/work/cerastes/build/cerastes verify tests/memory/heap_consume.c --std=c++20 --keep-vpr=build/vpr/tests/memory/heap_consume.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+4.9	/work/cerastes/build/cerastes verify tests/memory/heap_borrow_then_free.c --std=c++20 --keep-vpr=build/vpr/tests/memory/heap_borrow_then_free.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.4	/work/cerastes/build/cerastes verify tests/memory/heap_block_then_load.c --std=c++20 --keep-vpr=build/vpr/tests/memory/heap_block_then_load.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+5.7	/work/cerastes/build/cerastes verify tests/memory/heap_free_kinds.c --std=c23 --keep-vpr=build/vpr/tests/memory/heap_free_kinds.c.c23.vpr
+22.9	/work/cerastes/build/cerastes verify tests/memory/array_rows_struct_elem_call.c --std=c++20 --keep-vpr=build/vpr/tests/memory/array_rows_struct_elem_call.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+7.0	/work/cerastes/build/cerastes verify tests/memory/heap_loop_call_borrow.c --std=c23 --keep-vpr=build/vpr/tests/memory/heap_loop_call_borrow.c.c23.vpr
+6.4	/work/cerastes/build/cerastes verify tests/memory/heap_loop_param_block.c --std=c23 --keep-vpr=build/vpr/tests/memory/heap_loop_param_block.c.c23.vpr
+7.9	/work/cerastes/build/cerastes verify tests/memory/heap_guard_member.c --std=c23 --keep-vpr=build/vpr/tests/memory/heap_guard_member.c.c23.vpr
+6.5	/work/cerastes/build/cerastes verify tests/memory/heap_free_kinds.c --std=c++20 --keep-vpr=build/vpr/tests/memory/heap_free_kinds.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+25.6	/work/cerastes/build/cerastes verify tests/memory/array_struct_cpp.cpp --std=c++20 --keep-vpr=build/vpr/tests/memory/array_struct_cpp.cpp.c++20.vpr
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+5.4	/work/cerastes/build/cerastes verify tests/memory/heap_owning_result.c --std=c23 --keep-vpr=build/vpr/tests/memory/heap_owning_result.c.c23.vpr
+5.0	/work/cerastes/build/cerastes verify tests/memory/heap_owns_block_cpp.cpp --std=c++20 --keep-vpr=build/vpr/tests/memory/heap_owns_block_cpp.cpp.c++20.vpr
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.0	/work/cerastes/build/cerastes verify tests/memory/heap_loop_call_borrow.c --std=c++20 --keep-vpr=build/vpr/tests/memory/heap_loop_call_borrow.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.0	/work/cerastes/build/cerastes verify tests/memory/heap_loop_param_block.c --std=c++20 --keep-vpr=build/vpr/tests/memory/heap_loop_param_block.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+4.9	/work/cerastes/build/cerastes verify tests/memory/heap_owns_block_value.c --std=c23 --keep-vpr=build/vpr/tests/memory/heap_owns_block_value.c.c23.vpr
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+5.1	/work/cerastes/build/cerastes verify tests/memory/heap_owning_result.c --std=c++20 --keep-vpr=build/vpr/tests/memory/heap_owning_result.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+7.6	/work/cerastes/build/cerastes verify tests/memory/heap_guard_member.c --std=c++20 --keep-vpr=build/vpr/tests/memory/heap_guard_member.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+4.9	/work/cerastes/build/cerastes verify tests/memory/heap_ref_to_uninit_result.c --std=c23 --keep-vpr=build/vpr/tests/memory/heap_ref_to_uninit_result.c.c23.vpr
+4.9	/work/cerastes/build/cerastes verify tests/memory/heap_strict_init_free.c --std=c23 --keep-vpr=build/vpr/tests/memory/heap_strict_init_free.c.c23.vpr --strict-init
+5.0	/work/cerastes/build/cerastes verify tests/memory/heap_owns_block_value.c --std=c++20 --keep-vpr=build/vpr/tests/memory/heap_owns_block_value.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.4	/work/cerastes/build/cerastes verify tests/memory/marked_field_alloc_fill.c --std=c23 --keep-vpr=build/vpr/tests/memory/marked_field_alloc_fill.c.c23.vpr
+7.7	/work/cerastes/build/cerastes verify tests/memory/marked_field_guarded_tie.c --std=c23 --keep-vpr=build/vpr/tests/memory/marked_field_guarded_tie.c.c23.vpr
+4.6	/work/cerastes/build/cerastes verify tests/memory/heap_ref_to_uninit_result.c --std=c++20 --keep-vpr=build/vpr/tests/memory/heap_ref_to_uninit_result.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+4.4	/work/cerastes/build/cerastes verify tests/memory/heap_strict_init_free.c --std=c++20 --keep-vpr=build/vpr/tests/memory/heap_strict_init_free.c.c++20.vpr --strict-init
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+7.2	/work/cerastes/build/cerastes verify tests/memory/marked_field_owning_not_invalidating.c --std=c23 --keep-vpr=build/vpr/tests/memory/marked_field_owning_not_invalidating.c.c23.vpr
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+5.5	/work/cerastes/build/cerastes verify tests/memory/marked_field_strict_store.c --std=c23 --keep-vpr=build/vpr/tests/memory/marked_field_strict_store.c.c23.vpr --strict-init
+5.9	/work/cerastes/build/cerastes verify tests/memory/marked_field_untied_replaces.c --std=c23 --keep-vpr=build/vpr/tests/memory/marked_field_untied_replaces.c.c23.vpr
+6.0	/work/cerastes/build/cerastes verify tests/memory/marked_field_tied_keeps_flag.c --std=c23 --keep-vpr=build/vpr/tests/memory/marked_field_tied_keeps_flag.c.c23.vpr
+6.5	/work/cerastes/build/cerastes verify tests/memory/marked_field_guarded_tie.c --std=c++20 --keep-vpr=build/vpr/tests/memory/marked_field_guarded_tie.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+7.0	/work/cerastes/build/cerastes verify tests/memory/marked_field_alloc_fill.c --std=c++20 --keep-vpr=build/vpr/tests/memory/marked_field_alloc_fill.c.c++20.vpr
+6.6	/work/cerastes/build/cerastes verify tests/memory/marked_field_owning_not_invalidating.c --std=c++20 --keep-vpr=build/vpr/tests/memory/marked_field_owning_not_invalidating.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+5.5	/work/cerastes/build/cerastes verify tests/memory/marked_field_strict_store.c --std=c++20 --keep-vpr=build/vpr/tests/memory/marked_field_strict_store.c.c++20.vpr --strict-init
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+4.7	/work/cerastes/build/cerastes verify tests/memory/marked_pointee_must_init.c --std=c23 --keep-vpr=build/vpr/tests/memory/marked_pointee_must_init.c.c23.vpr
+6.0	/work/cerastes/build/cerastes verify tests/memory/marked_field_tied_keeps_flag.c --std=c++20 --keep-vpr=build/vpr/tests/memory/marked_field_tied_keeps_flag.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+6.1	/work/cerastes/build/cerastes verify tests/memory/marked_field_untied_replaces.c --std=c++20 --keep-vpr=build/vpr/tests/memory/marked_field_untied_replaces.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+5.1	/work/cerastes/build/cerastes verify tests/memory/marked_pointee_must_init.c --std=c++20 --keep-vpr=build/vpr/tests/memory/marked_pointee_must_init.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+11.1	/work/cerastes/build/cerastes verify tests/memory/marked_pointee_chain_reset_must_init.c --std=c23 --keep-vpr=build/vpr/tests/memory/marked_pointee_chain_reset_must_init.c.c23.vpr
+7.5	/work/cerastes/build/cerastes verify tests/memory/matrix_member_cell.c --std=c23 --keep-vpr=build/vpr/tests/memory/matrix_member_cell.c.c23.vpr
+7.9	/work/cerastes/build/cerastes verify tests/memory/matrix_member.c --std=c23 --keep-vpr=build/vpr/tests/memory/matrix_member.c.c23.vpr
+14.5	/work/cerastes/build/cerastes verify tests/memory/matrix_first_member_pair.c --std=c23 --keep-vpr=build/vpr/tests/memory/matrix_first_member_pair.c.c23.vpr
+10.4	/work/cerastes/build/cerastes verify tests/memory/matrix_member_cell.c --std=c++20 --keep-vpr=build/vpr/tests/memory/matrix_member_cell.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+11.2	/work/cerastes/build/cerastes verify tests/memory/matrix_member.c --std=c++20 --keep-vpr=build/vpr/tests/memory/matrix_member.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+25.7	/work/cerastes/build/cerastes verify tests/memory/matrix_depth3_member_pointer.c --std=c23 --keep-vpr=build/vpr/tests/memory/matrix_depth3_member_pointer.c.c23.vpr
+16.4	/work/cerastes/build/cerastes verify tests/memory/matrix_member_nested.c --std=c23 --keep-vpr=build/vpr/tests/memory/matrix_member_nested.c.c23.vpr
+18.4	/work/cerastes/build/cerastes verify tests/memory/marked_pointee_chain_reset_must_init.c --std=c++20 --keep-vpr=build/vpr/tests/memory/marked_pointee_chain_reset_must_init.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+17.6	/work/cerastes/build/cerastes verify tests/memory/matrix_first_member_pair.c --std=c++20 --keep-vpr=build/vpr/tests/memory/matrix_first_member_pair.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+11.1	/work/cerastes/build/cerastes verify tests/memory/matrix_member_nested_seq.c --std=c23 --keep-vpr=build/vpr/tests/memory/matrix_member_nested_seq.c.c23.vpr
+5.6	/work/cerastes/build/cerastes verify tests/memory/negative/account_dispose_leak.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/account_dispose_leak.c.c23.vpr
+17.1	/work/cerastes/build/cerastes verify tests/memory/matrix_member_nested.c --std=c++20 --keep-vpr=build/vpr/tests/memory/matrix_member_nested.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.1	/work/cerastes/build/cerastes verify tests/memory/negative/account_dispose_leak.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/account_dispose_leak.c.c++20.vpr
+10.5	/work/cerastes/build/cerastes verify tests/memory/matrix_member_nested_seq.c --std=c++20 --keep-vpr=build/vpr/tests/memory/matrix_member_nested_seq.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+20.8	/work/cerastes/build/cerastes verify tests/memory/matrix_member_split.c --std=c23 --keep-vpr=build/vpr/tests/memory/matrix_member_split.c.c23.vpr
+22.2	/work/cerastes/build/cerastes verify tests/memory/matrix_reads_pair.c --std=c23 --keep-vpr=build/vpr/tests/memory/matrix_reads_pair.c.c23.vpr
+7.1	/work/cerastes/build/cerastes verify tests/memory/negative/deposit_check_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/deposit_check_wrong.c.c23.vpr
+9.3	/work/cerastes/build/cerastes verify tests/memory/negative/array_struct_address_keep.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/array_struct_address_keep.c.c23.vpr
+30.6	/work/cerastes/build/cerastes verify tests/memory/matrix_depth3_member_pointer.c --std=c++20 --keep-vpr=build/vpr/tests/memory/matrix_depth3_member_pointer.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.3	/work/cerastes/build/cerastes verify tests/memory/negative/deposit_check_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/deposit_check_wrong.c.c++20.vpr
+9.1	/work/cerastes/build/cerastes verify tests/memory/negative/array_struct_address_keep.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/array_struct_address_keep.c.c++20.vpr
+7.2	/work/cerastes/build/cerastes verify tests/memory/negative/heap_block_then_load_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/heap_block_then_load_wrong.c.c23.vpr
+5.3	/work/cerastes/build/cerastes verify tests/memory/negative/heap_consume_use_after.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/heap_consume_use_after.c.c23.vpr
+19.9	/work/cerastes/build/cerastes verify tests/memory/matrix_member_split.c --std=c++20 --keep-vpr=build/vpr/tests/memory/matrix_member_split.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+5.5	/work/cerastes/build/cerastes verify tests/memory/negative/heap_consume_use_after.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/heap_consume_use_after.c.c++20.vpr
+7.5	/work/cerastes/build/cerastes verify tests/memory/negative/heap_loop_call_borrow_freed.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/heap_loop_call_borrow_freed.c.c23.vpr
+7.4	/work/cerastes/build/cerastes verify tests/memory/negative/heap_block_then_load_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/heap_block_then_load_wrong.c.c++20.vpr
+6.9	/work/cerastes/build/cerastes verify tests/memory/negative/heap_loop_param_block_freed.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/heap_loop_param_block_freed.c.c23.vpr
+4.8	/work/cerastes/build/cerastes verify tests/memory/negative/heap_owning_caller_leak.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/heap_owning_caller_leak.c.c23.vpr
+4.7	/work/cerastes/build/cerastes verify tests/memory/negative/heap_ref_to_uninit_read.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/heap_ref_to_uninit_read.c.c23.vpr
+24.3	/work/cerastes/build/cerastes verify tests/memory/matrix_reads_pair.c --std=c++20 --keep-vpr=build/vpr/tests/memory/matrix_reads_pair.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.4	/work/cerastes/build/cerastes verify tests/memory/negative/heap_loop_call_borrow_freed.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/heap_loop_call_borrow_freed.c.c++20.vpr
+6.7	/work/cerastes/build/cerastes verify tests/memory/negative/heap_loop_param_block_freed.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/heap_loop_param_block_freed.c.c++20.vpr
+5.2	/work/cerastes/build/cerastes verify tests/memory/negative/heap_owning_caller_leak.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/heap_owning_caller_leak.c.c++20.vpr
+5.2	/work/cerastes/build/cerastes verify tests/memory/negative/heap_ref_to_uninit_read.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/heap_ref_to_uninit_read.c.c++20.vpr
+8.5	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_alloc_fill_read_first.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/marked_field_alloc_fill_read_first.c.c23.vpr
+9.0	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_auto_site_caller.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/marked_field_auto_site_caller.c.c23.vpr
+8.8	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_guarded_untied_caller_reads.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/marked_field_guarded_untied_caller_reads.c.c23.vpr
+7.0	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_tied_caller_reads_unwritten.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/marked_field_tied_caller_reads_unwritten.c.c23.vpr
+9.1	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_owning_untied_caller_reads.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/marked_field_owning_untied_caller_reads.c.c23.vpr
+8.5	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_alloc_fill_read_first.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/marked_field_alloc_fill_read_first.c.c++20.vpr
+7.1	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_tied_caller_reads_unwritten.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/marked_field_tied_caller_reads_unwritten.c.c++20.vpr
+9.4	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_auto_site_caller.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/marked_field_auto_site_caller.c.c++20.vpr
+8.9	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_guarded_untied_caller_reads.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/marked_field_guarded_untied_caller_reads.c.c++20.vpr
+54.2	/work/cerastes/build/cerastes verify tests/memory/negative/array_rows_param_depth3_pairing_matrices_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/array_rows_param_depth3_pairing_matrices_wrong.c.c23.vpr
+9.1	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_owning_untied_caller_reads.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/marked_field_owning_untied_caller_reads.c.c++20.vpr
+8.3	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_tied_replaces.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/marked_field_tied_replaces.c.c23.vpr
+7.4	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_untied_replaces_caller_reads.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/marked_field_untied_replaces_caller_reads.c.c23.vpr
+5.7	/work/cerastes/build/cerastes verify tests/memory/negative/marked_pointee_caller_holds_block.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/marked_pointee_caller_holds_block.c.c23.vpr
+8.6	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_written_site_caller.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/marked_field_written_site_caller.c.c23.vpr
+6.3	/work/cerastes/build/cerastes verify tests/memory/negative/marked_pointee_caller_holds_block.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/marked_pointee_caller_holds_block.c.c++20.vpr
+11.0	/work/cerastes/build/cerastes verify tests/memory/negative/marked_pointee_chain_reset.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/marked_pointee_chain_reset.c.c23.vpr
+8.5	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_tied_replaces.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/marked_field_tied_replaces.c.c++20.vpr
+7.9	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_untied_replaces_caller_reads.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/marked_field_untied_replaces_caller_reads.c.c++20.vpr
+9.7	/work/cerastes/build/cerastes verify tests/memory/negative/marked_field_written_site_caller.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/marked_field_written_site_caller.c.c++20.vpr
+5.1	/work/cerastes/build/cerastes verify tests/memory/negative/marked_pointee_ref_to_uninit_caller_leak.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/marked_pointee_ref_to_uninit_caller_leak.c.c23.vpr
+10.9	/work/cerastes/build/cerastes verify tests/memory/negative/marked_pointee_chain_reset.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/marked_pointee_chain_reset.c.c++20.vpr
+5.3	/work/cerastes/build/cerastes verify tests/memory/negative/marked_pointee_ref_to_uninit_caller_leak.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/marked_pointee_ref_to_uninit_caller_leak.c.c++20.vpr
+8.7	/work/cerastes/build/cerastes verify tests/memory/negative/matrix_member_cell_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/matrix_member_cell_wrong.c.c23.vpr
+19.7	/work/cerastes/build/cerastes verify tests/memory/negative/marked_pointee_loop_call_false_alarm.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/marked_pointee_loop_call_false_alarm.c.c23.vpr
+9.4	/work/cerastes/build/cerastes verify tests/memory/negative/matrix_member_cell_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/matrix_member_cell_wrong.c.c++20.vpr
+13.5	/work/cerastes/build/cerastes verify tests/memory/negative/matrix_member_nested_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/matrix_member_nested_wrong.c.c23.vpr
+15.8	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_bodiless_chain_body.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_bodiless_chain_body.c.c23.vpr
+28.5	/work/cerastes/build/cerastes verify tests/memory/negative/matrix_depth3_member_pointer_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/matrix_depth3_member_pointer_wrong.c.c23.vpr
+42.8	/work/cerastes/build/cerastes verify tests/memory/negative/array_rows_param_depth3_pairing_matrices_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/array_rows_param_depth3_pairing_matrices_wrong.c.c++20.vpr
+12.4	/work/cerastes/build/cerastes verify tests/memory/negative/matrix_member_nested_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/matrix_member_nested_wrong.c.c++20.vpr
+14.6	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_bodiless_chain_vacuity.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_bodiless_chain_vacuity.c.c23.vpr
+7.3	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_bodiless_dropped.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_bodiless_dropped.c.c23.vpr
+20.0	/work/cerastes/build/cerastes verify tests/memory/negative/marked_pointee_loop_call_false_alarm.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/marked_pointee_loop_call_false_alarm.c.c++20.vpr
+14.9	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_bodiless_chain_body.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_bodiless_chain_body.c.c++20.vpr
+6.3	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_bodiless_vacuity.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_bodiless_vacuity.c.c23.vpr
+7.4	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_bodiless_dropped.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_bodiless_dropped.c.c++20.vpr
+11.3	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_bodiless_second_untied.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_bodiless_second_untied.c.c23.vpr
+12.6	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_bodiless_chain_vacuity.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_bodiless_chain_vacuity.c.c++20.vpr
+8.6	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_borrower_fills.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_borrower_fills.c.c23.vpr
+6.8	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_bodiless_vacuity.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_bodiless_vacuity.c.c++20.vpr
+7.9	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_borrower_nulls.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_borrower_nulls.c.c23.vpr
+28.7	/work/cerastes/build/cerastes verify tests/memory/negative/matrix_depth3_member_pointer_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/matrix_depth3_member_pointer_wrong.c.c++20.vpr
+8.4	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_borrower_fills.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_borrower_fills.c.c++20.vpr
+10.7	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_bodiless_second_untied.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_bodiless_second_untied.c.c++20.vpr
+9.2	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_borrower_replaces.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_borrower_replaces.c.c23.vpr
+7.9	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_borrower_unmarked.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_borrower_unmarked.c.c23.vpr
+7.5	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_borrower_nulls.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_borrower_nulls.c.c++20.vpr
+6.6	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_values_unpromised.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_values_unpromised.c.c23.vpr
+7.3	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_leading_takes.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_leading_takes.c.c23.vpr
+9.0	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_borrower_replaces.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_borrower_replaces.c.c++20.vpr
+9.3	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_literal_trailing_dropped.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_literal_trailing_dropped.c.c23.vpr
+7.0	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_alias_fill_leak.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_alias_fill_leak.c.c23.vpr
+8.0	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_borrower_unmarked.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_borrower_unmarked.c.c++20.vpr
+6.5	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_values_unpromised.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_values_unpromised.c.c++20.vpr
+7.3	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_leading_takes.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_leading_takes.c.c++20.vpr
+7.1	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_alloc_free_with_block.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_alloc_free_with_block.c.c23.vpr
+7.2	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_alias_fill_leak.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_alias_fill_leak.c.c++20.vpr
+8.8	/work/cerastes/build/cerastes verify tests/memory/negative/not_invalidating_literal_trailing_dropped.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/not_invalidating_literal_trailing_dropped.c.c++20.vpr
+6.7	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_bodiless_untied.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_bodiless_untied.c.c23.vpr
+7.5	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_borrow_read_null.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_borrow_read_null.c.c23.vpr
+6.3	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_alloc_free_with_block.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_alloc_free_with_block.c.c++20.vpr
+5.8	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_consume_double_free.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_consume_double_free.c.c23.vpr
+7.7	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_bodiless_untied.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_bodiless_untied.c.c++20.vpr
+6.3	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_consume_free_parent.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_consume_free_parent.c.c23.vpr
+19.7	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_bodiless_chain_untied.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_bodiless_chain_untied.c.c23.vpr
+8.8	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_borrow_read_null.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_borrow_read_null.c.c++20.vpr
+7.0	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_consume_double_free.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_consume_double_free.c.c++20.vpr
+6.8	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_consume_free_parent.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_consume_free_parent.c.c++20.vpr
+6.0	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_gives_back_guarded_unknown.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_gives_back_guarded_unknown.c.c23.vpr
+6.2	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_gives_back_guarded_unknown.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_gives_back_guarded_unknown.c.c++20.vpr
+26.8	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_chain_no_null.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_chain_no_null.c.c23.vpr
+11.0	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_guarded_reads_free.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_guarded_reads_free.c.c23.vpr
+7.8	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_init_stores_local.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_init_stores_local.c.c23.vpr
+23.4	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_bodiless_chain_untied.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_bodiless_chain_untied.c.c++20.vpr
+12.2	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_guarded_reads_free.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_guarded_reads_free.c.c++20.vpr
+8.3	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_init_stores_local.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_init_stores_local.c.c++20.vpr
+8.6	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_leaf_other_member.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_leaf_other_member.c.c23.vpr
+37.3	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_cover_caller_free.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_cover_caller_free.c.c23.vpr
+9.1	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_local_addr_leak.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_local_addr_leak.c.c23.vpr
+38.4	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_cover_fresh_leak.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_cover_fresh_leak.c.c23.vpr
+8.4	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_leaf_other_member.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_leaf_other_member.c.c++20.vpr
+27.0	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_chain_no_null.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_chain_no_null.c.c++20.vpr
+9.5	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_local_addr_leak.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_local_addr_leak.c.c++20.vpr
+18.5	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_loop_alias_call_addr_leak.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_loop_alias_call_addr_leak.c.c23.vpr
+15.5	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_loop_init_call_drop.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_loop_init_call_drop.c.c23.vpr
+23.2	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_loop_alias_call_addr_leak.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_loop_alias_call_addr_leak.c.c++20.vpr
+35.2	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_loop_alias_call_leak.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_loop_alias_call_leak.c.c23.vpr
+36.3	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_loop_escape_call_unwritten.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_loop_escape_call_unwritten.c.c23.vpr
+16.1	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_loop_init_call_drop.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_loop_init_call_drop.c.c++20.vpr
+45.0	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_cover_caller_free.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_cover_caller_free.c.c++20.vpr
+44.0	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_cover_fresh_leak.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_cover_fresh_leak.c.c++20.vpr
+13.4	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_nested_no_null.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_nested_no_null.c.c23.vpr
+11.0	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_reads_free.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_reads_free.c.c23.vpr
+11.9	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_param_no_null.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_param_no_null.c.c23.vpr
+13.6	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_replace_drop.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_replace_drop.c.c23.vpr
+12.9	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_nested_no_null.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_nested_no_null.c.c++20.vpr
+10.9	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_reads_free.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_reads_free.c.c++20.vpr
+12.3	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_param_no_null.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_param_no_null.c.c++20.vpr
+9.0	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_replace_no_null.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_replace_no_null.c.c23.vpr
+32.2	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_loop_alias_call_leak.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_loop_alias_call_leak.c.c++20.vpr
+12.9	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_replace_drop.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_replace_drop.c.c++20.vpr
+8.0	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_result_stores_local.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_result_stores_local.c.c23.vpr
+32.9	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_loop_escape_call_unwritten.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_loop_escape_call_unwritten.c.c++20.vpr
+8.8	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_store_local.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owning_field_store_local.c.c23.vpr
+6.5	/work/cerastes/build/cerastes verify tests/memory/negative/owns_block_load_member_caller_leaks.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/owns_block_load_member_caller_leaks.c.c23.vpr
+8.0	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_replace_no_null.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_replace_no_null.c.c++20.vpr
+7.7	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_result_stores_local.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_result_stores_local.c.c++20.vpr
+8.0	/work/cerastes/build/cerastes verify tests/memory/negative/owning_field_store_local.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owning_field_store_local.c.c++20.vpr
+6.5	/work/cerastes/build/cerastes verify tests/memory/negative/owns_block_load_member_caller_leaks.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/owns_block_load_member_caller_leaks.c.c++20.vpr
+13.6	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_loop_callee_lost.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/range_struct_loop_callee_lost.c.c23.vpr
+13.3	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_loop_reach.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/range_struct_loop_reach.c.c23.vpr
+11.5	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_marker_unwritten.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/range_struct_marker_unwritten.c.c23.vpr
+9.9	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_heap_owns_block_leak.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_array_heap_owns_block_leak.c.c23.vpr
+13.3	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_owns_wrong_post.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/range_struct_owns_wrong_post.c.c23.vpr
+14.3	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_loop_reach.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/range_struct_loop_reach.c.c++20.vpr
+14.8	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_loop_callee_lost.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/range_struct_loop_callee_lost.c.c++20.vpr
+13.0	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_marker_unwritten.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/range_struct_marker_unwritten.c.c++20.vpr
+9.7	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_heap_owns_block_leak.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_array_heap_owns_block_leak.c.c++20.vpr
+24.0	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_copy_dest_reads.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_array_copy_dest_reads.c.c23.vpr
+13.9	/work/cerastes/build/cerastes verify tests/memory/negative/range_struct_owns_wrong_post.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/range_struct_owns_wrong_post.c.c++20.vpr
+9.8	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_literal_check_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_array_literal_check_wrong.c.c23.vpr
+9.7	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_literal_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_array_literal_wrong.c.c23.vpr
+8.8	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_live_lend_keeps.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_array_live_lend_keeps.c.c23.vpr
+12.0	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_loop_heap_param_give_away.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_array_loop_heap_param_give_away.c.c23.vpr
+8.9	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_marked_ref_caller_reads.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_array_marked_ref_caller_reads.c.c23.vpr
+9.0	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_live_lend_keeps.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_array_live_lend_keeps.c.c++20.vpr
+11.8	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_owner_member_leak.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_array_owner_member_leak.c.c23.vpr
+18.4	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_marked_member_read_first.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_array_marked_member_read_first.c.c23.vpr
+11.9	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_loop_heap_param_give_away.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_array_loop_heap_param_give_away.c.c++20.vpr
+8.7	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_marked_ref_caller_reads.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_array_marked_ref_caller_reads.c.c++20.vpr
+9.0	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_owner_param_kept.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_array_owner_param_kept.c.c23.vpr
+24.0	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_copy_dest_reads.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_array_copy_dest_reads.c.c++20.vpr
+11.5	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_owner_member_leak.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_array_owner_member_leak.c.c++20.vpr
+9.5	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_owner_result_leak.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_array_owner_result_leak.c.c23.vpr
+9.0	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_owner_param_kept.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_array_owner_param_kept.c.c++20.vpr
+10.1	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_ptr_elems_owns_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_array_ptr_elems_owns_wrong.c.c23.vpr
+9.5	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_strict_owner_leak.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_array_strict_owner_leak.c.c23.vpr --strict-owner
+7.0	/work/cerastes/build/cerastes verify tests/memory/negative/struct_bodiless_frame.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_bodiless_frame.c.c23.vpr
+18.8	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_marked_member_read_first.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_array_marked_member_read_first.c.c++20.vpr
+8.6	/work/cerastes/build/cerastes verify tests/memory/negative/struct_decreases_param_termination.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_decreases_param_termination.c.c23.vpr
+10.0	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_owner_result_leak.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_array_owner_result_leak.c.c++20.vpr
+10.0	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_ptr_elems_owns_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_array_ptr_elems_owns_wrong.c.c++20.vpr
+7.5	/work/cerastes/build/cerastes verify tests/memory/negative/struct_bodiless_frame.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_bodiless_frame.c.c++20.vpr
+5.3	/work/cerastes/build/cerastes verify tests/memory/negative/struct_dispose_scope.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_dispose_scope.c.c23.vpr
+9.6	/work/cerastes/build/cerastes verify tests/memory/negative/struct_array_strict_owner_leak.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_array_strict_owner_leak.c.c++20.vpr --strict-owner
+7.6	/work/cerastes/build/cerastes verify tests/memory/negative/struct_global_loop_param_alias_check.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_global_loop_param_alias_check.c.c23.vpr
+8.5	/work/cerastes/build/cerastes verify tests/memory/negative/struct_decreases_param_termination.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_decreases_param_termination.c.c++20.vpr
+7.1	/work/cerastes/build/cerastes verify tests/memory/negative/struct_global_loop_param_written_post.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_global_loop_param_written_post.c.c23.vpr
+6.9	/work/cerastes/build/cerastes verify tests/memory/negative/struct_pointer_cell_post.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_pointer_cell_post.c.c23.vpr
+5.7	/work/cerastes/build/cerastes verify tests/memory/negative/struct_dispose_scope.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_dispose_scope.c.c++20.vpr
+5.7	/work/cerastes/build/cerastes verify tests/memory/negative/struct_ref_to_uninit_read.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_ref_to_uninit_read.c.c23.vpr
+5.3	/work/cerastes/build/cerastes verify tests/memory/negative/struct_value_pass_object_noatom.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_value_pass_object_noatom.c.c23.vpr
+7.2	/work/cerastes/build/cerastes verify tests/memory/negative/struct_global_loop_param_alias_check.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_global_loop_param_alias_check.c.c++20.vpr
+5.7	/work/cerastes/build/cerastes verify tests/memory/negative/struct_ref_to_uninit_read.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_ref_to_uninit_read.c.c++20.vpr
+6.9	/work/cerastes/build/cerastes verify tests/memory/negative/struct_global_loop_param_written_post.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_global_loop_param_written_post.c.c++20.vpr
+6.8	/work/cerastes/build/cerastes verify tests/memory/negative/struct_pointer_cell_post.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_pointer_cell_post.c.c++20.vpr
+8.6	/work/cerastes/build/cerastes verify tests/memory/negative/struct_value_result_use_check.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/struct_value_result_use_check.c.c23.vpr
+5.4	/work/cerastes/build/cerastes verify tests/memory/negative/struct_value_pass_object_noatom.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_value_pass_object_noatom.c.c++20.vpr
+7.4	/work/cerastes/build/cerastes verify tests/memory/negative/swap_main_leak.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/swap_main_leak.c.c23.vpr
+8.2	/work/cerastes/build/cerastes verify tests/memory/not_invalidating_bodiless.c --std=c23 --keep-vpr=build/vpr/tests/memory/not_invalidating_bodiless.c.c23.vpr
+7.2	/work/cerastes/build/cerastes verify tests/memory/negative/struct_value_result_use_check.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/struct_value_result_use_check.c.c++20.vpr
+7.1	/work/cerastes/build/cerastes verify tests/memory/negative/swap_main_leak.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/swap_main_leak.c.c++20.vpr
+11.6	/work/cerastes/build/cerastes verify tests/memory/not_invalidating_bodiless_second_tied.c --std=c23 --keep-vpr=build/vpr/tests/memory/not_invalidating_bodiless_second_tied.c.c23.vpr
+8.7	/work/cerastes/build/cerastes verify tests/memory/not_invalidating_bodiless.c --std=c++20 --keep-vpr=build/vpr/tests/memory/not_invalidating_bodiless.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+17.3	/work/cerastes/build/cerastes verify tests/memory/not_invalidating_bodiless_chain.c --std=c23 --keep-vpr=build/vpr/tests/memory/not_invalidating_bodiless_chain.c.c23.vpr
+9.9	/work/cerastes/build/cerastes verify tests/memory/not_invalidating_borrower.c --std=c23 --keep-vpr=build/vpr/tests/memory/not_invalidating_borrower.c.c23.vpr
+9.9	/work/cerastes/build/cerastes verify tests/memory/not_invalidating_leading.c --std=c23 --keep-vpr=build/vpr/tests/memory/not_invalidating_leading.c.c23.vpr
+11.5	/work/cerastes/build/cerastes verify tests/memory/not_invalidating_bodiless_second_tied.c --std=c++20 --keep-vpr=build/vpr/tests/memory/not_invalidating_bodiless_second_tied.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+10.4	/work/cerastes/build/cerastes verify tests/memory/not_invalidating_literal.c --std=c23 --keep-vpr=build/vpr/tests/memory/not_invalidating_literal.c.c23.vpr
+9.8	/work/cerastes/build/cerastes verify tests/memory/not_invalidating_borrower.c --std=c++20 --keep-vpr=build/vpr/tests/memory/not_invalidating_borrower.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+9.1	/work/cerastes/build/cerastes verify tests/memory/not_invalidating_leading.c --std=c++20 --keep-vpr=build/vpr/tests/memory/not_invalidating_leading.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.6	/work/cerastes/build/cerastes verify tests/memory/not_invalidating_values_tied.c --std=c23 --keep-vpr=build/vpr/tests/memory/not_invalidating_values_tied.c.c23.vpr
+17.7	/work/cerastes/build/cerastes verify tests/memory/not_invalidating_bodiless_chain.c --std=c++20 --keep-vpr=build/vpr/tests/memory/not_invalidating_bodiless_chain.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+10.9	/work/cerastes/build/cerastes verify tests/memory/not_invalidating_literal.c --std=c++20 --keep-vpr=build/vpr/tests/memory/not_invalidating_literal.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+9.1	/work/cerastes/build/cerastes verify tests/memory/owning_field_alias_fill.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_alias_fill.c.c23.vpr
+9.1	/work/cerastes/build/cerastes verify tests/memory/owning_field_alloc.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_alloc.c.c23.vpr
+8.5	/work/cerastes/build/cerastes verify tests/memory/not_invalidating_values_tied.c --std=c++20 --keep-vpr=build/vpr/tests/memory/not_invalidating_values_tied.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.7	/work/cerastes/build/cerastes verify tests/memory/owning_field_bodiless.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_bodiless.c.c23.vpr
+9.4	/work/cerastes/build/cerastes verify tests/memory/owning_field_alias_fill.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_alias_fill.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.7	/work/cerastes/build/cerastes verify tests/memory/owning_field_alloc.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_alloc.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.8	/work/cerastes/build/cerastes verify tests/memory/owning_field_bodiless.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_bodiless.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+10.6	/work/cerastes/build/cerastes verify tests/memory/owning_field_borrow_read.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_borrow_read.c.c23.vpr
+7.6	/work/cerastes/build/cerastes verify tests/memory/owning_field_consume.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_consume.c.c23.vpr
+20.7	/work/cerastes/build/cerastes verify tests/memory/owning_field_bodiless_chain.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_bodiless_chain.c.c23.vpr
+10.2	/work/cerastes/build/cerastes verify tests/memory/owning_field_borrow_read.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_borrow_read.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+7.8	/work/cerastes/build/cerastes verify tests/memory/owning_field_consume.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_consume.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+7.0	/work/cerastes/build/cerastes verify tests/memory/owning_field_gives_back_guarded.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_gives_back_guarded.c.c23.vpr
+77.5	/work/cerastes/build/cerastes verify tests/memory/negative/written_atom_member_gives_away.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/written_atom_member_gives_away.c.c23.vpr
+7.3	/work/cerastes/build/cerastes verify tests/memory/owning_field_gives_back_guarded.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_gives_back_guarded.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+12.8	/work/cerastes/build/cerastes verify tests/memory/owning_field_guarded.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_guarded.c.c23.vpr
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+31.4	/work/cerastes/build/cerastes verify tests/memory/owning_field_chain.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_chain.c.c23.vpr
+20.9	/work/cerastes/build/cerastes verify tests/memory/owning_field_bodiless_chain.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_bodiless_chain.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+9.1	/work/cerastes/build/cerastes verify tests/memory/owning_field_leaf.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_leaf.c.c23.vpr
+9.0	/work/cerastes/build/cerastes verify tests/memory/owning_field_lifecycle.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_lifecycle.c.c23.vpr
+12.7	/work/cerastes/build/cerastes verify tests/memory/owning_field_guarded.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_guarded.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+9.9	/work/cerastes/build/cerastes verify tests/memory/owning_field_leaf.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_leaf.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+8.9	/work/cerastes/build/cerastes verify tests/memory/owning_field_lifecycle.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_lifecycle.c.c++20.vpr
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+12.0	/work/cerastes/build/cerastes verify tests/memory/owning_field_local_addr.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_local_addr.c.c23.vpr
+28.3	/work/cerastes/build/cerastes verify tests/memory/owning_field_chain.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_chain.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+60.9	/work/cerastes/build/cerastes verify tests/memory/owning_field_cover.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_cover.c.c23.vpr
+12.0	/work/cerastes/build/cerastes verify tests/memory/owning_field_local_addr.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_local_addr.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+24.3	/work/cerastes/build/cerastes verify tests/memory/owning_field_loop_alias_call_addr.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_loop_alias_call_addr.c.c23.vpr
+16.3	/work/cerastes/build/cerastes verify tests/memory/owning_field_loop_init_call.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_loop_init_call.c.c23.vpr
+14.1	/work/cerastes/build/cerastes verify tests/memory/owning_field_nested.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_nested.c.c23.vpr
+38.5	/work/cerastes/build/cerastes verify tests/memory/owning_field_loop_alias_call.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_loop_alias_call.c.c23.vpr
+15.7	/work/cerastes/build/cerastes verify tests/memory/owning_field_loop_init_call.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_loop_init_call.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+13.0	/work/cerastes/build/cerastes verify tests/memory/owning_field_nested.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_nested.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+23.5	/work/cerastes/build/cerastes verify tests/memory/owning_field_loop_alias_call_addr.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_loop_alias_call_addr.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+12.7	/work/cerastes/build/cerastes verify tests/memory/owning_field_param.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_param.c.c23.vpr
+11.6	/work/cerastes/build/cerastes verify tests/memory/owning_field_reads.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_reads.c.c23.vpr
+10.4	/work/cerastes/build/cerastes verify tests/memory/owning_field_replace.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_replace.c.c23.vpr
+84.1	/work/cerastes/build/cerastes verify tests/memory/negative/written_atom_member_gives_away.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/written_atom_member_gives_away.c.c++20.vpr
+12.5	/work/cerastes/build/cerastes verify tests/memory/owning_field_param.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_param.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+11.3	/work/cerastes/build/cerastes verify tests/memory/owning_field_reads.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_reads.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+10.0	/work/cerastes/build/cerastes verify tests/memory/owning_field_replace.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_replace.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+9.6	/work/cerastes/build/cerastes verify tests/memory/owning_field_result.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_result.c.c23.vpr
+35.3	/work/cerastes/build/cerastes verify tests/memory/owning_field_loop_alias_call.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_loop_alias_call.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+60.4	/work/cerastes/build/cerastes verify tests/memory/owning_field_cover.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_cover.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.6	/work/cerastes/build/cerastes verify tests/memory/owning_field_seq_call.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_seq_call.c.c23.vpr
+7.6	/work/cerastes/build/cerastes verify tests/memory/owns_block_load_member.c --std=c23 --keep-vpr=build/vpr/tests/memory/owns_block_load_member.c.c23.vpr
+10.6	/work/cerastes/build/cerastes verify tests/memory/owning_field_static_return.c --std=c23 --keep-vpr=build/vpr/tests/memory/owning_field_static_return.c.c23.vpr
+8.5	/work/cerastes/build/cerastes verify tests/memory/owning_field_result.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_result.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.9	/work/cerastes/build/cerastes verify tests/memory/owns_block_load_member.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owns_block_load_member.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+7.5	/work/cerastes/build/cerastes verify tests/memory/owning_field_seq_call.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_seq_call.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+10.3	/work/cerastes/build/cerastes verify tests/memory/owning_field_static_return.c --std=c++20 --keep-vpr=build/vpr/tests/memory/owning_field_static_return.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+19.1	/work/cerastes/build/cerastes verify tests/memory/range_struct_alias.c --std=c23 --keep-vpr=build/vpr/tests/memory/range_struct_alias.c.c23.vpr
+10.8	/work/cerastes/build/cerastes verify tests/memory/range_struct_marker.c --std=c23 --keep-vpr=build/vpr/tests/memory/range_struct_marker.c.c23.vpr
+13.6	/work/cerastes/build/cerastes verify tests/memory/range_struct_loop.c --std=c23 --keep-vpr=build/vpr/tests/memory/range_struct_loop.c.c23.vpr
+22.5	/work/cerastes/build/cerastes verify tests/memory/range_struct_forward.c --std=c23 --keep-vpr=build/vpr/tests/memory/range_struct_forward.c.c23.vpr
+17.8	/work/cerastes/build/cerastes verify tests/memory/range_struct_nested_cell.c --std=c23 --keep-vpr=build/vpr/tests/memory/range_struct_nested_cell.c.c23.vpr
+16.0	/work/cerastes/build/cerastes verify tests/memory/range_struct_nested_struct.c --std=c23 --keep-vpr=build/vpr/tests/memory/range_struct_nested_struct.c.c23.vpr
+11.8	/work/cerastes/build/cerastes verify tests/memory/range_struct_marker.c --std=c++20 --keep-vpr=build/vpr/tests/memory/range_struct_marker.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+13.6	/work/cerastes/build/cerastes verify tests/memory/range_struct_loop.c --std=c++20 --keep-vpr=build/vpr/tests/memory/range_struct_loop.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+18.5	/work/cerastes/build/cerastes verify tests/memory/range_struct_alias.c --std=c++20 --keep-vpr=build/vpr/tests/memory/range_struct_alias.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+12.5	/work/cerastes/build/cerastes verify tests/memory/range_struct_owning.c --std=c23 --keep-vpr=build/vpr/tests/memory/range_struct_owning.c.c23.vpr
+17.9	/work/cerastes/build/cerastes verify tests/memory/range_struct_nested_cell.c --std=c++20 --keep-vpr=build/vpr/tests/memory/range_struct_nested_cell.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+23.0	/work/cerastes/build/cerastes verify tests/memory/range_struct_forward.c --std=c++20 --keep-vpr=build/vpr/tests/memory/range_struct_forward.c.c++20.vpr
+16.2	/work/cerastes/build/cerastes verify tests/memory/range_struct_nested_struct.c --std=c++20 --keep-vpr=build/vpr/tests/memory/range_struct_nested_struct.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+13.9	/work/cerastes/build/cerastes verify tests/memory/range_struct_owns.c --std=c23 --keep-vpr=build/vpr/tests/memory/range_struct_owns.c.c23.vpr
+16.4	/work/cerastes/build/cerastes verify tests/memory/range_struct_pairings.c --std=c23 --keep-vpr=build/vpr/tests/memory/range_struct_pairings.c.c23.vpr
+11.6	/work/cerastes/build/cerastes verify tests/memory/range_struct_pointer_member.c --std=c23 --keep-vpr=build/vpr/tests/memory/range_struct_pointer_member.c.c23.vpr
+12.7	/work/cerastes/build/cerastes verify tests/memory/range_struct_owning.c --std=c++20 --keep-vpr=build/vpr/tests/memory/range_struct_owning.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+14.5	/work/cerastes/build/cerastes verify tests/memory/range_struct_reads.c --std=c23 --keep-vpr=build/vpr/tests/memory/range_struct_reads.c.c23.vpr
+14.0	/work/cerastes/build/cerastes verify tests/memory/range_struct_owns.c --std=c++20 --keep-vpr=build/vpr/tests/memory/range_struct_owns.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.2	/work/cerastes/build/cerastes verify tests/memory/result_owns_given_member.c --std=c23 --keep-vpr=build/vpr/tests/memory/result_owns_given_member.c.c23.vpr
+17.1	/work/cerastes/build/cerastes verify tests/memory/range_struct_seq.c --std=c23 --keep-vpr=build/vpr/tests/memory/range_struct_seq.c.c23.vpr
+11.4	/work/cerastes/build/cerastes verify tests/memory/range_struct_pointer_member.c --std=c++20 --keep-vpr=build/vpr/tests/memory/range_struct_pointer_member.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+15.9	/work/cerastes/build/cerastes verify tests/memory/range_struct_pairings.c --std=c++20 --keep-vpr=build/vpr/tests/memory/range_struct_pairings.c.c++20.vpr
+6.1	/work/cerastes/build/cerastes verify tests/memory/result_owns_given_member.c --std=c++20 --keep-vpr=build/vpr/tests/memory/result_owns_given_member.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+9.4	/work/cerastes/build/cerastes verify tests/memory/strict_owner_p4.c --std=c23 --keep-vpr=build/vpr/tests/memory/strict_owner_p4.c.c23.vpr --strict-owner
+13.5	/work/cerastes/build/cerastes verify tests/memory/range_struct_reads.c --std=c++20 --keep-vpr=build/vpr/tests/memory/range_struct_reads.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+10.7	/work/cerastes/build/cerastes verify tests/memory/strict_owner_p6.c --std=c23 --keep-vpr=build/vpr/tests/memory/strict_owner_p6.c.c23.vpr --strict-owner
+16.6	/work/cerastes/build/cerastes verify tests/memory/range_struct_seq.c --std=c++20 --keep-vpr=build/vpr/tests/memory/range_struct_seq.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+10.2	/work/cerastes/build/cerastes verify tests/memory/strict_owner_p4.c --std=c++20 --keep-vpr=build/vpr/tests/memory/strict_owner_p4.c.c++20.vpr --strict-owner
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+12.1	/work/cerastes/build/cerastes verify tests/memory/struct_array_aggregate_ok.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_aggregate_ok.c.c23.vpr
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+12.9	/work/cerastes/build/cerastes verify tests/memory/struct_array_alias.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_alias.c.c23.vpr
+10.1	/work/cerastes/build/cerastes verify tests/memory/strict_owner_p6.c --std=c++20 --keep-vpr=build/vpr/tests/memory/strict_owner_p6.c.c++20.vpr --strict-owner
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+15.0	/work/cerastes/build/cerastes verify tests/memory/struct_array_chain_loop.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_chain_loop.c.c23.vpr
+12.0	/work/cerastes/build/cerastes verify tests/memory/struct_array_aggregate_ok.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_aggregate_ok.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+11.9	/work/cerastes/build/cerastes verify tests/memory/struct_array_alias.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_alias.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+14.4	/work/cerastes/build/cerastes verify tests/memory/struct_array_chain_owns.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_chain_owns.c.c23.vpr
+13.9	/work/cerastes/build/cerastes verify tests/memory/struct_array_chain_read.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_chain_read.c.c23.vpr
+14.7	/work/cerastes/build/cerastes verify tests/memory/struct_array_chain_seq.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_chain_seq.c.c23.vpr
+14.6	/work/cerastes/build/cerastes verify tests/memory/struct_array_chain_loop.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_chain_loop.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+13.7	/work/cerastes/build/cerastes verify tests/memory/struct_array_chain_owns.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_chain_owns.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+14.0	/work/cerastes/build/cerastes verify tests/memory/struct_array_chain_read.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_chain_read.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+15.4	/work/cerastes/build/cerastes verify tests/memory/struct_array_cpp.cpp --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_cpp.cpp.c++20.vpr
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+20.5	/work/cerastes/build/cerastes verify tests/memory/struct_array_copy_pointers.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_copy_pointers.c.c23.vpr
+10.7	/work/cerastes/build/cerastes verify tests/memory/struct_array_heap_owns_block.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_heap_owns_block.c.c23.vpr
+14.3	/work/cerastes/build/cerastes verify tests/memory/struct_array_chain_seq.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_chain_seq.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+9.3	/work/cerastes/build/cerastes verify tests/memory/struct_array_literal.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_literal.c.c23.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+9.1	/work/cerastes/build/cerastes verify tests/memory/struct_array_live.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_live.c.c23.vpr
+13.1	/work/cerastes/build/cerastes verify tests/memory/struct_array_heap_seq.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_heap_seq.c.c23.vpr
+10.6	/work/cerastes/build/cerastes verify tests/memory/struct_array_heap_owns_block.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_heap_owns_block.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+10.0	/work/cerastes/build/cerastes verify tests/memory/struct_array_live.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_live.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+12.7	/work/cerastes/build/cerastes verify tests/memory/struct_array_loop_heap_param.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_loop_heap_param.c.c23.vpr
+12.4	/work/cerastes/build/cerastes verify tests/memory/struct_array_heap_seq.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_heap_seq.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+21.0	/work/cerastes/build/cerastes verify tests/memory/struct_array_copy_pointers.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_copy_pointers.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+18.7	/work/cerastes/build/cerastes verify tests/memory/struct_array_marked_member.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_marked_member.c.c23.vpr
+12.2	/work/cerastes/build/cerastes verify tests/memory/struct_array_marked_ref.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_marked_ref.c.c23.vpr
+12.2	/work/cerastes/build/cerastes verify tests/memory/struct_array_owner_beside.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_owner_beside.c.c23.vpr
+12.4	/work/cerastes/build/cerastes verify tests/memory/struct_array_loop_heap_param.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_loop_heap_param.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+11.6	/work/cerastes/build/cerastes verify tests/memory/struct_array_owner_param.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_owner_param.c.c23.vpr
+10.3	/work/cerastes/build/cerastes verify tests/memory/struct_array_marked_ref.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_marked_ref.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+14.1	/work/cerastes/build/cerastes verify tests/memory/struct_array_owner_member.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_owner_member.c.c23.vpr
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+12.2	/work/cerastes/build/cerastes verify tests/memory/struct_array_owner_beside.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_owner_beside.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+10.3	/work/cerastes/build/cerastes verify tests/memory/struct_array_owner_result.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_owner_result.c.c23.vpr
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+18.8	/work/cerastes/build/cerastes verify tests/memory/struct_array_marked_member.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_marked_member.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+12.0	/work/cerastes/build/cerastes verify tests/memory/struct_array_owner_param.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_owner_param.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+12.5	/work/cerastes/build/cerastes verify tests/memory/struct_array_owns.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_owns.c.c23.vpr
+12.9	/work/cerastes/build/cerastes verify tests/memory/struct_array_owner_member.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_owner_member.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+10.0	/work/cerastes/build/cerastes verify tests/memory/struct_array_owner_result.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_owner_result.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+10.9	/work/cerastes/build/cerastes verify tests/memory/struct_array_owns_array.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_owns_array.c.c23.vpr
+10.5	/work/cerastes/build/cerastes verify tests/memory/struct_array_ptr_elems_owns.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_ptr_elems_owns.c.c23.vpr
+12.3	/work/cerastes/build/cerastes verify tests/memory/struct_array_reads_reads_alias.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_reads_reads_alias.c.c23.vpr
+9.0	/work/cerastes/build/cerastes verify tests/memory/struct_chain_contract.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_chain_contract.c.c23.vpr
+12.1	/work/cerastes/build/cerastes verify tests/memory/struct_array_owns.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_owns.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+12.2	/work/cerastes/build/cerastes verify tests/memory/struct_array_strict_owner.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_array_strict_owner.c.c23.vpr --strict-owner
+11.4	/work/cerastes/build/cerastes verify tests/memory/struct_array_owns_array.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_owns_array.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+10.4	/work/cerastes/build/cerastes verify tests/memory/struct_array_ptr_elems_owns.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_ptr_elems_owns.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.8	/work/cerastes/build/cerastes verify tests/memory/struct_chain_contract.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_chain_contract.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+11.3	/work/cerastes/build/cerastes verify tests/memory/struct_array_reads_reads_alias.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_reads_reads_alias.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+9.3	/work/cerastes/build/cerastes verify tests/memory/struct_chain_whole.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_chain_whole.c.c23.vpr
+6.3	/work/cerastes/build/cerastes verify tests/memory/struct_cpp_spelling.cpp --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_cpp_spelling.cpp.c++20.vpr
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+12.6	/work/cerastes/build/cerastes verify tests/memory/struct_array_strict_owner.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_array_strict_owner.c.c++20.vpr --strict-owner
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+5.7	/work/cerastes/build/cerastes verify tests/memory/struct_dispose.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_dispose.c.c23.vpr
+7.7	/work/cerastes/build/cerastes verify tests/memory/struct_decreases_member.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_decreases_member.c.c23.vpr
+6.4	/work/cerastes/build/cerastes verify tests/memory/struct_field_update.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_field_update.c.c23.vpr
+16.1	/work/cerastes/build/cerastes verify tests/memory/struct_copy.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_copy.c.c23.vpr
+9.3	/work/cerastes/build/cerastes verify tests/memory/struct_chain_whole.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_chain_whole.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+5.8	/work/cerastes/build/cerastes verify tests/memory/struct_dispose.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_dispose.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.1	/work/cerastes/build/cerastes verify tests/memory/struct_global_loop_param_alias.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_global_loop_param_alias.c.c23.vpr
+5.9	/work/cerastes/build/cerastes verify tests/memory/struct_field_update.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_field_update.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.8	/work/cerastes/build/cerastes verify tests/memory/struct_decreases_member.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_decreases_member.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.7	/work/cerastes/build/cerastes verify tests/memory/struct_global_loop_param_written.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_global_loop_param_written.c.c23.vpr
+7.2	/work/cerastes/build/cerastes verify tests/memory/struct_literal_object.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_literal_object.c.c23.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+7.6	/work/cerastes/build/cerastes verify tests/memory/struct_global_loop_param_alias.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_global_loop_param_alias.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+7.2	/work/cerastes/build/cerastes verify tests/memory/struct_global_loop_param_written.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_global_loop_param_written.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+15.8	/work/cerastes/build/cerastes verify tests/memory/struct_copy.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_copy.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+13.8	/work/cerastes/build/cerastes verify tests/memory/struct_member_array_struct_alias.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_member_array_struct_alias.c.c23.vpr
+16.2	/work/cerastes/build/cerastes verify tests/memory/struct_loop_roots.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_loop_roots.c.c23.vpr
+6.2	/work/cerastes/build/cerastes verify tests/memory/struct_must_init.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_must_init.c.c23.vpr
+6.6	/work/cerastes/build/cerastes verify tests/memory/struct_nested_pointer.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_nested_pointer.c.c23.vpr
+12.0	/work/cerastes/build/cerastes verify tests/memory/struct_member_array_struct_seq.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_member_array_struct_seq.c.c23.vpr
+6.1	/work/cerastes/build/cerastes verify tests/memory/struct_must_init.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_must_init.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+17.7	/work/cerastes/build/cerastes verify tests/memory/struct_member_array_struct_owns.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_member_array_struct_owns.c.c23.vpr
+6.3	/work/cerastes/build/cerastes verify tests/memory/struct_nested_pointer.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_nested_pointer.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+13.7	/work/cerastes/build/cerastes verify tests/memory/struct_member_array_struct_alias.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_member_array_struct_alias.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+12.3	/work/cerastes/build/cerastes verify tests/memory/struct_member_array_struct_seq.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_member_array_struct_seq.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.8	/work/cerastes/build/cerastes verify tests/memory/struct_node.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_node.c.c23.vpr
+15.3	/work/cerastes/build/cerastes verify tests/memory/struct_loop_roots.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_loop_roots.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.5	/work/cerastes/build/cerastes verify tests/memory/struct_overlap_mixed.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_overlap_mixed.c.c23.vpr
+8.9	/work/cerastes/build/cerastes verify tests/memory/struct_overlap_nested.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_overlap_nested.c.c23.vpr
+7.9	/work/cerastes/build/cerastes verify tests/memory/struct_overlap_trap.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_overlap_trap.c.c23.vpr
+8.4	/work/cerastes/build/cerastes verify tests/memory/struct_overlap_reads.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_overlap_reads.c.c23.vpr
+8.4	/work/cerastes/build/cerastes verify tests/memory/struct_node.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_node.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+17.1	/work/cerastes/build/cerastes verify tests/memory/struct_member_array_struct_owns.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_member_array_struct_owns.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.3	/work/cerastes/build/cerastes verify tests/memory/struct_overlap_mixed.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_overlap_mixed.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.2	/work/cerastes/build/cerastes verify tests/memory/struct_overlap_nested.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_overlap_nested.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+5.9	/work/cerastes/build/cerastes verify tests/memory/struct_owns_member.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_owns_member.c.c23.vpr
+7.3	/work/cerastes/build/cerastes verify tests/memory/struct_overlap_trap.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_overlap_trap.c.c++20.vpr
+6.8	/work/cerastes/build/cerastes verify tests/memory/struct_owning_param.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_owning_param.c.c23.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.3	/work/cerastes/build/cerastes verify tests/memory/struct_overlap_reads.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_overlap_reads.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.5	/work/cerastes/build/cerastes verify tests/memory/struct_owns_nested.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_owns_nested.c.c23.vpr
+6.0	/work/cerastes/build/cerastes verify tests/memory/struct_owns_param.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_owns_param.c.c23.vpr
+5.7	/work/cerastes/build/cerastes verify tests/memory/struct_owns_member.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_owns_member.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.5	/work/cerastes/build/cerastes verify tests/memory/struct_owning_param.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_owning_param.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.8	/work/cerastes/build/cerastes verify tests/memory/struct_pointer_cell.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_pointer_cell.c.c23.vpr
+6.2	/work/cerastes/build/cerastes verify tests/memory/struct_owns_nested.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_owns_nested.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+7.7	/work/cerastes/build/cerastes verify tests/memory/struct_pointer_ops.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_pointer_ops.c.c23.vpr
+5.6	/work/cerastes/build/cerastes verify tests/memory/struct_owns_param.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_owns_param.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.5	/work/cerastes/build/cerastes verify tests/memory/struct_pointer_result.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_pointer_result.c.c23.vpr
+6.8	/work/cerastes/build/cerastes verify tests/memory/struct_pointer_cell.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_pointer_cell.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+5.8	/work/cerastes/build/cerastes verify tests/memory/struct_ref_to_uninit.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_ref_to_uninit.c.c23.vpr
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+7.5	/work/cerastes/build/cerastes verify tests/memory/struct_reads_param.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_reads_param.c.c23.vpr
+5.8	/work/cerastes/build/cerastes verify tests/memory/struct_strict_init.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_strict_init.c.c23.vpr --strict-init
+7.8	/work/cerastes/build/cerastes verify tests/memory/struct_pointer_ops.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_pointer_ops.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+5.9	/work/cerastes/build/cerastes verify tests/memory/struct_ref_to_uninit.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_ref_to_uninit.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.7	/work/cerastes/build/cerastes verify tests/memory/struct_value_pass_object.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_value_pass_object.c.c23.vpr
+5.7	/work/cerastes/build/cerastes verify tests/memory/struct_strict_init.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_strict_init.c.c++20.vpr --strict-init
+7.7	/work/cerastes/build/cerastes verify tests/memory/struct_pointer_result.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_pointer_result.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+7.9	/work/cerastes/build/cerastes verify tests/memory/struct_reads_param.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_reads_param.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+7.7	/work/cerastes/build/cerastes verify tests/memory/struct_value_result_use.c --std=c23 --keep-vpr=build/vpr/tests/memory/struct_value_result_use.c.c23.vpr
+6.2	/work/cerastes/build/cerastes verify tests/memory/verifast/account.c --std=c23 --keep-vpr=build/vpr/tests/memory/verifast/account.c.c23.vpr
+6.7	/work/cerastes/build/cerastes verify tests/memory/struct_value_pass_object.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_value_pass_object.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+7.2	/work/cerastes/build/cerastes verify tests/memory/verifast/deposit.c --std=c23 --keep-vpr=build/vpr/tests/memory/verifast/deposit.c.c23.vpr
+7.0	/work/cerastes/build/cerastes verify tests/memory/verifast/swap_main.c --std=c23 --keep-vpr=build/vpr/tests/memory/verifast/swap_main.c.c23.vpr
+8.7	/work/cerastes/build/cerastes verify tests/memory/verifast/swap.c --std=c23 --keep-vpr=build/vpr/tests/memory/verifast/swap.c.c23.vpr
+7.1	/work/cerastes/build/cerastes verify tests/memory/struct_value_result_use.c --std=c++20 --keep-vpr=build/vpr/tests/memory/struct_value_result_use.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.3	/work/cerastes/build/cerastes verify tests/memory/verifast/account.c --std=c++20 --keep-vpr=build/vpr/tests/memory/verifast/account.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.8	/work/cerastes/build/cerastes verify tests/memory/verifast/deposit.c --std=c++20 --keep-vpr=build/vpr/tests/memory/verifast/deposit.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.3	/work/cerastes/build/cerastes verify tests/vlibc/negative/owning_field_vlibc_free_mismatch.c --std=c23 --keep-vpr=build/vpr/tests/vlibc/negative/owning_field_vlibc_free_mismatch.c.c23.vpr
+6.6	/work/cerastes/build/cerastes verify tests/memory/verifast/swap_main.c --std=c++20 --keep-vpr=build/vpr/tests/memory/verifast/swap_main.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+6.1	/work/cerastes/build/cerastes verify tests/vlibc/vlibc_alloc_borrow_owns.c --std=c23 --keep-vpr=build/vpr/tests/vlibc/vlibc_alloc_borrow_owns.c.c23.vpr
+8.2	/work/cerastes/build/cerastes verify tests/memory/verifast/swap.c --std=c++20 --keep-vpr=build/vpr/tests/memory/verifast/swap.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+9.0	/work/cerastes/build/cerastes verify tests/vlibc/owning_field_vlibc.c --std=c23 --keep-vpr=build/vpr/tests/vlibc/owning_field_vlibc.c.c23.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+7.0	/work/cerastes/build/cerastes verify tests/vlibc/vlibc_alloc_owning_platform.c --std=c23 --keep-vpr=build/vpr/tests/vlibc/vlibc_alloc_owning_platform.c.c23.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra

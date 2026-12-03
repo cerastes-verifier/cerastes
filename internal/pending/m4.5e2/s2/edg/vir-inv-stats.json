@@ -1,0 +1,50 @@
+{
+ "base_entries": 3725,
+ "new_entries": 3738,
+ "unchanged": 3385,
+ "changed": 340,
+ "rows": 431,
+ "bindings": 13,
+ "kinds": {
+  "passes a pointer": 39,
+  "passes X": 377,
+  "returns a pointer": 8,
+  "returns X": 7
+ },
+ "binding_files": [
+  [
+   "e1e2e_gumatrix_call_owns_member",
+   1
+  ],
+  [
+   "e1e2e_gumatrix_call_owns_member_wrong_fail",
+   1
+  ],
+  [
+   "e1e2e_gumatrix_call_owns_whole",
+   1
+  ],
+  [
+   "e1e2f_wmat_owns_owns_call_same_element_fail",
+   2
+  ],
+  [
+   "e1e2f_wmat_owns_owns_call_two_elements",
+   2
+  ],
+  [
+   "e1e2f_wmat_reads_reads_call",
+   2
+  ],
+  [
+   "e1e2f_wmat_reads_reads_call_two_elements",
+   2
+  ],
+  [
+   "e1e2f_wmat_reads_reads_call_wrong_fail",
+   2
+  ]
+ ],
+ "failures": 13,
+ "changed_tests": 340
+}

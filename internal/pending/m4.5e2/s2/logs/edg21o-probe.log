@@ -1,0 +1,489 @@
+=== ptr_spec_check_add.c c23
+"ptr_spec_check_add.c", line 12: error #cerastes-unsupported_expression: the address `a + k` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+    CERASTES_CHECK(a + k >= a);
+                     ^
+
+"ptr_spec_check_add.c", line 12: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+    CERASTES_CHECK(a + k >= a);
+                         ^
+
+2 errors detected in the compilation of "ptr_spec_check_add.c".
+=== ptr_spec_check_add.c c++20
+"ptr_spec_check_add.c", line 10: warning #550-D: variable "a" was set but never used
+    int a[3] = {1, 2, 3};
+        ^
+
+"ptr_spec_check_add.c", line 11: warning #550-D: variable "k" was set but never used
+    int k = 3;
+        ^
+
+"ptr_spec_check_add.c", line 13: error #cerastes-unsupported_expression: the array `a` used as a value (an element is read as `a[i]` or decays to a pointer, decision 0059 item 10) is not supported by "cerastes verify" (decision 0012)
+    (void)a;
+          ^
+
+=== ptr_spec_diff_value.c c23
+"ptr_spec_diff_value.c", line 10: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r - p == k)
+                                                         ^
+
+"ptr_spec_diff_value.c", line 10: error #cerastes-unsupported_expression: a pointer difference `r - p` in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r - p == k)
+                                                                   ^
+
+"ptr_spec_diff_value.c", line 18: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r - p == k);
+                                                         ^
+
+=== ptr_spec_diff_value.c c++20
+"ptr_spec_diff_value.c", line 10: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r - p == k)
+                                                         ^
+
+"ptr_spec_diff_value.c", line 10: error #cerastes-unsupported_expression: a pointer difference `r - p` in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r - p == k)
+                                                                   ^
+
+"ptr_spec_diff_value.c", line 18: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r - p == k);
+                                                         ^
+
+=== ptr_spec_invariant_walk.c c23
+"ptr_spec_invariant_walk.c", line 10: error #cerastes-unsupported_expression: the address `p + n` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p + n)
+                                                              ^
+
+"ptr_spec_invariant_walk.c", line 15: error #cerastes-unsupported_expression: the address `p + i` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+    CERASTES_INVARIANT(0 <= i && i <= n && q == p + i && p <= p + m)
+                                                  ^
+
+"ptr_spec_invariant_walk.c", line 15: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+    CERASTES_INVARIANT(0 <= i && i <= n && q == p + i && p <= p + m)
+                                                           ^
+
+=== ptr_spec_invariant_walk.c c++20
+"ptr_spec_invariant_walk.c", line 10: error #cerastes-unsupported_expression: the address `p + n` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p + n)
+                                                              ^
+
+"ptr_spec_invariant_walk.c", line 15: error #cerastes-unsupported_expression: the address `p + i` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+    CERASTES_INVARIANT(0 <= i && i <= n && q == p + i && p <= p + m)
+                                                  ^
+
+"ptr_spec_invariant_walk.c", line 15: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+    CERASTES_INVARIANT(0 <= i && i <= n && q == p + i && p <= p + m)
+                                                           ^
+
+=== ptr_spec_order_statement.c c23
+"ptr_spec_order_statement.c", line 9: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_REQUIRES(cerastes_live(p) && cerastes_live(q) && p <= q)
+                                                                  ^
+
+"ptr_spec_order_statement.c", line 12: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+    CERASTES_CHECK(!(q < p));
+                       ^
+
+2 errors detected in the compilation of "ptr_spec_order_statement.c".
+=== ptr_spec_order_statement.c c++20
+"ptr_spec_order_statement.c", line 9: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_REQUIRES(cerastes_live(p) && cerastes_live(q) && p <= q)
+                                                                  ^
+
+"ptr_spec_order_statement.c", line 12: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+    CERASTES_CHECK(!(q < p));
+                       ^
+
+2 errors detected in the compilation of "ptr_spec_order_statement.c".
+=== ptr_spec_range_result.c c23
+"ptr_spec_range_result.c", line 10: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r < p + n)
+                                                         ^
+
+"ptr_spec_range_result.c", line 10: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r < p + n)
+                                                                   ^
+
+"ptr_spec_range_result.c", line 10: error #cerastes-unsupported_expression: the address `p + n` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r < p + n)
+                                                                       ^
+
+=== ptr_spec_range_result.c c++20
+"ptr_spec_range_result.c", line 10: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r < p + n)
+                                                         ^
+
+"ptr_spec_range_result.c", line 10: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r < p + n)
+                                                                   ^
+
+"ptr_spec_range_result.c", line 10: error #cerastes-unsupported_expression: the address `p + n` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r < p + n)
+                                                                       ^
+
+=== ptr_spec_result_add.c c23
+"ptr_spec_result_add.c", line 10: error #cerastes-unsupported_expression: the address `p + i` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p + i)
+                                                              ^
+
+"ptr_spec_result_add.c", line 18: error #cerastes-unsupported_expression: the address of an array element in a contract is a read only as the operand of `p[e]`; used as a value (`&p[e]`, `p + i`, an atom on an element) it is M4.5e2's (record 0060 item 1, question 236) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == &p[i])
+                                                              ^
+
+"ptr_spec_result_add.c", line 26: error #cerastes-unsupported_expression: the address `p + i` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p + i);
+                                                              ^
+
+=== ptr_spec_result_add.c c++20
+"ptr_spec_result_add.c", line 10: error #cerastes-unsupported_expression: the address `p + i` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p + i)
+                                                              ^
+
+"ptr_spec_result_add.c", line 18: error #cerastes-unsupported_expression: the address of an array element in a contract is a read only as the operand of `p[e]`; used as a value (`&p[e]`, `p + i`, an atom on an element) it is M4.5e2's (record 0060 item 1, question 236) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == &p[i])
+                                                              ^
+
+"ptr_spec_result_add.c", line 26: error #cerastes-unsupported_expression: the address `p + i` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p + i);
+                                                              ^
+
+=== q06_read_add.c c23
+"q06_read_add.c", line 3: error #cerastes-unsupported_expression: the address `p + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 2) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == *(p + 1)) { return p[1]; }
+                                                                                                                                       ^
+
+1 error detected in the compilation of "q06_read_add.c".
+=== q06_read_add.c c++20
+"q06_read_add.c", line 3: error #cerastes-unsupported_expression: the address `p + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 2) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == *(p + 1)) { return p[1]; }
+                                                                                                                                       ^
+
+1 error detected in the compilation of "q06_read_add.c".
+=== q07_old_add.c c23
+"q07_old_add.c", line 3: error #cerastes-unsupported_expression: the address `p + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 2) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == cerastes_old(*(p + 1))) { return p[1]; }
+                                                                                                                                                    ^
+
+1 error detected in the compilation of "q07_old_add.c".
+=== q07_old_add.c c++20
+"q07_old_add.c", line 3: error #cerastes-unsupported_expression: the address `p + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 2) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == cerastes_old(*(p + 1))) { return p[1]; }
+                                                                                                                                                    ^
+
+1 error detected in the compilation of "q07_old_add.c".
+=== q08_read_sub.c c23
+"q08_read_sub.c", line 3: error #cerastes-unsupported_expression: the address `p - 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 2) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == *(p - 1)) { return p[1]; }
+                                                                                                                                       ^
+
+1 error detected in the compilation of "q08_read_sub.c".
+=== q08_read_sub.c c++20
+"q08_read_sub.c", line 3: error #cerastes-unsupported_expression: the address `p - 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 2) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == *(p - 1)) { return p[1]; }
+                                                                                                                                       ^
+
+1 error detected in the compilation of "q08_read_sub.c".
+=== q09_live_add.c c23
+"q09_live_add.c", line 3: error #cerastes-unsupported_annotation: a place of a contract reached through pointer arithmetic (`(p + i)->x`, `live(p + i)`, an atom on `*(p - i)`: M8, decision 0065 items 1, 9 and 11; an atom on `*(p + i)` or `p[i]`: Part C, item 9, not built yet) is not supported by "cerastes verify" (decision 0037)
+  void f(int *p, int n) CERASTES_REQUIRES(cerastes_live(p + 1)) CERASTES_ENSURES(cerastes_live(p)) { (void)p; (void)n; }
+                                                       ^
+
+1 error detected in the compilation of "q09_live_add.c".
+=== q09_live_add.c c++20
+"q09_live_add.c", line 3: error #cerastes-unsupported_annotation: a place of a contract reached through pointer arithmetic (`(p + i)->x`, `live(p + i)`, an atom on `*(p - i)`: M8, decision 0065 items 1, 9 and 11; an atom on `*(p + i)` or `p[i]`: Part C, item 9, not built yet) is not supported by "cerastes verify" (decision 0037)
+  void f(int *p, int n) CERASTES_REQUIRES(cerastes_live(p + 1)) CERASTES_ENSURES(cerastes_live(p)) { (void)p; (void)n; }
+                                                       ^
+
+1 error detected in the compilation of "q09_live_add.c".
+=== q10_owns_add.c c23
+"q10_owns_add.c", line 3: error #cerastes-unsupported_annotation: a place of a contract reached through pointer arithmetic (`(p + i)->x`, `live(p + i)`, an atom on `*(p - i)`: M8, decision 0065 items 1, 9 and 11; an atom on `*(p + i)` or `p[i]`: Part C, item 9, not built yet) is not supported by "cerastes verify" (decision 0037)
+  void f(int *p, int n) CERASTES_REQUIRES(n > 2 && cerastes_owns(*(p + 1))) CERASTES_ENSURES(cerastes_owns(*(p + 1))) { (void)p; (void)n; }
+                                                                ^
+
+1 error detected in the compilation of "q10_owns_add.c".
+=== q10_owns_add.c c++20
+"q10_owns_add.c", line 3: error #cerastes-unsupported_annotation: a place of a contract reached through pointer arithmetic (`(p + i)->x`, `live(p + i)`, an atom on `*(p - i)`: M8, decision 0065 items 1, 9 and 11; an atom on `*(p + i)` or `p[i]`: Part C, item 9, not built yet) is not supported by "cerastes verify" (decision 0037)
+  void f(int *p, int n) CERASTES_REQUIRES(n > 2 && cerastes_owns(*(p + 1))) CERASTES_ENSURES(cerastes_owns(*(p + 1))) { (void)p; (void)n; }
+                                                                ^
+
+1 error detected in the compilation of "q10_owns_add.c".
+=== q11_reads_sub.c c23
+"q11_reads_sub.c", line 3: error #cerastes-unsupported_annotation: a place of a contract reached through pointer arithmetic (`(p + i)->x`, `live(p + i)`, an atom on `*(p - i)`: M8, decision 0065 items 1, 9 and 11; an atom on `*(p + i)` or `p[i]`: Part C, item 9, not built yet) is not supported by "cerastes verify" (decision 0037)
+  void f(int *p, int n) CERASTES_REQUIRES(n > 2 && cerastes_reads(*(p - 1))) CERASTES_ENSURES(cerastes_reads(*(p - 1))) { (void)p; (void)n; }
+                                                                 ^
+
+1 error detected in the compilation of "q11_reads_sub.c".
+=== q11_reads_sub.c c++20
+"q11_reads_sub.c", line 3: error #cerastes-unsupported_annotation: a place of a contract reached through pointer arithmetic (`(p + i)->x`, `live(p + i)`, an atom on `*(p - i)`: M8, decision 0065 items 1, 9 and 11; an atom on `*(p + i)` or `p[i]`: Part C, item 9, not built yet) is not supported by "cerastes verify" (decision 0037)
+  void f(int *p, int n) CERASTES_REQUIRES(n > 2 && cerastes_reads(*(p - 1))) CERASTES_ENSURES(cerastes_reads(*(p - 1))) { (void)p; (void)n; }
+                                                                 ^
+
+1 error detected in the compilation of "q11_reads_sub.c".
+=== q12_arrow_add.c c23
+"q12_arrow_add.c", line 4: error #cerastes-unsupported_annotation: a place of a contract reached through pointer arithmetic (`(p + i)->x`, `live(p + i)`, an atom on `*(p - i)`: M8, decision 0065 items 1, 9 and 11; an atom on `*(p + i)` or `p[i]`: Part C, item 9, not built yet) is not supported by "cerastes verify" (decision 0037)
+  int f(struct S *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 2) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == (p + 1)->x) { return p[1].x; }
+                                                                                                                                               ^
+
+1 error detected in the compilation of "q12_arrow_add.c".
+=== q12_arrow_add.c c++20
+"q12_arrow_add.c", line 4: error #cerastes-unsupported_annotation: a place of a contract reached through pointer arithmetic (`(p + i)->x`, `live(p + i)`, an atom on `*(p - i)`: M8, decision 0065 items 1, 9 and 11; an atom on `*(p + i)` or `p[i]`: Part C, item 9, not built yet) is not supported by "cerastes verify" (decision 0037)
+  int f(struct S *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 2) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == (p + 1)->x) { return p[1].x; }
+                                                                                                                                               ^
+
+1 error detected in the compilation of "q12_arrow_add.c".
+=== q13_fn_decreases.c c23
+"q13_fn_decreases.c", line 3: error #cerastes-unsupported_expression: a difference of pointers, `p - q` in a loop's `decreases` or a function's `decreases` (M4.5e2, Part D, decision 0065 item 7) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int *q) CERASTES_REQUIRES(p <= q) CERASTES_DECREASES(q - p) { return (int)(q - p); }
+                                                                       ^
+
+1 error detected in the compilation of "q13_fn_decreases.c".
+=== q13_fn_decreases.c c++20
+"q13_fn_decreases.c", line 3: error #cerastes-unsupported_expression: a difference of pointers, `p - q` in a loop's `decreases` or a function's `decreases` (M4.5e2, Part D, decision 0065 item 7) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int *q) CERASTES_REQUIRES(p <= q) CERASTES_DECREASES(q - p) { return (int)(q - p); }
+                                                                       ^
+
+1 error detected in the compilation of "q13_fn_decreases.c".
+=== q14_loop_decreases.c c23
+"q14_loop_decreases.c", line 6: error #cerastes-unsupported_expression: a difference of pointers, `p - q` in a loop's `decreases` or a function's `decreases` (M4.5e2, Part D, decision 0065 item 7) is not supported by "cerastes verify" (decision 0012)
+    CERASTES_DECREASES(q - r)
+                         ^
+
+1 error detected in the compilation of "q14_loop_decreases.c".
+=== q14_loop_decreases.c c++20
+"q14_loop_decreases.c", line 6: error #cerastes-unsupported_expression: a difference of pointers, `p - q` in a loop's `decreases` or a function's `decreases` (M4.5e2, Part D, decision 0065 item 7) is not supported by "cerastes verify" (decision 0012)
+    CERASTES_DECREASES(q - r)
+                         ^
+
+1 error detected in the compilation of "q14_loop_decreases.c".
+=== q15_pure_own_contract.c c23
+"q15_pure_own_contract.c", line 3: error #cerastes-unsupported_expression: pointer arithmetic, `p + i` in a `pure` function's own `requires` or `ensures` (M4.5f1, decision 0065 item 1) is not supported by "cerastes verify" (decision 0012)
+  CERASTES_PURE int pf(const int *p, int n) CERASTES_REQUIRES(0 <= n && cerastes_reads_range(p, n) && p < p + 1) { return n; }
+                                                                                                            ^
+
+1 error detected in the compilation of "q15_pure_own_contract.c".
+=== q15_pure_own_contract.c c++20
+"q15_pure_own_contract.c", line 3: error #cerastes-unsupported_expression: pointer arithmetic, `p + i` in a `pure` function's own `requires` or `ensures` (M4.5f1, decision 0065 item 1) is not supported by "cerastes verify" (decision 0012)
+  CERASTES_PURE int pf(const int *p, int n) CERASTES_REQUIRES(0 <= n && cerastes_reads_range(p, n) && p < p + 1) { return n; }
+                                                                                                            ^
+
+1 error detected in the compilation of "q15_pure_own_contract.c".
+=== q16_row_param.c c23
+"q16_row_param.c", line 3: error #cerastes-unsupported_expression: a pointer to a row (a parameter `int a[][3]`) used as a value (it is indexed, `a[i][j]`, named by `owns_range(a, n)` and passed whole to a pointer-to-row parameter; a comparison, a truth test, an assignment or a cast of it: M8, decision 0064 item 13) is not supported by "cerastes verify" (decision 0012)
+  void f(int m[][3], int n) CERASTES_REQUIRES(n > 1 && m < m + 1) { (void)m; (void)n; }
+                                                       ^
+
+1 error detected in the compilation of "q16_row_param.c".
+=== q16_row_param.c c++20
+"q16_row_param.c", line 3: error #cerastes-unsupported_expression: a pointer to a row (a parameter `int a[][3]`) used as a value (it is indexed, `a[i][j]`, named by `owns_range(a, n)` and passed whole to a pointer-to-row parameter; a comparison, a truth test, an assignment or a cast of it: M8, decision 0064 item 13) is not supported by "cerastes verify" (decision 0012)
+  void f(int m[][3], int n) CERASTES_REQUIRES(n > 1 && m < m + 1) { (void)m; (void)n; }
+                                                       ^
+
+1 error detected in the compilation of "q16_row_param.c".
+=== q16b_row_addr.c c23
+"q16b_row_addr.c", line 3: error #cerastes-unsupported_type: type "the address of a row of an array of arrays, `&m[i]` (a pointer to an array: M8, decision 0064 item 1; the row's decay `m[i]` and the element's address `&m[i][j]` are accepted)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+  void f(int m[][3], int n) CERASTES_REQUIRES(n > 1 && cerastes_owns_range(m, n) && &m[1] == m) { (void)m; (void)n; }
+                                                                                    ^
+
+"q16b_row_addr.c", line 3: error #cerastes-unsupported_expression: a pointer to a row (a parameter `int a[][3]`) used as a value (it is indexed, `a[i][j]`, named by `owns_range(a, n)` and passed whole to a pointer-to-row parameter; a comparison, a truth test, an assignment or a cast of it: M8, decision 0064 item 13) is not supported by "cerastes verify" (decision 0012)
+  void f(int m[][3], int n) CERASTES_REQUIRES(n > 1 && cerastes_owns_range(m, n) && &m[1] == m) { (void)m; (void)n; }
+                                                                                             ^
+
+2 errors detected in the compilation of "q16b_row_addr.c".
+=== q16b_row_addr.c c++20
+"q16b_row_addr.c", line 3: error #cerastes-unsupported_type: type "the address of a row of an array of arrays, `&m[i]` (a pointer to an array: M8, decision 0064 item 1; the row's decay `m[i]` and the element's address `&m[i][j]` are accepted)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+  void f(int m[][3], int n) CERASTES_REQUIRES(n > 1 && cerastes_owns_range(m, n) && &m[1] == m) { (void)m; (void)n; }
+                                                                                    ^
+
+"q16b_row_addr.c", line 3: error #cerastes-unsupported_expression: a pointer to a row (a parameter `int a[][3]`) used as a value (it is indexed, `a[i][j]`, named by `owns_range(a, n)` and passed whole to a pointer-to-row parameter; a comparison, a truth test, an assignment or a cast of it: M8, decision 0064 item 13) is not supported by "cerastes verify" (decision 0012)
+  void f(int m[][3], int n) CERASTES_REQUIRES(n > 1 && cerastes_owns_range(m, n) && &m[1] == m) { (void)m; (void)n; }
+                                                                                             ^
+
+2 errors detected in the compilation of "q16b_row_addr.c".
+=== q17_global_base.c c23
+"q17_global_base.c", line 4: error #cerastes-unsupported_expression: pointer arithmetic, `p + i`, over something other than a pointer parameter in a contract (a global or `static` array, an array member, a row, the result, a loaded pointer: M8, decision 0065 items 1 and 7) is not supported by "cerastes verify" (decision 0012)
+  int *f(void) CERASTES_ENSURES(r, r == g + 1) { return g + 1; }
+                                          ^
+
+1 error detected in the compilation of "q17_global_base.c".
+=== q17_global_base.c c++20
+"q17_global_base.c", line 4: error #cerastes-unsupported_expression: pointer arithmetic, `p + i`, over something other than a pointer parameter in a contract (a global or `static` array, an array member, a row, the result, a loaded pointer: M8, decision 0065 items 1 and 7) is not supported by "cerastes verify" (decision 0012)
+  int *f(void) CERASTES_ENSURES(r, r == g + 1) { return g + 1; }
+                                          ^
+
+1 error detected in the compilation of "q17_global_base.c".
+=== q17b_global_addr.c c23
+"q17b_global_addr.c", line 4: error #cerastes-unsupported_expression: the address of an element, `&p[e]`, over something other than a pointer parameter in a contract (a global or `static` array, an array member, a row, the result, a loaded pointer: M8, decision 0065 items 1 and 7) is not supported by "cerastes verify" (decision 0012)
+  int *f(void) CERASTES_ENSURES(r, r == &g[1]) { return &g[1]; }
+                                          ^
+
+1 error detected in the compilation of "q17b_global_addr.c".
+=== q17b_global_addr.c c++20
+"q17b_global_addr.c", line 4: error #cerastes-unsupported_expression: the address of an element, `&p[e]`, over something other than a pointer parameter in a contract (a global or `static` array, an array member, a row, the result, a loaded pointer: M8, decision 0065 items 1 and 7) is not supported by "cerastes verify" (decision 0012)
+  int *f(void) CERASTES_ENSURES(r, r == &g[1]) { return &g[1]; }
+                                          ^
+
+1 error detected in the compilation of "q17b_global_addr.c".
+=== q18_result_base.c c23
+"q18_result_base.c", line 3: error #cerastes-unsupported_expression: an element of something other than a pointer parameter or a global array in a contract (a loaded pointer or the result: M4.5e2, decision 0060 item 1) is not supported by "cerastes verify" (decision 0012)
+  int *f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 1) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r + 1 == p + 2) { return p + 1; }
+                                                                                                                                 ^
+
+1 error detected in the compilation of "q18_result_base.c".
+=== q18_result_base.c c++20
+"q18_result_base.c", line 3: error #cerastes-unsupported_expression: an element of something other than a pointer parameter or a global array in a contract (a loaded pointer or the result: M4.5e2, decision 0060 item 1) is not supported by "cerastes verify" (decision 0012)
+  int *f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 1) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r + 1 == p + 2) { return p + 1; }
+                                                                                                                                 ^
+
+1 error detected in the compilation of "q18_result_base.c".
+=== q19_pure_arg.c c23
+"q19_pure_arg.c", line 4: error #cerastes-unsupported_expression: a pointer argument of "pf" that is `p + c`, `p - c` or `&p[c]` (an element's address as the pointer argument of a `pure` function: M4.5e2, Part C, decision 0065 item 10) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 1 && pf(p + 1, n) == n) CERASTES_ENSURES(r, cerastes_owns_range(p, n)) { return 0; }
+                                                                                  ^
+
+1 error detected in the compilation of "q19_pure_arg.c".
+=== q19_pure_arg.c c++20
+"q19_pure_arg.c", line 4: error #cerastes-unsupported_expression: a pointer argument of "pf" that is `p + c`, `p - c` or `&p[c]` (an element's address as the pointer argument of a `pure` function: M4.5e2, Part C, decision 0065 item 10) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 1 && pf(p + 1, n) == n) CERASTES_ENSURES(r, cerastes_owns_range(p, n)) { return 0; }
+                                                                                  ^
+
+1 error detected in the compilation of "q19_pure_arg.c".
+=== q20_forall_arg.c c23
+"q20_forall_arg.c", line 4: error #cerastes-unsupported_expression: a pointer argument of a quantifier that is not a bare pointer parameter of the contract (`&a[1]`, `p + 1`: M4.5e2, Part C, decision 0065 item 10) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 1 && cerastes_forall(nonneg, p + 1, n - 1)) CERASTES_ENSURES(r, cerastes_owns_range(p, n)) { return 0; }
+                                                                                                         ^
+
+1 error detected in the compilation of "q20_forall_arg.c".
+=== q20_forall_arg.c c++20
+"q20_forall_arg.c", line 4: error #cerastes-unsupported_expression: a pointer argument of a quantifier that is not a bare pointer parameter of the contract (`&a[1]`, `p + 1`: M4.5e2, Part C, decision 0065 item 10) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 1 && cerastes_forall(nonneg, p + 1, n - 1)) CERASTES_ENSURES(r, cerastes_owns_range(p, n)) { return 0; }
+                                                                                                         ^
+
+1 error detected in the compilation of "q20_forall_arg.c".
+=== q21_cond_arg.c c23
+"q21_cond_arg.c", line 4: error #cerastes-unsupported_expression: pointer arithmetic, `p + i` in the pointer argument of a quantifier or of a `pure` function's application (M4.5e2, Part C, decision 0065 item 10) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int n, int c) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 1 && pf(c ? p + 1 : p, n) == n) CERASTES_ENSURES(r, cerastes_owns_range(p, n)) { return 0; }
+                                                                                               ^
+
+1 error detected in the compilation of "q21_cond_arg.c".
+=== q21_cond_arg.c c++20
+"q21_cond_arg.c", line 4: error #cerastes-unsupported_expression: pointer arithmetic, `p + i` in the pointer argument of a quantifier or of a `pure` function's application (M4.5e2, Part C, decision 0065 item 10) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int n, int c) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 1 && pf(c ? p + 1 : p, n) == n) CERASTES_ENSURES(r, cerastes_owns_range(p, n)) { return 0; }
+                                                                                               ^
+
+1 error detected in the compilation of "q21_cond_arg.c".
+=== q24_commuted.c c23
+"q24_commuted.c", line 3: error #cerastes-unsupported_expression: the address `i + p` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int *f(int *p, int n, int i) CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 <= i && i <= n) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == i + p) { return i + p; }
+                                                                                                                                                        ^
+
+1 error detected in the compilation of "q24_commuted.c".
+=== q24_commuted.c c++20
+"q24_commuted.c", line 3: error #cerastes-unsupported_expression: the address `i + p` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int *f(int *p, int n, int i) CERASTES_REQUIRES(cerastes_owns_range(p, n) && 0 <= i && i <= n) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == i + p) { return i + p; }
+                                                                                                                                                        ^
+
+1 error detected in the compilation of "q24_commuted.c".
+=== q25_sub_value.c c23
+"q25_sub_value.c", line 3: error #cerastes-unsupported_expression: the address `p - i` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int *f(int *p, int n, int i) CERASTES_REQUIRES(cerastes_owns_range(p, n) && 1 <= i && i <= n) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p - i) { return p - i; }
+                                                                                                                                                        ^
+
+1 error detected in the compilation of "q25_sub_value.c".
+=== q25_sub_value.c c++20
+"q25_sub_value.c", line 3: error #cerastes-unsupported_expression: the address `p - i` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int *f(int *p, int n, int i) CERASTES_REQUIRES(cerastes_owns_range(p, n) && 1 <= i && i <= n) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p - i) { return p - i; }
+                                                                                                                                                        ^
+
+1 error detected in the compilation of "q25_sub_value.c".
+=== q26_range_base_add.c c23
+"q26_range_base_add.c", line 3: error #cerastes-unsupported_annotation: "cerastes_owns_range" of something other than a pointer parameter (the result, a global, a member, a loaded pointer or a place: M4.5e2; a part of an array member: M4.5e2, decision 0060 item 1) is not supported by "cerastes verify" (decision 0037)
+  void f(int *p, int n) CERASTES_REQUIRES(n > 1 && cerastes_owns_range(p + 1, n - 1)) CERASTES_ENSURES(cerastes_owns_range(p + 1, n - 1)) { (void)p; (void)n; }
+                                                                      ^
+
+1 error detected in the compilation of "q26_range_base_add.c".
+=== q26_range_base_add.c c++20
+"q26_range_base_add.c", line 3: error #cerastes-unsupported_annotation: "cerastes_owns_range" of something other than a pointer parameter (the result, a global, a member, a loaded pointer or a place: M4.5e2; a part of an array member: M4.5e2, decision 0060 item 1) is not supported by "cerastes verify" (decision 0037)
+  void f(int *p, int n) CERASTES_REQUIRES(n > 1 && cerastes_owns_range(p + 1, n - 1)) CERASTES_ENSURES(cerastes_owns_range(p + 1, n - 1)) { (void)p; (void)n; }
+                                                                      ^
+
+1 error detected in the compilation of "q26_range_base_add.c".
+=== q27_old_cond.c c23
+"q27_old_cond.c", line 3: error #cerastes-unsupported_expression: the address `p + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int *f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 1) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == (n > 1 ? p + 1 : p)) { return p + 1; }
+                                                                                                                                               ^
+
+1 error detected in the compilation of "q27_old_cond.c".
+=== q27_old_cond.c c++20
+"q27_old_cond.c", line 3: error #cerastes-unsupported_expression: the address `p + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int *f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 1) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == (n > 1 ? p + 1 : p)) { return p + 1; }
+                                                                                                                                               ^
+
+1 error detected in the compilation of "q27_old_cond.c".
+=== q28_diff_in_index.c c23
+"q28_diff_in_index.c", line 3: error #cerastes-unsupported_expression: the address `p + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int *q, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && q == p + 1 && n > 2) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p[q - p]) { return p[1]; }
+                                                                                     ^
+
+"q28_diff_in_index.c", line 3: error #cerastes-unsupported_expression: a pointer difference `q - p` in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int *q, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && q == p + 1 && n > 2) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p[q - p]) { return p[1]; }
+                                                                                                                                                             ^
+
+2 errors detected in the compilation of "q28_diff_in_index.c".
+=== q28_diff_in_index.c c++20
+"q28_diff_in_index.c", line 3: error #cerastes-unsupported_expression: the address `p + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int *q, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && q == p + 1 && n > 2) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p[q - p]) { return p[1]; }
+                                                                                     ^
+
+"q28_diff_in_index.c", line 3: error #cerastes-unsupported_expression: a pointer difference `q - p` in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int *q, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && q == p + 1 && n > 2) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && r == p[q - p]) { return p[1]; }
+                                                                                                                                                             ^
+
+2 errors detected in the compilation of "q28_diff_in_index.c".
+=== q29_ordering_result.c c23
+"q29_ordering_result.c", line 3: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int *f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 0) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r < p + n) { return p; }
+                                                                                                                                 ^
+
+"q29_ordering_result.c", line 3: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int *f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 0) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r < p + n) { return p; }
+                                                                                                                                           ^
+
+"q29_ordering_result.c", line 3: error #cerastes-unsupported_expression: the address `p + n` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int *f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 0) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r < p + n) { return p; }
+                                                                                                                                               ^
+
+=== q29_ordering_result.c c++20
+"q29_ordering_result.c", line 3: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int *f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 0) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r < p + n) { return p; }
+                                                                                                                                 ^
+
+"q29_ordering_result.c", line 3: error #cerastes-unsupported_expression: an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int *f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 0) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r < p + n) { return p; }
+                                                                                                                                           ^
+
+"q29_ordering_result.c", line 3: error #cerastes-unsupported_expression: the address `p + n` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+  int *f(int *p, int n) CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 0) CERASTES_ENSURES(r, cerastes_owns_range(p, n) && p <= r && r < p + n) { return p; }
+                                                                                                                                               ^
+
+=== q30_check_local.c c23
+"q30_check_local.c", line 6: error #cerastes-unsupported_expression: the address `q + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+    CERASTES_CHECK(q + 1 == &a[1]);
+                     ^
+
+"q30_check_local.c", line 7: error #cerastes-unsupported_expression: a pointer difference `(q + 2) - q` in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+    CERASTES_CHECK(q + 2 - q == 2);
+                         ^
+
+2 errors detected in the compilation of "q30_check_local.c".
+=== q30_check_local.c c++20
+"q30_check_local.c", line 5: warning #550-D: variable "q" was set but never used
+    int *q = &a[0];
+         ^
+
+"q30_check_local.c", line 6: error #cerastes-unsupported_expression: the address `q + 1` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+    CERASTES_CHECK(q + 1 == &a[1]);
+                     ^
+
+"q30_check_local.c", line 7: error #cerastes-unsupported_expression: a pointer difference `(q + 2) - q` in an annotation is not accepted yet (record 0065 item 7: Part C) is not supported by "cerastes verify" (decision 0012)
+    CERASTES_CHECK(q + 2 - q == 2);
+                         ^
+
+box_lane: run 4s

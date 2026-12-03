@@ -1,0 +1,11 @@
+build/audit-X/p/d01_owns_callee.c c
+build/audit-X/p/d02_reads_callee.c c
+build/audit-X/p/d03_range_callee.c c
+build/audit-X/p/d04_uninit.c c
+build/audit-X/p/d05_freed.c c
+build/audit-X/p/d06_scope.c c
+build/audit-X/p/d07_cell_owns_callee.c c
+build/audit-X/p/d08_noatom_param.c c
+build/audit-X/p/t01_macro.c c
+build/audit-X/p/c07_misc_ok.c c
+build/audit-X/p/c15_expr_wrong.c c

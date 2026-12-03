@@ -1,0 +1,30 @@
+M4.5e2 session 2, Part X: question 343's explicit row (record 0065 item 11; Flips X, the owner's answer 448)
+
+Before a call, for each argument whose callee parameter is a pointer to a
+structure, and before a return of one, the lowering writes an explicit
+permission row that asserts the callee's (the function's) well-formedness
+formula for that pointer: "passes `&p[n]`, which may point outside the
+structures this function holds". A pointer formed outside the structures a
+function holds and passed on or returned was an internal error (exit 3)
+before. The uniform form stands; the narrow fallback was not needed.
+
+Flips X changes the Viper of existing programs by additions only (rows,
+their map entries, and a bound local where the structure's shape holds a
+quantifier): 826 of 7,808 regenerated programs (425 test files) by 1,729
+rows and 4 bindings, 340 of 3,725 VIR self-test cases by 431 rows and 13
+bindings, each file equal to its baseline with them removed. All 425 files
+were re-run (826 verify runs): every outcome as before. No expect line of
+an existing test changes. The lint is unchanged (PartXRowTests pins what
+it admits).
+
+Audit round X and its closing read: no wrong program verifies, no new
+internal error. Listed, each fail closed: the same pointer as a member of a
+structure passed or returned by value in place still exits 3 (question
+499, the owner's); a line carries one report more where the callee also
+holds an atom on the parameter (question 497).
+
+Also: 13 VIR self-test cases and a rejection case; 11 test files and a doc
+example; the Memory, Error messages and architecture pages;
+internal/encoding.md; VIR_CASES_MIN 3738; record 0065 accepted for item 11
+with amendment lines in records 0064 and 0028; the inventory's addendum to
+spike S52.

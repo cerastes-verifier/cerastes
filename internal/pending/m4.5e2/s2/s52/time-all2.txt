@@ -1,0 +1,35 @@
+ 16:36:35 up 50 days,  3:39,  0 users,  load average: 47.28, 49.26, 34.24
+s52_a_callee_read_below_fail.vpr in 4.67s load=46.14
+s52_a_callee_read_below_noroom_fail.vpr in 4.76s load=46.36
+s52_a_callee_read_past_fail.vpr in 4.46s load=45.29
+s52_a_caller_holds_less_fail.vpr in 5.04s load=47.43
+s52_a_caller_shape_fail.vpr in 5.41s load=47.00
+s52_a_loop_below_fail.vpr in 4.75s load=47.00
+s52_a_offset_range.vpr in 7.68s load=44.64
+s52_a_partner_body_fail.vpr in 3.91s load=45.39
+s52_a_partner_caller_fail.vpr in 5.08s load=43.36
+s52_a_partner_matched_mutant.vpr in 5.07s load=44.45
+s52_a_return_offset_fail.vpr in 6.02s load=43.85
+s52_a_vacuity_fail.vpr in 9.19s load=42.66
+s52_a_wf_read_zero_fail.vpr in 4.24s load=42.21
+s52_b_caller_past_fail.vpr in 7.81s load=38.85
+s52_b_elem_atom.vpr in 8.28s load=37.18
+s52_b_read_next_fail.vpr in 5.12s load=35.96
+s52_b_vacuity_fail.vpr in 8.95s load=32.93
+s52_b_value_lost_fail.vpr in 9.35s load=29.64
+s52_b_wf_read_next_fail.vpr in 4.58s load=28.14
+s52_e_forall_offset.vpr in 7.98s load=26.77
+s52_e_forall_offset_caller_fail.vpr in 12.49s load=25.37
+s52_e_forall_offset_read_zero_fail.vpr in 5.43s load=25.50
+s52_e_forall_offset_wf_fail.vpr in 5.13s load=24.82
+s52_e_forall_vacuity_fail.vpr in 7.24s load=25.33
+s52_e_two_classes.vpr in 7.38s load=24.74
+s52_e_two_classes_caller_fail.vpr in 14.90s load=22.82
+s52_e_two_classes_drop2_mutant.vpr in 5.53s load=22.88
+s52_e_two_classes_ensures_fail.vpr in 6.03s load=23.05
+s52_e_two_classes_indep_mutant.vpr in 5.42s load=22.08
+s52_e_two_classes_post_wrong_fail.vpr in 5.53s load=23.28
+s52_e_two_classes_vacuity_fail.vpr in 8.05s load=22.22
+ 16:40:14 up 50 days,  3:43,  0 users,  load average: 22.22, 36.85, 32.62
+box_lane: run 224s
+done

@@ -1,0 +1,23 @@
+==> ninja -C build/edg
+==> silicon.jar is current (third_party/silicon/target/scala-2.13/silicon.jar)
+warning: node v22.22.1 found; doc/.node-version asks for 26 (CI uses it)
+==> doc dependencies are current (doc/node_modules)
+==> cmake -S . -B build/cmake
+==> ninja -C build/cmake
+==> toolchain ready; source build/env.sh to use it
+    java     openjdk version "17.0.20.1" 2026-08-18
+    z3       Z3 version 4.16.0 - 64 bit
+    clang-format clang-format version 23.1.3
+    edg      upstream /work/cerastes/third_party/edg
+    vlibc    pinned /work/cerastes/third_party/vlibc
+    cpfe     build/edg/bin/cpfe
+    cerastes-fe build/cerastes-fe
+    cerastes build/cerastes
+    clang    /usr/bin/clang++-21
+    gcc      /usr/bin/g++-16
+    build    clang (/usr/bin/clang++-21)
+    silicon  third_party/silicon/target/scala-2.13/silicon.jar
+    node     v22.22.1, npm 9.2.0
+    antora   3.2.3
+box_lane: build 50s
+rc=0

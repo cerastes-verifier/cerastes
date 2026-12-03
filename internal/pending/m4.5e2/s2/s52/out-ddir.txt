@@ -1,0 +1,9 @@
+ 17:02:46 up 50 days,  4:05,  0 users,  load average: 11.76, 15.47, 19.84
+PASS  build/s52/ddir/s52_d_inc_all.vpr
+PASS  build/s52/ddir/s52_d_inc_all_offbyone_fail.vpr
+PASS  build/s52/ddir/s52_d_inc_all_vacuity_fail.vpr
+PASS  build/s52/ddir/s52_d_oldframe_fail.vpr
+
+4 passed, 0 failed, 0 skipped
+ 17:03:02 up 50 days,  4:06,  0 users,  load average: 11.73, 15.30, 19.71
+box_lane: run 20s

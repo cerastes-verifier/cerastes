@@ -2032,3 +2032,5 @@ revised. (To be filled from P83 and S48.)
   the first session's three passes.
 - **A session that closes at a split point** accepts this record for the items built; the others stay "decided,
   built by the continuation".
+
+*2026-12-03, amended by 0065 (M4.5e2, session 2, Part X; record 0065 item 11): item 7 — the listed exit 3 of question 343 is replaced by an explicit `permission` row before a call for each argument whose callee parameter is a pointer to a structure, and before a `return` of one ("passes `&p[n]`, which may point outside the structures this function holds"; "returns …"), written uniformly; it changes the Viper of existing programs by additions only (Flips X). What stays listed: the same pointer as a leaf of a structure passed or returned by value still ends in Silicon's own check (exit 3; the owner's question 499). This item's sentence on a callee with only `live(q)` ("two false `permission` errors", one of them at the closing brace) was not reproduced on the build before Part X, which reports one error, at the call ("calls `watch`, which needs `&p[n]` to point to a live object"); with the row the call line carries both reports.*

@@ -1,0 +1,79 @@
+### x21_array_member [c] exit=1
+build/audit-X/p/x21_array_member.c:25: error: permission: passes `&p[n]`, which may point outside the structures this function holds
+### x22_free_one_past [c] exit=1
+build/audit-X/p/x22_free_one_past.c:13: error: invalid-free: frees `h + 1`, which may not be the start of an allocation
+### x24_int_loop_assigned [c] exit=3
+cerastes: error: build/audit-X/p/x24_int_loop_assigned.c:16: internal check: Silicon's own check of the precondition of `sinki` (cerastes bug: The precondition of method f_sinki__0 might not hold. Assertion v_q__2 == null || v_q__2 == loc(block_of(v_q__2), offset_of(v_q__2)) && 0 <= offset_of(v_q__2) && offset_of(v_q__2) <= len(block_of(v_q__2)) might not hold. (program.vpr@95.5--95.23))
+build/audit-X/p/x24_int_loop_assigned.c:16: error: lifetime: uses `q` after the object it points to may have ended
+### x25_int_loop_assigned_ret [c] exit=3
+cerastes: error: build/audit-X/p/x25_int_loop_assigned_ret.c:15: internal check: the pointer a function returns is well-formed (cerastes bug: Assert might fail. Assertion res == null || res == loc(block_of(res), offset_of(res)) && 0 <= offset_of(res) && offset_of(res) <= len(block_of(res)) might not hold. (program.vpr@105.10--105.141))
+build/audit-X/p/x25_int_loop_assigned_ret.c:15: error: lifetime: uses `q` after the object it points to may have ended
+### x07b_owning_member_ok [c] exit=0
+build/audit-X/p/x07b_owning_member_ok.c: verified (3 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+### BASE-EMULATION range_struct_past_end_live.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 2 errors in 6.61s:
+   orig vpr L94: permission C-line 25: calls `watch`, which needs `&p[n]` to point to a live object
+       silicon: [0] Assert might fail. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1))) ==> len(
+   orig vpr L95: permission C-line 25: calls `watch`, which needs `&p[n]` to point to a live object
+       silicon: [1] Assert might fail. Assertion offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1))) might not hold. (range_struct_past_end_live.c.base.vpr@94.10--94.137)
+### BASE-EMULATION range_struct_past_end_zero.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 1 error in 7.41s:
+   orig vpr L139: permission C-line 26: calls `none`, which needs to own `(&p[n])[0..0)`, without owning it
+       silicon: [0] Assert might fail. Assertion t__0 != null && offset_of(t__0) < len(block_of(t__0)) ==> len(member(t__0, 0)) == 1 && len(member(t__0, 1)) == 1 might not hold. (range_struct_past_end_zero.c.base.vpr@138.10--138.372)
+### BASE-EMULATION range_struct_past_end_cell.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 1 error in 3.96s:
+   orig vpr L53: internal C-line 22: internal check: Silicon's own check of the precondition of `sink`
+       silicon: [0] The precondition of method f_sink__0 might not hold. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + 1) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + 1)) < len(block_of(loc(block_of(v_p__0), offset_of(v_p_
+### BASE-EMULATION range_struct_past_end_pass.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 1 error in 6.00s:
+   orig vpr L86: internal C-line 23: internal check: Silicon's own check of the precondition of `sink`
+       silicon: [0] The precondition of method f_sink__0 might not hold. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offs
+### BASE-EMULATION range_struct_past_end_return.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 1 error in 5.75s:
+   orig vpr L89: internal C-line 18: internal check: the pointer a function returns is well-formed
+       silicon: [0] Assert might fail. Assertion res != null && offset_of(res) < len(block_of(res)) ==> len(member(res, 0)) == 1 && len(member(res, 1)) == 1 might not hold. (range_struct_past_end_return.c.base.vpr@88.10--88.268)
+### BASE-EMULATION d01_owns_callee.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 3 errors in 5.42s:
+   orig vpr L117: permission C-line 21: calls `own`, which needs to own `p[n]`, without owning it
+       silicon: [0] Assert might fail. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1))) ==> len(
+   orig vpr L118: permission C-line 21: calls `own`, which needs to own `p[n]`, without owning it
+       silicon: [1] Assert might fail. Assertion offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1))) might not hold. (d01_owns_callee.c.base.vpr@117.10--117.137)
+   orig vpr L119: permission C-line 21: calls `own`, which needs to own `p[n]`, without owning it
+       silicon: [2] Assert might fail. Assertion perm(loc(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 0), 0).v_int) == write might not hold. (d01_owns_callee.c.base.vpr@118.10--118.99)
+### BASE-EMULATION d02_reads_callee.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 3 errors in 7.41s:
+   orig vpr L120: permission C-line 21: calls `rd`, which needs to read `p[n]`, without the permission to read it
+       silicon: [0] Assert might fail. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1))) ==> len(
+   orig vpr L121: permission C-line 21: calls `rd`, which needs to read `p[n]`, without the permission to read it
+       silicon: [1] Assert might fail. Assertion offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)) < len(block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1))) might not hold. (d02_reads_callee.c.base.vpr@120.10--120.137)
+   orig vpr L122: permission C-line 21: calls `rd`, which needs to read `p[n]`, without the permission to read it
+       silicon: [2] Assert might fail. Assertion perm(loc(member(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1), 0), 0).v_int) > none might not hold. (d02_reads_callee.c.base.vpr@121.10--121.97)
+### BASE-EMULATION d03_range_callee.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 3 errors in 4.99s:
+   orig vpr L149: permission C-line 22: calls `one`, which needs to own `(&p[n])[0..1)`, without owning it
+       silicon: [0] Assert might fail. Assertion t__0 != null && offset_of(t__0) < len(block_of(t__0)) ==> len(member(t__0, 0)) == 1 && len(member(t__0, 1)) == 1 might not hold. (d03_range_callee.c.base.vpr@148.10--148.372)
+   orig vpr L149: permission C-line 22: calls `one`, which needs to own `(&p[n])[0..1)`, without owning it
+       silicon: [1] Assert might fail. Assertion offset_of(t__0) + t__1 <= len(block_of(t__0)) might not hold. (d03_range_callee.c.base.vpr@148.10--148.372)
+   orig vpr L155: permission C-line 22: calls `one`, which needs to own `(&p[n])[0..1)`, without owning it (the member `x` of every element)
+       silicon: [2] Assert might fail. There might be insufficient permission to access loc(member(loc(block_of(t__0), k), 0), 0).v_int (d03_range_callee.c.base.vpr@154.10--154.188)
+### BASE-EMULATION d07_cell_owns_callee.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 3 errors in 3.81s:
+   orig vpr L84: permission C-line 21: calls `own`, which needs to own `p[1]`, without owning it
+       silicon: [0] Assert might fail. Assertion loc(block_of(v_p__0), offset_of(v_p__0) + 1) != null && offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + 1)) < len(block_of(loc(block_of(v_p__0), offset_of(v_p__0) + 1))) ==> len(member(loc(bloc
+   orig vpr L85: permission C-line 21: calls `own`, which needs to own `p[1]`, without owning it
+       silicon: [1] Assert might fail. Assertion offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + 1)) < len(block_of(loc(block_of(v_p__0), offset_of(v_p__0) + 1))) might not hold. (d07_cell_owns_callee.c.base.vpr@84.10--84.127)
+   orig vpr L86: permission C-line 21: calls `own`, which needs to own `p[1]`, without owning it
+       silicon: [2] Assert might fail. Assertion perm(loc(member(loc(block_of(v_p__0), offset_of(v_p__0) + 1), 0), 0).v_int) == write might not hold. (d07_cell_owns_callee.c.base.vpr@85.10--85.94)
+### BASE-EMULATION g19_ret_atom_result.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 1 error in 3.49s:
+   orig vpr L58: permission C-line 15: returns `*r` without holding it
+       silicon: [0] Assert might fail. Assertion false might not hold. (g19_ret_atom_result.c.base.vpr@57.12--57.17)
+### BASE-EMULATION g20_free_struct.c.vpr: removed 3 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 1 error in 4.35s:
+   orig vpr L120: invalid-free C-line 25: frees `&p[n]`, which may already be freed or may not be an allocation (a local, a global or a member)
+       silicon: [0] Assert might fail. Assertion !(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1) == null) ==> !(perm(loc(block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_n__1)), -1).tok) != write || !loc(block_of(loc(block_of(v_p__0), off
+### BASE-EMULATION c16_rec_wrong.c.vpr: removed 1 Part X rows, 0 binding lines; silicon exit=1
+   | Silicon found 1 error in 7.43s:
+   orig vpr L92: permission C-line 17: calls `walk`, which needs to own `(&p[1])[0..n - 1)`, without owning it
+       silicon: [0] Assert might fail. Assertion t__0 != null && offset_of(t__0) < len(block_of(t__0)) ==> len(member(t__0, 0)) == 1 && len(member(t__0, 1)) == 1 might not hold. (c16_rec_wrong.c.base.vpr@91.12--91.374)
+box_lane: run 126s

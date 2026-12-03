@@ -1,0 +1,11 @@
+ 16:32:47 up 50 days,  3:35,  0 users,  load average: 78.26, 48.07, 29.55
+PASS  build/s52/b/s52_b_caller_past_fail.vpr
+PASS  build/s52/b/s52_b_elem_atom.vpr
+PASS  build/s52/b/s52_b_read_next_fail.vpr
+PASS  build/s52/b/s52_b_vacuity_fail.vpr
+PASS  build/s52/b/s52_b_value_lost_fail.vpr
+PASS  build/s52/b/s52_b_wf_read_next_fail.vpr
+
+6 passed, 0 failed, 0 skipped
+ 16:32:59 up 50 days,  3:36,  0 users,  load average: 78.47, 49.12, 30.09
+box_lane: run 16s

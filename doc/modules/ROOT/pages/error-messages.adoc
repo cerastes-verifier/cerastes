@@ -549,6 +549,11 @@ right is missing:
   its contract promises", "the contract of `f` reads `p[i]` without owning it", and
   "the contract of `f` returns `p[0..n)` on a path where its `requires` did not take
   it" (xref:memory.adoc#ranges[Ranges in contracts]);
+* at a call or a `return` that hands on a pointer to a structure which may not
+  point at a structure the function holds, such as `&p[n]` one past a range of
+  structures: "passes `&p[n]`, which may point outside the structures this
+  function holds", "returns `&p[n]`, which may point outside the structures this
+  function holds" (xref:memory.adoc#ranges-of-structures[Ranges of structures]);
 * at a `return`, when the function does not hold what its `ensures` promises;
   an `ensures` that promises a place on the result that no `requires` atom took,
   and that the function does not hold, is "returns `*r` without holding it"

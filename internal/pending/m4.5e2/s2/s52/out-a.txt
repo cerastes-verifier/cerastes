@@ -1,0 +1,18 @@
+ 16:33:19 up 50 days,  3:36,  0 users,  load average: 74.77, 50.14, 30.83
+PASS  build/s52/a/s52_a_callee_read_below_fail.vpr
+PASS  build/s52/a/s52_a_callee_read_below_noroom_fail.vpr
+PASS  build/s52/a/s52_a_callee_read_past_fail.vpr
+PASS  build/s52/a/s52_a_caller_holds_less_fail.vpr
+PASS  build/s52/a/s52_a_caller_shape_fail.vpr
+PASS  build/s52/a/s52_a_loop_below_fail.vpr
+PASS  build/s52/a/s52_a_offset_range.vpr
+PASS  build/s52/a/s52_a_partner_body_fail.vpr
+PASS  build/s52/a/s52_a_partner_caller_fail.vpr
+PASS  build/s52/a/s52_a_partner_matched_mutant.vpr
+PASS  build/s52/a/s52_a_return_offset_fail.vpr
+PASS  build/s52/a/s52_a_vacuity_fail.vpr
+PASS  build/s52/a/s52_a_wf_read_zero_fail.vpr
+
+13 passed, 0 failed, 0 skipped
+ 16:33:43 up 50 days,  3:36,  0 users,  load average: 68.38, 50.63, 31.51
+box_lane: run 26s

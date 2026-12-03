@@ -1,0 +1,110 @@
+31	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	7	6	internal check: well-formedness of the contract of `sink`
+37	assert.failed	leak	build/audit-X/p/g20_free_struct.c	10	1	`sink` may return while it still owns an allocation that its `ensures` does not hand back
+46	call.precondition	internal	build/audit-X/p/g20_free_struct.c	13	23	internal check: Silicon's own check of the precondition of `malloc`
+47	assert.failed	lifetime	build/audit-X/p/g20_free_struct.c	13	23	uses the pointer after the object it points to may have ended
+49	assert.failed	lifetime	build/audit-X/p/g20_free_struct.c	14	7	uses `h` after the object it points to may have ended
+53	assert.failed	permission	build/audit-X/p/g20_free_struct.c	17	7	passes `h`, which may point outside the structures this function holds
+54	assert.failed	lifetime	build/audit-X/p/g20_free_struct.c	17	8	uses `h` after the object it points to may have ended
+55	call.precondition	internal	build/audit-X/p/g20_free_struct.c	17	7	internal check: Silicon's own check of the precondition of `sink`
+56	assert.failed	permission	build/audit-X/p/g20_free_struct.c	18	7	passes `h`, which may point outside the structures this function holds
+57	assert.failed	internal	build/audit-X/p/g20_free_struct.c	18	7	frees `h`, which may not point to an allocation
+58	assert.failed	invalid-free	build/audit-X/p/g20_free_struct.c	18	7	frees `h`, which may already be freed or may not be an allocation (a local, a global or a member)
+59	assert.failed	invalid-free	build/audit-X/p/g20_free_struct.c	18	7	frees `h`, which may not be the start of an allocation
+60	assert.failed	internal	build/audit-X/p/g20_free_struct.c	18	7	the liveness cell of a block is at slot -2
+61	assert.failed	invalid-free	build/audit-X/p/g20_free_struct.c	18	7	frees `h` while a pointer to it may still be in use elsewhere
+62	assert.failed	internal	build/audit-X/p/g20_free_struct.c	18	7	the lengths of a block
+63	assert.failed	invalid-free	build/audit-X/p/g20_free_struct.c	18	7	frees `h` without owning all of it: `h->x` is not owned here
+64	assert.failed	internal	build/audit-X/p/g20_free_struct.c	18	7	the range of the value under its flag
+65	assert.failed	invalid-free	build/audit-X/p/g20_free_struct.c	18	7	frees `h` without owning all of it: `h->y` is not owned here
+66	assert.failed	internal	build/audit-X/p/g20_free_struct.c	18	7	the range of the value under its flag
+67	call.precondition	internal	build/audit-X/p/g20_free_struct.c	18	7	internal check: Silicon's own check of the precondition of `free`
+69	assert.failed	leak	build/audit-X/p/g20_free_struct.c	19	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+74	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	20	6	internal check: well-formedness of the contract of `g`
+75	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	20	6	internal check: well-formedness of the contract of `g`
+76	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	20	6	internal check: well-formedness of the contract of `g`
+77	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+78	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+79	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+80	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+81	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+82	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+83	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+84	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+85	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+86	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+87	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+88	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+89	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+90	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+91	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+92	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	21	5	internal check: well-formedness of the contract of `g`
+93	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+93	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+94	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+94	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+95	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+95	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+96	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+96	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+97	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+97	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+98	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+98	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+99	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+99	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+100	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+100	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+101	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+101	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+102	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+102	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+103	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+103	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+104	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+104	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+105	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+105	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+106	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+106	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+107	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+107	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+108	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: well-formedness of the contract of `g`
+108	postcondition.violated	internal	build/audit-X/p/g20_free_struct.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+115	assert.failed	null-dereference	build/audit-X/p/g20_free_struct.c	25	10	forms `&p[n]`, but `p` may be null
+116	assert.failed	lifetime	build/audit-X/p/g20_free_struct.c	25	10	uses `p` after the object it points to may have ended
+117	assert.failed	out-of-bounds	build/audit-X/p/g20_free_struct.c	25	10	forms `&p[n]` beyond one past the end of the object `p` points into
+118	assert.failed	permission	build/audit-X/p/g20_free_struct.c	25	7	passes `&p[n]`, which may point outside the structures this function holds
+119	assert.failed	internal	build/audit-X/p/g20_free_struct.c	25	7	frees `&p[n]`, which may not point to an allocation
+120	assert.failed	invalid-free	build/audit-X/p/g20_free_struct.c	25	7	frees `&p[n]`, which may already be freed or may not be an allocation (a local, a global or a member)
+121	assert.failed	invalid-free	build/audit-X/p/g20_free_struct.c	25	7	frees `&p[n]`, which may not be the start of an allocation
+122	assert.failed	internal	build/audit-X/p/g20_free_struct.c	25	7	the liveness cell of a block is at slot -2
+123	assert.failed	invalid-free	build/audit-X/p/g20_free_struct.c	25	7	frees `&p[n]` while a pointer to it may still be in use elsewhere
+124	assert.failed	internal	build/audit-X/p/g20_free_struct.c	25	7	the lengths of a block
+125	assert.failed	invalid-free	build/audit-X/p/g20_free_struct.c	25	7	frees `&p[n]` without owning all of it: `&p[n]->x` is not owned here
+126	assert.failed	internal	build/audit-X/p/g20_free_struct.c	25	7	the range of the value under its flag
+127	assert.failed	invalid-free	build/audit-X/p/g20_free_struct.c	25	7	frees `&p[n]` without owning all of it: `&p[n]->y` is not owned here
+128	assert.failed	internal	build/audit-X/p/g20_free_struct.c	25	7	the range of the value under its flag
+129	call.precondition	internal	build/audit-X/p/g20_free_struct.c	25	7	internal check: Silicon's own check of the precondition of `free`
+130	assert.failed[insufficient.permission]	permission	build/audit-X/p/g20_free_struct.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g20_free_struct.c:22:this is the postcondition
+131	assert.failed[insufficient.permission]	permission	build/audit-X/p/g20_free_struct.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g20_free_struct.c:22:this is the postcondition
+132	assert.failed[insufficient.permission]	permission	build/audit-X/p/g20_free_struct.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g20_free_struct.c:22:this is the postcondition
+133	assert.failed[insufficient.permission]	permission	build/audit-X/p/g20_free_struct.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g20_free_struct.c:22:this is the postcondition
+134	assert.failed	permission	build/audit-X/p/g20_free_struct.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g20_free_struct.c:22:this is the postcondition
+135	assert.failed	permission	build/audit-X/p/g20_free_struct.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g20_free_struct.c:22:this is the postcondition
+136	assert.failed	permission	build/audit-X/p/g20_free_struct.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g20_free_struct.c:22:this is the postcondition
+137	assert.failed	permission	build/audit-X/p/g20_free_struct.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g20_free_struct.c:22:this is the postcondition
+138	assert.failed	permission	build/audit-X/p/g20_free_struct.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g20_free_struct.c:22:this is the postcondition
+139	assert.failed	permission	build/audit-X/p/g20_free_struct.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g20_free_struct.c:22:this is the postcondition
+140	assert.failed	permission	build/audit-X/p/g20_free_struct.c	26	1	returns without owning `p[0..n)`, which its contract promises	build/audit-X/p/g20_free_struct.c:22:this is the postcondition
+142	assert.failed	leak	build/audit-X/p/g20_free_struct.c	26	1	`g` may return while it still owns an allocation that its `ensures` does not hand back
+148	not.wellformed	internal	/work/cerastes/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+148	postcondition.violated	internal	/work/cerastes/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+149	not.wellformed	internal	/work/cerastes/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+149	postcondition.violated	internal	/work/cerastes/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+155	not.wellformed	internal	/work/cerastes/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+156	not.wellformed	internal	/work/cerastes/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+161	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	20	6	internal check: well-formedness of the contract of `g (well-formedness)`
+162	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	20	6	internal check: well-formedness of the contract of `g (well-formedness)`
+163	not.wellformed	internal	build/audit-X/p/g20_free_struct.c	20	6	internal check: well-formedness of the contract of `g (well-formedness)`
+171	not.wellformed	internal	/work/cerastes/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+179	not.wellformed	internal	/work/cerastes/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

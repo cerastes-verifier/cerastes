@@ -1,0 +1,326 @@
+file	outcome	modes	user_calls	bodiless_calls	heap_calls	ret_sites	ret_has_qmark	long	tag_ii	tag_ii_rows
+doc/modules/ROOT/examples/annotations/not_invalidating.c	verified	c++20,c23	1	0	2	0	0	0	-	
+doc/modules/ROOT/examples/annotations/not_invalidating_bodiless.c	verified	c++20,c23	2	1	1	0	0	0	-	
+doc/modules/ROOT/examples/memory/array_member.c	verified	c++20,c23	2	0	0	0	0	0	-	
+doc/modules/ROOT/examples/memory/array_member_alias_error.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L24(user)
+doc/modules/ROOT/examples/memory/array_of_structs.c	verified	c++20,c23	2	0	0	0	0	0	-	
+doc/modules/ROOT/examples/memory/array_of_structs_alias_error.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L25(user)
+doc/modules/ROOT/examples/memory/compound_literal.c	verified	c23	1	0	0	0	0	0	-	
+doc/modules/ROOT/examples/memory/marked_pointee.c	verified	c++20,c23	1	0	0	0	0	0	-	
+doc/modules/ROOT/examples/memory/marked_pointee_local_error.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+doc/modules/ROOT/examples/memory/marked_pointee_must_init.c	verified	c++20,c23	1	0	0	0	0	0	-	
+doc/modules/ROOT/examples/memory/owning_field.c	verified	c++20,c23	4	0	1	0	0	0	-	
+doc/modules/ROOT/examples/memory/owning_field_local.c	verified	c++20,c23	2	0	0	0	0	0	-	
+doc/modules/ROOT/examples/memory/owning_field_local_error.c	must-fail	c++20,c23	2	0	0	0	0	0	no	
+doc/modules/ROOT/examples/memory/owning_field_marked.c	verified	c++20,c23	1	0	0	0	0	0	-	
+doc/modules/ROOT/examples/memory/owning_field_marked_read_error.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+doc/modules/ROOT/examples/memory/owning_field_marked_tied.c	verified	c++20,c23	1	0	0	0	0	0	-	
+doc/modules/ROOT/examples/memory/owning_field_marked_untied_error.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+doc/modules/ROOT/examples/memory/owning_field_unmarked_error.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	uninitialized@L26(user)
+doc/modules/ROOT/examples/memory/struct_member_owns.c	verified	c++20,c23	1	0	0	0	0	0	-	
+doc/modules/ROOT/examples/memory/struct_overlap.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L23(user)
+doc/modules/ROOT/examples/memory/struct_parameter.c	verified	c++20,c23	1	0	0	0	0	0	-	
+doc/modules/ROOT/examples/memory/struct_pointer_member.c	verified	c++20,c23	1	0	0	0	0	0	-	
+doc/modules/ROOT/examples/tutorial/aggregates_points.c	verified	c++20,c23	2	0	0	0	0	0	-	
+doc/modules/ROOT/examples/tutorial/aggregates_points_alias.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L31(user)
+doc/modules/ROOT/examples/tutorial/heap_marked_buffer.c	verified	c++20,c23	1	0	0	0	0	0	-	
+doc/modules/ROOT/examples/tutorial/heap_marked_buffer_error.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	uninitialized@L26(user)
+doc/modules/ROOT/examples/tutorial/heap_not_invalidating.c	verified	c++20,c23	1	0	2	0	0	0	-	
+doc/modules/ROOT/examples/tutorial/heap_owning_field.c	verified	c++20,c23	1	0	1	2	0	0	-	
+doc/modules/ROOT/examples/tutorial/heap_owning_field_error.c	must-fail	c++20,c23	1	0	1	2	0	0	no	
+doc/modules/ROOT/examples/tutorial/heap_struct.c	verified	c++20,c23	0	0	1	2	0	0	-	
+doc/modules/ROOT/examples/tutorial/structures_point.c	verified	c++20,c23	1	0	0	0	0	0	-	
+doc/modules/ROOT/examples/tutorial/structures_point_write_y_error.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+doc/modules/ROOT/examples/verifying/strict_owner.c	verified	c++20,c23	2	0	1	2	0	0	-	
+tests/memory/array_rows_param_depth3_pairing.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/array_rows_struct_elem.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/array_rows_struct_elem_call.c	verified	c++20,c23	6	0	0	0	0	0	-	
+tests/memory/array_rows_struct_elem_loop.c	verified	c++20,c23	0	1	0	0	0	0	-	
+tests/memory/array_rows_struct_elem_marker_controls.c	verified	c++20,c23	4	0	0	0	0	0	-	
+tests/memory/array_struct_address.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/array_struct_cpp.cpp	verified	c++20	1	0	0	0	0	0	-	
+tests/memory/heap_block_then_load.c	verified	c++20,c23	1	0	1	0	0	0	-	
+tests/memory/heap_borrow_then_free.c	verified	c++20,c23	1	0	1	0	0	0	-	
+tests/memory/heap_consume.c	verified	c++20,c23	1	0	1	0	0	0	-	
+tests/memory/heap_free_kinds.c	verified	c++20,c23	1	0	2	0	0	0	-	
+tests/memory/heap_guard_member.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/heap_loop_call_borrow.c	verified	c++20,c23	1	0	1	0	0	0	-	
+tests/memory/heap_loop_param_block.c	verified	c++20,c23	1	0	1	0	0	0	-	
+tests/memory/heap_owning_result.c	verified	c++20,c23	0	0	2	2	0	0	-	
+tests/memory/heap_owns_block_cpp.cpp	verified	c++20	1	0	1	1	0	0	-	
+tests/memory/heap_owns_block_value.c	verified	c++20,c23	0	0	1	1	0	0	-	
+tests/memory/heap_ref_to_uninit_result.c	verified	c++20,c23	0	0	1	1	0	0	-	
+tests/memory/heap_strict_init_free.c	verified	c++20,c23	1	0	1	0	0	0	-	
+tests/memory/marked_field_alloc_fill.c	verified	c++20,c23	2	0	1	0	0	0	-	
+tests/memory/marked_field_guarded_tie.c	verified	c++20,c23	1	0	1	0	0	0	-	
+tests/memory/marked_field_owning_not_invalidating.c	verified	c++20,c23	1	0	1	0	0	0	-	
+tests/memory/marked_field_strict_store.c	verified	c++20,c23	1	0	1	0	0	0	-	
+tests/memory/marked_field_tied_keeps_flag.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/marked_field_untied_replaces.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/marked_pointee_chain_reset_must_init.c	verified	c++20,c23	1	0	1	0	0	0	-	
+tests/memory/marked_pointee_must_init.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/matrix_depth3_member_pointer.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/matrix_first_member_pair.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/matrix_member.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/matrix_member_cell.c	verified	c++20,c23	1	0	0	1	0	0	-	
+tests/memory/matrix_member_nested.c	verified	c++20,c23	3	0	0	0	0	0	-	
+tests/memory/matrix_member_nested_seq.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/matrix_member_split.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/matrix_reads_pair.c	verified	c++20,c23	3	0	0	0	0	0	-	
+tests/memory/negative/account_dispose_leak.c	must-fail	c++20,c23	2	0	0	1	0	0	no	
+tests/memory/negative/array_rows_param_depth3_pairing_matrices_wrong.c	must-fail	c++20,c23	2	0	0	0	0	0	no	
+tests/memory/negative/array_rows_struct_elem_call_overlap.c	must-fail	c++20,c23	8	0	0	0	0	0	yes	permission@L102(user) permission@L109(user) permission@L117(user) permission@L74(user) permission@L81(user) permission@L88(user) permission@L95(user)
+tests/memory/negative/array_struct_address_keep.c	must-fail	c++20,c23	0	1	0	0	0	0	no	
+tests/memory/negative/deposit_check_wrong.c	must-fail	c++20,c23	4	0	1	1	0	0	no	
+tests/memory/negative/heap_block_then_load_wrong.c	must-fail	c++20,c23	1	0	1	0	0	0	no	
+tests/memory/negative/heap_borrow_keeper.c	must-fail	c++20,c23	0	1	1	0	0	0	yes	invalid-free@L24(heap)
+tests/memory/negative/heap_consume_borrowed.c	must-fail	c++20,c23	1	0	1	0	0	0	yes	permission@L23(user)
+tests/memory/negative/heap_consume_use_after.c	must-fail	c++20,c23	1	0	1	0	0	0	no	
+tests/memory/negative/heap_guard_member_caller.c	must-fail	c++20,c23	0	1	0	0	0	0	yes	permission@L21(bodiless)
+tests/memory/negative/heap_loop_call_borrow_freed.c	must-fail	c++20,c23	1	0	2	0	0	0	no	
+tests/memory/negative/heap_loop_param_block_freed.c	must-fail	c++20,c23	1	0	2	0	0	0	no	
+tests/memory/negative/heap_owning_caller_leak.c	must-fail	c++20,c23	0	0	0	1	0	0	no	
+tests/memory/negative/heap_owning_static.c	must-fail	c++20,c23	0	0	0	1	0	0	yes	permission@L17(ret)
+tests/memory/negative/heap_owning_uninit_leaf.c	must-fail	c++20,c23	0	0	0	1	0	0	yes	uninitialized@L16(ret)
+tests/memory/negative/heap_owns_block_cpp_wrong.cpp	must-fail	c++20	0	0	0	1	0	0	yes	postcondition@L20(ret)
+tests/memory/negative/heap_owns_block_value_wrong.c	must-fail	c++20,c23	0	0	0	1	0	0	yes	postcondition@L21(ret)
+tests/memory/negative/heap_ref_to_uninit_read.c	must-fail	c++20,c23	0	0	1	1	0	0	no	
+tests/memory/negative/marked_field_alloc_fill_read_first.c	must-fail	c++20,c23	2	0	1	0	0	0	no	
+tests/memory/negative/marked_field_alloc_fill_unmarked.c	must-fail	c++20,c23	2	0	1	0	0	0	yes	uninitialized@L40(user)
+tests/memory/negative/marked_field_auto_site_caller.c	must-fail	c++20,c23	1	0	2	0	0	0	no	
+tests/memory/negative/marked_field_guarded_untied_caller_reads.c	must-fail	c++20,c23	1	0	1	0	0	0	no	
+tests/memory/negative/marked_field_owning_untied_caller_reads.c	must-fail	c++20,c23	1	0	1	0	0	0	no	
+tests/memory/negative/marked_field_tied_caller_reads_unwritten.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/marked_field_tied_replaces.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/marked_field_untied_replaces_caller_reads.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/marked_field_written_site_caller.c	must-fail	c++20,c23	1	0	2	0	0	0	no	
+tests/memory/negative/marked_pointee_caller_holds_block.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/marked_pointee_chain_reset.c	must-fail	c++20,c23	1	0	1	0	0	0	no	
+tests/memory/negative/marked_pointee_loop_call_false_alarm.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/marked_pointee_ref_to_uninit_caller_leak.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/matrix_depth3_member_pointer_wrong.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/matrix_first_member_pair_alias.c	must-fail	c++20,c23	2	0	0	0	0	0	yes	permission@L25(user) permission@L39(user)
+tests/memory/negative/matrix_first_member_pair_wrong.c	must-fail	c++20,c23	2	0	0	0	0	0	yes	postcondition@L29(user) postcondition@L45(user)
+tests/memory/negative/matrix_member_cell_wrong.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/matrix_member_nested_seq_unsequenced.c	must-fail	c++20,c23	2	0	0	0	0	0	yes	unsequenced@L39(user) unsequenced@L46(user)
+tests/memory/negative/matrix_member_nested_wrong.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/matrix_member_split_wrong.c	must-fail	c++20,c23	2	0	0	0	0	0	yes	permission@L78(user)
+tests/memory/negative/matrix_reads_pair_wrong.c	must-fail	c++20,c23	2	0	0	0	0	0	yes	postcondition@L28(user) postcondition@L43(user)
+tests/memory/negative/not_invalidating_bodiless_chain_body.c	must-fail	c++20,c23	4	0	2	0	0	0	no	
+tests/memory/negative/not_invalidating_bodiless_chain_vacuity.c	must-fail	c++20,c23	3	1	2	0	0	0	no	
+tests/memory/negative/not_invalidating_bodiless_dropped.c	must-fail	c++20,c23	1	1	1	0	0	0	no	
+tests/memory/negative/not_invalidating_bodiless_second_untied.c	must-fail	c++20,c23	3	1	1	0	0	0	no	
+tests/memory/negative/not_invalidating_bodiless_vacuity.c	must-fail	c++20,c23	1	1	1	0	0	0	no	
+tests/memory/negative/not_invalidating_borrower_fills.c	must-fail	c++20,c23	2	0	1	0	0	0	no	
+tests/memory/negative/not_invalidating_borrower_nulls.c	must-fail	c++20,c23	3	0	1	0	0	0	no	
+tests/memory/negative/not_invalidating_borrower_replaces.c	must-fail	c++20,c23	3	0	1	0	0	0	no	
+tests/memory/negative/not_invalidating_borrower_unmarked.c	must-fail	c++20,c23	3	0	1	0	0	0	no	
+tests/memory/negative/not_invalidating_leading_takes.c	must-fail	c++20,c23	3	0	1	0	0	0	no	
+tests/memory/negative/not_invalidating_literal_trailing_dropped.c	must-fail	c++20,c23	4	0	1	0	0	0	no	
+tests/memory/negative/not_invalidating_values_unpromised.c	must-fail	c++20,c23	2	0	1	0	0	0	no	
+tests/memory/negative/owning_field_alias_fill_leak.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/owning_field_alloc_free_with_block.c	must-fail	c++20,c23	1	0	2	0	0	0	no	
+tests/memory/negative/owning_field_bodiless_chain_untied.c	must-fail	c++20,c23	1	1	2	0	0	0	no	
+tests/memory/negative/owning_field_bodiless_untied.c	must-fail	c++20,c23	1	1	1	0	0	0	no	
+tests/memory/negative/owning_field_borrow_read_null.c	must-fail	c++20,c23	3	0	1	0	0	0	no	
+tests/memory/negative/owning_field_chain_no_null.c	must-fail	c++20,c23	2	0	2	0	0	0	no	
+tests/memory/negative/owning_field_consume_double_free.c	must-fail	c++20,c23	1	0	1	0	0	0	no	
+tests/memory/negative/owning_field_consume_free_parent.c	must-fail	c++20,c23	1	0	1	0	0	0	no	
+tests/memory/negative/owning_field_copy_both_call.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L30(user)
+tests/memory/negative/owning_field_cover_caller_free.c	must-fail	c++20,c23	0	0	0	1	0	0	no	
+tests/memory/negative/owning_field_cover_fresh_leak.c	must-fail	c++20,c23	0	0	0	3	0	0	no	
+tests/memory/negative/owning_field_gives_back_guarded_unknown.c	must-fail	c++20,c23	0	1	0	0	0	0	no	
+tests/memory/negative/owning_field_guarded_reads_free.c	must-fail	c++20,c23	2	0	1	0	0	0	no	
+tests/memory/negative/owning_field_init_stores_local.c	must-fail	c++20,c23	2	0	1	0	0	0	no	
+tests/memory/negative/owning_field_leaf_other_member.c	must-fail	c++20,c23	2	0	1	0	0	0	no	
+tests/memory/negative/owning_field_local_addr_leak.c	must-fail	c++20,c23	2	0	0	0	0	0	no	
+tests/memory/negative/owning_field_loop_alias_call_addr_leak.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/owning_field_loop_alias_call_leak.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/owning_field_loop_alias_call_unwritten.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	uninitialized@L34(user)
+tests/memory/negative/owning_field_loop_escape_call_unwritten.c	must-fail	c++20,c23	1	0	0	1	0	0	no	
+tests/memory/negative/owning_field_loop_init_call_drop.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/owning_field_loop_main_alias_false_alarm.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L39(user)
+tests/memory/negative/owning_field_nested_no_null.c	must-fail	c++20,c23	2	0	1	0	0	0	no	
+tests/memory/negative/owning_field_param_no_null.c	must-fail	c++20,c23	2	0	1	0	0	0	no	
+tests/memory/negative/owning_field_reads_free.c	must-fail	c++20,c23	3	0	1	0	0	0	no	
+tests/memory/negative/owning_field_replace_drop.c	must-fail	c++20,c23	2	0	1	0	0	0	no	
+tests/memory/negative/owning_field_replace_no_null.c	must-fail	c++20,c23	2	0	1	0	0	0	no	
+tests/memory/negative/owning_field_result_stores_local.c	must-fail	c++20,c23	1	0	1	2	0	0	no	
+tests/memory/negative/owning_field_seq_call_inline.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	unsequenced@L28(user)
+tests/memory/negative/owning_field_static_return_free.c	must-fail	c++20,c23	0	0	0	1	0	0	yes	permission@L25(ret)
+tests/memory/negative/owning_field_store_local.c	must-fail	c++20,c23	2	0	1	0	0	0	no	
+tests/memory/negative/owns_block_load_member_caller_leaks.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/range_struct_alias_cell.c	must-fail	c++20,c23	3	0	0	0	0	0	yes	permission@L47(user)
+tests/memory/negative/range_struct_alias_ranges.c	must-fail	c++20,c23	3	0	0	0	0	0	yes	permission@L64(user)
+tests/memory/negative/range_struct_alias_struct.c	must-fail	c++20,c23	3	0	0	0	0	0	yes	permission@L56(user)
+tests/memory/negative/range_struct_forward_one_more.c	must-fail	c++20,c23	3	0	0	0	0	0	yes	permission@L44(user)
+tests/memory/negative/range_struct_forward_overlap.c	must-fail	c++20,c23	3	0	0	0	0	0	yes	permission@L50(user)
+tests/memory/negative/range_struct_loop_callee_lost.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/range_struct_loop_reach.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/range_struct_marker_unwritten.c	must-fail	c++20,c23	2	0	0	0	0	0	no	
+tests/memory/negative/range_struct_nested_cell_alias.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L32(user)
+tests/memory/negative/range_struct_nested_struct_alias.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L32(user)
+tests/memory/negative/range_struct_owning_short.c	must-fail	c++20,c23	2	0	0	0	0	0	yes	permission@L25(user)
+tests/memory/negative/range_struct_owns_call_past.c	must-fail	c++20,c23	2	0	0	0	0	0	yes	permission@L36(user)
+tests/memory/negative/range_struct_owns_wrong_post.c	must-fail	c++20,c23	2	0	0	0	0	0	no	
+tests/memory/negative/range_struct_pairings_forwarded.c	must-fail	c++20,c23	2	0	0	0	0	0	yes	permission@L44(user)
+tests/memory/negative/range_struct_pairings_fraction.c	must-fail	c++20,c23	2	0	0	0	0	0	yes	permission@L27(user)
+tests/memory/negative/range_struct_reads_unheld.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L24(user)
+tests/memory/negative/range_struct_seq_unsequenced.c	must-fail	c++20,c23	7	0	0	0	0	0	yes	unsequenced@L64(user) unsequenced@L70(user) unsequenced@L76(user) unsequenced@L82(user) unsequenced@L88(user)
+tests/memory/negative/strict_owner_guarded_consume.c	must-fail	c++20,c23	0	1	1	1	0	0	yes	invalid-free@L35(heap)
+tests/memory/negative/struct_array_alias_trap.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L25(user)
+tests/memory/negative/struct_array_chain_seq_unsequenced.c	must-fail	c++20,c23	4	0	0	0	0	0	yes	unsequenced@L34(user) unsequenced@L42(user) unsequenced@L50(user)
+tests/memory/negative/struct_array_copy_dest_reads.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/struct_array_heap_owns_block_leak.c	must-fail	c++20,c23	0	0	0	1	0	0	no	
+tests/memory/negative/struct_array_heap_seq_unsequenced.c	must-fail	c++20,c23	4	0	3	0	0	0	yes	unsequenced@L36(user) unsequenced@L52(user) unsequenced@L68(user)
+tests/memory/negative/struct_array_literal_check_wrong.c	must-fail	c23	1	0	0	0	0	0	no	
+tests/memory/negative/struct_array_literal_wrong.c	must-fail	c23	1	0	0	0	0	0	no	
+tests/memory/negative/struct_array_live_lend_keeps.c	must-fail	c++20,c23	0	1	0	0	0	0	no	
+tests/memory/negative/struct_array_loop_heap_param_give_away.c	must-fail	c++20,c23	1	0	2	0	0	0	no	
+tests/memory/negative/struct_array_marked_member_read_first.c	must-fail	c++20,c23	2	0	1	0	0	0	no	
+tests/memory/negative/struct_array_marked_ref_caller_reads.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/struct_array_owner_member_leak.c	must-fail	c++20,c23	1	0	1	0	0	0	no	
+tests/memory/negative/struct_array_owner_param_kept.c	must-fail	c++20,c23	0	1	0	0	0	0	no	
+tests/memory/negative/struct_array_owner_result_leak.c	must-fail	c++20,c23	0	0	0	1	0	0	no	
+tests/memory/negative/struct_array_ptr_elems_owns_wrong.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/struct_array_reads_owns_alias.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L25(user)
+tests/memory/negative/struct_array_strict_owner_leak.c	must-fail	c++20,c23	0	0	0	1	0	0	no	
+tests/memory/negative/struct_bodiless_frame.c	must-fail	c++20,c23	0	1	0	0	0	0	no	
+tests/memory/negative/struct_chain_contract_self_loop.c	must-fail	c++20,c23	0	1	0	0	0	0	yes	permission@L20(bodiless)
+tests/memory/negative/struct_copy_alias.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L29(user)
+tests/memory/negative/struct_decreases_member_termination.c	must-fail	c++20,c23	2	0	0	0	0	0	yes	termination@L20(user)
+tests/memory/negative/struct_decreases_param_termination.c	must-fail	c++20,c23	2	0	0	0	0	0	no	
+tests/memory/negative/struct_dispose_scope.c	must-fail	c++20,c23	0	1	0	0	0	0	no	
+tests/memory/negative/struct_global_loop_param_alias_check.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/struct_global_loop_param_written_post.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/struct_loop_roots_alias.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L31(user)
+tests/memory/negative/struct_member_array_struct_alias_trap.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L29(user)
+tests/memory/negative/struct_member_array_struct_gt_owns_permission.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L63(user)
+tests/memory/negative/struct_member_array_struct_seq_unsequenced.c	must-fail	c++20,c23	5	0	0	0	0	0	yes	unsequenced@L46(user) unsequenced@L52(user) unsequenced@L58(user) unsequenced@L64(user)
+tests/memory/negative/struct_nested_pointer_unwritten.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	uninitialized@L28(user)
+tests/memory/negative/struct_overlap_mixed_alias.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L23(user)
+tests/memory/negative/struct_overlap_nested_alias.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L26(user)
+tests/memory/negative/struct_overlap_reads_post.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	postcondition@L23(user)
+tests/memory/negative/struct_overlap_trap_alias.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	permission@L23(user)
+tests/memory/negative/struct_pointer_cell_post.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/struct_pointer_result_wrong.c	must-fail	c++20,c23	0	0	0	1	1	0	yes	postcondition@L16(ret)
+tests/memory/negative/struct_ref_to_uninit_read.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/struct_seq_call_unsequenced.c	must-fail	c++20,c23	1	0	0	0	0	0	yes	unsequenced@L23(user)
+tests/memory/negative/struct_value_pass_object_noatom.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/struct_value_result_use_check.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/swap_main_leak.c	must-fail	c++20,c23	1	0	0	0	0	0	no	
+tests/memory/negative/written_atom_member_gives_away.c	must-fail	c++20,c23	0	1	0	0	0	0	no	
+tests/memory/not_invalidating_bodiless.c	verified	c++20,c23	1	1	1	0	0	0	-	
+tests/memory/not_invalidating_bodiless_chain.c	verified	c++20,c23	3	1	2	0	0	0	-	
+tests/memory/not_invalidating_bodiless_second_tied.c	verified	c++20,c23	3	1	1	0	0	0	-	
+tests/memory/not_invalidating_borrower.c	verified	c++20,c23	3	0	1	0	0	0	-	
+tests/memory/not_invalidating_leading.c	verified	c++20,c23	3	0	1	0	0	0	-	
+tests/memory/not_invalidating_literal.c	verified	c++20,c23	4	0	1	0	0	0	-	
+tests/memory/not_invalidating_values_tied.c	verified	c++20,c23	2	0	1	0	0	0	-	
+tests/memory/owning_field_alias_fill.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/owning_field_alloc.c	verified	c++20,c23	2	0	1	0	0	0	-	
+tests/memory/owning_field_bodiless.c	verified	c++20,c23	1	1	1	0	0	0	-	
+tests/memory/owning_field_bodiless_chain.c	verified	c++20,c23	1	1	2	0	0	0	-	
+tests/memory/owning_field_borrow_read.c	verified	c++20,c23	3	0	1	0	0	0	-	
+tests/memory/owning_field_chain.c	verified	c++20,c23	2	0	2	0	0	0	-	
+tests/memory/owning_field_consume.c	verified	c++20,c23	1	0	1	0	0	0	-	
+tests/memory/owning_field_cover.c	verified	c++20,c23	0	0	0	1	0	0	-	
+tests/memory/owning_field_gives_back_guarded.c	verified	c++20,c23	0	1	0	0	0	0	-	
+tests/memory/owning_field_guarded.c	verified	c++20,c23	2	0	1	0	0	0	-	
+tests/memory/owning_field_leaf.c	verified	c++20,c23	2	0	1	0	0	0	-	
+tests/memory/owning_field_lifecycle.c	verified	c++20,c23	2	0	1	0	0	0	-	
+tests/memory/owning_field_local_addr.c	verified	c++20,c23	3	0	0	0	0	0	-	
+tests/memory/owning_field_loop_alias_call.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/owning_field_loop_alias_call_addr.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/owning_field_loop_init_call.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/owning_field_nested.c	verified	c++20,c23	2	0	1	0	0	0	-	
+tests/memory/owning_field_param.c	verified	c++20,c23	2	0	1	0	0	0	-	
+tests/memory/owning_field_reads.c	verified	c++20,c23	3	0	1	0	0	0	-	
+tests/memory/owning_field_replace.c	verified	c++20,c23	2	0	1	0	0	0	-	
+tests/memory/owning_field_result.c	verified	c++20,c23	1	0	1	2	0	0	-	
+tests/memory/owning_field_seq_call.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/owning_field_static_return.c	verified	c++20,c23	0	0	0	1	0	0	-	
+tests/memory/owns_block_load_member.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/range_struct_alias.c	verified	c++20,c23	3	0	0	0	0	0	-	
+tests/memory/range_struct_forward.c	verified	c++20,c23	3	0	0	0	0	0	-	
+tests/memory/range_struct_loop.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/range_struct_marker.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/range_struct_nested_cell.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/range_struct_nested_struct.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/range_struct_owning.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/range_struct_owns.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/range_struct_pairings.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/range_struct_pointer_member.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/range_struct_reads.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/range_struct_seq.c	verified	c++20,c23	4	0	0	0	0	0	-	
+tests/memory/result_owns_given_member.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/strict_owner_p4.c	verified	c++20,c23	1	0	1	0	0	0	-	
+tests/memory/strict_owner_p6.c	verified	c++20,c23	1	0	2	1	0	0	-	
+tests/memory/struct_array_aggregate_ok.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_array_alias.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_array_chain_loop.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_array_chain_owns.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/struct_array_chain_read.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_array_chain_seq.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/struct_array_copy_pointers.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/struct_array_cpp.cpp	verified	c++20	2	0	0	0	0	0	-	
+tests/memory/struct_array_heap_owns_block.c	verified	c++20,c23	2	0	1	1	0	0	-	
+tests/memory/struct_array_heap_seq.c	verified	c++20,c23	2	0	2	0	0	0	-	
+tests/memory/struct_array_literal.c	verified	c23	1	0	0	0	0	0	-	
+tests/memory/struct_array_live.c	verified	c++20,c23	0	1	0	0	0	0	-	
+tests/memory/struct_array_loop_heap_param.c	verified	c++20,c23	1	0	1	0	0	0	-	
+tests/memory/struct_array_marked_member.c	verified	c++20,c23	2	0	1	0	0	0	-	
+tests/memory/struct_array_marked_ref.c	verified	c++20,c23	3	0	0	0	0	0	-	
+tests/memory/struct_array_owner_beside.c	verified	c++20,c23	1	0	2	0	0	0	-	
+tests/memory/struct_array_owner_member.c	verified	c++20,c23	1	0	2	0	0	0	-	
+tests/memory/struct_array_owner_param.c	verified	c++20,c23	3	0	0	0	0	0	-	
+tests/memory/struct_array_owner_result.c	verified	c++20,c23	0	0	2	1	0	0	-	
+tests/memory/struct_array_owns.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/struct_array_owns_array.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/struct_array_ptr_elems_owns.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_array_reads_reads_alias.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_array_strict_owner.c	verified	c++20,c23	2	0	2	1	0	0	-	
+tests/memory/struct_chain_contract.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/struct_chain_whole.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/struct_copy.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/struct_cpp_spelling.cpp	verified	c++20	1	0	0	0	0	0	-	
+tests/memory/struct_decreases_member.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/struct_dispose.c	verified	c++20,c23	0	1	0	0	0	0	-	
+tests/memory/struct_field_update.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_global_loop_param_alias.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_global_loop_param_written.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_literal_object.c	verified	c23	4	0	0	0	0	0	-	
+tests/memory/struct_loop_roots.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_member_array_struct_alias.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_member_array_struct_owns.c	verified	c++20,c23	3	0	0	0	0	0	-	
+tests/memory/struct_member_array_struct_seq.c	verified	c++20,c23	4	0	0	0	0	0	-	
+tests/memory/struct_must_init.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_nested_pointer.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_node.c	verified	c++20,c23	3	0	0	0	0	0	-	
+tests/memory/struct_overlap_mixed.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_overlap_nested.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_overlap_reads.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_overlap_trap.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_owning_param.c	verified	c++20,c23	3	0	0	0	0	0	-	
+tests/memory/struct_owns_member.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_owns_nested.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_owns_param.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_pointer_cell.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_pointer_ops.c	verified	c++20,c23	3	0	0	0	0	0	-	
+tests/memory/struct_pointer_result.c	verified	c++20,c23	1	0	0	1	1	0	-	
+tests/memory/struct_reads_param.c	verified	c++20,c23	2	0	0	0	0	0	-	
+tests/memory/struct_ref_to_uninit.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_strict_init.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_value_pass_object.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/struct_value_result_use.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/verifast/account.c	verified	c++20,c23	2	0	1	1	0	0	-	
+tests/memory/verifast/deposit.c	verified	c++20,c23	4	0	1	1	0	0	-	
+tests/memory/verifast/swap.c	verified	c++20,c23	1	0	0	0	0	0	-	
+tests/memory/verifast/swap_main.c	verified	c++20,c23	1	0	1	0	0	0	-	
+tests/vlibc/negative/owning_field_vlibc_free_mismatch.c	must-fail	c23	1	0	1	0	0	0	no	
+tests/vlibc/negative/vlibc_alloc_owning_platform_handover.c	must-fail	c23	1	0	2	0	0	0	yes	permission@L28(user)
+tests/vlibc/negative/vlibc_alloc_owning_wrapper.c	must-fail	c23	0	0	0	1	0	0	yes	permission@L17(ret)
+tests/vlibc/negative/vlibc_alloc_to_owns_block.c	must-fail	c23	1	0	1	0	0	0	yes	permission@L26(user)
+tests/vlibc/owning_field_vlibc.c	verified	c23	1	0	1	0	0	0	-	
+tests/vlibc/vlibc_alloc_borrow_owns.c	verified	c23	1	0	1	0	0	0	-	
+tests/vlibc/vlibc_alloc_owning_platform.c	verified	c23	1	0	1	1	0	0	-	

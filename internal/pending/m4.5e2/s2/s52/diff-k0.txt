@@ -1,0 +1,10 @@
+15,16c15,16
+<   requires ((0 <= p_i__2) ? 1 : 0) != 0
+<   requires ((p_i__2 < p_n__1) ? 1 : 0) != 0
+---
+>   requires 0 <= p_i__2
+>   requires p_i__2 < p_n__1
+44c44
+<   assert (((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_
+---
+>   assert ((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))))) && (0 <

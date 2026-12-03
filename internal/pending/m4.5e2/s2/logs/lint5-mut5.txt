@@ -1,0 +1,10 @@
+s52_a_offset_range.vpr L69 [ensures element read: guard lo `(offset_of(p)+k) <= off` -> `offset_of(p) <= off`]: base 34 problems, mutant 34, NEW 0  <- CLEAN (not noticed)
+s52_a_offset_range.vpr L69 [ensures element read: guard hi count dropped (`< offset_of(p)+k+n` -> `< offset_of(p)+n`)]: base 34 problems, mutant 34, NEW 0  <- CLEAN (not noticed)
+s52_a_offset_range.vpr L69 [ensures element read: index k dropped from the cell `offset_of(p)+(k+i)` -> `offset_of(p)+i` (first)]: base 34 problems, mutant 34, NEW 0  <- CLEAN (not noticed)
+s52_a_offset_range.vpr L48 [shape line `0 <= k` dropped (requires)]: base 34 problems, mutant 34, NEW 0  <- CLEAN (not noticed)
+s52_a_offset_range.vpr L61 [shape line `0 <= k` dropped (ensures)]: base 34 problems, mutant 34, NEW 0  <- CLEAN (not noticed)
+s52_a_offset_range.vpr L50 [bound line: k dropped]: base 34 problems, mutant 34, NEW 0  <- CLEAN (not noticed)
+s52_a_offset_range.vpr L266 [loop place: lo `(offset_of(p)+k)` -> `offset_of(p)`]: base 34 problems, mutant 34, NEW 0  <- CLEAN (not noticed)
+s52_a_offset_range.vpr L266 [loop place: hi count dropped k]: base 34 problems, mutant 34, NEW 0  <- CLEAN (not noticed)
+s52_a_offset_range.vpr L143 [call marked row: lo/hi offsets (t__8) dropped]: base 34 problems, mutant 34, NEW 0  <- CLEAN (not noticed)
+box_lane: run 4s

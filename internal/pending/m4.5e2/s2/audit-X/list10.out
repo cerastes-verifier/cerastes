@@ -1,0 +1,33 @@
+### x28_matrix_ite_index [c] exit=3
+cerastes: error: Silicon's output is not a banner and one verdict (unexpected line: Prover warning: WARNING: (3006,73): 'not' cannot be used in patterns.) (exit status 0)
+### BASE-EMULATION x28_matrix_ite_index.c.vpr: removed 1 Part X rows, 2 binding lines; silicon exit=0
+### BASE-EMULATION b11b_matrix_sideeffect.c.vpr: removed 7 Part X rows, 14 binding lines; silicon exit=0
+--- raw silicon on x28_matrix_ite_index.c.vpr
+Prover warning: WARNING: (3167,104): 'if' cannot be used in patterns.
+Prover warning: WARNING: (3245,94): 'not' cannot be used in patterns.
+Prover warning: WARNING: (3245,94): 'if' cannot be used in patterns.
+Prover warning: WARNING: (3286,94): 'not' cannot be used in patterns.
+Prover warning: WARNING: (3286,94): 'if' cannot be used in patterns.
+Silicon finished verification successfully in 5.75s.
+--- raw silicon on x28_matrix_ite_index.c.base.vpr
+Prover warning: WARNING: (2863,109): 'if' cannot be used in patterns.
+Prover warning: WARNING: (2941,99): 'not' cannot be used in patterns.
+Prover warning: WARNING: (2941,99): 'if' cannot be used in patterns.
+Prover warning: WARNING: (2982,99): 'not' cannot be used in patterns.
+Prover warning: WARNING: (2982,99): 'if' cannot be used in patterns.
+Silicon finished verification successfully in 5.84s.
+--- raw silicon on b11b_matrix_sideeffect.c.vpr
+Prover warning: WARNING: (9420,96): 'not' cannot be used in patterns.
+Prover warning: WARNING: (9420,96): 'if' cannot be used in patterns.
+Prover warning: WARNING: (9461,96): 'if' cannot be used in patterns.
+Prover warning: WARNING: (9461,96): 'not' cannot be used in patterns.
+Prover warning: WARNING: (9461,96): 'if' cannot be used in patterns.
+Silicon finished verification successfully in 7.00s.
+--- raw silicon on b11b_matrix_sideeffect.c.base.vpr
+Prover warning: WARNING: (7410,101): 'not' cannot be used in patterns.
+Prover warning: WARNING: (7410,101): 'if' cannot be used in patterns.
+Prover warning: WARNING: (7451,101): 'if' cannot be used in patterns.
+Prover warning: WARNING: (7451,101): 'not' cannot be used in patterns.
+Prover warning: WARNING: (7451,101): 'if' cannot be used in patterns.
+Silicon finished verification successfully in 6.21s.
+box_lane: run 51s

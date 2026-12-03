@@ -1,0 +1,72 @@
+30	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	12	6	internal check: well-formedness of the contract of `ignore`
+40	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	16	6	internal check: well-formedness of the contract of `pass_past_end`
+41	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	16	6	internal check: well-formedness of the contract of `pass_past_end`
+42	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	16	6	internal check: well-formedness of the contract of `pass_past_end`
+43	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+44	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+45	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+46	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+47	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+48	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+49	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+50	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+51	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+52	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+53	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+54	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+55	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+56	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+57	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+58	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	17	5	internal check: well-formedness of the contract of `pass_past_end`
+59	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+59	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+60	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+60	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+61	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+61	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+62	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+62	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+63	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+63	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+64	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+64	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+65	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+65	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+66	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+66	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+67	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+67	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+68	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+68	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+69	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+69	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+70	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+70	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+71	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+71	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+72	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+72	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+73	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+73	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+74	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: well-formedness of the contract of `pass_past_end`
+74	postcondition.violated	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	18	5	internal check: Silicon's own check of the postcondition of `pass_past_end`
+81	assert.failed	null-dereference	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	21	12	forms `&p[n]`, but `p` may be null
+82	assert.failed	lifetime	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	21	12	uses `p` after the object it points to may have ended
+83	assert.failed	out-of-bounds	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	21	12	forms `&p[n]` beyond one past the end of the object `p` points into
+84	assert.failed	permission	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	21	9	passes `&p[n]`, which may point outside the structures this function holds
+85	assert.failed	lifetime	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	21	12	uses `&p[n]` after the object it points to may have ended
+86	call.precondition	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	21	9	internal check: Silicon's own check of the precondition of `ignore`
+87	assert.failed[insufficient.permission]	permission	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	22	1	returns without owning `p[0..n)`, which its contract promises	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c:18:this is the postcondition
+88	assert.failed[insufficient.permission]	permission	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	22	1	returns without owning `p[0..n)`, which its contract promises	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c:18:this is the postcondition
+89	assert.failed[insufficient.permission]	permission	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	22	1	returns without owning `p[0..n)`, which its contract promises	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c:18:this is the postcondition
+90	assert.failed[insufficient.permission]	permission	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	22	1	returns without owning `p[0..n)`, which its contract promises	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c:18:this is the postcondition
+91	assert.failed	permission	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	22	1	returns without owning `p[0..n)`, which its contract promises	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c:18:this is the postcondition
+92	assert.failed	permission	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	22	1	returns without owning `p[0..n)`, which its contract promises	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c:18:this is the postcondition
+93	assert.failed	permission	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	22	1	returns without owning `p[0..n)`, which its contract promises	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c:18:this is the postcondition
+94	assert.failed	permission	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	22	1	returns without owning `p[0..n)`, which its contract promises	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c:18:this is the postcondition
+95	assert.failed	permission	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	22	1	returns without owning `p[0..n)`, which its contract promises	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c:18:this is the postcondition
+96	assert.failed	permission	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	22	1	returns without owning `p[0..n)`, which its contract promises	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c:18:this is the postcondition
+97	assert.failed	permission	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	22	1	returns without owning `p[0..n)`, which its contract promises	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c:18:this is the postcondition
+103	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	16	6	internal check: well-formedness of the contract of `pass_past_end (well-formedness)`
+104	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	16	6	internal check: well-formedness of the contract of `pass_past_end (well-formedness)`
+105	not.wellformed	internal	doc/modules/ROOT/examples/memory/range_struct_past_end_error.c	16	6	internal check: well-formedness of the contract of `pass_past_end (well-formedness)`

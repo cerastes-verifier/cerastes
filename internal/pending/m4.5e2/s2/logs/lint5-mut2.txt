@@ -1,0 +1,21 @@
+base problems: 0
+L45 [shape line `0 <= n` (requires) dropped]: NEW 1
+      r:17: entry for r line 45, which is blank or a comment
+L46 [bound line dropped]: NEW 1
+      r:18: entry for r line 46, which is blank or a comment
+L46 [bound line `<=` -> `<`]: NEW 0  <- CLEAN (not noticed)
+L46 [bound line offset dropped]: NEW 0  <- CLEAN (not noticed)
+L56 [shape line (ensures) dropped]: NEW 2
+      r:31: entry for r line 56, which is blank or a comment
+      r:32: entry for r line 56, which is blank or a comment
+L47 [contract acc row lo offset -> 0]: NEW 1
+      r:47: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the range `exhale` and item 8's loop conjuncts (and `domain Block`'s axioms) and decision 0060 item 16's range-atom r
+L47 [contract acc row hi count n -> 1]: NEW 0  <- CLEAN (not noticed)
+L72 [callee-entry marked row lo -> 0]: NEW 0  <- CLEAN (not noticed)
+L72 [callee-entry marked row hi -> +1]: NEW 0  <- CLEAN (not noticed)
+L134 [call marked row lo -> 0]: NEW 0  <- CLEAN (not noticed)
+L134 [call marked row hi count t__6 -> 99]: NEW 0  <- CLEAN (not noticed)
+L134 [call marked row hi: 'offset_of(t__5) +' dropped]: NEW 0  <- CLEAN (not noticed)
+L136 [call flag row (unmarked) lo -> 0]: NEW 1
+      r:136: `forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, a marked range row (`assert`), the range `exhale` and item 8's loop conjuncts (and `domain Block`'s axioms) and decision 0060 item 16's range-atom 
+box_lane: run 3s

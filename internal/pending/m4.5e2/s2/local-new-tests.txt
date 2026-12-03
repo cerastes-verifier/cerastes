@@ -1,0 +1,80 @@
+build/vpr: run 20261203T181101Z-a6bb1741, 24 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  doc/modules/ROOT/examples/memory/range_struct_past_end_error.c [c23]
+PASS  doc/modules/ROOT/examples/memory/range_struct_past_end_error.c [c++20]
+PASS  tests/memory/negative/range_struct_past_end_cell.c [c23]
+PASS  tests/memory/negative/range_struct_past_end_cell.c [c++20]
+PASS  tests/memory/negative/range_struct_past_end_cond.c [c23]
+PASS  tests/memory/negative/range_struct_past_end_cond.c [c++20]
+PASS  tests/memory/negative/range_struct_past_end_live.c [c23]
+PASS  tests/memory/negative/range_struct_past_end_live.c [c++20]
+PASS  tests/memory/negative/range_struct_past_end_local.c [c23]
+PASS  tests/memory/negative/range_struct_past_end_local.c [c++20]
+PASS  tests/memory/negative/range_struct_past_end_maybe.c [c23]
+PASS  tests/memory/negative/range_struct_past_end_maybe.c [c++20]
+PASS  tests/memory/negative/range_struct_past_end_owns_callee.c [c23]
+PASS  tests/memory/negative/range_struct_past_end_owns_callee.c [c++20]
+PASS  tests/memory/negative/range_struct_past_end_pass.c [c23]
+PASS  tests/memory/negative/range_struct_past_end_pass.c [c++20]
+PASS  tests/memory/negative/range_struct_past_end_return.c [c23]
+PASS  tests/memory/negative/range_struct_past_end_return.c [c++20]
+PASS  tests/memory/negative/range_struct_past_end_zero.c [c23]
+PASS  tests/memory/negative/range_struct_past_end_zero.c [c++20]
+PASS  tests/memory/range_struct_pass_matrix_member.c [c23]
+PASS  tests/memory/range_struct_pass_matrix_member.c [c++20]
+PASS  tests/memory/range_struct_pass_matrix_member.c [c23] native-ok: clang
+PASS  tests/memory/range_struct_pass_matrix_member.c [c23] native-ok: GCC
+PASS  tests/memory/range_struct_pass_matrix_member.c [c++20] native-ok: clang
+PASS  tests/memory/range_struct_pass_matrix_member.c [c++20] native-ok: GCC
+PASS  tests/memory/range_struct_past_end.c [c23]
+PASS  tests/memory/range_struct_past_end.c [c++20]
+PASS  tests/memory/range_struct_past_end.c [c23] native-ok: clang
+PASS  tests/memory/range_struct_past_end.c [c23] native-ok: GCC
+PASS  tests/memory/range_struct_past_end.c [c++20] native-ok: clang
+PASS  tests/memory/range_struct_past_end.c [c++20] native-ok: GCC
+PASS  tests/viper-smoke/memory/s52_a_callee_read_below_fail.vpr
+PASS  tests/viper-smoke/memory/s52_a_callee_read_below_noroom_fail.vpr
+PASS  tests/viper-smoke/memory/s52_a_callee_read_past_fail.vpr
+PASS  tests/viper-smoke/memory/s52_a_caller_holds_less_fail.vpr
+PASS  tests/viper-smoke/memory/s52_a_caller_shape_fail.vpr
+PASS  tests/viper-smoke/memory/s52_a_loop_below_fail.vpr
+PASS  tests/viper-smoke/memory/s52_a_offset_range.vpr
+PASS  tests/viper-smoke/memory/s52_a_partner_body_fail.vpr
+PASS  tests/viper-smoke/memory/s52_a_partner_caller_fail.vpr
+PASS  tests/viper-smoke/memory/s52_a_return_offset_fail.vpr
+PASS  tests/viper-smoke/memory/s52_a_vacuity_fail.vpr
+PASS  tests/viper-smoke/memory/s52_a_wf_read_zero_fail.vpr
+PASS  tests/viper-smoke/memory/s52_b_caller_past_fail.vpr
+PASS  tests/viper-smoke/memory/s52_b_elem_atom.vpr
+PASS  tests/viper-smoke/memory/s52_b_read_next_fail.vpr
+PASS  tests/viper-smoke/memory/s52_b_vacuity_fail.vpr
+PASS  tests/viper-smoke/memory/s52_b_value_lost_fail.vpr
+PASS  tests/viper-smoke/memory/s52_b_wf_read_next_fail.vpr
+PASS  tests/viper-smoke/memory/s52_c_written_range.vpr
+PASS  tests/viper-smoke/memory/s52_c_written_range_back_fail.vpr
+PASS  tests/viper-smoke/memory/s52_c_written_range_double_fail.vpr
+PASS  tests/viper-smoke/memory/s52_c_written_range_empty_write_fail.vpr
+PASS  tests/viper-smoke/memory/s52_c_written_range_entry_fail.vpr
+PASS  tests/viper-smoke/memory/s52_c_written_range_no_live_fail.vpr
+PASS  tests/viper-smoke/memory/s52_c_written_range_reads_write_fail.vpr
+PASS  tests/viper-smoke/memory/s52_c_written_range_vacuity_fail.vpr
+PASS  tests/viper-smoke/memory/s52_d_inc_all.vpr
+PASS  tests/viper-smoke/memory/s52_d_inc_all_offbyone_fail.vpr
+PASS  tests/viper-smoke/memory/s52_d_inc_all_vacuity_fail.vpr
+PASS  tests/viper-smoke/memory/s52_d_oldframe_fail.vpr
+PASS  tests/viper-smoke/memory/s52_e_forall_offset.vpr
+PASS  tests/viper-smoke/memory/s52_e_forall_offset_caller_fail.vpr
+PASS  tests/viper-smoke/memory/s52_e_forall_offset_read_zero_fail.vpr
+PASS  tests/viper-smoke/memory/s52_e_forall_offset_wf_fail.vpr
+PASS  tests/viper-smoke/memory/s52_e_forall_vacuity_fail.vpr
+PASS  tests/viper-smoke/memory/s52_e_two_classes.vpr
+PASS  tests/viper-smoke/memory/s52_e_two_classes_caller_fail.vpr
+PASS  tests/viper-smoke/memory/s52_e_two_classes_ensures_fail.vpr
+PASS  tests/viper-smoke/memory/s52_e_two_classes_post_wrong_fail.vpr
+PASS  tests/viper-smoke/memory/s52_e_two_classes_vacuity_fail.vpr
+
+76 passed, 0 failed, 0 skipped, native-ok runs: clang 4, GCC 4
+exit 0

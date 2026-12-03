@@ -1,0 +1,16 @@
+build/audit-X/p/g14_pure_ok.c c
+build/audit-X/p/g15_pure_code.c c
+build/audit-X/p/g15b_pure_noatom.c c
+build/audit-X/p/g16_funptr.c c
+build/audit-X/p/g17_ptrptr.c c
+build/audit-X/p/g18_global.c c
+build/audit-X/p/g19_ret_atom_result.c c
+build/audit-X/p/g19b_ret_atom_result_ok.c c
+build/audit-X/p/g20_free_struct.c c
+build/audit-X/p/r01_ret_cond_wrong.c c
+build/audit-X/p/r03_ret_comma_wrong.c c
+build/audit-X/p/r04_ret_local_wrong.c c
+build/audit-X/p/r05_ret_loop_wrong.c c
+build/audit-X/p/r06_ret_switch_wrong.c c
+build/audit-X/p/r07_ret_ok.c c
+build/audit-X/p/r08_ret_callee_wrong.c c

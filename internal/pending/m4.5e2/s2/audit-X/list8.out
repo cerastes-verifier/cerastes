@@ -1,0 +1,23 @@
+### x27_bound_member_loop [c] exit=1
+build/audit-X/p/x27_bound_member_loop.c:30: error: lifetime: uses `q` after the object it points to may have ended
+build/audit-X/p/x27_bound_member_loop.c:30: error: null-dereference: forms `&q->w`, but `q` may be null or point past the end of its object
+build/audit-X/p/x27_bound_member_loop.c:30: error: permission: passes `&q->w`, which may point outside the structures this function holds
+3
+### BASE-EMULATION x27_bound_member_loop.c.vpr: removed 3 Part X rows, 6 binding lines; silicon exit=1
+   | Silicon found 5 errors in 10.06s:
+   orig vpr L163: null-dereference C-line 30: forms `&q->w`, but `q` may be null or point past the end of its object
+       silicon: [0] Assert might fail. Assertion v_q__1 != null might not hold. (x27_bound_member_loop.c.base.vpr@156.12--156.75)
+   orig vpr L163: null-dereference C-line 30: forms `&q->w`, but `q` may be null or point past the end of its object
+       silicon: [1] Assert might fail. Assertion offset_of(v_q__1) < len(block_of(v_q__1)) might not hold. (x27_bound_member_loop.c.base.vpr@156.12--156.75)
+   orig vpr L164: lifetime C-line 30: uses `q` after the object it points to may have ended
+       silicon: [2] Assert might fail. Assertion v_q__1 != null ==> perm(lvloc(block_of(v_q__1)).lv) > none might not hold. (x27_bound_member_loop.c.base.vpr@157.12--157.74)
+   orig vpr L167: internal C-line 30: internal check: Silicon's own check of the precondition of `gw`
+       silicon: [3] The precondition of method f_gw__0 might not hold. Assertion loc(member(v_q__1, 1), 0) == null || loc(member(v_q__1, 1), 0) == loc(block_of(loc(member(v_q__1, 1), 0)), offset_of(loc(member(v_q__1, 1), 0))) && 0 <= offset_of(lo
+   orig vpr L167: internal C-line 30: internal check: Silicon's own check of the precondition of `gw`
+       silicon: [4] The precondition of method f_gw__0 might not hold. Assertion loc(member(v_q__1, 1), 0) != null && offset_of(loc(member(v_q__1, 1), 0)) < len(block_of(loc(member(v_q__1, 1), 0))) ==> len(member(loc(member(v_q__1, 1), 0), 0)) ==
+37
+37
+
+37 passed, 0 failed, 0 skipped
+exit=0
+box_lane: run 138s

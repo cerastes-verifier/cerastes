@@ -1,0 +1,28 @@
+/work/cerastes/build/e2s2-lintref/tools/mut5_run.py:13: DeprecationWarning: 'count' is passed as positional argument
+  run(F2,"CALL ROW tie dropped",l,lambda s:re.sub(r"\(q1 == \(offset_of\(v_a__0\) \+ 1 \+ \(q0 - offset_of\(v_a__0\) - 0\)\)\)","true",s,1))
+s52_e_two_classes.vpr L58 [two-class tie dropped (-> true)]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_two_classes.vpr L58 [tie's class-2 offset dropped (+1 removed)]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_two_classes.vpr L58 [tie's offset changed +1 -> +2]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_two_classes.vpr L58 [class-1 read offset -0 -> -1 in the range conjunct only]: base 0 problems, mutant 1, NEW 1
+      m:58: `forall` outside decision 0061 item 11: the antecedent does not hold the type's range of the bound variable (`lo_T <= (q0 - offset_of(X)) && (q0 - offset_of(X)) <= hi_T`; without it the quantifier ranges over values no `i` has)
+s52_e_two_classes.vpr L58 [second trigger term dropped (existing rule control)]: base 0 problems, mutant 1, NEW 1
+      m:58: `forall` outside decision 0061 item 11: each trigger set holds one term per binder (every class's term)
+s52_e_two_classes.vpr L58 [bound `0 <= q0-off-0` of the guard dropped to `true`]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_two_classes.vpr L153 [CALL ROW tie dropped]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_two_classes.vpr L153 [CALL ROW tie offset dropped]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_forall_offset.vpr L58 [one class: read offset -1 -> -0 (every occurrence)]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_forall_offset.vpr L58 [one class: read offset -1 -> -2 (every occurrence)]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_forall_offset.vpr L58 [one class: offset dropped from the range conjunct's expression (q0 - offset_of(p) alone, first occurrence)]: base 0 problems, mutant 1, NEW 1
+      m:58: `forall` outside decision 0061 item 11: the antecedent does not hold the type's range of the bound variable (`lo_T <= (q0 - offset_of(X)) && (q0 - offset_of(X)) <= hi_T`; without it the quantifier ranges over values no `i` has)
+s52_e_forall_offset.vpr L129 [CALL ROW one class: -1 -> -0]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_forall_offset.vpr L50 [shape line `0 <= n` dropped (requires)]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_forall_offset.vpr L51 [bound line `offset+n <= len` dropped (requires)]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_forall_offset.vpr L51 [bound line `<=` -> `<`]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_forall_offset.vpr L51 [bound line offset dropped (n <= len)]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_forall_offset.vpr L63 [bound line dropped (ensures)]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_forall_offset.vpr L48 [requires p != null dropped]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_forall_offset.vpr L82 [marked acc row (callee entry) lo offset dropped (0 <= k)]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_forall_offset.vpr L82 [marked acc row hi count changed (+n -> +1)]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_forall_offset.vpr L136 [CALL marked acc row lo offset dropped]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+s52_e_forall_offset.vpr L136 [CALL marked acc row: hi count t__4 -> 99]: base 0 problems, mutant 0, NEW 0  <- CLEAN (not noticed)
+box_lane: run 6s

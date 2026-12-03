@@ -1,0 +1,1 @@
+tests/memory/negative/range_struct_past_end_cond.c:24: error: permission: passes a pointer, which may point outside the structures this function holds

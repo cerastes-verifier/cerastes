@@ -1,0 +1,21 @@
+base problems: 0
+L79 [loop inv acc row: lo offset -> 0]: NEW 0  <- CLEAN (not noticed)
+L79 [loop inv acc row: hi count n -> 1]: NEW 0  <- CLEAN (not noticed)
+L80 [loop inv flag-acc row: lo offset -> 0]: NEW 0  <- CLEAN (not noticed)
+L80 [loop inv flag-acc row: hi count n -> 1]: NEW 0  <- CLEAN (not noticed)
+L81 [loop inv flags row: lo offset -> 0]: NEW 0  <- CLEAN (not noticed)
+L81 [loop inv flags row: hi count n -> 1]: NEW 0  <- CLEAN (not noticed)
+L82 [loop inv range row: lo offset -> 0]: NEW 0  <- CLEAN (not noticed)
+L82 [loop inv range row: hi count n -> 1]: NEW 0  <- CLEAN (not noticed)
+L83 [loop inv values row: lo offset -> 0]: NEW 0  <- CLEAN (not noticed)
+L83 [loop inv values row: hi count n -> 1]: NEW 0  <- CLEAN (not noticed)
+L79 [loop invariant: ALL of row 79's bound replaced by [0,0)]: NEW 0  <- CLEAN (not noticed)
+L114 [callee-exit return flag row hi -> 1 (L114)]: NEW 0  <- CLEAN (not noticed)
+L113 [shape assert (L113): `0 <= p_n` conjunct dropped]: NEW 0  <- CLEAN (not noticed)
+NO CHANGE shape assert (L113): len bound `<=` -> `<` 113
+base problems: 0
+L129 [call shape assert: `0 <= t__6` -> true]: NEW 0  <- CLEAN (not noticed)
+L129 [call shape assert: bound `<= len` -> `< len`]: NEW 0  <- CLEAN (not noticed)
+L129 [call shape assert: offset dropped from the bound]: NEW 0  <- CLEAN (not noticed)
+L129 [call shape assert: dropped]: NEW 0  <- CLEAN (not noticed)
+box_lane: run 3s

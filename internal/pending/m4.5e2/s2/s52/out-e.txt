@@ -1,0 +1,17 @@
+ 16:34:00 up 50 days,  3:37,  0 users,  load average: 63.94, 50.50, 31.77
+PASS  build/s52/e/s52_e_forall_offset.vpr
+PASS  build/s52/e/s52_e_forall_offset_caller_fail.vpr
+PASS  build/s52/e/s52_e_forall_offset_read_zero_fail.vpr
+PASS  build/s52/e/s52_e_forall_offset_wf_fail.vpr
+PASS  build/s52/e/s52_e_forall_vacuity_fail.vpr
+PASS  build/s52/e/s52_e_two_classes.vpr
+PASS  build/s52/e/s52_e_two_classes_caller_fail.vpr
+PASS  build/s52/e/s52_e_two_classes_drop2_mutant.vpr
+PASS  build/s52/e/s52_e_two_classes_ensures_fail.vpr
+PASS  build/s52/e/s52_e_two_classes_indep_mutant.vpr
+PASS  build/s52/e/s52_e_two_classes_post_wrong_fail.vpr
+PASS  build/s52/e/s52_e_two_classes_vacuity_fail.vpr
+
+12 passed, 0 failed, 0 skipped
+ 16:34:21 up 50 days,  3:37,  0 users,  load average: 65.78, 51.80, 32.60
+box_lane: run 23s

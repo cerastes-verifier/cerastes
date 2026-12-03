@@ -1,0 +1,32 @@
+### b11b_matrix_sideeffect [c] exit=3
+cerastes: error: Silicon's output is not a banner and one verdict (unexpected line: Prover warning: WARNING: (8557,73): 'if' cannot be used in patterns.) (exit status 0)
+### b11c_matrix_unsequenced [c] exit=2
+"build/audit-X/p/b11c_matrix_unsequenced.c", line 25: error #cerastes-unsequenced_modification: "k" is modified in this expression and also read or modified elsewhere in it with no sequence point between: the behavior is undefined (decision 0020)
+    gw2(&v[k], (k = 0, &v[1]));
+                  ^
+
+1 error detected in the compilation of "build/audit-X/p/b11c_matrix_unsequenced.c".
+61:method f_gw__0(p_arg__0: Ref) // cerastes:struct-types p_arg__0=struct_0_W
+71:method f_gw2__1(p_arg__0: Ref, p_arg__1: Ref) // cerastes:struct-types p_arg__0=struct_0_W p_arg__1=struct_0_W
+84:method f_hw__2(p_arg__0: Ref) returns (res: Int) // cerastes:struct-types p_arg__0=struct_0_W
+121:  v_i__2 := 0
+122:  t__0 := v_i__2
+124:  v_i__2 := t__0 + 1
+126:  b__0 := loc(block_of(v_v__1), offset_of(v_v__1) + t__0)
+128:  f_gw__0(loc(block_of(v_v__1), offset_of(v_v__1) + t__0))
+129:  v_i__2 := v_c__0
+130:  t__1 := v_i__2
+132:  b__1 := loc(block_of(v_v__1), offset_of(v_v__1) + t__1)
+135:  f_gw__0(loc(block_of(v_v__1), offset_of(v_v__1) + t__1))
+137:  v_k__3.v_int := 0
+142:  v_ip__4.v_int := 1
+145:  b__2 := loc(block_of(v_v__1), offset_of(v_v__1) + 1)
+147:  f_gw__0(loc(block_of(v_v__1), offset_of(v_v__1) + 1))
+150:  b__3 := loc(block_of(v_v__1), offset_of(v_v__1) + 0)
+152:  b__4 := loc(block_of(v_v__1), offset_of(v_v__1) + 1)
+154:  f_gw2__1(loc(block_of(v_v__1), offset_of(v_v__1) + 0), loc(block_of(v_v__1), offset_of(v_v__1) + 1))
+156:  b__5 := loc(block_of(v_v__1), offset_of(v_v__1) + 0)
+158:  t__2 := f_hw__2(loc(block_of(v_v__1), offset_of(v_v__1) + 0))
+160:  b__6 := loc(block_of(v_v__1), offset_of(v_v__1) + ((((t__2 == 0) ? 1 : 0) != 0) ? 1 : 0))
+162:  f_gw__0(loc(block_of(v_v__1), offset_of(v_v__1) + ((((t__2 == 0) ? 1 : 0) != 0) ? 1 : 0)))
+box_lane: run 12s
