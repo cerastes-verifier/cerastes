@@ -2166,11 +2166,15 @@ error (exit 3). It is fail closed and older than M4.5e2. An automatic `WF` fact 
 (options 1 and 2) is the kind of fact the callee's check then needs; Part D measures whether the option taken
 removes it.
 
+Follow recommendation
+
 #### 497 — for your review: where a line now carries two reports (fail closed; no decision is waiting)
 
 You chose "Uniform" for question 448: the new check is written at every call that passes a structure pointer. Where the callee ALSO asks for what the pointer points to (`requires(cerastes_owns(*q))`, `cerastes_live(q)`, a range; or the callee is `free`), a pointer that may be out of range was already reported at that line by the callee's own requirement ("calls `own`, which needs to own `*q`, without owning it"). It is now reported twice at that line: first the new check ("passes `&p[n]`, which may point outside the structures this function holds"), then the callee's requirement as before. Both reports are true and the program fails either way; before there was one. No existing test has the shape (all 425 changed tests were re-run with unchanged outcomes); two new tests pin it, and the Memory page says so. Where the older report at that line had the same category, its text can change to the new check's (the audit saw this in one probe, a callee that takes a range of count 0; among the existing tests no printed message changed: all 216 must-fail tests whose Viper the flip changed were run once more and their output compared).
 
 **Options.** (1) Keep as built (recommended; the advisor settled it so, as the placement the plan gives). (2) Write no new check where the callee's own unguarded requirement already asserts the same thing for that parameter. This narrows "Uniform", needs an argument of its own for requirements under a condition and for `free`, and changes which programs' Viper Flips X touched (a new proof and re-run). Say if you want (2); otherwise (1) stands.
+
+Follow recommendation
 
 #### 498 — for your review: the one `expect:` correction of session 2 (invariant 1; no decision is waiting)
 
@@ -2191,3 +2195,5 @@ Question 455 said that an owner never holds an interior pointer, and that a stor
 **Options.**
 1. **Keep as built (recommended).** The argument holds and the pins guard it; the alias route is reported at the owner's next use rather than at the store.
 2. **Add value rows at alias stores into owning members and globals now,** so the store itself is reported. This changes the Viper of existing programs that store through an alias into an owner (your approval; a flip of its own commit, every affected test re-run). It is listed in M4.8's row today.
+
+Keep as built
