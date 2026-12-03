@@ -275,6 +275,18 @@ All times UTC, from `date -u`. After a compaction: read this file and the plan's
 - 19:55 `internal/status.md` written (session 2's entry first; session 1's and the planning's entries became pointers to
   `ac8e9027`; the History rows); `copy_pending.sh` run; the close-out commit, then the final advisor call, then the
   branch and worktree `m4.5e2-s3`.
+- 19:56 THE CLOSE-OUT COMMIT `cf0b36a9` (status, handoff, plan.md, internal/pending/m4.5e2/s2/: 844 files; signed; no
+  trailer; documents only).
+- 19:57 ADVISOR CALL 5 (the close-out): nothing blocks on soundness or acceptance; corrections before the s3 branch:
+  the advisor-call and commit counts; this log's copy; stale projections in the handoff (checkpoint 3's clause, the
+  full check's duration); 72 against 76 (reconciled: `local-new-tests.txt` has 72 file runs and four
+  `canary native-ok` lines); the cleanup's wording; the "12.0 h" sentence; the handoff's tail checked (it ends with
+  "Questions for the owner": 499, 501, 453, 454, 462, 460 in full; 497, 498, 455, 485 for review).
+- 20:00 FOUND WHILE CHECKING: `il/build/m4.5e2` on the box, removed whole at 19:52, also held session 1's working files
+  for probe P86 and spike S51. Their sources and results are in `internal/pending/m4.5e2/s1/p86/` and `s51/` (19
+  probe sources compared equal with the copies fetched before the removal). Deviation 9 below. The redundant copy
+  of P86's sources made at 19:52 was dropped from this session's records.
+- 20:00 the corrections commit; then branch `m4.5e2-s3` and worktree `.claude/worktrees/m4.5e2-s3` from its tip.
 
 ## Agents alive
 | Role | Instance | State file | Task now |
@@ -373,5 +385,8 @@ All times UTC, from `date -u`. After a compaction: read this file and the plan's
    section 4's table.
 2. Briefings adapted to the workstation (`flock`, paths); snapshot names start at 20; advisor, question 487.
 
+9. The cleanup removed `~/cerastes-e1e2/il/build/m4.5e2` whole; it also held session 1's P86 and S51 working files
+   (saved by session 1's close; not asked first).
+
 ## Advisor calls
-(count: 4) 1: 14:42, the check and questions 487–489. 2: 15:05, questions 490–496. 3: 16:52, checkpoints 1 and 3, questions 497–504. 4: 18:04, checkpoint 5 and question 505.
+(count: 5; the fifth, 19:57, read the close-out after its commit: eight corrections, taken in the corrections commit) 1: 14:42, the check and questions 487–489. 2: 15:05, questions 490–496. 3: 16:52, checkpoints 1 and 3, questions 497–504. 4: 18:04, checkpoint 5 and question 505.

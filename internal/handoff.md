@@ -36,17 +36,18 @@ keeps its origin in brackets. Session plans approved from M4.5b1a on are in `.cl
 
 - **Git.** Local `main` and `origin/main` are as session 1's close left them and the owner merged them (`origin/main`
   `b5a1f9df`; local `main` `ac8e9027`, one documents-only commit ahead, not pushed). **The branch `m4.5e2-s2` holds
-  session 2's work, five commits on top of `ac8e9027`:** `3d50a84a` and `6eb6eb61` (record 0065 amended before
+  session 2's work, six commits on top of `ac8e9027`:** `3d50a84a` and `6eb6eb61` (record 0065 amended before
   Part C's code and revised by spike S52; documents only), `9b2df1b9` (spike S52's 40 fixtures and the inventory's two
-  sections), `315cbae4` (**Part X, Flips X**), the close-out (status, this file, `plan.md`,
-  `internal/pending/m4.5e2/s2/`). Nothing is pushed. **The branch `m4.5e2-s3` and the worktree
+  sections), `315cbae4` (**Part X, Flips X**), the close-out `cf0b36a9` (status, this file, `plan.md`,
+  `internal/pending/m4.5e2/s2/`) and its corrections commit (the same files). Nothing is pushed. **The branch `m4.5e2-s3` and the worktree
   `.claude/worktrees/m4.5e2-s3` were made from that tip for session 3** (source only: the submodules need
   `git submodule update --init --reference` against the main checkout's stores, then `silver` inside Silicon, then
   `scripts/bootstrap.sh`, as session 2 did; about four minutes on this workstation).
 - **The tree:** **the full check is green on Part X's commit `315cbae4`**: `CERASTES_LONG=1 CERASTES_JOBS=24 scripts/check.sh` on the box, exit 0, 19,050 tests passed, 0 failed, 12 skipped (session 1: 18,978; the 72 more are the runs of the 52 files session 2 added), the Viper lint clean over 7,832 and 3,738 files, the VIR self-test 3,738 cases and 641 rejection cases with 0 problems, and both lines `check.sh: all green` and `check.sh: long tier: ran (CERASTES_LONG=1)`; 1 h 40 min at 24 jobs (the log: `~/cerastes-s8/p-ubuntu-26.04/check-m4.5e2-s2-x.log` on the box). The close-out commit changes only `internal/` and `plan.md`. No check ran on macOS (the
   Mac's copy is frozen; the project lives on the Linux workstation since 2026-12-03); the session's 52 new test
   files (12 for Part X, the 40 spike fixtures) ran once on this workstation, on a build of exactly `315cbae4`: 76 runs
-  passed, 0 failed (native compiles: clang 21 and GCC 15, 4 each).
+  passed, 0 failed (the same 72 runs the full check counts for them and the harness's four `canary native-ok`
+  lines; native compiles with clang 21 and GCC 15).
 - **Built:** everything in `plan.md`'s Done table, and of M4.5e2 (record 0065):
   - **items 2 to 6 (session 1):** pointer arithmetic, differences and orderings in code; the one-past-the-end clause
     of a plain dereference's `permission` row (Flips P); the pointer updates.
@@ -177,7 +178,8 @@ note names a session worktree's `build/` directory, in a worktree that may be go
   cannot stop it, `docker exec -d -e CERASTES_LONG=1 -e CERASTES_JOBS=32 cerastes-fullcheck-ubuntu-26.04 bash -c
   "cd /work/cerastes && scripts/check.sh > check-<name>.log 2>&1; echo \$? > check-<name>.exit"` (24 jobs outside the
   window, every lane idle), and wait for the exit file. **Accept only** exit 0 with both `check.sh: all green` and
-  `check.sh: long tier: ran (CERASTES_LONG=1)` in the log. Session 1's run took 1 h 14 min at 32 jobs [session 1].
+  `check.sh: long tier: ran (CERASTES_LONG=1)` in the log. Session 1's run took 1 h 14 min at 32 jobs [session 1];
+  session 2's 1 h 40 min at 24 [session 2].
 - **An owner given another pointer's interior value** (`o = q + 1`, `o = q - 1` with `o` owning) was not run in
   session 1; Part H1's owner tests pin it beside `o = &q[1]` [session 1, the advisor's close-out review].
 - **What session 1 deferred** is in `plan.md`: S9's row (the copy forms above; a global array of `int` beside a
@@ -1940,8 +1942,8 @@ where it says so) and the alternative is given; each stands unless you write oth
 - **496 (Part C, `live` of an element)** Fail closed: `live(p + i)`, `live(&p[i])` and `live(p[i])` are rejected
   (M8); the record has no rule for them.
 - **Checkpoint 3 (the split; no soundness content).** The session closed on Part X and Part C moved whole to
-  session 3: at 16:48 UTC, 2 h 13 min were used, Part X's commit was about two hours away (its re-run and audit
-  fixes), and 4.2 h + Part C's 5 h (a third added for its hours outside the box's window) + the close-out's 3 h is
+  session 3: at 16:48 UTC, 2 h 13 min were used, Part X's commit was estimated about two hours away (its re-run and audit
+  fixes; it came at 18:07 UTC, from where the same sum is about 12.0 h, at the line), and 4.2 h + Part C's 5 h (a third added for its hours outside the box's window) + the close-out's 3 h is
   about 12.7 h. *Alternative, the owner's:* begin Part C's item 7 half and commit it alone (it divides a part).
 - **497 (Part X, audit round X issue 2)** Fail closed. Where the argument (or the result) is not provably
   well-formed AND the callee holds an atom on that parameter (or is `free`, or the `ensures` has an atom on the
