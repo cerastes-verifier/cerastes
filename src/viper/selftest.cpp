@@ -1562,6 +1562,7 @@ void define_quantifier_loops();
 #include "selftest_cases39.inc"
 #include "selftest_cases40.inc"
 #include "selftest_cases41.inc"
+#include "selftest_cases42.inc"
 
 namespace {
 
@@ -1636,6 +1637,17 @@ const char* harness_category(const std::string& viper_id)
     return it == t.end() ? nullptr : it->second;
 }
 
+// Record 0065 item 11 (Part X): the `permission` row before a call that passes, or a `return` that returns, a structure pointer.  The row holds in every case written before it (the pointer
+// the case passes is well-formed: it verified before the row existed, where Silicon's own check stood in its place), so an expectation that names no message does not count it: the
+// older cases' `fail(...)` counts are the rows that were there.  A case that expects the row names its message.
+bool is_struct_pointer_row(const MapRow& r)
+{
+    // the row's two messages are `passes <pointer>, which may ...` and `returns <pointer>, which may ...`: the key is the whole shape, so a later row that only holds the phrase is counted
+    static const std::string tail {", which may point outside the structures this function holds"};
+    return r.category == "permission" && (r.msg.rfind("passes ", 0U) == 0U || r.msg.rfind("returns ", 0U) == 0U) &&
+           r.msg.size() >= tail.size() && r.msg.compare(r.msg.size() - tail.size(), tail.size(), tail) == 0;
+}
+
 bool run_lowering_case(const Case& c, const std::string& dir, std::string& problem)
 {
     Kit k;
@@ -1678,7 +1690,7 @@ bool run_lowering_case(const Case& c, const std::string& dir, std::string& probl
         {
             if (r.category == e.category && r.line == e.line && (e.viper_id.empty() || r.id == e.viper_id) &&
                 (e.msg.empty() || r.msg.find(e.msg) != std::string::npos) &&
-                (e.note_line < 0 || r.note_line == e.note_line))
+                (e.note_line < 0 || r.note_line == e.note_line) && (!e.msg.empty() || !is_struct_pointer_row(r)))
             {
                 hits.push_back(&r);
             }
@@ -1940,6 +1952,7 @@ int main(int argc, char** argv)
     define_part_w_witness_cases();
     define_e2a_cases();
     define_e2b_cases();
+    define_e2x_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

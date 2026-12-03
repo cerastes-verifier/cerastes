@@ -18896,5 +18896,186 @@ class PartAPointerArithmeticTests(unittest.TestCase):
                 self.assertEqual(self.problems("\n".join(lines), self.without_entries(mp, line)), [])
 
 
+
+class PartXRowTests(unittest.TestCase):
+    """Record 0065 item 11 (Part X of M4.5e2: question 343's explicit row).  Before a call's rows, for each argument whose callee parameter is a pointer to a structure, and before a return's rows,
+    the lowering writes `assert <WF_S of the argument>` (category `permission`, "passes `&p[0]`, which may point outside the structures this function holds"); where the pointee's well-formedness holds a
+    quantifier and the argument is not a variable, the argument is first bound to a fresh local, `var b__<n>: Ref` and `b__<n> := <argument>` on the line before the row.  The fixtures are REAL output of
+    the VIR self-test of refs/tmp/e2-il25 (scripts/testdata/part_x: `e2x_pass_first_element_ok`, a plain call row; `e2x_return_first_element_ok`, a plain return row; `e2x_pass_matrix_member_ok`, the
+    quantified row with its two bindings), clean as they stand with no change to the lint.  What the lint judges: each check line has a position-map entry of an id its kind can produce, the
+    quantified row's formula (`struct_wf_member_array_row`, a variable subject) and a `len(..) == N` count against the unit's counts.  What it does NOT read is pinned below as admissions, each
+    named `test_listed_admission_*` (S9 turns such a test into a refusal).  **Why none of them is a hole**: the row only repeats the formula that Silicon's own check of the callee's precondition (or of the
+    function's postcondition) asserts again, so a dropped, weakened or misplaced row changes a message, never the verdict of a program."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_x"
+    PLAIN_CALL = "e2x_pass_first_element_ok"
+    PLAIN_RETURN = "e2x_return_first_element_ok"
+    QUANTIFIED = "e2x_pass_matrix_member_ok"
+    PHRASE = ", which may point outside the structures this function holds"
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        text = lines if isinstance(lines, str) else "\n".join(lines)
+        return lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map")
+
+    def rows(self, name):
+        """The 1-based lines of the Part X rows of fixture `name`, by their position-map entries."""
+        mp = self.pair(name)[1]
+        return [int(l.split("\t")[0]) for l in mp.split("\n") if l and l.split("\t")[1:3] == [l.split("\t")[1], "permission"] and self.PHRASE in l.split("\t")[-1]]
+
+    @staticmethod
+    def without_entries(mp, line):
+        return "\n".join(l for l in mp.split("\n") if not l.startswith(f"{line}\t"))
+
+    @staticmethod
+    def delete_line(lines, mp, i):
+        """Line `i` removed with its map entries; the later entries renumbered."""
+        out = []
+        for l in mp.split("\n"):
+            if not l:
+                continue
+            n, rest = l.split("\t", 1)
+            if int(n) != i:
+                out.append(f"{int(n) - (1 if int(n) > i else 0)}\t{rest}")
+        return lines[:i - 1] + lines[i:], "\n".join(out) + "\n"
+
+    @staticmethod
+    def insert_after(lines, mp, i, text):
+        """`text` inserted after line `i`; the later entries renumbered."""
+        out = []
+        for l in mp.split("\n"):
+            if not l:
+                continue
+            n, rest = l.split("\t", 1)
+            out.append(f"{int(n) + (1 if int(n) > i else 0)}\t{rest}")
+        return lines[:i] + [text] + lines[i:], "\n".join(out) + "\n"
+
+    def test_the_real_fixtures_are_clean_and_hold_the_rows(self):
+        for name, count in ((self.PLAIN_CALL, 1), (self.PLAIN_RETURN, 1), (self.QUANTIFIED, 2)):
+            with self.subTest(name=name):
+                text, mp = self.pair(name)
+                self.assertEqual(self.problems(text, mp), [], name)
+                self.assertEqual(len(self.rows(name)), count, name)
+                lines = text.split("\n")
+                for r in self.rows(name):
+                    self.assertTrue(lines[r - 1].lstrip().startswith("assert "), (name, r))
+        # the quantified rows are the ones over a bound local, each on the line after its binding
+        lines = self.pair(self.QUANTIFIED)[0].split("\n")
+        for r in self.rows(self.QUANTIFIED):
+            self.assertRegex(lines[r - 2], r"^  b__[0-9]+ := loc\(block_of\(v_v__0\), offset_of\(v_v__0\) \+ [01]\)$")
+            self.assertIn("forall", lines[r - 1])
+        self.assertEqual([l.strip() for l in lines if l.strip().startswith("var b__")], ["var b__0: Ref", "var b__1: Ref"])
+
+    def test_every_row_needs_its_map_entry(self):
+        for name in (self.PLAIN_CALL, self.PLAIN_RETURN, self.QUANTIFIED):
+            for r in self.rows(name):
+                with self.subTest(name=name, row=r):
+                    text, mp = self.pair(name)
+                    probs = self.problems(text, self.without_entries(mp, r))
+                    self.assertEqual(len(probs), 1, probs)
+                    self.assertTrue(probs[0].startswith(f"t.vpr:{r}:") and "has no entry in the position map" in probs[0], probs)
+
+    def test_a_formula_mutant_of_the_quantified_row_is_refused(self):
+        """The formula of the quantified row is pinned (`struct_wf_member_array_row`, the subject a variable): each edit of ONE thing is a refusal."""
+        text, mp = self.pair(self.QUANTIFIED)
+        lines = text.split("\n")
+        r = self.rows(self.QUANTIFIED)[0]
+        row = lines[r - 1]
+        mutants = {
+            "the null test flipped": row.replace("(b__0 == null)", "(b__0 != null)", 1),
+            "the upper bound of the offset strict": row.replace("(offset_of(b__0) <= len(block_of(b__0)))", "(offset_of(b__0) < len(block_of(b__0)))", 1),
+            "the lower bound of the offset dropped": row.replace("(0 <= offset_of(b__0))", "true", 1),
+            "the guard false": row.replace("(((b__0 != null) && (offset_of(b__0) < len(block_of(b__0)))) ==>", "(false ==>", 1),
+            "the conclusion weakened": row.replace("==> (((len(member(b__0, 0))", "==> true || (((len(member(b__0, 0))", 1),
+            "the row count of the matrix member wrong": row.replace("(len(member(b__0, 1)) == 2)", "(len(member(b__0, 1)) == 3)", 1),
+            "the quantifier's range wrong": row.replace("(k < 2)", "(k < 3)", 1),
+            "the column count wrong": row.replace("== 3))))", "== 4))))", 1),
+        }
+        for what, mutant in mutants.items():
+            with self.subTest(what):
+                self.assertNotEqual(mutant, row, what)
+                self.assertTrue(self.problems(lines[:r - 1] + [mutant] + lines[r:], mp), what)
+
+    def test_a_changed_length_count_in_a_plain_row_is_refused(self):
+        """The one thing the lint reads in a plain row: a `len(member(..)) == N` count is judged against the unit's allocations' counts, a rule that fires in a unit that allocates a structure with an array member
+        (`e2x_*` allocate none, so the count of their rows is not read).  Real text: `e1e2d_heap_array_member`, whose row of `p` states `len(member(p, 1)) == 4`."""
+        name = "e1e2d_heap_array_member"
+        text, mp = self.pair(name)
+        self.assertEqual(self.problems(text, mp), [])
+        lines = text.split("\n")
+        r = self.rows(name)[0]
+        self.assertNotIn("forall", lines[r - 1])
+        mutant, n = re.subn(r"len\(member\((\w+), 0\)\) == 1\)", r"len(member(\1, 0)) == 9)", lines[r - 1], count=1)
+        self.assertEqual(n, 1)
+        probs = self.problems(lines[:r - 1] + [mutant] + lines[r:], mp)
+        self.assertEqual(len(probs), 1, probs)
+        self.assertIn("no allocation of the unit states 9 elements for a member 0", probs[0])
+
+    def test_listed_admission_a_changed_length_count_is_not_read_in_a_unit_that_allocates_no_array_member(self):
+        """ADMISSION (record 0065 item 11): the count rule above reads the unit's allocations; the plain return row of `e2x_return_first_element_ok` with `len(member(res, 0)) == 9` lints clean, because the unit
+        allocates no structure with an array member.  Not noticed: a wrong count in a row of such a unit.  Silicon's own check of the function's postcondition still asserts the real formula."""
+        for other in (self.PLAIN_RETURN,):
+            text, mp = self.pair(other)
+            lines = text.split("\n")
+            r = self.rows(other)[0]
+            mutant, n = re.subn(r"len\(member\((\w+), 0\)\) == 1\)", r"len(member(\1, 0)) == 9)", lines[r - 1], count=1)
+            self.assertEqual(n, 1)
+            self.assertEqual(self.problems(lines[:r - 1] + [mutant] + lines[r:], mp), [], other)
+
+    def test_listed_admission_a_plain_row_missing_altogether_is_not_noticed(self):
+        """ADMISSION (record 0065 item 11): the lint reads no row of a body's plain `assert`s, so a plain row of a call or a return replaced by a comment line (its map entry dropped), or by `assert true`,
+        lints clean, and so does the row moved one line.  Not noticed: that the row exists, where it stands, what it says.  Silicon's own check of the callee's precondition (the function's postcondition)
+        still asserts the same formula, so the program's verdict does not change; the must-fail tests of Part X are the guard.  S9 turns this test into a refusal."""
+        for name in (self.PLAIN_CALL, self.PLAIN_RETURN):
+            with self.subTest(name=name):
+                text, mp = self.pair(name)
+                lines = text.split("\n")
+                r = self.rows(name)[0]
+                dropped = list(lines)
+                dropped[r - 1] = "  // row dropped"
+                self.assertEqual(self.problems(dropped, self.without_entries(mp, r)), [], name)
+                weak = list(lines)
+                weak[r - 1] = "  assert true"
+                self.assertEqual(self.problems(weak, mp), [], name)
+                moved = list(lines)
+                moved[r - 1], moved[r] = moved[r], moved[r - 1]
+                mp_moved = "\n".join((f"{r + 1}\t" + l.split("\t", 1)[1]) if l.startswith(f"{r}\t") else (f"{r}\t" + l.split("\t", 1)[1]) if l.startswith(f"{r + 1}\t") else l for l in mp.split("\n"))
+                self.assertEqual(self.problems(moved, mp_moved), [], name)
+
+    def test_listed_admission_a_quantified_row_over_a_different_local_is_not_noticed(self):
+        """ADMISSION (record 0065 item 11): the quantified row's formula is pinned, but its subject is not tied to the binding on the line before it or to the call's argument: the row about `b__0` rewritten
+        about `b__1` (also bound, same shape) lints clean.  Not noticed: that the subject is the argument.  Silicon's own check of the callee's precondition still asserts the same formula about the real argument."""
+        text, mp = self.pair(self.QUANTIFIED)
+        lines = text.split("\n")
+        r = self.rows(self.QUANTIFIED)[0]
+        self.assertIn("b__0", lines[r - 1])
+        lines[r - 1] = re.sub(r"\bb__0\b", "b__1", lines[r - 1])
+        self.assertEqual(self.problems(lines, mp), [])
+
+    def test_listed_admission_a_dropped_or_reassigned_binding_is_not_noticed(self):
+        """ADMISSION (record 0065 item 11): `b__<n> := <argument>` and `var b__<n>: Ref` are plain body statements that no rule reads: the assignment dropped (the row is then over an unassigned local), the
+        right-hand side replaced by `null`, a second assignment `b__<n> := null` between the binding and its row, and the binding moved after its row all lint clean.  Not noticed: that the local is
+        assigned once, from the call's argument, before its row.  A row over a wrong or unassigned local only adds or removes a message: Silicon's own check of the callee's precondition still asserts
+        the same formula about the real argument (a missing or mistyped declaration is a Silicon parse or type error: fail closed)."""
+        text, mp = self.pair(self.QUANTIFIED)
+        lines = text.split("\n")
+        row = self.rows(self.QUANTIFIED)[0]
+        bind = row - 1
+        self.assertRegex(lines[bind - 1], r"^  b__0 := loc\(")
+        nl, nm = self.delete_line(lines, mp, bind)
+        self.assertEqual(self.problems(nl, nm), [], "the assignment dropped")
+        nulled = list(lines)
+        nulled[bind - 1] = "  b__0 := null"
+        self.assertEqual(self.problems(nulled, mp), [], "the right-hand side replaced by null")
+        nl, nm = self.insert_after(lines, mp, bind, "  b__0 := null")
+        self.assertEqual(self.problems(nl, nm), [], "re-assigned between the binding and its row")
+        swapped = list(lines)
+        swapped[bind - 1], swapped[row - 1] = swapped[row - 1], swapped[bind - 1]
+        mp_swapped = "\n".join((f"{bind}\t" + l.split("\t", 1)[1]) if l.startswith(f"{row}\t") else l for l in mp.split("\n"))
+        self.assertEqual(self.problems(swapped, mp_swapped), [], "the binding moved after its row")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -5,14 +5,19 @@
   items 2 to 6 (pointer arithmetic, differences and orderings in code; Flips P; the updates) and for item 1's rows of
   those forms (their rejections and homes, as amended); item 25 needed no new lint shape for them and item 26 holds
   (no new category). Item 18 is amended (its argument restated, question 485) and stays filed: it is Part H1's.
-  Every other item stays filed.** Written on 2026-12-02 by the orchestrator of M4.5e2's first execution session, before any code
+  Every other item stays filed.** **Session 2 (2026-12-03, Part X's commit): accepted for item 11 as built (question
+  343's explicit row, uniform; Flips X; its "As built" paragraph) and for item 25 as far as item 11 goes (no new
+  lint shape was needed). Items 1, 7 to 10 and 14 were amended in that session (the edges of Part C, settled
+  before its code; spike S52's facts) and stay filed: Part C was not built in session 2 and is session 3's.**
+  Written on 2026-12-02 by the orchestrator of M4.5e2's first execution session, before any code
   (invariant 6), from the rule text in section 7 of the approved plan
   `.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md` (the owner, question 444: "Plan carries it"). It is
   revised by probe P86 and spike S51 before the first `src/` change is briefed, and becomes "accepted for the items
   built" at each session's close. **From its filing this record is the rule text: where it and the plan's section
   7 differ, this record wins.**
 - **Sessions:** one plan for every session of the row M4.5e2, five expected, six to seven likely (the owner,
-  question 446: "One row, consecutive"). Session 1: Step 0, Parts A and B. The plan's section 9 has the order.
+  question 446: "One row, consecutive"). Session 1: Step 0, Parts A and B. Session 2: Step 0 with spike S52, Part
+  X (Part C moved to session 3 by the plan's split rule). The plan's section 9 has the order.
 - **The owner's answers at the planning** (2026-12-02, question dialogs; `internal/handoff.md` §8):
   444 "Plan carries it"; 445 "Keep the lint-owner"; 446 "One row, consecutive"; **447** (question 229) "Keep
   `permission`" for a plain `*p` one past the end, while `*(p + i)` and `p[i]` get `out-of-bounds` (item 3);
@@ -68,7 +73,7 @@ known; every form this record builds is rejected with a diagnostic, except quest
 | two range atoms, or a range atom and a cell atom, on one parameter (so `owns(a[i]) && owns(a[j])`, `owns_range(p, k) && owns_range(p + k, n - k)`) | M4.8 (record 0060 item 1) |
 | an element atom or a range whose base is the result, a global, a member or a loaded pointer; an atom on a member of an element (`owns(p[i].x)`); a base offset that reads memory | M8, theme (c), the rest |
 | pointer arithmetic, a pointer difference or an ordering comparison inside a `pure` function's body, or in a function a quantifier names other than as the read's index (such a function is a `pure` function); the same forms in a `pure` function's own `requires` or `ensures` (they become the precondition and postcondition of the one Viper function, so question 451's reason covers them: question 493, session 2) | **M4.5f1** (the owner, 2026-12-02, question 451: "Decide in M4.5f1") |
-| in a contract, `p ± i` or `&p[e]` as a value over a base that is not a pointer parameter (a global or `static` array, an array member, a row, the result: `g + 1`, `&s.a[1]`, `result + 1`; question 491); a range or an element atom based below its pointer (`owns_range(p - k, n)`, `owns(*(p - i))`, `reads(*(p - i))`; question 494); `live` of an element or of an offset pointer (`live(p + i)`, `live(&p[i])`, `live(p[i])`; question 496); a row-pointer parameter at an offset as the base of an atom or as a contract value (the row-pointer row below applies before the atom is read: question 492) | M8, theme (c), the rest (session 2, 2026-12-03) |
+| in a contract, `p ± i` or `&p[e]` as a value over a base that is not a pointer parameter (a global or `static` array, an array member, a row, the result: `g + 1`, `&s.a[1]`, `result + 1`; question 491); a range or an element atom based below its pointer (`owns_range(p - k, n)`, `owns(*(p - i))`, `reads(*(p - i))`; question 494); `live` of an element or of an offset pointer (`live(p + i)`, `live(&p[i])`, `live(p[i])`; question 496); a row-pointer parameter at an offset as the base of an atom or as a contract value (the row-pointer row below applies before the atom is read: question 492); a read at an offset over a base that is not a pointer parameter (`*(g + 1)` in a contract, though `g[1]` is accepted: question 502) | M8, theme (c), the rest (session 2, 2026-12-03) |
 | arithmetic, a difference, an ordering or an update on a row pointer (`m + i`, `m - i`, `m++`, `m1 - m2`, `m1 < m2` of a parameter that takes rows), each rejected at its C line (question 479: no position takes `&m[1]` as a value today, so `m + i` would have no consumer and no positive test; question 473 reversed); arithmetic or ordering on `void *`, on a function pointer, on a pointer to an array other than a row parameter (item 2); a comparison of a pointer with an integer other than a null constant (P86 (a), R-a1: the front end accepts `void *` and function-pointer arithmetic with warning #1143-D only, in C23 and, for `(void *)p + 1` and a function pointer plus an integer, in C++ too (Task 6's measurement), so the IL reaches the encoder and the rejection is the encoder's; C++'s front end refuses only the difference of two `void *` pointers, #852) | M8 |
 | `malloc(n)` and `calloc(n, 1)` for a `char` type | M4.6 |
 | a heap array of structures with an array member, an `owning` member or a marked member; a heap array of owning pointers; `owns_block` of an element's value (`owns_block(pp[i])`) | M4.8 |
@@ -332,6 +337,68 @@ may point outside the structures this function holds" ("returns …"), asserting
 function whose body forms a structure pointer by an `ElemAddr` in value position) is built instead if the
 uniform trial changes an existing test's outcome or takes one past 120 s (Flips X's table).
 
+*As built (session 2, 2026-12-03; Part X; audit round X; questions 497 to 500, 503 and 504):*
+- **The uniform form stands.** The row is written before a call's rows for each argument whose callee parameter is
+  a pointer to a structure, and before a `return`'s postcondition rows in a function that returns one. Its formula
+  is the callee's own (`wf_expr` over the argument at the callee parameter's type, null allowed, no guard: what the
+  callee's `requires` states for that parameter and what Silicon's own check asserted there), and the result's is
+  the function's `ensures`. It reaches the trusted heap routines too (`free(s)` of a structure pointer: their views
+  are typed). The formula admits a null pointer and a pointer one past the last structure of its block (it states
+  the member shape only below the block's length), so `sink(&v[3])` over `struct P v[3]` verifies. The texts:
+  "passes `&p[n]`, which may point outside the structures this function holds", "returns …", the pointer spelled
+  as the row's message spells it (`q - 1`, `&s`, `&q->w`, `h->q`; an array argument `v` as `&v[0]`); an argument or
+  a result written as a `?:`, with a comma, in parentheses or by a macro is "passes a pointer, …", "returns a
+  pointer, …".
+- **The binding.** Where the argument is not a plain variable and the pointee's shape holds a quantifier (a
+  structure with a member array of structures or a matrix member), the row is written over a fresh `Ref` local
+  assigned on the line before it (`var b__<n>: Ref`, `b__<n> := <argument>`): Silicon refuses an address expression
+  inside that quantifier's trigger (the first draft failed five older self-test cases with "is not a valid
+  Trigger"). The local is assigned once, read by its row only, and has no map entry. A return's row is over the
+  result and has no binding.
+- **The flip is additions only** (question 503): rows, their map entries and the binding's two lines; no existing
+  line changes. Proved by the exact inverse rule (with them removed and the map renumbered, each changed file equals
+  its baseline byte for byte): 826 regenerated entries of 7,808 (425 test files: 389 under `tests/`, 36 doc
+  examples) by 1,729 rows (1,637 at call arguments, 92 at returns) and 4 bindings; 340 of 3,725 VIR self-test cases
+  by 431 rows and 13 bindings; nothing changed that was not expected. **The re-run of all 425 files (826 verify
+  runs): every outcome as before, no ordinary test over 120 s.**
+- **Where a line now reports twice** (audit round X, issue 2; question 497; fail closed): if the argument (or the
+  result) is not provably well-formed AND the callee holds an atom on that parameter (`owns`, `reads`, `live`, a
+  range), or is `free`, or the function's `ensures` has an atom on the result, the row fails first and the atom's
+  own rows fail after it with their own messages: one report more than before (`own(&p[n])`: one before, now
+  "calls `own`, which needs to own `p[n]`, without owning it" and "passes `&p[n]`, …"; a range callee two before,
+  now three; `free(&p[n])`: `invalid-free` before, now with `permission` too). The driver prints a line's reports
+  sorted by message, not in the rows' order. All the reports are true. No existing test has the shape; two new tests
+  pin it. Listed for the owner's review with the alternative the audit names (no row where the callee's own
+  unguarded atom row asserts the same formula: it narrows "Uniform" and needs its own argument for guarded atoms and
+  for `free`). Where the row stands at a line whose older report had the same category, the printed text can change
+  with no test noticing (a count-0 range callee's "calls `none`, which needs to own `(&p[n])[0..0)`, without owning
+  it" is now the row's text, seen in a probe). **No existing test's printed text changed:** the 216 must-fail files
+  among the 425 (422 runs, both modes; the five long-tier ones were not run and have no such row) print no Part X
+  message, and the six `console` blocks that quote one of the 13 changed must-fail doc examples still equal what is
+  printed.
+- **Listed limits, each fail closed (an internal error, exit 3; M4.8 unless the owner answers question 499
+  otherwise):** a pointer formed outside the structures the function holds that is a LEAF of a structure passed or
+  returned by value (`takes((struct H){&p[n], 0})`, `return (struct H){&p[n], 0};`) still ends in Silicon's own
+  check: this item names arguments and results of structure-pointer type, and a row for leaves would change the
+  Viper of existing programs beyond what Flips X pre-approved (the owner's question 499); it is the form written
+  in place: through a named local (`struct H h = {&p[n], 0}; takes(h);`) the store is reported (`lifetime`), as
+  before. Older than Part X and
+  unchanged by it: a correct call whose argument holds a conditional, to a callee whose shape quantifies
+  (`gw(&v[c ? 1 : 0])` over a structure with a matrix member: "'if' cannot be used in patterns"; its cure, passing
+  the bound local as the call's argument, is not taken while the lint does not read the binding: question 500);
+  `sinki(&p[n].x)` after its right `out-of-bounds` error; a loop-assigned `int *` passed or returned in a correct
+  program (a false `lifetime` and an internal row: Part D's facts, question 460).
+- **The quantified row's failing path** is reached from C only together with other errors on the same line (a
+  loop-assigned pointer to such a structure): it has a verifying test and no one-error failing test; a failing pin
+  is written with Part D, whose items 12 and 13 change that line's rows.
+- **The VIR self-test** counts hits of an expectation that names no message without the Part X rows
+  (`is_struct_pointer_row`: a `permission` row whose message starts "passes " or "returns " and ends with the
+  phrase), so that older cases' expectations stand unedited; an expectation meant for the new row names its message.
+- **The lint needed no change** (item 25): the quantified row is admitted and pinned by the existing structure
+  rule (its subject is always a variable, the result or a bound local); no rule reads a body's plain `assert` or
+  the binding's lines, which is harmless because Silicon's check of the callee's precondition still asserts the
+  same formula; the admissions are pinned as tests (`PartXRowTests`, `test_listed_admission_*`; S9's).
+
 **12. A function that assigns its range parameter** (question 237; the owner, 467). *(S51 (d), the expected branch:
 a loop that steps the body copy of a range parameter verifies with the range place over the formal, `old(p)` in
 the invariant, and a twin whose pointer leaves the range fails once at the access.)* Every `requires` range
@@ -375,8 +442,12 @@ conjunct of record 0047 item 10 already covers heap programs).
   a non-empty range** (`m > 0 ==> aw_v > none && aw_d > none`: unguarded, the entry rows fail for an empty range),
   and **a written range atom over slots that an automatic range place already carries double-counts** (the fixture
   `s52_c_written_range_double_fail` fails at Silicon's own invariant check: a mis-lowering), so record 0064 item
-  15's "not automatic" test is not optional for a range atom; for a pointer local copied from a range parameter the
-  atom then reduces to a containment check against the place. A function that steps its base and returns the whole
+  15's "not automatic" test is not optional for a range atom (with its conjuncts under that test the atom verifies
+  beside the formal's place, a stepped base included: scratch runs, the fixture cap being full); the spike's reading,
+  not tested further, is that for a pointer local copied from a range parameter the atom then reduces to a
+  containment check against the place, and that the carrying shape is needed only for a block no automatic place
+  holds. Not run: a written range atom under a guard, at an offset base inside a loop, two written atoms of one
+  block, a heap array behind the pointer. A function that steps its base and returns the whole
   entry range needs item 12's place over the formal with `cerastes_old(p)`, not the written atom. **(d)** the
   tutorial's `inc_all` verifies with Viper's unlabeled `old(…)` in both invariants; its off-by-one twin fails once at
   `invariant-entry` only when the function requires `n >= 1` (the tutorial's twin states it); the obligation line
