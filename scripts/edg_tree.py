@@ -3,11 +3,12 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """Which EDG tree is cerastes built from?  (decision 0005)
 
-The pin is a commit of the owner's fork (decision 0009): third_party/edg has the
-URL https://github.com/mborland/compiler.git and `check` requires the gitlink
-to be contained in `refs/remotes/origin/cerastes` (pushed) or, failing that, in
-`refs/remotes/fork-local/cerastes` (the local clone, not yet pushed: the report
-line says NOT YET PUSHED and a warning names the push).  The kind label
+The pin is a commit of the organization's EDG fork (decisions 0009, 0066):
+third_party/edg has the URL https://github.com/cerastes-verifier/edg-compiler.git
+and `check` requires the gitlink to be contained in `refs/remotes/origin/cerastes`
+(pushed) or, failing that, in `refs/remotes/fork-local/cerastes` (the local
+clone, not yet pushed: the report line says NOT YET PUSHED and a warning names
+the push).  The kind label
 `upstream` (resolve output, CERASTES_EDG_KIND, build/ directory names) is kept
 as the name of "the pinned tree"; the report line says `fork`.
 
@@ -66,7 +67,7 @@ import sys
 from typing import List, Optional, Tuple
 
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EDG_URL = "https://github.com/mborland/compiler.git"  # the owner's fork (decision 0009)
+EDG_URL = "https://github.com/cerastes-verifier/edg-compiler.git"  # the organization's fork (decision 0066)
 # Where the pin must be: pushed (origin) or only in the local clone's branch
 # (the `fork-local` remote that a session adds, pointing at ~/Documents/compiler).
 PUSHED_REF = "refs/remotes/origin/cerastes"
@@ -260,7 +261,8 @@ def pin_state(root: str) -> str:
 
 
 NOT_PUSHED_WARNING = ("the pin %s is contained only in fork-local/cerastes: the owner must push "
-                      "the fork's cerastes branch before cerastes main (decision 0009)")
+                      "the fork's cerastes branch (cerastes-verifier/edg-compiler) before cerastes main "
+                      "(decisions 0009, 0066)")
 
 
 def guard_pin(root: str) -> List[str]:

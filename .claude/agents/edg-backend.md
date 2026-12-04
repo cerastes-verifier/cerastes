@@ -19,7 +19,8 @@ Rules:
   orchestrator, with the facts and what you would do; go on with whatever it
   does not block.
 - Never edit anything under third_party/ (invariant 5: the submodule pins a
-  commit of the owner's fork, branch `cerastes`; decision 0009). EDG source
+  commit of the organization's fork cerastes-verifier/edg-compiler, branch
+  `cerastes`; decisions 0009, 0066). EDG source
   changes are made only in the fork clone ~/Documents/compiler (in a worktree
   under its build/ when the orchestrator says so), and only when the
   orchestrator assigns that work. Never open issues, PRs or Discussions

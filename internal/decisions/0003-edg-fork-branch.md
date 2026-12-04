@@ -1,6 +1,8 @@
 # 0003 — EDG fork branch for cerastes changes
 
-- **Status:** accepted; items 2, 3 and 8 superseded by decision 0009 (2026-10-14: cerastes pins the fork)
+- **Status:** accepted; items 2, 3 and 8 superseded by decision 0009 (2026-10-14: cerastes pins the fork); the fork
+  that item 1 names is amended by decision 0066 (2026-12-04: it is the organization's, `cerastes-verifier/edg-compiler`;
+  the local clone and who pushes are unchanged)
 - **Milestone:** after M1 (2026-10-13), ahead of M2
 
 ## Context

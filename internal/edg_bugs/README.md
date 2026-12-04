@@ -19,7 +19,10 @@ file per bug, numbered like the decision records: `NNNN-short-name.md`.
   build. A bug in the cerastes fork series is fixed in the series and does not
   get a file here.
 - **Fixed bugs get a branch** in the fork clone `~/Documents/compiler`, named
-  with the bug's number (`0001`). It is based on upstream `main` and holds the
+  with the bug's number (`0001`), which tracks and is pushed to the
+  organization's fork `cerastes-verifier/edg-compiler` (decision 0066; the
+  clone's remote `cerastes-verifier`, never its `origin`, the owner's personal
+  fork). It is based on upstream `main` and holds the
   one discrete commit that fixes the bug, with its test. When one fix builds
   on another, its branch is stacked on the other's branch and holds one
   commit on top of it; the bug file says so.

@@ -8,6 +8,8 @@
   - the pin guard of item 5: the URL is now the fork's, and the gitlink
     must be contained in `origin/cerastes` or `fork-local/cerastes`. It no
     longer has to be an ancestor of upstream `origin/main`.
+  Amended by decision 0066 (2026-12-04): the fork is the organization's, `cerastes-verifier/edg-compiler`, and the
+  guard's URL is its URL. The local clone and the override are unchanged.
 - **Milestone:** M2 (2026-10-14)
 
 ## Context

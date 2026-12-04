@@ -13,7 +13,7 @@ in both places.
 
 | Component | Pin | Obtained by |
 |---|---|---|
-| EDG front end | the owner's fork `mborland/compiler`, branch `cerastes` (decision 0009, since 2026-10-14; submodule URL https://github.com/mborland/compiler.git), currently at the fork's `f0ed5525af135a139630d9b5840bd13b7d2d158c` (2026-10-22): the cerastes series merged with upstream `edgcpp/compiler` `main` `ec2f12cffa` ("Add codecov reporting []"), through the fix branch of EDG bug 0022. The base was upstream `034385ba0a` (`7.0-33`) in M2; see "Pin history" | submodule `third_party/edg`; stock preset `macos-arm-clang-debug`, built out of tree in `build/edg` |
+| EDG front end | the organization's fork `cerastes-verifier/edg-compiler`, branch `cerastes` (decision 0066, since 2026-12-04; submodule URL https://github.com/cerastes-verifier/edg-compiler.git; from 2026-10-14 to 2026-12-04 the owner's fork `mborland/compiler`, decision 0009), currently at the fork's `f0ed5525af135a139630d9b5840bd13b7d2d158c` (2026-10-22): the cerastes series merged with upstream `edgcpp/compiler` `main` `ec2f12cffa` ("Add codecov reporting []"), through the fix branch of EDG bug 0022. The base was upstream `034385ba0a` (`7.0-33`) in M2; see "Pin history" | submodule `third_party/edg`; stock preset `macos-arm-clang-debug`, built out of tree in `build/edg` |
 | vlibc (C library contracts, decision 0030; from M4.5d1, decision 0046) | `cerastes-verifier/vlibc` `main` at `5962865a20f35c369bfb909a0376b9d26c1ac0e8` (2026-10-29: layout, CMake, tests, CI; `<vlibc/stdlib.h>` with `abort`, `exit` and `_Exit`); submodule URL https://github.com/cerastes-verifier/vlibc.git | submodule `third_party/vlibc` (headers only, nothing to build); guarded by `scripts/vlibc_tree.py`; its trusted contracts listed in `tests/vlibc/trusted_contracts.txt` (decision 0046 item 8) |
 | Silicon | `viperproject/silicon` tag `v.26.08-release` = `6b540aa45e5af214f4727b7be463ce84b328fabd` | submodule `third_party/silicon`; `sbt assembly` → `target/scala-2.13/silicon.jar` |
 | Silver | `viperproject/silver` `f02e7010639f314447d74732146644565aa8d135` (`v.26.08-release`, the commit Silicon's tag records) | nested submodule `third_party/silicon/silver` |
@@ -228,6 +228,11 @@ binary in a container and checks its outcomes against the recorded ones
   `tests/vlibc/trusted_contracts.txt` is updated, and the soundness-auditor reads the diff (0030 item 5). An unpushed
   vlibc pin is fetched through a remote named `local` (`git -C third_party/vlibc remote add local ~/Documents/cerastes/vlibc`)
   and reported `NOT YET PUSHED`; `CERASTES_VLIBC_SRC` builds against another checkout (refused on `main`).
+
+- **Submodule URL → the organization's fork (2026-12-04; decision 0066).** Same pin `f0ed5525af`, now fetched from
+  `https://github.com/cerastes-verifier/edg-compiler.git`, whose `cerastes` branch holds every earlier pin. The
+  `fork-local` remote still names the local clone `~/Documents/compiler`. A clone made before this runs
+  `git submodule sync third_party/edg` and `git -C third_party/edg fetch --prune origin` once.
 
 ## Dependabot
 

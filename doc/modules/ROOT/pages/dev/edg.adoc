@@ -6,12 +6,14 @@ cerastes reads programs through the EDG C and pass:[C++] front end, and runs on 
 fork is, how it is pinned, how an EDG change is made and how bugs in upstream EDG are written up. The decisions are
 {gh}/internal/decisions/0003-edg-fork-branch.md[0003],
 {gh}/internal/decisions/0005-edg-source-override.md[0005] and
-{gh}/internal/decisions/0009-edg-fork-pin.md[0009]; where 0009 supersedes part of 0003 or 0005, 0009 is current.
+{gh}/internal/decisions/0009-edg-fork-pin.md[0009], with
+{gh}/internal/decisions/0066-edg-fork-in-the-organization.md[0066] for where the fork lives; where 0009 supersedes part
+of 0003 or 0005, 0009 is current, and where 0066 amends them, 0066 is.
 
 == What is pinned
 
-`third_party/edg` is a git submodule whose URL is the maintainer's fork, https://github.com/mborland/compiler.
-It is pinned to a commit of the fork's branch `cerastes`. That branch is upstream `edgcpp/compiler` `main` plus the
+`third_party/edg` is a git submodule whose URL is the project's fork, https://github.com/cerastes-verifier/edg-compiler,
+in the same GitHub organization as cerastes itself. It is pinned to a commit of the fork's branch `cerastes`. That branch is upstream `edgcpp/compiler` `main` plus the
 cerastes series: a small set of commits that make EDG usable as the front end of a verifier. Invariant 5 in
 {gh}/CLAUDE.md[`CLAUDE.md`] states the rule.
 
@@ -40,7 +42,7 @@ scripts/cerastes-fe.sh --c++20 --il_display <file>
 == Making an EDG change
 
 * *Never edit `third_party/edg`.* `scripts/check.sh` fails if it is not clean and at its recorded commit.
-* *Work on the fork's `cerastes` branch*, in a clone of https://github.com/mborland/compiler. Each change is a small
+* *Work on the fork's `cerastes` branch*, in a clone of https://github.com/cerastes-verifier/edg-compiler. Each change is a small
   commit with a test that fails on its parent and passes on it, in EDG's own style (EDG's `CONTRIBUTING.md`), and stays
   upstreamable: prefer a general mechanism to something specific to cerastes.
 * *Try it before it is committed* by building cerastes against that checkout

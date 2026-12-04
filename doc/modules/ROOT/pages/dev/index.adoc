@@ -28,7 +28,7 @@ when a page here and a source file disagree, the source file is right and the pa
 |The annotation macros and specification functions that programs include.
 
 |`third_party/`
-|`edg` (the EDG front end, the maintainer's fork: xref:dev/edg.adoc[The EDG fork]), `silicon` (Silicon and Silver) and `vlibc` (the C library's contracts).
+|`edg` (the EDG front end, the project's fork: xref:dev/edg.adoc[The EDG fork]), `silicon` (Silicon and Silver) and `vlibc` (the C library's contracts).
 
 |`tests/`
 |The test suite, one directory per area; the format is in {gh}/tests/README.md[`tests/README.md`].

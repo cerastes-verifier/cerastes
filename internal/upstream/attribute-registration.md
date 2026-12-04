@@ -3,7 +3,7 @@
 CONTRIBUTING.md says feature requests start as a GitHub Discussion, and a
 maintainer opens an issue after consensus. So this is written as a Discussion,
 now with a working implementation behind it: a series of 13 commits on the
-`cerastes` branch of `mborland/compiler`, on top of upstream `034385ba`,
+`cerastes` branch of `cerastes-verifier/edg-compiler`, on top of upstream `034385ba`,
 proposed for upstream (owner's direction, 2026-10-14: implement on the fork
 first, then discuss). cerastes pins that branch (decision 0009), so the code has
 been in daily use, but nothing here has been pushed or proposed yet.
@@ -136,7 +136,7 @@ functions, memory model).
 
 ## 5. The series as built
 
-Thirteen commits on `mborland/compiler` branch `cerastes`, in this order, on
+Thirteen commits on `cerastes-verifier/edg-compiler` branch `cerastes`, in this order, on
 upstream `034385ba0a` (the fork's tip is `23f55e3628`). Each commit has its own
 `src/Changes` entry, its documentation in `doc/source` where it changes the
 interface, and its own tests under `tests/tests/changes/` with their recordings.
@@ -1270,7 +1270,8 @@ Missing today, with evidence:
 
 ### O.2 Push order
 
-1. Push the fork's `cerastes` branch (`mborland/compiler`) first.
+1. Push the fork's `cerastes` branch (`cerastes-verifier/edg-compiler` since 2026-12-04, decision 0066; it was
+   `mborland/compiler`) first.
 2. Then push cerastes `main`, whose submodule pin names a commit of that branch.
    Otherwise a clean clone of cerastes cannot fetch its pin (decision 0009 item 3, which
    also says the handoff lists the pushes in this order).

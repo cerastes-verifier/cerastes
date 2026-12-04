@@ -941,15 +941,16 @@ self-test runs it on temporary repositories (a nested repository at
 `fork-local/cerastes` branches, override trees)
 and checks that `check.sh` runs both guards as active, ordered steps that
 cannot be ignored. The guards, beyond a clean `third_party/edg` at its gitlink
-with the fork's URL (`https://github.com/mborland/compiler.git`, in
-`.gitmodules` and as the submodule's `origin`; upstream's URL fails):
-- the pin is a commit of the owner's fork (decision 0009): the gitlink must be
+with the fork's URL (`https://github.com/cerastes-verifier/edg-compiler.git`, in
+`.gitmodules` and as the submodule's `origin`; upstream's URL and the owner's
+personal fork's, `https://github.com/mborland/compiler.git`, fail: decision 0066):
+- the pin is a commit of the organization's fork (decisions 0009, 0066): the gitlink must be
   an ancestor of the submodule's `refs/remotes/origin/cerastes` (pushed; the
   report line is `EDG tree: fork third_party/edg @ <8> (gitlink, clean)`) or of
   `refs/remotes/fork-local/cerastes` (the local clone, added by a session as the
   remote `fork-local`; the report line then says `NOT YET PUSHED to
   origin/cerastes` and a warning says the owner must push the fork's `cerastes`
-  branch before cerastes `main`). A commit on neither, or missing refs, fails
+  branch, to `cerastes-verifier/edg-compiler`, before cerastes `main`). A commit on neither, or missing refs, fails
   with `git -C third_party/edg fetch origin` / `fetch fork-local`; `origin/main`
   and other branches do not count. The kind label `upstream` (the
   `resolve` output, `CERASTES_EDG_KIND`, the `build/` layout) is kept as the

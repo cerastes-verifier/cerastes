@@ -34,6 +34,25 @@ keeps its origin in brackets. Session plans approved from M4.5b1a on are in `.cl
 
 ## 1. State
 
+**After session 3's close: the EDG fork moved to the organization (2026-12-04, record 0066).** The owner moved
+every cerastes EDG branch to `cerastes-verifier/edg-compiler`. A session pushed `cerastes`, 0003, 0004, 0007 and
+0016, plus copies of 0006 and 0020, at the owner's explicit word. On `main`, the change's commit is documents and
+scripts only: `.gitmodules` names the organization's fork, and `scripts/edg_tree.py` expects its URL. No pin moved:
+`f0ed5525af` is in the organization's `cerastes`. What it asks of session 4:
+- **Every older checkout needs the sync and fetch once**, before its first `check.sh` or `edg_tree.py check`:
+  `git submodule sync third_party/edg && git -C third_party/edg fetch --prune origin`. This covers the box's lanes
+  and their seed (`ship` sends only the superproject) and any worktree other than `m4.5e2-s3`. Without it, the
+  guard fails with `remote.origin.url of third_party/edg is https://github.com/mborland/compiler.git, expected
+  https://github.com/cerastes-verifier/edg-compiler.git`. The worktree `m4.5e2-s3` was fast-forwarded to that
+  commit, synced and fetched in the same step; its uncommitted Part C tree was not touched.
+- **Step 1's fallback restore** (below) is amended for this. The snapshot predates the change, so after the restore,
+  six paths are checked out again from the branch tip.
+- **Push order:** cerastes `main` only, since the organization already holds the pin. From now on an EDG pin move is
+  pushed first, with `git -C ~/Documents/compiler push cerastes-verifier cerastes`, then cerastes `main`. Never push
+  cerastes EDG work to the clone's `origin`, which is the owner's personal fork; its `cerastes` is frozen.
+- **The full check was not run for this change** (the owner's choice). Session 4's full check, after Part C's
+  commit, covers it.
+
 **Read this first (after M4.5e2 session 3, 2026-12-03/04).** Session 3 built ALL of Part C (record 0065 items 7
 to 10: pointer arithmetic, differences and orderings in annotations; a range atom at an offset; an atom on one
 element; the quantifier's and the `pure` application's pointer argument at a constant offset), proved it,
@@ -74,7 +93,10 @@ three patch pairs are applied by the next session, in the order of the steps bel
    still exist; if the working tree was lost, restore ONLY the uncommitted paths from the snapshot, in a
    worktree at the branch's tip: `git restore --source=refs/tmp/e2-wt09 --worktree -- src tests doc scripts
    internal/encoding.md` (not `.`: the snapshot was cut on the close-out commit `20ff83c9`, and this file,
-   the status entry and `plan.md` were corrected in two commits after it); then `git status --short` shows
+   the status entry and `plan.md` were corrected in two commits after it); then, because record 0066 changed
+   six of those paths after the snapshot was cut, `git checkout HEAD -- scripts/edg_tree.py
+   scripts/test_run_tests.py tests/README.md doc/modules/ROOT/pages/dev/edg.adoc
+   doc/modules/ROOT/pages/dev/building.adoc doc/modules/ROOT/pages/dev/index.adoc`; then `git status --short` shows
    145 untracked, 10 deleted and 24 modified paths, `git diff --quiet refs/tmp/e2-j46 -- src/` holds apart
    from the untracked `src/viper/selftest_cases43.inc` (compare it with `cmp`), and the lint equals
    `refs/tmp/e2-lint50`. Rebuild.

@@ -61,7 +61,7 @@ Cerastes/
     differential.md         # agreement table vs VeriFast (M5+)
     soundness/              # arguments the encoder relies on (from M5; until then: the records and encoding.md §3)
   third_party/
-    edg/                    # submodule: the owner's fork mborland/compiler, branch cerastes (decision 0009)
+    edg/                    # submodule: the organization's fork cerastes-verifier/edg-compiler, branch cerastes (decisions 0009, 0066)
     silicon/                # submodule: viperproject/silicon (recursive), pinned
     vlibc/                  # submodule: the C library with contracts (decisions 0030, 0046), pinned and guarded
   include/cerastes.h        # spec functions + CERASTES_* macros
@@ -100,7 +100,7 @@ Every test file starts with expectation lines that `scripts/run_tests.py` checks
 2. **Every encoding rule lands with at least one must-verify and one must-fail test.**
 3. **Unsupported constructs are rejected with a diagnostic, never approximated.**
 4. **No `inhale`/`assume` in emitted Viper outside tagged contexts.** Every one carries `// cerastes:inhale-ok <reason>`, and `scripts/lint_viper.py` fails the build otherwise. These are the points where an encoder becomes unsound.
-5. **`third_party/edg` pins the owner's fork** (`mborland/compiler`, branch `cerastes`: upstream `main` plus the cerastes series; decision 0009, owner 2026-10-14, superseding "upstream only"). EDG changes are developed as small commits, each with a test, kept upstreamable, and offered upstream by the owner. Keep the CIR work on its own branch.
+5. **`third_party/edg` pins the organization's EDG fork** (`cerastes-verifier/edg-compiler`, branch `cerastes`: upstream `main` plus the cerastes series; decision 0009, owner 2026-10-14, superseding "upstream only"; moved from the owner's fork `mborland/compiler` into the organization by decision 0066, owner 2026-12-04, so that cerastes is self-contained there). EDG changes are developed as small commits, each with a test, kept upstreamable, and offered upstream by the owner. Keep the CIR work on its own branch.
 6. **Every non-obvious semantic choice gets a decision record** (integer conversions, parameter meaning in postconditions, memory model, …).
 7. **User-facing errors point at C++ source,** never at `.vpr` lines.
 8. **`scripts/check.sh` must be green at the end of every session.**
@@ -280,6 +280,9 @@ by this table, and the session that next touches it re-points it (question 423).
 encoding is the reference for M4.5 (summary in `internal/handoff.md`). Ideas only: VerCors is MPL-2.0 and its
 pointer prelude rests on axioms; cerastes copies no files, and any axiom it adopts gets its own decision record and
 lint tag (invariant 4).
+
+**Reference: BRiCk** https://github.com/SkylabsAI/BRiCk. This can be used more directly since it has a compatible liscense.
+It contains formalizations of parts of C++ in ROCq which we can then translate into cerastes for our useage.
 
 **Deferred beyond M4** (entries of M8's inventory, each with its reason): unions (effective types), floating point
 (with vlibm's `<math.h>`: `vlibm_<name>` implementations, record 0048), `volatile`/`_Atomic`/`_BitInt`/vector types,

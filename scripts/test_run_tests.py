@@ -9714,8 +9714,9 @@ class TreeScriptTwinTests(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 EDG_TREE = REAL_ROOT / "scripts" / "edg_tree.py"
-EDG_URL = "https://github.com/mborland/compiler.git"  # the owner's fork (decision 0009)
+EDG_URL = "https://github.com/cerastes-verifier/edg-compiler.git"  # the organization's fork (decision 0066)
 EDGCPP_URL = "https://github.com/edgcpp/compiler.git"  # upstream: no longer the pin
+PERSONAL_URL = "https://github.com/mborland/compiler.git"  # the fork until 2026-12-04 (decision 0009): frozen
 PUSHED = "refs/remotes/origin/cerastes"
 LOCAL = "refs/remotes/fork-local/cerastes"
 
@@ -9939,7 +9940,8 @@ class EdgTreeToolTests(unittest.TestCase):
         self.assertEqual(out, f"EDG tree: fork third_party/edg @ {commit[:8]} (gitlink, clean, "
                               "NOT YET PUSHED to origin/cerastes)\n")
         self.assertIn(f"warning: the pin {commit[:8]} is contained only in fork-local/cerastes: "
-                      "the owner must push the fork's cerastes branch before cerastes main", err)
+                      "the owner must push the fork's cerastes branch (cerastes-verifier/edg-compiler) "
+                      "before cerastes main", err)
         # describe reports it too
         status, out, err = self.tool("describe")
         self.assertEqual(status, 0, (out, err))
@@ -9984,9 +9986,18 @@ class EdgTreeToolTests(unittest.TestCase):
     def test_a_wrong_url_in_gitmodules_fails(self):
         # upstream's URL is not the pin any more
         self.write(self.root / ".gitmodules", (self.root / ".gitmodules").read_text().replace(
-            "mborland/compiler", "edgcpp/compiler"))
+            "cerastes-verifier/edg-compiler", "edgcpp/compiler"))
         self.check_fails(".gitmodules URL of third_party/edg is")
         self.check_fails(EDG_URL)
+
+    def test_the_personal_fork_url_fails(self):
+        # the pin moved to the organization's fork (decision 0066): the personal fork's URL, in .gitmodules or as
+        # the origin of a submodule that was not synced, is refused
+        self.write(self.root / ".gitmodules", (self.root / ".gitmodules").read_text().replace(EDG_URL, PERSONAL_URL))
+        self.check_fails(f".gitmodules URL of third_party/edg is {PERSONAL_URL}, expected {EDG_URL}")
+        self.write(self.root / ".gitmodules", (self.root / ".gitmodules").read_text().replace(PERSONAL_URL, EDG_URL))
+        self.git(self.sub, "remote", "set-url", "origin", PERSONAL_URL)
+        self.check_fails(f"remote.origin.url of third_party/edg is {PERSONAL_URL}, expected {EDG_URL}")
 
     def test_a_missing_gitmodules_entry_fails(self):
         (self.root / ".gitmodules").write_text("")

@@ -21,6 +21,52 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## Between sessions (2026-12-04): the EDG fork moves to the organization (record 0066). Session 3's entry below is still the one the next session starts from
+
+**What a reader needs first.** The owner asked for all cerastes EDG work to move into the organization's copy of EDG,
+`cerastes-verifier/edg-compiler`, and for future work to stay there, so that cerastes is self-contained in the
+organization. Three questions were answered with the recommended options:
+- the session pushed the branches itself;
+- targeted checks now, the full check in session 4;
+- the personal fork's `cerastes` stays, frozen.
+
+The commit is documents and scripts only, and no pin moved. Sessions used for M4.5e2 are unchanged: 3 of 5.
+
+- **Pushed to the organization's fork** (new branches, none forced): `cerastes` at `f0ed5525af`; the fixed-bug
+  branches 0003, 0004, 0007 and 0016, which were only in the local clone; copies of 0006 and 0020.
+  - Each was fetched back and was at the local commit. `gh run list` showed no workflow run.
+  - All 16 distinct EDG commits that any ref of this repository has pinned, `refs/tmp/*` included, are ancestors
+    of the pushed `cerastes`.
+- **Left alone:** the organization fork's `main` stays at `034385ba0a`, because EDG's workflows run on pushes to
+  `main` there. On the personal fork `mborland/compiler`, `cerastes` stays frozen at `f0ed5525af` (older cerastes
+  commits fetch it), along with every other branch: upstream PR #321 has its head at `0006`, and `cir`, `fix/*`
+  and `219` are not cerastes work.
+- **Local clone `~/Documents/compiler`:** `cerastes`, 0003, 0004, 0007 and 0016 track the remote
+  `cerastes-verifier` and push there (`branch.<name>.pushRemote`). The clone's `origin` stays the personal fork.
+- **This repository:**
+  - Record 0066, with pointer lines in 0001 (the pin row and its history), 0003, 0005 and 0009.
+  - `.gitmodules`, and `scripts/edg_tree.py`'s expected URL. The not-pushed warning now names the organization's
+    fork.
+  - Its self-test, with a new twin `test_the_personal_fork_url_fails`: the old URL is refused in `.gitmodules`
+    and as the submodule's `origin`.
+  - Invariant 5 in CLAUDE.md and plan.md, and CLAUDE.md's toolchain lines.
+  - `doc/modules/ROOT/pages/dev/` (`edg.adoc`, `building.adoc`, `index.adoc`), `tests/README.md`,
+    `internal/edg_bugs/README.md`, `internal/upstream/attribute-registration.md`, the `edg-backend` agent, and
+    the handoff's §1 block and its restore step.
+  - The main checkout's submodule was synced and fetched with `--prune` from the organization.
+- **Checks run:**
+  - `scripts/edg_tree.py check`: `EDG tree: fork third_party/edg @ f0ed5525 (gitlink, clean)`, against the
+    organization's `origin/cerastes`.
+  - The guard's self-tests (`EdgTreeToolTests`): 56 passed, the new twin included.
+  - The whole harness self-test, `python3 scripts/test_run_tests.py`: `Ran 1289 tests in 518.684s`, `OK (skipped=1)`, in 8 min 39 s on the
+    workstation. The skip is outside the guard's class, whose own run of 56 had none.
+  - `scripts/build_docs.sh`: clean, and the built `dev/edg.html` names the organization's fork.
+- **Not run:** the full `scripts/check.sh`, by the owner's choice. M4.5e2 session 4 runs it after Part C's commit,
+  on a tree that includes this change.
+- **The next session's exact first step** is session 3's below. Before it, every checkout other than the main one
+  and `m4.5e2-s3` runs `git submodule sync third_party/edg && git -C third_party/edg fetch --prune origin` once:
+  the box's lanes and their seed, and older worktrees (handoff §1, first block).
+
 ## M4.5e2, session 3 (2026-12-03/04): Part C built, proved and audited, **NOT COMMITTED** (its commit waits on the three lint patch pairs of question 532, which the owner admitted at the close and which are not yet applied or audited, and on one open finding of the last audit re-read); **the full check NOT RUN**; 3 of 5 sessions used
 
 **What a reader needs first.** This was the third execution session of M4.5e2 (`.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md`), started from Part C by the owner's word. **It built all of Part C** (record 0065 items 7 to 10): pointer arithmetic, pointer differences and orderings in a `requires`, an `ensures`, a loop invariant and a `check`; a range atom that starts inside an array (`owns_range(p + k, n)`); an atom on one element (`owns(p[i])`); a quantifier's and a `pure` application's pointer argument at a constant offset (`forall(f, p + 1, n - 1)`). **It did not commit it and did not run the full check.** The full check lints every test's emitted Viper and the VIR self-test's output, and three OLDER lint rules of the kinds the plan reserves for the owner (an amount rule, two guard-interval rules, a guard rule) refuse text that Part C emits for programs that verify. Admitting a range at an offset in those rules is the owner's decision (question 532, handoff §8, first). **THE OWNER ANSWERED QUESTION 532 IN THE SESSION'S LAST DIALOG (2026-12-04, between 13:41 and 13:42 UTC): "Admit (Recommended)".** The answer came after the close-out; no code was changed in this session after it (the advisor's ruling 544), so the patches are applied, read by an auditor and checked by the next session. The three productions exist as patches on a copy, proved, never applied; with them both of the full check's lint commands are clean on the final tree; without them they are not. **A second thing blocks the commit:** the last audit re-read (C-f) found that the rule taken for question 543 still rejects one form the tree before the session verified (an array under a written pointer cast, passed for a parameter the callee's quantifier does not touch); it is fail closed, no code was changed for it in this session, and it is the next session's first step (record 0065 item 10, "Open at the close of session 3").

@@ -2,6 +2,10 @@
 
 - **Status:** accepted (owner, 2026-10-14). Supersedes decision 0003 items 2,
   3 and 8, and the topic-branch policy of 0005 item 6. Changes invariant 5.
+  Items 1, 3 and 4 are amended by decision 0066 (owner, 2026-12-04): the fork is the organization's,
+  `cerastes-verifier/edg-compiler` (URL `https://github.com/cerastes-verifier/edg-compiler.git`); the local clone
+  pushes `cerastes` to it, and the guard expects its URL. The personal fork's `cerastes` stays, frozen at
+  `f0ed5525af`, for the cerastes commits that name it.
 - **Milestone:** M2 (2026-10-14)
 
 ## Context
