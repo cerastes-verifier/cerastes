@@ -71,8 +71,13 @@ three patch pairs are applied by the next session, in the order of the steps bel
 
 **The next session's exact first steps** (it is "session 4 of the same plan"; it starts by finishing Part C):
 1. Read the owner's answer to question 532 (§8's last subsection). The worktree and the refs above must
-   still exist; if the working tree was lost, `git checkout -f refs/tmp/e2-wt09 -- .` in a worktree at the
-   branch's tip restores it (then `git status` shows the same untracked and modified files). Rebuild.
+   still exist; if the working tree was lost, restore ONLY the uncommitted paths from the snapshot, in a
+   worktree at the branch's tip: `git restore --source=refs/tmp/e2-wt09 --worktree -- src tests doc scripts
+   internal/encoding.md` (not `.`: the snapshot was cut on the close-out commit `20ff83c9`, and this file,
+   the status entry and `plan.md` were corrected in two commits after it); then `git status --short` shows
+   145 untracked, 10 deleted and 24 modified paths, `git diff --quiet refs/tmp/e2-j46 -- src/` holds apart
+   from the untracked `src/viper/selftest_cases43.inc` (compare it with `cmp`), and the lint equals
+   `refs/tmp/e2-lint50`. Rebuild.
 1a. **UNDER EITHER ANSWER, FIRST: round C-f's finding F1** (`internal/pending/m4.5e2/s3/auditor-report-C-f.md`;
    record 0065 item 10, "Open at the close of session 3": options (1), (2), (3) with their obligations). It
    is the session's first question to its advisor; (2) is the recommended default; (3) is the owner's (it is
