@@ -1,0 +1,10 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e4/h15_chk_cast_local.c", line 5: warning #177-D: variable "ga" was declared but never referenced
+  static int ga[3] = {1, 2, 3};
+             ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e4/h15_chk_cast_local.c", line 6: error #cerastes-unsupported_expression: the application of 'mn2' passes a pointer at an offset (`p + c`, `&p[c]`), and the contract of 'mn2' holds a `cerastes_forall` (line 4): a function whose contract holds a quantified clause cannot be applied to a pointer at an offset (record 0065 item 10; M8). Apply it to a pointer parameter or variable that equals the offset pointer instead (in a contract `q == p + 1 && mn2(q, ...)`; in a `check` or an invariant a pointer variable `q` set to `p + 1`) is not supported by "cerastes verify" (decision 0012)
+  int g(void) { int a[4] = {9, 1, 2, 3}; int b[3] = {1, 2, 3}; CERASTES_CHECK(mn2(a, (int *)b, 3) == -1); return a[0] + b[0]; }
+                                                                                 ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e4/h15_chk_cast_local.c".
+rc=2

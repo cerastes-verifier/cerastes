@@ -1,0 +1,9 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 3 errors in 15.30s:
+  [0] Assert might fail. There might be insufficient permission to access loc(block_of(t__2), k).v_int (x3a_orig.vpr@361.10--361.174)
+
+  [1] Assert might fail. There might be insufficient permission to access loc(block_of(t__3), k).v_int (x3a_orig.vpr@487.10--487.174)
+
+  [2] Assert might fail. There might be insufficient permission to access loc(block_of(t__3), k).v_int (x3a_orig.vpr@697.10--697.174)
+
+rc=1

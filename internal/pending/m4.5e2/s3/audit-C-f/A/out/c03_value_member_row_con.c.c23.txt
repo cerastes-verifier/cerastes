@@ -1,0 +1,6 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/c03_value_member_row_con.c", line 6: error #cerastes-unsupported_expression: a row of an array of arrays used as a pointer in a contract (its elements are read by index, `a[i][j]`; a row as the base of a range: M8, decisions 0064 item 1 and 0065 item 1) is not supported by "cerastes verify" (decision 0012)
+  int f(const int *p, struct V t, int n) CERASTES_REQUIRES(cerastes_reads_range(p, n) && 3 <= n && cerastes_forall(nonneg, p, n) && mu(p, t.m[0], n) == -1) CERASTES_ENSURES(x, cerastes_reads_range(p, n)) { (void)n; return t.x; }
+                                                                                                                                             ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/c03_value_member_row_con.c".
+rc=2

@@ -1,0 +1,389 @@
+--- a/scripts/test_lint_viper.py
++++ b/scripts/test_lint_viper.py
+@@ -19475,14 +19475,77 @@
+             with self.subTest(line=n):
+                 self.refused_at(self.edited(lines, n, "(offset_of(t__0) + t__2)", "offset_of(t__0)"), mp, n, "without the call's offset")
+ 
+-    def test_the_five_reads_fixtures_are_refused_by_the_amount_rule_only(self):
+-        """A QUESTION to the orchestrator (report 3): `_range_amount_inner` wants the first slot of a `reads_range` amount at `loc(block_of(B), offset_of(B))`; the call text reads it
+-        at `loc(block_of(B), offset_of(B) + T)`.  Until the amount rule has its second production these real `_ok` files are refused, and ONLY there (this test flips then)."""
++    def test_the_reads_fixtures_are_clean_with_the_amount_rule_s_second_production(self):
++        """The five `reads_range` fixtures that the amount rule refused at the offset slot (question 532) are clean: the minimum's first slot is
++        `loc(block_of(B), offset_of(B) + T)` of the group of the call whose window holds the assignment."""
+         for name in ("e2c3b2_reads_two_ranges_ok", "e2c3b2_reads_cell_inside_ok"):
+             with self.subTest(name=name):
+                 lines, mp = self.pair(name)
+-                found = self.problems(lines, mp)
+-                self.assertTrue(found and all("`Perm` local" in p and "a snapshot is `perm(...)`" in p for p in found), found[:2])
++                self.assertEqual(self.problems(lines, mp), [], name)
++
++    def amount_lines(self, lines):
++        return [i + 1 for i, l in enumerate(lines) if re.match(r"^\s*t__\d+ := .*perm\(lvloc\(block_of\(t__\d+\)\)\.lv\).*\) / \d+$", l)]
++
++    def test_the_twins_of_the_offset_slot(self):
++        """Each occurrence of the three `perm`s of the first slot and of the liveness term, one at a time: the offset dropped, another `Int` local for T (the count's,
++        or the other group's offset), the liveness term given up for `write`."""
++        lines, mp = self.pair("e2c3b2_reads_two_ranges_ok")
++        found = self.amount_lines(lines)
++        self.assertEqual(len(found), 2)
++        for n in found:
++            text = lines[n - 1]
++            slots = list(re.finditer(r"perm\(loc\(block_of\((t__\d+)\), offset_of\(\1\) \+ (t__\d+)\)\.([vd]_int)\)", text))
++            lives = list(re.finditer(r"perm\(lvloc\(block_of\(t__\d+\)\)\.lv\)", text))
++            self.assertGreaterEqual(len(slots), 4)
++            self.assertGreaterEqual(len(lives), 2)
++            for k, m in enumerate(slots):
++                b, tt, f = m.groups()
++                other = "t__5" if tt == "t__2" else "t__2"
++                for what, new in (("the offset dropped", f"perm(loc(block_of({b}), offset_of({b})).{f})"),
++                                  ("the count's local for T", f"perm(loc(block_of({b}), offset_of({b}) + t__1).{f})"),
++                                  ("the other group's T", f"perm(loc(block_of({b}), offset_of({b}) + {other}).{f})")):
++                    with self.subTest(line=n, occurrence=k, what=what):
++                        mutated = list(lines)
++                        mutated[n - 1] = text[:m.start()] + new + text[m.end():]
++                        self.refused_at(mutated, mp, n, "`Perm` local")
++            for k, m in enumerate(lives):
++                with self.subTest(line=n, occurrence=k, what="the liveness term given up"):
++                    mutated = list(lines)
++                    mutated[n - 1] = text[:m.start()] + "write" + text[m.end():]
++                    self.refused_at(mutated, mp, n, "`Perm` local")
++
++    def test_a_zero_form_amount_line_takes_no_offset(self):
++        """The hole the advisor named: `offset_of(B) + <any identifier>` on a ZERO-FORM call's amount line (real text of an old test: `old_zero_form_reads_call`, a call of
++        a `reads_range` at offset zero).  No group is handed in for it, so the zero form's slot is the only one."""
++        lines, mp = self.pair("old_zero_form_reads_call")
++        self.assertEqual(self.problems(lines, mp), [])
++        found = self.amount_lines(lines)
++        self.assertEqual(len(found), 1)
++        n = found[0]
++        text = lines[n - 1]
++        slots = list(re.finditer(r"perm\(loc\(block_of\((t__\d+)\), offset_of\(\1\)\)\.([vd]_int)\)", text))
++        self.assertGreaterEqual(len(slots), 4)
++        for k, m in enumerate(slots):
++            with self.subTest(occurrence=k, what="one occurrence"):
++                mutated = list(lines)
++                mutated[n - 1] = text[:m.start()] + f"perm(loc(block_of({m.group(1)}), offset_of({m.group(1)}) + t__1).{m.group(2)})" + text[m.end():]
++                self.refused_at(mutated, mp, n, "`Perm` local")
++        with self.subTest(what="every occurrence"):
++            mutated = list(lines)
++            mutated[n - 1] = re.sub(r"(perm\(loc\(block_of\((t__\d+)\), offset_of\(\2\))\)", r"\1 + t__1)", text)
++            self.refused_at(mutated, mp, n, "`Perm` local")
++
++    def test_the_offset_slot_of_a_call_is_not_taken_outside_its_window(self):
++        """The same text as the call's amount line, moved to the head of the method (before the group's shape row): refused."""
++        lines, mp = self.pair("e2c3b2_reads_two_ranges_ok")
++        n = self.amount_lines(lines)[0]
++        moved = list(lines)
++        text = moved.pop(n - 1)
++        first = next(i for i, l in enumerate(moved) if l.lstrip().startswith("var t__") and ": Perm" in l)
++        # the first statement of the body after the declarations
++        body = next(i for i, l in enumerate(moved) if i > first and not l.lstrip().startswith("var "))
++        moved.insert(body, text)
++        self.refused_at(moved, mp, body + 1, "`Perm` local")
+ 
+     def test_a_call_the_lint_cannot_read_is_refused(self):
+         lines, mp = self.pair("e2c3b2_call_owns_ok")
+@@ -19909,5 +19972,64 @@
+         self.assertFalse([p for p in self.problems(mutated, mp) if "no shape row" in p])
+ 
+ 
++class PartCStructAmountTests(unittest.TestCase):
++    """The structure minimum at an offset (record 0065 item 8; `_range_amount_inner`'s second production for a read range OVER STRUCTURES): the amount line of a call of a callee with
++    a `reads_range` over structures at an offset, `perm(loc(member(... loc(block_of(A), offset_of(A) + T) ...))) ...`, every leaf of the first element at the group's T.  Real text of
++    refs/tmp/e2-il72 (`e2c3b5_x3b_range_below_ok`, `e2c3b5_x3b_cell_inside_ok`); reachable only inside the window of the group's call (the shape row to the call)."""
++
++    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
++    FILES = ("e2c3b5_x3b_range_below_ok", "e2c3b5_x3b_cell_inside_ok")
++
++    def pair(self, name):
++        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
++
++    def problems(self, lines, mp):
++        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
++
++    def amount_lines(self, lines):
++        return [i for i, l in enumerate(lines) if re.match(r"^\s*t__\d+ := .*perm\(lvloc\(block_of\(t__0\)\)\.lv\).*\) / [0-9]+\s*$", l) and "offset_of(t__0) + t__2" in l]
++
++    def test_the_real_calls_are_clean(self):
++        for name in self.FILES:
++            with self.subTest(name=name):
++                lines, mp = self.pair(name)
++                self.assertEqual(self.problems(lines, mp), [], name)
++
++    def test_a_slot_without_its_offset_or_at_another_local_is_refused_at_its_line(self):
++        for name in self.FILES:
++            lines, mp = self.pair(name)
++            at = self.amount_lines(lines)
++            self.assertTrue(at, name)
++            for i in at:
++                line = lines[i]
++                occurrences = [m.start() for m in re.finditer(r"offset_of\(t__0\) \+ t__2\)", line)]
++                self.assertGreaterEqual(len(occurrences), 4, line)
++                for what, mutate in (("one slot at the zero form", lambda l, k: l[:k] + "offset_of(t__0))" + l[k + len("offset_of(t__0) + t__2)"):]),
++                                     ("one slot at another local", lambda l, k: l[:k] + "offset_of(t__0) + t__1)" + l[k + len("offset_of(t__0) + t__2)"):])):
++                    for k in occurrences:
++                        with self.subTest(name=name, line=i + 1, what=what, at=k):
++                            mutated = list(lines)
++                            mutated[i] = mutate(line, k)
++                            self.assertTrue([p for p in self.problems(mutated, mp) if f":{i + 1}: " in p])
++                with self.subTest(name=name, line=i + 1, what="every slot at the zero form (a group's base takes no zero slot)"):
++                    mutated = list(lines)
++                    mutated[i] = line.replace("offset_of(t__0) + t__2)", "offset_of(t__0))")
++                    self.assertTrue([p for p in self.problems(mutated, mp) if f":{i + 1}: " in p])
++                with self.subTest(name=name, line=i + 1, what="every slot at another local"):
++                    mutated = list(lines)
++                    mutated[i] = line.replace("offset_of(t__0) + t__2)", "offset_of(t__0) + t__1)")
++                    self.assertTrue([p for p in self.problems(mutated, mp) if f":{i + 1}: " in p])
++
++    def test_the_liveness_of_the_base_is_in_the_minimum(self):
++        for name in self.FILES:
++            lines, mp = self.pair(name)
++            for i in self.amount_lines(lines):
++                with self.subTest(name=name, line=i + 1):
++                    mutated = list(lines)
++                    mutated[i] = lines[i].replace("perm(lvloc(block_of(t__0)).lv)", "write", 1)
++                    self.assertTrue([p for p in self.problems(mutated, mp) if f":{i + 1}: " in p])
++
++
++
+ if __name__ == "__main__":
+     unittest.main()
+--- a/scripts/testdata/part_c/old_zero_form_reads_call.vpr
++++ b/scripts/testdata/part_c/old_zero_form_reads_call.vpr
+@@ -0,0 +1,141 @@
++// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
++
++// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
++field v_int: Int
++field d_int: Bool
++field lv: Bool
++
++// cerastes:domain-ok 0028
++domain Block {
++  function loc(b: Block, i: Int): Ref
++  function len(b: Block): Int
++  function block_of(r: Ref): Block
++  function offset_of(r: Ref): Int
++  function member(r: Ref, k: Int): Block
++  function parent_of(b: Block): Ref
++  function index_of(b: Block): Int
++  function lvloc(b: Block): Ref
++  unique function GB_g__0(): Block
++  // cerastes:axiom-ok 0033
++  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
++  // cerastes:axiom-ok 0034
++  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
++  // cerastes:axiom-ok 0035
++  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
++  // cerastes:axiom-ok 0036
++  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
++}
++
++// cerastes:trusted-contract program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4); the pure facts first
++method program_start()
++  ensures (len(GB_g__0()) == 4) && (lvloc(GB_g__0()) == loc(GB_g__0(), (-2)))
++  ensures forall k: Int :: { loc(GB_g__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_g__0(), k).v_int)
++  ensures forall k: Int :: { loc(GB_g__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_g__0(), k).d_int)
++  ensures forall k: Int :: { loc(GB_g__0(), k) } ((0 <= k) && (k < 4)) ==> loc(GB_g__0(), k).d_int
++  ensures loc(GB_g__0(), 0).v_int == 1
++  ensures loc(GB_g__0(), 1).v_int == 2
++  ensures loc(GB_g__0(), 2).v_int == 3
++  ensures loc(GB_g__0(), 3).v_int == 4
++  ensures acc(lvloc(GB_g__0()).lv)
++  decreases _
++
++// C/C++ function `peek`
++method f_peek__0(p_p__0: Ref, p_n__1: Int, amt_0: Perm) returns (res: Int)
++  requires (len(GB_g__0()) == 4) && (lvloc(GB_g__0()) == loc(GB_g__0(), (-2)))
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires (none < amt_0) && (amt_0 < write)
++  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  requires p_p__0 != null
++  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  requires 0 <= p_n__1
++  requires (offset_of(p_p__0) + p_n__1) <= len(block_of(p_p__0))
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__1))) ==> acc(loc(block_of(p_p__0), k).v_int, amt_0)
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__1))) ==> acc(loc(block_of(p_p__0), k).d_int, amt_0)
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__1))) ==> loc(block_of(p_p__0), k).d_int
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__1))) ==> (((-2147483648) <= loc(block_of(p_p__0), k).v_int) && (loc(block_of(p_p__0), k).v_int <= 2147483647))
++  requires acc(lvloc(block_of(p_p__0)).lv, amt_0)
++  requires ((p_n__1 > 0) ? 1 : 0) != 0
++  ensures ((-2147483648) <= res) && (res <= 2147483647)
++  ensures p_p__0 != null
++  ensures (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  ensures 0 <= p_n__1
++  ensures (offset_of(p_p__0) + p_n__1) <= len(block_of(p_p__0))
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__1))) ==> acc(loc(block_of(p_p__0), k).v_int, amt_0)
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__1))) ==> acc(loc(block_of(p_p__0), k).d_int, amt_0)
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__1))) ==> loc(block_of(p_p__0), k).d_int
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__1))) ==> (((-2147483648) <= loc(block_of(p_p__0), k).v_int) && (loc(block_of(p_p__0), k).v_int <= 2147483647))
++  ensures acc(lvloc(block_of(p_p__0)).lv, amt_0)
++  ensures res == ((((block_of(loc(block_of(p_p__0), offset_of(p_p__0) + 0)) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(loc(block_of(p_p__0), offset_of(p_p__0) + 0)))) && (offset_of(loc(block_of(p_p__0), offset_of(p_p__0) + 0)) < (offset_of(p_p__0) + p_n__1))) ? loc(block_of(p_p__0), offset_of(p_p__0) + 0).v_int : 0)
++  decreases
++{
++  var v_p__0: Ref
++  var v_n__1: Int
++  var ga_g__0: Ref
++  ga_g__0 := loc(GB_g__0(), 0)
++  v_p__0 := p_p__0
++  v_n__1 := p_n__1
++  assert v_p__0 != null
++  assert (v_p__0 != null) ==> ((perm(lvloc(block_of(v_p__0)).lv) > none) || (lvloc(block_of(v_p__0)) == lvloc(GB_g__0())))
++  assert !(((offset_of(v_p__0) + 0) < 0) || (len(block_of(v_p__0)) <= (offset_of(v_p__0) + 0)))
++  assert perm(loc(block_of(v_p__0), offset_of(v_p__0) + 0).v_int) > none
++  assert loc(block_of(v_p__0), offset_of(v_p__0) + 0).d_int
++  res := loc(block_of(v_p__0), offset_of(v_p__0) + 0).v_int
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__1))) ==> acc(loc(block_of(p_p__0), k).v_int, amt_0)
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__1))) ==> acc(loc(block_of(p_p__0), k).d_int, amt_0)
++  assert (((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__1)) && ((offset_of(p_p__0) + p_n__1) <= len(block_of(p_p__0)))
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__1))) ==> loc(block_of(p_p__0), k).d_int
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__1))) ==> (((-2147483648) <= loc(block_of(p_p__0), k).v_int) && (loc(block_of(p_p__0), k).v_int <= 2147483647))
++  assert perm(lvloc(block_of(p_p__0)).lv) >= amt_0
++  assert res == ((((block_of(loc(block_of(p_p__0), offset_of(p_p__0) + 0)) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(loc(block_of(p_p__0), offset_of(p_p__0) + 0)))) && (offset_of(loc(block_of(p_p__0), offset_of(p_p__0) + 0)) < (offset_of(p_p__0) + p_n__1))) ? loc(block_of(p_p__0), offset_of(p_p__0) + 0).v_int : 0)
++  goto l_end
++  assert false
++  label l_end
++}
++
++// C/C++ function `main`
++method f_main__1() returns (res: Int)
++  ensures ((-2147483648) <= res) && (res <= 2147483647)
++  decreases
++{
++  var ga_g__0: Ref
++  var t__0: Ref
++  var t__1: Int
++  var t__2: Perm
++  var t__3: Int
++  program_start()
++  ga_g__0 := loc(GB_g__0(), 0)
++  assert !(((offset_of(ga_g__0) + 0) < 0) || (len(block_of(ga_g__0)) < (offset_of(ga_g__0) + 0)))
++  t__0 := loc(block_of(ga_g__0), offset_of(ga_g__0) + 0)
++  t__1 := 5
++  assert (((t__0 != null) && ((t__0 == null) || (((t__0 == loc(block_of(t__0), offset_of(t__0))) && (0 <= offset_of(t__0))) && (offset_of(t__0) <= len(block_of(t__0)))))) && (0 <= t__1)) && ((offset_of(t__0) + t__1) <= len(block_of(t__0)))
++  assert !((t__1 > 0) && ((perm(loc(block_of(t__0), offset_of(t__0)).v_int) == none) || (perm(loc(block_of(t__0), offset_of(t__0)).d_int) == none)))
++  assert perm(lvloc(block_of(t__0)).lv) > none
++  t__2 := ((t__1 > 0) ? ((((perm(loc(block_of(t__0), offset_of(t__0)).v_int) < perm(loc(block_of(t__0), offset_of(t__0)).d_int)) ? perm(loc(block_of(t__0), offset_of(t__0)).v_int) : perm(loc(block_of(t__0), offset_of(t__0)).d_int)) < perm(lvloc(block_of(t__0)).lv)) ? ((perm(loc(block_of(t__0), offset_of(t__0)).v_int) < perm(loc(block_of(t__0), offset_of(t__0)).d_int)) ? perm(loc(block_of(t__0), offset_of(t__0)).v_int) : perm(loc(block_of(t__0), offset_of(t__0)).d_int)) : perm(lvloc(block_of(t__0)).lv)) : perm(lvloc(block_of(t__0)).lv)) / 2
++  assert none < t__2
++  assert t__2 < write
++  assert forall k: Int :: { loc(block_of(t__0), k) } ((offset_of(t__0) <= k) && (k < (offset_of(t__0) + t__1))) ==> acc(loc(block_of(t__0), k).v_int, t__2)
++  assert forall k: Int :: { loc(block_of(t__0), k) } ((offset_of(t__0) <= k) && (k < (offset_of(t__0) + t__1))) ==> acc(loc(block_of(t__0), k).d_int, t__2)
++  assert forall k: Int :: { loc(block_of(t__0), k) } ((offset_of(t__0) <= k) && (k < (offset_of(t__0) + t__1))) ==> loc(block_of(t__0), k).d_int
++  assert forall k: Int :: { loc(block_of(t__0), k) } ((offset_of(t__0) <= k) && (k < (offset_of(t__0) + t__1))) ==> (loc(block_of(t__0), k).d_int ==> (((-2147483648) <= loc(block_of(t__0), k).v_int) && (loc(block_of(t__0), k).v_int <= 2147483647)))
++  assert perm(lvloc(block_of(t__0)).lv) >= t__2
++  assert ((5 > 0) ? 1 : 0) != 0
++  t__3 := f_peek__0(t__0, t__1, t__2)
++  assert !(((t__3 - 1) < (-2147483648)) || (2147483647 < (t__3 - 1)))
++  res := t__3 - 1
++  goto l_end
++  assert false
++  label l_end
++}
++
++// well-formedness of the contract of C/C++ function `peek`
++method f_peek__0__wf(p_p__0: Ref, p_n__1: Int, amt_0: Perm, res: Int, hv_e0_post: Int)
++  requires (len(GB_g__0()) == 4) && (lvloc(GB_g__0()) == loc(GB_g__0(), (-2)))
++  requires (none < amt_0) && (amt_0 < write)
++  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires ((-2147483648) <= res) && (res <= 2147483647)
++  requires ((-2147483648) <= hv_e0_post) && (hv_e0_post <= 2147483647)
++  decreases
++{
++  assert ((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__1)) && ((offset_of(p_p__0) + p_n__1) <= len(block_of(p_p__0)))) && (((p_n__1 > 0) ? 1 : 0) != 0)) && ((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__1)) && ((offset_of(p_p__0) + p_n__1) <= len(block_of(p_p__0))))) ==> (((block_of(loc(block_of(p_p__0), offset_of(p_p__0) + 0)) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(loc(block_of(p_p__0), offset_of(p_p__0) + 0)))) && (offset_of(loc(block_of(p_p__0), offset_of(p_p__0) + 0)) < (offset_of(p_p__0) + p_n__1)))
++}
+--- a/scripts/testdata/part_c/old_zero_form_reads_call.vpr.map
++++ b/scripts/testdata/part_c/old_zero_form_reads_call.vpr.map
+@@ -0,0 +1,92 @@
++31	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
++31	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
++32	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: well-formedness of the trusted contract of program_start for `g`
++32	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
++33	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: well-formedness of the trusted contract of program_start for `g`
++33	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
++34	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: well-formedness of the trusted contract of program_start for `g`
++34	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
++35	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	20	internal check: well-formedness of the trusted contract of program_start for `g`
++35	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	20	internal check: Silicon's own check of the trusted contract of program_start for `g`
++36	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	23	internal check: well-formedness of the trusted contract of program_start for `g`
++36	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for `g`
++37	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	26	internal check: well-formedness of the trusted contract of program_start for `g`
++37	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	26	internal check: Silicon's own check of the trusted contract of program_start for `g`
++38	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	29	internal check: well-formedness of the trusted contract of program_start for `g`
++38	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	29	internal check: Silicon's own check of the trusted contract of program_start for `g`
++39	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: well-formedness of the trusted contract of program_start for `g`
++39	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
++44	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek`
++45	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek`
++46	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek`
++47	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek`
++48	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
++49	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
++50	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
++51	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
++52	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
++53	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
++54	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
++55	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
++56	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
++57	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
++58	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek`
++58	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: Silicon's own check of the postcondition of `peek`
++59	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
++59	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
++60	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
++60	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
++61	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
++61	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
++62	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
++62	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
++63	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
++63	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
++64	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
++64	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
++65	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
++65	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
++66	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
++66	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
++67	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
++67	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
++68	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
++68	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
++77	assert.failed	null-dereference	tests/memory/negative/global_array_range_call_past.c	16	11	dereferences `p`, which may be null
++78	assert.failed	lifetime	tests/memory/negative/global_array_range_call_past.c	16	11	uses `p` after the object it points to may have ended
++79	assert.failed	out-of-bounds	tests/memory/negative/global_array_range_call_past.c	16	11	reads `p[0]` outside the object `p` points into
++80	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	16	11	reads `p[0]` without owning it: the object it points to may have ended
++81	assert.failed	uninitialized	tests/memory/negative/global_array_range_call_past.c	16	11	`p[0]` may be read here before it is given a value
++83	assert.failed[insufficient.permission]	permission	tests/memory/negative/global_array_range_call_past.c	16	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/global_array_range_call_past.c:13:this is the postcondition
++84	assert.failed[insufficient.permission]	permission	tests/memory/negative/global_array_range_call_past.c	16	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/global_array_range_call_past.c:13:this is the postcondition
++85	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	16	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/global_array_range_call_past.c:13:this is the postcondition
++86	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	16	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/global_array_range_call_past.c:13:this is the postcondition
++87	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	16	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/global_array_range_call_past.c:13:this is the postcondition
++88	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	16	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/global_array_range_call_past.c:13:this is the postcondition
++89	assert.failed	postcondition	tests/memory/negative/global_array_range_call_past.c	16	3	the postcondition of `peek` may not hold	tests/memory/negative/global_array_range_call_past.c:13:this is the postcondition
++91	assert.failed	missing-return	tests/memory/negative/global_array_range_call_past.c	17	1	control may reach the end of `peek` without returning a value
++97	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	19	5	internal check: well-formedness of the contract of `main`
++97	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	19	5	internal check: Silicon's own check of the postcondition of `main`
++105	call.precondition	internal	tests/memory/negative/global_array_range_call_past.c	19	5	internal check: Silicon's own check of the call of program_start
++107	assert.failed	out-of-bounds	tests/memory/negative/global_array_range_call_past.c	21	15	forms `&g[0]` beyond one past the end of `g`
++110	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
++111	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
++112	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
++114	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
++115	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
++116	assert.failed[insufficient.permission]	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
++117	assert.failed[insufficient.permission]	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
++118	assert.failed	uninitialized	tests/memory/negative/global_array_range_call_past.c	21	14	passes `g` to `peek`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
++119	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
++120	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
++121	assert.failed	precondition	tests/memory/negative/global_array_range_call_past.c	21	14	the precondition of `peek` may not hold	tests/memory/negative/global_array_range_call_past.c:12:this is the requirement of `peek`
++122	call.precondition	internal	tests/memory/negative/global_array_range_call_past.c	21	14	internal check: Silicon's own check of the precondition of `peek`
++123	assert.failed	overflow	tests/memory/negative/global_array_range_call_past.c	21	21	signed `int` subtraction may overflow
++126	assert.failed	missing-return	tests/memory/negative/global_array_range_call_past.c	22	1	control may reach the end of `main` without returning a value
++132	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek (well-formedness)`
++133	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek (well-formedness)`
++134	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek (well-formedness)`
++135	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek (well-formedness)`
++136	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek (well-formedness)`
++137	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek (well-formedness)`
++140	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	13	61	the contract of `peek` reads `p[0]` without owning it

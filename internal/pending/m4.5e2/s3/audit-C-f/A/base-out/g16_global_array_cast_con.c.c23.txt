@@ -1,0 +1,6 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e3/g16_global_array_cast_con.c", line 6: error #cerastes-unsupported_expression: a conversion in a contract that adds or drops a qualifier of the pointee (`int *` to `const int *`): the contract would equate a `const` object with a writable one (decision 0040 item 2) is not supported by "cerastes verify" (decision 0012)
+  int f(const int *p, int n) CERASTES_REQUIRES(cerastes_reads_range(p, n) && 3 <= n && cerastes_forall(nonneg, p, n) && mu(p, (const int *)ga, n) == -1) CERASTES_ENSURES(x, cerastes_reads_range(p, n)) { (void)n; return ga[0] + p[0]; }
+                                                                                                                              ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e3/g16_global_array_cast_con.c".
+rc=2

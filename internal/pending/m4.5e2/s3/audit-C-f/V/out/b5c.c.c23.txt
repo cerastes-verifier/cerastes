@@ -1,0 +1,7 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/b/b5c.c", line 3: error #cerastes-internal_inconsistency: an internal inconsistency: a read the bound variable does not index in a quantifier of a `check` reached lowering (the program was not checked; decision 0022 item 12)
+  CERASTES_PURE bool ge_first(int i, const int *a, int n) { return !(0 <= i && i < n) || a[i] >= a[0]; }
+                                                                                                  ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/b/b5c.c".
+cerastes: error: internal inconsistency in the encoder (the program was not checked)
+rc=3

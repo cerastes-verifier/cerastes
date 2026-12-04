@@ -1,0 +1,10 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/a05_ens_unnamed_offset.c", line 5: error #cerastes-unsupported_expression: the application of 'eu' passes a pointer at an offset (`p + c`, `&p[c]`), and the contract of 'eu' holds a `cerastes_forall` (line 4): a function whose contract holds a quantified clause cannot be applied to a pointer at an offset (record 0065 item 10; M8). Apply it to a pointer parameter or variable that equals the offset pointer instead (in a contract `q == p + 1 && eu(q, ...)`; in a `check` or an invariant a pointer variable `q` set to `p + 1`) is not supported by "cerastes verify" (decision 0012)
+  int ok(void)  { int a[4] = {9, 1, 2, 3}; int b[3] = {1, 2, 3}; CERASTES_CHECK(eu(a, b + 1, 3) == -1); return a[0] + b[0]; }
+                                                                                  ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/a05_ens_unnamed_offset.c", line 6: error #cerastes-unsupported_expression: the application of 'eu' passes a pointer at an offset (`p + c`, `&p[c]`), and the contract of 'eu' holds a `cerastes_forall` (line 4): a function whose contract holds a quantified clause cannot be applied to a pointer at an offset (record 0065 item 10; M8). Apply it to a pointer parameter or variable that equals the offset pointer instead (in a contract `q == p + 1 && eu(q, ...)`; in a `check` or an invariant a pointer variable `q` set to `p + 1`) is not supported by "cerastes verify" (decision 0012)
+  int bad(void)  { int a[4] = {9, 1, 2, 3}; int b[3] = {1, 2, 3}; CERASTES_CHECK(eu(a, b + 1, 3) == 9); /*W L6*/ return a[0] + b[0]; }
+                                                                                   ^
+
+2 errors detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/a05_ens_unnamed_offset.c".
+rc=2

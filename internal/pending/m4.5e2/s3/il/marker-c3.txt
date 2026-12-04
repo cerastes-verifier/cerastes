@@ -1,0 +1,30 @@
+# marker rerun at the end of C3 (instance 12; tree = worktree after items 1+2: apply_frame, wf_keep_facts #1 and wf_method #4 built, the callee-side readers GUARDs, the hook removed)
+# tools: build/m4.5e2/il/marker_run.sh (a COPY under build/m4.5e2/il/m/), marker_apply.py (one sub removed: the marker-beside-offset refusal no longer exists in check.cpp), marker_scan.py (the text scan);
+# local, under build/m4.5e2/local-run.lock; every range atom the Builder makes gets the offset 7777, check.cpp's C0a offset rules switched off; the whole self-test corpus (3955 lowering cases) lowered, no Silicon.
+cases holding a range atom: 963.   lowering with an internal error (STOPS): 297.   lowering with no error: 666.
+
+(i) STOPS, by site (a case can name several sites):
+  206  "a range over rows or matrices at an offset reached lowering (record 0065 item 1: row-pointer arithmetic is rejected)"  = the rows backstop (range_atom_value), intended: the encoder never builds it. All 206 cases are the row/matrix corpus (first: e1e2e_rowrange_write_read). Not a settled-by-reading GUARD.
+   91  pf_atom_quants           first site of every callee-side stop (a `pure` function's OWN atom carries the marker: check.cpp refuses that at an offset, the marker run switches the rule off)   [GUARD: pure_sum_definition]
+   91  site_root (a reader of the range atom's base)   reached from pf_atom_quants (the same cases)
+   84  apply_conjuncts          [GUARD, callee `gs`]  (pure_sum_definition)
+   37  wf_keep_facts #2         [GUARD, callee `gs`]  (ctr_total_wf)
+   20  apply_check              [GUARD, callee `gs`]  (pure_check_local_array)
+   19  apply_inv                [GUARD, callee `gs`]  (ctd_sum_param)
+  Every non-rows stop (91 cases) is a callee-side reader of a `pure` function's own atom, with the callee's atom marked: a state check.cpp's rule (record item 1) makes unreachable from the encoder (the rule is off in this run). Each of the five is a GUARD named in lower.cpp, and each is SHOWN without the test hook: e2c0b_pure_apply_conjuncts, e2c0b_pure_apply_check, e2c0b_pure_apply_inv, e2c0b_pure_own_atom_pf_atom_quants, e2c3b4_guard_callee_atom_in_ensures (wf_keep_facts #2; hand-built explicit offsets).
+  REFUTATIONS of "GUARD by reading": NONE. No case stops at entry_snapshots, atom, entry_checks, result_splits, cov_of, leaf_cover_read, given_result_splits' site_root, site_cells, the block_* sites, atom_returns' site_var or range_quant, range_places' first tag, apply_frame, wf_keep_facts #1, wf_method #4, or site_var.
+  (C3-PENDING count after C3: grep -c C3-PENDING src/vir/lower.cpp = 0; the quantifier's and the application's offset ARGUMENT (C4) has no tag yet: nothing reads it.)
+
+(ii) the scan of the emitted text of the 661 cases that lower and whose file was written (5 were not written, see below): marker_scan.py takes every line that names offset_of(F) for a formal F that carries `offset_of(F) + 7777` elsewhere in its file and has no 7777 on the line; templates:
+  ALLOW-LISTED (not an interval of the range atom; the reason):
+   - the pointer's own shape line `F == loc(block_of(F), offset_of(F)) && 0 <= offset_of(F) && offset_of(F) <= len(...)` (requires and ensures; 1672 + 654 lines): the pointer value's own well-formedness
+   - `(F != null && offset_of(F) < len(block_of(F))) ==> len(member(F, k)) == n` and the nested-leaf variants (about 1000 lines): the length facts of the element the pointer value itself points to (WF of a pointer to a structure), not of the range
+   - `ga_*` global-array formals (about 150 lines: `loc(block_of(ga), offset_of(ga) + k)`, `assert !(((offset_of(F) + N) < N) || ...)`): the whole-array atom of a global array (decision 0063 item 7) carries the marker in this run but has no offset (record item 1: a range atom on a global base is refused); the lines are the array's own slots at the user's constant index
+   - value forms `v == loc(block_of(F), offset_of(F) + N)` (e2c1_*): item 7's `p + N` as a value, not an atom
+   - `hvq_..._pre(offset_of(F) + N|v)`: a contract read of the user's own element `a[N]`/`a[v]` (the ghost function at an absolute slot)
+   - fq_caller_neg: the call's marked rows over `offset_of(t__4) + t__6`: the bound offset local `t__6 := 7777` (the call binds the offset to a temp: B2's `x.off = bind(...)`)
+  MISSED CONSUMERS: none found. (A line that reads a range atom's interval start with the plain `offset_of(F)` and no offset would appear as a template with `<= k` / `k <` / `acc(` : none does.)
+  One case has 7777 but no `offset_of(F) + 7777`: e1e2e_gsarr_contract_reads_keys (a global array's keys: the global-array form above).
+
+(iii) 5 lowering cases lower with the marker but the self-test reports an expectation problem and does not write their files, so (ii) did not read them: rngd_callee_keeps, rngd_two_reads_keep_entry, rngd_two_reads_keep_body, rngd_two_reads_eat_entry, rngm_filler_leaves_one. Each expects rows by a message needle containing `p[0..n)` / `p[0..3)`; with the marker the message spells `p[7777..7777 + n)` (item 5), so "found 0 check(s) ... " is the needle, not a missing row. NOT SHOWN (the files are not written): that the rows exist. Their offset-1 versions run in Silicon: e2c3b3_loop_keep_entry_fail, _two_reads_keep_entry_fail, _two_reads_eat_entry_fail, marker_filler_leaves_one_fail.
+(iv) 21 other problems of the run are the self-test's own checks that the marker run switches off (check.cpp's rules, the `range atom has no offset` expectations, the six raw-lowering cases that expect check_program to refuse).

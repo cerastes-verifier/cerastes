@@ -1,0 +1,3 @@
+build/audit-C-c/regen: run 20261204T074746Z-15de031b, 7832 files expected, -j 4
+
+files expected 7832, written 7832, missing 0 (85 s at -j 4)

@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 6.55s:
+  [0] The precondition of method f_hc__1 might not hold. There might be insufficient permission to access loc(block_of(v_q__0), offset_of(v_q__0) + 3).v_int (x3a_k0_low_mut.vpr@183.3--183.715)
+
+rc=1

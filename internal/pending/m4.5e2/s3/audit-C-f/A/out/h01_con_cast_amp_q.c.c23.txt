@@ -1,0 +1,6 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e4/h01_con_cast_amp_q.c", line 5: error #cerastes-unsupported_expression: the address of an element, `&p[e]`, in the pointer argument of a quantifier or of a `pure` function's application, below the argument's own top node (`c ? p + 1 : p`, `*(p + 1)`: only `p + c` and `&p[c]` themselves are the argument: M8, decision 0065 item 10) is not supported by "cerastes verify" (decision 0012)
+  int f(const int *p, const int *q, int n) CERASTES_REQUIRES(cerastes_reads_range(p, n) && 3 <= n && cerastes_forall(nonneg, p, n) && mu(p, (const int *)&q[1], n) == -1) CERASTES_ENSURES(r, cerastes_reads_range(p, n)) { (void)p; (void)q; (void)n; return 0; }
+                                                                                                                                                         ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e4/h01_con_cast_amp_q.c".
+rc=2

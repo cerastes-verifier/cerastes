@@ -1,0 +1,6 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/t09_rowparam_amp.c", line 4: error #cerastes-pure_function: "mr" cannot be read as a pure function: a parameter has a type a contract cannot hold (decision 0062)
+  CERASTES_PURE int mr(const int *a, int (*u)[3], int n) CERASTES_REQUIRES(cerastes_reads_range(a, n) && 1 <= n && cerastes_forall(nonneg, a, n)) { return u != 0 ? a[0] : -1; }
+                    ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/t09_rowparam_amp.c".
+rc=2

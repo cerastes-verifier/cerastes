@@ -1,0 +1,18 @@
+ref e2-j45 46ee349a
+vir rc 0 (11 s local, uptime  07:13:10 up 1 day, 11:49,  2 users,  load average: 1.08, 1.44, 2.84)
+cerastes-vir-selftest: 4081 lowering cases written to build/e2s3-e59/vir, 726 rejection cases checked, 0 problems
+vir vs base: 7476 base files, 0 missing, 0 differ, 686 new files (343 new .vpr)
+rej rc 1 (64 s local)
+changed: tests/memory/negative/reject_range_at_offset.c [c23]
+  - cerastes-unsupported_annotation	10
+  + <verified>	0
+regen rc 0 (52 s local, uptime  07:14:25 up 1 day, 11:50,  2 users,  load average: 20.10, 6.51, 4.45)
+
+files expected 7832, written 7832, missing 0 (37 s at -j 8)
+vprdiff rc 0
+compared 7832 entries (7832 in both): 7832 identical, 0 differences
+
+0 allowed, 0 unexpected
+status lines: 0
+constants: 0 gate-false, 0 lowered-false
+finished

@@ -1,0 +1,10 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e11_amp_row_elem1.c", line 5: error #cerastes-unsupported_annotation: a pointer argument of "mu" that is `p + c`, `p - c` or `&p[c]` (an element's address as the pointer argument of a `pure` function: M4.5e2, Part C, decision 0065 item 10) is not supported by "cerastes verify" (decision 0037)
+  int ok(void)  { int a[4] = {9, 1, 2, 3}; int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; CERASTES_CHECK(mu(a, &m[1][1], 3) == -1); return a[0] + m[0][0]; }
+                                                                                                      ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e11_amp_row_elem1.c", line 6: error #cerastes-unsupported_annotation: a pointer argument of "mu" that is `p + c`, `p - c` or `&p[c]` (an element's address as the pointer argument of a `pure` function: M4.5e2, Part C, decision 0065 item 10) is not supported by "cerastes verify" (decision 0037)
+  int bad(void)  { int a[4] = {9, 1, 2, 3}; int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; CERASTES_CHECK(mu(a, &m[1][1], 3) == 9); /*W L6*/ return a[0] + m[0][0]; }
+                                                                                                       ^
+
+2 errors detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e11_amp_row_elem1.c".
+rc=2

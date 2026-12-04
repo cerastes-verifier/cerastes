@@ -1,0 +1,27 @@
+audit C-f ledger (snapshot refs/tmp/e2-j45 = 46ee349a; binary build/cerastes of the session worktree, sha256 fd35b586... at start and end (binary.sha256); src identical to the audit worktree's at
+the start; at the end src/viper/selftest_cases43.inc of the session worktree had been edited (08:12, two lowering cases removed) and build/cerastes-vir-selftest rebuilt (08:13): outside the snapshot;
+base = the main checkout's build/cerastes of 2026-12-03 09:11 (aeffe16c, sha256 2b7a4518...); both trees' silicon.jar and z3 have one sha256 each; every probe file is under this directory)
+tools: run.sh (full run: out/ or base-out/, kept Viper vpr/ or base-vpr/, one line per run in results.txt), batch.sh, batchm.sh, queue-*.sh,
+  runA.sh (classification pass: BOTH binaries, both modes, --timeout=2: a rejection prints as in a full run, an accepted program's Viper is kept: A/out, A/base-out, A/vpr, A/base-vpr),
+  cmpA.py -> tableA.txt (base against now per probe and mode: class, diagnostics, Viper identity),
+  runV.sh (round C-e's long probes b, n, p on e2-j45 with --timeout=2: whole output or kept Viper against C-e's) -> table-V.txt,
+  table.py -> table-rerun.txt (x, h, d, w full reruns against C-e's outputs), table-item2.txt (every class Q file and every h-probe: C-e outcome, now, whole output identical),
+  count.py (new-text errors against application lines), twins.py -> table-twins.txt (ok + wrong twin full runs on e2-j45), table-ok.txt (the `ok` function alone, both binaries, both modes),
+  clausecheck.py (no instantiated quantifier holds the unnamed argument), gen.py/gen2.py/gen3.py (probe sources e/, e2/, z/, e3/; e4/ written inline), ok/ and e3ok/ (the `ok` function alone),
+  read/ (sources of aeffe16c, e2-j44 and e2-j45 extracted with git show, for reading)
+FINDING F1 (a program the base verified that is now rejected; fail closed): an array's decay or an element's address under a WRITTEN CAST for the UNNAMED pointer parameter of a callee with a
+  quantified clause, in a check, a loop invariant and a do-once invariant: e2/f01 (const int *)b, f02 (int *)b, f20 (loop invariant), e3/g01 (const int *)s.a, g02 static local array, g03 global
+  array in main, g04 (const int *)v[1].a, g05 (int **)pa, g06 static_cast<const int *>(b), g07, g08 (const int *)&b[1], g10 (const int *)a, g11 double cast, g13 (clause only in the ensures),
+  g17 (do-once invariant), e4/h14, h15: the base accepts (A/base-vpr) and verifies (base-out/: f01, f02, f20, g01, g08 with the wrong twin failing at its line only; e3ok/*_ok exit 0, g02 with the
+  probe's own overflow only); e2-j45 rejects each with the new text (A/out).  Controls: g12 (callee without a quantified clause) and g14 (a pointer variable under a cast) accepted by both with
+  identical Viper; g15 (the NAMED parameter under a cast), g09 (cast of b + 1) and the contract forms e4/h01, h02, h06, h12 rejected by both
+item 1(b), rows: tableA.txt: 184 files, 367 file/mode pairs: 117 accepted by both with byte-identical Viper, 215 rejected by both, 33 accepted by the base and rejected now (F1's 17 files),
+  2 rejected by the base and accepted now (k02: a callee WITHOUT a quantified clause at b + 1, Part C)
+item 1(a): e/a01..a15 (clause only in the ensures), e3/g13
+item 2: table-item2.txt (class Q 200 runs exit 2, whole output identical to C-e's; h-probes 209 runs identical), table-rerun.txt (x, h, d, w), table-V.txt (b, n, p), d/d10t (d10 with --timeout=850)
+item 3: z/ and e3/z11..z13 (the route through a callee's requires that applies another callee: closed at the definition, both binaries); clausecheck.py; e4/h07 (a conditional of element addresses)
+exit 3: N1 (b5c, x07n, x07x, w5) and the older call-binding error (p/: c_array, c_derived, c_second, q01, q02, q06, q11, q14): whole output identical to C-e's; Silicon timeouts at 300 s: d10 (both
+  modes, under the load of the session's timed test run; d10t: exit 1 at the check), base a04 c23 (same load; rerun: exit 1 at L6), e28's wrong twin (both modes, and on the base binary in c23;
+  e28t with --timeout=850: see results.txt); the guard's text in no output
+self-test (07:58, the binary of 07:07): selftest.log (4081 lowering cases, 726 rejection cases, 0 problems), selftest-vs-base.txt (the base's 7,476 files identical, 686 new); against C-e's vir/:
+  8 files only now (the four e2c4b_unnamed_row_* cases with their maps), none differ

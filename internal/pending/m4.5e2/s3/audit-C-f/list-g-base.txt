@@ -1,0 +1,14 @@
+e3ok/g01_member_array_cast_ok.c
+e3ok/g02_static_array_cast_ok.c
+e3ok/g03_global_array_cast_ok.c
+e3ok/g04_elem_member_array_cast_ok.c
+e3ok/g05_ptr_array_cast_ok.c
+e3ok/g06_static_cast_ok.cpp
+e3ok/g07_array_cast_paren_ok.c
+e3ok/g08_cast_amp_elem_ok.c
+e3ok/g10_array_cast_same_ok.c
+e3ok/g11_double_cast_ok.c
+e3ok/g13_ens_array_cast_ok.c
+e3ok/g17_array_cast_once_ok.c
+e3/g08_cast_amp_elem.c
+e3/g01_member_array_cast.c

@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 7.07s:
+  [0] Assert might fail. There might be insufficient permission to access loc(member(loc(member(loc(block_of(t__0), k), 0), 0), 0), 0).v_int (x3b1_low.vpr@235.10--235.1163)
+
+rc=1

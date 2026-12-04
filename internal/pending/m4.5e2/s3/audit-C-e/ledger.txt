@@ -1,0 +1,18 @@
+audit C-e ledger (snapshot refs/tmp/e2-j44 = 174741ea; binary build/cerastes sha256 fe586264... at start and end; src identical to the audit worktree's; probes under this directory;
+outputs out/<file>.<mode>.txt (last line rc=N), base-out/ = the main checkout's binary of 2026-12-03 09:11 (sha256 2b7a4518...), one line per run in results.txt: 697 runs, 615 on e2-j44, 82 on the base binary)
+tools: run.sh, batch.sh, table.py (before/now table), classify.py (class Q/N from the source), count.py (new-text errors against applications), repro.sh (self-test, rejection record, regeneration), gen*.py (the new probe sources)
+reruns: x/ = round C-d's 123 x-probes, b/ = round C-c's 29 b-probes (copies); table: python3 table.py x b
+  class Q (a quantified callee applied at an offset-looking argument; 100 files, 200 runs): exit 2 in 200; before: 36 exit 3 (C-d's F1 and F2), 14 exit 0, 46 exit 1, 104 exit 2
+  class N (52 files, 104 runs): 100 same exit status; 3 without an earlier run; b3_apply_inv c++20 143 -> 3 (both timeouts)
+  N1: b5c (against C-c's e2-j42 output: no e2-j43 output exists), x07n, x07x (against C-d's): byte-identical after the directory name
+exit 3 on e2-j44 (33 runs): 9 Silicon timeouts (b3_apply_inv, b3s_n_ok, b3s_n_w0_ok, b3z_n_ok as in C-c; n/n03 c23 under load, right at 215 s as n/n03t); 8 N1 (b5c, x07n, x07x, w/w5: byte-identical at the base);
+  16 "the pointer a quantified read subscripts is not a variable (a call binds it to a local)" (the orchestrator's addendum): p/c_array, c_derived, q01, q02, q06, q14 byte-identical at the base; p/c_second, q11 need `q == p + 1` (the base rejects it)
+  the new guard's text ("instantiated at an application") in no output
+FINDING (item 4): d/d03, d05, d09, d12, d13 (a matrix row, `m[1]`, `m[0]`, `c[1][0]`, `gm[1]`, for a pointer parameter the callee's atoms and quantifier do not name; a callee with a quantified clause; check or loop invariant):
+  the base VERIFIES them (d10 = wrong twin fails at the base), e2-j44 rejects them with the new text; d11 (no quantified clause) unchanged; d01, d02, d07 (`&a[1]`, `&p[1]`, `&q[1]`) and d08 were rejected at the base
+workarounds: w/w1 (contract, callers), w/w2, w/w4 (check), w/w3, w/w6 (invariant), b/b6a: right verdicts; p/q10 verifies, p/q11 (its caller passes a + 1) exit 3 (older), p/q12 (a variable) fine; w/w5 (check, clause with an unindexed read) = N1
+decisive routes: n/n01, n02 (a call at an offset of a function whose contract applies a quantified callee to bare formals), n/n03..n06 (a callee without a quantified clause that applies one in its body, at an offset): right verdicts
+hunt: h/ (python3 table.py h i1): every offset shape exits 2 with one error; other shapes are refused by the encoder ("below the argument's own top node") or by older rules; h05a, h05b, h05d, h05e (pointer variables), h09a, h09b (an integer argument holding an offset pointer): right verdicts
+texts: v/ (element atom: "the index of an element permission atom", range atom: "the offset of a range permission atom")
+reproduced: repro.done (self-test 4077/717/0; the base's 7476 files identical, 678 new; against C-d's e2-j43 files: 10 missing = the five removed cases, 0 differ, 0 new;
+  regeneration 8048 of 8048, against C-d's: 8034 of 8042 common entries identical, 16 differences all in 8 session test files absent from main and deleted or edited during this round; rejection record 2792 runs, 4445 lines, no changed or removed line, 6 added runs in 4 new session files, no header mismatch)

@@ -1,0 +1,6 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e3/z13_memfree_h_direct_row.c", line 4: error #cerastes-unsupported_annotation: a quantifier whose function reads no element at an index that names the quantified variable as `i`, `i + c` or `i - c` (M8: a body with no such read states nothing about memory) (decision 0061 item 3) is not supported by "cerastes verify" (decision 0037)
+  CERASTES_PURE int hz(const int *u, int n) CERASTES_REQUIRES(1 <= n && cerastes_forall(pz, u, n)) { return n; }
+                                                                                       ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e3/z13_memfree_h_direct_row.c".
+rc=2

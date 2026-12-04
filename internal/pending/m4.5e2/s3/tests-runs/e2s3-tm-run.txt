@@ -1,0 +1,436 @@
+ 04:26:01 up 1 day,  9:02,  2 users,  load average: 16.49, 8.79, 6.16
+ 04:26:21 up 1 day,  9:02,  2 users,  load average: 15.57, 9.09, 6.32
+build/vpr: run 20261204T092622Z-ec6a5129, 218 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  doc/modules/ROOT/examples/memory/element_atom.c [c23]
+PASS  doc/modules/ROOT/examples/memory/element_atom.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/element_atom.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/element_atom.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/element_atom.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/element_atom.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/pointer_arithmetic_contract.c [c23]
+PASS  doc/modules/ROOT/examples/memory/pointer_arithmetic_contract.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/pointer_arithmetic_contract.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/pointer_arithmetic_contract.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/pointer_arithmetic_contract.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/pointer_arithmetic_contract.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/pointer_arithmetic_contract_error.c [c23]
+PASS  doc/modules/ROOT/examples/memory/pointer_arithmetic_contract_error.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/pointer_order_statement_error.c [c23]
+PASS  doc/modules/ROOT/examples/memory/pointer_order_statement_error.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/range_offset.c [c23]
+PASS  doc/modules/ROOT/examples/memory/range_offset.c [c++20]
+PASS  doc/modules/ROOT/examples/memory/range_offset.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/range_offset.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/range_offset.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/memory/range_offset.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/memory/range_offset_error.c [c23]
+PASS  doc/modules/ROOT/examples/memory/range_offset_error.c [c++20]
+PASS  tests/memory/negative/array_rows_reject_forms.c [c23]
+PASS  tests/memory/negative/array_rows_reject_forms.c [c++20]
+PASS  tests/memory/negative/array_struct_reject_loop_pointer.c [c23]
+PASS  tests/memory/negative/array_struct_reject_loop_pointer.c [c++20]
+PASS  tests/memory/negative/global_array_reject_expressions.c [c23]
+PASS  tests/memory/negative/global_array_reject_expressions.c [c++20]
+PASS  tests/memory/negative/ptr_spec_apply_noread_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_apply_noread_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_apply_offset_check_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_apply_offset_check_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_apply_offset_quant_caller_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_apply_offset_quant_caller_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_apply_offset_quant_check_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_apply_offset_quant_check_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_apply_offset_quant_contract_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_apply_offset_quant_contract_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_argument_constant_first_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_argument_constant_first_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_check_add_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_check_add_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_check_offset_apply_bounds_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_check_offset_apply_bounds_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_check_offset_apply_flag_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_check_offset_apply_flag_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_check_offset_apply_frame_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_check_offset_apply_frame_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_check_offset_apply_value_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_check_offset_apply_value_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_check_offset_forall_bounds_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_check_offset_forall_bounds_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_check_offset_forall_flag_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_check_offset_forall_flag_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_check_offset_forall_frame_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_check_offset_forall_frame_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_check_offset_forall_value_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_check_offset_forall_value_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_diff_compare_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_diff_compare_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_diff_no_order.c [c23]
+PASS  tests/memory/negative/ptr_spec_diff_no_order.c [c++20]
+PASS  tests/memory/negative/ptr_spec_diff_operations_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_diff_operations_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_diff_unsigned_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_diff_unsigned_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_diff_value_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_diff_value_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_elem_atom_caller_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_elem_atom_caller_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_elem_atom_other_element_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_elem_atom_other_element_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_elem_atom_zero_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_elem_atom_zero_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_ens_offset_forall_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_ens_offset_forall_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_forall_addr_deref_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_forall_offset_caller_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_forall_offset_caller_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_forall_offset_check_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_forall_offset_check_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_forall_offset_index_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_forall_offset_index_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_forall_two_args_caller_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_forall_two_args_caller_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_forall_two_args_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_forall_two_args_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_global_const_offset_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_global_const_offset_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_invariant_preserved_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_invariant_preserved_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_invariant_unbounded_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_invariant_unbounded_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_loop_offset_apply_frame_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_loop_offset_apply_frame_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_loop_offset_apply_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_loop_offset_apply_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_loop_offset_forall_frame_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_loop_offset_forall_frame_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_loop_offset_forall_param_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_loop_offset_forall_param_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_loop_offset_forall_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_loop_offset_forall_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_offset_struct_addr_bound_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_offset_struct_addr_bound_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_offset_struct_range_short_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_offset_struct_range_short_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_order_check_no_leak_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_order_check_no_leak_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_order_do_once_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_order_do_once_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_order_members_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_order_members_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_order_negation_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_order_negation_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_offset_block_freed_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_block_freed_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_offset_block_one_object_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_block_one_object_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_offset_block_result_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_block_result_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_offset_bool_short_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_bool_short_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_offset_caller_short_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_caller_short_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_offset_enumerator_c_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_folded_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_folded_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_offset_loop_below_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_loop_below_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_offset_loop_high_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_loop_high_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_offset_loop_invariant_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_loop_invariant_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_offset_markers_partial_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_markers_partial_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_offset_markers_read_below_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_markers_read_below_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_offset_markers_ref_read_first_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_markers_ref_read_first_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_offset_neg_k_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_neg_k_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_offset_read_below_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_read_below_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_offset_write_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_offset_write_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_range_result_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_range_result_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_addr_value_positions.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_addr_value_positions.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_apply_unindexed_read.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_apply_unindexed_read.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_argument_variable_offset.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_argument_variable_offset.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_diff_operands.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_diff_operands.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_diff_qualifiers.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_diff_qualifiers.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_elem_forms.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_elem_forms.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_enumerator_offset.cpp [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_forall_addr_deref.cpp [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_global_null_c.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_local_array_pairs.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_local_array_pairs.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_member_via_arith.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_member_via_arith.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_negative_constants.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_negative_constants.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_negative_constants_enumerator.cpp [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_negative_constants_folded.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_negative_constants_folded.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_negative_constants_shifts.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_negative_constants_shifts.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_negative_constants_unsigned.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_negative_constants_unsigned.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_new_forms.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_new_forms.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_owning_n_offset.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_owning_n_offset.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_partner_offsets.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_partner_offsets.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_partner_respelled_long.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_partner_respelled_long.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_positive_constants_unknown.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_positive_constants_unknown.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_pure_forms.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_pure_forms.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_pure_own_contract.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_pure_own_contract.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_quantifier_bases.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_quantifier_bases.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_range_forms.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_range_forms.c [c++20]
+PASS  tests/memory/negative/ptr_spec_reject_static_pairs.c [c23]
+PASS  tests/memory/negative/ptr_spec_reject_static_pairs.c [c++20]
+PASS  tests/memory/negative/ptr_spec_result_add_bound_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_result_add_bound_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_result_add_caller_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_result_add_caller_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_result_add_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_result_add_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_second_pointer_value_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_second_pointer_value_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_static_neighbours_vars_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_static_neighbours_vars_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_static_neighbours_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_static_neighbours_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_struct_values_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_struct_values_wrong.c [c++20]
+PASS  tests/memory/negative/ptr_spec_wf_ties_wrong.c [c23]
+PASS  tests/memory/negative/ptr_spec_wf_ties_wrong.c [c++20]
+PASS  tests/memory/negative/range_struct_reject_later.c [c23]
+PASS  tests/memory/negative/range_struct_reject_later.c [c++20]
+PASS  tests/memory/ptr_spec_apply_noread.c [c23]
+PASS  tests/memory/ptr_spec_apply_noread.c [c++20]
+PASS  tests/memory/ptr_spec_apply_noread.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_apply_noread.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_apply_noread.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_apply_noread.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_apply_offset_quant.c [c23]
+PASS  tests/memory/ptr_spec_apply_offset_quant.c [c++20]
+PASS  tests/memory/ptr_spec_apply_offset_quant.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_apply_offset_quant.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_apply_offset_quant.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_apply_offset_quant.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_argument_constant_first.c [c23]
+PASS  tests/memory/ptr_spec_argument_constant_first.c [c++20]
+PASS  tests/memory/ptr_spec_argument_constant_first.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_argument_constant_first.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_argument_constant_first.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_argument_constant_first.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_check_add.c [c23]
+PASS  tests/memory/ptr_spec_check_add.c [c++20]
+PASS  tests/memory/ptr_spec_check_add.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_check_add.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_check_add.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_check_add.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_check_base_offsets.c [c23]
+PASS  tests/memory/ptr_spec_check_base_offsets.c [c++20]
+PASS  tests/memory/ptr_spec_check_base_offsets.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_check_base_offsets.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_check_base_offsets.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_check_base_offsets.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_check_offset_apply.c [c23]
+PASS  tests/memory/ptr_spec_check_offset_apply.c [c++20]
+PASS  tests/memory/ptr_spec_check_offset_apply.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_check_offset_apply.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_check_offset_apply.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_check_offset_apply.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_check_offset_forall.c [c23]
+PASS  tests/memory/ptr_spec_check_offset_forall.c [c++20]
+PASS  tests/memory/ptr_spec_check_offset_forall.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_check_offset_forall.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_check_offset_forall.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_check_offset_forall.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_diff_compare.c [c23]
+PASS  tests/memory/ptr_spec_diff_compare.c [c++20]
+PASS  tests/memory/ptr_spec_diff_compare.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_diff_compare.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_diff_compare.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_diff_compare.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_diff_operations.c [c23]
+PASS  tests/memory/ptr_spec_diff_operations.c [c++20]
+PASS  tests/memory/ptr_spec_diff_operations.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_diff_operations.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_diff_operations.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_diff_operations.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_elem_atom_get_set.c [c23]
+PASS  tests/memory/ptr_spec_elem_atom_get_set.c [c++20]
+PASS  tests/memory/ptr_spec_elem_atom_get_set.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_elem_atom_get_set.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_elem_atom_get_set.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_elem_atom_get_set.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_elem_atom_zero.c [c23]
+PASS  tests/memory/ptr_spec_elem_atom_zero.c [c++20]
+PASS  tests/memory/ptr_spec_elem_atom_zero.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_elem_atom_zero.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_elem_atom_zero.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_elem_atom_zero.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_ens_offset_forall.c [c23]
+PASS  tests/memory/ptr_spec_ens_offset_forall.c [c++20]
+PASS  tests/memory/ptr_spec_ens_offset_forall.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_ens_offset_forall.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_ens_offset_forall.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_ens_offset_forall.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_forall_addr_deref.c [c23]
+PASS  tests/memory/ptr_spec_forall_addr_deref.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_forall_addr_deref.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_forall_offset_args.c [c23]
+PASS  tests/memory/ptr_spec_forall_offset_args.c [c++20]
+PASS  tests/memory/ptr_spec_forall_offset_args.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_forall_offset_args.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_forall_offset_args.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_forall_offset_args.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_forall_two_args_one_root.c [c23]
+PASS  tests/memory/ptr_spec_forall_two_args_one_root.c [c++20]
+PASS  tests/memory/ptr_spec_forall_two_args_one_root.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_forall_two_args_one_root.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_forall_two_args_one_root.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_forall_two_args_one_root.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_global_const_offset.c [c23]
+PASS  tests/memory/ptr_spec_global_const_offset.c [c++20]
+PASS  tests/memory/ptr_spec_global_const_offset.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_global_const_offset.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_global_const_offset.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_global_const_offset.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_invariant_walk.c [c23]
+PASS  tests/memory/ptr_spec_invariant_walk.c [c++20]
+PASS  tests/memory/ptr_spec_invariant_walk.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_invariant_walk.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_invariant_walk.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_invariant_walk.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_loop_offset_apply.c [c23]
+PASS  tests/memory/ptr_spec_loop_offset_apply.c [c++20]
+PASS  tests/memory/ptr_spec_loop_offset_apply.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_loop_offset_apply.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_loop_offset_apply.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_loop_offset_apply.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_loop_offset_forall.c [c23]
+PASS  tests/memory/ptr_spec_loop_offset_forall.c [c++20]
+PASS  tests/memory/ptr_spec_loop_offset_forall.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_loop_offset_forall.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_loop_offset_forall.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_loop_offset_forall.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_offset_struct.c [c23]
+PASS  tests/memory/ptr_spec_offset_struct.c [c++20]
+PASS  tests/memory/ptr_spec_offset_struct.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_offset_struct.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_offset_struct.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_offset_struct.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_order_do_once.c [c23]
+PASS  tests/memory/ptr_spec_order_do_once.c [c++20]
+PASS  tests/memory/ptr_spec_order_do_once.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_order_do_once.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_order_do_once.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_order_do_once.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_order_statement.c [c23]
+PASS  tests/memory/ptr_spec_order_statement.c [c++20]
+PASS  tests/memory/ptr_spec_order_statement.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_order_statement.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_order_statement.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_order_statement.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_range_offset_block.c [c23]
+PASS  tests/memory/ptr_spec_range_offset_block.c [c++20]
+PASS  tests/memory/ptr_spec_range_offset_block.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_range_offset_block.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_range_offset_block.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_range_offset_block.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_range_offset_bool.c [c23]
+PASS  tests/memory/ptr_spec_range_offset_bool.c [c++20]
+PASS  tests/memory/ptr_spec_range_offset_bool.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_range_offset_bool.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_range_offset_bool.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_range_offset_bool.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_range_offset_enumerator_c.c [c23]
+PASS  tests/memory/ptr_spec_range_offset_enumerator_c.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_range_offset_enumerator_c.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_range_offset_folded.c [c23]
+PASS  tests/memory/ptr_spec_range_offset_folded.c [c++20]
+PASS  tests/memory/ptr_spec_range_offset_folded.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_range_offset_folded.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_range_offset_folded.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_range_offset_folded.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_range_offset_get_set.c [c23]
+PASS  tests/memory/ptr_spec_range_offset_get_set.c [c++20]
+PASS  tests/memory/ptr_spec_range_offset_get_set.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_range_offset_get_set.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_range_offset_get_set.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_range_offset_get_set.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_range_offset_loop.c [c23]
+PASS  tests/memory/ptr_spec_range_offset_loop.c [c++20]
+PASS  tests/memory/ptr_spec_range_offset_loop.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_range_offset_loop.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_range_offset_loop.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_range_offset_loop.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_range_offset_markers.c [c23]
+PASS  tests/memory/ptr_spec_range_offset_markers.c [c++20]
+PASS  tests/memory/ptr_spec_range_offset_markers.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_range_offset_markers.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_range_offset_markers.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_range_offset_markers.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_range_offset_var.c [c23]
+PASS  tests/memory/ptr_spec_range_offset_var.c [c++20]
+PASS  tests/memory/ptr_spec_range_offset_var.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_range_offset_var.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_range_offset_var.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_range_offset_var.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_result_add.c [c23]
+PASS  tests/memory/ptr_spec_result_add.c [c++20]
+PASS  tests/memory/ptr_spec_result_add.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_result_add.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_result_add.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_result_add.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_result_order.c [c23]
+PASS  tests/memory/ptr_spec_result_order.c [c++20]
+PASS  tests/memory/ptr_spec_result_order.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_result_order.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_result_order.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_result_order.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_second_pointer_value.c [c23]
+PASS  tests/memory/ptr_spec_second_pointer_value.c [c++20]
+PASS  tests/memory/ptr_spec_second_pointer_value.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_second_pointer_value.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_second_pointer_value.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_second_pointer_value.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_static_neighbours.c [c23]
+PASS  tests/memory/ptr_spec_static_neighbours.c [c++20]
+PASS  tests/memory/ptr_spec_static_neighbours.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_static_neighbours.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_static_neighbours.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_static_neighbours.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_struct_values.c [c23]
+PASS  tests/memory/ptr_spec_struct_values.c [c++20]
+PASS  tests/memory/ptr_spec_struct_values.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_struct_values.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_struct_values.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_struct_values.c [c++20] native-ok: GCC
+PASS  tests/memory/ptr_spec_wf_ties.c [c23]
+PASS  tests/memory/ptr_spec_wf_ties.c [c++20]
+PASS  tests/memory/ptr_spec_wf_ties.c [c23] native-ok: clang
+PASS  tests/memory/ptr_spec_wf_ties.c [c23] native-ok: GCC
+PASS  tests/memory/ptr_spec_wf_ties.c [c++20] native-ok: clang
+PASS  tests/memory/ptr_spec_wf_ties.c [c++20] native-ok: GCC
+
+430 passed, 0 failed, 0 skipped, native-ok runs: clang 76, GCC 76
+ 04:38:08 up 1 day,  9:14,  2 users,  load average: 40.25, 39.33, 25.26

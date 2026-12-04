@@ -1,0 +1,410 @@
+file | mode | class | C-e (j44) | now (j45) | whole output | diagnostics now
+b4_apply_quant.c | c++20 | Q | 2 | 2 | same | L5,6,8,10,11,12,14,16,18,21 NEW
+b4_apply_quant.c | c23 | Q | 2 | 2 | same | L5,6,8,10,11,12,14,16,18,21 NEW
+b5a.c | c++20 | Q | 2 | 2 | same | L5 NEW
+b5a.c | c23 | Q | 2 | 2 | same | L5 NEW
+b5b.c | c++20 | Q | 2 | 2 | same | L5 NEW
+b5b.c | c23 | Q | 2 | 2 | same | L5 NEW
+b5d.c | c++20 | Q | 2 | 2 | same | L6 NEW
+b5d.c | c23 | Q | 2 | 2 | same | L6 NEW
+b5f.c | c++20 | Q | 2 | 2 | same | L5,6 NEW
+b5f.c | c23 | Q | 2 | 2 | same | L5,6 NEW
+b6b.c | c++20 | Q | 2 | 2 | same | L5 NEW
+b6b.c | c23 | Q | 2 | 2 | same | L5 NEW
+b6c.c | c++20 | Q | 2 | 2 | same | L5 NEW
+b6c.c | c23 | Q | 2 | 2 | same | L5 NEW
+h01_cond_chk.c | c++20 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+h01_cond_chk.c | c23 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+h01_cond_con.c | c++20 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+h01_cond_con.c | c23 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+h01b_cond_same_chk.c | c++20 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+h01b_cond_same_chk.c | c23 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+h01b_cond_same_con.c | c++20 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+h01b_cond_same_con.c | c23 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+h02_cast_chk.c | c++20 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+h02_cast_chk.c | c23 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+h02_cast_con.c | c++20 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+h02_cast_con.c | c23 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+h02b_cast_void_chk.c | c++20 | - | 2 | 2 | same | L5 a conversion to or from a pointer type is not supported by "; L5 type "void * (a pointer to void)" is not supported by "ceras
+h02b_cast_void_chk.c | c23 | - | 2 | 2 | same | L5 a conversion to or from a pointer type is not supported by "; L5 type "void * (a pointer to void)" is not supported by "ceras
+h02b_cast_void_con.c | c++20 | - | 2 | 2 | same | L5 a conversion to or from a pointer type is not supported by "; L5 type "const void * (a pointer to void)" is not supported by
+h02b_cast_void_con.c | c23 | - | 2 | 2 | same | L5 a conversion to or from a pointer type is not supported by "; L5 type "const void * (a pointer to void)" is not supported by
+h03_paren_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+h03_paren_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+h03_paren_con.c | c++20 | - | 2 | 2 | same | L5 NEW
+h03_paren_con.c | c23 | - | 2 | 2 | same | L5 NEW
+h04_comma_chk.c | c++20 | - | 2 | 2 | same | L5 the comma operator in an annotation, or in an expression the
+h04_comma_chk.c | c23 | - | 2 | 2 | same | L5 the comma operator in an annotation, or in an expression the
+h04_comma_con.c | c++20 | - | 2 | 2 | same | L5 the comma operator in an annotation, or in an expression the
+h04_comma_con.c | c23 | - | 2 | 2 | same | L5 the comma operator in an annotation, or in an expression the
+h04b_comma_void_chk.c | c++20 | - | 2 | 2 | same | L5 the comma operator in an annotation, or in an expression the
+h04b_comma_void_chk.c | c23 | - | 2 | 2 | same | L5 the comma operator in an annotation, or in an expression the
+h04b_comma_void_con.c | c++20 | - | 2 | 2 | same | L5 the comma operator in an annotation, or in an expression the
+h04b_comma_void_con.c | c23 | - | 2 | 2 | same | L5 the comma operator in an annotation, or in an expression the
+h05a_const_ptr_local_chk.c | c++20 | - | 1 | 1 | same | L6 check
+h05a_const_ptr_local_chk.c | c23 | - | 1 | 1 | same | L6 check
+h05b_global_const_ptr_chk.c | c++20 | - | 1 | 1 | same | L6 precondition
+h05b_global_const_ptr_chk.c | c23 | - | 1 | 1 | same | L6 precondition
+h05c_file_const_ptr_chk.c | c++20 | - | 2 | 2 | same | L6 type "const int * (a pointer global variable)" is not suppor
+h05c_file_const_ptr_chk.c | c23 | - | 2 | 2 | same | L6 type "const int * (a pointer global variable)" is not suppor
+h05d_constexpr_ptr.cpp | c++20 | - | 1 | 1 | same | L6 precondition
+h05e_param_reassigned_chk.c | c++20 | - | 1 | 1 | same | L6 permission; L6 precondition
+h05e_param_reassigned_chk.c | c23 | - | 1 | 1 | same | L6 permission; L6 precondition
+h06_lambda_forall.cpp | c++20 | - | 2 | 2 | same | L3 "cerastes::forall" with a lambda (the lambda form of a quant; L4 an `ensures` `reads_range(p, n)` with no "reads_range" of th
+h06b_lambda_forall_chk.cpp | c++20 | - | 2 | 2 | same | L3 "cerastes::forall" with a lambda (the lambda form of a quant
+h07a_member_elem_chk.c | c++20 | - | 2 | 2 | same | L6 an element's address as the pointer argument of "mn" over so
+h07a_member_elem_chk.c | c23 | - | 2 | 2 | same | L6 an element's address as the pointer argument of "mn" over so
+h07b_member_plus_chk.c | c++20 | - | 2 | 2 | same | L6 an element's address as the pointer argument of "mn" over so
+h07b_member_plus_chk.c | c23 | - | 2 | 2 | same | L6 an element's address as the pointer argument of "mn" over so
+h07c_member_bare_chk.c | c++20 | - | 2 | 2 | same | L6 an argument of "mn" of the array member `s.a` (a member as t; L7 an argument of "mn" of the array member `s.a` (a member as t
+h07c_member_bare_chk.c | c23 | - | 2 | 2 | same | L6 an argument of "mn" of the array member `s.a` (a member as t; L7 an argument of "mn" of the array member `s.a` (a member as t
+h07d_elem_member_chk.c | c++20 | - | 2 | 2 | same | L6 a pointer argument of "mn", which reads through it, that is ; L7 a pointer argument of "mn", which reads through it, that is
+h07d_elem_member_chk.c | c23 | - | 2 | 2 | same | L6 a pointer argument of "mn", which reads through it, that is ; L7 a pointer argument of "mn", which reads through it, that is
+h08a_row_chk.c | c++20 | - | 2 | 2 | same | L5 a pointer argument of "mn", which reads through it, that is ; L6 a pointer argument of "mn", which reads through it, that is
+h08a_row_chk.c | c23 | - | 2 | 2 | same | L5 a pointer argument of "mn", which reads through it, that is ; L6 a pointer argument of "mn", which reads through it, that is
+h08b_row0_chk.c | c++20 | - | 2 | 2 | same | L5 a pointer argument of "mn", which reads through it, that is ; L6 a pointer argument of "mn", which reads through it, that is
+h08b_row0_chk.c | c23 | - | 2 | 2 | same | L5 a pointer argument of "mn", which reads through it, that is ; L6 a pointer argument of "mn", which reads through it, that is
+h08c_row_elem_chk.c | c++20 | - | 2 | 2 | same | L5 an element's address as the pointer argument of "mn" over so
+h08c_row_elem_chk.c | c23 | - | 2 | 2 | same | L5 an element's address as the pointer argument of "mn" over so
+h08d_star_m_chk.c | c++20 | - | 2 | 2 | same | L5 an array used as a pointer that is not a named array (a stri
+h08d_star_m_chk.c | c23 | - | 2 | 2 | same | L5 an array used as a pointer that is not a named array (a stri
+h09a_int_arg_chk.c | c++20 | - | 1 | 1 | same | L6 precondition
+h09a_int_arg_chk.c | c23 | - | 1 | 1 | same | L6 precondition
+h09b_int_arg_con.c | c++20 | - | 1 | 1 | same | L6 precondition
+h09b_int_arg_con.c | c23 | - | 1 | 1 | same | L6 precondition
+h09c_diff_arg_chk.c | c++20 | - | 2 | 2 | same | L5 a difference of pointers, `p - q`, of two addresses inside o; L6 a difference of pointers, `p - q`, of two addresses inside o
+h09c_diff_arg_chk.c | c23 | - | 2 | 2 | same | L5 a difference of pointers, `p - q`, of two addresses inside o; L6 a difference of pointers, `p - q`, of two addresses inside o
+h10a_arg_of_app_chk.c | c++20 | - | 2 | 2 | same | L6 NEW
+h10a_arg_of_app_chk.c | c23 | - | 2 | 2 | same | L6 NEW
+h10a_arg_of_app_con.c | c++20 | - | 2 | 2 | same | L6 NEW
+h10a_arg_of_app_con.c | c23 | - | 2 | 2 | same | L6 NEW
+h10b_trailing_arg_con.c | c++20 | - | 2 | 2 | same | L6 a call of "mn" in a position that must read no memory (the c
+h10b_trailing_arg_con.c | c23 | - | 2 | 2 | same | L6 a call of "mn" in a position that must read no memory (the c
+h10c_cond_arm_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+h10c_cond_arm_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+h10c_cond_arm_con.c | c++20 | - | 2 | 2 | same | L5 NEW
+h10c_cond_arm_con.c | c23 | - | 2 | 2 | same | L5 NEW
+h10d_or_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+h10d_or_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+h10d_or_con.c | c++20 | - | 2 | 2 | same | L5 NEW
+h10d_or_con.c | c23 | - | 2 | 2 | same | L5 NEW
+h10e_not_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+h10e_not_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+h10e_not_con.c | c++20 | - | 2 | 2 | same | L5 NEW
+h10e_not_con.c | c23 | - | 2 | 2 | same | L5 NEW
+h10f_old_ens.c | c++20 | - | 2 | 2 | same | L5 expression must be an lvalue or a function designator
+h10f_old_ens.c | c23 | - | 2 | 2 | same | L5 expression must be an lvalue or a function designator
+h10g_decreases.c | c++20 | - | 2 | 2 | same | L5 a call of "mn" in a `decreases` (a measure applies no functi
+h10g_decreases.c | c23 | - | 2 | 2 | same | L5 a call of "mn" in a `decreases` (a measure applies no functi
+h10h_pure_body.c | c++20 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in a `pure` function's body or i; L6 an `ensures` `reads_range(p, n)` with no "reads_range" of th
+h10h_pure_body.c | c23 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in a `pure` function's body or i; L6 an `ensures` `reads_range(p, n)` with no "reads_range" of th
+h10i_pure_requires.c | c++20 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in a `pure` function's own `requ; L6 an `ensures` `reads_range(p, n)` with no "reads_range" of th
+h10i_pure_requires.c | c23 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in a `pure` function's own `requ; L6 an `ensures` `reads_range(p, n)` with no "reads_range" of th
+h10j_ensures_result.c | c++20 | - | 2 | 2 | same | L5 NEW
+h10j_ensures_result.c | c23 | - | 2 | 2 | same | L5 NEW
+h10k_do_once.c | c++20 | - | 2 | 2 | same | L5 NEW
+h10k_do_once.c | c23 | - | 2 | 2 | same | L5 NEW
+h10l_inv.c | c++20 | - | 2 | 2 | same | L5 NEW
+h10l_inv.c | c23 | - | 2 | 2 | same | L5 NEW
+h11_global_con.c | c++20 | - | 2 | 2 | same | L6 a conversion in a contract that adds or drops a qualifier of
+h11_global_con.c | c23 | - | 2 | 2 | same | L6 a conversion in a contract that adds or drops a qualifier of
+h11b_static_local_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+h11b_static_local_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+h12a_twice_chk.c | c++20 | - | 2 | 2 | same | L4 a quantifier whose function has a guard that reads memory, b
+h12a_twice_chk.c | c23 | - | 2 | 2 | same | L4 a quantifier whose function has a guard that reads memory, b
+h12a_twice_con.c | c++20 | - | 2 | 2 | same | L5 identifier "nonneg" is undefined
+h12a_twice_con.c | c23 | - | 2 | 2 | same | L5 identifier "nonneg" is undefined
+h12b_second_chk.c | c++20 | - | 2 | 2 | same | L4 a quantifier whose function has a guard that reads memory, b
+h12b_second_chk.c | c23 | - | 2 | 2 | same | L4 a quantifier whose function has a guard that reads memory, b
+h12b_second_con.c | c++20 | - | 2 | 2 | same | L5 identifier "nonneg" is undefined
+h12b_second_con.c | c23 | - | 2 | 2 | same | L5 identifier "nonneg" is undefined
+h12c_first_chk.c | c++20 | - | 2 | 2 | same | L4 a quantifier whose function has a guard that reads memory, b
+h12c_first_chk.c | c23 | - | 2 | 2 | same | L4 a quantifier whose function has a guard that reads memory, b
+h12c_first_con.c | c++20 | - | 2 | 2 | same | L5 identifier "nonneg" is undefined
+h12c_first_con.c | c23 | - | 2 | 2 | same | L5 identifier "nonneg" is undefined
+h12d_two_offsets_chk.c | c++20 | - | 2 | 2 | same | L4 a quantifier whose function has a guard that reads memory, b
+h12d_two_offsets_chk.c | c23 | - | 2 | 2 | same | L4 a quantifier whose function has a guard that reads memory, b
+h12d_two_offsets_con.c | c++20 | - | 2 | 2 | same | L5 identifier "nonneg" is undefined
+h12d_two_offsets_con.c | c23 | - | 2 | 2 | same | L5 identifier "nonneg" is undefined
+h13a_nested_chk.c | c++20 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+h13a_nested_chk.c | c23 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+h13a_nested_con.c | c++20 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i`, over something other than a poi
+h13a_nested_con.c | c23 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i`, over something other than a poi
+h13b_nested_amp_chk.c | c++20 | - | 2 | 2 | same | L5 an element's address as the pointer argument of "mn" over so
+h13b_nested_amp_chk.c | c23 | - | 2 | 2 | same | L5 an element's address as the pointer argument of "mn" over so
+h13b_nested_amp_con.c | c++20 | - | 2 | 2 | same | L5 the address of an element, `&p[e]`, over something other tha
+h13b_nested_amp_con.c | c23 | - | 2 | 2 | same | L5 the address of an element, `&p[e]`, over something other tha
+h13c_amp_star_chk.c | c++20 | - | 2 | 2 | same | L5 a pointer argument of "mn", which reads through it, that is
+h13c_amp_star_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+h13c_amp_star_con.c | c++20 | - | 2 | 2 | same | L5 a pointer argument of "mn", which reads through it, that is
+h13c_amp_star_con.c | c23 | - | 2 | 2 | same | L5 NEW
+h13d_plus_minus_chk.c | c++20 | - | 2 | 2 | same | L5 a pointer argument of "mn" that is `p - c` (item 10 names `&
+h13d_plus_minus_chk.c | c23 | - | 2 | 2 | same | L5 a pointer argument of "mn" that is `p - c` (item 10 names `&
+h13d_plus_minus_con.c | c++20 | - | 2 | 2 | same | L5 a pointer argument of "mn" that is `p - c` (item 10 names `&
+h13d_plus_minus_con.c | c23 | - | 2 | 2 | same | L5 a pointer argument of "mn" that is `p - c` (item 10 names `&
+h13e_c_plus_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+h13e_c_plus_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+h13e_c_plus_con.c | c++20 | - | 2 | 2 | same | L5 NEW
+h13e_c_plus_con.c | c23 | - | 2 | 2 | same | L5 NEW
+h13f_zero_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+h13f_zero_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+h13f_zero_con.c | c++20 | - | 2 | 2 | same | L5 NEW
+h13f_zero_con.c | c23 | - | 2 | 2 | same | L5 NEW
+h14_multiline_con.c | c++20 | - | 2 | 2 | same | L6 NEW
+h14_multiline_con.c | c23 | - | 2 | 2 | same | L6 NEW
+h16a_ens_chk.c | c++20 | - | 2 | 2 | same | L4 a quantifier on the left of `||` (write the plain condition
+h16a_ens_chk.c | c23 | - | 2 | 2 | same | L4 a quantifier on the left of `||` (write the plain condition
+h16a_ens_con.c | c++20 | - | 2 | 2 | same | L4 a quantifier on the left of `||` (write the plain condition ; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of th
+h16a_ens_con.c | c23 | - | 2 | 2 | same | L4 a quantifier on the left of `||` (write the plain condition ; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of th
+h16b_ens_plain_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+h16b_ens_plain_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+h16b_ens_plain_con.c | c++20 | - | 2 | 2 | same | L5 NEW
+h16b_ens_plain_con.c | c23 | - | 2 | 2 | same | L5 NEW
+h16c_or_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+h16c_or_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+h16c_or_con.c | c++20 | - | 2 | 2 | same | L5 NEW
+h16c_or_con.c | c23 | - | 2 | 2 | same | L5 NEW
+h16d_cond_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+h16d_cond_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+h16d_cond_con.c | c++20 | - | 2 | 2 | same | L5 NEW
+h16d_cond_con.c | c23 | - | 2 | 2 | same | L5 NEW
+h16e_second_requires_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+h16e_second_requires_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+h16e_second_requires_con.c | c++20 | - | 2 | 2 | same | L5 NEW
+h16e_second_requires_con.c | c23 | - | 2 | 2 | same | L5 NEW
+h23a_minus_chk.c | c++20 | - | 2 | 2 | same | L5 a pointer argument of "mn" that is `p - c` (item 10 names `&
+h23a_minus_chk.c | c23 | - | 2 | 2 | same | L5 a pointer argument of "mn" that is `p - c` (item 10 names `&
+h23a_minus_con.c | c++20 | - | 2 | 2 | same | L5 a pointer argument of "mn" that is `p - c` (item 10 names `&
+h23a_minus_con.c | c23 | - | 2 | 2 | same | L5 a pointer argument of "mn" that is `p - c` (item 10 names `&
+h23b_neg_chk.c | c++20 | - | 2 | 2 | same | L5 an element's address as the pointer argument of "mn" at a ne
+h23b_neg_chk.c | c23 | - | 2 | 2 | same | L5 an element's address as the pointer argument of "mn" at a ne
+h23b_neg_con.c | c++20 | - | 2 | 2 | same | L5 an element's address as the pointer argument of "mn" at a ne
+h23b_neg_con.c | c23 | - | 2 | 2 | same | L5 an element's address as the pointer argument of "mn" at a ne
+h23c_var_chk.c | c++20 | - | 2 | 2 | same | L5 a pointer argument of a `pure` application at an offset that
+h23c_var_chk.c | c23 | - | 2 | 2 | same | L5 a pointer argument of a `pure` application at an offset that
+h23c_var_con.c | c++20 | - | 2 | 2 | same | L5 a pointer argument of a `pure` application at an offset that
+h23c_var_con.c | c23 | - | 2 | 2 | same | L5 a pointer argument of a `pure` application at an offset that
+h23d_expr_chk.c | c++20 | - | 2 | 2 | same | L5 a pointer argument of a `pure` application at an offset that
+h23d_expr_chk.c | c23 | - | 2 | 2 | same | L5 a pointer argument of a `pure` application at an offset that
+h23d_expr_con.c | c++20 | - | 2 | 2 | same | L5 a pointer argument of a `pure` application at an offset that
+h23d_expr_con.c | c23 | - | 2 | 2 | same | L5 a pointer argument of a `pure` application at an offset that
+h24a_unnamed_offset_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+h24a_unnamed_offset_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+h24b_unnamed_cond_chk.c | c++20 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua; L6 pointer arithmetic, `p + i` in the pointer argument of a qua
+h24b_unnamed_cond_chk.c | c23 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua; L6 pointer arithmetic, `p + i` in the pointer argument of a qua
+h24c_unnamed_offset_con.c | c++20 | - | 2 | 2 | same | L5 NEW
+h24c_unnamed_offset_con.c | c23 | - | 2 | 2 | same | L5 NEW
+h24d_unnamed_cond_con.c | c++20 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua; L6 pointer arithmetic, `p + i` in the pointer argument of a qua
+h24d_unnamed_cond_con.c | c23 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua; L6 pointer arithmetic, `p + i` in the pointer argument of a qua
+i11a_global_con.c | c++20 | - | 2 | 2 | same | L6 pointer arithmetic, `p + i`, over something other than a poi
+i11a_global_con.c | c23 | - | 2 | 2 | same | L6 pointer arithmetic, `p + i`, over something other than a poi
+i11b_global_amp_con.c | c++20 | - | 2 | 2 | same | L6 the address of an element, `&p[e]`, over something other tha
+i11b_global_amp_con.c | c23 | - | 2 | 2 | same | L6 the address of an element, `&p[e]`, over something other tha
+i11c_global_bare_con.c | c++20 | - | 2 | 2 | same | L6 an argument of "mnw" of the global array `g` in a contract (
+i11c_global_bare_con.c | c23 | - | 2 | 2 | same | L6 an argument of "mnw" of the global array `g` in a contract (
+i11d_global_chk.c | c++20 | - | 2 | 2 | same | L6 NEW
+i11d_global_chk.c | c23 | - | 2 | 2 | same | L6 NEW
+i11e_global_var_chk.c | c++20 | - | 1 | 1 | same | L7 check; L7 precondition
+i11e_global_var_chk.c | c23 | - | 1 | 1 | same | L7 check; L7 precondition
+i12a_twice_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+i12a_twice_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+i12a_twice_con.c | c++20 | - | 2 | 2 | same | L5 NEW
+i12a_twice_con.c | c23 | - | 2 | 2 | same | L5 NEW
+i12b_second_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+i12b_second_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+i12b_second_con.c | c++20 | - | 2 | 2 | same | L5 NEW
+i12b_second_con.c | c23 | - | 2 | 2 | same | L5 NEW
+i12c_first_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+i12c_first_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+i12c_first_con.c | c++20 | - | 2 | 2 | same | L5 NEW
+i12c_first_con.c | c23 | - | 2 | 2 | same | L5 NEW
+i12d_two_offsets_chk.c | c++20 | - | 2 | 2 | same | L5 NEW
+i12d_two_offsets_chk.c | c23 | - | 2 | 2 | same | L5 NEW
+i12d_two_offsets_con.c | c++20 | - | 2 | 2 | same | L5 NEW
+i12d_two_offsets_con.c | c23 | - | 2 | 2 | same | L5 NEW
+x02a_ensures_clause.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x02a_ensures_clause.c | c23 | Q | 2 | 2 | same | L6 NEW
+x02c_ensures_clause_check.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x02c_ensures_clause_check.c | c23 | Q | 2 | 2 | same | L6 NEW
+x02d_ensures_clause_vac.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x02d_ensures_clause_vac.c | c23 | Q | 2 | 2 | same | L6 NEW
+x02e_ensures_clause_wrongpre.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x02e_ensures_clause_wrongpre.c | c23 | Q | 2 | 2 | same | L6 NEW
+x02f_ensures_clause_check_wrong.c | c++20 | Q | 2 | 2 | same | L6 NEW; L7 NEW
+x02f_ensures_clause_check_wrong.c | c23 | Q | 2 | 2 | same | L6 NEW; L7 NEW
+x03a_or_right.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x03a_or_right.c | c23 | Q | 2 | 2 | same | L5 NEW
+x03b_cond.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x03b_cond.c | c23 | Q | 2 | 2 | same | L5 NEW
+x03c_second_clause.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x03c_second_clause.c | c23 | Q | 2 | 2 | same | L6 NEW
+x04a_star.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x04a_star.c | c23 | Q | 2 | 2 | same | L5 NEW
+x04b_zero_plus_zero.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x04b_zero_plus_zero.c | c23 | Q | 2 | 2 | same | L5 NEW
+x04c_i_minus_i.c | c++20 | Q | 2 | 2 | same | L4 an index that names the bound variable in another form than ; L5 an index that names the bound variable in another form than
+x04c_i_minus_i.c | c23 | Q | 2 | 2 | same | L4 an index that names the bound variable in another form than ; L5 an index that names the bound variable in another form than
+x04d_n_minus_1.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x04d_n_minus_1.c | c23 | Q | 2 | 2 | same | L5 NEW
+x04e_i_times_0.c | c++20 | Q | 2 | 2 | same | L4 an index that names the bound variable in another form than ; L5 an index that names the bound variable in another form than
+x04e_i_times_0.c | c23 | Q | 2 | 2 | same | L4 an index that names the bound variable in another form than ; L5 an index that names the bound variable in another form than
+x04f_cond_index.c | c++20 | Q | 2 | 2 | same | L4 an index that names the bound variable in another form than ; L5 an index that names the bound variable in another form than
+x04f_cond_index.c | c23 | Q | 2 | 2 | same | L4 an index that names the bound variable in another form than ; L5 an index that names the bound variable in another form than
+x04g_paren_star.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x04g_paren_star.c | c23 | Q | 2 | 2 | same | L5 NEW
+x04h_star_plus.c | c++20 | Q | 2 | 2 | same | L4 an element read through pointer arithmetic, `*(p + i)`, in a; L5 an element read through pointer arithmetic, `*(p + i)`, in a
+x04h_star_plus.c | c23 | Q | 2 | 2 | same | L4 an element read through pointer arithmetic, `*(p + i)`, in a; L5 an element read through pointer arithmetic, `*(p + i)`, in a
+x04i_idx_i_plus_0.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x04i_idx_i_plus_0.c | c23 | Q | 2 | 2 | same | L5 NEW
+x05a_amp.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x05a_amp.c | c23 | Q | 2 | 2 | same | L5 NEW
+x05b_c_plus_p.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x05b_c_plus_p.c | c23 | Q | 2 | 2 | same | L5 NEW
+x05c_plus_zero.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x05c_plus_zero.c | c23 | Q | 2 | 2 | same | L5 NEW
+x05d_amp_zero.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x05d_amp_zero.c | c23 | Q | 2 | 2 | same | L5 NEW
+x05e_amp_star.c | c++20 | Q | 2 | 2 | same | L5 a pointer argument of "minfirst", which reads through it, th
+x05e_amp_star.c | c23 | Q | 2 | 2 | same | L5 NEW
+x05f_paren.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x05f_paren.c | c23 | Q | 2 | 2 | same | L5 NEW
+x05g_cast.c | c++20 | Q | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+x05g_cast.c | c23 | Q | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a qua
+x05i_amp_paren_idx.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x05i_amp_paren_idx.c | c23 | Q | 2 | 2 | same | L5 NEW
+x05j_plus_char.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x05j_plus_char.c | c23 | Q | 2 | 2 | same | L5 NEW
+x05k_plus_sizeof.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x05k_plus_sizeof.c | c23 | Q | 2 | 2 | same | L5 NEW
+x05l_plus_1u.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x05l_plus_1u.c | c23 | Q | 2 | 2 | same | L5 NEW
+x05m_global_check.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x05m_global_check.c | c23 | Q | 2 | 2 | same | L6 NEW
+x05n_global_check_amp.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x05n_global_check_amp.c | c23 | Q | 2 | 2 | same | L6 NEW
+x05o_static_local_check.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x05o_static_local_check.c | c23 | Q | 2 | 2 | same | L5 NEW
+x05p_param_check.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x05p_param_check.c | c23 | Q | 2 | 2 | same | L5 NEW
+x05q_local_ptr_check.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x05q_local_ptr_check.c | c23 | Q | 2 | 2 | same | L5 NEW
+x05r_inv_param.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x05r_inv_param.c | c23 | Q | 2 | 2 | same | L6 NEW
+x05s_do_once_inv.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x05s_do_once_inv.c | c23 | Q | 2 | 2 | same | L6 NEW
+x05t_ensures_pos.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x05t_ensures_pos.c | c23 | Q | 2 | 2 | same | L5 NEW
+x05w_pure_def_offset.c | c++20 | Q | 2 | 2 | same | L4 pointer arithmetic, `p + i` in a `pure` function's own `requ; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of th
+x05w_pure_def_offset.c | c23 | Q | 2 | 2 | same | L4 pointer arithmetic, `p + i` in a `pure` function's own `requ; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of th
+x06a_clause_nonconst_param.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x06a_clause_nonconst_param.c | c23 | Q | 2 | 2 | same | L5 NEW
+x06b_clause_cast.c | c++20 | Q | 2 | 2 | same | L4 a conversion in a contract that adds or drops a qualifier of; L5 a conversion in a contract that adds or drops a qualifier of
+x06b_clause_cast.c | c23 | Q | 2 | 2 | same | L4 a conversion in a contract that adds or drops a qualifier of; L5 a conversion in a contract that adds or drops a qualifier of
+x06c_clause_paren.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x06c_clause_paren.c | c23 | Q | 2 | 2 | same | L5 NEW
+x06d_clause_same_width.c | c++20 | Q | 2 | 2 | same | L4 a conversion to or from a pointer type is not supported by "; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of th
+x06d_clause_same_width.c | c23 | Q | 2 | 2 | same | L4 a conversion to or from a pointer type is not supported by "; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of th
+x06e_clause_amp_star.c | c++20 | Q | 2 | 2 | same | L4 a pointer argument of a quantifier that is the address of a ; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of th
+x06e_clause_amp_star.c | c23 | Q | 2 | 2 | same | L5 NEW
+x07a_two_ok.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x07a_two_ok.c | c23 | Q | 2 | 2 | same | L5 NEW
+x07b_two_wrong.c | c++20 | Q | 2 | 2 | same | L5 NEW; L6 NEW; L7 NEW
+x07b_two_wrong.c | c23 | Q | 2 | 2 | same | L5 NEW; L6 NEW; L7 NEW
+x07c_two_refused.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x07c_two_refused.c | c23 | Q | 2 | 2 | same | L5 NEW
+x07d_same_root_ok.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x07d_same_root_ok.c | c23 | Q | 2 | 2 | same | L5 NEW
+x07e_same_root_wrong.c | c++20 | Q | 2 | 2 | same | L5 NEW; L6 NEW
+x07e_same_root_wrong.c | c23 | Q | 2 | 2 | same | L5 NEW; L6 NEW
+x07f_same_root_contract_ok.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x07f_same_root_contract_ok.c | c23 | Q | 2 | 2 | same | L6 NEW
+x07g_same_root_contract_wrong.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x07g_same_root_contract_wrong.c | c23 | Q | 2 | 2 | same | L6 NEW
+x07h_swapped_refused.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x07h_swapped_refused.c | c23 | Q | 2 | 2 | same | L5 NEW
+x07i_swapped_ok.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x07i_swapped_ok.c | c23 | Q | 2 | 2 | same | L5 NEW
+x07j_swapped_wrong.c | c++20 | Q | 2 | 2 | same | L5 NEW; L6 NEW
+x07j_swapped_wrong.c | c23 | Q | 2 | 2 | same | L5 NEW; L6 NEW
+x07k_same_formal_twice.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x07k_same_formal_twice.c | c23 | Q | 2 | 2 | same | L5 NEW
+x07m_both_offset_indexed.c | c++20 | Q | 2 | 2 | same | L5 NEW; L6 NEW
+x07m_both_offset_indexed.c | c23 | Q | 2 | 2 | same | L5 NEW; L6 NEW
+x07o_inv_ok.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x07o_inv_ok.c | c23 | Q | 2 | 2 | same | L6 NEW
+x07p_inv_wrong_entry.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x07p_inv_wrong_entry.c | c23 | Q | 2 | 2 | same | L6 NEW
+x07q_inv_wrong_last.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x07q_inv_wrong_last.c | c23 | Q | 2 | 2 | same | L6 NEW
+x07s_inv_write_b0.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x07s_inv_write_b0.c | c23 | Q | 2 | 2 | same | L6 NEW
+x07t_contract_two_roots_ok.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x07t_contract_two_roots_ok.c | c23 | Q | 2 | 2 | same | L6 NEW
+x07u_contract_two_roots_wrong.c | c++20 | Q | 2 | 2 | same | L6 NEW; L7 NEW
+x07u_contract_two_roots_wrong.c | c23 | Q | 2 | 2 | same | L6 NEW; L7 NEW
+x07v_contract_two_roots_caller.c | c++20 | Q | 2 | 2 | same | L6 NEW; L6 NEW
+x07v_contract_two_roots_caller.c | c23 | Q | 2 | 2 | same | L6 NEW; L6 NEW
+x07w_do_once_inv.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x07w_do_once_inv.c | c23 | Q | 2 | 2 | same | L6 NEW
+x07y_check_param.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x07y_check_param.c | c23 | Q | 2 | 2 | same | L5 NEW
+x08a_val_check_ok.c | c++20 | Q | 2 | 2 | same | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x08a_val_check_ok.c | c23 | Q | 2 | 2 | same | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x08b_val_check_wrong.c | c++20 | Q | 2 | 2 | same | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x08b_val_check_wrong.c | c23 | Q | 2 | 2 | same | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x08c_valn_check.c | c++20 | Q | 2 | 2 | same | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x08c_valn_check.c | c23 | Q | 2 | 2 | same | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x08d_val_inv.c | c++20 | Q | 2 | 2 | same | L6 NEW; L9 NEW
+x08d_val_inv.c | c23 | Q | 2 | 2 | same | L6 NEW; L9 NEW
+x08e_val_contract.c | c++20 | Q | 2 | 2 | same | L6 NEW; L7 NEW; L8 NEW; L9 NEW
+x08e_val_contract.c | c23 | Q | 2 | 2 | same | L6 NEW; L7 NEW; L8 NEW; L9 NEW
+x08f_val_contract_alias.c | c++20 | Q | 2 | 2 | same | L6 NEW; L7 NEW
+x08f_val_contract_alias.c | c23 | Q | 2 | 2 | same | L6 NEW; L7 NEW
+x08g_val_null.c | c++20 | Q | 2 | 2 | same | L6 NEW; L7 NEW
+x08g_val_null.c | c23 | Q | 2 | 2 | same | L6 NEW; L7 NEW
+x08h_val_null_past.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x08h_val_null_past.c | c23 | Q | 2 | 2 | same | L6 NEW
+x10a_sorted.c | c++20 | Q | 2 | 2 | same | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x10a_sorted.c | c23 | Q | 2 | 2 | same | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x11a_pp_first.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x11a_pp_first.c | c23 | Q | 2 | 2 | same | L5 NEW
+x11b_pp_star.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x11b_pp_star.c | c23 | Q | 2 | 2 | same | L5 NEW
+x12a_cond_base.c | c++20 | Q | 2 | 2 | same | L4 an element of something other than a pointer parameter or a
+x12a_cond_base.c | c23 | Q | 2 | 2 | same | L4 an element of something other than a pointer parameter or a
+x12b_cond_base_star.c | c++20 | Q | 2 | 2 | same | L4 a place of a contract that is not reached from a pointer par
+x12b_cond_base_star.c | c23 | Q | 2 | 2 | same | L4 a place of a contract that is not reached from a pointer par
+x12d_cond_base_indexed.c | c++20 | Q | 2 | 2 | same | L4 an element of something other than a pointer parameter or a
+x12d_cond_base_indexed.c | c23 | Q | 2 | 2 | same | L4 an element of something other than a pointer parameter or a
+x13a_obl_check.c | c++20 | Q | 2 | 2 | same | L5 NEW; L6 NEW; L7 NEW
+x13a_obl_check.c | c23 | Q | 2 | 2 | same | L5 NEW; L6 NEW; L7 NEW
+x13b_obl_contract.c | c++20 | Q | 2 | 2 | same | L6 NEW; L7 NEW
+x13b_obl_contract.c | c23 | Q | 2 | 2 | same | L6 NEW; L7 NEW
+x14a_only_unindexed.c | c++20 | Q | 2 | 2 | same | L4 a quantifier whose function reads no element at an index tha; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of th
+x14a_only_unindexed.c | c23 | Q | 2 | 2 | same | L4 a quantifier whose function reads no element at an index tha; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of th
+x14b_no_reads.c | c++20 | Q | 2 | 2 | same | L4 a quantifier whose function reads no element at an index tha; L5 an operand of this `||` is an unparenthesized `&&`, so the p
+x14b_no_reads.c | c23 | Q | 2 | 2 | same | L4 a quantifier whose function reads no element at an index tha; L5 an operand of this `||` is an unparenthesized `&&`, so the p
+x14c_value_only.c | c++20 | Q | 2 | 2 | same | L4 a quantifier whose function reads no element at an index tha
+x14c_value_only.c | c23 | Q | 2 | 2 | same | L4 a quantifier whose function reads no element at an index tha
+x15a_contract.c | c++20 | Q | 2 | 2 | same | L7 NEW
+x15a_contract.c | c23 | Q | 2 | 2 | same | L7 NEW
+x15a_inv.c | c++20 | Q | 2 | 2 | same | L7 NEW
+x15a_inv.c | c23 | Q | 2 | 2 | same | L7 NEW
+x15b_contract.c | c++20 | Q | 2 | 2 | same | L7 NEW
+x15b_contract.c | c23 | Q | 2 | 2 | same | L7 NEW
+x15b_inv.c | c++20 | Q | 2 | 2 | same | L7 NEW
+x15b_inv.c | c23 | Q | 2 | 2 | same | L7 NEW
+x15c_contract.c | c++20 | Q | 2 | 2 | same | L7 NEW
+x15c_contract.c | c23 | Q | 2 | 2 | same | L7 NEW
+x15c_inv.c | c++20 | Q | 2 | 2 | same | L7 NEW
+x15c_inv.c | c23 | Q | 2 | 2 | same | L7 NEW
+x15d_contract.c | c++20 | Q | 2 | 2 | same | L7 NEW
+x15d_contract.c | c23 | Q | 2 | 2 | same | L7 NEW
+x15d_inv.c | c++20 | Q | 2 | 2 | same | L7 NEW
+x15d_inv.c | c23 | Q | 2 | 2 | same | L7 NEW
+x15f_check.c | c++20 | Q | 2 | 2 | same | L5 NEW
+x15f_check.c | c23 | Q | 2 | 2 | same | L5 NEW
+x15g_offset_on_bare_side.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x15g_offset_on_bare_side.c | c23 | Q | 2 | 2 | same | L6 NEW
+x15h_value_in_index_same_ptr.c | c++20 | Q | 2 | 2 | same | L6 NEW
+x15h_value_in_index_same_ptr.c | c23 | Q | 2 | 2 | same | L6 NEW

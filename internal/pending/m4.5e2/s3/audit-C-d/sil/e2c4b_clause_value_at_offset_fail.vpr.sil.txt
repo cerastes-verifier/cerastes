@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 6.20s:
+  [0] Assert might fail. Assertion p_n__1 >= 3 && p_n__1 <= 100 && (p_p__0 != null && (p_p__0 == null || p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0)) && 0 <= offset_of(p_p__0) && offset_of(p_p__0) <= len(block_of(p_p__0))) && 0 <= p_n__1 && offset_of(p_p__0) + p_n__1 <= len(block_of(p_p__0))) ==> (forall q0: Int :: { hvq_f_f__1__p_p__0_pre(q0) } -2147483648 <= q0 - offset_of(p_p__0) - 1 && q0 - offset_of(p_p__0) - 1 <= 2147483647 ==> !(q0 - offset_of(p_p__0) - 1 >= 0 && q0 - offset_of(p_p__0) - 1 < p_n__1 - 1) || (loc(block_of(p_p__0), offset_of(p_p__0) + 1) == p_p__0 || hvq_f_f__1__p_p__0_pre(q0) >= 0)) might not hold. (e2c4b_clause_value_at_offset_fail.vpr@140.10--140.662)
+
+rc=1

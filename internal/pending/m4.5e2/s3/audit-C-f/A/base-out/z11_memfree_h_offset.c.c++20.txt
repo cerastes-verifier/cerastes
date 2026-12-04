@@ -1,0 +1,14 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e3/z11_memfree_h_offset.c", line 4: error #cerastes-unsupported_annotation: a quantifier whose function reads no element at an index that names the quantified variable as `i`, `i + c` or `i - c` (M8: a body with no such read states nothing about memory) (decision 0061 item 3) is not supported by "cerastes verify" (decision 0037)
+  CERASTES_PURE int hz(const int *u, int n) CERASTES_REQUIRES(1 <= n && cerastes_forall(pz, u, n)) { return n; }
+                                                                                       ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e3/z11_memfree_h_offset.c", line 6: error #cerastes-unsupported_expression: a pointer argument of "gz" that is `p + c`, `p - c` or `&p[c]` (an element's address as the pointer argument of a `pure` function: M4.5e2, Part C, decision 0065 item 10) is not supported by "cerastes verify" (decision 0012)
+  int ok(void) { int a[3] = {5, 6, 7}; int b[4] = {1, 2, 3, 4}; CERASTES_CHECK(gz(a, b + 1, 3) == -1); return a[0] + b[0]; }
+                                                                                     ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e3/z11_memfree_h_offset.c", line 7: error #cerastes-unsupported_expression: a pointer argument of "gz" that is `p + c`, `p - c` or `&p[c]` (an element's address as the pointer argument of a `pure` function: M4.5e2, Part C, decision 0065 item 10) is not supported by "cerastes verify" (decision 0012)
+  int bad(void) { int a[3] = {5, 6, 7}; int b[4] = {1, 2, 3, 4}; CERASTES_CHECK(gz(a, b + 1, 3) == 5); /*W L7*/ return a[0] + b[0]; }
+                                                                                      ^
+
+3 errors detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e3/z11_memfree_h_offset.c".
+rc=2

@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 6.62s:
+  [0] Postcondition of f_f__0 might not hold. There might be insufficient permission to access loc(block_of(p_p__0), k).v_int (w_ret_norows.vpr@50.11--50.173)
+
+rc=1

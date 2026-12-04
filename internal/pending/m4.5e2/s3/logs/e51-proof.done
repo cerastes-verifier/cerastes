@@ -1,0 +1,18 @@
+ref e2-edg51 690d204a
+vir rc 0 (129 s local, uptime  21:33:34 up 1 day,  2:09,  2 users,  load average: 5.04, 6.09, 11.57)
+cerastes-vir-selftest: 3901 lowering cases written to build/e2s3-e51/vir, 689 rejection cases checked, 0 problems
+vir vs base: 7476 base files, 0 missing, 0 differ, 326 new files (163 new .vpr)
+rej rc 0 (571 s local)
+total: 2758 runs, 4221 lines
+wrote build/e2s3-e51/rej.txt: 4221 lines
+identical to build/e2s3-rejected-base.txt
+regen rc 0 (106 s local, uptime  21:45:14 up 1 day,  2:21,  2 users,  load average: 6.11, 6.46, 8.76)
+
+files expected 7832, written 7832, missing 0 (36 s at -j 8)
+vprdiff rc 0
+compared 7832 entries (7832 in both): 7832 identical, 0 differences
+
+0 allowed, 0 unexpected
+status lines: 0
+constants: 1 gate-false, 1 lowered-false
+finished

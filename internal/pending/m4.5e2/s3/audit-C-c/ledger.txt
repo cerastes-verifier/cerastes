@@ -1,0 +1,10 @@
+audit C-c ledger (probe files under this directory; outputs out/<file>.<mode>.txt, kept Viper vpr/, one line per run in results.txt)
+reproduced: repro.done (self-test 4080/698/0, base 7476 identical; regen 7832 identical; rejection corpus 4215 lines = e2s3-e56/rej.txt, 22 runs differ from base)
+exit 3 (new): b/b5a.c (contract), b/b5b.c (check), b/b5d.c (invariant); older: b/b5c.c (base-out/ = main checkout's binary)
+W1 residue: e/table.txt, e/e_r05 e_r17 e_r19 e_r21 e_r35 e_r36 e_e01 e_e05
+tie and index: a/a1..a8, a/a9_*; application: b/b1..b4, b/b3s_*, b/b6*; question 510: c/c1_*, c/c2; refusals: d/table.txt (184 runs)
+question 539: q/q539_cp.c against q/q539_pc.c (Viper byte-identical)
+staged tests: st-src/, st-out/, stcmp.py (multiset, as run_tests.py compare_errors): 208 of 212 match
+text mutants: mut/x3a_k0_*.vpr, mut/x3b1_*.vpr, mut/x3b2_*.vpr, mut/w_ret_*.vpr, mut/w_loop_*.vpr (+ .sil.txt)
+timeouts: b/b3_apply_inv.c, b/b3s_n_ok.c, b/b3s_n_w0_ok.c, control b/b3z_n_ok.c (300 s, the driver's own limit)
+messages: m/m1_uninit.c, m/m2_subst.c; C++ spellings: s/; old ordering text: o/; vacuity twins of the lifted pins: vac/

@@ -34,6 +34,74 @@ keeps its origin in brackets. Session plans approved from M4.5b1a on are in `.cl
 
 ## 1. State
 
+**Read this first (after M4.5e2 session 3, 2026-12-03/04).** Session 3 built ALL of Part C (record 0065 items 7
+to 10: pointer arithmetic, differences and orderings in annotations; a range atom at an offset; an atom on one
+element; the quantifier's and the `pure` application's pointer argument at a constant offset), proved it,
+had it audited in three rounds and three re-reads, and **did not commit it, for two reasons: (1) the full
+check's Viper lint step refuses Part C's own emitted text in three older, reserved lint rules, and admitting
+it is the owner's decision (question 532, §8's last subsection, first); (2) the last audit re-read (round
+C-f) found that the rule taken for question 543 still rejects one form the tree before the session verified
+(record 0065 item 10, "Open at the close of session 3"): fail closed, not fixed in this session. The full
+check was NOT run** (either answer to 532 changes the tree, and so does the fix).
+
+- **Git.** Branch `m4.5e2-s3` (worktree `.claude/worktrees/m4.5e2-s3`), base `aeffe16c`. ON THE BRANCH: only
+  record 0065's amendments (thirteen documents-only commits, `7f022d16` to `6dcad27c`) and the close-out's commit
+  (status, this file, `plan.md`, the record, `internal/pending/m4.5e2/s3/`). **NOT ON THE BRANCH, in the
+  working tree and in the local ref `refs/tmp/e2-wt09` (a whole-worktree snapshot cut after the close-out
+  commit):** `src/` (the joined tree of Part C = `refs/tmp/e2-j46`: the lowering and checker `refs/tmp/e2-il79`
+  with the encoder's final form, its gate open), `tests/` (143 new files with the doc examples, 10 removed, 4
+  modified), `doc/` (the pages and 6 examples), `scripts/` (the lint: `refs/tmp/e2-lint50`, WITHOUT the three
+  patch pairs), `internal/encoding.md`. Nothing is pushed. `refs/tmp/*` are local
+  refs: a `git gc` does not remove them, a fresh clone does not have them.
+- **What is proved about that tree** (each with its report under `build/m4.5e2/`, to be committed as
+  `internal/pending/m4.5e2/s3/`): the joined proof against the base `aeffe16c` (on `e2-j45`, whose `src/vir`,
+  `src/backend` and `src/driver` are byte-identical to `e2-j46`'s; `logs/e59-proof.done`: the VIR
+  self-test's output of the base's 3,738 cases and the regeneration of 7,832 files byte-identical; the
+  rejection corpus differs in exactly the 22 runs Flips C and question 501 name); the timed run of all the
+  session's new and changed tests through `scripts/run_tests.py` (442 passed, 2 failed: one new file's Silicon
+  timeout on a failing check, cut down and rerun: 12 passed; and 12 again after its last edit); the VIR
+  self-test (4,079 lowering cases, 726 rejection cases, 0 problems); three audit rounds and three re-reads:
+  no wrong program that the record accepts verifies; the last re-read's finding F1 is OPEN (below).
+- **What is NOT done:** the fix of round C-f's finding F1; Part C's commit; the full check (`CERASTES_LONG=1
+  scripts/check.sh`); the lint's audit
+  read of the three patch pairs (held until the owner answers, so that it reads what is applied); Flips X2
+  (the owner's 499: after Part C's commit); Parts D, E, H1 to H4.
+
+**The next session's exact first steps** (it is "session 4 of the same plan"; it starts by finishing Part C):
+1. Read the owner's answer to question 532 (§8's last subsection). The worktree and the refs above must
+   still exist; if the working tree was lost, `git checkout -f refs/tmp/e2-wt09 -- .` in a worktree at the
+   branch's tip restores it (then `git status` shows the same untracked and modified files). Rebuild.
+1a. **UNDER EITHER ANSWER, FIRST: round C-f's finding F1** (`internal/pending/m4.5e2/s3/auditor-report-C-f.md`;
+   record 0065 item 10, "Open at the close of session 3": options (1), (2), (3) with their obligations). It
+   is the session's first question to its advisor; (2) is the recommended default; (3) is the owner's (it is
+   in §8's last subsection). The record is amended before the code; the acceptance criterion is the round's
+   base-against-now table (`audit-C-f/tableA.txt`); it gets a short re-read of its own. With it: the code
+   comments and the checker's message that say "exactly what the base did not accept" or "a pointer at an
+   offset" for a form that has none (vir.h about L1234, check.cpp about L6475, lower.cpp about L29695); the
+   same phrase in `internal/encoding.md` (edg-backend's file: stale by name); a dead branch in the
+   self-test's `mu_row` helper. Add to the preflight: `scripts/check.sh`'s `VIR_CASES_MIN` (3,738 at the base)
+   is raised to the self-test's new count.
+2. **If the answer is "admit" (the recommended one):** from the worktree root apply the six patch files of
+   `internal/pending/m4.5e2/s3/lint/amount-patch/` with the one `for` loop of its README; run `python3 scripts/test_lint_viper.py`, `test_lint_mutate.py`,
+   `test_lintcmp.py`; run check.sh's two lint commands over the tests' kept Viper and the self-test's output
+   (0 refused expected: the session's last measurement, `internal/pending/m4.5e2/s3/lint/all3-a.txt` and
+   `all3-b.txt`); THEN a soundness-auditor read of the
+   lint's whole diff since `aeffe16c` (the session's rules P1 to P3, `lint_offset_calls`, `lint_offset_loops`,
+   `quantifier_tie_problem`, the K grammar, the scalar tie's sign, and the three patch pairs: the
+   application-guard pair's call-site gate first: it takes the next method call anywhere later in the body);
+   fix what it finds; then the preflight and the ONE full check (locally unless the box is clearly faster:
+   it was down from 23:18 to 07:45 UTC and rebooted; its lanes hold only early snapshots of session 3 and
+   its containers are stopped); then Part C's commit by `git commit-tree` of the joined tree with the
+   documents; then advisor checkpoint 3 and Flips X2.
+3. **If the answer is "keep the rules":** Part C commits WITHOUT what the three rules refuse; that is new code
+   (refusals in the encoder or the checker), a new audit read and a new joined proof: plan it as the first
+   part of the session, from lint-owner report 6 item 5 (the exact contract shapes) and report 8 (R1).
+4. Before either: re-read the status entry's deviations list (`internal/status.md`) and this block. The state
+   log of the session is `internal/pending/m4.5e2/s3/orchestrator-state.md` (its last three sections and the
+   list "PART C'S COMMIT STILL NEEDS").
+
+**The state before session 3's work (as session 2's close left it; still true of `main` and of the full check's last green run):**
+
 - **Git.** Local `main` and `origin/main` are as session 1's close left them and the owner merged them (`origin/main`
   `b5a1f9df`; local `main` `ac8e9027`, one documents-only commit ahead, not pushed). **The branch `m4.5e2-s2` holds
   session 2's work, six commits on top of `ac8e9027`:** `3d50a84a` and `6eb6eb61` (record 0065 amended before
@@ -1978,7 +2046,271 @@ where it says so) and the alternative is given; each stands unless you write oth
   a rule that could only be written by touching one stops and comes to you. *Alternative:* your question before
   any lint work of Part C.
 
-### Questions for the owner (after M4.5e2 session 2, 2026-12-03)
+### Settled with the advisor in M4.5e2 session 3 (questions 506 to 544, 2026-12-03/04)
+
+Each says first whether it is fail closed or unsound. **One is not "no soundness content" and is yours: 529**, in
+the last subsection with 506 (whether the session-length rule stands). The taken answer is built (or listed where
+it says so) and the alternative is given; each stands unless you write otherwise under it. Record 0065 (items 1
+and 7 to 11) carries what each decided; the reports are in `internal/pending/m4.5e2/s3/`. The advisor was the
+`advisor` tool in every call.
+
+- **506 (session length)** No soundness content. Your first message lifted the twelve-hour cap and left the length
+  to the planner and the orchestrator. Taken: the decision is made only at a split point; a part that has begun
+  runs to its commit; the next part starts only if the orchestrator's context has not compacted, or has compacted
+  once with the state log current and re-read; never after a second compaction; no hour limit. *Alternative:* a
+  fixed hour limit. Asked of you in the last subsection.
+- **507** Question 501 was not the advisor's to settle; it was asked of you with 499 (your answers: "Retire with
+  Part C" and "This session, as Flips X2").
+- **508** Fail closed: `owns_range(k + p, n)` (the offset written first) stays rejected, M8, with a pin.
+  *Alternative:* accept both spellings.
+- **509** Fail closed: an atom at an offset in a `pure` function's own contract stays rejected (M4.5f1); `p - c` as
+  a quantifier's or an application's pointer argument stays rejected (M8); C++'s `&*(p + 1)` as such an
+  argument stays rejected (M8) while C23, whose front end folds it, accepts it. Pins per mode.
+- **510** Fail closed: a global or `static` array plus a constant (`g + 1`, `&g[1]`) as a value in a `check` or a
+  loop invariant is built, in the folded and in the written spelling with one verdict (the front end's original
+  expression is peeled and the unchanged argument-form test applied); an integer constant the front end folds
+  from two addresses stays rejected; `check(g + 1 != NULL)` stays rejected. *Alternative:* refuse both and amend
+  items 7 and 10.
+- **511** Fail closed: `owns(p[0])` in one clause against `owns_range(p, 1)` in the other stays rejected, with a
+  text of its own ("the same range spelled differently"); `owns(p[i])` pairs with `owns(p[i])` and with
+  `owns(*(p + i))`.
+- **512** Fail closed: a constant negative offset is rejected at its C line in an atom's base and in a
+  quantifier's or an application's argument; a symbolic `k` is guarded by the shape line's `0 <= k`, and a caller
+  that passes a `k` that may be negative fails at the call's shape row.
+- **513 (the offset's shape in VIR)** Unsound if a consumer of a range atom misses the offset (Silicon is no
+  backstop). Taken: the offset is an operand of the range atom beside the count and the base stays the bare
+  parameter; the consumers are found with the compiler (the type or name of what they read changes), each first
+  fails loudly on a non-zero offset and is then built with one dropped-offset mutation that fails a named case;
+  the table goes to audit round C-b. *Alternative:* a derived base expression, which every rule keyed by the
+  parameter would have to see through.
+- **514** No soundness content: the order of the session's first steps; the encoder half re-proved closed on the
+  new baseline before any composed tree.
+- **515** Fail closed: in a contract's count, offset, index and trailing quantifier argument the new value forms
+  are rejected (M8, with pins); in the index of a `check` or an invariant they are rejected too (the case pair
+  that would have shown the one-object obligation firing there became one pin row).
+- **516 (the marker experiment)** A check on 513, outside the test budget: on a copy of the tree every range atom
+  the Builder makes gets a marker offset and the whole self-test corpus is lowered without Silicon. At the first
+  sub-step: 866 cases with a range atom, none lowered silently. It is rerun when the last consumer is built, and
+  its result blocks audit round C-b.
+- **517** Test mechanics: the second run of the two new pin files; `p + 0` as a function in an existing positive;
+  two files restored on top of the cap for invariant 2; the Builder drops a constant-zero offset, so the zero
+  form's text never changes.
+- **518 (the lint's scope for Part C)** Fail closed (it decides which emitted text the lint refuses, not what
+  verifies): rules P1 (a range's bounds at `offset_of(X) + K`), P2 (the shape group), P3 (partners) and P5 (the
+  tie of a quantifier's two read classes); what the lint leaves unread is pinned by name for S9.
+- **519** The audit rounds' lists: C-a reads the partner guards first and the encoder's item 7 sites; C-b items 8
+  to 10; a third round if the lowering's diff for the offset alone passes 700 lines.
+- **520** Mechanics: go on under another tenant's load; a timeout under load is neither a pass nor a failure.
+- **521** Flips X2 (your answer to 499) runs after Part C's commit, on a baseline retaken at that commit; item
+  11's "leaves at any depth" is re-surveyed first and the record amended before code.
+- **522, withdrawn, and 528 (the overflow row of a pointer difference in an annotation)** 522 dropped the row
+  everywhere; the auditor's revised report showed that this opens an internal error (a `pure` application's
+  parameter-range row rests on the argument's own rows) and lets values outside the type through conversions and
+  operators. Fail closed as taken (528): the row is dropped only where the difference is itself the operand of a
+  comparison with a signed operand of its type or wider (`p <= q && q - p == k` verifies under `live`); everywhere
+  else the user sees an `overflow` row (`(q - p) + 1 == k` reports it). The auditor's five-function probe passes.
+  *Alternative, yours:* the model states that an object has at most `PTRDIFF_MAX` elements, which changes every
+  program's Viper (the last subsection).
+- **523 (the box went down at about 23:18 UTC)** Mechanics, then overtaken by your two messages: the advisor
+  settled a narrow local fallback; your messages made every run of the session local.
+- **524** `ptr_arith_reject_pure_arg.c` has one row, not several as question 501's text said: all four staging
+  pins are deleted with Part C (the last subsection says so).
+- **525** Fail closed: `check.cpp` refuses a range over rows at an offset, with a rejection case; the lowering's
+  internal error stays behind it.
+- **526** The self-test's hook on the production Builder (`set_test_range_offset`) is not in Part C's committed
+  tree (audit round C-a, finding 9).
+- **527** Fail closed: the element read `*(p ± i)` in a `requires` and an `ensures` is record 0060 item 5's read
+  with the form carried; `*(p - i)` is never a negated index.
+- **529 (audit round C-a, finding 2)** NOT "no soundness content": an annotation that C makes false is reported
+  verified, and no code is affected. Kept as built for this session; yours, first in the last subsection.
+- **530 (finding 6)** Fail closed: the value form (`result == p + i`, `&p[i]`) over a pointer to structures in a
+  contract and a loop invariant is built (it was only record 0064's rule to lift); `(p + i)->x` in a contract
+  stays rejected (M8: write `p[i].x`).
+- **531 (finding 8)** Fail closed: a pointer difference across qualifiers in a contract is rejected with a pin
+  (record 0040 item 2's guard against handing back a writable pointer to a `const` object).
+
+- **532 (the lint's amount rule and a range at an offset)** Fail closed either way. Not the advisor's: yours, in
+  the last subsection. Part C's commit waits on it.
+- **533 (sites settled as guards by reading)** Fail closed (each stays an internal error on a non-zero offset).
+  About two dozen readers of a range atom in the lowering were settled as "no program reaches this with an
+  offset" from the code, with the excluding test named in a comment and no case that reaches them. Accepted for
+  building as "guard, read not shown"; the marker rerun names the site of every case that still stops, and the
+  second audit round reads each reason. *Alternative:* a hook case per site.
+- **534 (the audit rounds of Part C)** Round C-b runs on a composed snapshot when the offset's consumers are
+  complete, while the quantifier's base is built; a third round reads everything between C-b's snapshot and the
+  joined tree; the lint's diff gets a read of its own before the commit.
+- **535 and the orchestrator's answers to the lowering agent's two questions (test mechanics)** Fail closed. The
+  lowering chain took the callers' leftovers before loops, and one attempt at a caller that holds a kept
+  fraction (the one program that would give four needle-only mutations a Silicon verdict). What stays caught
+  only by a text check, or by nothing, goes to round C-b by name as "reason read, not run".
+
+- **536 (a quantifier's or an application's pointer argument at an offset)** Fail closed. The offset is an integer
+  constant (`forall(f, p + 1, n)`, `g(&p[2], n)`); `p + k` with a variable is rejected (M8). Record item 10's
+  "`c` reading no memory" could be read either way; every example and test uses a constant, and the same fact
+  is stated over a second pointer parameter placed with `q == p + k`. The record's amendment followed the code
+  by minutes (a deviation, in the status entry). *Alternative:* expression-valued offsets in the quantifier's
+  read classes and in the tie between two classes.
+- **537 (audit round C-b, W1: a negative constant offset written with an operator)** Not unsound (an
+  unsatisfiable `requires`: the function verifies whatever its body does and no caller can call it, as with
+  `requires(1 <= 0)`). The front end does not fold operators over constants inside an attribute's argument,
+  so `owns_range(p + (0 - 1), n)` passes the encoder's test of question 512. The advisor declined to refuse
+  every operator expression over constants (it would also refuse `owns(p[N - 1])`) and declined an evaluator
+  in the encoder. Taken: the checker refuses it if VIR already has a constant evaluator; if not, question
+  512's rule is narrowed to "a constant as the front end delivers it" and the form is a recorded limit, pinned
+  by a caller failing its shape row. `(unsigned)-1` and `-1u` are refused as a negative constant offset (the
+  encoder agent's fail-closed choice, kept, with a record sentence and a pin).
+- **538 (what happens if question 532 is unanswered when the rest of Part C is ready)** Refusing callers of a
+  `reads` range at an offset in order to commit is a cut outside the plan's list: yours, never built without
+  you. The full check is not run before your answer, since either answer changes the tree.
+
+- **539 (`1 + p` as a quantifier's or an application's pointer argument)** Not unsound: the third audit round showed
+  the emitted Viper is byte for byte that of `p + 1`. Accepted, although an atom's base keeps rejecting `k + p`
+  (508): refusing it would have meant new encoder code after the last audit. Recorded after the code (a
+  deviation, listed). *Alternative:* refuse it for consistency.
+- **540 (what the Viper lint refused of Part C's real text)** Fail closed. Two refusals came from rules the lint
+  agent wrote this session (a compound offset at a call; a false alarm of the loop rule) and were fixed; one
+  from an unreachable self-test case, removed; one from an older rule that reads the slot of a scalar ghost
+  tie and accepted only `offset_of(p) + e` (the lowering writes a slot below the pointer as `offset_of(p) -
+  e`): not a reserved rule, admitted with twins. The amount line and the two kept-fact intervals are reserved
+  rules: yours, question 532.
+- **541 (a constants-only offset the checker cannot compute)** Fail closed, and it changes outcomes: such an
+  offset is rejected (audit round C-c's V1: a negative one made the function verify vacuously). In C++20 this
+  takes away the last spelling of an enumerator as an atom's offset (`p + (int)N` verified before the rule: a
+  probe); shifts and 128-bit operands are rejected in both modes; five spellings that drew an error row are
+  rejections now. Record 0065 item 8 lists them. *Alternative:* extend the checker's evaluator to enumerators
+  and shifts.
+- **542** Mechanics: question 532 restated to you as a class question while agents ran; the question dialog when
+  nothing else moves.
+- **543 (a `pure` application at an offset whose callee's contract holds a quantifier)** Fail closed, and a
+  narrowing of record item 10 for your review. The third audit round found an internal error there that was a
+  regression; its repair was re-read and two more shapes still ended in an internal error. After two findings
+  in one rule the plan's default was taken: the construct is rejected at the application's line (M8), and for
+  such a callee Part C changes nothing. The workaround is a second pointer (`q == p + 1 && g(q, n)`).
+  *Alternative:* accept it when every quantified clause of the callee is in the plain form a written
+  quantifier at an offset must have; that is a predicate whose completeness only probes can show.
+- **544 (the last re-read's finding on 543's rule, and whether to change code again in this session)** Fail closed.
+  Round C-f found the rule still rejects one form the base verified (an array under a written pointer cast
+  for a parameter the callee's quantifier does not touch). Taken: NO more code in this session (about
+  seventeen hours, one compaction); the finding blocks Part C's commit and is the next session's first step,
+  with option (2) (accept every element address for such a parameter) as the recommended default and a
+  re-read of its own; option (3) (keep the rejection, M8) is yours. *Alternative:* fix it now.
+
+### Questions for the owner (after M4.5e2 session 3, 2026-12-04)
+
+Each says first whether it is fail closed or unsound, and gives a recommended default.
+
+**1. Question 532 (Part C's commit and the full check wait on it). Fail closed either way: it decides which
+emitted Viper the lint refuses, not what `cerastes verify` reports.**
+The Viper lint is an allow-list over the text cerastes emits; the full check runs it over every test's Viper
+and over the VIR self-test's output. Three of its OLDER rules, of the kinds the plan reserves for you ("any
+edit that would loosen an amount, guard, kept-flag or offset-zero rule of the lint"), refuse text that Part C
+emits for programs that verify:
+- **the amount line** (the amount rule, record 0060 item 6): when code CALLS a function whose `requires` holds
+  `reads_range(p + k, n)`, `reads(p[i])` or `reads(*(p + k))`, the share lent to the callee is computed from the
+  range's first element, which is now at `offset_of(p) + k`; the rule knows that element only at
+  `offset_of(p)`. Refused today: six C programs (the Memory page's example `element_atom.c`,
+  `ptr_spec_elem_atom_get_set.c`, `ptr_spec_range_offset_var.c`, `ptr_spec_range_offset_loop.c`,
+  `ptr_spec_second_pointer_value.c` and its twin) and 13 self-test cases;
+- **the kept-fact intervals** (two guard-interval rules, records 0061 and 0062): a function whose own contract
+  holds a `reads` range at an offset beside a `pure` application or a quantifier over that range: the fact
+  kept from `requires` to `ensures` is guarded by the range's interval, which now starts at an offset. Refused
+  today: 7 self-test cases; no C test has the shape;
+- **the application guard** (`app_guard_quantifier_problem`, record 0062): a quantified clause read through a
+  second pointer placed with `q == p + 1`, where the elements are held by `p`'s range. Refused today: the test
+  of the very workaround the checker's message recommends
+  (`ptr_spec_apply_quantified_callee_second_pointer.c`) and its twin.
+No `owns` form at an offset produces any of these lines.
+*Options.* **(a) Admit a range at an offset in those three rules (recommended).** Each production exists as a
+patch pair on a copy, never applied: the old form's branch byte for byte; reachable only for the call or the
+function that holds that range at that offset; a mutation class that adds an offset to ordinary lines leaves
+no mutant clean, and a deliberately ungated variant admits them; with all six patch files the full check's
+two lint commands give 0 refused over the final tree's tests and self-test output, the lint's own suites
+pass, and the old corpus (7,832 files) is unchanged. Two things you should know before saying yes: the
+application-guard patch's call-site gate is not shown by the old corpus to decide anything (no old line where
+only that gate decides), and it reads the atoms of the next method call anywhere later in the body, not of
+the call the row belongs to; and no auditor has read the lint's diff yet (it is the next session's first
+audit, after your answer). **(b) Keep the rules.** Part C then commits without: a `reads` range or element at
+an offset in a function that code calls; a `reads` range at an offset beside a `pure` application or a
+quantifier in a function's own contract; a quantifier or an application through a second pointer over
+another pointer's range. Each needs a rejection with a diagnostic (new code, a new audit read), the six
+programs and the workaround's test leave the set, and the Memory page loses `element_atom.c`. **(c)** another
+emitted shape for those lines: a lowering change and a new proof.
+
+**1a. Round C-f's finding F1, option (3) only (fail closed; the commit also waits on this finding's fix).** The
+rule taken for question 543 (a `pure` function whose contract holds a quantifier is not applied to a pointer
+at an offset) is built so that it also rejects an array or an element address under a written pointer cast
+for a parameter the function's quantifier does not touch (`mu(a, (const int *)b, 3)` in a `check` or an
+invariant), which the tree before this milestone verified; no test has the form; a pointer variable works.
+The next session fixes it by accepting such arguments (option (2), the recommended default: the rule becomes
+the base's own) or by moving the refusal into the encoder (option (1)); both are fail closed and the advisor's
+to choose. **Yours only if you prefer option (3): keep the rejection and list the cast form in M8.**
+*Recommended:* do not take (3).
+
+**2. Question 529 (audit round C-a, finding 2). NOT "no soundness content": an annotation that C makes false is
+reported verified; no code is affected.** An ordering in an annotation is a statement, "both point into one
+object and are ordered", and "one object" is one BLOCK of the memory model. Two members of one structure are
+two blocks, so `check(!(&s.x < &s.y))` (through pointer variables) verifies, although C says `&s.x < &s.y` is
+true. Code is not affected: an ordering in code is a checked operation and is reported. *Recommended:* keep as
+built for M4, list it in M8 with the record's wording corrected (done), and decide with M4.8's differential
+set whether "one object" should become "one outermost object"; the il-analyst's cost paragraph is in its
+report 8. *Alternative:* build the outermost-object meaning now (a change to every ordering statement's
+Viper).
+
+**3. Question 506: does the session-length rule stand?** No soundness content. You lifted the twelve-hour cap.
+The rule taken: decide only at split points; a part begun runs to its commit; the next part starts only if
+the orchestrator's context has not compacted, or once with the state log re-read; never after a second
+compaction. This session ran about seventeen hours on one part; the orchestrator's context compacted once. *Recommended:* keep the rule, and add "a part that has had three audit rounds is closed at the next
+clean snapshot even if its commit is blocked" (this session's situation).
+
+**4. The model bound of an object's length (question 528's alternative).** Fail closed today: a pointer
+difference used other than as the direct operand of a comparison must fit its type, and cerastes can show
+that only where a range bounds both pointers (`return q - p;` under an ordering alone is reported as
+`overflow`). *Alternative:* state in the model that no object has more than `PTRDIFF_MAX` elements; it
+changes every program's Viper (a flip of its own). *Recommended:* leave it; revisit with H1 (heap arrays),
+where the allocation's size gives the bound.
+
+**5. Narrowings of record 0065 taken with the advisor, for your review** (each fail closed; §8's session 3
+subsection has them in full): 536 (a quantifier's or application's argument offset is a constant); 541 (a
+constants-only offset the checker cannot compute is rejected: **in C++20 no spelling of an enumerator is an
+atom's offset any more; `p + (int)N` verified before the rule**); 543 (a `pure` function whose contract holds a
+quantifier cannot be applied to a pointer at an offset: rejected after two internal-error findings in one
+rule); 539 (`1 + p` accepted as such an argument though an atom's `k + p` is rejected).
+
+**6. Question 501's text was wrong.** It said `ptr_arith_reject_pure_arg.c` kept other rows; the file has one
+row. By your answer ("Retire with Part C") all four staging pins are removed with Part C.
+
+**7. Older than this session, found by its audits, each fail closed; recommended home M4.8** (`plan.md`'s M4.8
+row has them): (a) a `pure` function whose quantified clause has an unindexed read, applied to a bare
+argument in a `check`: an internal error (round C-c's N1); (b) a call from code of a function whose `requires`
+applies a quantified-clause callee to a pointer parameter that no written quantifier of that `requires`
+subscripts, with an argument that is not a variable: an internal error ("the pointer a quantified read
+subscripts is not a variable"); (c) a loop invariant with two `pure` applications over one local array does
+not finish in 300 s, at offset zero too (N2), and a failing `check` over a `pure` function with a quantified
+clause is as slow (one of this session's own tests hit the limit under load and was cut down).
+
+**8. Older than this session, in the lint and the pages** (recommended: S9 for the first, the next docs commit
+for the second): the zero-form amount rule accepts the liveness term of ANOTHER variable (48 mutants over the
+old corpus; the lint agent's reading, not verified: only a false alarm can follow); the pages render `<=` and
+`->` inside a plain code span as arrows (`i ⇐ n`, `p→q`) in older text (this session's new text avoids it);
+the lint's application-guard rule refuses the Viper of a `pure` function with a quantified clause applied in
+a loop invariant over a LOCAL array, which verifies (no test can have the form; S9's list).
+
+**9. The cleanup: NOT done, and no script was written** (the session closed on a blocked commit; everything it
+made may still be needed by the session that finishes Part C). When Part C is committed, these can go, each by
+its exact path: in the worktree `.claude/worktrees/m4.5e2-s3`: `build/m4.5e2/lint/{m5,m6,m7,m8,m9,m10}`,
+`build/m4.5e2/lint/{vir-il64,vir-il68,vir-il72,probe56k,prev-lint46,cur47a,cur47b}`, the directories `regen` and
+`vir` under `build/m4.5e2/audit-C-{b,c,d,e,f}` (about 1.2 GB), `build/e2s*`; the scratchpad's `root`, `hits`,
+`hits2`, `pr`; the worktrees `.claude/worktrees/m4.5e2-s3-local` (the local lane: it holds the local baseline
+`build/e2s3-base/`, which the next session's proofs still read) and `.claude/worktrees/m4.5e2-audit`; the refs
+`refs/tmp/e2-*40` and up. **The box** (`matt@clang4.cpp.al`) was down from about 23:18 to 07:45 UTC and was
+rebooted; its containers are stopped (the six `cerastes-e1e2-*` and `cerastes-fullcheck-ubuntu-26.04` are
+the project's; nothing was started); its lanes hold only this session's first snapshots. Every run of this
+session after 23:18 was made on this workstation, by your two messages; slow-test times in this entry are
+local times under load.
+
+**Still open from earlier sessions, written out in full in the next subsection:** 453 and 454 (before Part H1), 462. Answered there: 499 ("This session, as Flips X2": NOT built yet: it follows Part C's commit), 501 ("Retire with Part C": done in the uncommitted tree), 460 ("Follow recommendation").
+
+### Questions for the owner (after M4.5e2 session 2, 2026-12-03; 499, 501 and 460 are answered: see above)
 
 You asked on 2026-12-02 that questions be written out in full with their options. Each below says first whether it is fail closed or unsound and which session needs the answer. **None is unsound.** Two are new from session 2 (499 and 501, first below); 501 is needed before Part C's tests are final (session 3), and 499 is needed by no session. Four are open from session 1 and are repeated as they were asked, with the session each is needed by moved one later (453 and 454: Part H1, now session 5; 460: Part D, now session 4; 462). Three items at the end are for your review only. Write an answer inline under the question, as before; a recommended default is marked and is what a session builds if no answer is written by the time it needs one.
 

@@ -1,0 +1,138 @@
+MISMATCH with the header in 22 runs (the record is complete):
+  tests/memory/negative/array_reject_element_atom.c [c23]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/array_reject_element_atom.c [c++20]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/forall_reject_base_address.c [c23]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/forall_reject_base_address.c [c++20]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/forall_reject_base_arithmetic.c [c23]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/forall_reject_base_arithmetic.c [c++20]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/ptr_arith_reject_pure_arg.c [c23]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/ptr_arith_reject_pure_arg.c [c++20]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/range_reject_address_in_contract.c [c23]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/range_reject_address_in_contract.c [c++20]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/range_struct_reject_later.c [c23]:
+      missing error: expected cerastes-unsupported_annotation @ L26
+      missing error: expected cerastes-unsupported_annotation @ L33
+      missing error: expected cerastes-unsupported_expression @ L45
+  tests/memory/negative/range_struct_reject_later.c [c++20]:
+      missing error: expected cerastes-unsupported_annotation @ L26
+      missing error: expected cerastes-unsupported_annotation @ L33
+      missing error: expected cerastes-unsupported_expression @ L45
+  tests/memory/negative/reject_contract_pointer_add.c [c23]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/reject_contract_pointer_add.c [c++20]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/reject_pure_argument_address_in_check.c [c23]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/reject_pure_argument_address_in_check.c [c++20]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/reject_pure_argument_address_in_contract.c [c23]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/reject_pure_argument_address_in_contract.c [c++20]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/reject_range_at_element_address.c [c23]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/reject_range_at_element_address.c [c++20]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/reject_range_at_offset.c [c23]:
+      expected a rejection, but the program verified (exit status 0)
+  tests/memory/negative/reject_range_at_offset.c [c++20]:
+      expected a rejection, but the program verified (exit status 0)
+note: tests/scalar/negative/reject_assert_shape_no_not.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_assert_shape_second_arg.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_assert_shape_third.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_enum_system.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_enum_system_use.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_global_system_const.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_noreturn_not_first.c: runs on macos only: not run here
+note: tests/scalar/negative/reject_quick_exit_user_declared.c: runs on macos only: not run here
+note: tests/memory/negative/matrix_row_truth_const_assert_c_macos.c: runs on macos only: not run here
+note: tests/memory/negative/matrix_row_truth_const_assert_macos.cpp: runs on macos only: not run here
+note: tests/memory/negative/reject_malloc_discarded.c: runs on macos only: not run here
+note: tests/annotations/warnings/near_miss_case.cpp: a front-end test with no expected error: not run
+note: tests/annotations/warnings/near_miss_namespace.cpp: a front-end test with no expected error: not run
+tests/scalar/negative (rejected): 1030 runs, 1070 lines
+tests/memory/negative (rejected): 1391 runs, 2789 lines
+tests/vlibc/negative (rejected): 76 runs, 79 lines
+tests/annotations/negative (rejected): 0 runs, 0 lines
+tests/annotations (frontend-error): 261 runs, 277 lines
+total: 2758 runs, 4215 lines
+wrote /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3-local/build/audit-C-c/rej.txt: 4215 lines
+DIFFERS from build/e2s3-rejected-base.txt:
+changed: tests/memory/negative/array_reject_element_atom.c [c++20]
+  - cerastes-unsupported_annotation	9
+  + <verified>	0
+changed: tests/memory/negative/array_reject_element_atom.c [c23]
+  - cerastes-unsupported_annotation	9
+  + <verified>	0
+changed: tests/memory/negative/forall_reject_base_address.c [c++20]
+  - cerastes-unsupported_annotation	15
+  + <verified>	0
+changed: tests/memory/negative/forall_reject_base_address.c [c23]
+  - cerastes-unsupported_annotation	15
+  + <verified>	0
+changed: tests/memory/negative/forall_reject_base_arithmetic.c [c++20]
+  - cerastes-unsupported_expression	15
+  + <verified>	0
+changed: tests/memory/negative/forall_reject_base_arithmetic.c [c23]
+  - cerastes-unsupported_expression	15
+  + <verified>	0
+changed: tests/memory/negative/ptr_arith_reject_pure_arg.c [c++20]
+  - cerastes-unsupported_expression	17
+  + <verified>	0
+changed: tests/memory/negative/ptr_arith_reject_pure_arg.c [c23]
+  - cerastes-unsupported_expression	17
+  + <verified>	0
+changed: tests/memory/negative/range_reject_address_in_contract.c [c++20]
+  - cerastes-unsupported_expression	10
+  + <verified>	0
+changed: tests/memory/negative/range_reject_address_in_contract.c [c23]
+  - cerastes-unsupported_expression	10
+  + <verified>	0
+changed: tests/memory/negative/range_struct_reject_later.c [c++20]
+  - cerastes-unsupported_annotation	26
+  - cerastes-unsupported_annotation	33
+  - cerastes-unsupported_expression	45
+changed: tests/memory/negative/range_struct_reject_later.c [c23]
+  - cerastes-unsupported_annotation	26
+  - cerastes-unsupported_annotation	33
+  - cerastes-unsupported_expression	45
+changed: tests/memory/negative/reject_contract_pointer_add.c [c++20]
+  - cerastes-unsupported_expression	10
+  + <verified>	0
+changed: tests/memory/negative/reject_contract_pointer_add.c [c23]
+  - cerastes-unsupported_expression	10
+  + <verified>	0
+changed: tests/memory/negative/reject_pure_argument_address_in_check.c [c++20]
+  - cerastes-unsupported_annotation	19
+  + <verified>	0
+changed: tests/memory/negative/reject_pure_argument_address_in_check.c [c23]
+  - cerastes-unsupported_annotation	19
+  + <verified>	0
+changed: tests/memory/negative/reject_pure_argument_address_in_contract.c [c++20]
+  - cerastes-unsupported_annotation	18
+  + <verified>	0
+changed: tests/memory/negative/reject_pure_argument_address_in_contract.c [c23]
+  - cerastes-unsupported_annotation	18
+  + <verified>	0
+changed: tests/memory/negative/reject_range_at_element_address.c [c++20]
+  - cerastes-unsupported_annotation	10
+  + <verified>	0
+changed: tests/memory/negative/reject_range_at_element_address.c [c23]
+  - cerastes-unsupported_annotation	10
+  + <verified>	0
+changed: tests/memory/negative/reject_range_at_offset.c [c++20]
+  - cerastes-unsupported_annotation	10
+  + <verified>	0
+changed: tests/memory/negative/reject_range_at_offset.c [c23]
+  - cerastes-unsupported_annotation	10
+  + <verified>	0

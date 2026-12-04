@@ -1,0 +1,6 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/z/z03_req_apply_con.c", line 5: error #cerastes-unsupported_annotation: a value clause that reads memory in the `requires` of the `pure` function "gq" (it is lowered at every application over the arguments; the one clause that may read is a `cerastes_forall`; M4.5f1, decision 0062 item 3) is not supported by "cerastes verify" (decision 0037)
+  CERASTES_PURE int gq(const int *a, int n) CERASTES_REQUIRES(cerastes_reads_range(a, n) && 1 <= n && hq(a, n) >= 5) { return a[0]; }
+                                            ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/z/z03_req_apply_con.c".
+rc=2

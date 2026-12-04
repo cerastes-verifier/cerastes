@@ -1,0 +1,10 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e26_rowparam_star.c", line 5: error #cerastes-unsupported_expression: a row parameter may only be subscripted (`a[i][j]`, `a[i]`), named in a range atom or passed whole (`*a`, `(*a)[j]` and `**a` are not read; decision 0064 item 13) is not supported by "cerastes verify" (decision 0012)
+  int ok(int r[][3]) CERASTES_REQUIRES(cerastes_reads_range(r, 2)) CERASTES_ENSURES(x, cerastes_reads_range(r, 2)) { int a[4] = {9, 1, 2, 3}; CERASTES_CHECK(mu(a, *r, 3) == -1); return a[0] + r[0][0]; }
+                                                                                                                                                                   ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e26_rowparam_star.c", line 6: error #cerastes-unsupported_expression: a row parameter may only be subscripted (`a[i][j]`, `a[i]`), named in a range atom or passed whole (`*a`, `(*a)[j]` and `**a` are not read; decision 0064 item 13) is not supported by "cerastes verify" (decision 0012)
+  int bad(int r[][3]) CERASTES_REQUIRES(cerastes_reads_range(r, 2)) CERASTES_ENSURES(x, cerastes_reads_range(r, 2)) { int a[4] = {9, 1, 2, 3}; CERASTES_CHECK(mu(a, *r, 3) == 9); /*W L6*/ return a[0] + r[0][0]; }
+                                                                                                                                                                    ^
+
+2 errors detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e26_rowparam_star.c".
+rc=2

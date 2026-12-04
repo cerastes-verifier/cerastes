@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 6.05s:
+  [0] Loop invariant p_p__0 != null ==> acc(lvloc(block_of(p_p__0)).lv, kl_p_p__0__0) might not be preserved. There might be insufficient permission to access lvloc(block_of(p_p__0)).lv (w_loop_noback.vpr@71.15--71.81)
+
+rc=1

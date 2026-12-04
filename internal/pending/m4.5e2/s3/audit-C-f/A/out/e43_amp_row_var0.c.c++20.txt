@@ -1,0 +1,10 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e43_amp_row_var0.c", line 5: error #cerastes-unsupported_annotation: an element's address as the pointer argument of "mu" over something other than a pointer variable (not address-taken) or a named array (a loaded pointer, a cell, a member: M8, decision 0065 item 10) is not supported by "cerastes verify" (decision 0037)
+  int ok(int k) CERASTES_REQUIRES(0 <= k && k < 2) { int a[4] = {9, 1, 2, 3}; int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; CERASTES_CHECK(mu(a, &m[k][0], 3) == -1); return a[0] + m[0][0]; }
+                                                                                                                                         ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e43_amp_row_var0.c", line 6: error #cerastes-unsupported_annotation: an element's address as the pointer argument of "mu" over something other than a pointer variable (not address-taken) or a named array (a loaded pointer, a cell, a member: M8, decision 0065 item 10) is not supported by "cerastes verify" (decision 0037)
+  int bad(int k) CERASTES_REQUIRES(0 <= k && k < 2) { int a[4] = {9, 1, 2, 3}; int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; CERASTES_CHECK(mu(a, &m[k][0], 3) == 9); /*W L6*/ return a[0] + m[0][0]; }
+                                                                                                                                          ^
+
+2 errors detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e43_amp_row_var0.c".
+rc=2

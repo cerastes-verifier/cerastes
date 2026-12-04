@@ -1,0 +1,2 @@
+w/w5_check_minfirst_var.c
+w/w6_inv_minfirst_var.c

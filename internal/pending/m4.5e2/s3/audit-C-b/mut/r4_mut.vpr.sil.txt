@@ -1,0 +1,11 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 4 errors in 18.55s:
+  [0] Assert might fail. Assertion (block_of(loc(block_of(p_p__0), offset_of(p_p__0) - 1)) == block_of(p_r__1) && offset_of(p_r__1) <= offset_of(loc(block_of(p_p__0), offset_of(p_p__0) - 1)) && offset_of(loc(block_of(p_p__0), offset_of(p_p__0) - 1)) < offset_of(p_r__1) + p_n__2 ? loc(block_of(p_p__0), offset_of(p_p__0) - 1).v_int : 0) == 5 might not hold. (r4_mut.vpr@308.10--308.328)
+
+  [1] Assert might fail. Assertion (6 <= 4 ? 1 : 0) != 0 might not hold. (r4_mut.vpr@472.10--472.998)
+
+  [2] Assert might fail. Assertion (v_x__1 == 4 ? 1 : 0) != 0 might not hold. (r4_mut.vpr@700.10--700.38)
+
+  [3] Assert might fail. Assertion p_r__1 != null && (p_r__1 == null || p_r__1 == loc(block_of(p_r__1), offset_of(p_r__1)) && 0 <= offset_of(p_r__1) && offset_of(p_r__1) <= len(block_of(p_r__1))) && 0 <= p_n__2 && offset_of(p_r__1) + p_n__2 <= len(block_of(p_r__1)) && (6 <= p_n__2 ? 1 : 0) != 0 && (p_n__2 <= 100 ? 1 : 0) != 0 && (p_p__0 == loc(block_of(p_r__1), offset_of(p_r__1) + 2) ? 1 : 0) != 0 && hv_e0_pre < 100 ==> !(hv_e1_pre + 1 < -2147483648 || 2147483647 < hv_e1_pre + 1) might not hold. (r4_mut.vpr@735.10--735.519)
+
+rc=1

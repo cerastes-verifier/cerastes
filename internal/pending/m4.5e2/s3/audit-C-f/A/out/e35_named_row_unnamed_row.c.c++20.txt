@@ -1,0 +1,10 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e35_named_row_unnamed_row.c", line 5: error #cerastes-unsupported_annotation: a pointer argument of "mu", which reads through it, that is none of: a bare pointer parameter (a contract), a pointer variable that is not address-taken or a named array (code), or `p + c`, `&p[c]` over one of those (a conditional, a loaded pointer, the result: M8, decisions 0062 item 4 and 0065 item 10) is not supported by "cerastes verify" (decision 0037)
+  int ok(void)  { int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; CERASTES_CHECK(mu(m[0], m[1], 3) == -1); return m[0][0]; }
+                                                                          ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e35_named_row_unnamed_row.c", line 6: error #cerastes-unsupported_annotation: a pointer argument of "mu", which reads through it, that is none of: a bare pointer parameter (a contract), a pointer variable that is not address-taken or a named array (code), or `p + c`, `&p[c]` over one of those (a conditional, a loaded pointer, the result: M8, decisions 0062 item 4 and 0065 item 10) is not supported by "cerastes verify" (decision 0037)
+  int bad(void)  { int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; CERASTES_CHECK(mu(m[0], m[1], 3) == 1); /*W L6*/ return m[0][0]; }
+                                                                           ^
+
+2 errors detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e35_named_row_unnamed_row.c".
+rc=2

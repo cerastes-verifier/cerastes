@@ -1,0 +1,40 @@
+# edg-backend report 17 (session 3 of M4.5e2, Task 18: the joined proof once more on refs/tmp/e2-j44, and encoding.md), 2026-12-04, instance 16
+
+All runs "local" (this workstation; no ssh tried). Nothing committed; in the session worktree only `internal/encoding.md` was edited (plus my own scripts and logs under build/m4.5e2/); no src/, tests/, doc/ or scripts/ file touched, no `expect:` line changed, no ref created or re-pointed, no job of mine left running.
+
+## (a) The joined proof on refs/tmp/e2-j44 (174741ea): THE DIFF OF THE REJECTION RECORD IS EMPTY
+`diff <lane>/build/e2s3-e58/rej.txt <lane>/build/e2s3-e57/rej.txt` printed nothing (rc 0; both 4215 lines against the baseline's 4221). No differing line, nothing to report on an invariant 1 matter. (The proof script's tail prints only the last "changed:" line, `reject_range_at_offset.c [c23]`: the staging pin of question 501, the same as at e57.)
+
+Command: `bash build/m4.5e2/edg/proof-local.sh e2-j44 e58` (checks the ref out detached in the lane, builds `-j 8`, then under `local-run.lock` the three comparisons); summary `build/m4.5e2/logs/e58-proof.done`; outputs in the lane `build/e2s3-e58/{vir,rej.txt,regen}`.
+- VIR self-test (24 s local, uptime load 17.8 at its start: other agents' work): "4077 lowering cases written, 717 rejection cases checked, 0 problems". Against the baseline's vir directory: 7,476 base files, 0 missing, 0 differ, 678 new files (339 new .vpr). (The il-analyst's report 18 says the same: 4077/717/0 problems, 678 new, 0 differ.)
+- Rejection corpus (80 s local, 8 jobs, uptime load 21.1): 4215 lines, identical to e57's.
+- Regeneration (67 s wall, 53 s at -j 8, uptime load 28.7 at its start): "files expected 7832, written 7832, missing 0"; `vprdiff`: "7832 identical, 0 differences".
+- Lane: HEAD 174741ea, `git status --short` empty (0 lines), built; the script's last line "constants: 0 gate-false, 0 lowered-false" is right (the encoder is unchanged: blob 6d6388e9).
+
+## (b) internal/encoding.md (session worktree, uncommitted; before-copy `build/m4.5e2/encoding.md.before17`; edit script `build/m4.5e2/edit17.py`, run once)
+`grep` for "unindexed" and "quantified clause" before: "unindexed" in the X1 paragraph (§3) and in §8's last bullet; "quantified clause" in the X1 paragraph and elsewhere in older unrelated text (call rows, the loop's `f__wf` text: not about offsets, unchanged). After: "unindexed" appears twice, both inside the new text (the paragraph's title says what it replaces; §8's bullet says question 543 replaced X1's narrower refusal).
+
+Sentences changed (12 replacements, all asserted to match exactly once):
+1. **§3, "The offset's spellings"**: the enumerator sentence ("an enumerator is accepted in C23 and refused in C++20 and an enumeration parameter in both (the record's rule; ... 'pinned' ...)") is replaced by: in C++20 NO spelling of an enumerator is accepted as an atom's offset (a bare `p + N` by the subscript's rule; an enumerator inside an operator or under a cast, `p + (N - 1)`, `p + (N + 0)`, `p + (int)N`, `p + static_cast<int>(N)`, by `check.cpp`; the last two verified before the rule); in C23 the front end folds it and `p + N`, `p + (N - 1)`, `p + ((int)N - 1)` are accepted; an enumeration parameter is refused in both; the pins named (`ptr_spec_range_offset_enumerator_c.c` with `_wrong`, `ptr_spec_reject_enumerator_offset.cpp`, `ptr_spec_reject_negative_constants_enumerator.cpp`), and the remark that no file writes a bare enumerator or an enumeration parameter as an offset (the record's "pinned" is still not true for those two) is kept.
+2. **§3, V1's quoted text**: replaced by the new check.cpp message ("... write a number, an arithmetic expression of numbers (`2 - 1`), a macro for one, or a `constexpr` or `const` integer object (a shift and a 128-bit operand are not computed, and in C++ an enumerator cannot be used in an offset) (record 0065 item 8; M8)"), read at check.cpp L2126.
+3. **§3, V1 "in an element atom's index"**: adds that the message then begins "the index of an element permission atom" instead of "the offset of a range permission atom".
+4. **§3, V1's pins**: adds `ptr_spec_reject_enumerator_offset.cpp` (L11, C++20) and its C23 twin.
+5. **§3, V1's table**: one added row `(int)N`, `static_cast<int>(N)` (C: folds, not measured; C++: accepted by the audit's probe to rejected; the row is marked as the record's, not the il-analyst's table).
+6. **§3, the sentence after the table**: adds "so in C++20 no spelling of an enumerator is an atom's offset (record item 8, as amended): write a number, a macro or a `constexpr` object".
+7. **§3, X1's paragraph** ("A callee whose quantified clause reads the pointer unindexed is refused at an offset") REPLACED entirely by the rule of record item 10 (question 543): any element-address pointer argument at an application whose callee's `requires` or `ensures` holds a `cerastes_forall` (a presence test, so also under `||`/`?:`, a second `requires`, and the `ensures` the lowering never instantiates) is refused at the application's line, `unsupported_expression`; the new message quoted (check.cpp L6530 to 6537); why (the instantiation of the callee's clause at an application, the two findings of the first repair); the workaround (`q == p + 1 && minfirst(q, n - 1)` in a contract, `const int *q = a + 1;` in a `check`: both verified per report 18); what is unchanged (a callee without a quantified clause is applied at an offset; a bare argument; N1 older, for M4.8; the older per-argument texts come first); the six pins whose forms are now rejections (`ptr_spec_apply_offset_quant.c` 7 rows, `ptr_spec_loop_offset_apply.c` 1, and four `_wrong` twins), said to be the tests' business. The old sentence "A callee clause that reads only at the bound variable's index is accepted (`ptr_spec_apply_offset_quant.c`)" and "a clause that uses its pointers only as values (`a == b`) is accepted at an offset" are gone with it (both false under the new rule).
+8. **§3, "The `pure` application" heading**: now says it is for a callee whose contract holds no quantified clause.
+9. **§3, "What is refused"**: a new entry for the question-543 refusal with its text.
+10. **§3 head (first line of the Part C bullet)** and 11. **§8 paragraph head**: "e2-j43" becomes "e2-j44" (the tree differs from e2-edg56 in check.cpp and the lowering only; "the refusals of audit rounds C-c and C-d").
+12. **§8's last bullet** ("what the encoder does not check"): X1's clause replaced by question 543's.
+
+Checked against record item 10's paragraph on question 543 (read in full, with item 8's "As built" and the amendment paragraphs) and against check.cpp (`apply()` L6495 to 6540) and il-analyst report 18 (the rule, the message, the workaround, the unchanged forms, the affected pins). One point to keep in mind: the rule is a presence test on both `requires` and `ensures`, broader than the lowering needs (the il-analyst's section 6 notes it; the record says "contract"); encoding.md says so.
+
+Things for the orchestrator (not mine to change): (i) the record's item 8 "As built" still says the bare enumerator and enumeration-parameter spellings are "(pinned)" and no test pins them (reported also in report 16); (ii) six test files turn from verified to rejected by question 543 (report 18 section 6): their `expect:` rows are the test-mutator's/orchestrator's matter, not edited here; encoding.md's text names them as "the tests carry their new expectations".
+
+## (c) The lane
+LOCAL LANE AT e2-j44 (the joined tree), built: HEAD 174741ea, status clean, outputs `build/e2s3-e58/` (kept). State file updated.
+
+## Runs (all "local")
+1. `bash build/m4.5e2/edg/proof-local.sh e2-j44 e58` (build in the lane, then the three comparisons): times and uptimes in (a).
+2. `diff <lane>/build/e2s3-e58/rej.txt <lane>/build/e2s3-e57/rej.txt` (empty, rc 0); `git rev-parse --short HEAD` and `git status --short | wc -l` in the lane (174741ea, 0).
+3. `python3 build/m4.5e2/edit17.py` (once). Nothing else through Silicon.

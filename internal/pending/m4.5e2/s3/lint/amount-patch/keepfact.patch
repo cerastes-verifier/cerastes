@@ -1,0 +1,138 @@
+--- a/scripts/lint_viper.py	2026-12-04 05:45:01.661113821 -0500
++++ b/scripts/lint_viper.py	2026-12-04 05:45:01.684490256 -0500
+@@ -9156,6 +9156,7 @@
+     amount: str | None
+     count: str | None  # normalized count of a range
+     guard: str | None
++    offset: str = "0"  # K of a range based at `offset_of(X) + K` (squashed, as the row writes it), "0" for the zero form (the only form in `WfContext.atoms`)
+ 
+ 
+ @dataclasses.dataclass(frozen=True)
+@@ -9183,6 +9184,7 @@
+     atoms: list[RangeAtom]
+     method: str = ""  # the `__wf` method's own name without `__wf`: ghost functions are named `hvq_<method>__<formal>_<state>`
+     pfs: dict[str, PfInfo] = dataclasses.field(default_factory=dict)  # the `pf_` functions of the file (decision 0062 item 12)
++    offset_atoms: list[RangeAtom] = dataclasses.field(default_factory=list)  # the range atoms of the method at an offset (record 0065 item 8): read ONLY by the two keep-fact rules
+ 
+     @property
+     def names(self) -> frozenset[str]:
+@@ -9249,6 +9251,35 @@
+     return out
+ 
+ 
++def method_offset_atoms(src: Source, d: Decl) -> list[RangeAtom]:
++    """The range atoms of method `d` based at an offset (record 0065 item 8): `acc(loc(block_of(X), k).v_T[, amt])` over `(offset_of(X) + K) <= k < ((offset_of(X) + K) + N)`
++    with K and N as `_offset_range_bounds_problem` reads them.  They are NOT in `method_atoms`'s list: no rule but the two keep-fact rules (`hva_fact_problem` (iii) and
++    `wf_fact_verdict` (d)) knows an atom at an offset, so no other rule is widened by them."""
++    perm_formals = {m.group("name") for f in method_formals(src, d) if (m := PERM_FORMAL_RE.match(f))}
++    out: list[RangeAtom] = []
++    for lineno in range(d.line, d.end_line + 1):
++        m = QUANT_STMT_RE.match(src.code[lineno - 1])
++        if m is None or m.group("kw") not in ("requires", "ensures"):
++            continue
++        guard, body = split_guard(m.group("rest"))
++        q = parse_range_quantifier_full(body) if body is not None else None
++        if q is None or q[2]:
++            continue
++        k, b, _extra, cons, lo, hi = q
++        acc = _range_acc(cons, k, b)
++        bm = BLOCK_BASE_RE.match(_squash(b))
++        if acc is None or bm is None or not acc[0].startswith("v_"):
++            continue
++        x = bm.group(1)
++        low, high = _squash(_strip_wrap(lo)), _squash(_strip_wrap(hi))
++        if not low.startswith(f"offset_of({x})+") or _offset_range_bounds_problem(x, k, low, high) is not None:
++            continue
++        amount = acc[1].strip() if acc[1] is not None else None
++        if amount is None or amount in perm_formals or (d.kind == "function" and amount == "wildcard"):
++            out.append(RangeAtom(m.group("kw"), "range", x, acc[0], amount, high[len(f"({low})+"):], None if guard is None else norm_viper(guard), low[len(f"offset_of({x})+"):]))
++    return out
++
++
+ def _guard_conjuncts(guard: str | None) -> list[str] | None:
+     """The sorted normalized conjuncts of a guard (`[]` for none), None if it is not a parenthesized conjunction."""
+     if guard is None:
+@@ -9314,6 +9345,25 @@
+     return f"the range of the element type `{t}` of the application (not another type's, not a narrower one)"
+ 
+ 
++def _keep_offset_interval(p: str, s: str, antecedent: str) -> tuple[str, str] | None:
++    """(K, N) of a keep fact's antecedent `(offset_of(p) + K) <= s && s < ((offset_of(p) + K) + N)` (record 0065 item 8) with K and N as the range rows' bounds
++    read them (`_offset_range_bounds_problem`: K not zero, not negative, over parameters and constants; the upper bound repeats K), else None."""
++    try:
++        conj = [_squash(_strip_wrap(x)) for x in _flatten_and(antecedent)]
++    except ValueError:
++        return None
++    if len(conj) != 2:
++        return None
++    lo = _split_top(conj[0], "<=")
++    hi = _split_top(conj[1], "<")
++    if len(lo) != 2 or len(hi) != 2 or _squash(_strip_wrap(lo[1])) != s or _squash(_strip_wrap(hi[0])) != s:
++        return None
++    low, high = _squash(_strip_wrap(lo[0])), _squash(_strip_wrap(hi[1]))
++    if not low.startswith(f"offset_of({p})+") or _offset_range_bounds_problem(p, s, low, high) is not None:
++        return None
++    return low[len(f"offset_of({p})+"):], high[len(f"({low})+"):]
++
++
+ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
+     """Why the `requires` of an `f__wf` method that holds a ghost application or a user binder is none of item 7's assumed facts, or None.
+     Each fact is checked against the method's own atoms (record 0061 item 11, audit round 1 B2): a false fact is a vacuous prior or a wrong pass."""
+@@ -9433,11 +9483,14 @@
+             ante = [norm_viper(x) for x in _flatten_and(parts[0])]
+         except ValueError:
+             return "the antecedent is `offset_of(p) <= s && s < offset_of(p) + n`"
+-        if len(ante) != 2 or ante[0] != f"offset_of({p})<={s}" or not ante[1].startswith(f"{s}<offset_of({p})+"):
++        interval = _keep_offset_interval(p, s, parts[0]) if len(ante) == 2 and ante[0] != f"offset_of({p})<={s}" else None
++        if interval is None and (len(ante) != 2 or ante[0] != f"offset_of({p})<={s}" or not ante[1].startswith(f"{s}<offset_of({p})+")):
+             return "the antecedent is `offset_of(p) <= s && s < offset_of(p) + n`"
+-        count = ante[1][len(f"{s}<offset_of({p})+"):]
+-        reads = [x for x in ctx.atoms if x.formal == p and x.kind == "range" and x.clause == "requires" and x.amount is not None]
+-        partners = [x for x in ctx.atoms if x.formal == p and x.kind == "range" and x.clause == "ensures" and x.amount is not None]
++        # the zero form reads `offset_of(p) <= s < offset_of(p) + n` of an atom with no offset; a fact at an offset reads `(offset_of(p) + K) <= s < ((offset_of(p) + K) + n)`
++        # of an atom at THAT K and that n (record 0065 item 8)
++        offset, count = ("0", ante[1][len(f"{s}<offset_of({p})+"):]) if interval is None else interval
++        reads = [x for x in [*ctx.atoms, *ctx.offset_atoms] if x.formal == p and x.kind == "range" and x.clause == "requires" and x.amount is not None and x.offset == offset]
++        partners = [x for x in [*ctx.atoms, *ctx.offset_atoms] if x.formal == p and x.kind == "range" and x.clause == "ensures" and x.amount is not None and x.offset == offset]
+         for r in reads:
+             for e in partners:
+                 if (r.field, r.amount, r.count) == (e.field, e.amount, e.count) and count == r.count \
+@@ -9844,7 +9897,8 @@
+         if wf:
+             # the definition check of a `pf_` function (decision 0062 item 9) reads its atoms from the function's own `requires` lines
+             base = next((b for b in decls if b.name == d.name[:-len("__wf")] and (b.kind == "method" or PF_NAME_RE.match(b.name))), None)
+-            ctx = WfContext(ghost_types, frozenset(_formal_names(src, d)), method_atoms(src, base) if base is not None else [], d.name[:-len("__wf")], pfs)
++            ctx = WfContext(ghost_types, frozenset(_formal_names(src, d)), method_atoms(src, base) if base is not None else [], d.name[:-len("__wf")], pfs,
++                            method_offset_atoms(src, base) if base is not None else [])
+         for lineno in range(d.line, d.end_line + 1):
+             if lineno in domain_lines:
+                 continue
+@@ -11307,11 +11361,11 @@
+                 mine[c] = "?" + c
+             elif pre or post:
+                 mine[c] = ("pre:" if pre else "post:") + re.sub(r"(?<![\w$'])hv_[\w$']*_(?:pre|post)(?![\w$'])", "@h", c)
+-        for r in ctx.atoms:
++        for r in [*ctx.atoms, *ctx.offset_atoms]:
+             if r.kind != kind or r.clause != "requires" or r.amount is None:
+                 continue
+-            for e in ctx.atoms:
+-                if (e.kind, e.clause, e.formal, e.field, e.amount, e.count) == (kind, "ensures", r.formal, r.field, r.amount, r.count):
++            for e in [*ctx.atoms, *ctx.offset_atoms]:
++                if (e.kind, e.clause, e.formal, e.field, e.amount, e.count, e.offset) == (kind, "ensures", r.formal, r.field, r.amount, r.count, r.offset):
+                     need = _keep_atom_guard(r, "pre") | _keep_atom_guard(e, "post")
+                     ok = True
+                     callee_atoms = [(pname, cnt, field) for pname, cnt, field in info.atoms] if kind == "range" else [(pname, "1", field) for pname, field in info.cells]
+@@ -11321,9 +11375,11 @@
+                             ok = False
+                             break
+                         need.add(norm_viper(f"(block_of({arg}) == block_of({r.formal}))"))
+-                        need.add(norm_viper(f"(offset_of({r.formal}) <= offset_of({arg}))"))
++                        # the method's atom at an offset K (record 0065 item 8): its interval is `[offset_of(p) + K, (offset_of(p) + K) + n)`; the zero form's text is unchanged
++                        low = f"offset_of({r.formal})" if r.offset == "0" else f"(offset_of({r.formal}) + {r.offset})"
++                        need.add(norm_viper(f"({low} <= offset_of({arg}))"))
+                         count = _substitute(cnt, cmap) if kind == "range" else "1"
+-                        need.add(norm_viper(f"((offset_of({arg}) + {count}) <= (offset_of({r.formal}) + {r.count if kind == 'range' else '1'}))"))
++                        need.add(norm_viper(f"((offset_of({arg}) + {count}) <= ({low} + {r.count if kind == 'range' else '1'}))"))
+                     got = {mine.get(c, c) for c in have}
+                     if ok and got == need:
+                         return None

@@ -1,0 +1,6 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e41_member_3d_row.c", line 5: error #cerastes-unsupported_declaration: an array member this version cannot read (the member `c` of U; int [2][2][2] (a leaf path of three index steps in a member of a structure: not built; decision 0064 item 13 ("Three dimensions"), the planning that follows this session decides it)) is not supported by "cerastes verify" (decision 0012)
+  struct U { int x; int c[2][2][2]; };
+                        ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e41_member_3d_row.c".
+rc=2

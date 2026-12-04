@@ -1,0 +1,6 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e4/h13_con_global_bare.c", line 6: error #cerastes-unsupported_annotation: an argument of "mn2" of the global array `ga` in a contract (only a `check` or a loop invariant takes a named global array: M4.5e1e2, decision 0063 item 1) is not supported by "cerastes verify" (decision 0037)
+  int f(int *p, int n) CERASTES_REQUIRES(cerastes_reads_range(p, n) && 3 <= n && cerastes_forall(nonneg2, p, n) && mn2(p, ga, n) == -1) CERASTES_ENSURES(r, cerastes_reads_range(p, n)) { (void)n; return ga[0] + p[0]; }
+                                                                                                                          ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e4/h13_con_global_bare.c".
+rc=2

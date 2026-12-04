@@ -1,0 +1,23 @@
+selftest rc=0 11s
+cerastes-vir-selftest: 4077 lowering cases written to /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-e/vir, 717 rejection cases checked, 0 problems
+vir vs base: 7476 files there, 0 missing now, 0 differ, 678 new files
+vir vs C-d (e2-j43): 8164 files there, 10 missing now, 0 differ, 0 new files
+  missing e2c4b_clause_value_at_offset_fail.vpr
+  missing e2c4b_clause_value_at_offset_fail.vpr.map
+  missing e2c4b_clause_value_at_offset_ok.vpr
+  missing e2c4b_clause_value_at_offset_ok.vpr.map
+  missing e2c4b_quant_clause_check_nofact_fail.vpr
+  missing e2c4b_quant_clause_check_nofact_fail.vpr.map
+  missing e2c4b_quant_clause_check_ok.vpr
+  missing e2c4b_quant_clause_check_ok.vpr.map
+  missing e2c4b_quant_clause_check_ok_vacuity.vpr
+  missing e2c4b_quant_clause_check_ok_vacuity.vpr.map
+rej rc=1 24s
+regen rc=0 70s
+
+files expected 8048, written 8048, missing 0 (58 s at -j 4)
+vprdiff rc=1
+  tests/memory/ptr_spec_loop_offset_apply.c.c23: differs: vpr and vpr.map
+
+0 allowed, 16 unexpected
+finished

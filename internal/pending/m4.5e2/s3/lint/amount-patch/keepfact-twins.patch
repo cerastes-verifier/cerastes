@@ -1,0 +1,950 @@
+--- a/scripts/test_lint_viper.py	2026-12-04 05:45:01.671895674 -0500
++++ b/scripts/test_lint_viper.py	2026-12-04 05:45:01.687490309 -0500
+@@ -19889,13 +19889,12 @@
+     FRAME_GUARD = "((offset_of(p_p__0) + 1) <= offset_of(p_p__0))"
+     ATOM_SHAPE = "(((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0)))"
+ 
+-    def test_the_requires_fixture_is_clean_and_the_ensures_one_is_refused_only_by_the_keep_fact_rule(self):
++    def test_the_requires_fixture_is_clean_and_the_ensures_one_is_clean_with_the_keep_fact_rule_at_an_offset(self):
++        # with keepfact.patch (record 0065 item 8: B3) the keep fact of the ensures fixture, at K = 1, is read against the method's atom at K = 1: no refusal is left
+         lines, mp = self.pair("e2c3b4_apply_requires_below_fail")
+         self.assertEqual(self.problems(lines, mp), [])
+         lines, mp = self.pair("e2c3b4_apply_ensures_below_fail")
+-        found = self.problems(lines, mp)
+-        self.assertEqual(len(found), 1, found)
+-        self.assertIn("the keep fact is guarded by exactly the guards of a `reads_range", found[0])  # listed admission of THIS rule's neighbour: the owner's (B3), not read here
++        self.assertEqual(self.problems(lines, mp), [])
+ 
+     def test_a_changed_frame_row_is_not_recognised(self):
+         lines, mp = self.pair("e2c3b4_apply_requires_below_fail")
+@@ -20286,3 +20285,154 @@
+ 
+ if __name__ == "__main__":
+     unittest.main()
++
++
++class PartCKeepFactOffsetTests(unittest.TestCase):
++    """Record 0065 item 8 (B3 and B4 of M4.5e2 session 3, question 532's keep-fact half): the keep fact of a `reads_range(p + K, n)` atom, both its forms.  B3 is
++    decision 0062 item 8 (iii)'s `G ==> hva_post(args) == hva_pre(args)` with G the inclusion of the callee's interval at the arguments in the atom's, B4 is decision 0061 item
++    7 (d)'s `forall s :: { post(s) } { pre(s) } (offset_of(p) + K) <= s && s < ((offset_of(p) + K) + n) ==> post(s) == pre(s)`.  Fixtures are REAL output of the VIR
++    self-test of refs/tmp/e2-il75 (scripts/testdata/part_c): `e2c3b4_keep_fact_ok` (B3, line 119, K = 1) and `e2c3b4_quant_keep_fact_ok` (B4, line 75, K = 1), and the zero
++    forms `ctr_keep_fact` (B3, line 121) and `fq_keep_fact` (B4, line 73).  The zero form's text is unchanged byte for byte: an atom with no offset is matched with no
++    offset, and an atom at K only by a fact at the same K (a fact with an offset added to a zero-form atom's interval is refused)."""
++
++    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
++    B3 = "e2c3b4_keep_fact_ok"
++    B4 = "e2c3b4_quant_keep_fact_ok"
++    B3_LINE, B4_LINE = 119, 75
++    LO3 = "((offset_of(p_p__0) + 1) <= offset_of(p_q__1))"
++    HI3 = "((offset_of(p_q__1) + p_n__2) <= ((offset_of(p_p__0) + 1) + p_n__2))"
++    BLK3 = "(block_of(p_q__1) == block_of(p_p__0))"
++    LO4 = "((offset_of(p_a__0) + 1) <= s)"
++    HI4 = "(s < ((offset_of(p_a__0) + 1) + p_n__1))"
++
++    def pair(self, name):
++        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
++
++    def problems(self, lines, mp):
++        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
++
++    def edit(self, lines, spans, old, new, count=0):
++        """`lines` with `old` replaced by `new` on the lines of `spans` (1-based; None: every line that holds it), the first `count` of them if count."""
++        out = list(lines)
++        at = [n for n in (spans or range(1, len(lines) + 1)) if old in lines[n - 1]]
++        self.assertTrue(at, old)
++        for n in at[:count] if count else at:
++            out[n - 1] = out[n - 1].replace(old, new)
++        return out
++
++    def refused_at(self, lines, mp, n):
++        return any(f":{n}: " in p for p in self.problems(lines, mp))
++
++    def test_the_real_fixtures_are_clean(self):
++        for name in (self.B3, self.B4, "ctr_keep_fact", "fq_keep_fact"):
++            with self.subTest(name=name):
++                lines, mp = self.pair(name)
++                self.assertEqual(self.problems(lines, mp), [], name)
++
++    def test_the_keep_fact_at_an_offset_with_a_sub_term_changed_is_refused(self):
++        lines, mp = self.pair(self.B3)
++        n = self.B3_LINE
++        self.assertIn(self.LO3, lines[n - 1])
++        for what, old, new in (
++                ("the lower end's K", self.LO3, "((offset_of(p_p__0) + 2) <= offset_of(p_q__1))"),
++                ("the lower end's K dropped", self.LO3, "(offset_of(p_p__0) <= offset_of(p_q__1))"),
++                ("the lower end's K negated", self.LO3, "((offset_of(p_p__0) + (-1)) <= offset_of(p_q__1))"),
++                ("the lower end made strict", self.LO3, "((offset_of(p_p__0) + 1) < offset_of(p_q__1))"),
++                ("the lower end over another pointer", self.LO3, "((offset_of(p_q__1) + 1) <= offset_of(p_q__1))"),
++                ("the upper end's K", self.HI3, "((offset_of(p_q__1) + p_n__2) <= ((offset_of(p_p__0) + 2) + p_n__2))"),
++                ("the upper end's K dropped", self.HI3, "((offset_of(p_q__1) + p_n__2) <= (offset_of(p_p__0) + p_n__2))"),
++                ("the upper end's count", self.HI3, "((offset_of(p_q__1) + p_n__2) <= ((offset_of(p_p__0) + 1) + 3))"),
++                ("the argument's count", self.HI3, "((offset_of(p_q__1) + 1) <= ((offset_of(p_p__0) + 1) + p_n__2))"),
++                ("the argument's count made larger", self.HI3, "((offset_of(p_q__1) + (p_n__2 + 1)) <= ((offset_of(p_p__0) + 1) + p_n__2))"),
++                ("the block row dropped", self.BLK3 + " && ", ""),
++                ("the block row over another block", self.BLK3, "(block_of(p_q__1) == block_of(p_q__1))"),
++                ("post and pre swapped", "hva_f_f__1__pf_h__0_post(p_q__1, p_n__2) == hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2)",
++                 "hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) == hva_f_f__1__pf_h__0_post(p_q__1, p_n__2)"),
++                ("the arguments changed", "hva_f_f__1__pf_h__0_post(p_q__1, p_n__2) == hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2)",
++                 "hva_f_f__1__pf_h__0_post(p_q__1, p_n__2) == hva_f_f__1__pf_h__0_pre(p_q__1, 7)")):
++            with self.subTest(what=what):
++                self.assertTrue(self.refused_at(self.edit(lines, [n], old, new), mp, n), what)
++        with self.subTest(what="the guard dropped"):
++            line = lines[n - 1]
++            cut = line.index(" ==> ")
++            out = list(lines)
++            out[n - 1] = "  requires " + line[cut + len(" ==> "):].strip()
++            self.assertTrue(self.refused_at(out, mp, n))
++
++    def test_the_quantified_keep_fact_at_an_offset_with_a_sub_term_changed_is_refused(self):
++        lines, mp = self.pair(self.B4)
++        n = self.B4_LINE
++        self.assertIn(self.LO4, lines[n - 1])
++        for what, old, new in (
++                ("the lower end's K", self.LO4, "((offset_of(p_a__0) + 2) <= s)"),
++                ("the lower end's K dropped", self.LO4, "(offset_of(p_a__0) <= s)"),
++                ("the lower end made strict", self.LO4, "((offset_of(p_a__0) + 1) < s)"),
++                ("the lower end over another pointer", self.LO4, "((offset_of(p_n__1) + 1) <= s)"),
++                ("the upper end's K", self.HI4, "(s < ((offset_of(p_a__0) + 2) + p_n__1))"),
++                ("the upper end's K dropped", self.HI4, "(s < (offset_of(p_a__0) + p_n__1))"),
++                ("the upper end's count", self.HI4, "(s < ((offset_of(p_a__0) + 1) + 3))"),
++                ("the upper end's count made larger", self.HI4, "(s < ((offset_of(p_a__0) + 1) + (p_n__1 + 1)))"),
++                ("the upper end made inclusive", self.HI4, "(s <= ((offset_of(p_a__0) + 1) + p_n__1))"),
++                ("the conclusion's states swapped", "(hvq_f_kern__0__p_a__0_post(s) == hvq_f_kern__0__p_a__0_pre(s))", "(hvq_f_kern__0__p_a__0_post(s) == hvq_f_kern__0__p_a__0_post(s))")):
++            with self.subTest(what=what):
++                self.assertTrue(self.refused_at(self.edit(lines, [n], old, new), mp, n), what)
++
++    def test_a_keep_fact_whose_atom_stands_at_another_offset_or_count_is_refused(self):
++        # the atom's rows (requires or ensures) changed to another K or another count while the fact keeps its own: the fact is tied to ITS atom
++        for name, n, formal, count, rows in ((self.B3, self.B3_LINE, "p_p__0", "p_n__2", {"requires": range(58, 63), "ensures": range(71, 76)}),
++                                             (self.B4, self.B4_LINE, "p_a__0", "p_n__1", {"requires": range(40, 45), "ensures": range(52, 57)})):
++            lines, mp = self.pair(name)
++            for clause, span in rows.items():
++                for what, old, new in (("K", f"(offset_of({formal}) + 1)", f"(offset_of({formal}) + 2)"),
++                                       ("count", f"+ {count})", "+ 3)")):
++                    with self.subTest(name=name, clause=clause, what=what):
++                        self.assertTrue(self.refused_at(self.edit(lines, list(span), old, new), mp, n))
++            for clause, span in rows.items():
++                with self.subTest(name=name, clause=clause, what="the atom's rows removed from one clause"):
++                    out = list(lines)
++                    gone = [i for i in span if "forall k" in lines[i - 1] and f"(offset_of({formal}) + 1)" in lines[i - 1]]
++                    self.assertTrue(gone)
++                    for i in gone:
++                        out[i - 1] = f"  {clause} true"
++                    self.assertTrue(self.refused_at(out, mp, n))
++
++    def test_a_zero_form_keep_fact_with_an_offset_added_is_refused(self):
++        # THE GATING: ctr_keep_fact and fq_keep_fact hold atoms with NO offset; a fact whose interval has an offset added is no fact of theirs
++        lines, mp = self.pair("ctr_keep_fact")
++        n = 121
++        lo, hi = "(offset_of(p_a__0) <= offset_of(p_a__0))", "<= (offset_of(p_a__0) + p_n__1)))"
++        lo1, hi1 = "((offset_of(p_a__0) + 1) <= offset_of(p_a__0))", "<= ((offset_of(p_a__0) + 1) + p_n__1)))"
++        for what, edits in (("lower end", [(lo, lo1)]), ("upper end", [(hi, hi1)]), ("both", [(lo, lo1), (hi, hi1)])):
++            with self.subTest(name="ctr_keep_fact", what=what):
++                out = lines
++                for old, new in edits:
++                    out = self.edit(out, [n], old, new)
++                self.assertTrue(self.refused_at(out, mp, n))
++        lines, mp = self.pair("fq_keep_fact")
++        n = 73
++        lo, hi = "(offset_of(p_a__0) <= s)", "(s < (offset_of(p_a__0) + p_n__1))"
++        lo1, hi1 = "((offset_of(p_a__0) + 1) <= s)", "(s < ((offset_of(p_a__0) + 1) + p_n__1))"
++        for what, edits in (("lower end", [(lo, lo1)]), ("upper end", [(hi, hi1)]), ("both", [(lo, lo1), (hi, hi1)])):
++            with self.subTest(name="fq_keep_fact", what=what):
++                out = lines
++                for old, new in edits:
++                    out = self.edit(out, [n], old, new)
++                self.assertTrue(self.refused_at(out, mp, n))
++
++    def test_a_keep_fact_at_an_offset_of_an_atom_at_zero_is_refused(self):
++        # the other way round: the atom's rows at offset 0 (K dropped from every row of the atom) and the fact at K = 1
++        for name, n, formal, span in ((self.B3, self.B3_LINE, "p_p__0", list(range(55, 77))), (self.B4, self.B4_LINE, "p_a__0", list(range(38, 59)))):
++            lines, mp = self.pair(name)
++            out = self.edit(lines, span, f"(offset_of({formal}) + 1)", f"offset_of({formal})")
++            with self.subTest(name=name):
++                self.assertTrue(self.refused_at(out, mp, n))
++
++    def test_the_check_has_teeth(self):
++        # without the offset atoms of the method or without the offset interval of the fact the real fixtures are refused again (the false alarm returns)
++        for name, n in ((self.B3, self.B3_LINE), (self.B4, self.B4_LINE)):
++            lines, mp = self.pair(name)
++            with self.subTest(name=name, weakened="method_offset_atoms"), mock.patch.object(lv, "method_offset_atoms", lambda src, d: []):
++                self.assertTrue(self.refused_at(lines, mp, n))
++        lines, mp = self.pair(self.B4)
++        with mock.patch.object(lv, "_keep_offset_interval", lambda p, s, antecedent: None):
++            self.assertTrue(self.refused_at(lines, mp, self.B4_LINE))
+diff -ruN a/scripts/testdata/part_c/ctr_keep_fact.vpr b/scripts/testdata/part_c/ctr_keep_fact.vpr
+--- a/scripts/testdata/part_c/ctr_keep_fact.vpr	1969-12-31 19:00:00.000000000 -0500
++++ b/scripts/testdata/part_c/ctr_keep_fact.vpr	2026-12-04 05:45:01.688648563 -0500
+@@ -0,0 +1,145 @@
++// the post-state sum equals the pre-state sum under both atoms' guards: the added constant cannot overflow
++// expect: verified
++// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
++
++// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
++field v_int: Int
++field d_int: Bool
++field lv: Bool
++
++// cerastes:domain-ok 0028
++domain Block {
++  function loc(b: Block, i: Int): Ref
++  function len(b: Block): Int
++  function block_of(r: Ref): Block
++  function offset_of(r: Ref): Int
++  function member(r: Ref, k: Int): Block
++  function parent_of(b: Block): Ref
++  function index_of(b: Block): Int
++  function lvloc(b: Block): Ref
++  // cerastes:axiom-ok 0033
++  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
++  // cerastes:axiom-ok 0034
++  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
++  // cerastes:axiom-ok 0035
++  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
++  // cerastes:axiom-ok 0036
++  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
++}
++
++// C/C++ function `sum_to` (a `pure` function, record 0062)
++function pf_sum_to__0(p_a__0: Ref, p_n__1: Int): Int // cerastes:result -9223372036854775808 9223372036854775807
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires p_n__1 >= 0
++  requires p_a__0 != null
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires 0 <= p_n__1
++  requires (offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).v_int, wildcard)
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> (((-2147483648) <= loc(block_of(p_a__0), k).v_int) && (loc(block_of(p_a__0), k).v_int <= 2147483647))
++  ensures (((-2147483648) * p_n__1) <= result) && (result <= (2147483647 * p_n__1))
++  decreases p_n__1
++{
++  (p_n__1 == 0) ? 0 : ((((((((((((-2147483648) <= (p_n__1 - 1)) && ((p_n__1 - 1) <= 2147483647)) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && ((p_n__1 - 1) >= 0)) && (p_a__0 != null)) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= (p_n__1 - 1))) && ((offset_of(p_a__0) + (p_n__1 - 1)) <= len(block_of(p_a__0)))) && (((block_of(p_a__0) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(p_a__0))) && ((offset_of(p_a__0) + (p_n__1 - 1)) <= (offset_of(p_a__0) + p_n__1)))) ? 
++  pf_sum_to__0(p_a__0, p_n__1 - 1) : 0) + ((((block_of(loc(block_of(p_a__0), offset_of(p_a__0) + (p_n__1 - 1))) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + (p_n__1 - 1))))) && (offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + (p_n__1 - 1))) < (offset_of(p_a__0) + p_n__1))) ? loc(block_of(p_a__0), offset_of(p_a__0) + (p_n__1 - 1)).v_int : 0))
++}
++
++// C/C++ function `keep`
++// cerastes:trusted-contract declared here, defined in another unit
++method f_keep__1(p_a__0: Ref, p_n__1: Int, amt_0: Perm) returns (res: Int)
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires (none < amt_0) && (amt_0 < write)
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires p_n__1 >= 0
++  requires p_a__0 != null
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires 0 <= p_n__1
++  requires (offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).v_int, amt_0)
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).d_int, amt_0)
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> loc(block_of(p_a__0), k).d_int
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> (((-2147483648) <= loc(block_of(p_a__0), k).v_int) && (loc(block_of(p_a__0), k).v_int <= 2147483647))
++  requires acc(lvloc(block_of(p_a__0)).lv, amt_0)
++  requires (((((((((((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (p_n__1 >= 0)) && (p_a__0 != null)) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0)))) && (((block_of(p_a__0) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(p_a__0))) && ((offset_of(p_a__0) + p_n__1) <= (offset_of(p_a__0) + p_n__1)))) ? pf_sum_to__0(p_a__0, p_n__1) : 0) < 100
++  ensures ((-9223372036854775808) <= res) && (res <= 9223372036854775807)
++  ensures p_a__0 != null
++  ensures (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  ensures 0 <= p_n__1
++  ensures (offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))
++  ensures forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).v_int, amt_0)
++  ensures forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).d_int, amt_0)
++  ensures forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> loc(block_of(p_a__0), k).d_int
++  ensures forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> (((-2147483648) <= loc(block_of(p_a__0), k).v_int) && (loc(block_of(p_a__0), k).v_int <= 2147483647))
++  ensures acc(lvloc(block_of(p_a__0)).lv, amt_0)
++  ensures res == ((((((((((((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (p_n__1 >= 0)) && (p_a__0 != null)) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0)))) && (((block_of(p_a__0) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(p_a__0))) && ((offset_of(p_a__0) + p_n__1) <= (offset_of(p_a__0) + p_n__1)))) ? pf_sum_to__0(p_a__0, p_n__1) : 0) + 9223372036854775000)
++  decreases _
++
++// cerastes:domain-ok 0061
++domain Hvq_pf_sum_to__0 {
++  function hva_pf_sum_to__0__pf_sum_to__0_pre(x0: Ref, x1: Int): Int
++}
++
++// well-formedness of the contract of C/C++ function `sum_to`
++method pf_sum_to__0__wf(p_a__0: Ref, p_n__1: Int, res: Int, hv_e0_pre: Int)
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires ((-9223372036854775808) <= res) && (res <= 9223372036854775807)
++  requires ((-2147483648) <= hv_e0_pre) && (hv_e0_pre <= 2147483647)
++  requires ((-9223372036854775808) <= hva_pf_sum_to__0__pf_sum_to__0_pre(p_a__0, p_n__1 - 1)) && (hva_pf_sum_to__0__pf_sum_to__0_pre(p_a__0, p_n__1 - 1) <= 9223372036854775807)
++  requires (((((((((-2147483648) <= (p_n__1 - 1)) && ((p_n__1 - 1) <= 2147483647)) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && ((p_n__1 - 1) >= 0)) && (p_a__0 != null)) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= (p_n__1 - 1))) && ((offset_of(p_a__0) + (p_n__1 - 1)) <= len(block_of(p_a__0)))) ==> ((((-2147483648) * (p_n__1 - 1)) <= hva_pf_sum_to__0__pf_sum_to__0_pre(p_a__0, p_n__1 - 1)) && (hva_pf_sum_to__0__pf_sum_to__0_pre(p_a__0, p_n__1 - 1) <= (2147483647 * (p_n__1 - 1))))
++  decreases
++{
++  assert (((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (!(p_n__1 == 0))) ==> (!(((p_n__1 - 1) < (-2147483648)) || (2147483647 < (p_n__1 - 1))))
++  assert (((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (!(p_n__1 == 0))) ==> (((block_of(p_a__0) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(p_a__0))) && ((offset_of(p_a__0) + (p_n__1 - 1)) <= (offset_of(p_a__0) + p_n__1)))
++  assert (((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (!(p_n__1 == 0))) ==> (((-2147483648) <= (p_n__1 - 1)) && ((p_n__1 - 1) <= 2147483647))
++  assert (((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (!(p_n__1 == 0))) ==> ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))
++  assert (((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (!(p_n__1 == 0))) ==> ((p_n__1 - 1) >= 0)
++  assert (((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (!(p_n__1 == 0))) ==> (p_a__0 != null)
++  assert (((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (!(p_n__1 == 0))) ==> ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))
++  assert (((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (!(p_n__1 == 0))) ==> (0 <= (p_n__1 - 1))
++  assert (((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (!(p_n__1 == 0))) ==> ((offset_of(p_a__0) + (p_n__1 - 1)) <= len(block_of(p_a__0)))
++  assert (((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (!(p_n__1 == 0))) ==> (!(((p_n__1 - 1) < (-2147483648)) || (2147483647 < (p_n__1 - 1))))
++  assert (((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (!(p_n__1 == 0))) ==> (((block_of(loc(block_of(p_a__0), offset_of(p_a__0) + (p_n__1 - 1))) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + (p_n__1 - 1))))) && (offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + (p_n__1 - 1))) < (offset_of(p_a__0) + p_n__1)))
++  assert (((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (!(p_n__1 == 0))) ==> (!(((hva_pf_sum_to__0__pf_sum_to__0_pre(p_a__0, p_n__1 - 1) + hv_e0_pre) < (-9223372036854775808)) || (9223372036854775807 < (hva_pf_sum_to__0__pf_sum_to__0_pre(p_a__0, p_n__1 - 1) + hv_e0_pre))))
++  assert ((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (!((((-2147483648) * p_n__1) < (-9223372036854775808)) || (9223372036854775807 < ((-2147483648) * p_n__1))))
++  assert (((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (((-2147483648) * p_n__1) <= res)) ==> (!(((2147483647 * p_n__1) < (-9223372036854775808)) || (9223372036854775807 < (2147483647 * p_n__1))))
++}
++
++// cerastes:domain-ok 0061
++domain Hvq_f_keep__1 {
++  function hva_f_keep__1__pf_sum_to__0_pre(x0: Ref, x1: Int): Int
++  function hva_f_keep__1__pf_sum_to__0_post(x0: Ref, x1: Int): Int
++}
++
++// well-formedness of the contract of C/C++ function `keep`
++method f_keep__1__wf(p_a__0: Ref, p_n__1: Int, amt_0: Perm, res: Int)
++  requires (none < amt_0) && (amt_0 < write)
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires ((-9223372036854775808) <= res) && (res <= 9223372036854775807)
++  requires (((block_of(p_a__0) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(p_a__0))) && ((offset_of(p_a__0) + p_n__1) <= (offset_of(p_a__0) + p_n__1))) ==> (hva_f_keep__1__pf_sum_to__0_post(p_a__0, p_n__1) == hva_f_keep__1__pf_sum_to__0_pre(p_a__0, p_n__1))
++  requires ((-9223372036854775808) <= hva_f_keep__1__pf_sum_to__0_pre(p_a__0, p_n__1)) && (hva_f_keep__1__pf_sum_to__0_pre(p_a__0, p_n__1) <= 9223372036854775807)
++  requires (((((((((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (p_n__1 >= 0)) && (p_a__0 != null)) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0)))) ==> ((((-2147483648) * p_n__1) <= hva_f_keep__1__pf_sum_to__0_pre(p_a__0, p_n__1)) && (hva_f_keep__1__pf_sum_to__0_pre(p_a__0, p_n__1) <= (2147483647 * p_n__1)))
++  requires ((-9223372036854775808) <= hva_f_keep__1__pf_sum_to__0_post(p_a__0, p_n__1)) && (hva_f_keep__1__pf_sum_to__0_post(p_a__0, p_n__1) <= 9223372036854775807)
++  requires (((((((((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (p_n__1 >= 0)) && (p_a__0 != null)) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0)))) ==> ((((-2147483648) * p_n__1) <= hva_f_keep__1__pf_sum_to__0_post(p_a__0, p_n__1)) && (hva_f_keep__1__pf_sum_to__0_post(p_a__0, p_n__1) <= (2147483647 * p_n__1)))
++  decreases
++{
++  assert ((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (((block_of(p_a__0) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(p_a__0))) && ((offset_of(p_a__0) + p_n__1) <= (offset_of(p_a__0) + p_n__1)))
++  assert ((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647))
++  assert ((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))
++  assert ((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (p_n__1 >= 0)
++  assert ((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (p_a__0 != null)
++  assert ((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))
++  assert ((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (0 <= p_n__1)
++  assert ((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0)))
++  assert ((((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (hva_f_keep__1__pf_sum_to__0_pre(p_a__0, p_n__1) < 100)) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (((block_of(p_a__0) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(p_a__0))) && ((offset_of(p_a__0) + p_n__1) <= (offset_of(p_a__0) + p_n__1)))
++  assert ((((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (hva_f_keep__1__pf_sum_to__0_pre(p_a__0, p_n__1) < 100)) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647))
++  assert ((((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (hva_f_keep__1__pf_sum_to__0_pre(p_a__0, p_n__1) < 100)) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))
++  assert ((((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (hva_f_keep__1__pf_sum_to__0_pre(p_a__0, p_n__1) < 100)) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (p_n__1 >= 0)
++  assert ((((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (hva_f_keep__1__pf_sum_to__0_pre(p_a__0, p_n__1) < 100)) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (p_a__0 != null)
++  assert ((((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (hva_f_keep__1__pf_sum_to__0_pre(p_a__0, p_n__1) < 100)) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))
++  assert ((((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (hva_f_keep__1__pf_sum_to__0_pre(p_a__0, p_n__1) < 100)) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (0 <= p_n__1)
++  assert ((((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (hva_f_keep__1__pf_sum_to__0_pre(p_a__0, p_n__1) < 100)) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0)))
++  assert ((((p_n__1 >= 0) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) && (hva_f_keep__1__pf_sum_to__0_pre(p_a__0, p_n__1) < 100)) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (!(((hva_f_keep__1__pf_sum_to__0_post(p_a__0, p_n__1) + 9223372036854775000) < (-9223372036854775808)) || (9223372036854775807 < (hva_f_keep__1__pf_sum_to__0_post(p_a__0, p_n__1) + 9223372036854775000))))
++}
+diff -ruN a/scripts/testdata/part_c/ctr_keep_fact.vpr.map b/scripts/testdata/part_c/ctr_keep_fact.vpr.map
+--- a/scripts/testdata/part_c/ctr_keep_fact.vpr.map	1969-12-31 19:00:00.000000000 -0500
++++ b/scripts/testdata/part_c/ctr_keep_fact.vpr.map	2026-12-04 05:45:01.688689895 -0500
+@@ -0,0 +1,95 @@
++32	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
++33	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
++34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
++35	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
++36	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
++37	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
++38	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
++39	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
++40	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
++41	postcondition.violated	postcondition	t.c	45	3	`sum_to` may return a value that its postcondition does not allow	t.c:25:this is the postcondition
++41	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
++42	termination.failed	termination	t.c	45	3	the measure of `sum_to` may not decrease at a recursive call, or may not be bounded below by zero
++45	termination.failed	termination	t.c	32	3	the measure of `sum_to` may not decrease at this call, or may not be bounded below by zero	t.c:27:this is the measure
++51	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep`
++52	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep`
++53	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep`
++54	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
++55	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
++56	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
++57	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
++58	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
++59	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
++60	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
++61	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
++62	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
++63	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
++64	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
++65	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep`
++65	postcondition.violated	internal	t.c	47	3	internal check: Silicon's own check of the postcondition of `keep`
++66	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
++66	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
++67	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
++67	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
++68	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
++68	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
++69	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
++69	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
++70	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
++70	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
++71	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
++71	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
++72	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
++72	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
++73	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
++73	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
++74	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
++74	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
++75	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
++75	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
++85	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to (well-formedness)`
++86	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to (well-formedness)`
++87	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to (well-formedness)`
++88	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to (well-formedness)`
++89	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to (well-formedness)`
++90	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to (well-formedness)`
++93	assert.failed	overflow	t.c	30	3	signed `int` subtraction may overflow
++94	assert.failed	permission	t.c	32	3	the body of `sum_to` calls `sum_to`, which reads memory, without owning it	t.c:9:this is the `reads` of `sum_to`
++95	assert.failed	internal	t.c	32	3	internal check: an argument of the application of `sum_to` is a value of its parameter's type
++96	assert.failed	internal	t.c	32	3	internal check: an argument of the application of `sum_to` is a value of its parameter's type
++97	assert.failed	precondition	t.c	32	3	the body of `sum_to` calls `sum_to`, whose `requires` may not hold	t.c:11:this is the `requires` of `sum_to`
++98	assert.failed	precondition	t.c	32	3	the body of `sum_to` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
++99	assert.failed	precondition	t.c	32	3	the body of `sum_to` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
++100	assert.failed	precondition	t.c	32	3	the body of `sum_to` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
++101	assert.failed	precondition	t.c	32	3	the body of `sum_to` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
++102	assert.failed	overflow	t.c	36	3	signed `int` subtraction may overflow
++103	assert.failed	permission	t.c	38	3	in `sum_to`: reads an element of a pointer, which its `requires` does not own
++104	assert.failed	overflow	t.c	44	3	signed `long` addition may overflow
++105	assert.failed	overflow	t.c	15	3	signed `long` multiplication may overflow
++106	assert.failed	overflow	t.c	22	3	signed `long` multiplication may overflow
++117	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
++118	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
++119	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
++120	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
++121	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
++122	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
++123	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
++124	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
++125	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
++128	assert.failed	permission	t.c	59	3	the contract of `keep` calls `sum_to`, which reads memory, without owning it	t.c:9:this is the `reads` of `sum_to`
++129	assert.failed	internal	t.c	59	3	internal check: an argument of the application of `sum_to` is a value of its parameter's type
++130	assert.failed	internal	t.c	59	3	internal check: an argument of the application of `sum_to` is a value of its parameter's type
++131	assert.failed	precondition	t.c	59	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold	t.c:11:this is the `requires` of `sum_to`
++132	assert.failed	precondition	t.c	59	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
++133	assert.failed	precondition	t.c	59	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
++134	assert.failed	precondition	t.c	59	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
++135	assert.failed	precondition	t.c	59	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
++136	assert.failed	permission	t.c	66	3	the contract of `keep` calls `sum_to`, which reads memory, without owning it	t.c:9:this is the `reads` of `sum_to`
++137	assert.failed	internal	t.c	66	3	internal check: an argument of the application of `sum_to` is a value of its parameter's type
++138	assert.failed	internal	t.c	66	3	internal check: an argument of the application of `sum_to` is a value of its parameter's type
++139	assert.failed	precondition	t.c	66	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold	t.c:11:this is the `requires` of `sum_to`
++140	assert.failed	precondition	t.c	66	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
++141	assert.failed	precondition	t.c	66	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
++142	assert.failed	precondition	t.c	66	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
++143	assert.failed	precondition	t.c	66	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
++144	assert.failed	overflow	t.c	68	3	signed `long` addition may overflow
+diff -ruN a/scripts/testdata/part_c/e2c3b4_keep_fact_ok.vpr b/scripts/testdata/part_c/e2c3b4_keep_fact_ok.vpr
+--- a/scripts/testdata/part_c/e2c3b4_keep_fact_ok.vpr	1969-12-31 19:00:00.000000000 -0500
++++ b/scripts/testdata/part_c/e2c3b4_keep_fact_ok.vpr	2026-12-04 05:45:01.688757046 -0500
+@@ -0,0 +1,151 @@
++// reads_range(p + 1, n): the post-state's h0(q, n) is the entry's (wf_keep_facts: q's interval is inside p + 1's), so h0(q, n) + 1 cannot overflow
++// expect: verified
++// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
++
++// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
++field v_int: Int
++field d_int: Bool
++field lv: Bool
++
++// cerastes:domain-ok 0028
++domain Block {
++  function loc(b: Block, i: Int): Ref
++  function len(b: Block): Int
++  function block_of(r: Ref): Block
++  function offset_of(r: Ref): Int
++  function member(r: Ref, k: Int): Block
++  function parent_of(b: Block): Ref
++  function index_of(b: Block): Int
++  function lvloc(b: Block): Ref
++  // cerastes:axiom-ok 0033
++  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
++  // cerastes:axiom-ok 0034
++  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
++  // cerastes:axiom-ok 0035
++  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
++  // cerastes:axiom-ok 0036
++  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
++}
++
++// C/C++ function `h` (a `pure` function, record 0062)
++function pf_h__0(p_a__0: Ref, p_n__1: Int): Int // cerastes:result -2147483648 2147483647
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires p_n__1 >= 1
++  requires p_a__0 != null
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires 0 <= p_n__1
++  requires (offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).v_int, wildcard)
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> (((-2147483648) <= loc(block_of(p_a__0), k).v_int) && (loc(block_of(p_a__0), k).v_int <= 2147483647))
++  decreases
++{
++  (((block_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)))) && (offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)) < (offset_of(p_a__0) + p_n__1))) ? loc(block_of(p_a__0), offset_of(p_a__0) + 0).v_int : 0
++}
++
++// C/C++ function `f`
++method f_f__1(p_p__0: Ref, p_q__1: Ref, p_n__2: Int, amt_0: Perm)
++  requires ((-2147483648) <= p_n__2) && (p_n__2 <= 2147483647)
++  requires (none < amt_0) && (amt_0 < write)
++  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  requires (p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1))))
++  requires p_n__2 >= 1
++  requires p_n__2 <= 100
++  requires p_p__0 != null
++  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  requires 0 <= 1
++  requires 0 <= p_n__2
++  requires ((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } (((offset_of(p_p__0) + 1) <= k) && (k < ((offset_of(p_p__0) + 1) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).v_int, amt_0)
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } (((offset_of(p_p__0) + 1) <= k) && (k < ((offset_of(p_p__0) + 1) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).d_int, amt_0)
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } (((offset_of(p_p__0) + 1) <= k) && (k < ((offset_of(p_p__0) + 1) + p_n__2))) ==> loc(block_of(p_p__0), k).d_int
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } (((offset_of(p_p__0) + 1) <= k) && (k < ((offset_of(p_p__0) + 1) + p_n__2))) ==> (((-2147483648) <= loc(block_of(p_p__0), k).v_int) && (loc(block_of(p_p__0), k).v_int <= 2147483647))
++  requires acc(lvloc(block_of(p_p__0)).lv, amt_0)
++  requires p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)
++  requires (((((((((((-2147483648) <= p_n__2) && (p_n__2 <= 2147483647)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (p_n__2 >= 1)) && (p_q__1 != null)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (0 <= p_n__2)) && ((offset_of(p_q__1) + p_n__2) <= len(block_of(p_q__1)))) && (((block_of(p_q__1) == block_of(p_p__0)) && ((offset_of(p_p__0) + 1) <= offset_of(p_q__1))) && ((offset_of(p_q__1) + p_n__2) <= ((offset_of(p_p__0) + 1) + p_n__2)))) ? pf_h__0(p_q__1, p_n__2) : 0) >= 0
++  requires (((((((((((-2147483648) <= p_n__2) && (p_n__2 <= 2147483647)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (p_n__2 >= 1)) && (p_q__1 != null)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (0 <= p_n__2)) && ((offset_of(p_q__1) + p_n__2) <= len(block_of(p_q__1)))) && (((block_of(p_q__1) == block_of(p_p__0)) && ((offset_of(p_p__0) + 1) <= offset_of(p_q__1))) && ((offset_of(p_q__1) + p_n__2) <= ((offset_of(p_p__0) + 1) + p_n__2)))) ? pf_h__0(p_q__1, p_n__2) : 0) < 100
++  ensures p_p__0 != null
++  ensures (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  ensures 0 <= 1
++  ensures 0 <= p_n__2
++  ensures ((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } (((offset_of(p_p__0) + 1) <= k) && (k < ((offset_of(p_p__0) + 1) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).v_int, amt_0)
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } (((offset_of(p_p__0) + 1) <= k) && (k < ((offset_of(p_p__0) + 1) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).d_int, amt_0)
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } (((offset_of(p_p__0) + 1) <= k) && (k < ((offset_of(p_p__0) + 1) + p_n__2))) ==> loc(block_of(p_p__0), k).d_int
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } (((offset_of(p_p__0) + 1) <= k) && (k < ((offset_of(p_p__0) + 1) + p_n__2))) ==> (((-2147483648) <= loc(block_of(p_p__0), k).v_int) && (loc(block_of(p_p__0), k).v_int <= 2147483647))
++  ensures acc(lvloc(block_of(p_p__0)).lv, amt_0)
++  ensures ((((((((((((-2147483648) <= p_n__2) && (p_n__2 <= 2147483647)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (p_n__2 >= 1)) && (p_q__1 != null)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (0 <= p_n__2)) && ((offset_of(p_q__1) + p_n__2) <= len(block_of(p_q__1)))) && (((block_of(p_q__1) == block_of(p_p__0)) && ((offset_of(p_p__0) + 1) <= offset_of(p_q__1))) && ((offset_of(p_q__1) + p_n__2) <= ((offset_of(p_p__0) + 1) + p_n__2)))) ? pf_h__0(p_q__1, p_n__2) : 0) + 1) > 0
++  decreases
++{
++  var v_p__0: Ref
++  var v_q__1: Ref
++  var v_n__2: Int
++  v_p__0 := p_p__0
++  v_q__1 := p_q__1
++  v_n__2 := p_n__2
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } (((offset_of(p_p__0) + 1) <= k) && (k < ((offset_of(p_p__0) + 1) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).v_int, amt_0)
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } (((offset_of(p_p__0) + 1) <= k) && (k < ((offset_of(p_p__0) + 1) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).d_int, amt_0)
++  assert ((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0)))
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } (((offset_of(p_p__0) + 1) <= k) && (k < ((offset_of(p_p__0) + 1) + p_n__2))) ==> loc(block_of(p_p__0), k).d_int
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } (((offset_of(p_p__0) + 1) <= k) && (k < ((offset_of(p_p__0) + 1) + p_n__2))) ==> (((-2147483648) <= loc(block_of(p_p__0), k).v_int) && (loc(block_of(p_p__0), k).v_int <= 2147483647))
++  assert perm(lvloc(block_of(p_p__0)).lv) >= amt_0
++  assert ((((((((((((-2147483648) <= p_n__2) && (p_n__2 <= 2147483647)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (p_n__2 >= 1)) && (p_q__1 != null)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (0 <= p_n__2)) && ((offset_of(p_q__1) + p_n__2) <= len(block_of(p_q__1)))) && (((block_of(p_q__1) == block_of(p_p__0)) && ((offset_of(p_p__0) + 1) <= offset_of(p_q__1))) && ((offset_of(p_q__1) + p_n__2) <= ((offset_of(p_p__0) + 1) + p_n__2)))) ? pf_h__0(p_q__1, p_n__2) : 0) + 1) > 0
++  label l_end
++}
++
++// well-formedness of the contract of C/C++ function `h`
++method pf_h__0__wf(p_a__0: Ref, p_n__1: Int, res: Int, hv_e0_pre: Int)
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires ((-2147483648) <= res) && (res <= 2147483647)
++  requires ((-2147483648) <= hv_e0_pre) && (hv_e0_pre <= 2147483647)
++  decreases
++{
++  assert ((p_n__1 >= 1) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (((block_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)))) && (offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)) < (offset_of(p_a__0) + p_n__1)))
++}
++
++// cerastes:domain-ok 0061
++domain Hvq_f_f__1 {
++  function hva_f_f__1__pf_h__0_pre(x0: Ref, x1: Int): Int
++  function hva_f_f__1__pf_h__0_post(x0: Ref, x1: Int): Int
++}
++
++// well-formedness of the contract of C/C++ function `f`
++method f_f__1__wf(p_p__0: Ref, p_q__1: Ref, p_n__2: Int, amt_0: Perm)
++  requires (none < amt_0) && (amt_0 < write)
++  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  requires (p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1))))
++  requires ((-2147483648) <= p_n__2) && (p_n__2 <= 2147483647)
++  requires (((block_of(p_q__1) == block_of(p_p__0)) && ((offset_of(p_p__0) + 1) <= offset_of(p_q__1))) && ((offset_of(p_q__1) + p_n__2) <= ((offset_of(p_p__0) + 1) + p_n__2))) ==> (hva_f_f__1__pf_h__0_post(p_q__1, p_n__2) == hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2))
++  requires ((-2147483648) <= hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2)) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) <= 2147483647)
++  requires ((-2147483648) <= hva_f_f__1__pf_h__0_post(p_q__1, p_n__2)) && (hva_f_f__1__pf_h__0_post(p_q__1, p_n__2) <= 2147483647)
++  decreases
++{
++  assert (((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) ==> (p_p__0 != null)
++  assert (((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) ==> (!(((offset_of(p_p__0) + 1) < 0) || (len(block_of(p_p__0)) < (offset_of(p_p__0) + 1))))
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) ==> (((block_of(p_q__1) == block_of(p_p__0)) && ((offset_of(p_p__0) + 1) <= offset_of(p_q__1))) && ((offset_of(p_q__1) + p_n__2) <= ((offset_of(p_p__0) + 1) + p_n__2)))
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) ==> (((-2147483648) <= p_n__2) && (p_n__2 <= 2147483647))
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) ==> ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) ==> (p_n__2 >= 1)
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) ==> (p_q__1 != null)
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) ==> ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) ==> (0 <= p_n__2)
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) ==> ((offset_of(p_q__1) + p_n__2) <= len(block_of(p_q__1)))
++  assert (((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0)) ==> (((block_of(p_q__1) == block_of(p_p__0)) && ((offset_of(p_p__0) + 1) <= offset_of(p_q__1))) && ((offset_of(p_q__1) + p_n__2) <= ((offset_of(p_p__0) + 1) + p_n__2)))
++  assert (((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0)) ==> (((-2147483648) <= p_n__2) && (p_n__2 <= 2147483647))
++  assert (((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0)) ==> ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))
++  assert (((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0)) ==> (p_n__2 >= 1)
++  assert (((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0)) ==> (p_q__1 != null)
++  assert (((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0)) ==> ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))
++  assert (((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0)) ==> (0 <= p_n__2)
++  assert (((((p_n__2 >= 1) && (p_n__2 <= 100)) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) && (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1))) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0)) ==> ((offset_of(p_q__1) + p_n__2) <= len(block_of(p_q__1)))
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && ((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0)))) && ((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) && ((hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) < 100))))) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) ==> (((block_of(p_q__1) == block_of(p_p__0)) && ((offset_of(p_p__0) + 1) <= offset_of(p_q__1))) && ((offset_of(p_q__1) + p_n__2) <= ((offset_of(p_p__0) + 1) + p_n__2)))
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && ((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0)))) && ((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) && ((hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) < 100))))) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) ==> (((-2147483648) <= p_n__2) && (p_n__2 <= 2147483647))
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && ((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0)))) && ((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) && ((hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) < 100))))) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) ==> ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && ((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0)))) && ((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) && ((hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) < 100))))) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) ==> (p_n__2 >= 1)
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && ((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0)))) && ((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) && ((hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) < 100))))) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) ==> (p_q__1 != null)
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && ((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0)))) && ((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) && ((hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) < 100))))) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) ==> ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && ((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0)))) && ((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) && ((hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) < 100))))) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) ==> (0 <= p_n__2)
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && ((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0)))) && ((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) && ((hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) < 100))))) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) ==> ((offset_of(p_q__1) + p_n__2) <= len(block_of(p_q__1)))
++  assert ((((p_n__2 >= 1) && (p_n__2 <= 100)) && ((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0)))) && ((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) && ((hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) >= 0) && (hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) < 100))))) && (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= 1)) && (0 <= p_n__2)) && (((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0))))) ==> (!(((hva_f_f__1__pf_h__0_post(p_q__1, p_n__2) + 1) < (-2147483648)) || (2147483647 < (hva_f_f__1__pf_h__0_post(p_q__1, p_n__2) + 1))))
++}
+diff -ruN a/scripts/testdata/part_c/e2c3b4_keep_fact_ok.vpr.map b/scripts/testdata/part_c/e2c3b4_keep_fact_ok.vpr.map
+--- a/scripts/testdata/part_c/e2c3b4_keep_fact_ok.vpr.map	1969-12-31 19:00:00.000000000 -0500
++++ b/scripts/testdata/part_c/e2c3b4_keep_fact_ok.vpr.map	2026-12-04 05:45:01.688861419 -0500
+@@ -0,0 +1,96 @@
++32	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `h`
++33	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `h`
++34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `h`
++35	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `h`
++36	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `h`
++37	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `h`
++38	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `h`
++39	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `h`
++40	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `h`
++48	not.wellformed	internal	t.c	17	3	internal check: well-formedness of the contract of `f`
++49	not.wellformed	internal	t.c	17	3	internal check: well-formedness of the contract of `f`
++50	not.wellformed	internal	t.c	17	3	internal check: well-formedness of the contract of `f`
++51	not.wellformed	internal	t.c	17	3	internal check: well-formedness of the contract of `f`
++52	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `f`
++53	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `f`
++54	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `f`
++55	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `f`
++56	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `f`
++57	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `f`
++58	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `f`
++59	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `f`
++60	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `f`
++61	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `f`
++62	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `f`
++63	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `f`
++64	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `f`
++65	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `f`
++66	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `f`
++67	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
++67	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the postcondition of `f`
++68	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
++68	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the postcondition of `f`
++69	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
++69	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the postcondition of `f`
++70	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
++70	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the postcondition of `f`
++71	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
++71	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the postcondition of `f`
++72	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
++72	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the postcondition of `f`
++73	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
++73	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the postcondition of `f`
++74	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
++74	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the postcondition of `f`
++75	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
++75	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the postcondition of `f`
++76	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
++76	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the postcondition of `f`
++77	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
++77	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the postcondition of `f`
++86	assert.failed[insufficient.permission]	permission	t.c	65	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:63:this is the postcondition
++87	assert.failed[insufficient.permission]	permission	t.c	65	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:63:this is the postcondition
++88	assert.failed	permission	t.c	65	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:63:this is the postcondition
++89	assert.failed	permission	t.c	65	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:63:this is the postcondition
++90	assert.failed	permission	t.c	65	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:63:this is the postcondition
++91	assert.failed	permission	t.c	65	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:63:this is the postcondition
++92	assert.failed	postcondition	t.c	65	3	the postcondition of `f` may not hold	t.c:63:this is the postcondition
++98	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `h (well-formedness)`
++99	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `h (well-formedness)`
++100	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `h (well-formedness)`
++101	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `h (well-formedness)`
++104	assert.failed	permission	t.c	15	3	in `h`: reads an element of a pointer, which its `requires` does not own
++115	not.wellformed	internal	t.c	17	3	internal check: well-formedness of the contract of `f (well-formedness)`
++116	not.wellformed	internal	t.c	17	3	internal check: well-formedness of the contract of `f (well-formedness)`
++117	not.wellformed	internal	t.c	17	3	internal check: well-formedness of the contract of `f (well-formedness)`
++118	not.wellformed	internal	t.c	17	3	internal check: well-formedness of the contract of `f (well-formedness)`
++119	not.wellformed	internal	t.c	17	3	internal check: well-formedness of the contract of `f (well-formedness)`
++120	not.wellformed	internal	t.c	17	3	internal check: well-formedness of the contract of `f (well-formedness)`
++121	not.wellformed	internal	t.c	17	3	internal check: well-formedness of the contract of `f (well-formedness)`
++124	assert.failed	null-dereference	t.c	34	3	adds to `p`, which may be null
++125	assert.failed	out-of-bounds	t.c	34	3	forms `p + 1` before the start or beyond one past the end of the object `p` points into
++126	assert.failed	permission	t.c	38	3	the contract of `f` calls `h`, which reads `q[0..n)`, without owning it	t.c:6:this is the `reads` of `h`
++127	assert.failed	internal	t.c	38	3	internal check: an argument of the application of `h` is a value of its parameter's type
++128	assert.failed	internal	t.c	38	3	internal check: an argument of the application of `h` is a value of its parameter's type
++129	assert.failed	precondition	t.c	38	3	the contract of `f` calls `h`, whose `requires` may not hold	t.c:11:this is the `requires` of `h`
++130	assert.failed	precondition	t.c	38	3	the contract of `f` calls `h`, whose `requires` may not hold: `q[0..n)` needs a pointer that is not null and a count that is not negative and within the object	t.c:6:this is the `reads` of `h`
++131	assert.failed	precondition	t.c	38	3	the contract of `f` calls `h`, whose `requires` may not hold: `q[0..n)` needs a pointer that is not null and a count that is not negative and within the object	t.c:6:this is the `reads` of `h`
++132	assert.failed	precondition	t.c	38	3	the contract of `f` calls `h`, whose `requires` may not hold: `q[0..n)` needs a pointer that is not null and a count that is not negative and within the object	t.c:6:this is the `reads` of `h`
++133	assert.failed	precondition	t.c	38	3	the contract of `f` calls `h`, whose `requires` may not hold: `q[0..n)` needs a pointer that is not null and a count that is not negative and within the object	t.c:6:this is the `reads` of `h`
++134	assert.failed	permission	t.c	43	3	the contract of `f` calls `h`, which reads `q[0..n)`, without owning it	t.c:6:this is the `reads` of `h`
++135	assert.failed	internal	t.c	43	3	internal check: an argument of the application of `h` is a value of its parameter's type
++136	assert.failed	internal	t.c	43	3	internal check: an argument of the application of `h` is a value of its parameter's type
++137	assert.failed	precondition	t.c	43	3	the contract of `f` calls `h`, whose `requires` may not hold	t.c:11:this is the `requires` of `h`
++138	assert.failed	precondition	t.c	43	3	the contract of `f` calls `h`, whose `requires` may not hold: `q[0..n)` needs a pointer that is not null and a count that is not negative and within the object	t.c:6:this is the `reads` of `h`
++139	assert.failed	precondition	t.c	43	3	the contract of `f` calls `h`, whose `requires` may not hold: `q[0..n)` needs a pointer that is not null and a count that is not negative and within the object	t.c:6:this is the `reads` of `h`
++140	assert.failed	precondition	t.c	43	3	the contract of `f` calls `h`, whose `requires` may not hold: `q[0..n)` needs a pointer that is not null and a count that is not negative and within the object	t.c:6:this is the `reads` of `h`
++141	assert.failed	precondition	t.c	43	3	the contract of `f` calls `h`, whose `requires` may not hold: `q[0..n)` needs a pointer that is not null and a count that is not negative and within the object	t.c:6:this is the `reads` of `h`
++142	assert.failed	permission	t.c	53	3	the contract of `f` calls `h`, which reads `q[0..n)`, without owning it	t.c:6:this is the `reads` of `h`
++143	assert.failed	internal	t.c	53	3	internal check: an argument of the application of `h` is a value of its parameter's type
++144	assert.failed	internal	t.c	53	3	internal check: an argument of the application of `h` is a value of its parameter's type
++145	assert.failed	precondition	t.c	53	3	the contract of `f` calls `h`, whose `requires` may not hold	t.c:11:this is the `requires` of `h`
++146	assert.failed	precondition	t.c	53	3	the contract of `f` calls `h`, whose `requires` may not hold: `q[0..n)` needs a pointer that is not null and a count that is not negative and within the object	t.c:6:this is the `reads` of `h`
++147	assert.failed	precondition	t.c	53	3	the contract of `f` calls `h`, whose `requires` may not hold: `q[0..n)` needs a pointer that is not null and a count that is not negative and within the object	t.c:6:this is the `reads` of `h`
++148	assert.failed	precondition	t.c	53	3	the contract of `f` calls `h`, whose `requires` may not hold: `q[0..n)` needs a pointer that is not null and a count that is not negative and within the object	t.c:6:this is the `reads` of `h`
++149	assert.failed	precondition	t.c	53	3	the contract of `f` calls `h`, whose `requires` may not hold: `q[0..n)` needs a pointer that is not null and a count that is not negative and within the object	t.c:6:this is the `reads` of `h`
++150	assert.failed	overflow	t.c	55	3	signed `int` addition may overflow
+diff -ruN a/scripts/testdata/part_c/e2c3b4_quant_keep_fact_ok.vpr b/scripts/testdata/part_c/e2c3b4_quant_keep_fact_ok.vpr
+--- a/scripts/testdata/part_c/e2c3b4_quant_keep_fact_ok.vpr	1969-12-31 19:00:00.000000000 -0500
++++ b/scripts/testdata/part_c/e2c3b4_quant_keep_fact_ok.vpr	2026-12-04 05:45:01.688930144 -0500
+@@ -0,0 +1,83 @@
++// kern at an offset: reads_range(a + 1, n) keeps a[i + 1], so a[i + 1] + 1 in the ensures cannot overflow (wf_method #4's keep fact over [offset_of(a) + 1, offset_of(a) + 1 + n))
++// expect: verified
++// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
++
++// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
++field v_int: Int
++field d_int: Bool
++field lv: Bool
++
++// cerastes:domain-ok 0028
++domain Block {
++  function loc(b: Block, i: Int): Ref
++  function len(b: Block): Int
++  function block_of(r: Ref): Block
++  function offset_of(r: Ref): Int
++  function member(r: Ref, k: Int): Block
++  function parent_of(b: Block): Ref
++  function index_of(b: Block): Int
++  function lvloc(b: Block): Ref
++  // cerastes:axiom-ok 0033
++  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
++  // cerastes:axiom-ok 0034
++  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
++  // cerastes:axiom-ok 0035
++  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
++  // cerastes:axiom-ok 0036
++  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
++}
++
++// C/C++ function `kern`
++// cerastes:trusted-contract declared here, defined in another unit
++method f_kern__0(p_a__0: Ref, p_n__1: Int, amt_0: Perm) returns (res: Int)
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires (none < amt_0) && (amt_0 < write)
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires p_a__0 != null
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires 0 <= 1
++  requires 0 <= p_n__1
++  requires ((offset_of(p_a__0) + 1) + p_n__1) <= len(block_of(p_a__0))
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } (((offset_of(p_a__0) + 1) <= k) && (k < ((offset_of(p_a__0) + 1) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).v_int, amt_0)
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } (((offset_of(p_a__0) + 1) <= k) && (k < ((offset_of(p_a__0) + 1) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).d_int, amt_0)
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } (((offset_of(p_a__0) + 1) <= k) && (k < ((offset_of(p_a__0) + 1) + p_n__1))) ==> loc(block_of(p_a__0), k).d_int
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } (((offset_of(p_a__0) + 1) <= k) && (k < ((offset_of(p_a__0) + 1) + p_n__1))) ==> (((-2147483648) <= loc(block_of(p_a__0), k).v_int) && (loc(block_of(p_a__0), k).v_int <= 2147483647))
++  requires acc(lvloc(block_of(p_a__0)).lv, amt_0)
++  requires forall q0: Int :: { loc(block_of(p_a__0), q0) } (((-2147483648) <= ((q0 - offset_of(p_a__0)) - 1)) && (((q0 - offset_of(p_a__0)) - 1) <= 2147483647)) ==> ((!((((q0 - offset_of(p_a__0)) - 1) >= 0) && (((q0 - offset_of(p_a__0)) - 1) < p_n__1))) || (((((block_of(loc(block_of(p_a__0), q0)) == block_of(p_a__0)) && ((offset_of(p_a__0) + 1) <= offset_of(loc(block_of(p_a__0), q0)))) && (offset_of(loc(block_of(p_a__0), q0)) < ((offset_of(p_a__0) + 1) + p_n__1))) ? loc(block_of(p_a__0), q0).v_int : 0) < 100))
++  ensures ((-2147483648) <= res) && (res <= 2147483647)
++  ensures p_a__0 != null
++  ensures (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  ensures 0 <= 1
++  ensures 0 <= p_n__1
++  ensures ((offset_of(p_a__0) + 1) + p_n__1) <= len(block_of(p_a__0))
++  ensures forall k: Int :: { loc(block_of(p_a__0), k) } (((offset_of(p_a__0) + 1) <= k) && (k < ((offset_of(p_a__0) + 1) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).v_int, amt_0)
++  ensures forall k: Int :: { loc(block_of(p_a__0), k) } (((offset_of(p_a__0) + 1) <= k) && (k < ((offset_of(p_a__0) + 1) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).d_int, amt_0)
++  ensures forall k: Int :: { loc(block_of(p_a__0), k) } (((offset_of(p_a__0) + 1) <= k) && (k < ((offset_of(p_a__0) + 1) + p_n__1))) ==> loc(block_of(p_a__0), k).d_int
++  ensures forall k: Int :: { loc(block_of(p_a__0), k) } (((offset_of(p_a__0) + 1) <= k) && (k < ((offset_of(p_a__0) + 1) + p_n__1))) ==> (((-2147483648) <= loc(block_of(p_a__0), k).v_int) && (loc(block_of(p_a__0), k).v_int <= 2147483647))
++  ensures acc(lvloc(block_of(p_a__0)).lv, amt_0)
++  ensures forall q0: Int :: { loc(block_of(p_a__0), q0) } (((-2147483648) <= ((q0 - offset_of(p_a__0)) - 1)) && (((q0 - offset_of(p_a__0)) - 1) <= 2147483647)) ==> ((!((((q0 - offset_of(p_a__0)) - 1) >= 0) && (((q0 - offset_of(p_a__0)) - 1) < p_n__1))) || ((((((block_of(loc(block_of(p_a__0), q0)) == block_of(p_a__0)) && ((offset_of(p_a__0) + 1) <= offset_of(loc(block_of(p_a__0), q0)))) && (offset_of(loc(block_of(p_a__0), q0)) < ((offset_of(p_a__0) + 1) + p_n__1))) ? loc(block_of(p_a__0), q0).v_int : 0) + 1) <= res))
++  decreases _
++
++// cerastes:domain-ok 0061
++domain Hvq_f_kern__0 {
++  function hvq_f_kern__0__p_a__0_pre(s: Int): Int
++  function hvq_f_kern__0__p_a__0_post(s: Int): Int
++}
++
++// well-formedness of the contract of C/C++ function `kern`
++method f_kern__0__wf(p_a__0: Ref, p_n__1: Int, amt_0: Perm, res: Int)
++  requires (none < amt_0) && (amt_0 < write)
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires ((-2147483648) <= res) && (res <= 2147483647)
++  requires forall s: Int :: { hvq_f_kern__0__p_a__0_pre(s) } ((-2147483648) <= hvq_f_kern__0__p_a__0_pre(s)) && (hvq_f_kern__0__p_a__0_pre(s) <= 2147483647)
++  requires forall s: Int :: { hvq_f_kern__0__p_a__0_post(s) } ((-2147483648) <= hvq_f_kern__0__p_a__0_post(s)) && (hvq_f_kern__0__p_a__0_post(s) <= 2147483647)
++  requires forall s: Int :: { hvq_f_kern__0__p_a__0_post(s) } { hvq_f_kern__0__p_a__0_pre(s) } (((offset_of(p_a__0) + 1) <= s) && (s < ((offset_of(p_a__0) + 1) + p_n__1))) ==> (hvq_f_kern__0__p_a__0_post(s) == hvq_f_kern__0__p_a__0_pre(s))
++  decreases
++{
++  assert (((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= 1)) && (0 <= p_n__1)) && (((offset_of(p_a__0) + 1) + p_n__1) <= len(block_of(p_a__0)))) ==> (forall q0: Int :: { hvq_f_kern__0__p_a__0_pre(q0) } ((((-2147483648) <= ((q0 - offset_of(p_a__0)) - 1)) && (((q0 - offset_of(p_a__0)) - 1) <= 2147483647)) && (!(!((((q0 - offset_of(p_a__0)) - 1) >= 0) && (((q0 - offset_of(p_a__0)) - 1) < p_n__1))))) ==> (!(((((q0 - offset_of(p_a__0)) - 1) + 1) < (-2147483648)) || (2147483647 < (((q0 - offset_of(p_a__0)) - 1) + 1)))))
++  assert (((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= 1)) && (0 <= p_n__1)) && (((offset_of(p_a__0) + 1) + p_n__1) <= len(block_of(p_a__0)))) ==> (forall q0: Int :: { hvq_f_kern__0__p_a__0_pre(q0) } ((((-2147483648) <= ((q0 - offset_of(p_a__0)) - 1)) && (((q0 - offset_of(p_a__0)) - 1) <= 2147483647)) && (!(!((((q0 - offset_of(p_a__0)) - 1) >= 0) && (((q0 - offset_of(p_a__0)) - 1) < p_n__1))))) ==> (((block_of(loc(block_of(p_a__0), q0)) == block_of(p_a__0)) && ((offset_of(p_a__0) + 1) <= offset_of(loc(block_of(p_a__0), q0)))) && (offset_of(loc(block_of(p_a__0), q0)) < ((offset_of(p_a__0) + 1) + p_n__1))))
++  assert (((((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= 1)) && (0 <= p_n__1)) && (((offset_of(p_a__0) + 1) + p_n__1) <= len(block_of(p_a__0)))) && (forall q0: Int :: { hvq_f_kern__0__p_a__0_pre(q0) } (((-2147483648) <= ((q0 - offset_of(p_a__0)) - 1)) && (((q0 - offset_of(p_a__0)) - 1) <= 2147483647)) ==> ((!((((q0 - offset_of(p_a__0)) - 1) >= 0) && (((q0 - offset_of(p_a__0)) - 1) < p_n__1))) || (hvq_f_kern__0__p_a__0_pre(q0) < 100)))) && (((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= 1)) && (0 <= p_n__1)) && (((offset_of(p_a__0) + 1) + p_n__1) <= len(block_of(p_a__0))))) ==> (forall q0: Int :: { hvq_f_kern__0__p_a__0_post(q0) } ((((-2147483648) <= ((q0 - offset_of(p_a__0)) - 1)) && (((q0 - offset_of(p_a__0)) - 1) <= 2147483647)) && (!(!((((q0 - offset_of(p_a__0)) - 1) >= 0) && (((q0 - offset_of(p_a__0)) - 1) < p_n__1))))) ==> (!(((((q0 - offset_of(p_a__0)) - 1) + 1) < (-2147483648)) || (2147483647 < (((q0 - offset_of(p_a__0)) - 1) + 1)))))
++  assert (((((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= 1)) && (0 <= p_n__1)) && (((offset_of(p_a__0) + 1) + p_n__1) <= len(block_of(p_a__0)))) && (forall q0: Int :: { hvq_f_kern__0__p_a__0_pre(q0) } (((-2147483648) <= ((q0 - offset_of(p_a__0)) - 1)) && (((q0 - offset_of(p_a__0)) - 1) <= 2147483647)) ==> ((!((((q0 - offset_of(p_a__0)) - 1) >= 0) && (((q0 - offset_of(p_a__0)) - 1) < p_n__1))) || (hvq_f_kern__0__p_a__0_pre(q0) < 100)))) && (((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= 1)) && (0 <= p_n__1)) && (((offset_of(p_a__0) + 1) + p_n__1) <= len(block_of(p_a__0))))) ==> (forall q0: Int :: { hvq_f_kern__0__p_a__0_post(q0) } ((((-2147483648) <= ((q0 - offset_of(p_a__0)) - 1)) && (((q0 - offset_of(p_a__0)) - 1) <= 2147483647)) && (!(!((((q0 - offset_of(p_a__0)) - 1) >= 0) && (((q0 - offset_of(p_a__0)) - 1) < p_n__1))))) ==> (((block_of(loc(block_of(p_a__0), q0)) == block_of(p_a__0)) && ((offset_of(p_a__0) + 1) <= offset_of(loc(block_of(p_a__0), q0)))) && (offset_of(loc(block_of(p_a__0), q0)) < ((offset_of(p_a__0) + 1) + p_n__1))))
++  assert (((((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= 1)) && (0 <= p_n__1)) && (((offset_of(p_a__0) + 1) + p_n__1) <= len(block_of(p_a__0)))) && (forall q0: Int :: { hvq_f_kern__0__p_a__0_pre(q0) } (((-2147483648) <= ((q0 - offset_of(p_a__0)) - 1)) && (((q0 - offset_of(p_a__0)) - 1) <= 2147483647)) ==> ((!((((q0 - offset_of(p_a__0)) - 1) >= 0) && (((q0 - offset_of(p_a__0)) - 1) < p_n__1))) || (hvq_f_kern__0__p_a__0_pre(q0) < 100)))) && (((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= 1)) && (0 <= p_n__1)) && (((offset_of(p_a__0) + 1) + p_n__1) <= len(block_of(p_a__0))))) ==> (forall q0: Int :: { hvq_f_kern__0__p_a__0_post(q0) } ((((-2147483648) <= ((q0 - offset_of(p_a__0)) - 1)) && (((q0 - offset_of(p_a__0)) - 1) <= 2147483647)) && (!(!((((q0 - offset_of(p_a__0)) - 1) >= 0) && (((q0 - offset_of(p_a__0)) - 1) < p_n__1))))) ==> (!(((hvq_f_kern__0__p_a__0_post(q0) + 1) < (-2147483648)) || (2147483647 < (hvq_f_kern__0__p_a__0_post(q0) + 1)))))
++}
+diff -ruN a/scripts/testdata/part_c/e2c3b4_quant_keep_fact_ok.vpr.map b/scripts/testdata/part_c/e2c3b4_quant_keep_fact_ok.vpr.map
+--- a/scripts/testdata/part_c/e2c3b4_quant_keep_fact_ok.vpr.map	1969-12-31 19:00:00.000000000 -0500
++++ b/scripts/testdata/part_c/e2c3b4_quant_keep_fact_ok.vpr.map	2026-12-04 05:45:01.688993071 -0500
+@@ -0,0 +1,50 @@
++33	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern`
++34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern`
++35	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern`
++36	not.wellformed	internal	t.c	27	3	internal check: well-formedness of the contract of `kern`
++37	not.wellformed	internal	t.c	27	3	internal check: well-formedness of the contract of `kern`
++38	not.wellformed	internal	t.c	27	3	internal check: well-formedness of the contract of `kern`
++39	not.wellformed	internal	t.c	27	3	internal check: well-formedness of the contract of `kern`
++40	not.wellformed	internal	t.c	27	3	internal check: well-formedness of the contract of `kern`
++41	not.wellformed	internal	t.c	27	3	internal check: well-formedness of the contract of `kern`
++42	not.wellformed	internal	t.c	27	3	internal check: well-formedness of the contract of `kern`
++43	not.wellformed	internal	t.c	27	3	internal check: well-formedness of the contract of `kern`
++44	not.wellformed	internal	t.c	27	3	internal check: well-formedness of the contract of `kern`
++45	not.wellformed	internal	t.c	27	3	internal check: well-formedness of the contract of `kern`
++46	not.wellformed	internal	t.c	27	3	internal check: well-formedness of the contract of `kern`
++47	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern`
++47	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `kern`
++48	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the contract of `kern`
++48	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the postcondition of `kern`
++49	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the contract of `kern`
++49	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the postcondition of `kern`
++50	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the contract of `kern`
++50	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the postcondition of `kern`
++51	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the contract of `kern`
++51	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the postcondition of `kern`
++52	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the contract of `kern`
++52	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the postcondition of `kern`
++53	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the contract of `kern`
++53	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the postcondition of `kern`
++54	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the contract of `kern`
++54	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the postcondition of `kern`
++55	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the contract of `kern`
++55	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the postcondition of `kern`
++56	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the contract of `kern`
++56	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the postcondition of `kern`
++57	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the contract of `kern`
++57	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the postcondition of `kern`
++58	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the contract of `kern`
++58	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the postcondition of `kern`
++69	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern (well-formedness)`
++70	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern (well-formedness)`
++71	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern (well-formedness)`
++72	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern (well-formedness)`
++73	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern (well-formedness)`
++74	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern (well-formedness)`
++75	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern (well-formedness)`
++78	assert.failed	overflow	t.c	25	3	in `lt100s`: signed `int` addition may overflow	t.c:19:this is the operation in `lt100s`
++79	assert.failed	permission	t.c	25	3	in `lt100s`: the contract of `kern` reads an element of a pointer without owning it	t.c:21:this is the operation in `lt100s`
++80	assert.failed	overflow	t.c	48	3	in `succ_le_s`: signed `int` addition may overflow	t.c:41:this is the operation in `succ_le_s`
++81	assert.failed	permission	t.c	48	3	in `succ_le_s`: the contract of `kern` reads an element of a pointer without owning it	t.c:43:this is the operation in `succ_le_s`
++82	assert.failed	overflow	t.c	48	3	in `succ_le_s`: signed `int` addition may overflow	t.c:45:this is the operation in `succ_le_s`
+diff -ruN a/scripts/testdata/part_c/fq_keep_fact.vpr b/scripts/testdata/part_c/fq_keep_fact.vpr
+--- a/scripts/testdata/part_c/fq_keep_fact.vpr	1969-12-31 19:00:00.000000000 -0500
++++ b/scripts/testdata/part_c/fq_keep_fact.vpr	2026-12-04 05:45:01.689041422 -0500
+@@ -0,0 +1,79 @@
++// a reads_range place is returned: its post-state value is its entry value, so a[i] + 1 in the ensures cannot overflow (the entry clause says a[i] < 100)
++// expect: verified
++// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
++
++// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
++field v_int: Int
++field d_int: Bool
++field lv: Bool
++
++// cerastes:domain-ok 0028
++domain Block {
++  function loc(b: Block, i: Int): Ref
++  function len(b: Block): Int
++  function block_of(r: Ref): Block
++  function offset_of(r: Ref): Int
++  function member(r: Ref, k: Int): Block
++  function parent_of(b: Block): Ref
++  function index_of(b: Block): Int
++  function lvloc(b: Block): Ref
++  // cerastes:axiom-ok 0033
++  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
++  // cerastes:axiom-ok 0034
++  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
++  // cerastes:axiom-ok 0035
++  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
++  // cerastes:axiom-ok 0036
++  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
++}
++
++// C/C++ function `kern`
++// cerastes:trusted-contract declared here, defined in another unit
++method f_kern__0(p_a__0: Ref, p_n__1: Int, amt_0: Perm) returns (res: Int)
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires (none < amt_0) && (amt_0 < write)
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires p_a__0 != null
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires 0 <= p_n__1
++  requires (offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).v_int, amt_0)
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).d_int, amt_0)
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> loc(block_of(p_a__0), k).d_int
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> (((-2147483648) <= loc(block_of(p_a__0), k).v_int) && (loc(block_of(p_a__0), k).v_int <= 2147483647))
++  requires acc(lvloc(block_of(p_a__0)).lv, amt_0)
++  requires forall q0: Int :: { loc(block_of(p_a__0), q0) } (((-2147483648) <= (q0 - offset_of(p_a__0))) && ((q0 - offset_of(p_a__0)) <= 2147483647)) ==> ((!(((q0 - offset_of(p_a__0)) >= 0) && ((q0 - offset_of(p_a__0)) < p_n__1))) || (((((block_of(loc(block_of(p_a__0), q0)) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), q0)))) && (offset_of(loc(block_of(p_a__0), q0)) < (offset_of(p_a__0) + p_n__1))) ? loc(block_of(p_a__0), q0).v_int : 0) < 100))
++  ensures ((-2147483648) <= res) && (res <= 2147483647)
++  ensures p_a__0 != null
++  ensures (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  ensures 0 <= p_n__1
++  ensures (offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))
++  ensures forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).v_int, amt_0)
++  ensures forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).d_int, amt_0)
++  ensures forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> loc(block_of(p_a__0), k).d_int
++  ensures forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> (((-2147483648) <= loc(block_of(p_a__0), k).v_int) && (loc(block_of(p_a__0), k).v_int <= 2147483647))
++  ensures acc(lvloc(block_of(p_a__0)).lv, amt_0)
++  ensures forall q0: Int :: { loc(block_of(p_a__0), q0) } (((-2147483648) <= (q0 - offset_of(p_a__0))) && ((q0 - offset_of(p_a__0)) <= 2147483647)) ==> ((!(((q0 - offset_of(p_a__0)) >= 0) && ((q0 - offset_of(p_a__0)) < p_n__1))) || ((((((block_of(loc(block_of(p_a__0), q0)) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), q0)))) && (offset_of(loc(block_of(p_a__0), q0)) < (offset_of(p_a__0) + p_n__1))) ? loc(block_of(p_a__0), q0).v_int : 0) + 1) <= res))
++  decreases _
++
++// cerastes:domain-ok 0061
++domain Hvq_f_kern__0 {
++  function hvq_f_kern__0__p_a__0_pre(s: Int): Int
++  function hvq_f_kern__0__p_a__0_post(s: Int): Int
++}
++
++// well-formedness of the contract of C/C++ function `kern`
++method f_kern__0__wf(p_a__0: Ref, p_n__1: Int, amt_0: Perm, res: Int)
++  requires (none < amt_0) && (amt_0 < write)
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires ((-2147483648) <= res) && (res <= 2147483647)
++  requires forall s: Int :: { hvq_f_kern__0__p_a__0_pre(s) } ((-2147483648) <= hvq_f_kern__0__p_a__0_pre(s)) && (hvq_f_kern__0__p_a__0_pre(s) <= 2147483647)
++  requires forall s: Int :: { hvq_f_kern__0__p_a__0_post(s) } ((-2147483648) <= hvq_f_kern__0__p_a__0_post(s)) && (hvq_f_kern__0__p_a__0_post(s) <= 2147483647)
++  requires forall s: Int :: { hvq_f_kern__0__p_a__0_post(s) } { hvq_f_kern__0__p_a__0_pre(s) } ((offset_of(p_a__0) <= s) && (s < (offset_of(p_a__0) + p_n__1))) ==> (hvq_f_kern__0__p_a__0_post(s) == hvq_f_kern__0__p_a__0_pre(s))
++  decreases
++{
++  assert ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0)))) ==> (forall q0: Int :: { hvq_f_kern__0__p_a__0_pre(q0) } ((((-2147483648) <= (q0 - offset_of(p_a__0))) && ((q0 - offset_of(p_a__0)) <= 2147483647)) && (!(!(((q0 - offset_of(p_a__0)) >= 0) && ((q0 - offset_of(p_a__0)) < p_n__1))))) ==> (((block_of(loc(block_of(p_a__0), q0)) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), q0)))) && (offset_of(loc(block_of(p_a__0), q0)) < (offset_of(p_a__0) + p_n__1))))
++  assert ((((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0)))) && (forall q0: Int :: { hvq_f_kern__0__p_a__0_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_a__0))) && ((q0 - offset_of(p_a__0)) <= 2147483647)) ==> ((!(((q0 - offset_of(p_a__0)) >= 0) && ((q0 - offset_of(p_a__0)) < p_n__1))) || (hvq_f_kern__0__p_a__0_pre(q0) < 100)))) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (forall q0: Int :: { hvq_f_kern__0__p_a__0_post(q0) } ((((-2147483648) <= (q0 - offset_of(p_a__0))) && ((q0 - offset_of(p_a__0)) <= 2147483647)) && (!(!(((q0 - offset_of(p_a__0)) >= 0) && ((q0 - offset_of(p_a__0)) < p_n__1))))) ==> (((block_of(loc(block_of(p_a__0), q0)) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), q0)))) && (offset_of(loc(block_of(p_a__0), q0)) < (offset_of(p_a__0) + p_n__1))))
++  assert ((((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0)))) && (forall q0: Int :: { hvq_f_kern__0__p_a__0_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_a__0))) && ((q0 - offset_of(p_a__0)) <= 2147483647)) ==> ((!(((q0 - offset_of(p_a__0)) >= 0) && ((q0 - offset_of(p_a__0)) < p_n__1))) || (hvq_f_kern__0__p_a__0_pre(q0) < 100)))) && ((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))))) ==> (forall q0: Int :: { hvq_f_kern__0__p_a__0_post(q0) } ((((-2147483648) <= (q0 - offset_of(p_a__0))) && ((q0 - offset_of(p_a__0)) <= 2147483647)) && (!(!(((q0 - offset_of(p_a__0)) >= 0) && ((q0 - offset_of(p_a__0)) < p_n__1))))) ==> (!(((hvq_f_kern__0__p_a__0_post(q0) + 1) < (-2147483648)) || (2147483647 < (hvq_f_kern__0__p_a__0_post(q0) + 1)))))
++}
+diff -ruN a/scripts/testdata/part_c/fq_keep_fact.vpr.map b/scripts/testdata/part_c/fq_keep_fact.vpr.map
+--- a/scripts/testdata/part_c/fq_keep_fact.vpr.map	1969-12-31 19:00:00.000000000 -0500
++++ b/scripts/testdata/part_c/fq_keep_fact.vpr.map	2026-12-04 05:45:01.689096749 -0500
+@@ -0,0 +1,45 @@
++33	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern`
++34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern`
++35	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern`
++36	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kern`
++37	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kern`
++38	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kern`
++39	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kern`
++40	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kern`
++41	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kern`
++42	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kern`
++43	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kern`
++44	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kern`
++45	not.wellformed	internal	t.c	24	3	internal check: well-formedness of the contract of `kern`
++46	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern`
++46	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `kern`
++47	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `kern`
++47	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `kern`
++48	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `kern`
++48	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `kern`
++49	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `kern`
++49	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `kern`
++50	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `kern`
++50	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `kern`
++51	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `kern`
++51	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `kern`
++52	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `kern`
++52	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `kern`
++53	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `kern`
++53	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `kern`
++54	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `kern`
++54	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `kern`
++55	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `kern`
++55	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `kern`
++56	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `kern`
++56	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `kern`
++67	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern (well-formedness)`
++68	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern (well-formedness)`
++69	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern (well-formedness)`
++70	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern (well-formedness)`
++71	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern (well-formedness)`
++72	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern (well-formedness)`
++73	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `kern (well-formedness)`
++76	assert.failed	permission	t.c	23	3	in `lt100`: the contract of `kern` reads `a[i]` without owning it	t.c:19:this is the operation in `lt100`
++77	assert.failed	permission	t.c	43	3	in `succ_le`: the contract of `kern` reads `a[i]` without owning it	t.c:38:this is the operation in `succ_le`
++78	assert.failed	overflow	t.c	43	3	in `succ_le`: signed `int` addition may overflow	t.c:40:this is the operation in `succ_le`

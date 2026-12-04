@@ -1,0 +1,6 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/d/d07_unnamed_ptr_elem_con.c", line 5: error #cerastes-unsupported_annotation: a pointer argument of "mu" that is `p + c`, `p - c` or `&p[c]` (an element's address as the pointer argument of a `pure` function: M4.5e2, Part C, decision 0065 item 10) is not supported by "cerastes verify" (decision 0037)
+  int f(const int *p, const int *q, int n) CERASTES_REQUIRES(cerastes_reads_range(p, n) && 3 <= n && cerastes_forall(nonneg, p, n) && mu(p, &q[1], n) == -1) CERASTES_ENSURES(r, cerastes_reads_range(p, n)) { (void)p; (void)q; (void)n; return 0; }
+                                                                                                                                            ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/d/d07_unnamed_ptr_elem_con.c".
+rc=2

@@ -1,0 +1,1210 @@
+--- a/scripts/test_lint_viper.py
++++ b/scripts/test_lint_viper.py
+@@ -20356,5 +20356,84 @@
+         self.assertTrue(any("stands bare" in f for f in found), found[:2])
+ 
+ 
++class PartCSecondPointerTests(unittest.TestCase):
++    """Record 0065 item 10, the paragraph on question 543 (M4.5e2 session 3, lint-owner 8): an application's quantified clause whose element reads go through a SECOND
++    pointer q while the membership is the interval of the site's atom of p (`q == p + 1`, `firstnn(q, n - 1)`): in a method's `requires` (cross reads in a non-invariant
++    line) and in the `assert` row of a call whose callee holds the atom (the membership names the callee's atom at the call's actual argument expressions,
++    `loc(block_of(v_a__0), offset_of(v_a__0) + 0)` with count 4).  Fixtures: REAL kept Viper of tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c and
++    negative/..._wrong.c in c23 (lines 74 and 163 of both)."""
++
++    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
++    NAMES = ("second_pointer_ok_c23", "second_pointer_wrong_c23")
++    REQUIRES, CALL_ROW = 74, 163
++
++    def pair(self, name):
++        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
++
++    def problems(self, lines, mp):
++        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
++
++    def segment_edit(self, name, n, reader, old, new):
++        """Line `n` with `old` replaced by `new` inside the first read-gate of reader `reader` (from `block_of(loc(block_of(reader), q0)) == block_of(` to the read)."""
++        lines, mp = self.pair(name)
++        line = lines[n - 1]
++        start = line.index(f"block_of(loc(block_of({reader}), q0)) == block_of(")
++        end = line.index(f"? loc(block_of({reader}), q0).v_int", start)
++        seg = line[start:end]
++        self.assertIn(old, seg)
++        out = list(lines)
++        out[n - 1] = line[:start] + seg.replace(old, new) + line[end:]
++        return out, mp
++
++    def at(self, lines, mp, n):
++        return [p for p in self.problems(lines, mp) if f":{n}: " in p]
++
++    def test_the_real_fixtures_are_clean(self):
++        for name in self.NAMES:
++            with self.subTest(name=name):
++                lines, mp = self.pair(name)
++                self.assertEqual(self.problems(lines, mp), [])
++
++    def test_a_membership_count_that_is_no_atoms_is_refused(self):
++        for name in self.NAMES:
++            with self.subTest(name=name, line="requires"):
++                lines, mp = self.segment_edit(name, self.REQUIRES, "p_q__1", "(offset_of(p_p__0) + p_n__2)", "(offset_of(p_p__0) + (p_n__2 + 1))")
++                self.assertTrue(any("quantified clause of the `requires`" in f for f in self.at(lines, mp, self.REQUIRES)))
++            with self.subTest(name=name, line="call row"):
++                lines, mp = self.segment_edit(name, self.CALL_ROW, "t__7", "+ 4)", "+ 5)")
++                self.assertTrue(any("quantified clause of the `requires`" in f for f in self.at(lines, mp, self.CALL_ROW)))
++
++    def test_a_membership_pointer_that_holds_no_atom_is_refused(self):
++        for name in self.NAMES:
++            with self.subTest(name=name, line="requires"):
++                lines, mp = self.segment_edit(name, self.REQUIRES, "p_q__1", "p_p__0", "p_q__1")
++                self.assertTrue(any("quantified clause of the `requires`" in f for f in self.at(lines, mp, self.REQUIRES)))
++            with self.subTest(name=name, line="call row, the offset"):
++                for new in ("loc(block_of(v_a__0), offset_of(v_a__0) + 1)", "loc(block_of(v_a__0), offset_of(v_a__0) + 3)", "loc(block_of(v_q__1), offset_of(v_q__1) + 0)"):
++                    lines, mp = self.segment_edit(name, self.CALL_ROW, "t__7", "loc(block_of(v_a__0), offset_of(v_a__0) + 0)", new)
++                    self.assertTrue(any("quantified clause of the `requires`" in f for f in self.at(lines, mp, self.CALL_ROW)), new)
++            with self.subTest(name=name, line="call row, the pointer is the temporary"):
++                lines, mp = self.segment_edit(name, self.CALL_ROW, "t__7", "loc(block_of(v_a__0), offset_of(v_a__0) + 0)", "t__7")
++                self.assertTrue(any("quantified clause of the `requires`" in f for f in self.at(lines, mp, self.CALL_ROW)))
++
++    def test_the_check_has_teeth(self):
++        lines, mp = self.pair(self.NAMES[0])
++        with mock.patch.object(lv, "call_row_site_counts", lambda *a: {}):
++            self.assertTrue(self.at(lines, mp, self.CALL_ROW))
++        real = lv.app_guard_quantifier_problem
++
++        def no_cross(code, scope, pfs, site_counts, cross=False, exprs=False):
++            return real(code, scope, pfs, site_counts, False, exprs)
++
++        with mock.patch.object(lv, "app_guard_quantifier_problem", no_cross):
++            self.assertTrue(self.at(lines, mp, self.REQUIRES))
++
++    def test_listed_admission_a_second_pointer_read_in_the_interval_of_any_site_atom_is_taken(self):
++        # a read through q whose membership is the interval of ANY atom of the site (or of the callee at the call): the pointer q need not be tied to p (the real text ties them
++        # by `q == p + 1` elsewhere); the rule reads the membership, not the tie, as it has since the loop invariants' cross reads (decision 0062 item 12)
++        lines, mp = self.pair(self.NAMES[0])
++        self.assertEqual(self.at(lines, mp, self.REQUIRES), [])
++
++
+ if __name__ == "__main__":
+     unittest.main()
+--- a/scripts/testdata/part_c/second_pointer_ok_c23.vpr
++++ b/scripts/testdata/part_c/second_pointer_ok_c23.vpr
+@@ -0,0 +1,315 @@
++// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
++
++// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
++field v_int: Int
++field d_int: Bool
++field lv: Bool
++
++// cerastes:domain-ok 0028
++domain Block {
++  function loc(b: Block, i: Int): Ref
++  function len(b: Block): Int
++  function block_of(r: Ref): Block
++  function offset_of(r: Ref): Int
++  function member(r: Ref, k: Int): Block
++  function parent_of(b: Block): Ref
++  function index_of(b: Block): Int
++  function lvloc(b: Block): Ref
++  // cerastes:axiom-ok 0033
++  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
++  // cerastes:axiom-ok 0034
++  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
++  // cerastes:axiom-ok 0035
++  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
++  // cerastes:axiom-ok 0036
++  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
++}
++
++// C/C++ function `firstnn` (a `pure` function, record 0062)
++function pf_firstnn__0(p_a__0: Ref, p_n__1: Int): Int // cerastes:result -2147483648 2147483647
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires p_a__0 != null
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires 0 <= p_n__1
++  requires (offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).v_int, wildcard)
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> (((-2147483648) <= loc(block_of(p_a__0), k).v_int) && (loc(block_of(p_a__0), k).v_int <= 2147483647))
++  requires 1 <= p_n__1
++  requires forall q0: Int :: { loc(block_of(p_a__0), q0) } (((-2147483648) <= (q0 - offset_of(p_a__0))) && ((q0 - offset_of(p_a__0)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_a__0))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_a__0)) < p_n__1) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((((block_of(loc(block_of(p_a__0), q0)) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), q0)))) && (offset_of(loc(block_of(p_a__0), q0)) < (offset_of(p_a__0) + p_n__1))) ? loc(block_of(p_a__0), q0).v_int : 0) >= 0))
++  ensures ((result >= 0) ? 1 : 0) != 0
++  decreases
++{
++  (((block_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)))) && (offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)) < (offset_of(p_a__0) + p_n__1))) ? loc(block_of(p_a__0), offset_of(p_a__0) + 0).v_int : 0
++}
++
++// cerastes:trusted-contract allocation of an automatic array of int with n elements (n >= 1): a fresh block of n slots, every element uninitialized, the block's liveness token; full permission to both fields of every slot in [0, n), each its own quantifier over the absolute slot (decision 0059 item 3)
++method alloc_arr_int(n: Int) returns (r: Ref)
++  requires 1 <= n
++  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == n)
++  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
++  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).v_int)
++  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).d_int)
++  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> (!loc(block_of(r), k).d_int)
++  decreases _
++
++// C/C++ function `second_pointer`
++method f_second_pointer__1(p_p__0: Ref, p_q__1: Ref, p_n__2: Int, amt_0: Perm) returns (res: Int)
++  requires ((-2147483648) <= p_n__2) && (p_n__2 <= 2147483647)
++  requires (none < amt_0) && (amt_0 < write)
++  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  requires (p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1))))
++  requires p_p__0 != null
++  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  requires 0 <= p_n__2
++  requires (offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0))
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).v_int, amt_0)
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).d_int, amt_0)
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> loc(block_of(p_p__0), k).d_int
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> (((-2147483648) <= loc(block_of(p_p__0), k).v_int) && (loc(block_of(p_p__0), k).v_int <= 2147483647))
++  requires acc(lvloc(block_of(p_p__0)).lv, amt_0)
++  requires ((3 <= p_n__2) ? 1 : 0) != 0
++  requires ((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0
++  requires forall q0: Int :: { loc(block_of(p_q__1), q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((((block_of(loc(block_of(p_q__1), q0)) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(loc(block_of(p_q__1), q0)))) && (offset_of(loc(block_of(p_q__1), q0)) < (offset_of(p_p__0) + p_n__2))) ? loc(block_of(p_q__1), q0).v_int : 0) >= 0))
++  requires ((((((((((((-2147483648) <= (p_n__2 - 1)) && ((p_n__2 - 1) <= 2147483647)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (p_q__1 != null)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (0 <= (p_n__2 - 1))) && ((offset_of(p_q__1) + (p_n__2 - 1)) <= len(block_of(p_q__1)))) && (1 <= (p_n__2 - 1))) && (forall q0: Int :: { loc(block_of(p_q__1), q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((((block_of(loc(block_of(p_q__1), q0)) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(loc(block_of(p_q__1), q0)))) && (offset_of(loc(block_of(p_q__1), q0)) < (offset_of(p_p__0) + p_n__2))) ? loc(block_of(p_q__1), q0).v_int : 0) >= 0)))) && (((block_of(p_q__1) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(p_q__1))) && ((offset_of(p_q__1) + (p_n__2 - 1)) <= (offset_of(p_p__0) + p_n__2)))) ? pf_firstnn__0(p_q__1, p_n__2 - 1) : 0) >= 0
++  ensures ((-2147483648) <= res) && (res <= 2147483647)
++  ensures p_p__0 != null
++  ensures (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  ensures 0 <= p_n__2
++  ensures (offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0))
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).v_int, amt_0)
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).d_int, amt_0)
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> loc(block_of(p_p__0), k).d_int
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> (((-2147483648) <= loc(block_of(p_p__0), k).v_int) && (loc(block_of(p_p__0), k).v_int <= 2147483647))
++  ensures acc(lvloc(block_of(p_p__0)).lv, amt_0)
++  decreases
++{
++  var v_p__0: Ref
++  var v_q__1: Ref
++  var v_n__2: Int
++  v_p__0 := p_p__0
++  v_q__1 := p_q__1
++  v_n__2 := p_n__2
++  assert (v_p__0 != null) ==> (perm(lvloc(block_of(v_p__0)).lv) > none)
++  assert (v_q__1 != null) ==> (perm(lvloc(block_of(v_q__1)).lv) > none)
++  res := 0
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).v_int, amt_0)
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).d_int, amt_0)
++  assert (((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> loc(block_of(p_p__0), k).d_int
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> (((-2147483648) <= loc(block_of(p_p__0), k).v_int) && (loc(block_of(p_p__0), k).v_int <= 2147483647))
++  assert perm(lvloc(block_of(p_p__0)).lv) >= amt_0
++  goto l_end
++  assert false
++  label l_end
++}
++
++// C/C++ function `use_second_pointer`
++method f_use_second_pointer__2() returns (res: Int)
++  ensures ((-2147483648) <= res) && (res <= 2147483647)
++  decreases
++{
++  var v_a__0: Ref
++  var t__0: Ref
++  var t__1: Ref
++  var t__2: Ref
++  var t__3: Ref
++  var t__4: Ref
++  var t__5: Int
++  var t__6: Perm
++  var t__7: Ref
++  var t__8: Int
++  v_a__0 := alloc_arr_int(4)
++  assert !(((offset_of(v_a__0) + 0) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 0)))
++  assert 1 != (-2147483648)
++  t__0 := loc(block_of(v_a__0), offset_of(v_a__0) + 0)
++  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
++  t__0.v_int := -1
++  t__0.d_int := true
++  assert !(((offset_of(v_a__0) + 1) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 1)))
++  t__1 := loc(block_of(v_a__0), offset_of(v_a__0) + 1)
++  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
++  t__1.v_int := 2
++  t__1.d_int := true
++  assert !(((offset_of(v_a__0) + 2) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 2)))
++  t__2 := loc(block_of(v_a__0), offset_of(v_a__0) + 2)
++  assert !((perm(t__2.v_int) != write) || (perm(t__2.d_int) != write))
++  t__2.v_int := 3
++  t__2.d_int := true
++  assert !(((offset_of(v_a__0) + 3) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 3)))
++  t__3 := loc(block_of(v_a__0), offset_of(v_a__0) + 3)
++  assert !((perm(t__3.v_int) != write) || (perm(t__3.d_int) != write))
++  t__3.v_int := 4
++  t__3.d_int := true
++  assert !(((offset_of(v_a__0) + 0) < 0) || (len(block_of(v_a__0)) < (offset_of(v_a__0) + 0)))
++  assert !(((offset_of(v_a__0) + 1) < 0) || (len(block_of(v_a__0)) < (offset_of(v_a__0) + 1)))
++  t__4 := loc(block_of(v_a__0), offset_of(v_a__0) + 0)
++  t__5 := 4
++  assert (((t__4 != null) && ((t__4 == null) || (((t__4 == loc(block_of(t__4), offset_of(t__4))) && (0 <= offset_of(t__4))) && (offset_of(t__4) <= len(block_of(t__4)))))) && (0 <= t__5)) && ((offset_of(t__4) + t__5) <= len(block_of(t__4)))
++  assert !((t__5 > 0) && ((perm(loc(block_of(t__4), offset_of(t__4)).v_int) == none) || (perm(loc(block_of(t__4), offset_of(t__4)).d_int) == none)))
++  assert perm(lvloc(block_of(t__4)).lv) > none
++  t__6 := ((t__5 > 0) ? ((((perm(loc(block_of(t__4), offset_of(t__4)).v_int) < perm(loc(block_of(t__4), offset_of(t__4)).d_int)) ? perm(loc(block_of(t__4), offset_of(t__4)).v_int) : perm(loc(block_of(t__4), offset_of(t__4)).d_int)) < perm(lvloc(block_of(t__4)).lv)) ? ((perm(loc(block_of(t__4), offset_of(t__4)).v_int) < perm(loc(block_of(t__4), offset_of(t__4)).d_int)) ? perm(loc(block_of(t__4), offset_of(t__4)).v_int) : perm(loc(block_of(t__4), offset_of(t__4)).d_int)) : perm(lvloc(block_of(t__4)).lv)) : perm(lvloc(block_of(t__4)).lv)) / 2
++  assert none < t__6
++  assert t__6 < write
++  assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(block_of(t__4), k).v_int, t__6)
++  assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(block_of(t__4), k).d_int, t__6)
++  assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> loc(block_of(t__4), k).d_int
++  assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> (loc(block_of(t__4), k).d_int ==> (((-2147483648) <= loc(block_of(t__4), k).v_int) && (loc(block_of(t__4), k).v_int <= 2147483647)))
++  assert perm(lvloc(block_of(t__4)).lv) >= t__6
++  t__7 := loc(block_of(v_a__0), offset_of(v_a__0) + 1)
++  assert ((3 <= 4) ? 1 : 0) != 0
++  assert ((t__7 == loc(block_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)), offset_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)) + 1)) ? 1 : 0) != 0
++  assert forall q0: Int :: { loc(block_of(t__7), q0) } (((-2147483648) <= (q0 - offset_of(t__7))) && ((q0 - offset_of(t__7)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(t__7))) ? 1 : 0) != 0) && ((((q0 - offset_of(t__7)) < (4 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((((block_of(loc(block_of(t__7), q0)) == block_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0))) && (offset_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)) <= offset_of(loc(block_of(t__7), q0)))) && (offset_of(loc(block_of(t__7), q0)) < (offset_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)) + 4))) ? loc(block_of(t__7), q0).v_int : 0) >= 0))
++  assert ((((((((((((-2147483648) <= (4 - 1)) && ((4 - 1) <= 2147483647)) && ((t__7 == null) || (((t__7 == loc(block_of(t__7), offset_of(t__7))) && (0 <= offset_of(t__7))) && (offset_of(t__7) <= len(block_of(t__7)))))) && (t__7 != null)) && ((t__7 == null) || (((t__7 == loc(block_of(t__7), offset_of(t__7))) && (0 <= offset_of(t__7))) && (offset_of(t__7) <= len(block_of(t__7)))))) && (0 <= (4 - 1))) && ((offset_of(t__7) + (4 - 1)) <= len(block_of(t__7)))) && (1 <= (4 - 1))) && (forall q0: Int :: { loc(block_of(t__7), q0) } (((-2147483648) <= (q0 - offset_of(t__7))) && ((q0 - offset_of(t__7)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(t__7))) ? 1 : 0) != 0) && ((((q0 - offset_of(t__7)) < (4 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((((block_of(loc(block_of(t__7), q0)) == block_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0))) && (offset_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)) <= offset_of(loc(block_of(t__7), q0)))) && (offset_of(loc(block_of(t__7), q0)) < (offset_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)) + 4))) ? loc(block_of(t__7), q0).v_int : 0) >= 0)))) && (((block_of(t__7) == block_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0))) && (offset_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)) <= offset_of(t__7))) && ((offset_of(t__7) + (4 - 1)) <= (offset_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)) + 4)))) ? pf_firstnn__0(t__7, 4 - 1) : 0) >= 0
++  t__8 := f_second_pointer__1(t__4, t__7, t__5, t__6)
++  res := t__8
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  assert perm(lvloc(block_of(v_a__0)).lv) == write
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  exhale acc(lvloc(block_of(v_a__0)).lv)
++  goto l_end
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  assert perm(lvloc(block_of(v_a__0)).lv) == write
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  exhale acc(lvloc(block_of(v_a__0)).lv)
++  assert false
++  label l_end
++}
++
++// C/C++ function `check_variable`
++method f_check_variable__3() returns (res: Int)
++  ensures ((-2147483648) <= res) && (res <= 2147483647)
++  decreases
++{
++  var v_a__0: Ref
++  var v_q__1: Ref
++  var t__0: Ref
++  var t__1: Ref
++  var t__2: Ref
++  var t__3: Ref
++  var t__4: Perm
++  var t__5: Perm
++  v_a__0 := alloc_arr_int(4)
++  assert !(((offset_of(v_a__0) + 0) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 0)))
++  assert 1 != (-2147483648)
++  t__0 := loc(block_of(v_a__0), offset_of(v_a__0) + 0)
++  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
++  t__0.v_int := -1
++  t__0.d_int := true
++  assert !(((offset_of(v_a__0) + 1) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 1)))
++  t__1 := loc(block_of(v_a__0), offset_of(v_a__0) + 1)
++  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
++  t__1.v_int := 2
++  t__1.d_int := true
++  assert !(((offset_of(v_a__0) + 2) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 2)))
++  t__2 := loc(block_of(v_a__0), offset_of(v_a__0) + 2)
++  assert !((perm(t__2.v_int) != write) || (perm(t__2.d_int) != write))
++  t__2.v_int := 3
++  t__2.d_int := true
++  assert !(((offset_of(v_a__0) + 3) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 3)))
++  t__3 := loc(block_of(v_a__0), offset_of(v_a__0) + 3)
++  assert !((perm(t__3.v_int) != write) || (perm(t__3.d_int) != write))
++  t__3.v_int := 4
++  t__3.d_int := true
++  assert !(((offset_of(v_a__0) + 1) < 0) || (len(block_of(v_a__0)) < (offset_of(v_a__0) + 1)))
++  v_q__1 := loc(block_of(v_a__0), offset_of(v_a__0) + 1)
++  assert ((-2147483648) <= 3) && (3 <= 2147483647)
++  assert (v_q__1 == null) || (((v_q__1 == loc(block_of(v_q__1), offset_of(v_q__1))) && (0 <= offset_of(v_q__1))) && (offset_of(v_q__1) <= len(block_of(v_q__1))))
++  assert v_q__1 != null
++  assert (v_q__1 == null) || (((v_q__1 == loc(block_of(v_q__1), offset_of(v_q__1))) && (0 <= offset_of(v_q__1))) && (offset_of(v_q__1) <= len(block_of(v_q__1))))
++  assert 0 <= 3
++  assert (offset_of(v_q__1) + 3) <= len(block_of(v_q__1))
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> (v_q__1 != null)
++  t__4 := perm(lvloc(block_of(v_q__1)).lv)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> (t__4 > none)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> acc(loc(block_of(v_q__1), q0).v_int, wildcard)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> acc(loc(block_of(v_q__1), q0).d_int, wildcard)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> loc(block_of(v_q__1), q0).d_int
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> (((-2147483648) <= loc(block_of(v_q__1), q0).v_int) && (loc(block_of(v_q__1), q0).v_int <= 2147483647))
++  assert 1 <= 3
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (v_q__1 != null)
++  t__5 := perm(lvloc(block_of(v_q__1)).lv)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (t__5 > none)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> acc(loc(block_of(v_q__1), q0).v_int, wildcard)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> acc(loc(block_of(v_q__1), q0).d_int, wildcard)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> loc(block_of(v_q__1), q0).d_int
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } (((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (loc(block_of(v_q__1), q0).v_int >= 0))
++  assert ((pf_firstnn__0(v_q__1, 3) == 2) ? 1 : 0) != 0
++  assert !(((offset_of(v_a__0) + 0) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 0)))
++  assert perm(loc(block_of(v_a__0), offset_of(v_a__0) + 0).v_int) > none
++  assert loc(block_of(v_a__0), offset_of(v_a__0) + 0).d_int
++  res := loc(block_of(v_a__0), offset_of(v_a__0) + 0).v_int
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  assert perm(lvloc(block_of(v_a__0)).lv) == write
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  exhale acc(lvloc(block_of(v_a__0)).lv)
++  goto l_end
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  assert perm(lvloc(block_of(v_a__0)).lv) == write
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  exhale acc(lvloc(block_of(v_a__0)).lv)
++  assert false
++  label l_end
++}
++
++// cerastes:domain-ok 0061
++domain Hvq_pf_firstnn__0 {
++  function hvq_pf_firstnn__0__p_a__0_pre(s: Int): Int
++}
++
++// well-formedness of the contract of C/C++ function `firstnn`
++method pf_firstnn__0__wf(p_a__0: Ref, p_n__1: Int, res: Int, hv_e0_pre: Int)
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires ((-2147483648) <= res) && (res <= 2147483647)
++  requires ((-2147483648) <= hv_e0_pre) && (hv_e0_pre <= 2147483647)
++  requires forall s: Int :: { hvq_pf_firstnn__0__p_a__0_pre(s) } ((-2147483648) <= hvq_pf_firstnn__0__p_a__0_pre(s)) && (hvq_pf_firstnn__0__p_a__0_pre(s) <= 2147483647)
++  requires hvq_pf_firstnn__0__p_a__0_pre(offset_of(p_a__0) + 0) == hv_e0_pre
++  decreases
++{
++  assert (((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0)))) && (((1 <= p_n__1) ? 1 : 0) != 0)) ==> (forall q0: Int :: { hvq_pf_firstnn__0__p_a__0_pre(q0) } ((((-2147483648) <= (q0 - offset_of(p_a__0))) && ((q0 - offset_of(p_a__0)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(p_a__0))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_a__0)) < p_n__1) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (((block_of(loc(block_of(p_a__0), q0)) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), q0)))) && (offset_of(loc(block_of(p_a__0), q0)) < (offset_of(p_a__0) + p_n__1))))
++  assert ((((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0)))) && (((1 <= p_n__1) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_pf_firstnn__0__p_a__0_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_a__0))) && ((q0 - offset_of(p_a__0)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_a__0))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_a__0)) < p_n__1) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_pf_firstnn__0__p_a__0_pre(q0) >= 0)))) ==> (((block_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)))) && (offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)) < (offset_of(p_a__0) + p_n__1)))
++}
++
++// cerastes:domain-ok 0061
++domain Hvq_f_second_pointer__1 {
++  function hvq_f_second_pointer__1__p_q__1_pre(s: Int): Int
++  function hva_f_second_pointer__1__pf_firstnn__0_pre(x0: Ref, x1: Int): Int
++}
++
++// well-formedness of the contract of C/C++ function `second_pointer`
++method f_second_pointer__1__wf(p_p__0: Ref, p_q__1: Ref, p_n__2: Int, amt_0: Perm, res: Int)
++  requires (none < amt_0) && (amt_0 < write)
++  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  requires (p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1))))
++  requires ((-2147483648) <= p_n__2) && (p_n__2 <= 2147483647)
++  requires ((-2147483648) <= res) && (res <= 2147483647)
++  requires ((-2147483648) <= hva_f_second_pointer__1__pf_firstnn__0_pre(p_q__1, p_n__2 - 1)) && (hva_f_second_pointer__1__pf_firstnn__0_pre(p_q__1, p_n__2 - 1) <= 2147483647)
++  requires ((((((((((-2147483648) <= (p_n__2 - 1)) && ((p_n__2 - 1) <= 2147483647)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (p_q__1 != null)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (0 <= (p_n__2 - 1))) && ((offset_of(p_q__1) + (p_n__2 - 1)) <= len(block_of(p_q__1)))) && (1 <= (p_n__2 - 1))) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (((hva_f_second_pointer__1__pf_firstnn__0_pre(p_q__1, p_n__2 - 1) >= 0) ? 1 : 0) != 0)
++  decreases
++{
++  assert (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) ==> (p_p__0 != null)
++  assert (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) ==> (!(((offset_of(p_p__0) + 1) < 0) || (len(block_of(p_p__0)) < (offset_of(p_p__0) + 1))))
++  assert ((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) ==> (!(((p_n__2 - 1) < (-2147483648)) || (2147483647 < (p_n__2 - 1))))
++  assert ((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) ==> (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } ((((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (((block_of(loc(block_of(p_q__1), q0)) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(loc(block_of(p_q__1), q0)))) && (offset_of(loc(block_of(p_q__1), q0)) < (offset_of(p_p__0) + p_n__2))))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (!(((p_n__2 - 1) < (-2147483648)) || (2147483647 < (p_n__2 - 1))))
++  assert ((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) && (((((((((-2147483648) <= (p_n__2 - 1)) && ((p_n__2 - 1) <= 2147483647)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (p_q__1 != null)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (0 <= (p_n__2 - 1))) && ((offset_of(p_q__1) + (p_n__2 - 1)) <= len(block_of(p_q__1)))) && (1 <= (p_n__2 - 1)))) ==> (!(((p_n__2 - 1) < (-2147483648)) || (2147483647 < (p_n__2 - 1))))
++  assert ((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) && (((((((((-2147483648) <= (p_n__2 - 1)) && ((p_n__2 - 1) <= 2147483647)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (p_q__1 != null)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (0 <= (p_n__2 - 1))) && ((offset_of(p_q__1) + (p_n__2 - 1)) <= len(block_of(p_q__1)))) && (1 <= (p_n__2 - 1)))) ==> (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } ((((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (((block_of(loc(block_of(p_q__1), q0)) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(loc(block_of(p_q__1), q0)))) && (offset_of(loc(block_of(p_q__1), q0)) < (offset_of(p_p__0) + p_n__2))))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (((block_of(p_q__1) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(p_q__1))) && ((offset_of(p_q__1) + (p_n__2 - 1)) <= (offset_of(p_p__0) + p_n__2)))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (((-2147483648) <= (p_n__2 - 1)) && ((p_n__2 - 1) <= 2147483647))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (p_q__1 != null)
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (0 <= (p_n__2 - 1))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> ((offset_of(p_q__1) + (p_n__2 - 1)) <= len(block_of(p_q__1)))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (1 <= (p_n__2 - 1))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))
++}
+--- a/scripts/testdata/part_c/second_pointer_ok_c23.vpr.map
++++ b/scripts/testdata/part_c/second_pointer_ok_c23.vpr.map
+@@ -0,0 +1,179 @@
++30	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
++31	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
++32	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
++33	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
++34	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
++35	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
++36	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
++37	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
++38	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
++39	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
++40	postcondition.violated	postcondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	17	11	`firstnn` may return a value that its postcondition does not allow	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:15:this is the postcondition
++40	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
++48	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
++49	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
++49	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
++50	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
++50	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
++51	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
++51	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
++52	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
++52	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
++53	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
++53	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
++58	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer`
++59	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer`
++60	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer`
++61	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer`
++62	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
++63	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
++64	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
++65	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
++66	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
++67	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
++68	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
++69	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
++70	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
++71	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
++72	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
++73	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
++74	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
++75	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer`
++75	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++76	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
++76	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++77	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
++77	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++78	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
++78	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++79	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
++79	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++80	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
++80	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++81	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
++81	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++82	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
++82	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++83	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
++83	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++84	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
++84	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++93	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	24	9	uses `p` after the object it points to may have ended
++94	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	25	9	uses `q` after the object it points to may have ended
++96	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	27	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:22:this is the postcondition
++97	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	27	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:22:this is the postcondition
++98	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	27	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:22:this is the postcondition
++99	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	27	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:22:this is the postcondition
++100	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	27	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:22:this is the postcondition
++101	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	27	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:22:this is the postcondition
++103	assert.failed	missing-return	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	28	1	control may reach the end of `second_pointer` without returning a value
++109	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	30	5	internal check: well-formedness of the contract of `use_second_pointer`
++109	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	30	5	internal check: Silicon's own check of the postcondition of `use_second_pointer`
++122	call.precondition	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: Silicon's own check of the allocation of `a`
++123	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	15	writes `a[0]`, whose index may be outside `a`
++124	assert.failed	overflow	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	15	negating the smallest value of `int` overflows
++126	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	15	writes `a[0]` without owning it: a callee may have kept its object
++129	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	19	writes `a[1]`, whose index may be outside `a`
++131	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	19	writes `a[1]` without owning it: a callee may have kept its object
++134	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	22	writes `a[2]`, whose index may be outside `a`
++136	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	22	writes `a[2]` without owning it: a callee may have kept its object
++139	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	25	writes `a[3]`, whose index may be outside `a`
++141	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	25	writes `a[3]` without owning it: a callee may have kept its object
++144	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	25	forms `&a[0]` beyond one past the end of `a`
++145	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	30	forms `a + 1` before the start or beyond one past the end of `a`
++148	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++149	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++150	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++152	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++153	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++154	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++155	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++156	assert.failed	uninitialized	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	passes `a` to `second_pointer`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
++157	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++158	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++160	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	the precondition of `second_pointer` may not hold	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:21:this is the requirement of `second_pointer`
++161	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	the precondition of `second_pointer` may not hold	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:21:this is the requirement of `second_pointer`
++162	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	the precondition of `second_pointer` may not hold	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:21:this is the requirement of `second_pointer`
++163	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	the precondition of `second_pointer` may not hold	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:21:this is the requirement of `second_pointer`
++164	call.precondition	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	internal check: Silicon's own check of the precondition of `second_pointer`
++166	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	3	the address of an element of `a` may still be in use when its lifetime ends
++167	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	3	the address of an element of `a` may still be in use when its lifetime ends
++168	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	3	the address of `a` may still be in use when its lifetime ends
++173	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	34	1	the address of an element of `a` may still be in use when its lifetime ends
++174	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	34	1	the address of an element of `a` may still be in use when its lifetime ends
++175	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	34	1	the address of `a` may still be in use when its lifetime ends
++179	assert.failed	missing-return	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	34	1	control may reach the end of `use_second_pointer` without returning a value
++185	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	36	5	internal check: well-formedness of the contract of `check_variable`
++185	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	36	5	internal check: Silicon's own check of the postcondition of `check_variable`
++196	call.precondition	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	7	internal check: Silicon's own check of the allocation of `a`
++197	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	15	writes `a[0]`, whose index may be outside `a`
++198	assert.failed	overflow	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	15	negating the smallest value of `int` overflows
++200	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	15	writes `a[0]` without owning it: a callee may have kept its object
++203	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	19	writes `a[1]`, whose index may be outside `a`
++205	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	19	writes `a[1]` without owning it: a callee may have kept its object
++208	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	22	writes `a[2]`, whose index may be outside `a`
++210	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	22	writes `a[2]` without owning it: a callee may have kept its object
++213	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	25	writes `a[3]`, whose index may be outside `a`
++215	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	25	writes `a[3]` without owning it: a callee may have kept its object
++218	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	39	37	forms `a + 1` before the start or beyond one past the end of `a`
++220	assert.failed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	internal check: an argument of the application of `firstnn` is a value of its parameter's type
++221	assert.failed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	internal check: an argument of the application of `firstnn` is a value of its parameter's type
++222	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
++223	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
++224	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
++225	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
++226	assert.failed	null-dereference	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `firstnn(q, 3)`: reads through `q`, which may be null
++228	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `firstnn(q, 3)`: uses `q` after the object it points to may have ended
++229	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `firstnn(q, 3)`: reads `q` without owning it: the object it points to may have ended
++230	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `firstnn(q, 3)`: reads `q` without owning it: the object it points to may have ended
++231	assert.failed	uninitialized	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `firstnn(q, 3)`: reads an element of `q` before it is given a value
++232	assert.failed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	internal check: the elements an application reads are values of their type
++233	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	this `check` calls `firstnn`, whose `requires` may not hold	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `requires` of `firstnn`
++234	assert.failed	null-dereference	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `nonneg`: dereferences `q`, which may be null	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
++236	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `nonneg`: uses `q` after the object it points to may have ended	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
++237	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `nonneg`: reads `a[i]` without owning it: the object it points to may have ended	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
++238	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `nonneg`: reads `a[i]` without owning it: the object it points to may have ended	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
++239	assert.failed	uninitialized	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `nonneg`: `a[i]` may be read here before it is given a value	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
++240	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	this `check` calls `firstnn`, whose `requires` may not hold: `forall(nonneg, a, n)`	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `requires` of `firstnn`
++241	assert.failed	check	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	37	this `check` may not hold
++242	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	41	11	reads `a[0]`, whose index may be outside `a`
++243	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	41	11	reads `a[0]` without owning it: a callee may have kept its object
++244	assert.failed	uninitialized	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	41	11	`a[0]` may be read here before it is given a value
++246	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	41	3	the address of an element of `a` may still be in use when its lifetime ends
++247	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	41	3	the address of an element of `a` may still be in use when its lifetime ends
++248	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	41	3	the address of `a` may still be in use when its lifetime ends
++253	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	42	1	the address of an element of `a` may still be in use when its lifetime ends
++254	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	42	1	the address of an element of `a` may still be in use when its lifetime ends
++255	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	42	1	the address of `a` may still be in use when its lifetime ends
++259	assert.failed	missing-return	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	42	1	control may reach the end of `check_variable` without returning a value
++270	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
++271	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
++272	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
++273	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
++274	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
++275	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
++278	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	14	78	in `nonneg`: the contract of `firstnn` reads `a[i]` without owning it	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
++279	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	17	11	in `firstnn`: reads `a[0]`, which its `requires` does not own
++290	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
++291	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
++292	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
++293	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
++294	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
++295	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
++296	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
++299	assert.failed	null-dereference	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	70	adds to `p`, which may be null
++300	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	70	forms `p + 1` before the start or beyond one past the end of the object `p` points into
++301	assert.failed	overflow	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	106	signed `int` subtraction may overflow
++302	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	92	in `nonneg`: the contract of `second_pointer` reads `a[i]` without owning it	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
++303	assert.failed	overflow	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	127	signed `int` subtraction may overflow
++304	assert.failed	overflow	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	127	signed `int` subtraction may overflow
++305	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	in `nonneg`: the contract of `second_pointer` reads `a[i]` without owning it	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
++306	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	the contract of `second_pointer` calls `firstnn`, which reads `q[0..n - 1)`, without owning it	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
++307	assert.failed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	internal check: an argument of the application of `firstnn` is a value of its parameter's type
++308	assert.failed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	internal check: an argument of the application of `firstnn` is a value of its parameter's type
++309	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold: `q[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
++310	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold: `q[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
++311	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold: `q[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
++312	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold: `q[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
++313	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `requires` of `firstnn`
++314	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold: `forall(nonneg, a, n)`	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `requires` of `firstnn`
+--- a/scripts/testdata/part_c/second_pointer_wrong_c23.vpr
++++ b/scripts/testdata/part_c/second_pointer_wrong_c23.vpr
+@@ -0,0 +1,395 @@
++// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
++
++// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
++field v_int: Int
++field d_int: Bool
++field lv: Bool
++
++// cerastes:domain-ok 0028
++domain Block {
++  function loc(b: Block, i: Int): Ref
++  function len(b: Block): Int
++  function block_of(r: Ref): Block
++  function offset_of(r: Ref): Int
++  function member(r: Ref, k: Int): Block
++  function parent_of(b: Block): Ref
++  function index_of(b: Block): Int
++  function lvloc(b: Block): Ref
++  // cerastes:axiom-ok 0033
++  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
++  // cerastes:axiom-ok 0034
++  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
++  // cerastes:axiom-ok 0035
++  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
++  // cerastes:axiom-ok 0036
++  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
++}
++
++// C/C++ function `firstnn` (a `pure` function, record 0062)
++function pf_firstnn__0(p_a__0: Ref, p_n__1: Int): Int // cerastes:result -2147483648 2147483647
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires p_a__0 != null
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires 0 <= p_n__1
++  requires (offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).v_int, wildcard)
++  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> (((-2147483648) <= loc(block_of(p_a__0), k).v_int) && (loc(block_of(p_a__0), k).v_int <= 2147483647))
++  requires 1 <= p_n__1
++  requires forall q0: Int :: { loc(block_of(p_a__0), q0) } (((-2147483648) <= (q0 - offset_of(p_a__0))) && ((q0 - offset_of(p_a__0)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_a__0))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_a__0)) < p_n__1) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((((block_of(loc(block_of(p_a__0), q0)) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), q0)))) && (offset_of(loc(block_of(p_a__0), q0)) < (offset_of(p_a__0) + p_n__1))) ? loc(block_of(p_a__0), q0).v_int : 0) >= 0))
++  ensures ((result >= 0) ? 1 : 0) != 0
++  decreases
++{
++  (((block_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)))) && (offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)) < (offset_of(p_a__0) + p_n__1))) ? loc(block_of(p_a__0), offset_of(p_a__0) + 0).v_int : 0
++}
++
++// cerastes:trusted-contract allocation of an automatic array of int with n elements (n >= 1): a fresh block of n slots, every element uninitialized, the block's liveness token; full permission to both fields of every slot in [0, n), each its own quantifier over the absolute slot (decision 0059 item 3)
++method alloc_arr_int(n: Int) returns (r: Ref)
++  requires 1 <= n
++  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == n)
++  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
++  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).v_int)
++  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).d_int)
++  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> (!loc(block_of(r), k).d_int)
++  decreases _
++
++// C/C++ function `second_pointer`
++method f_second_pointer__1(p_p__0: Ref, p_q__1: Ref, p_n__2: Int, amt_0: Perm) returns (res: Int)
++  requires ((-2147483648) <= p_n__2) && (p_n__2 <= 2147483647)
++  requires (none < amt_0) && (amt_0 < write)
++  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  requires (p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1))))
++  requires p_p__0 != null
++  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  requires 0 <= p_n__2
++  requires (offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0))
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).v_int, amt_0)
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).d_int, amt_0)
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> loc(block_of(p_p__0), k).d_int
++  requires forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> (((-2147483648) <= loc(block_of(p_p__0), k).v_int) && (loc(block_of(p_p__0), k).v_int <= 2147483647))
++  requires acc(lvloc(block_of(p_p__0)).lv, amt_0)
++  requires ((3 <= p_n__2) ? 1 : 0) != 0
++  requires ((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0
++  requires forall q0: Int :: { loc(block_of(p_q__1), q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((((block_of(loc(block_of(p_q__1), q0)) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(loc(block_of(p_q__1), q0)))) && (offset_of(loc(block_of(p_q__1), q0)) < (offset_of(p_p__0) + p_n__2))) ? loc(block_of(p_q__1), q0).v_int : 0) >= 0))
++  requires ((((((((((((-2147483648) <= (p_n__2 - 1)) && ((p_n__2 - 1) <= 2147483647)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (p_q__1 != null)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (0 <= (p_n__2 - 1))) && ((offset_of(p_q__1) + (p_n__2 - 1)) <= len(block_of(p_q__1)))) && (1 <= (p_n__2 - 1))) && (forall q0: Int :: { loc(block_of(p_q__1), q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((((block_of(loc(block_of(p_q__1), q0)) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(loc(block_of(p_q__1), q0)))) && (offset_of(loc(block_of(p_q__1), q0)) < (offset_of(p_p__0) + p_n__2))) ? loc(block_of(p_q__1), q0).v_int : 0) >= 0)))) && (((block_of(p_q__1) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(p_q__1))) && ((offset_of(p_q__1) + (p_n__2 - 1)) <= (offset_of(p_p__0) + p_n__2)))) ? pf_firstnn__0(p_q__1, p_n__2 - 1) : 0) >= 0
++  ensures ((-2147483648) <= res) && (res <= 2147483647)
++  ensures p_p__0 != null
++  ensures (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  ensures 0 <= p_n__2
++  ensures (offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0))
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).v_int, amt_0)
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).d_int, amt_0)
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> loc(block_of(p_p__0), k).d_int
++  ensures forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> (((-2147483648) <= loc(block_of(p_p__0), k).v_int) && (loc(block_of(p_p__0), k).v_int <= 2147483647))
++  ensures acc(lvloc(block_of(p_p__0)).lv, amt_0)
++  decreases
++{
++  var v_p__0: Ref
++  var v_q__1: Ref
++  var v_n__2: Int
++  v_p__0 := p_p__0
++  v_q__1 := p_q__1
++  v_n__2 := p_n__2
++  assert (v_p__0 != null) ==> (perm(lvloc(block_of(v_p__0)).lv) > none)
++  assert (v_q__1 != null) ==> (perm(lvloc(block_of(v_q__1)).lv) > none)
++  res := 0
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).v_int, amt_0)
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> acc(loc(block_of(p_p__0), k).d_int, amt_0)
++  assert (((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> loc(block_of(p_p__0), k).d_int
++  assert forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__2))) ==> (((-2147483648) <= loc(block_of(p_p__0), k).v_int) && (loc(block_of(p_p__0), k).v_int <= 2147483647))
++  assert perm(lvloc(block_of(p_p__0)).lv) >= amt_0
++  goto l_end
++  assert false
++  label l_end
++}
++
++// C/C++ function `use_second_pointer`
++method f_use_second_pointer__2() returns (res: Int)
++  ensures ((-2147483648) <= res) && (res <= 2147483647)
++  decreases
++{
++  var v_a__0: Ref
++  var t__0: Ref
++  var t__1: Ref
++  var t__2: Ref
++  var t__3: Ref
++  var t__4: Ref
++  var t__5: Int
++  var t__6: Perm
++  var t__7: Ref
++  var t__8: Int
++  v_a__0 := alloc_arr_int(4)
++  assert !(((offset_of(v_a__0) + 0) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 0)))
++  t__0 := loc(block_of(v_a__0), offset_of(v_a__0) + 0)
++  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
++  t__0.v_int := 1
++  t__0.d_int := true
++  assert !(((offset_of(v_a__0) + 1) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 1)))
++  t__1 := loc(block_of(v_a__0), offset_of(v_a__0) + 1)
++  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
++  t__1.v_int := 2
++  t__1.d_int := true
++  assert !(((offset_of(v_a__0) + 2) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 2)))
++  t__2 := loc(block_of(v_a__0), offset_of(v_a__0) + 2)
++  assert !((perm(t__2.v_int) != write) || (perm(t__2.d_int) != write))
++  t__2.v_int := 3
++  t__2.d_int := true
++  assert !(((offset_of(v_a__0) + 3) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 3)))
++  assert 4 != (-2147483648)
++  t__3 := loc(block_of(v_a__0), offset_of(v_a__0) + 3)
++  assert !((perm(t__3.v_int) != write) || (perm(t__3.d_int) != write))
++  t__3.v_int := -4
++  t__3.d_int := true
++  assert !(((offset_of(v_a__0) + 0) < 0) || (len(block_of(v_a__0)) < (offset_of(v_a__0) + 0)))
++  assert !(((offset_of(v_a__0) + 1) < 0) || (len(block_of(v_a__0)) < (offset_of(v_a__0) + 1)))
++  t__4 := loc(block_of(v_a__0), offset_of(v_a__0) + 0)
++  t__5 := 4
++  assert (((t__4 != null) && ((t__4 == null) || (((t__4 == loc(block_of(t__4), offset_of(t__4))) && (0 <= offset_of(t__4))) && (offset_of(t__4) <= len(block_of(t__4)))))) && (0 <= t__5)) && ((offset_of(t__4) + t__5) <= len(block_of(t__4)))
++  assert !((t__5 > 0) && ((perm(loc(block_of(t__4), offset_of(t__4)).v_int) == none) || (perm(loc(block_of(t__4), offset_of(t__4)).d_int) == none)))
++  assert perm(lvloc(block_of(t__4)).lv) > none
++  t__6 := ((t__5 > 0) ? ((((perm(loc(block_of(t__4), offset_of(t__4)).v_int) < perm(loc(block_of(t__4), offset_of(t__4)).d_int)) ? perm(loc(block_of(t__4), offset_of(t__4)).v_int) : perm(loc(block_of(t__4), offset_of(t__4)).d_int)) < perm(lvloc(block_of(t__4)).lv)) ? ((perm(loc(block_of(t__4), offset_of(t__4)).v_int) < perm(loc(block_of(t__4), offset_of(t__4)).d_int)) ? perm(loc(block_of(t__4), offset_of(t__4)).v_int) : perm(loc(block_of(t__4), offset_of(t__4)).d_int)) : perm(lvloc(block_of(t__4)).lv)) : perm(lvloc(block_of(t__4)).lv)) / 2
++  assert none < t__6
++  assert t__6 < write
++  assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(block_of(t__4), k).v_int, t__6)
++  assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(block_of(t__4), k).d_int, t__6)
++  assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> loc(block_of(t__4), k).d_int
++  assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> (loc(block_of(t__4), k).d_int ==> (((-2147483648) <= loc(block_of(t__4), k).v_int) && (loc(block_of(t__4), k).v_int <= 2147483647)))
++  assert perm(lvloc(block_of(t__4)).lv) >= t__6
++  t__7 := loc(block_of(v_a__0), offset_of(v_a__0) + 1)
++  assert ((3 <= 4) ? 1 : 0) != 0
++  assert ((t__7 == loc(block_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)), offset_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)) + 1)) ? 1 : 0) != 0
++  assert forall q0: Int :: { loc(block_of(t__7), q0) } (((-2147483648) <= (q0 - offset_of(t__7))) && ((q0 - offset_of(t__7)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(t__7))) ? 1 : 0) != 0) && ((((q0 - offset_of(t__7)) < (4 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((((block_of(loc(block_of(t__7), q0)) == block_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0))) && (offset_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)) <= offset_of(loc(block_of(t__7), q0)))) && (offset_of(loc(block_of(t__7), q0)) < (offset_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)) + 4))) ? loc(block_of(t__7), q0).v_int : 0) >= 0))
++  assert ((((((((((((-2147483648) <= (4 - 1)) && ((4 - 1) <= 2147483647)) && ((t__7 == null) || (((t__7 == loc(block_of(t__7), offset_of(t__7))) && (0 <= offset_of(t__7))) && (offset_of(t__7) <= len(block_of(t__7)))))) && (t__7 != null)) && ((t__7 == null) || (((t__7 == loc(block_of(t__7), offset_of(t__7))) && (0 <= offset_of(t__7))) && (offset_of(t__7) <= len(block_of(t__7)))))) && (0 <= (4 - 1))) && ((offset_of(t__7) + (4 - 1)) <= len(block_of(t__7)))) && (1 <= (4 - 1))) && (forall q0: Int :: { loc(block_of(t__7), q0) } (((-2147483648) <= (q0 - offset_of(t__7))) && ((q0 - offset_of(t__7)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(t__7))) ? 1 : 0) != 0) && ((((q0 - offset_of(t__7)) < (4 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((((block_of(loc(block_of(t__7), q0)) == block_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0))) && (offset_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)) <= offset_of(loc(block_of(t__7), q0)))) && (offset_of(loc(block_of(t__7), q0)) < (offset_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)) + 4))) ? loc(block_of(t__7), q0).v_int : 0) >= 0)))) && (((block_of(t__7) == block_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0))) && (offset_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)) <= offset_of(t__7))) && ((offset_of(t__7) + (4 - 1)) <= (offset_of(loc(block_of(v_a__0), offset_of(v_a__0) + 0)) + 4)))) ? pf_firstnn__0(t__7, 4 - 1) : 0) >= 0
++  t__8 := f_second_pointer__1(t__4, t__7, t__5, t__6)
++  res := t__8
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  assert perm(lvloc(block_of(v_a__0)).lv) == write
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  exhale acc(lvloc(block_of(v_a__0)).lv)
++  goto l_end
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  assert perm(lvloc(block_of(v_a__0)).lv) == write
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  exhale acc(lvloc(block_of(v_a__0)).lv)
++  assert false
++  label l_end
++}
++
++// C/C++ function `check_value`
++method f_check_value__3() returns (res: Int)
++  ensures ((-2147483648) <= res) && (res <= 2147483647)
++  decreases
++{
++  var v_a__0: Ref
++  var v_q__1: Ref
++  var t__0: Ref
++  var t__1: Ref
++  var t__2: Ref
++  var t__3: Ref
++  var t__4: Perm
++  var t__5: Perm
++  v_a__0 := alloc_arr_int(4)
++  assert !(((offset_of(v_a__0) + 0) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 0)))
++  assert 1 != (-2147483648)
++  t__0 := loc(block_of(v_a__0), offset_of(v_a__0) + 0)
++  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
++  t__0.v_int := -1
++  t__0.d_int := true
++  assert !(((offset_of(v_a__0) + 1) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 1)))
++  t__1 := loc(block_of(v_a__0), offset_of(v_a__0) + 1)
++  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
++  t__1.v_int := 2
++  t__1.d_int := true
++  assert !(((offset_of(v_a__0) + 2) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 2)))
++  t__2 := loc(block_of(v_a__0), offset_of(v_a__0) + 2)
++  assert !((perm(t__2.v_int) != write) || (perm(t__2.d_int) != write))
++  t__2.v_int := 3
++  t__2.d_int := true
++  assert !(((offset_of(v_a__0) + 3) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 3)))
++  t__3 := loc(block_of(v_a__0), offset_of(v_a__0) + 3)
++  assert !((perm(t__3.v_int) != write) || (perm(t__3.d_int) != write))
++  t__3.v_int := 4
++  t__3.d_int := true
++  assert !(((offset_of(v_a__0) + 1) < 0) || (len(block_of(v_a__0)) < (offset_of(v_a__0) + 1)))
++  v_q__1 := loc(block_of(v_a__0), offset_of(v_a__0) + 1)
++  assert ((-2147483648) <= 3) && (3 <= 2147483647)
++  assert (v_q__1 == null) || (((v_q__1 == loc(block_of(v_q__1), offset_of(v_q__1))) && (0 <= offset_of(v_q__1))) && (offset_of(v_q__1) <= len(block_of(v_q__1))))
++  assert v_q__1 != null
++  assert (v_q__1 == null) || (((v_q__1 == loc(block_of(v_q__1), offset_of(v_q__1))) && (0 <= offset_of(v_q__1))) && (offset_of(v_q__1) <= len(block_of(v_q__1))))
++  assert 0 <= 3
++  assert (offset_of(v_q__1) + 3) <= len(block_of(v_q__1))
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> (v_q__1 != null)
++  t__4 := perm(lvloc(block_of(v_q__1)).lv)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> (t__4 > none)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> acc(loc(block_of(v_q__1), q0).v_int, wildcard)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> acc(loc(block_of(v_q__1), q0).d_int, wildcard)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> loc(block_of(v_q__1), q0).d_int
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> (((-2147483648) <= loc(block_of(v_q__1), q0).v_int) && (loc(block_of(v_q__1), q0).v_int <= 2147483647))
++  assert 1 <= 3
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (v_q__1 != null)
++  t__5 := perm(lvloc(block_of(v_q__1)).lv)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (t__5 > none)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> acc(loc(block_of(v_q__1), q0).v_int, wildcard)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> acc(loc(block_of(v_q__1), q0).d_int, wildcard)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> loc(block_of(v_q__1), q0).d_int
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } (((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (loc(block_of(v_q__1), q0).v_int >= 0))
++  assert ((pf_firstnn__0(v_q__1, 3) == 3) ? 1 : 0) != 0
++  assert !(((offset_of(v_a__0) + 0) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 0)))
++  assert perm(loc(block_of(v_a__0), offset_of(v_a__0) + 0).v_int) > none
++  assert loc(block_of(v_a__0), offset_of(v_a__0) + 0).d_int
++  res := loc(block_of(v_a__0), offset_of(v_a__0) + 0).v_int
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  assert perm(lvloc(block_of(v_a__0)).lv) == write
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  exhale acc(lvloc(block_of(v_a__0)).lv)
++  goto l_end
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  assert perm(lvloc(block_of(v_a__0)).lv) == write
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  exhale acc(lvloc(block_of(v_a__0)).lv)
++  assert false
++  label l_end
++}
++
++// C/C++ function `check_negative_cell`
++method f_check_negative_cell__4() returns (res: Int)
++  ensures ((-2147483648) <= res) && (res <= 2147483647)
++  decreases
++{
++  var v_a__0: Ref
++  var v_q__1: Ref
++  var t__0: Ref
++  var t__1: Ref
++  var t__2: Ref
++  var t__3: Ref
++  var t__4: Perm
++  var t__5: Perm
++  v_a__0 := alloc_arr_int(4)
++  assert !(((offset_of(v_a__0) + 0) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 0)))
++  t__0 := loc(block_of(v_a__0), offset_of(v_a__0) + 0)
++  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
++  t__0.v_int := 1
++  t__0.d_int := true
++  assert !(((offset_of(v_a__0) + 1) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 1)))
++  t__1 := loc(block_of(v_a__0), offset_of(v_a__0) + 1)
++  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
++  t__1.v_int := 2
++  t__1.d_int := true
++  assert !(((offset_of(v_a__0) + 2) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 2)))
++  t__2 := loc(block_of(v_a__0), offset_of(v_a__0) + 2)
++  assert !((perm(t__2.v_int) != write) || (perm(t__2.d_int) != write))
++  t__2.v_int := 3
++  t__2.d_int := true
++  assert !(((offset_of(v_a__0) + 3) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 3)))
++  assert 4 != (-2147483648)
++  t__3 := loc(block_of(v_a__0), offset_of(v_a__0) + 3)
++  assert !((perm(t__3.v_int) != write) || (perm(t__3.d_int) != write))
++  t__3.v_int := -4
++  t__3.d_int := true
++  assert !(((offset_of(v_a__0) + 1) < 0) || (len(block_of(v_a__0)) < (offset_of(v_a__0) + 1)))
++  v_q__1 := loc(block_of(v_a__0), offset_of(v_a__0) + 1)
++  assert ((-2147483648) <= 3) && (3 <= 2147483647)
++  assert (v_q__1 == null) || (((v_q__1 == loc(block_of(v_q__1), offset_of(v_q__1))) && (0 <= offset_of(v_q__1))) && (offset_of(v_q__1) <= len(block_of(v_q__1))))
++  assert v_q__1 != null
++  assert (v_q__1 == null) || (((v_q__1 == loc(block_of(v_q__1), offset_of(v_q__1))) && (0 <= offset_of(v_q__1))) && (offset_of(v_q__1) <= len(block_of(v_q__1))))
++  assert 0 <= 3
++  assert (offset_of(v_q__1) + 3) <= len(block_of(v_q__1))
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> (v_q__1 != null)
++  t__4 := perm(lvloc(block_of(v_q__1)).lv)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> (t__4 > none)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> acc(loc(block_of(v_q__1), q0).v_int, wildcard)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> acc(loc(block_of(v_q__1), q0).d_int, wildcard)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> loc(block_of(v_q__1), q0).d_int
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && ((0 <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) < 3))) ==> (((-2147483648) <= loc(block_of(v_q__1), q0).v_int) && (loc(block_of(v_q__1), q0).v_int <= 2147483647))
++  assert 1 <= 3
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (v_q__1 != null)
++  t__5 := perm(lvloc(block_of(v_q__1)).lv)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (t__5 > none)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> acc(loc(block_of(v_q__1), q0).v_int, wildcard)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> acc(loc(block_of(v_q__1), q0).d_int, wildcard)
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } ((((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> loc(block_of(v_q__1), q0).d_int
++  assert forall q0: Int :: { loc(block_of(v_q__1), q0) } (((-2147483648) <= (q0 - offset_of(v_q__1))) && ((q0 - offset_of(v_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(v_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_q__1)) < 3) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (loc(block_of(v_q__1), q0).v_int >= 0))
++  assert ((pf_firstnn__0(v_q__1, 3) == 2) ? 1 : 0) != 0
++  assert !(((offset_of(v_a__0) + 0) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 0)))
++  assert perm(loc(block_of(v_a__0), offset_of(v_a__0) + 0).v_int) > none
++  assert loc(block_of(v_a__0), offset_of(v_a__0) + 0).d_int
++  res := loc(block_of(v_a__0), offset_of(v_a__0) + 0).v_int
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  assert perm(lvloc(block_of(v_a__0)).lv) == write
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  exhale acc(lvloc(block_of(v_a__0)).lv)
++  goto l_end
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  assert forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  assert perm(lvloc(block_of(v_a__0)).lv) == write
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).v_int)
++  exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(v_a__0), k).d_int)
++  exhale acc(lvloc(block_of(v_a__0)).lv)
++  assert false
++  label l_end
++}
++
++// cerastes:domain-ok 0061
++domain Hvq_pf_firstnn__0 {
++  function hvq_pf_firstnn__0__p_a__0_pre(s: Int): Int
++}
++
++// well-formedness of the contract of C/C++ function `firstnn`
++method pf_firstnn__0__wf(p_a__0: Ref, p_n__1: Int, res: Int, hv_e0_pre: Int)
++  requires (p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))
++  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
++  requires ((-2147483648) <= res) && (res <= 2147483647)
++  requires ((-2147483648) <= hv_e0_pre) && (hv_e0_pre <= 2147483647)
++  requires forall s: Int :: { hvq_pf_firstnn__0__p_a__0_pre(s) } ((-2147483648) <= hvq_pf_firstnn__0__p_a__0_pre(s)) && (hvq_pf_firstnn__0__p_a__0_pre(s) <= 2147483647)
++  requires hvq_pf_firstnn__0__p_a__0_pre(offset_of(p_a__0) + 0) == hv_e0_pre
++  decreases
++{
++  assert (((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0)))) && (((1 <= p_n__1) ? 1 : 0) != 0)) ==> (forall q0: Int :: { hvq_pf_firstnn__0__p_a__0_pre(q0) } ((((-2147483648) <= (q0 - offset_of(p_a__0))) && ((q0 - offset_of(p_a__0)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(p_a__0))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_a__0)) < p_n__1) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (((block_of(loc(block_of(p_a__0), q0)) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), q0)))) && (offset_of(loc(block_of(p_a__0), q0)) < (offset_of(p_a__0) + p_n__1))))
++  assert ((((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (0 <= p_n__1)) && ((offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0)))) && (((1 <= p_n__1) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_pf_firstnn__0__p_a__0_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_a__0))) && ((q0 - offset_of(p_a__0)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_a__0))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_a__0)) < p_n__1) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_pf_firstnn__0__p_a__0_pre(q0) >= 0)))) ==> (((block_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)))) && (offset_of(loc(block_of(p_a__0), offset_of(p_a__0) + 0)) < (offset_of(p_a__0) + p_n__1)))
++}
++
++// cerastes:domain-ok 0061
++domain Hvq_f_second_pointer__1 {
++  function hvq_f_second_pointer__1__p_q__1_pre(s: Int): Int
++  function hva_f_second_pointer__1__pf_firstnn__0_pre(x0: Ref, x1: Int): Int
++}
++
++// well-formedness of the contract of C/C++ function `second_pointer`
++method f_second_pointer__1__wf(p_p__0: Ref, p_q__1: Ref, p_n__2: Int, amt_0: Perm, res: Int)
++  requires (none < amt_0) && (amt_0 < write)
++  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  requires (p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1))))
++  requires ((-2147483648) <= p_n__2) && (p_n__2 <= 2147483647)
++  requires ((-2147483648) <= res) && (res <= 2147483647)
++  requires ((-2147483648) <= hva_f_second_pointer__1__pf_firstnn__0_pre(p_q__1, p_n__2 - 1)) && (hva_f_second_pointer__1__pf_firstnn__0_pre(p_q__1, p_n__2 - 1) <= 2147483647)
++  requires ((((((((((-2147483648) <= (p_n__2 - 1)) && ((p_n__2 - 1) <= 2147483647)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (p_q__1 != null)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (0 <= (p_n__2 - 1))) && ((offset_of(p_q__1) + (p_n__2 - 1)) <= len(block_of(p_q__1)))) && (1 <= (p_n__2 - 1))) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (((hva_f_second_pointer__1__pf_firstnn__0_pre(p_q__1, p_n__2 - 1) >= 0) ? 1 : 0) != 0)
++  decreases
++{
++  assert (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) ==> (p_p__0 != null)
++  assert (((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) ==> (!(((offset_of(p_p__0) + 1) < 0) || (len(block_of(p_p__0)) < (offset_of(p_p__0) + 1))))
++  assert ((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) ==> (!(((p_n__2 - 1) < (-2147483648)) || (2147483647 < (p_n__2 - 1))))
++  assert ((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) ==> (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } ((((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (((block_of(loc(block_of(p_q__1), q0)) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(loc(block_of(p_q__1), q0)))) && (offset_of(loc(block_of(p_q__1), q0)) < (offset_of(p_p__0) + p_n__2))))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (!(((p_n__2 - 1) < (-2147483648)) || (2147483647 < (p_n__2 - 1))))
++  assert ((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) && (((((((((-2147483648) <= (p_n__2 - 1)) && ((p_n__2 - 1) <= 2147483647)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (p_q__1 != null)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (0 <= (p_n__2 - 1))) && ((offset_of(p_q__1) + (p_n__2 - 1)) <= len(block_of(p_q__1)))) && (1 <= (p_n__2 - 1)))) ==> (!(((p_n__2 - 1) < (-2147483648)) || (2147483647 < (p_n__2 - 1))))
++  assert ((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) && (((((((((-2147483648) <= (p_n__2 - 1)) && ((p_n__2 - 1) <= 2147483647)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (p_q__1 != null)) && ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))) && (0 <= (p_n__2 - 1))) && ((offset_of(p_q__1) + (p_n__2 - 1)) <= len(block_of(p_q__1)))) && (1 <= (p_n__2 - 1)))) ==> (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } ((((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (((block_of(loc(block_of(p_q__1), q0)) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(loc(block_of(p_q__1), q0)))) && (offset_of(loc(block_of(p_q__1), q0)) < (offset_of(p_p__0) + p_n__2))))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (((block_of(p_q__1) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of(p_q__1))) && ((offset_of(p_q__1) + (p_n__2 - 1)) <= (offset_of(p_p__0) + p_n__2)))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (((-2147483648) <= (p_n__2 - 1)) && ((p_n__2 - 1) <= 2147483647))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (p_q__1 != null)
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> ((p_q__1 == null) || (((p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1))) && (0 <= offset_of(p_q__1))) && (offset_of(p_q__1) <= len(block_of(p_q__1)))))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (0 <= (p_n__2 - 1))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> ((offset_of(p_q__1) + (p_n__2 - 1)) <= len(block_of(p_q__1)))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (1 <= (p_n__2 - 1))
++  assert (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (0 <= p_n__2)) && ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))) && (((3 <= p_n__2) ? 1 : 0) != 0)) && (((p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1)) ? 1 : 0) != 0)) && (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))) ==> (forall q0: Int :: { hvq_f_second_pointer__1__p_q__1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p_q__1))) && ((q0 - offset_of(p_q__1)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p_q__1))) ? 1 : 0) != 0) && ((((q0 - offset_of(p_q__1)) < (p_n__2 - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (hvq_f_second_pointer__1__p_q__1_pre(q0) >= 0)))
++}
+--- a/scripts/testdata/part_c/second_pointer_wrong_c23.vpr.map
++++ b/scripts/testdata/part_c/second_pointer_wrong_c23.vpr.map
+@@ -0,0 +1,222 @@
++30	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn`
++31	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn`
++32	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn`
++33	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn`
++34	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn`
++35	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn`
++36	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn`
++37	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn`
++38	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn`
++39	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn`
++40	postcondition.violated	postcondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	19	11	`firstnn` may return a value that its postcondition does not allow	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:17:this is the postcondition
++40	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn`
++48	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
++49	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
++49	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
++50	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
++50	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
++51	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
++51	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
++52	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
++52	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
++53	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
++53	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
++58	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	22	5	internal check: well-formedness of the contract of `second_pointer`
++59	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	22	5	internal check: well-formedness of the contract of `second_pointer`
++60	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	22	5	internal check: well-formedness of the contract of `second_pointer`
++61	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	22	5	internal check: well-formedness of the contract of `second_pointer`
++62	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	5	internal check: well-formedness of the contract of `second_pointer`
++63	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	5	internal check: well-formedness of the contract of `second_pointer`
++64	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	5	internal check: well-formedness of the contract of `second_pointer`
++65	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	5	internal check: well-formedness of the contract of `second_pointer`
++66	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	5	internal check: well-formedness of the contract of `second_pointer`
++67	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	5	internal check: well-formedness of the contract of `second_pointer`
++68	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	5	internal check: well-formedness of the contract of `second_pointer`
++69	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	5	internal check: well-formedness of the contract of `second_pointer`
++70	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	5	internal check: well-formedness of the contract of `second_pointer`
++71	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	5	internal check: well-formedness of the contract of `second_pointer`
++72	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	5	internal check: well-formedness of the contract of `second_pointer`
++73	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	5	internal check: well-formedness of the contract of `second_pointer`
++74	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	5	internal check: well-formedness of the contract of `second_pointer`
++75	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	22	5	internal check: well-formedness of the contract of `second_pointer`
++75	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++76	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: well-formedness of the contract of `second_pointer`
++76	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++77	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: well-formedness of the contract of `second_pointer`
++77	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++78	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: well-formedness of the contract of `second_pointer`
++78	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++79	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: well-formedness of the contract of `second_pointer`
++79	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++80	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: well-formedness of the contract of `second_pointer`
++80	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++81	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: well-formedness of the contract of `second_pointer`
++81	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++82	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: well-formedness of the contract of `second_pointer`
++82	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++83	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: well-formedness of the contract of `second_pointer`
++83	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++84	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: well-formedness of the contract of `second_pointer`
++84	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	24	5	internal check: Silicon's own check of the postcondition of `second_pointer`
++93	assert.failed	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	26	9	uses `p` after the object it points to may have ended
++94	assert.failed	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	27	9	uses `q` after the object it points to may have ended
++96	assert.failed[insufficient.permission]	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	29	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:24:this is the postcondition
++97	assert.failed[insufficient.permission]	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	29	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:24:this is the postcondition
++98	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	29	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:24:this is the postcondition
++99	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	29	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:24:this is the postcondition
++100	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	29	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:24:this is the postcondition
++101	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	29	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:24:this is the postcondition
++103	assert.failed	missing-return	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	30	1	control may reach the end of `second_pointer` without returning a value
++109	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	32	5	internal check: well-formedness of the contract of `use_second_pointer`
++109	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	32	5	internal check: Silicon's own check of the postcondition of `use_second_pointer`
++122	call.precondition	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	7	internal check: Silicon's own check of the allocation of `a`
++123	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	15	writes `a[0]`, whose index may be outside `a`
++125	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	15	writes `a[0]` without owning it: a callee may have kept its object
++128	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	18	writes `a[1]`, whose index may be outside `a`
++130	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	18	writes `a[1]` without owning it: a callee may have kept its object
++133	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	21	writes `a[2]`, whose index may be outside `a`
++135	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	21	writes `a[2]` without owning it: a callee may have kept its object
++138	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	24	writes `a[3]`, whose index may be outside `a`
++139	assert.failed	overflow	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	24	negating the smallest value of `int` overflows
++141	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	34	24	writes `a[3]` without owning it: a callee may have kept its object
++144	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	25	forms `&a[0]` beyond one past the end of `a`
++145	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	30	forms `a + 1` before the start or beyond one past the end of `a`
++148	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++149	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++150	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++152	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++153	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++154	assert.failed[insufficient.permission]	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++155	assert.failed[insufficient.permission]	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++156	assert.failed	uninitialized	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	24	passes `a` to `second_pointer`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
++157	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++158	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
++160	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	24	the precondition of `second_pointer` may not hold	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:23:this is the requirement of `second_pointer`
++161	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	24	the precondition of `second_pointer` may not hold	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:23:this is the requirement of `second_pointer`
++162	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	24	the precondition of `second_pointer` may not hold	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:23:this is the requirement of `second_pointer`
++163	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	24	the precondition of `second_pointer` may not hold	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:23:this is the requirement of `second_pointer`
++164	call.precondition	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	24	internal check: Silicon's own check of the precondition of `second_pointer`
++166	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	3	the address of an element of `a` may still be in use when its lifetime ends
++167	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	3	the address of an element of `a` may still be in use when its lifetime ends
++168	assert.failed	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	35	3	the address of `a` may still be in use when its lifetime ends
++173	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	36	1	the address of an element of `a` may still be in use when its lifetime ends
++174	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	36	1	the address of an element of `a` may still be in use when its lifetime ends
++175	assert.failed	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	36	1	the address of `a` may still be in use when its lifetime ends
++179	assert.failed	missing-return	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	36	1	control may reach the end of `use_second_pointer` without returning a value
++185	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	38	5	internal check: well-formedness of the contract of `check_value`
++185	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	38	5	internal check: Silicon's own check of the postcondition of `check_value`
++196	call.precondition	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	40	7	internal check: Silicon's own check of the allocation of `a`
++197	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	40	15	writes `a[0]`, whose index may be outside `a`
++198	assert.failed	overflow	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	40	15	negating the smallest value of `int` overflows
++200	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	40	15	writes `a[0]` without owning it: a callee may have kept its object
++203	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	40	19	writes `a[1]`, whose index may be outside `a`
++205	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	40	19	writes `a[1]` without owning it: a callee may have kept its object
++208	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	40	22	writes `a[2]`, whose index may be outside `a`
++210	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	40	22	writes `a[2]` without owning it: a callee may have kept its object
++213	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	40	25	writes `a[3]`, whose index may be outside `a`
++215	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	40	25	writes `a[3]` without owning it: a callee may have kept its object
++218	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	41	37	forms `a + 1` before the start or beyond one past the end of `a`
++220	assert.failed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	internal check: an argument of the application of `firstnn` is a value of its parameter's type
++221	assert.failed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	internal check: an argument of the application of `firstnn` is a value of its parameter's type
++222	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `reads` of `firstnn`
++223	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `reads` of `firstnn`
++224	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `reads` of `firstnn`
++225	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `reads` of `firstnn`
++226	assert.failed	null-dereference	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	in `firstnn(q, 3)`: reads through `q`, which may be null
++228	assert.failed	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	in `firstnn(q, 3)`: uses `q` after the object it points to may have ended
++229	assert.failed[insufficient.permission]	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	in `firstnn(q, 3)`: reads `q` without owning it: the object it points to may have ended
++230	assert.failed[insufficient.permission]	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	in `firstnn(q, 3)`: reads `q` without owning it: the object it points to may have ended
++231	assert.failed	uninitialized	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	in `firstnn(q, 3)`: reads an element of `q` before it is given a value
++232	assert.failed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	internal check: the elements an application reads are values of their type
++233	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	this `check` calls `firstnn`, whose `requires` may not hold	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `requires` of `firstnn`
++234	assert.failed	null-dereference	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	in `nonneg`: dereferences `q`, which may be null	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:12:this is the operation in `nonneg`
++236	assert.failed	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	in `nonneg`: uses `q` after the object it points to may have ended	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:12:this is the operation in `nonneg`
++237	assert.failed[insufficient.permission]	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	in `nonneg`: reads `a[i]` without owning it: the object it points to may have ended	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:12:this is the operation in `nonneg`
++238	assert.failed[insufficient.permission]	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	in `nonneg`: reads `a[i]` without owning it: the object it points to may have ended	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:12:this is the operation in `nonneg`
++239	assert.failed	uninitialized	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	in `nonneg`: `a[i]` may be read here before it is given a value	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:12:this is the operation in `nonneg`
++240	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	25	this `check` calls `firstnn`, whose `requires` may not hold: `forall(nonneg, a, n)`	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `requires` of `firstnn`
++241	assert.failed	check	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	42	37	this `check` may not hold
++242	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	43	11	reads `a[0]`, whose index may be outside `a`
++243	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	43	11	reads `a[0]` without owning it: a callee may have kept its object
++244	assert.failed	uninitialized	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	43	11	`a[0]` may be read here before it is given a value
++246	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	43	3	the address of an element of `a` may still be in use when its lifetime ends
++247	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	43	3	the address of an element of `a` may still be in use when its lifetime ends
++248	assert.failed	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	43	3	the address of `a` may still be in use when its lifetime ends
++253	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	44	1	the address of an element of `a` may still be in use when its lifetime ends
++254	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	44	1	the address of an element of `a` may still be in use when its lifetime ends
++255	assert.failed	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	44	1	the address of `a` may still be in use when its lifetime ends
++259	assert.failed	missing-return	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	44	1	control may reach the end of `check_value` without returning a value
++265	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	46	5	internal check: well-formedness of the contract of `check_negative_cell`
++265	postcondition.violated	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	46	5	internal check: Silicon's own check of the postcondition of `check_negative_cell`
++276	call.precondition	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	48	7	internal check: Silicon's own check of the allocation of `a`
++277	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	48	15	writes `a[0]`, whose index may be outside `a`
++279	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	48	15	writes `a[0]` without owning it: a callee may have kept its object
++282	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	48	18	writes `a[1]`, whose index may be outside `a`
++284	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	48	18	writes `a[1]` without owning it: a callee may have kept its object
++287	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	48	21	writes `a[2]`, whose index may be outside `a`
++289	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	48	21	writes `a[2]` without owning it: a callee may have kept its object
++292	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	48	24	writes `a[3]`, whose index may be outside `a`
++293	assert.failed	overflow	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	48	24	negating the smallest value of `int` overflows
++295	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	48	24	writes `a[3]` without owning it: a callee may have kept its object
++298	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	49	37	forms `a + 1` before the start or beyond one past the end of `a`
++300	assert.failed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	internal check: an argument of the application of `firstnn` is a value of its parameter's type
++301	assert.failed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	internal check: an argument of the application of `firstnn` is a value of its parameter's type
++302	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `reads` of `firstnn`
++303	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `reads` of `firstnn`
++304	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `reads` of `firstnn`
++305	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `reads` of `firstnn`
++306	assert.failed	null-dereference	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	in `firstnn(q, 3)`: reads through `q`, which may be null
++308	assert.failed	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	in `firstnn(q, 3)`: uses `q` after the object it points to may have ended
++309	assert.failed[insufficient.permission]	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	in `firstnn(q, 3)`: reads `q` without owning it: the object it points to may have ended
++310	assert.failed[insufficient.permission]	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	in `firstnn(q, 3)`: reads `q` without owning it: the object it points to may have ended
++311	assert.failed	uninitialized	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	in `firstnn(q, 3)`: reads an element of `q` before it is given a value
++312	assert.failed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	internal check: the elements an application reads are values of their type
++313	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	this `check` calls `firstnn`, whose `requires` may not hold	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `requires` of `firstnn`
++314	assert.failed	null-dereference	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	in `nonneg`: dereferences `q`, which may be null	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:12:this is the operation in `nonneg`
++316	assert.failed	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	in `nonneg`: uses `q` after the object it points to may have ended	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:12:this is the operation in `nonneg`
++317	assert.failed[insufficient.permission]	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	in `nonneg`: reads `a[i]` without owning it: the object it points to may have ended	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:12:this is the operation in `nonneg`
++318	assert.failed[insufficient.permission]	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	in `nonneg`: reads `a[i]` without owning it: the object it points to may have ended	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:12:this is the operation in `nonneg`
++319	assert.failed	uninitialized	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	in `nonneg`: `a[i]` may be read here before it is given a value	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:12:this is the operation in `nonneg`
++320	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	25	this `check` calls `firstnn`, whose `requires` may not hold: `forall(nonneg, a, n)`	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `requires` of `firstnn`
++321	assert.failed	check	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	50	37	this `check` may not hold
++322	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	51	11	reads `a[0]`, whose index may be outside `a`
++323	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	51	11	reads `a[0]` without owning it: a callee may have kept its object
++324	assert.failed	uninitialized	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	51	11	`a[0]` may be read here before it is given a value
++326	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	51	3	the address of an element of `a` may still be in use when its lifetime ends
++327	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	51	3	the address of an element of `a` may still be in use when its lifetime ends
++328	assert.failed	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	51	3	the address of `a` may still be in use when its lifetime ends
++333	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	52	1	the address of an element of `a` may still be in use when its lifetime ends
++334	assert.failed[insufficient.permission]	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	52	1	the address of an element of `a` may still be in use when its lifetime ends
++335	assert.failed	lifetime	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	52	1	the address of `a` may still be in use when its lifetime ends
++339	assert.failed	missing-return	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	52	1	control may reach the end of `check_negative_cell` without returning a value
++350	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
++351	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
++352	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
++353	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
++354	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
++355	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	15	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
++358	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	16	78	in `nonneg`: the contract of `firstnn` reads `a[i]` without owning it	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:12:this is the operation in `nonneg`
++359	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	19	11	in `firstnn`: reads `a[0]`, which its `requires` does not own
++370	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	22	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
++371	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	22	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
++372	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	22	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
++373	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	22	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
++374	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	22	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
++375	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	22	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
++376	not.wellformed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	22	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
++379	assert.failed	null-dereference	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	70	adds to `p`, which may be null
++380	assert.failed	out-of-bounds	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	70	forms `p + 1` before the start or beyond one past the end of the object `p` points into
++381	assert.failed	overflow	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	106	signed `int` subtraction may overflow
++382	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	92	in `nonneg`: the contract of `second_pointer` reads `a[i]` without owning it	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:12:this is the operation in `nonneg`
++383	assert.failed	overflow	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	127	signed `int` subtraction may overflow
++384	assert.failed	overflow	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	127	signed `int` subtraction may overflow
++385	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	121	in `nonneg`: the contract of `second_pointer` reads `a[i]` without owning it	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:12:this is the operation in `nonneg`
++386	assert.failed	permission	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	121	the contract of `second_pointer` calls `firstnn`, which reads `q[0..n - 1)`, without owning it	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `reads` of `firstnn`
++387	assert.failed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	121	internal check: an argument of the application of `firstnn` is a value of its parameter's type
++388	assert.failed	internal	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	121	internal check: an argument of the application of `firstnn` is a value of its parameter's type
++389	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold: `q[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `reads` of `firstnn`
++390	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold: `q[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `reads` of `firstnn`
++391	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold: `q[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `reads` of `firstnn`
++392	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold: `q[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `reads` of `firstnn`
++393	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `requires` of `firstnn`
++394	assert.failed	precondition	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c	23	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold: `forall(nonneg, a, n)`	tests/memory/negative/ptr_spec_apply_quantified_callee_second_pointer_wrong.c:16:this is the `requires` of `firstnn`

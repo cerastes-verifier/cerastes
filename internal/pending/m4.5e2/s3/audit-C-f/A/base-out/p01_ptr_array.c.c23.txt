@@ -1,0 +1,18 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/p01_ptr_array.c", line 5: error #cerastes-unsupported_expression: an expression of type int*[2]*, a pointer to int*[2] (decision 0064 item 13: a pointer to an array is the type of a row parameter and of nothing else) is not supported by "cerastes verify" (decision 0012)
+  int ok(void)  { int a[4] = {9, 1, 2, 3}; int x = 1; int y = 2; int *pa[2] = {&x, &y}; CERASTES_CHECK(mpp(a, pa, 3) == 9); return a[0] + *pa[0]; }
+                                                                                                              ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/p01_ptr_array.c", line 5: error #cerastes-unsupported_expression: the address of the array 'pa' outside an element address (decision 0059 item 10: the decay of an array is Part D) is not supported by "cerastes verify" (decision 0012)
+  int ok(void)  { int a[4] = {9, 1, 2, 3}; int x = 1; int y = 2; int *pa[2] = {&x, &y}; CERASTES_CHECK(mpp(a, pa, 3) == 9); return a[0] + *pa[0]; }
+                                                                                                              ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/p01_ptr_array.c", line 6: error #cerastes-unsupported_expression: an expression of type int*[2]*, a pointer to int*[2] (decision 0064 item 13: a pointer to an array is the type of a row parameter and of nothing else) is not supported by "cerastes verify" (decision 0012)
+  int bad(void)  { int a[4] = {9, 1, 2, 3}; int x = 1; int y = 2; int *pa[2] = {&x, &y}; CERASTES_CHECK(mpp(a, pa, 3) == -1); /*W L6*/ return a[0] + *pa[0]; }
+                                                                                                               ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/p01_ptr_array.c", line 6: error #cerastes-unsupported_expression: the address of the array 'pa' outside an element address (decision 0059 item 10: the decay of an array is Part D) is not supported by "cerastes verify" (decision 0012)
+  int bad(void)  { int a[4] = {9, 1, 2, 3}; int x = 1; int y = 2; int *pa[2] = {&x, &y}; CERASTES_CHECK(mpp(a, pa, 3) == -1); /*W L6*/ return a[0] + *pa[0]; }
+                                                                                                               ^
+
+4 errors detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/p01_ptr_array.c".
+rc=2

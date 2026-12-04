@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 6.70s:
+  [0] Assert might fail. Assertion perm(loc(block_of(v_q__0), offset_of(v_q__0) + 3).v_int) >= ((perm(loc(block_of(v_q__0), offset_of(v_q__0) + 3).v_int) < perm(loc(block_of(v_q__0), offset_of(v_q__0) + 3).d_int) ? perm(loc(block_of(v_q__0), offset_of(v_q__0) + 3).v_int) : perm(loc(block_of(v_q__0), offset_of(v_q__0) + 3).d_int)) < perm(lvloc(block_of(loc(block_of(v_q__0), offset_of(v_q__0) + 3))).lv) ? (perm(loc(block_of(v_q__0), offset_of(v_q__0) + 3).v_int) < perm(loc(block_of(v_q__0), offset_of(v_q__0) + 3).d_int) ? perm(loc(block_of(v_q__0), offset_of(v_q__0) + 3).v_int) : perm(loc(block_of(v_q__0), offset_of(v_q__0) + 3).d_int)) : perm(lvloc(block_of(loc(block_of(v_q__0), offset_of(v_q__0) + 3))).lv)) / 3 + (block_of(loc(block_of(v_q__0), offset_of(v_q__0) + 3)) == block_of(t__0) && offset_of(t__0) + t__2 <= offset_of(loc(block_of(v_q__0), offset_of(v_q__0) + 3)) && offset_of(loc(block_of(v_q__0), offset_of(v_q__0) + 3)) < offset_of(t__0) + t__2 + t__1 ? t__3 : none) might not hold. (x3a_k0_low.vpr@177.10--177.988)
+
+rc=1

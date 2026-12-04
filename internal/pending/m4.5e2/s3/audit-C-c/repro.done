@@ -1,0 +1,13 @@
+selftest rc=0 15s
+cerastes-vir-selftest: 4080 lowering cases written to /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3-local/build/audit-C-c/vir, 698 rejection cases checked, 0 problems
+vir vs base: 7476 base files, 0 missing, 0 differ, 684 new files (342 new .vpr)
+rej rc=1 86s
+regen rc=0 104s
+
+files expected 7832, written 7832, missing 0 (85 s at -j 4)
+vprdiff rc=0
+compared 7832 entries (7832 in both): 7832 identical, 0 differences
+
+0 allowed, 0 unexpected
+lane status lines: 0
+finished

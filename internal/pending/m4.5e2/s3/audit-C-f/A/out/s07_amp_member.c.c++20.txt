@@ -1,0 +1,6 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/s07_amp_member.c", line 5: error #cerastes-pure_function: "ms" cannot be read as a pure function: a parameter is not a `bool`, an integer, an enumeration or a pointer to one of those or to a pointer (a structure: M4.5f1) (decision 0062)
+  CERASTES_PURE int ms(const int *a, const struct P *u, int n) CERASTES_REQUIRES(cerastes_reads_range(a, n) && 1 <= n && cerastes_forall(nonneg, a, n)) { return u != 0 ? a[0] : -1; }
+                    ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/s07_amp_member.c".
+rc=2

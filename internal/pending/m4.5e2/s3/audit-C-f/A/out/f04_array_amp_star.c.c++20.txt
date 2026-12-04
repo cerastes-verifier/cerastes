@@ -1,0 +1,10 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e2/f04_array_amp_star.c", line 5: error #cerastes-unsupported_expression: taking the address of anything but a local variable or a member of a struct is not supported by "cerastes verify" (decision 0012)
+  int ok(void)  { int a[4] = {9, 1, 2, 3}; int b[3] = {1, 2, 3}; CERASTES_CHECK(mu(a, &*b, 3) == -1); return a[0] + b[0]; }
+                                                                                      ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e2/f04_array_amp_star.c", line 6: error #cerastes-unsupported_expression: taking the address of anything but a local variable or a member of a struct is not supported by "cerastes verify" (decision 0012)
+  int bad(void)  { int a[4] = {9, 1, 2, 3}; int b[3] = {1, 2, 3}; CERASTES_CHECK(mu(a, &*b, 3) == 9); /*W L6*/ return a[0] + b[0]; }
+                                                                                       ^
+
+2 errors detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e2/f04_array_amp_star.c".
+rc=2

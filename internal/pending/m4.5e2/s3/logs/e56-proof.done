@@ -1,0 +1,18 @@
+ref e2-edg56 7a9702eb
+vir rc 0 (11 s local, uptime  02:26:34 up 1 day,  7:02,  2 users,  load average: 1.67, 2.21, 6.14)
+cerastes-vir-selftest: 4080 lowering cases written to build/e2s3-e56/vir, 698 rejection cases checked, 0 problems
+vir vs base: 7476 base files, 0 missing, 0 differ, 684 new files (342 new .vpr)
+rej rc 1 (54 s local)
+changed: tests/memory/negative/reject_range_at_offset.c [c23]
+  - cerastes-unsupported_annotation	10
+  + <verified>	0
+regen rc 0 (49 s local, uptime  02:27:39 up 1 day,  7:03,  2 users,  load average: 14.43, 5.50, 6.98)
+
+files expected 7832, written 7832, missing 0 (36 s at -j 8)
+vprdiff rc 0
+compared 7832 entries (7832 in both): 7832 identical, 0 differences
+
+0 allowed, 0 unexpected
+status lines: 0
+constants: 0 gate-false, 0 lowered-false
+finished

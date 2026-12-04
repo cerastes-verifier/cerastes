@@ -1,0 +1,6 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e4/h12_con_cast_global.c", line 6: error #cerastes-unsupported_expression: an array used as a pointer in a contract (a global array is named whole, `owns(g)`, or by element, `g[i]`; a range on part of it, `owns_range(g, n)`: M8, decisions 0063 item 1, 0060 item 1) is not supported by "cerastes verify" (decision 0012)
+  int f(int *p, int n) CERASTES_REQUIRES(cerastes_reads_range(p, n) && 3 <= n && cerastes_forall(nonneg2, p, n) && mn2(p, (int *)ga, n) == -1) CERASTES_ENSURES(r, cerastes_reads_range(p, n)) { (void)n; return ga[0] + p[0]; }
+                                                                                                                                 ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e4/h12_con_cast_global.c".
+rc=2

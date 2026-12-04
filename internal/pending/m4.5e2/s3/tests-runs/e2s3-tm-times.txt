@@ -1,0 +1,442 @@
+0.0	/usr/bin/clang-21 --version
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 --version
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/gcc-16 --version
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/g++-16 --version
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/array_struct_reject_loop_pointer.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/array_struct_reject_loop_pointer.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/array_rows_reject_forms.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/array_rows_reject_forms.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/array_struct_reject_loop_pointer.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/array_struct_reject_loop_pointer.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/array_rows_reject_forms.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/array_rows_reject_forms.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/global_array_reject_expressions.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/global_array_reject_expressions.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/global_array_reject_expressions.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/global_array_reject_expressions.c.c++20.vpr
+20.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify doc/modules/ROOT/examples/memory/range_offset_error.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/range_offset_error.c.c23.vpr
+20.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify doc/modules/ROOT/examples/memory/pointer_order_statement_error.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/pointer_order_statement_error.c.c23.vpr
+20.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify doc/modules/ROOT/examples/memory/pointer_arithmetic_contract_error.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/pointer_arithmetic_contract_error.c.c23.vpr
+21.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify doc/modules/ROOT/examples/memory/range_offset.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/range_offset.c.c23.vpr
+22.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify doc/modules/ROOT/examples/memory/element_atom.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/element_atom.c.c23.vpr
+25.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify doc/modules/ROOT/examples/memory/pointer_arithmetic_contract.c --std=c23 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/pointer_arithmetic_contract.c.c23.vpr
+25.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_apply_noread_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_apply_noread_wrong.c.c23.vpr
+16.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify doc/modules/ROOT/examples/memory/pointer_order_statement_error.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/pointer_order_statement_error.c.c++20.vpr
+18.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify doc/modules/ROOT/examples/memory/range_offset_error.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/range_offset_error.c.c++20.vpr
+18.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify doc/modules/ROOT/examples/memory/pointer_arithmetic_contract_error.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/pointer_arithmetic_contract_error.c.c++20.vpr
+39.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_apply_offset_check_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_apply_offset_check_wrong.c.c23.vpr
+19.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify doc/modules/ROOT/examples/memory/range_offset.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/range_offset.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+22.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify doc/modules/ROOT/examples/memory/element_atom.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/element_atom.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+24.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_apply_noread_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_apply_noread_wrong.c.c++20.vpr
+26.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify doc/modules/ROOT/examples/memory/pointer_arithmetic_contract.c --std=c++20 --keep-vpr=build/vpr/doc/modules/ROOT/examples/memory/pointer_arithmetic_contract.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+21.3	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_add_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_add_wrong.c.c23.vpr
+35.3	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_apply_offset_quant_check_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_apply_offset_quant_check_wrong.c.c23.vpr
+35.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_apply_offset_quant_contract_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_apply_offset_quant_contract_wrong.c.c23.vpr
+39.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_apply_offset_check_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_apply_offset_check_wrong.c.c++20.vpr
+29.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_apply_bounds_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_apply_bounds_wrong.c.c23.vpr
+28.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_apply_flag_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_apply_flag_wrong.c.c23.vpr
+44.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_apply_offset_quant_caller_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_apply_offset_quant_caller_wrong.c.c23.vpr
+17.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_add_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_add_wrong.c.c++20.vpr
+51.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_argument_constant_first_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_argument_constant_first_wrong.c.c23.vpr
+23.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_apply_offset_quant_check_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_apply_offset_quant_check_wrong.c.c++20.vpr
+22.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_apply_bounds_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_apply_bounds_wrong.c.c++20.vpr
+22.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_apply_flag_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_apply_flag_wrong.c.c++20.vpr
+28.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_apply_offset_quant_contract_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_apply_offset_quant_contract_wrong.c.c++20.vpr
+25.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_apply_frame_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_apply_frame_wrong.c.c23.vpr
+36.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_apply_value_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_apply_value_wrong.c.c23.vpr
+20.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_forall_frame_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_forall_frame_wrong.c.c23.vpr
+41.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_apply_offset_quant_caller_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_apply_offset_quant_caller_wrong.c.c++20.vpr
+27.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_forall_flag_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_forall_flag_wrong.c.c23.vpr
+25.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_apply_frame_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_apply_frame_wrong.c.c++20.vpr
+41.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_argument_constant_first_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_argument_constant_first_wrong.c.c++20.vpr
+38.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_forall_bounds_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_forall_bounds_wrong.c.c23.vpr
+33.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_forall_value_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_forall_value_wrong.c.c23.vpr
+17.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_diff_compare_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_diff_compare_wrong.c.c23.vpr
+19.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_forall_frame_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_forall_frame_wrong.c.c++20.vpr
+19.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_diff_no_order.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_diff_no_order.c.c23.vpr
+32.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_apply_value_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_apply_value_wrong.c.c++20.vpr
+23.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_forall_flag_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_forall_flag_wrong.c.c++20.vpr
+20.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_diff_operations_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_diff_operations_wrong.c.c23.vpr
+16.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_diff_compare_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_diff_compare_wrong.c.c++20.vpr
+15.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_diff_unsigned_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_diff_unsigned_wrong.c.c23.vpr
+29.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_forall_value_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_forall_value_wrong.c.c++20.vpr
+30.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_check_offset_forall_bounds_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_check_offset_forall_bounds_wrong.c.c++20.vpr
+19.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_diff_no_order.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_diff_no_order.c.c++20.vpr
+18.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_elem_atom_caller_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_elem_atom_caller_wrong.c.c23.vpr
+19.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_diff_value_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_diff_value_wrong.c.c23.vpr
+15.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_diff_unsigned_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_diff_unsigned_wrong.c.c++20.vpr
+19.3	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_diff_operations_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_diff_operations_wrong.c.c++20.vpr
+17.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_elem_atom_other_element_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_elem_atom_other_element_wrong.c.c23.vpr
+17.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_elem_atom_zero_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_elem_atom_zero_wrong.c.c23.vpr
+22.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_ens_offset_forall_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_ens_offset_forall_wrong.c.c23.vpr
+18.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_diff_value_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_diff_value_wrong.c.c++20.vpr
+18.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_elem_atom_caller_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_elem_atom_caller_wrong.c.c++20.vpr
+22.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_forall_addr_deref_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_forall_addr_deref_wrong.c.c23.vpr
+16.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_elem_atom_other_element_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_elem_atom_other_element_wrong.c.c++20.vpr
+21.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_forall_offset_caller_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_forall_offset_caller_wrong.c.c23.vpr
+15.3	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_elem_atom_zero_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_elem_atom_zero_wrong.c.c++20.vpr
+24.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_forall_offset_check_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_forall_offset_check_wrong.c.c23.vpr
+17.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_forall_offset_index_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_forall_offset_index_wrong.c.c23.vpr
+17.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_forall_two_args_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_forall_two_args_wrong.c.c23.vpr
+19.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_ens_offset_forall_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_ens_offset_forall_wrong.c.c++20.vpr
+21.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_global_const_offset_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_global_const_offset_wrong.c.c23.vpr
+24.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_forall_two_args_caller_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_forall_two_args_caller_wrong.c.c23.vpr
+21.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_forall_offset_caller_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_forall_offset_caller_wrong.c.c++20.vpr
+20.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_invariant_preserved_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_invariant_preserved_wrong.c.c23.vpr
+20.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_forall_offset_check_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_forall_offset_check_wrong.c.c++20.vpr
+16.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_forall_offset_index_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_forall_offset_index_wrong.c.c++20.vpr
+15.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_forall_two_args_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_forall_two_args_wrong.c.c++20.vpr
+20.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_invariant_unbounded_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_invariant_unbounded_wrong.c.c23.vpr
+18.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_global_const_offset_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_global_const_offset_wrong.c.c++20.vpr
+24.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_forall_two_args_caller_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_forall_two_args_caller_wrong.c.c++20.vpr
+19.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_invariant_preserved_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_invariant_preserved_wrong.c.c++20.vpr
+34.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_loop_offset_apply_frame_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_loop_offset_apply_frame_wrong.c.c23.vpr
+29.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_loop_offset_forall_param_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_loop_offset_forall_param_wrong.c.c23.vpr
+25.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_invariant_unbounded_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_invariant_unbounded_wrong.c.c++20.vpr
+41.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_loop_offset_forall_frame_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_loop_offset_forall_frame_wrong.c.c23.vpr
+28.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_offset_struct_addr_bound_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_offset_struct_addr_bound_wrong.c.c23.vpr
+29.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_offset_struct_range_short_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_offset_struct_range_short_wrong.c.c23.vpr
+37.3	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_loop_offset_forall_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_loop_offset_forall_wrong.c.c23.vpr
+24.3	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_order_check_no_leak_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_order_check_no_leak_wrong.c.c23.vpr
+30.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_loop_offset_forall_param_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_loop_offset_forall_param_wrong.c.c++20.vpr
+71.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_loop_offset_apply_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_loop_offset_apply_wrong.c.c23.vpr
+40.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_loop_offset_apply_frame_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_loop_offset_apply_frame_wrong.c.c++20.vpr
+30.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_offset_struct_addr_bound_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_offset_struct_addr_bound_wrong.c.c++20.vpr
+30.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_offset_struct_range_short_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_offset_struct_range_short_wrong.c.c++20.vpr
+23.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_order_check_no_leak_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_order_check_no_leak_wrong.c.c++20.vpr
+34.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_loop_offset_forall_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_loop_offset_forall_wrong.c.c++20.vpr
+38.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_loop_offset_forall_frame_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_loop_offset_forall_frame_wrong.c.c++20.vpr
+16.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_order_members_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_order_members_wrong.c.c23.vpr
+24.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_order_do_once_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_order_do_once_wrong.c.c23.vpr
+17.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_order_negation_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_order_negation_wrong.c.c23.vpr
+23.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_block_freed_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_block_freed_wrong.c.c23.vpr
+17.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_order_members_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_order_members_wrong.c.c++20.vpr
+25.3	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_block_one_object_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_block_one_object_wrong.c.c23.vpr
+24.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_bool_short_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_bool_short_wrong.c.c23.vpr
+25.3	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_block_result_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_block_result_wrong.c.c23.vpr
+22.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_order_do_once_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_order_do_once_wrong.c.c++20.vpr
+16.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_order_negation_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_order_negation_wrong.c.c++20.vpr
+23.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_block_freed_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_block_freed_wrong.c.c++20.vpr
+21.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_caller_short_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_caller_short_wrong.c.c23.vpr
+20.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_block_one_object_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_block_one_object_wrong.c.c++20.vpr
+20.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_bool_short_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_bool_short_wrong.c.c++20.vpr
+21.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_block_result_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_block_result_wrong.c.c++20.vpr
+19.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_enumerator_c_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_enumerator_c_wrong.c.c23.vpr
+19.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_folded_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_folded_wrong.c.c23.vpr
+16.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_caller_short_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_caller_short_wrong.c.c++20.vpr
+18.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_loop_below_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_loop_below_wrong.c.c23.vpr
+18.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_loop_high_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_loop_high_wrong.c.c23.vpr
+16.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_loop_invariant_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_loop_invariant_wrong.c.c23.vpr
+17.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_markers_partial_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_markers_partial_wrong.c.c23.vpr
+16.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_markers_read_below_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_markers_read_below_wrong.c.c23.vpr
+76.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_loop_offset_apply_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_loop_offset_apply_wrong.c.c++20.vpr
+17.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_folded_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_folded_wrong.c.c++20.vpr
+18.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_markers_ref_read_first_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_markers_ref_read_first_wrong.c.c23.vpr
+17.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_loop_below_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_loop_below_wrong.c.c++20.vpr
+17.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_loop_high_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_loop_high_wrong.c.c++20.vpr
+18.3	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_loop_invariant_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_loop_invariant_wrong.c.c++20.vpr
+17.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_neg_k_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_neg_k_wrong.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_addr_value_positions.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_addr_value_positions.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_addr_value_positions.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_addr_value_positions.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_apply_unindexed_read.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_apply_unindexed_read.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_apply_unindexed_read.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_apply_unindexed_read.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_argument_variable_offset.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_argument_variable_offset.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_argument_variable_offset.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_argument_variable_offset.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_diff_operands.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_diff_operands.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_diff_operands.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_diff_operands.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_diff_qualifiers.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_diff_qualifiers.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_diff_qualifiers.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_diff_qualifiers.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_elem_forms.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_elem_forms.c.c23.vpr
+0.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_elem_forms.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_elem_forms.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_enumerator_offset.cpp --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_enumerator_offset.cpp.c++20.vpr
+0.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_forall_addr_deref.cpp --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_forall_addr_deref.cpp.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_global_null_c.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_global_null_c.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_local_array_pairs.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_local_array_pairs.c.c23.vpr
+18.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_markers_read_below_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_markers_read_below_wrong.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_local_array_pairs.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_local_array_pairs.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_member_via_arith.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_member_via_arith.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_negative_constants.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_negative_constants.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_member_via_arith.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_member_via_arith.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_negative_constants.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_negative_constants.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_negative_constants_enumerator.cpp --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_negative_constants_enumerator.cpp.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_negative_constants_folded.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_negative_constants_folded.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_negative_constants_shifts.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_negative_constants_shifts.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_negative_constants_folded.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_negative_constants_folded.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_negative_constants_shifts.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_negative_constants_shifts.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_negative_constants_unsigned.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_negative_constants_unsigned.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_new_forms.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_new_forms.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_negative_constants_unsigned.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_negative_constants_unsigned.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_owning_n_offset.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_owning_n_offset.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_new_forms.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_new_forms.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_owning_n_offset.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_owning_n_offset.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_partner_offsets.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_partner_offsets.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_partner_respelled_long.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_partner_respelled_long.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_partner_offsets.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_partner_offsets.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_partner_respelled_long.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_partner_respelled_long.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_positive_constants_unknown.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_positive_constants_unknown.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_pure_forms.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_pure_forms.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_positive_constants_unknown.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_positive_constants_unknown.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_pure_forms.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_pure_forms.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_pure_own_contract.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_pure_own_contract.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_pure_own_contract.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_pure_own_contract.c.c++20.vpr
+0.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_quantifier_bases.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_quantifier_bases.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_range_forms.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_range_forms.c.c23.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_quantifier_bases.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_quantifier_bases.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_range_forms.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_range_forms.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_static_pairs.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_static_pairs.c.c23.vpr
+18.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_markers_partial_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_markers_partial_wrong.c.c++20.vpr
+0.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_reject_static_pairs.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_reject_static_pairs.c.c++20.vpr
+16.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_read_below_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_read_below_wrong.c.c23.vpr
+18.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_markers_ref_read_first_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_markers_ref_read_first_wrong.c.c++20.vpr
+17.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_result_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_result_wrong.c.c23.vpr
+19.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_write_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_write_wrong.c.c23.vpr
+17.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_result_add_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_result_add_wrong.c.c23.vpr
+18.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_neg_k_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_neg_k_wrong.c.c++20.vpr
+17.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_read_below_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_read_below_wrong.c.c++20.vpr
+18.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_result_add_caller_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_result_add_caller_wrong.c.c23.vpr
+18.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_result_add_bound_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_result_add_bound_wrong.c.c23.vpr
+16.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_result_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_result_wrong.c.c++20.vpr
+15.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_static_neighbours_vars_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_static_neighbours_vars_wrong.c.c23.vpr
+15.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_static_neighbours_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_static_neighbours_wrong.c.c23.vpr
+17.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_result_add_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_result_add_wrong.c.c++20.vpr
+19.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_range_offset_write_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_range_offset_write_wrong.c.c++20.vpr
+0.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/range_struct_reject_later.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/range_struct_reject_later.c.c23.vpr
+0.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/range_struct_reject_later.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/range_struct_reject_later.c.c++20.vpr
+18.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_result_add_caller_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_result_add_caller_wrong.c.c++20.vpr
+18.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_result_add_bound_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_result_add_bound_wrong.c.c++20.vpr
+31.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_second_pointer_value_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_second_pointer_value_wrong.c.c23.vpr
+14.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_static_neighbours_vars_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_static_neighbours_vars_wrong.c.c++20.vpr
+13.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_static_neighbours_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_static_neighbours_wrong.c.c++20.vpr
+20.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_struct_values_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_struct_values_wrong.c.c23.vpr
+26.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_wf_ties_wrong.c --std=c23 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_wf_ties_wrong.c.c23.vpr
+25.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_argument_constant_first.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_argument_constant_first.c.c23.vpr
+28.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_apply_noread.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_apply_noread.c.c23.vpr
+18.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_check_add.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_check_add.c.c23.vpr
+25.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_struct_values_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_struct_values_wrong.c.c++20.vpr
+32.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_second_pointer_value_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_second_pointer_value_wrong.c.c++20.vpr
+42.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_apply_offset_quant.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_apply_offset_quant.c.c23.vpr
+18.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_check_add.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_check_add.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+37.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_check_base_offsets.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_check_base_offsets.c.c23.vpr
+26.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_argument_constant_first.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_argument_constant_first.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+30.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/negative/ptr_spec_wf_ties_wrong.c --std=c++20 --keep-vpr=build/vpr/tests/memory/negative/ptr_spec_wf_ties_wrong.c.c++20.vpr
+27.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_apply_noread.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_apply_noread.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+19.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_diff_compare.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_diff_compare.c.c23.vpr
+32.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_check_offset_forall.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_check_offset_forall.c.c23.vpr
+36.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_check_offset_apply.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_check_offset_apply.c.c23.vpr
+29.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_diff_operations.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_diff_operations.c.c23.vpr
+36.3	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_elem_atom_zero.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_elem_atom_zero.c.c23.vpr
+40.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_elem_atom_get_set.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_elem_atom_get_set.c.c23.vpr
+47.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_check_base_offsets.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_check_base_offsets.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+28.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_diff_compare.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_diff_compare.c.c++20.vpr
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+55.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_apply_offset_quant.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_apply_offset_quant.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+28.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_diff_operations.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_diff_operations.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.2	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+38.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_check_offset_forall.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_check_offset_forall.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+45.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_check_offset_apply.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_check_offset_apply.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+32.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_elem_atom_zero.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_elem_atom_zero.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+30.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_forall_addr_deref.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_forall_addr_deref.c.c23.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+35.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_elem_atom_get_set.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_elem_atom_get_set.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+38.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_ens_offset_forall.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_ens_offset_forall.c.c23.vpr
+36.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_forall_offset_args.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_forall_offset_args.c.c23.vpr
+32.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_forall_two_args_one_root.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_forall_two_args_one_root.c.c23.vpr
+31.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_invariant_walk.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_invariant_walk.c.c23.vpr
+31.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_ens_offset_forall.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_ens_offset_forall.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+52.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_global_const_offset.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_global_const_offset.c.c23.vpr
+43.3	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_loop_offset_forall.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_loop_offset_forall.c.c23.vpr
+35.3	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_forall_offset_args.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_forall_offset_args.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+27.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_forall_two_args_one_root.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_forall_two_args_one_root.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+42.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_offset_struct.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_offset_struct.c.c23.vpr
+48.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_loop_offset_apply.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_loop_offset_apply.c.c23.vpr
+26.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_invariant_walk.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_invariant_walk.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+13.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_order_statement.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_order_statement.c.c23.vpr
+20.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_order_do_once.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_order_do_once.c.c23.vpr
+28.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_loop_offset_forall.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_loop_offset_forall.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+15.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_order_statement.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_order_statement.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+36.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_global_const_offset.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_global_const_offset.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+23.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_range_offset_bool.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_range_offset_bool.c.c23.vpr
+34.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_range_offset_block.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_range_offset_block.c.c23.vpr
+34.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_offset_struct.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_offset_struct.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+21.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_order_do_once.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_order_do_once.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+34.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_loop_offset_apply.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_loop_offset_apply.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+20.5	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_range_offset_folded.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_range_offset_folded.c.c23.vpr
+22.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_range_offset_enumerator_c.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_range_offset_enumerator_c.c.c23.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+19.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_range_offset_bool.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_range_offset_bool.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+22.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_range_offset_get_set.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_range_offset_get_set.c.c23.vpr
+20.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_range_offset_markers.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_range_offset_markers.c.c23.vpr
+23.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_range_offset_loop.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_range_offset_loop.c.c23.vpr
+28.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_range_offset_block.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_range_offset_block.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+26.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_range_offset_var.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_range_offset_var.c.c23.vpr
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+19.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_range_offset_folded.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_range_offset_folded.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+27.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_result_add.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_result_add.c.c23.vpr
+25.6	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_range_offset_get_set.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_range_offset_get_set.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+29.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_result_order.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_result_order.c.c23.vpr
+24.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_range_offset_markers.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_range_offset_markers.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+27.1	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_range_offset_loop.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_range_offset_loop.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+19.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_static_neighbours.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_static_neighbours.c.c23.vpr
+24.7	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_second_pointer_value.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_second_pointer_value.c.c23.vpr
+26.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_range_offset_var.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_range_offset_var.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+21.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_result_add.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_result_add.c.c++20.vpr
+0.1	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.1	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.1	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+14.3	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_static_neighbours.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_static_neighbours.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+22.2	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_result_order.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_result_order.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+22.0	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_wf_ties.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_wf_ties.c.c23.vpr
+24.4	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_struct_values.c --std=c23 --keep-vpr=build/vpr/tests/memory/ptr_spec_struct_values.c.c23.vpr
+16.8	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_second_pointer_value.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_second_pointer_value.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+8.9	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_wf_ties.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_wf_ties.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra
+9.3	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/cerastes verify tests/memory/ptr_spec_struct_values.c --std=c++20 --keep-vpr=build/vpr/tests/memory/ptr_spec_struct_values.c.c++20.vpr
+0.0	/usr/bin/clang-21 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/gcc-16 -x c -std=c23 -Wall -Wextra
+0.0	/usr/bin/clang++-21 -x c++ -std=c++20 -Wall -Wextra
+0.0	/usr/bin/g++-16 -x c++ -std=c++20 -Wall -Wextra

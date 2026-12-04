@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 14.06s:
+  [0] The precondition of method f_kx__0 might not hold. There might be insufficient permission to access loc(member(loc(member(loc(block_of(v_q__0), offset_of(v_q__0) + 3), 0), 0), 0), 0).v_int (x3b2_low_mut.vpr@231.3--231.1133)
+
+rc=1

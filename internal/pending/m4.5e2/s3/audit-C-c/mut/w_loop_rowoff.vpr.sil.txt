@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 7.55s:
+  [0] Assert might fail. Assertion p_p__0 != null ==> !(perm(lvloc(block_of(p_p__0)).lv) < kl_p_p__0__0) might not hold. (w_loop_rowoff.vpr@98.12--98.85)
+
+rc=1

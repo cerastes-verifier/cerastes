@@ -1,0 +1,18 @@
+ref e2-edg50 f5f140df
+vir rc 0 (10 s local, uptime  20:09:41 up 1 day, 45 min,  2 users,  load average: 1.12, 2.14, 5.33)
+cerastes-vir-selftest: 3838 lowering cases written to build/e2s3-e50/vir, 691 rejection cases checked, 0 problems
+vir vs base: 7476 base files, 0 missing, 0 differ, 200 new files (100 new .vpr)
+rej rc 0 (17 s local)
+total: 2758 runs, 4221 lines
+wrote build/e2s3-e50/rej.txt: 4221 lines
+identical to build/e2s3-rejected-base.txt
+regen rc 0 (47 s local, uptime  20:10:09 up 1 day, 46 min,  2 users,  load average: 2.70, 2.39, 5.31)
+
+files expected 7832, written 7832, missing 0 (33 s at -j 8)
+vprdiff rc 0
+compared 7832 entries (7832 in both): 7832 identical, 0 differences
+
+0 allowed, 0 unexpected
+status lines: 0
+constants: 1 gate-false, 1 lowered-false
+finished

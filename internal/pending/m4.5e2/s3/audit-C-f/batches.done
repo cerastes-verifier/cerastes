@@ -1,0 +1,11 @@
+batchm list-e.txt mode=c23 OUTD=base-out done 2026-12-04T07:35:26-05:00
+batchm list-e.txt mode=c23 OUTD=out done 2026-12-04T07:35:26-05:00
+batch list1.txt OUTD=out done 2026-12-04T07:39:30-05:00
+phaseA done 2026-12-04T07:39:39-05:00
+batch list-f-base.txt OUTD=base-out done 2026-12-04T07:47:50-05:00
+batch list-acc.txt OUTD=out done 2026-12-04T07:48:29-05:00
+batch list-g-base.txt OUTD=base-out done 2026-12-04T07:55:05-05:00
+batch list-ok.txt OUTD=out done 2026-12-04T07:59:46-05:00
+batch list-ok.txt OUTD=base-out done 2026-12-04T08:12:42-05:00
+queue a04 base done 2026-12-04T08:14:47-05:00
+batch list-twins.txt OUTD=out done 2026-12-04T08:26:00-05:00

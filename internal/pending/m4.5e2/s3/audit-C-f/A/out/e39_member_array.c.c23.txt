@@ -1,0 +1,10 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e39_member_array.c", line 6: error #cerastes-unsupported_annotation: an argument of "mu" of the array member `s.a` (a member as the argument of a quantifier or a `pure` function: M4.5e1e2, decision 0063 item 1) is not supported by "cerastes verify" (decision 0037)
+  int ok(void)  { int a[4] = {9, 1, 2, 3}; struct S s = {7, {1, 2, 3}}; CERASTES_CHECK(mu(a, s.a, 3) == -1); return a[0] + s.x; }
+                                                                                              ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e39_member_array.c", line 7: error #cerastes-unsupported_annotation: an argument of "mu" of the array member `s.a` (a member as the argument of a quantifier or a `pure` function: M4.5e1e2, decision 0063 item 1) is not supported by "cerastes verify" (decision 0037)
+  int bad(void)  { int a[4] = {9, 1, 2, 3}; struct S s = {7, {1, 2, 3}}; CERASTES_CHECK(mu(a, s.a, 3) == 9); /*W L7*/ return a[0] + s.x; }
+                                                                                               ^
+
+2 errors detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e39_member_array.c".
+rc=2

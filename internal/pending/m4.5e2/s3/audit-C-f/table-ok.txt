@@ -1,0 +1,57 @@
+file (the `ok` function alone) | c23 now | c23 base | c++20 now | c++20 base | agree
+a01_ens_named_bare_ok.c | 0 | 0 | 0 | 0 | yes
+a04_ens_unnamed_row_ok.c | 0 | 0 | 0 | 0 | yes
+a07_ens_trailing_row_ok.c | 0 | 0 | 0 | 0 | yes
+a10_req_trailing_bare_ok.c | 1 L5 out-of-bounds | 1 L5 out-of-bounds | 1 L5 out-of-bounds | 1 L5 out-of-bounds | yes
+a11_ens_unnamed_row_inv_ok.c | 0 | 0 | 0 | 0 | yes
+a12_ens_trailing_row_inv_ok.c | 0 | 0 | 0 | 0 | yes
+e01_row_ok.c | 0 | 0 | 0 | 0 | yes
+e02_row_var_ok.c | 0 | 0 | 0 | 0 | yes
+e02b_row_var_past_ok.c | 1 L5 out-of-bounds | 1 L5 out-of-bounds | 1 L5 out-of-bounds | 1 L5 out-of-bounds | yes
+e03_row_paren_ok.c | 0 | 0 | 0 | 0 | yes
+e08_amp_star_row_ok.c | 0 | 0 | 2 rejected | 2 rejected | yes
+e12_cast_row_ok.c | 0 | 0 | 0 | 0 | yes
+e13_cond_rows_ok.c | 0 | 0 | 0 | 0 | yes
+e15_row3d_ok.c | 0 | 0 | 0 | 0 | yes
+e16_row3d_var_ok.c | 0 | 0 | 0 | 0 | yes
+e19_row3d_var_outer_ok.c | 0 | 0 | 0 | 0 | yes
+e20_static_row_ok.c | 1 L5 overflow | 1 L5 overflow | 1 L5 overflow | 1 L5 overflow | yes
+e22_member_row_ok.c | 0 | 0 | 0 | 0 | yes
+e23_ptr_member_row_ok.c | 1 L6 overflow | 1 L6 overflow | 1 L6 overflow | 1 L6 overflow | yes
+e24_rowparam_row_ok.c | 1 L5 overflow | 1 L5 overflow | 1 L5 overflow | 1 L5 overflow | yes
+e25_rowparam_row_var_ok.c | 1 L5 overflow | 1 L5 overflow | 1 L5 overflow | 1 L5 overflow | yes
+e28_elem_member_row_ok.c | 0 | 0 | 0 | 0 | yes
+e30_ptr_var_row_ok.c | 0 | 0 | 0 | 0 | yes
+e33_two_rows_ok.c | 0 | 0 | 0 | 0 | yes
+e36_row_past_ok.c | 1 L5 out-of-bounds | 1 L5 out-of-bounds | 1 L5 out-of-bounds | 1 L5 out-of-bounds | yes
+e37_row_neg_ok.c | 1 L5 out-of-bounds | 1 L5 out-of-bounds | 1 L5 out-of-bounds | 1 L5 out-of-bounds | yes
+e40_nested_member_row_ok.c | 0 | 0 | 0 | 0 | yes
+e42_row_sub_expr_ok.c | 0 | 0 | 0 | 0 | yes
+f08_array_cond_ok.c | 0 | 0 | 0 | 0 | yes
+f09_row_cast_nonconst_ok.c | 0 | 0 | 0 | 0 | yes
+i01_row_ok.c | 0 | 0 | 0 | 0 | yes
+i02_row_var_ok.c | 0 | 0 | 0 | 0 | yes
+i03_row3d_ok.c | 0 | 0 | 0 | 0 | yes
+i04_member_row_ok.c | 0 | 0 | 0 | 0 | yes
+i05_rowparam_row_ok.c | 1 L5 overflow | 1 L5 overflow | 1 L5 overflow | 1 L5 overflow | yes
+i06_static_row_ok.c | 1 L5 overflow | 1 L5 overflow | 1 L5 overflow | 1 L5 overflow | yes
+i09_ptr_member_row_ok.c | 1 L6 overflow | 1 L6 overflow | 1 L6 overflow | 1 L6 overflow | yes
+i10_elem_member_row_ok.c | 0 | 0 | 0 | 0 | yes
+k01_noquant_row_ok.c | 0 | 0 | 0 | 0 | yes
+k02_noquant_offset_ok.c | 0 | 2 rejected | 0 | 2 rejected | NO
+o01_row_once_ok.c | 0 | 0 | 0 | 0 | yes
+o02_row3d_once_ok.c | 0 | 0 | 0 | 0 | yes
+p02_ptr_matrix_row_ok.c | 0 | 0 | 0 | 0 | yes
+g01_member_array_cast_ok.c | rejected (A/out) | 0 | rejected (A/out) | 0 | F1
+g02_static_array_cast_ok.c | rejected (A/out) | 1 L5 overflow | rejected (A/out) | 1 L5 overflow | F1
+g03_global_array_cast_ok.c | rejected (A/out) | 0 | rejected (A/out) | 0 | F1
+g04_elem_member_array_cast_ok.c | rejected (A/out) | 0 | rejected (A/out) | 0 | F1
+g05_ptr_array_cast_ok.c | rejected (A/out) | 0 | rejected (A/out) | 0 | F1
+g06_static_cast_ok.cpp | rejected (A/out) | - | rejected (A/out) | 0 | F1
+g07_array_cast_paren_ok.c | rejected (A/out) | 0 | rejected (A/out) | 0 | F1
+g08_cast_amp_elem_ok.c | rejected (A/out) | 0 | rejected (A/out) | 0 | F1
+g10_array_cast_same_ok.c | rejected (A/out) | 0 | rejected (A/out) | 0 | F1
+g11_double_cast_ok.c | rejected (A/out) | 0 | rejected (A/out) | 0 | F1
+g13_ens_array_cast_ok.c | rejected (A/out) | 0 | rejected (A/out) | 0 | F1
+g17_array_cast_once_ok.c | rejected (A/out) | 0 | rejected (A/out) | 0 | F1
+agree 42 differ 1

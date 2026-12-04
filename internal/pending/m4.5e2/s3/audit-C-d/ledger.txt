@@ -1,0 +1,11 @@
+note: the first V1 batch (out-v-first/) had (void)ga in the body, which the C++ encoder refuses; rerun without it
+audit C-d ledger (snapshot refs/tmp/e2-j43 = 4aa7a2f4; binary build/cerastes sha256 f18734b2...; probes under this directory; outputs out/<file>.<mode>.txt, kept Viper vpr/, one line per run in results.txt)
+runner: run.sh (BIN/OUTD override: base-out/ = the main checkout's binary of 2026-12-03 09:11, before the session); sum.sh, show.sh, vtable.py
+reruns of round three: out/b5a.c.* b5b b5d (rc=2, one error at the application), b5e (verified), b5f (L6 only); out/e_r05 e_e01 e_r35 e_r36 e_r21 e_r17 e_r19 e_e05 (rc=2 in both modes)
+EXIT 3, new (base rejects with exit 2: base-out/x15a_*): x/x15a..x15d _contract.c and _inv.c, x/x15h (a pointer VALUE at an offset inside the index of an unindexed read of another, bare pointer: fq_resolve's backstop, lower.cpp:11833); controls x15*_bare.c verify, x15e (written quantifier) refused, x15g refused by X1
+EXIT 3, check form (base rejects the offset programs with exit 2: base-out/x07a, x07d, x07i, x07w; bare/bare x07n is exit 3 on base too = N1): x/x07a x07b x07d x07e x07i x07j (check), x07w (do-once invariant), x07y (check over parameters), x15f
+X1 refused as it should be: x/x03*, x04a b d g i, x05a..x05t (not e/g/h: other rules), x06a x06c, x07c x07h x07k, x11a x11b, x15g; refused at the definition: x04c e f h, x05w, x06b d e f, x12*, x14*; nested: x01*
+right verdicts at an offset (wrong twins fail): x02* (clause in the callee's ensures), x07f g m o p q s t u v, x08* (pointer values), x09* (ordinary calls), x10a (two classes), x13* (obligations)
+V1: v/table.txt (first batch in out-v-first/ had a template artifact, (void)ga, that the C++ encoder refuses; rerun without it); v/w_* extras; no run verified, no exit 3
+item 3: s/s01..s22; item 5: t/t0_orig.c (the test file) and t/t1..t7
+reproduced: repro.done (self-test 4082/708/0, base 7476 identical, 688 new; rejections 2786 runs, 4422 lines, 0 changed against round three's record, 48 added, 20 removed, no mismatch; regen 8050 of 8050; the 7832 .vpr in common with round three's regeneration byte-identical, maps identical after the worktree prefix); sil/ = the four new lowering cases under the pinned Silicon

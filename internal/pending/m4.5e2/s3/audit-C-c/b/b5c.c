@@ -1,0 +1,5 @@
+// audit C-c A.3 / advisor 3: the same in a check with a BARE argument (the form before this session)
+#include <cerastes.h>
+CERASTES_PURE bool ge_first(int i, const int *a, int n) { return !(0 <= i && i < n) || a[i] >= a[0]; }
+CERASTES_PURE int minfirst(const int *a, int n) CERASTES_REQUIRES(cerastes_reads_range(a, n) && 1 <= n && cerastes_forall(ge_first, a, n)) { return a[0]; }
+int f(void) { int a[4] = {1, 1, 2, 3}; CERASTES_CHECK(minfirst(a, 3) == 1); return a[0]; }

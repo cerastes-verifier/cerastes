@@ -1,0 +1,6 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e2/f12_compound_literal.c", line 5: error #cerastes-unsupported_annotation_expression: this version cannot check this part of an annotation: an expression of kind enk_temp_init
+  int ok(void) { int a[4] = {9, 1, 2, 3}; CERASTES_CHECK(mu(a, (int[3]){1, 2, 3}, 3) == -1); return a[0]; }
+                                                               ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e2/f12_compound_literal.c".
+rc=2

@@ -555,6 +555,25 @@ quantified clause of the callee names is any element address (the base rejected 
 for any other pointer parameter is one of Part C's forms (`p + c`, `&p[c]`, `a + c`, `&a[c]`, `c + p`; the
 base's encoder rejected those). A row of a matrix for a parameter the callee does not name is accepted as
 before, and the lowering's guard is the same condition.
+**Open at the close of session 3 (the last re-read, round C-f, finding F1; fail closed; it blocks Part C's
+commit):** condition (ii) as BUILT is "any element address that is not a matrix row's decay", which is not
+"what the base's encoder rejected": a pointer cast between types of one pointee leaves no node in VIR, so an
+array or an element address under a written cast (`mu(a, (const int *)b, 3)`, in a `check` or an invariant)
+is the same node as the bare decay and is rejected, while the tree before this milestone verified it (its
+encoder's refusal of `p ± c` and `&p[c]` was syntactic, on the argument's top node). So the sentences above
+that say "exactly what the base did not accept" and "Part C changes nothing" are NOT true of the code for
+that form. Not decided; the next session's first question to its advisor, before any code: **(2), the
+recommended default:** drop (ii): an element address of any kind is accepted for a parameter the callee's
+atoms and quantified clauses do not name (the clause's instance never takes that argument; the value form's
+own rows apply at it); the rule is then the base's own `apply()` rule; it newly accepts `mu(a, b + 1, 3)`
+and a formal named only by an `ensures` quantifier at an offset, so "Part C changes nothing" goes; its
+acceptance criterion is round C-f's base-against-now table (accepted→rejected: 0; every rejected→accepted
+pair has a failing twin); three pin rows and the `unnamed_*` rejection cases flip; it gets a short re-read
+of its own. **(1):** the encoder refuses `p ± c` and `&p[c]` at the argument's top node as the base did, and
+the shared predicate is reduced to (i); before calling that "exactly the base", check whether the checker
+would then accept VIR that only the encoder refuses (then it needs (2)'s lowering evidence too). **(3), the
+owner's:** keep the code, correct these sentences, the comments and the message, and list the cast form in
+M8: it knowingly rejects a form the base verified.
 **Two older internal errors stand behind the workaround** (the same round's S2; neither is this milestone's;
 both fail closed; listed for M4.8 with note N1): (a) a CALL from code of a function whose `requires` applies a
 callee with a quantified clause to a pointer parameter that no quantifier WRITTEN in that `requires`

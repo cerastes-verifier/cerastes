@@ -1,0 +1,2 @@
+cerastes-vir-selftest: 4080 lowering cases written to /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3-local/build/audit-C-c/vir-skip, 698 rejection cases checked, 0 problems; THE TEXT CHECKS WERE SKIPPED (CERASTES_SELFTEST_SKIP_TEXT is set): this run is NOT a pass
+skip-text selftest exit=1

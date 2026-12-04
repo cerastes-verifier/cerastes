@@ -1,0 +1,94 @@
+--- a/scripts/lint_viper.py
++++ b/scripts/lint_viper.py
+@@ -9757,19 +9757,23 @@
+     return out
+ 
+ 
+-def _reads_as_markers(norm_text: str, accept: Callable[[str, str], bool], cross: bool = False) -> str:
++def _reads_as_markers(norm_text: str, accept: Callable[[str, str], bool], cross: bool = False, exprs: bool = False) -> str:
+     """The normalized text with each read `(membership ? loc(block_of(p), q<j>).v_<t> : 0)` whose membership is an interval `[r, r + count)` that
+     `accept(r, count)` allows replaced by the marker `@rd(p,q<j>)`.  `r` is `p` in a contract (the read pointer's own interval); with `cross`, as in a
+     loop's `invariant` line, it may be another pointer (a site atom's, the method's formal `p_a` while the read names the loop's variable `v_a`):
+-    the membership test is about the cell's block and offset, so the read is of a cell that atom holds either way."""
++    the membership test is about the cell's block and offset, so the read is of a cell that atom holds either way.  With `exprs` (a call's `assert` row, whose
++    membership names the callee's atom at the call's actual arguments: question 543's second-pointer family) the interval's pointer may also be the address
++    `loc(block_of(X), offset_of(X) + K)` of an argument, written out."""
+     def site(m: re.Match) -> str:
+         return f"@rd({m.group(1)},{m.group(2)})" if accept(m.group(3), norm_viper(m.group(4))) and (cross or m.group(1) == m.group(3)) else m.group(0)
+ 
+-    return re.sub(rf"block_of\(loc\(block_of\(({IDENT})\),(q[0-9]+)\)\)==block_of\(({IDENT})\)&&offset_of\(\3\)<=offset_of\(loc\(block_of\(\1\),\2\)\)"
++    member = rf"{IDENT}|loc\(block_of\({IDENT}\),offset_of\({IDENT}\)\+[0-9]+\)" if exprs else IDENT
++    return re.sub(rf"block_of\(loc\(block_of\(({IDENT})\),(q[0-9]+)\)\)==block_of\(({member})\)&&offset_of\(\3\)<=offset_of\(loc\(block_of\(\1\),\2\)\)"
+                   rf"&&offset_of\(loc\(block_of\(\1\),\2\)\)<offset_of\(\3\)\+([^?]+?)\?loc\(block_of\(\1\),\2\)\.v_[\w$']+:0", site, norm_text)
+ 
+ 
+-def app_guard_quantifier_problem(code: str, scope: str, pfs: dict[str, PfInfo], site_counts: dict[str, set[str]], cross: bool = False) -> str | None:
++def app_guard_quantifier_problem(code: str, scope: str, pfs: dict[str, PfInfo], site_counts: dict[str, set[str]], cross: bool = False,
++                                 exprs: bool = False) -> str | None:
+     """Decision 0062 items 7 and 12 (cut 2): a line holds a user quantifier (`forall q<j>`) only as a parenthesized conjunct of the guard of an application
+     (in a `pf_` body, a method's `requires` or `ensures`, a call's or a return's `assert` row, a loop's `invariant` line: with `cross`, whose
+     reads may name another pointer than the site atom whose interval is their membership), and then it is the quantified `requires` clause of an applied
+@@ -9806,7 +9810,7 @@
+                 break
+         if end < 0:
+             return "a quantifier of an application's guard is not closed on its line"
+-        got = _reads_as_markers(norm_viper(code[m.start():end]), lambda p, c: c in allowed.get(p, set()), cross)
++        got = _reads_as_markers(norm_viper(code[m.start():end]), lambda p, c: c in allowed.get(p, set()), cross, exprs)
+         if got not in expected:
+             return ("a quantifier of a line is the quantified clause of the `requires` of a function applied there, at that application's "
+                     "arguments, its element reads over the interval of the callee at the arguments or of an atom of the site (the guard of the "
+@@ -9824,6 +9828,42 @@
+     return app_guard_quantifier_problem(code, body, pfs, site)
+ 
+ 
++def call_row_site_counts(src: Source, d: Decl, lineno: int, decls: list[Decl]) -> dict[str, set[str]]:
++    """The atoms of the CALLEE of the next call statement after the `assert` row at `lineno` in the body of `d`, at the call's actual arguments: by the
++    pointer's text (an argument's single assignment from the body, `t__4 := loc(block_of(v_a__0), offset_of(v_a__0) + 0)`, put for the temporary) the counts
++    of the callee's `requires` range atoms of that formal, each count with the actuals put for the formals (a temporary's single assignment, `t__5 := 4`).
++    The row restates the callee's `requires` at the arguments' own expressions, so a read it makes is of the callee's atom there (the zero form's
++    `block_of(p_p__0)` membership of a method's own atom is the site's; this is the same at a call).  Empty when no method is called after the row."""
++    methods = {x.name: x for x in decls if x.kind == "method"}
++    stmt = CallStatement()
++    for n in range(lineno + 1, d.end_line + 1):
++        m = stmt.match(src.code[n - 1])
++        if m is None or m.group("name") not in methods:
++            continue
++        callee = methods[m.group("name")]
++        formals = [fm.group("name") for f in method_formals(src, callee) if (fm := re.match(rf"^\s*(?P<name>{IDENT})\s*:", f))]
++        args = [a.strip() for a in parenthesized_list(src.code[n - 1], m.end() - 1)]
++        if len(args) != len(formals):
++            return {}
++        defs: dict[str, list[str]] = {}
++        for k in range(d.body_line, n):
++            am = LOCAL_ASSIGN_RE.match(src.code[k - 1])
++            if am is not None:
++                for t in am.group("lhs").split(","):
++                    defs.setdefault(t.strip(), []).append(am.group("rhs") if "," not in am.group("lhs") else "<multi-target>")
++        mapping: dict[str, str] = {}
++        for f, a in zip(formals, args):
++            if a in defs and len(defs[a]) == 1 and defs[a][0] != "<multi-target>":
++                a = defs[a][0]
++            mapping[f] = f"({a.strip()})"
++        out: dict[str, set[str]] = {}
++        for atom in method_atoms(src, callee):
++            if atom.kind == "range" and atom.clause == "requires" and atom.count is not None and atom.formal in mapping:
++                out.setdefault(norm_viper(_strip_wrap(mapping[atom.formal])), set()).add(norm_viper(_substitute(atom.count, mapping)))
++        return out
++    return {}
++
++
+ def classify_quantified_lines(src: Source, decls: list[Decl]) -> QuantifiedLines:
+     """Item 11's lines: a clause or statement of a method that holds a user quantifier (`forall q<j>`), and in an `f__wf` method every one
+     that holds a user binder (`q<j>`, `s<j>`) or a ghost application.  Lines of the older shapes (`forall k`) are not here."""
+@@ -9892,7 +9932,10 @@
+                 for atom in method_atoms(src, d):
+                     if atom.kind == "range" and atom.count is not None:
+                         site.setdefault(atom.formal, set()).add(atom.count)
+-                why = app_guard_quantifier_problem(code, code, pfs, site, kind == "invariant")
++                call_site = call_row_site_counts(src, d, lineno, decls) if kind == "assert" else {}
++                for ptr, counts in call_site.items():
++                    site.setdefault(ptr, set()).update(counts)
++                why = app_guard_quantifier_problem(code, code, pfs, site, kind in ("invariant", "requires") or bool(call_site), bool(call_site))
+                 out.verdicts[lineno] = (why is None, "" if why is None else f"{Q11}: {why}", False)
+             elif USER_QUANT_RE.search(code):
+                 if kind not in ("requires", "ensures", "invariant", "assert"):

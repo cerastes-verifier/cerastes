@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 8.60s:
+  [0] Assert might fail. Assertion p_q__1 != null && (p_q__1 == null || p_q__1 == loc(block_of(p_q__1), offset_of(p_q__1)) && 0 <= offset_of(p_q__1) && offset_of(p_q__1) <= len(block_of(p_q__1))) && 0 <= 1 && offset_of(p_q__1) + 1 <= len(block_of(p_q__1)) && (p_p__0 == loc(block_of(p_q__1), offset_of(p_q__1) + 1) ? 1 : 0) != 0 && (p_p__0 != null && (p_p__0 == null || p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0)) && 0 <= offset_of(p_p__0) && offset_of(p_p__0) <= len(block_of(p_p__0))) && 0 <= p_n__2 && offset_of(p_p__0) + p_n__2 <= len(block_of(p_p__0))) && (3 <= p_n__2 ? 1 : 0) != 0 && (p_n__2 <= 100 ? 1 : 0) != 0 && (forall q0: Int :: { hvq_f_w_r3__0__p_p__0_pre(q0) } -2147483648 <= q0 - offset_of(p_p__0) && q0 - offset_of(p_p__0) <= 2147483647 ==> (!(((0 <= q0 - offset_of(p_p__0) ? 1 : 0) != 0 && (q0 - offset_of(p_p__0) < p_n__2 ? 1 : 0) != 0 ? 1 : 0) != 0) ? 1 : 0) != 0 || hvq_f_w_r3__0__p_p__0_pre(q0) < 100) ==> !(hv_e0_pre + 1 < -2147483648 || 2147483647 < hv_e0_pre + 1) might not hold. (r3_orig.vpr@206.10--206.1088)
+
+rc=1

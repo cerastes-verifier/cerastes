@@ -1,0 +1,91 @@
+2972c2972
+<                     ? "a row of an array of arrays used as a pointer in a contract (its elements are read by index, `a[i][j]`; a row as the base of a range: M4.5e2, decision 0064 item 1)"
+---
+>                     ? "a row of an array of arrays used as a pointer in a contract (its elements are read by index, `a[i][j]`; a row as the base of a range: M8, decisions 0064 item 1 and 0065 item 1)"
+3102c3102
+<                        "an index that reads memory in a contract (M4.5e2, decision 0060 item 1)");
+---
+>                        "an index that reads memory in a contract (M8, decisions 0060 item 1 and 0065 item 1)");
+14267,14269c14267,14273
+<     // An offset that is a negative constant (`-1`, written or as the unary minus of a constant): refused at its C line in an atom's base and in a quantifier's or a `pure`
+<     // application's pointer argument (record 0065 item 1, question 512: `p - k`'s home); the value form `result == p + -1` and a symbolic `k` are not this test's.
+<     static bool negative_constant_offset(const Expr* k)
+---
+>     // The value the front end gives an integer expression in an offset, as a decimal, when it gives one (record 0065 item 1, question 512).  The front end folds a literal, an
+>     // enumerator, a `const` or `constexpr` object, `sizeof` and a sign of a literal (`-1`, `-(1)`, `+(-1)`, `(int)-1`), and the conversions of such a value: each reaches us as a
+>     // `Const`, a `Unary` `Neg` or `Plus` of one, or a `Convert` of one (the front end keeps the operators and operands of `0 - 1`, `-1 + 0`, `~0`, `1 ? -1 : 0` and the like
+>     // unfolded in an attribute argument, probe n2 of build/e2s3-neg: for those it gives no value, and this function gives none: it is not an evaluator).  A conversion passes
+>     // the value of its operand through, also when the value does not fit the target (`(unsigned)-1`, `-1u`): such an offset is refused too, failing closed (no program wants
+>     // one).
+>     static bool front_end_integer_value(const Expr* k, std::string& value, int depth = 0)
+14271,14275c14275
+<         while (k != nullptr && k->kind == Expr::Kind::Convert && !k->explicit_cast)
+<         {
+<             k = k->a;
+<         }
+<         if (k == nullptr)
+---
+>         if (k == nullptr || depth > 8 || !k->type.is_int())
+14279,14283c14279
+<         if (k->kind == Expr::Kind::Const)
+<         {
+<             return !k->value.empty() && k->value[0U] == '-';
+<         }
+<         if (k->kind == Expr::Kind::Unary && k->uop == vir::UnaryOp::Neg)
+---
+>         switch (k->kind)
+14285,14290c14281,14301
+<             const Expr* o {k->a};
+<             while (o != nullptr && o->kind == Expr::Kind::Convert && !o->explicit_cast)
+<             {
+<                 o = o->a;
+<             }
+<             return o != nullptr && o->kind == Expr::Kind::Const && o->value != "0";
+---
+>             case Expr::Kind::Const:
+>                 value = k->value;
+>                 return vir::dec::valid(value);
+>             case Expr::Kind::Unary:
+>                 if (k->uop != vir::UnaryOp::Neg && k->uop != vir::UnaryOp::Plus)
+>                 {
+>                     return false;
+>                 }
+>                 if (!front_end_integer_value(k->a, value, depth + 1))
+>                 {
+>                     return false;
+>                 }
+>                 if (k->uop == vir::UnaryOp::Neg)
+>                 {
+>                     value = vir::dec::neg(value);
+>                 }
+>                 return true;
+>             case Expr::Kind::Convert:
+>                 return front_end_integer_value(k->a, value, depth + 1);
+>             default:
+>                 return false;
+14292c14303,14310
+<         return false;
+---
+>     }
+>     // An offset whose value the front end gives and is negative (`-1`, `QM`, `cm`, `(long)-1`, `-(1)`): refused at its C line in an atom's base and in a quantifier's or a `pure`
+>     // application's pointer argument (record 0065 item 1, question 512: `p - k`'s home); the value form `result == p + -1` and a symbolic `k` are not this test's.  An offset
+>     // that is a negative constant by an operator the front end left unfolded (`0 - 1`) is not seen here: the lowering's `0 <= k` row has it (report 12, section 1).
+>     static bool negative_constant_offset(const Expr* k)
+>     {
+>         std::string v;
+>         return front_end_integer_value(k, v) && vir::dec::negative(v);
+15091c15109
+<                     "\" of a place other than `*P` of a pointer variable or of a pointer read from one, or a member of one (an atom on one element: M4.5e2, decision 0060 item 1)");
+---
+>                     "\" of a place other than `*P` of a pointer variable or of a pointer read from one, or a member of one (an atom on one element of a global, a member, a loaded pointer or the result: M8, decisions 0060 item 1 and 0065 item 1)");
+17111c17129,17130
+<                         // record 0065 item 8 (question 495, unsound if missed): the partner has the same count AND the same offset (an absent offset is zero)
+---
+>                         // record 0065 item 8 (question 495, unsound if missed): the partner has the same count AND the same offset (an absent offset is zero); item 9
+>                         // (question 511): an element atom and a written range are never partners, whatever their counts' types (`owns(p[i])` against `owns_range(&p[i], 1L)`)
+17113c17132,17134
+<                             vir::same_pure_expr(*o->atom->b, *st.atom->b) && vir::same_range_offset(*o->atom, *st.atom))
+---
+>                             vir::same_pure_expr(*o->atom->b, *st.atom->b) &&
+>                             vir::same_range_offset(*o->atom, *st.atom) &&
+>                             atom_element_.count(o->atom) == atom_element_.count(st.atom))

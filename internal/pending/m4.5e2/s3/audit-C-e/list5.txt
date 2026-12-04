@@ -1,0 +1,13 @@
+d/d01_unnamed_amp_chk.c
+d/d02_unnamed_amp_con.c
+d/d03_unnamed_row_chk.c
+d/d04_unnamed_member_elem_chk.c
+d/d05_unnamed_row0_chk.c
+d/d06_named_row_chk.c
+d/d07_unnamed_ptr_elem_con.c
+v/v1_elem_owns.c
+v/v2_elem_reads_star.c
+v/v3_range.c
+v/v4_enum.cpp
+v/v5_elem_marker.c
+v/v6_elem_cpp.cpp

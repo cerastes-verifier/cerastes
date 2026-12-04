@@ -1,0 +1,10 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e30_ptr_var_row.c", line 5: warning #550-D: variable "q" was set but never used
+  int ok(void)  { int a[4] = {9, 1, 2, 3}; int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; const int *q = m[1]; CERASTES_CHECK(mu(a, q, 3) == -1); return a[0] + m[0][0]; }
+                                                                                            ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e30_ptr_var_row.c", line 6: warning #550-D: variable "q" was set but never used
+  int bad(void)  { int a[4] = {9, 1, 2, 3}; int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; const int *q = m[1]; CERASTES_CHECK(mu(a, q, 3) == 9); /*W L6*/ return a[0] + m[0][0]; }
+                                                                                             ^
+
+cerastes: error: Silicon did not finish within 2 seconds (--timeout)
+rc=3

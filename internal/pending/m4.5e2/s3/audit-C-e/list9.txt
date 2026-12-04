@@ -1,0 +1,6 @@
+d/d08_unnamed_rowparam_con.c
+d/d09_unnamed_row3d_chk.c
+d/d10_unnamed_row_wrong_chk.c
+d/d11_unnamed_row_noquant_chk.c
+d/d12_unnamed_global_row_chk.c
+d/d13_unnamed_row_inv.c

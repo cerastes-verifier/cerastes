@@ -1,0 +1,305 @@
+file | mode | C-c (j42) | C-d (j43) | now (j44) | same output as C-d | diagnostics now
+b1_apply_contract.c | c23 | 1 | - | 1 | - | L7 postcondition; L8 postcondition; L10 postcondition; L12 postcondition; L13 permission; L15 permission; L17 permission; L20 permission; L22 permission; L24 null-dereference; L24 out-of-bounds; L24 permission; L25 lifetime; L27 check; L31 check; L34 precondition; L35 precondition
+b1_apply_contract.c | c++20 | 1 | - | 1 | - | L7 postcondition; L8 postcondition; L10 postcondition; L12 postcondition; L13 permission; L15 permission; L17 permission; L20 permission; L22 permission; L24 null-dereference; L24 out-of-bounds; L24 permission; L25 lifetime; L27 check; L31 check; L34 precondition; L35 precondition
+b2_apply_check.c | c23 | 1 | - | 1 | - | L6 check; L8 check; L10 precondition; L12 precondition; L14 out-of-bounds; L17 uninitialized; L22 check; L25 permission; L28 permission; L28 precondition; L31 lifetime; L31 null-dereference; L34 precondition
+b2_apply_check.c | c++20 | 1 | - | 1 | - | L6 check; L8 check; L10 precondition; L12 precondition; L14 out-of-bounds; L17 uninitialized; L22 check; L25 permission; L28 permission; L28 precondition; L31 lifetime; L31 null-dereference; L34 precondition
+b3_apply_inv.c | c23 | 3 | - | 3 | - | 
+b3_apply_inv.c | c++20 | 143 | - | 3 | - | 
+b3o_n_ok1.c | c23 | 0 | - | 0 | - | verified
+b3o_n_ok1.c | c++20 | - | - | 0 | - | verified
+b3o_n_ok2.c | c23 | 0 | - | 0 | - | verified
+b3o_n_ok2.c | c++20 | - | - | 0 | - | verified
+b3s_n_entry.c | c23 | 1 | - | 1 | - | L6 invariant-entry
+b3s_n_entry.c | c++20 | 1 | - | 1 | - | L6 invariant-entry
+b3s_n_ok.c | c23 | 3 | - | 3 | - | 
+b3s_n_ok.c | c++20 | 3 | - | 3 | - | 
+b3s_n_past.c | c23 | 1 | - | 1 | - | L6 permission
+b3s_n_past.c | c++20 | 1 | - | 1 | - | L6 permission
+b3s_n_uninit.c | c23 | 1 | - | 1 | - | L6 uninitialized
+b3s_n_uninit.c | c++20 | 1 | - | 1 | - | L6 uninitialized
+b3s_n_uninit_ok.c | c23 | 0 | - | 0 | - | verified
+b3s_n_uninit_ok.c | c++20 | 0 | - | 0 | - | verified
+b3s_n_w0_ok.c | c23 | 3 | - | 3 | - | 
+b3s_n_w0_ok.c | c++20 | 3 | - | 3 | - | 
+b3s_n_w1.c | c23 | 1 | - | 1 | - | L6 invariant-preserved
+b3s_n_w1.c | c++20 | 1 | - | 1 | - | L6 invariant-preserved
+b3s_n_w3.c | c23 | 1 | - | 1 | - | L6 invariant-preserved
+b3s_n_w3.c | c++20 | 1 | - | 1 | - | L6 invariant-preserved
+b3s_p_below.c | c23 | 1 | - | 1 | - | L7 permission
+b3s_p_below.c | c++20 | 1 | - | 1 | - | L7 permission
+b3s_p_ok.c | c23 | 0 | - | 0 | - | verified
+b3s_p_ok.c | c++20 | 0 | - | 0 | - | verified
+b3s_p_past.c | c23 | 1 | - | 1 | - | L7 permission
+b3s_p_past.c | c++20 | 1 | - | 1 | - | L7 permission
+b3s_p_write.c | c23 | 1 | - | 1 | - | L7 invariant-preserved
+b3s_p_write.c | c++20 | 1 | - | 1 | - | L7 invariant-preserved
+b3s_p_write0_ok.c | c23 | 0 | - | 0 | - | verified
+b3s_p_write0_ok.c | c++20 | 0 | - | 0 | - | verified
+b3z_n_ok.c | c23 | 3 | - | 3 | - | 
+b3z_n_ok.c | c++20 | - | - | 3 | - | 
+b4_apply_quant.c | c23 | 1 | - | 2 | - | L5 NEW; L6 NEW; L8 NEW; L10 NEW; L11 NEW; L12 NEW; L14 NEW; L16 NEW; L18 NEW; L21 NEW
+b4_apply_quant.c | c++20 | 1 | - | 2 | - | L5 NEW; L6 NEW; L8 NEW; L10 NEW; L11 NEW; L12 NEW; L14 NEW; L16 NEW; L18 NEW; L21 NEW
+b5a.c | c23 | 3 | 2 | 2 | DIFF | L5 NEW
+b5a.c | c++20 | 3 | 2 | 2 | DIFF | L5 NEW
+b5b.c | c23 | 3 | 2 | 2 | DIFF | L5 NEW
+b5b.c | c++20 | 3 | 2 | 2 | DIFF | L5 NEW
+b5c.c | c23 | 3 | - | 3 | - | L3 an internal inconsistency: a read the bound variable does not index in
+b5c.c | c++20 | 3 | - | 3 | - | L3 an internal inconsistency: a read the bound variable does not index in
+b5d.c | c23 | 3 | 2 | 2 | DIFF | L6 NEW
+b5d.c | c++20 | 3 | 2 | 2 | DIFF | L6 NEW
+b5e.c | c23 | 0 | 0 | 0 | same | verified
+b5e.c | c++20 | 0 | 0 | 0 | same | verified
+b5f.c | c23 | 1 | 1 | 2 | DIFF | L5 NEW; L6 NEW
+b5f.c | c++20 | 1 | 1 | 2 | DIFF | L5 NEW; L6 NEW
+b6a.c | c23 | 1 | - | 1 | - | L7 precondition
+b6a.c | c++20 | 1 | - | 1 | - | L7 precondition
+b6b.c | c23 | 1 | - | 2 | - | L5 NEW
+b6b.c | c++20 | 1 | - | 2 | - | L5 NEW
+b6c.c | c23 | 1 | - | 2 | - | L5 NEW
+b6c.c | c++20 | 1 | - | 2 | - | L5 NEW
+x01a_nested_body_contract.c | c23 | - | 0 | 0 | same | verified
+x01a_nested_body_contract.c | c++20 | - | 0 | 0 | same | verified
+x01b_nested_requires_contract.c | c23 | - | 2 | 2 | same | L5 a value clause that reads memory in the `requires` of the `pure` funct; L6 an `ensures` `reads_range(p, n)` with no "reads_range" of that paramet
+x01b_nested_requires_contract.c | c++20 | - | 2 | 2 | same | L5 a value clause that reads memory in the `requires` of the `pure` funct; L6 an `ensures` `reads_range(p, n)` with no "reads_range" of that paramet
+x01c_nested_requires_check.c | c23 | - | 2 | 2 | same | L5 a value clause that reads memory in the `requires` of the `pure` funct
+x01c_nested_requires_check.c | c++20 | - | 2 | 2 | same | L5 a value clause that reads memory in the `requires` of the `pure` funct
+x01d_nested_requires_inv.c | c23 | - | 2 | 2 | same | L5 a value clause that reads memory in the `requires` of the `pure` funct
+x01d_nested_requires_inv.c | c++20 | - | 2 | 2 | same | L5 a value clause that reads memory in the `requires` of the `pure` funct
+x01e_nested_body_check.c | c23 | - | 1 | 1 | same | L7 check
+x01e_nested_body_check.c | c++20 | - | 1 | 1 | same | L7 check
+x01f_nested_requires_bare.c | c23 | - | 2 | 2 | same | L5 a value clause that reads memory in the `requires` of the `pure` funct; L6 an `ensures` `reads_range(p, n)` with no "reads_range" of that paramet
+x01f_nested_requires_bare.c | c++20 | - | 2 | 2 | same | L5 a value clause that reads memory in the `requires` of the `pure` funct; L6 an `ensures` `reads_range(p, n)` with no "reads_range" of that paramet
+x01g_nested_requires_three.c | c23 | - | 2 | 2 | same | L5 a value clause that reads memory in the `requires` of the `pure` funct
+x01g_nested_requires_three.c | c++20 | - | 2 | 2 | same | L5 a value clause that reads memory in the `requires` of the `pure` funct
+x01h_nested_requires_noread.c | c23 | - | 2 | 2 | same | L5 a value clause that reads memory in the `requires` of the `pure` funct; L6 an `ensures` `reads_range(p, n)` with no "reads_range" of that paramet
+x01h_nested_requires_noread.c | c++20 | - | 2 | 2 | same | L5 a value clause that reads memory in the `requires` of the `pure` funct; L6 an `ensures` `reads_range(p, n)` with no "reads_range" of that paramet
+x01i_nested_requires_noatoms.c | c23 | - | 0 | 0 | same | verified
+x01i_nested_requires_noatoms.c | c++20 | - | 0 | 0 | same | verified
+x02a_ensures_clause.c | c23 | - | 0 | 2 | DIFF | L6 NEW
+x02a_ensures_clause.c | c++20 | - | 0 | 2 | DIFF | L6 NEW
+x02b_ensures_clause_bare.c | c23 | - | 0 | 0 | same | verified
+x02b_ensures_clause_bare.c | c++20 | - | 0 | 0 | same | verified
+x02c_ensures_clause_check.c | c23 | - | 0 | 2 | DIFF | L6 NEW
+x02c_ensures_clause_check.c | c++20 | - | 0 | 2 | DIFF | L6 NEW
+x02d_ensures_clause_vac.c | c23 | - | 1 | 2 | DIFF | L6 NEW
+x02d_ensures_clause_vac.c | c++20 | - | 1 | 2 | DIFF | L6 NEW
+x02e_ensures_clause_wrongpre.c | c23 | - | 1 | 2 | DIFF | L6 NEW
+x02e_ensures_clause_wrongpre.c | c++20 | - | 1 | 2 | DIFF | L6 NEW
+x02f_ensures_clause_check_wrong.c | c23 | - | 1 | 2 | DIFF | L6 NEW; L7 NEW
+x02f_ensures_clause_check_wrong.c | c++20 | - | 1 | 2 | DIFF | L6 NEW; L7 NEW
+x03a_or_right.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x03a_or_right.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x03b_cond.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x03b_cond.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x03c_second_clause.c | c23 | - | 2 | 2 | DIFF | L6 NEW
+x03c_second_clause.c | c++20 | - | 2 | 2 | DIFF | L6 NEW
+x04a_star.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x04a_star.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x04b_zero_plus_zero.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x04b_zero_plus_zero.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x04c_i_minus_i.c | c23 | - | 2 | 2 | same | L4 an index that names the bound variable in another form than `i`, `i + ; L5 an index that names the bound variable in another form than `i`, `i + 
+x04c_i_minus_i.c | c++20 | - | 2 | 2 | same | L4 an index that names the bound variable in another form than `i`, `i + ; L5 an index that names the bound variable in another form than `i`, `i + 
+x04d_n_minus_1.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x04d_n_minus_1.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x04e_i_times_0.c | c23 | - | 2 | 2 | same | L4 an index that names the bound variable in another form than `i`, `i + ; L5 an index that names the bound variable in another form than `i`, `i + 
+x04e_i_times_0.c | c++20 | - | 2 | 2 | same | L4 an index that names the bound variable in another form than `i`, `i + ; L5 an index that names the bound variable in another form than `i`, `i + 
+x04f_cond_index.c | c23 | - | 2 | 2 | same | L4 an index that names the bound variable in another form than `i`, `i + ; L5 an index that names the bound variable in another form than `i`, `i + 
+x04f_cond_index.c | c++20 | - | 2 | 2 | same | L4 an index that names the bound variable in another form than `i`, `i + ; L5 an index that names the bound variable in another form than `i`, `i + 
+x04g_paren_star.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x04g_paren_star.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x04h_star_plus.c | c23 | - | 2 | 2 | same | L4 an element read through pointer arithmetic, `*(p + i)`, in a `pure` fu; L5 an element read through pointer arithmetic, `*(p + i)`, in a `pure` fu
+x04h_star_plus.c | c++20 | - | 2 | 2 | same | L4 an element read through pointer arithmetic, `*(p + i)`, in a `pure` fu; L5 an element read through pointer arithmetic, `*(p + i)`, in a `pure` fu
+x04i_idx_i_plus_0.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x04i_idx_i_plus_0.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x05a_amp.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x05a_amp.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x05b_c_plus_p.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x05b_c_plus_p.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x05c_plus_zero.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x05c_plus_zero.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x05d_amp_zero.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x05d_amp_zero.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x05e_amp_star.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x05e_amp_star.c | c++20 | - | 2 | 2 | same | L5 a pointer argument of "minfirst", which reads through it, that is the 
+x05f_paren.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x05f_paren.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x05g_cast.c | c23 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a quantifier or
+x05g_cast.c | c++20 | - | 2 | 2 | same | L5 pointer arithmetic, `p + i` in the pointer argument of a quantifier or
+x05h_amp_star_p.c | c23 | - | 0 | 0 | same | verified
+x05h_amp_star_p.c | c++20 | - | 2 | 2 | same | L5 a pointer argument of "minfirst", which reads through it, that is the 
+x05i_amp_paren_idx.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x05i_amp_paren_idx.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x05j_plus_char.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x05j_plus_char.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x05k_plus_sizeof.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x05k_plus_sizeof.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x05l_plus_1u.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x05l_plus_1u.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x05m_global_check.c | c23 | - | 2 | 2 | DIFF | L6 NEW
+x05m_global_check.c | c++20 | - | 2 | 2 | DIFF | L6 NEW
+x05n_global_check_amp.c | c23 | - | 2 | 2 | DIFF | L6 NEW
+x05n_global_check_amp.c | c++20 | - | 2 | 2 | DIFF | L6 NEW
+x05o_static_local_check.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x05o_static_local_check.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x05p_param_check.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x05p_param_check.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x05q_local_ptr_check.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x05q_local_ptr_check.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x05r_inv_param.c | c23 | - | 2 | 2 | DIFF | L6 NEW
+x05r_inv_param.c | c++20 | - | 2 | 2 | DIFF | L6 NEW
+x05s_do_once_inv.c | c23 | - | 2 | 2 | DIFF | L6 NEW
+x05s_do_once_inv.c | c++20 | - | 2 | 2 | DIFF | L6 NEW
+x05t_ensures_pos.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x05t_ensures_pos.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x05u_under_binder.c | c23 | - | 2 | 2 | same | L6 a call to "minfirst" is not allowed in an annotation: only "cerastes::
+x05u_under_binder.c | c++20 | - | 2 | 2 | same | L6 a call to "minfirst" is not allowed in an annotation: only "cerastes::
+x05v_written_quant.c | c23 | - | 2 | 2 | same | L3 a read the bound variable does not index (`*a` or `a[c]`), under a qua
+x05v_written_quant.c | c++20 | - | 2 | 2 | same | L3 a read the bound variable does not index (`*a` or `a[c]`), under a qua
+x05w_pure_def_offset.c | c23 | - | 2 | 2 | same | L4 pointer arithmetic, `p + i` in a `pure` function's own `requires` or `; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of that paramet
+x05w_pure_def_offset.c | c++20 | - | 2 | 2 | same | L4 pointer arithmetic, `p + i` in a `pure` function's own `requires` or `; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of that paramet
+x06a_clause_nonconst_param.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x06a_clause_nonconst_param.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x06b_clause_cast.c | c23 | - | 2 | 2 | same | L4 a conversion in a contract that adds or drops a qualifier of the point; L5 a conversion in a contract that adds or drops a qualifier of the point
+x06b_clause_cast.c | c++20 | - | 2 | 2 | same | L4 a conversion in a contract that adds or drops a qualifier of the point; L5 a conversion in a contract that adds or drops a qualifier of the point
+x06c_clause_paren.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x06c_clause_paren.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x06d_clause_same_width.c | c23 | - | 2 | 2 | same | L4 a conversion to or from a pointer type is not supported by "cerastes v; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of that paramet
+x06d_clause_same_width.c | c++20 | - | 2 | 2 | same | L4 a conversion to or from a pointer type is not supported by "cerastes v; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of that paramet
+x06e_clause_amp_star.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x06e_clause_amp_star.c | c++20 | - | 2 | 2 | same | L4 a pointer argument of a quantifier that is the address of a cell, `&x`; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of that paramet
+x06f_clause_amp_zero.c | c23 | - | 2 | 2 | same | L4 the address of an element, `&p[e]`, in a `pure` function's own `requir; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of that paramet
+x06f_clause_amp_zero.c | c++20 | - | 2 | 2 | same | L4 the address of an element, `&p[e]`, in a `pure` function's own `requir; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of that paramet
+x07a_two_ok.c | c23 | - | 3 | 2 | DIFF | L5 NEW
+x07a_two_ok.c | c++20 | - | 3 | 2 | DIFF | L5 NEW
+x07b_two_wrong.c | c23 | - | 3 | 2 | DIFF | L5 NEW; L6 NEW; L7 NEW
+x07b_two_wrong.c | c++20 | - | 3 | 2 | DIFF | L5 NEW; L6 NEW; L7 NEW
+x07c_two_refused.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x07c_two_refused.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x07d_same_root_ok.c | c23 | - | 3 | 2 | DIFF | L5 NEW
+x07d_same_root_ok.c | c++20 | - | 3 | 2 | DIFF | L5 NEW
+x07e_same_root_wrong.c | c23 | - | 3 | 2 | DIFF | L5 NEW; L6 NEW
+x07e_same_root_wrong.c | c++20 | - | 3 | 2 | DIFF | L5 NEW; L6 NEW
+x07f_same_root_contract_ok.c | c23 | - | 0 | 2 | DIFF | L6 NEW
+x07f_same_root_contract_ok.c | c++20 | - | 0 | 2 | DIFF | L6 NEW
+x07g_same_root_contract_wrong.c | c23 | - | 1 | 2 | DIFF | L6 NEW
+x07g_same_root_contract_wrong.c | c++20 | - | 1 | 2 | DIFF | L6 NEW
+x07h_swapped_refused.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x07h_swapped_refused.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x07i_swapped_ok.c | c23 | - | 3 | 2 | DIFF | L5 NEW
+x07i_swapped_ok.c | c++20 | - | 3 | 2 | DIFF | L5 NEW
+x07j_swapped_wrong.c | c23 | - | 3 | 2 | DIFF | L5 NEW; L6 NEW
+x07j_swapped_wrong.c | c++20 | - | 3 | 2 | DIFF | L5 NEW; L6 NEW
+x07k_same_formal_twice.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x07k_same_formal_twice.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x07l_same_formal_twice_bare.c | c23 | - | 0 | 0 | same | verified
+x07l_same_formal_twice_bare.c | c++20 | - | 0 | 0 | same | verified
+x07m_both_offset_indexed.c | c23 | - | 1 | 2 | DIFF | L5 NEW; L6 NEW
+x07m_both_offset_indexed.c | c++20 | - | 1 | 2 | DIFF | L5 NEW; L6 NEW
+x07n_bare_bare_check.c | c23 | - | 3 | 3 | same | L3 an internal inconsistency: a read the bound variable does not index in
+x07n_bare_bare_check.c | c++20 | - | 3 | 3 | same | L3 an internal inconsistency: a read the bound variable does not index in
+x07o_inv_ok.c | c23 | - | 0 | 2 | DIFF | L6 NEW
+x07o_inv_ok.c | c++20 | - | 0 | 2 | DIFF | L6 NEW
+x07p_inv_wrong_entry.c | c23 | - | 1 | 2 | DIFF | L6 NEW
+x07p_inv_wrong_entry.c | c++20 | - | 1 | 2 | DIFF | L6 NEW
+x07q_inv_wrong_last.c | c23 | - | 1 | 2 | DIFF | L6 NEW
+x07q_inv_wrong_last.c | c++20 | - | 1 | 2 | DIFF | L6 NEW
+x07r_inv_bare_bare.c | c23 | - | 0 | 0 | same | verified
+x07r_inv_bare_bare.c | c++20 | - | 0 | 0 | same | verified
+x07s_inv_write_b0.c | c23 | - | 1 | 2 | DIFF | L6 NEW
+x07s_inv_write_b0.c | c++20 | - | 1 | 2 | DIFF | L6 NEW
+x07t_contract_two_roots_ok.c | c23 | - | 0 | 2 | DIFF | L6 NEW
+x07t_contract_two_roots_ok.c | c++20 | - | 0 | 2 | DIFF | L6 NEW
+x07u_contract_two_roots_wrong.c | c23 | - | 1 | 2 | DIFF | L6 NEW; L7 NEW
+x07u_contract_two_roots_wrong.c | c++20 | - | 1 | 2 | DIFF | L6 NEW; L7 NEW
+x07v_contract_two_roots_caller.c | c23 | - | 1 | 2 | DIFF | L6 NEW; L6 NEW
+x07v_contract_two_roots_caller.c | c++20 | - | 1 | 2 | DIFF | L6 NEW; L6 NEW
+x07w_do_once_inv.c | c23 | - | 3 | 2 | DIFF | L6 NEW
+x07w_do_once_inv.c | c++20 | - | 3 | 2 | DIFF | L6 NEW
+x07x_do_once_inv_bare.c | c23 | - | 3 | 3 | same | L3 an internal inconsistency: a read the bound variable does not index in
+x07x_do_once_inv_bare.c | c++20 | - | 3 | 3 | same | L3 an internal inconsistency: a read the bound variable does not index in
+x07y_check_param.c | c23 | - | 3 | 2 | DIFF | L5 NEW
+x07y_check_param.c | c++20 | - | 3 | 2 | DIFF | L5 NEW
+x08a_val_check_ok.c | c23 | - | 0 | 2 | DIFF | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x08a_val_check_ok.c | c++20 | - | 0 | 2 | DIFF | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x08b_val_check_wrong.c | c23 | - | 1 | 2 | DIFF | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x08b_val_check_wrong.c | c++20 | - | 1 | 2 | DIFF | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x08c_valn_check.c | c23 | - | 1 | 2 | DIFF | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x08c_valn_check.c | c++20 | - | 1 | 2 | DIFF | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x08d_val_inv.c | c23 | - | 1 | 2 | DIFF | L6 NEW; L9 NEW
+x08d_val_inv.c | c++20 | - | 1 | 2 | DIFF | L6 NEW; L9 NEW
+x08e_val_contract.c | c23 | - | 1 | 2 | DIFF | L6 NEW; L7 NEW; L8 NEW; L9 NEW
+x08e_val_contract.c | c++20 | - | 1 | 2 | DIFF | L6 NEW; L7 NEW; L8 NEW; L9 NEW
+x08f_val_contract_alias.c | c23 | - | 1 | 2 | DIFF | L6 NEW; L7 NEW
+x08f_val_contract_alias.c | c++20 | - | 1 | 2 | DIFF | L6 NEW; L7 NEW
+x08g_val_null.c | c23 | - | 0 | 2 | DIFF | L6 NEW; L7 NEW
+x08g_val_null.c | c++20 | - | 0 | 2 | DIFF | L6 NEW; L7 NEW
+x08h_val_null_past.c | c23 | - | 1 | 2 | DIFF | L6 NEW
+x08h_val_null_past.c | c++20 | - | 1 | 2 | DIFF | L6 NEW
+x09a_call_local_ok.c | c23 | - | 0 | 0 | same | verified
+x09a_call_local_ok.c | c++20 | - | 0 | 0 | same | verified
+x09b_call_local_wrong.c | c23 | - | 1 | 1 | same | L7 precondition; L8 check
+x09b_call_local_wrong.c | c++20 | - | 1 | 1 | same | L7 precondition; L8 check
+x09c_call_param.c | c23 | - | 1 | 1 | same | L8 precondition
+x09c_call_param.c | c++20 | - | 1 | 1 | same | L8 precondition
+x09d_call_apply_ok.c | c23 | - | 0 | 0 | same | verified
+x09d_call_apply_ok.c | c++20 | - | 0 | 0 | same | verified
+x09e_call_apply_wrong.c | c23 | - | 1 | 1 | same | L7 precondition; L8 check
+x09e_call_apply_wrong.c | c++20 | - | 1 | 1 | same | L7 precondition; L8 check
+x10a_sorted.c | c23 | - | 1 | 2 | DIFF | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x10a_sorted.c | c++20 | - | 1 | 2 | DIFF | L5 NEW; L6 NEW; L7 NEW; L8 NEW
+x11a_pp_first.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x11a_pp_first.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x11b_pp_star.c | c23 | - | 2 | 2 | DIFF | L5 NEW
+x11b_pp_star.c | c++20 | - | 2 | 2 | DIFF | L5 NEW
+x12a_cond_base.c | c23 | - | 2 | 2 | same | L4 an element of something other than a pointer parameter or a global arr
+x12a_cond_base.c | c++20 | - | 2 | 2 | same | L4 an element of something other than a pointer parameter or a global arr
+x12b_cond_base_star.c | c23 | - | 2 | 2 | same | L4 a place of a contract that is not reached from a pointer parameter, a 
+x12b_cond_base_star.c | c++20 | - | 2 | 2 | same | L4 a place of a contract that is not reached from a pointer parameter, a 
+x12c_cond_base_bare.c | c23 | - | 2 | 2 | same | L4 an element of something other than a pointer parameter or a global arr; L5 an element of something other than a pointer parameter or a global arr
+x12c_cond_base_bare.c | c++20 | - | 2 | 2 | same | L4 an element of something other than a pointer parameter or a global arr; L5 an element of something other than a pointer parameter or a global arr
+x12d_cond_base_indexed.c | c23 | - | 2 | 2 | same | L4 an element of something other than a pointer parameter or a global arr
+x12d_cond_base_indexed.c | c++20 | - | 2 | 2 | same | L4 an element of something other than a pointer parameter or a global arr
+x13a_obl_check.c | c23 | - | 1 | 2 | DIFF | L5 NEW; L6 NEW; L7 NEW
+x13a_obl_check.c | c++20 | - | 1 | 2 | DIFF | L5 NEW; L6 NEW; L7 NEW
+x13b_obl_contract.c | c23 | - | 1 | 2 | DIFF | L6 NEW; L7 NEW
+x13b_obl_contract.c | c++20 | - | 1 | 2 | DIFF | L6 NEW; L7 NEW
+x14a_only_unindexed.c | c23 | - | 2 | 2 | same | L4 a quantifier whose function reads no element at an index that names th; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of that paramet
+x14a_only_unindexed.c | c++20 | - | 2 | 2 | same | L4 a quantifier whose function reads no element at an index that names th; L5 an `ensures` `reads_range(p, n)` with no "reads_range" of that paramet
+x14b_no_reads.c | c23 | - | 2 | 2 | same | L4 a quantifier whose function reads no element at an index that names th; L5 an operand of this `||` is an unparenthesized `&&`, so the precedence 
+x14b_no_reads.c | c++20 | - | 2 | 2 | same | L4 a quantifier whose function reads no element at an index that names th; L5 an operand of this `||` is an unparenthesized `&&`, so the precedence 
+x14c_value_only.c | c23 | - | 2 | 2 | same | L4 a quantifier whose function reads no element at an index that names th
+x14c_value_only.c | c++20 | - | 2 | 2 | same | L4 a quantifier whose function reads no element at an index that names th
+x15a_bare.c | c23 | - | 0 | 0 | same | verified
+x15a_bare.c | c++20 | - | 0 | 0 | same | verified
+x15a_contract.c | c23 | - | 3 | 2 | DIFF | L7 NEW
+x15a_contract.c | c++20 | - | 3 | 2 | DIFF | L7 NEW
+x15a_inv.c | c23 | - | 3 | 2 | DIFF | L7 NEW
+x15a_inv.c | c++20 | - | 3 | 2 | DIFF | L7 NEW
+x15b_bare.c | c23 | - | 0 | 0 | same | verified
+x15b_bare.c | c++20 | - | 0 | 0 | same | verified
+x15b_contract.c | c23 | - | 3 | 2 | DIFF | L7 NEW
+x15b_contract.c | c++20 | - | 3 | 2 | DIFF | L7 NEW
+x15b_inv.c | c23 | - | 3 | 2 | DIFF | L7 NEW
+x15b_inv.c | c++20 | - | 3 | 2 | DIFF | L7 NEW
+x15c_bare.c | c23 | - | 0 | 0 | same | verified
+x15c_bare.c | c++20 | - | 0 | 0 | same | verified
+x15c_contract.c | c23 | - | 3 | 2 | DIFF | L7 NEW
+x15c_contract.c | c++20 | - | 3 | 2 | DIFF | L7 NEW
+x15c_inv.c | c23 | - | 3 | 2 | DIFF | L7 NEW
+x15c_inv.c | c++20 | - | 3 | 2 | DIFF | L7 NEW
+x15d_bare.c | c23 | - | 0 | 0 | same | verified
+x15d_bare.c | c++20 | - | 0 | 0 | same | verified
+x15d_contract.c | c23 | - | 3 | 2 | DIFF | L7 NEW
+x15d_contract.c | c++20 | - | 3 | 2 | DIFF | L7 NEW
+x15d_inv.c | c23 | - | 3 | 2 | DIFF | L7 NEW
+x15d_inv.c | c++20 | - | 3 | 2 | DIFF | L7 NEW
+x15e_written_quant.c | c23 | - | 2 | 2 | same | L3 a pointer argument at an offset (`p + c`, `&p[c]`) used as a value in 
+x15e_written_quant.c | c++20 | - | 2 | 2 | same | L3 a pointer argument at an offset (`p + c`, `&p[c]`) used as a value in 
+x15f_check.c | c23 | - | 3 | 2 | DIFF | L5 NEW
+x15f_check.c | c++20 | - | 3 | 2 | DIFF | L5 NEW
+x15g_offset_on_bare_side.c | c23 | - | 2 | 2 | DIFF | L6 NEW
+x15g_offset_on_bare_side.c | c++20 | - | 2 | 2 | DIFF | L6 NEW
+x15h_value_in_index_same_ptr.c | c23 | - | 3 | 2 | DIFF | L6 NEW
+x15h_value_in_index_same_ptr.c | c++20 | - | 3 | 2 | DIFF | L6 NEW
+x15i_inv_bare.c | c23 | - | 1 | 1 | same | L9 precondition
+x15i_inv_bare.c | c++20 | - | 1 | 1 | same | L9 precondition

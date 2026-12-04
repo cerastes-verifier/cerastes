@@ -1,0 +1,7 @@
+rej rc 0
+regen rc 0
+vprdiff rc 0
+status lines: 0
+26ec24b88 e2-edg44: e2-il42 with the encoder's offset operand (Task 4; not a session commit)
+1
+finished

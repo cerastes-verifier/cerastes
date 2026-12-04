@@ -1,0 +1,7 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/p/q14_no_offset_analog.c", line 5: error #cerastes-internal_inconsistency: an internal inconsistency: the pointer a quantified read subscripts is not a variable (a call binds it to a local) (the program was not checked; decision 0022 item 12)
+  int f(const int *p, const int *q, int n) CERASTES_REQUIRES(cerastes_reads_range(p, n) && cerastes_reads_range(q, n) && 3 <= n && n <= 4 && cerastes_forall(nonneg, p, n) && q == p && mn(q, n) >= 0) CERASTES_ENSURES(r, cerastes_reads_range(p, n) && cerastes_reads_range(q, n)) { (void)p; (void)q; (void)n; return 0; }
+                                                                                                                                                                                          ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/p/q14_no_offset_analog.c".
+cerastes: error: internal inconsistency in the encoder (the program was not checked)
+rc=3

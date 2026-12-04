@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 9.73s:
+  [0] The precondition of method f_kr__0 might not hold. There might be insufficient permission to access loc(member(loc(block_of(t__3), k), 0), 0).v_int (x3b1_low_mut2.vpr@260.3--260.48)
+
+rc=1

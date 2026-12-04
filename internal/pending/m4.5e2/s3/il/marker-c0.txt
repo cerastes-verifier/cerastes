@@ -1,0 +1,29 @@
+# marker experiment at C0b (session 3, question 516), run 2026-12-03 on the C0b tree + site_var guard; tools: build/m4.5e2/il/marker_run.sh, marker_apply.py; patch: marker.patch; raw: build/m4.5e2/il/m/marker-raw.txt
+lowering cases: 3742; holding a range atom: 866 (all with check_program accepting the marker program: check_refused=0 for all 866); lowering with NO internal error: 0
+SILENT CASES (range atom, no internal error): none
+
+sites that fired (cases):
+    866 site_root (a reader of the range atom's base)
+    866 range_atom_value
+    695 range_returns #1
+    366 call_atoms
+    366 call (the interval of a call beside an access)
+    338 contract_read (the framing interval)
+    179 range_places (the loop's range place)
+     78 pf_atom_quants
+     76 apply_conjuncts
+     73 apply_frame
+     34 range_returns #2
+     32 wf_keep_facts #2
+     32 wf_keep_facts #1
+     30 atom_returns #1
+     18 apply_check
+     17 apply_inv
+     12 wf_method #1
+      8 range_returns #3
+      7 wf_method #4
+      5 site_var (a reader of the range atom's base)
+      3 wf_method #2
+      2 wf_method #3
+
+never fired in any of the 866: atom_returns #2, atom_returns #3 (guarded by range_count; no case)

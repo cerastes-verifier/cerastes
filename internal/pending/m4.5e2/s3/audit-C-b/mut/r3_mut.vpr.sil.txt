@@ -1,0 +1,3 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon finished verification successfully in 12.38s.
+rc=0

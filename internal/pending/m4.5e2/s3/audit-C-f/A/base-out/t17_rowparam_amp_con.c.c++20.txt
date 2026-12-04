@@ -1,0 +1,10 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/t17_rowparam_amp_con.c", line 4: error #cerastes-pure_function: "mr" cannot be read as a pure function: a parameter has a type a contract cannot hold (decision 0062)
+  CERASTES_PURE int mr(const int *a, int (*u)[3], int n) CERASTES_REQUIRES(cerastes_reads_range(a, n) && 1 <= n && cerastes_forall(nonneg, a, n)) { return u != 0 ? a[0] : -1; }
+                    ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/t17_rowparam_amp_con.c", line 5: error #cerastes-unsupported_annotation: an `ensures` `reads_range(p, n)` with no "reads_range" of that parameter in the `requires` (a range nothing was taken for: M8, decision 0060 item 1) is not supported by "cerastes verify" (decision 0037)
+  int f(const int *p, int r[][3], int n) CERASTES_REQUIRES(cerastes_reads_range(p, n) && 3 <= n && cerastes_forall(nonneg, p, n) && mr(p, &r[1], n) == 9) CERASTES_ENSURES(x, cerastes_reads_range(p, n)) { (void)n; return r[0][0]; }
+                                                                                                                                                                                                  ^
+
+2 errors detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/t17_rowparam_amp_con.c".
+rc=2

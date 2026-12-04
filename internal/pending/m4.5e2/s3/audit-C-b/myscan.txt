@@ -1,0 +1,733 @@
+files with the marker 661 with a marked formal 660 with a call-bound marker 253 templates 732
+1605 ctr_argument_reads.vpr | requires |   requires (F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of
+1605 ctr_argument_reads.vpr | requires | lock_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F))))
+1566 e1e2a_guard_range_over_structures.vpr | requires | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_p_
+1001 ctr_argument_reads.vpr | assert | lock_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F)))))) && (N <= N))
+999 ctr_argument_reads.vpr | assert | N != null) && ((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of
+863 e1e2c1_call_forward.vpr | assert | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_p_
+632 ctr_argument_reads.vpr | ensures |   ensures (F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of
+632 ctr_argument_reads.vpr | ensures | lock_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F))))
+520 e1e2a_guard_range_over_structures.vpr | requires |   requires ((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of
+520 e1e2a_guard_range_over_structures.vpr | requires | lock_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F))))) && (((F != 
+505 e1e2c1_call_forward.vpr | ensures | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_p_
+488 e1e2a_guard_range_over_structures.vpr | requires |   requires ((F != null) && (offset_of(F) < len(block_of(F)))) ==> (len(member(p_
+482 e1e2c1_call_forward.vpr | requires | fset_of(F) <= len(block_of(F))))) && (((F != null) && (offset_of(F) < len(block_of(F)))) ==> ((len(member(p
+455 e1e2c1_call_forward.vpr | ensures |   ensures ((F != null) && (offset_of(F) < len(block_of(F)))) ==> (len(member(p_
+382 e1e2c1_call_forward.vpr | assert |  != null) && (((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of
+382 e1e2c1_call_forward.vpr | assert | lock_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F))))) && (((F != 
+363 e1e2c1_call_forward.vpr | assert | fset_of(F) <= len(block_of(F))))) && (((F != null) && (offset_of(F) < len(block_of(F)))) ==> ((len(member(p
+343 ctr_argument_reads.vpr | assert | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_a_
+285 e1e2c1_loop_assigned_param_other_range.vpr | requires | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_q_
+270 e1e2a_guard_range_over_structures_in_a_call.vpr | assert | == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F))
+255 ctr_argument_reads.vpr | requires | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_a_
+184 e1e2c1_elem_call_fails.vpr | assert | N) <= offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))) && (offset_of(parent_of(blo
+168 e1e2c1_elem_call_fails.vpr | assert | ))) && (offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)))) < ((offset_of(F) + N
+166 e1e2e_matrix_row_call_beside_a_cell_of_the_row_fail.vpr | assert | (((F != null) && ((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(t
+152 e1e2e_matrix_row_call_beside_a_cell_of_the_row_fail.vpr | assert |  loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F)))))) && (N <= v)) &
+121 e1e2c1_elem_call_fails.vpr | assert | t_of(F) + N) + v))) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(p_p_
+120 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | assert | F))) && ((qN - offset_of(F)) <= N)) && (!(!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v
+104 e1e2a_guard_range_over_structures_in_a_call.vpr | assert | ((F != null) && (((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(t
+104 e1e2a_guard_range_over_structures_in_a_call.vpr | assert |  loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F))))) && (((F != null
+102 e2c3r_add_inc_ok.vpr | assert | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) + N)))) && (offset_of(loc(block_of(F), 
+100 e2c3r_add_inc_ok.vpr | assert | v), offset_of(F) + N)))) && (offset_of(loc(block_of(F), offset_of(F) + N)) < ((offset_of(F) + N) + v
+94 e1e2c1_call_forward.vpr | assert | && (offset_of(F) <= len(block_of(F))))) && (((F != null) && (offset_of(F) < len(block_of(F)))) ==> ((len(member(t__
+87 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | assert | __N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && (!(!(((qN - offset_of(p_
+86 e1e2c1_elem_call_fails.vpr | requires | N) <= offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))) && (offset_of(parent_of(blo
+85 ctr_argument_reads.vpr | ensures | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_a_
+85 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | assert | N)) <= N)) && (!(!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))))) ==> (((block_of(loc(block_of(
+82 e1e2c1_elem_call_fails.vpr | requires | ))) && (offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)))) < ((offset_of(F) + N
+81 e1e2c1_loop_assigned_param_other_range.vpr | assert | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_q_
+77 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | assert | F))) && ((qN - offset_of(F)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v
+68 e2c1l_inv_diff_unrelated_fail.vpr | assert | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_r_
+64 e1e2c1_loop_assigned_param_other_range.vpr | ensures | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_q_
+64 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | requires | all qN: Int :: { loc(block_of(F), qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+64 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | requires | F), qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) ==> ((!(((qN - offset_of(p_
+63 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | requires | F))) && ((qN - offset_of(F)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v
+58 e1e2c1_elem_call_fails.vpr | requires | t_of(F) + N) + v))) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(p_p_
+50 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | requires | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (((((block_of(loc(block_of(p
+47 e1e2e_gsarr_loop_invariant_owns_reads.vpr | assert | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), offset_of(loc(member(l
+46 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | assert | a__N_pre(qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) ==> ((!(((qN - offset_of(p_
+45 e1e2c1_elem_call_fails.vpr | assert | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N))) || ((((offset_of(
+43 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | assert | _N_post(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && (!(!(((qN - offset_of(p_
+43 e1e2e_gsarr_loop_invariant_owns_reads.vpr | assert | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N))) || (((((offset_of
+43 e1e2e_sarr_copy_in_a_range.vpr | assert | N) + v))) && ((N <= offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))) && (offset_of(loc(member(loc(
+43 e1e2e_sarr_copy_in_a_range.vpr | assert | F) + N), N), N))) && (offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)) < N))) && (loc(member(loc(bloc
+43 e1e2e_sarr_copy_in_a_range.vpr | assert | _of(F) + N), N), N)) < N))) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(p_p_
+42 e1e2c1_elem_ensures_after_write.vpr | ensures | N) <= offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))) && (offset_of(parent_of(blo
+42 e1e2c1_elem_ensures_after_write.vpr | ensures | ))) && (offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)))) < ((offset_of(F) + N
+42 fql_copy_loop.vpr | requires | requires (F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_
+42 fql_copy_loop.vpr | requires | (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_
+42 fql_copy_loop.vpr | requires | f(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F))))
+41 e1e2c1_owning_caller_array.vpr | requires | lock_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F)))))
+41 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | ensures | all qN: Int :: { loc(block_of(F), qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+39 e1e2c1_owning_caller_array.vpr | ensures | lock_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F)))))
+38 fql_copy_loop.vpr | assert | ull) && ((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_
+38 fql_copy_loop.vpr | assert | (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_
+38 fql_copy_loop.vpr | assert | f(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F)))))) && (N <= N
+37 e2c3r_add_inc_ok.vpr | assert | _N) <= len(block_of(F))))) ==> (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+36 e1e2c2_garr_contract_read.vpr | assert | ssert !(((offset_of(F) + N) < N) || (len(block_of(F)) <= (offset_of(F) + N)))
+36 e2c3r_add_inc_ok.vpr | ensures | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) + N)))) && (offset_of(loc(block_of(F), 
+36 e2c3r_add_inc_ok.vpr | ensures | v), offset_of(F) + N)))) && (offset_of(loc(block_of(F), offset_of(F) + N)) < ((offset_of(F) + N) + v
+35 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | ensures | F), qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) ==> ((!(((qN - offset_of(p_
+35 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | ensures | F))) && ((qN - offset_of(F)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v
+35 e1e2c2_garr_contract_read.vpr | assert |   assert !(((offset_of(F) + N) < N) || (len(block_of(F)) <= (off
+33 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | assert | all qN: Int :: { loc(block_of(F), qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+32 e1e2c1_elem_call_fails.vpr | assert | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N))))
+32 e2c3r_add_inc_ok.vpr | requires | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) + N)))) && (offset_of(loc(block_of(F), 
+31 e2c3r_add_inc_ok.vpr | requires | v), offset_of(F) + N)))) && (offset_of(loc(block_of(F), offset_of(F) + N)) < ((offset_of(F) + N) + v
+30 e1e2c1_elem_ensures_after_write.vpr | ensures | t_of(F) + N) + v))) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(p_p_
+30 e1e2c1_elem_nested_leaf.vpr | requires | fset_of(F) <= len(block_of(F))))) && (((F != null) && (offset_of(F) < len(block_of(F)))) ==> (((((len(membe
+30 e1e2c1_elem_nested_leaf.vpr | requires |   requires ((F != null) && (offset_of(F) < len(block_of(F)))) ==> (len(member(lo
+30 e1e2c1_elem_nested_leaf.vpr | ensures |   ensures ((F != null) && (offset_of(F) < len(block_of(F)))) ==> (len(member(lo
+30 e2c1l_inv_diff_unrelated_fail.vpr | requires | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_r_
+30 fq_bool_ghost.vpr | assert | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_b_
+29 e1e2e_sarr_copy_in_a_range.vpr | assert | __N) + N), N), N))))), N), offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))))
+28 e1e2c1_owning_caller_array.vpr | requires |   requires ((!(F == null)) && ((F != null) && (offset_of(F) < len(block_of(F))))) ==> (len(member(p
+28 e1e2c1_owning_caller_array.vpr | ensures |   ensures ((!(F == null)) && ((F != null) && (offset_of(F) < len(block_of(F))))) ==> (len(member(p
+27 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | assert | F), qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) ==> ((!(((qN - offset_of(p_
+27 fq_bool_ghost.vpr | requires | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_b_
+27 fql_max_index.vpr | assert | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) + res)))) && (offset_of(loc(block_of(F)
+27 fql_max_index.vpr | assert | __N), offset_of(F) + res)))) && (offset_of(loc(block_of(F), offset_of(F) + res)) < ((offset_of(F) + N) + p_n_
+26 e2c1_call_add_ok.vpr | assert | ))) ==> (!(((offset_of(F) + N) < N) || (len(block_of(F)) < (offset_of(F) + N))))
+25 ctr_argument_reads_unframed.vpr | assert | ), offset_of(F) + v)))) && (offset_of(loc(block_of(F), offset_of(F) + v)) < ((offset_of(F) + N) + p
+25 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | ensures | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (((((block_of(loc(block_of(p
+25 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | assert | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (((((block_of(loc(block_of(p
+25 e1e2c2_range_of_struct_pointers.vpr | requires |   requires (F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_o
+25 e1e2c2_range_of_struct_pointers.vpr | requires | k_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F))))
+24 e1e2c2_range_of_struct_pointers.vpr | requires | || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_p
+24 fq_caller_ordered.vpr | assert | (qN) } ((((-N) <= ((qN - offset_of(F)) - N)) && (((qN - offset_of(F)) - N) <= N)) && (!(!((((qN - offset
+24 fq_caller_ordered.vpr | assert | )) && (((qN - offset_of(F)) - N) <= N)) && (!(!((((qN - offset_of(F)) - N) >= N) && (((qN - offset_of(F)) - 
+23 e1e2c1_elem_call_fails.vpr | requires | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N))) || ((((offset_of(
+23 e1e2c1_elem_call_fails.vpr | requires | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N)))) ? loc(member(loc
+22 e2c3r_add_inc_ok.vpr | requires |   requires ((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+22 e2c3r_add_past_fail.vpr | assert | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) + v)))) && (offset_of(loc(block_of(p_p_
+21 rng_guard_n.vpr | requires | _N == N)) ==> ((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of
+20 e1e2e_srange_contract_read_other_cell_fail.vpr | requires | N) + v))) && ((N <= offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))) && (offset_of(loc(member(loc(
+20 e1e2e_srange_contract_read_other_cell_fail.vpr | requires | F) + N), N), N))) && (offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)) < N))) && (loc(member(loc(bloc
+20 e1e2e_srange_contract_read_other_cell_fail.vpr | requires | _of(F) + N), N), N)) < N))) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(p_p_
+20 e1e2e_srange_contract_read_other_cell_fail.vpr | requires | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), offset_of(loc(member(l
+19 e2c3r_add_inc_ok.vpr | ensures |   ensures ((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+19 e2c3r_add_inc_ok.vpr | assert |   assert ((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+19 rng_guard_n.vpr | ensures | _N == N)) ==> ((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of
+18 e1e2c1_elem_nested_leaf.vpr | assert | fset_of(F) <= len(block_of(F))))) && (((F != null) && (offset_of(F) < len(block_of(F)))) ==> (((((len(membe
+18 e1e2c2_garr_loop_read_framed.vpr | invariant | N) <= offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))) && (offset_of(parent_of(blo
+18 e1e2c2_garr_loop_read_framed.vpr | invariant | )) && (offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)))) < ((offset_of(F) + N
+18 fq_cell_read.vpr | assert | N)) <= N)) && (!(!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))))) ==> ((((block_of(loc(block_of
+17 e1e2e_gsarr_call_owns.vpr | assert |   assert !((N < N) || (len(member(loc(block_of(F), offset_of(F) + N), N)) <= N))
+17 e1e2e_srange_contract_read_other_cell_fail.vpr | requires | __N) + N), N), N))))), N), offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)))))) ? loc(member(loc(block_of(
+16 e1e2c1_owning_caller_array.vpr | requires | == null)) ==> ((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of
+16 e1e2c1_owning_caller_array.vpr | ensures | == null)) ==> ((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of
+16 e1e2c2_garr_contract_read.vpr | assert |   assert perm(loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int) > none
+16 e1e2c2_garr_contract_read.vpr | assert |   assert loc(member(loc(block_of(F), offset_of(F) + N), N), N).d_int
+16 e1e2e_srange_contract_read_other_cell_fail.vpr | requires | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N))) || (((((offset_of
+16 e2c1_call_add_ok.vpr | requires |   requires v == loc(block_of(F), offset_of(F) + N)
+15 e1e2c1_elem_nested_leaf.vpr | requires |   requires ((F != null) && (offset_of(F) < len(block_of(F)))) ==> (F != loc
+15 e1e2c1_elem_nested_leaf.vpr | ensures |   ensures ((F != null) && (offset_of(F) < len(block_of(F)))) ==> (F != loc
+14 e1e2e_tsarr_cells_given_and_returned.vpr | assert |  loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F)))))) && (N <= v)) 
+14 fql_copy_loop.vpr | ensures |  ensures (F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_
+14 fql_copy_loop.vpr | ensures | (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_
+14 fql_copy_loop.vpr | ensures | f(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F))))
+14 rngd_element_guarded.vpr | assert | ((res >= N) && (res < v)) && (((((block_of(loc(block_of(F), offset_of(F) + res)) == block_of(F)) && ((offset_of(
+12 ctr_argument_reads.vpr | assert | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) + (v - N))))) && (offset_of(loc(block_o
+12 ctr_argument_reads.vpr | assert | set_of(F) + (v - N))))) && (offset_of(loc(block_of(F), offset_of(F) + (v - N))) < ((offset_of(F) + N
+12 ctr_argument_reads_unframed.vpr | ensures | ), offset_of(F) + v)))) && (offset_of(loc(block_of(F), offset_of(F) + v)) < ((offset_of(F) + N) + p
+12 e1e2c1_loop_element_guarded.vpr | assert | N) <= offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + res), N), N))))) && (offset_of(parent_of(b
+12 e1e2c1_loop_element_guarded.vpr | assert | ))) && (offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + res), N), N)))) < ((offset_of(F) + N
+12 e1e2c1_loop_element_guarded.vpr | assert | t_of(F) + N) + v))) && (loc(member(loc(block_of(F), offset_of(F) + res), N), N) == loc(member(loc(block_of(p_
+12 e1e2c2_garr_loop_read_framed.vpr | assert | )) && (offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)))) < ((offset_of(F) + N
+12 e1e2c2_garr_loop_read_framed.vpr | invariant | fset_of(F) + N) + N))) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(ga_g
+12 e1e2c2_garr_loop_read_framed.vpr | invariant | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N))) ? loc(member(loc(
+12 e1e2e_sarr_copy_in_a_range.vpr | ensures | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N))) || (((((offset_of
+12 e1e2e_sarr_copy_in_a_range.vpr | ensures | N) + v))) && ((N <= offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))) && (offset_of(loc(member(loc(
+12 e1e2e_sarr_copy_in_a_range.vpr | ensures | F) + N), N), N))) && (offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)) < N))) && (loc(member(loc(bloc
+12 e1e2e_sarr_copy_in_a_range.vpr | ensures | _of(F) + N), N), N)) < N))) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(p_p_
+12 e1e2e_sarr_copy_in_a_range.vpr | ensures | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), offset_of(loc(member(l
+12 e2c3r_sub_below_fail.vpr | assert | v) <= len(block_of(F)))) && ((v == loc(block_of(F), offset_of(F) + N)) && (hv_eN_pre == N)))) && (((((F 
+12 fq_caller_ordered.vpr | assert | t :: { hvq_f_second_ge__N__p_a__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+12 fq_caller_ordered.vpr | assert |  :: { hvq_f_second_ge__N__p_a__N_pre(qN) } ((((-N) <= ((qN - offset_of(F)) - N)) && (((qN - offset_of(F)) - N) <=
+12 fq_caller_ordered.vpr | assert | ffset_of(F)) - N) + N) < (-N)) || (N < (((qN - offset_of(F)) - N) + N)))))
+12 fq_caller_set_one.vpr | assert | (qN) } { hvq_f_set_one__N__p_a__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+12 fq_caller_set_one.vpr | assert | __N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && (!(!((((qN - offset_of(p
+12 fq_caller_set_one.vpr | assert | v))) && ((qN - offset_of(F)) <= N)) && (!(!((((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v
+12 fq_caller_set_one.vpr | assert | )) <= N)) && (!(!((((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v)) && ((qN - offset_of(F)) != 
+12 fq_caller_set_one.vpr | assert | t_of(F)) >= N) && ((qN - offset_of(F)) < v)) && ((qN - offset_of(F)) != v))))) ==> (((block_of(loc(block_of
+12 fq_same_field.vpr | assert | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (v
+11 ctr_argument_reads_unframed.vpr | assert | _N) <= len(block_of(F))))) ==> (((block_of(loc(block_of(F), offset_of(F) + v)) == block_of(F)) && ((offset_
+11 e1e2c1_elem_call_fails.vpr | requires | v) + N), N), N))))), N), N)))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N) == N
+11 e1e2c2_garr_owns_callee.vpr | t__0 |   v := loc(member(loc(block_of(F), offset_of(F) + N), N), N)
+11 e1e2c2_range_of_struct_pointers.vpr | assert | = null) && ((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_o
+11 e1e2c2_range_of_struct_pointers.vpr | assert | || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_p
+11 e1e2c2_range_of_struct_pointers.vpr | assert | k_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F)))))) && (N <= N)
+11 e1e2e_srange_contract_read_outside_fail.vpr | requires | ffset_of(F) + N), N), N)))))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N) == N
+11 fq_caller_ordered.vpr | assert | N)) && (!(!((((qN - offset_of(F)) - N) >= N) && (((qN - offset_of(F)) - N) < (v - N)))))) ==> (!(((((qN - of
+11 fq_caller_ordered.vpr | assert | & (((qN - offset_of(F)) - N) < (v - N)))))) ==> (!(((((qN - offset_of(F)) - N) + N) < (-N)) || (N <
+11 fq_caller_ordered.vpr | assert | N)) && (!(!((((qN - offset_of(F)) - N) >= N) && (((qN - offset_of(F)) - N) < (v - N)))))) ==> (((block_of(lo
+10 e1e2e_sarr_copy_in_a_range.vpr | ensures | __N) + N), N), N))))), N), offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)))))) ? loc(member(loc(block_of(
+10 e1e2e_sarr_copy_in_a_range.vpr | assert | __N) + N), N), N))))), N), offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)))))) ? loc(member(loc(block_of(
+10 fq_keep_fact.vpr | assert | qN: Int :: { hvq_f_kern__N__p_a__N_pre(qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+10 fq_keep_fact.vpr | assert | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (hvq_f_kern__N__p_a__N_pre(q
+10 fq_keep_fact.vpr | assert | : Int :: { hvq_f_kern__N__p_a__N_post(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+10 fq_same_field.vpr | assert | t :: { hvq_f_same_field__N__p_a__N_pre(qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+10 fq_same_field.vpr | assert |  :: { hvq_f_same_field__N__p_b__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+10 fql_max_index.vpr | ensures | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) + res)))) && (offset_of(loc(block_of(F)
+10 fql_max_index.vpr | ensures | __N), offset_of(F) + res)))) && (offset_of(loc(block_of(F), offset_of(F) + res)) < ((offset_of(F) + N) + p_n_
+9 ctr_argument_reads.vpr | ensures | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) + (v - N))))) && (offset_of(loc(block_o
+9 ctr_argument_reads.vpr | ensures | set_of(F) + (v - N))))) && (offset_of(loc(block_of(F), offset_of(F) + (v - N))) < ((offset_of(F) + N
+9 e1e2c1_elem_ensures_after_write.vpr | ensures | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N))) || ((((offset_of(
+9 e1e2c1_pair_nested_range_alias_fail.vpr | assert | && (offset_of(F) <= len(block_of(F))))) && (((F != null) && (offset_of(F) < len(block_of(F)))) ==> (((((len(member(
+9 e2c3r_alias_tie_below_fail.vpr | assert | set_of(F) + N) + v) <= len(block_of(F))))) ==> (!(((offset_of(F) + N) < N) || (len(block_of(F)) < (offse
+9 e2c3r_alias_tie_below_fail.vpr | assert | v) <= len(block_of(F))))) && (v == loc(block_of(F), offset_of(F) + N))) ==> (((block_of(loc(block_of(v),
+9 fq_bool_ghost.vpr | ensures | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_b_
+9 fq_caller_ordered.vpr | assert | t_of(F))) && ((qN - offset_of(F)) <= N)) && ((qN - offset_of(F)) >= N)) ==> (!(((v - N) < (-N)
+9 fq_caller_ordered.vpr | assert | F))) && ((qN - offset_of(F)) <= N)) && (!(!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < (p_n__
+9 fq_caller_ordered.vpr | assert | N)) <= N)) && (!(!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < (v - N)))))) ==> (((block_of(loc(blo
+9 fql_check_owns_range.vpr | assert | l qN: Int :: { hvq_f_f__N__p_p__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+9 rng_old_element.vpr | ensures | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) + v)))) && (offset_of(loc(block_of(p_p_
+9 rngc_loop_calls_range.vpr | ensures | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N) == N
+9 rngc_loop_calls_range.vpr | assert | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N) == N
+8 e1e2a_guard_range_over_structures.vpr | requires | fset_of(F) <= len(block_of(F))))) && (((F != null) && (offset_of(F) < len(block_of(F)))) ==> (len(member(p_
+8 e1e2c2_garr_loop_read_framed.vpr | assert | fset_of(F) + N) + N))) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(ga_g
+8 e1e2c2_range_of_struct_pointers.vpr | ensures |   ensures (F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_o
+8 e1e2c2_range_of_struct_pointers.vpr | ensures | || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_p
+8 e1e2c2_range_of_struct_pointers.vpr | ensures | k_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F))))
+8 e2c1l_inv_diff_unrelated_fail.vpr | ensures | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_r_
+8 fq_both_states_pre_only.vpr | ensures | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || ((((((block_of(loc(block_of(
+8 fq_later_clause.vpr | assert | N: Int :: { hvq_f_later__N__p_a__N_pre(qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+8 fq_later_clause.vpr | assert | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (hvq_f_later__N__p_a__N_pre(
+8 fq_next_guarded.vpr | assert | : Int :: { hvq_f_next__N__p_a__N_pre(qN) } ((((-N) <= ((qN - offset_of(F)) - N)) && (((qN - offset_of(F)) - N) <=
+8 fq_overflow_rests_on_clause.vpr | requires | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || ((((((block_of(loc(block_of(
+8 fq_overflow_rests_on_clause.vpr | assert | nt :: { hvq_f_plus_one__N__p_a__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+8 garr_call_without_permission.vpr | t__0 |   v := loc(block_of(F), offset_of(F) + N)
+8 rngd_element_clauses.vpr | assert | _of(F)))) && (v > N)) ==> (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+7 e1e2c1_elem_decreases_outside_fail.vpr | requires |   requires (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(p_p_
+7 e1e2c1_elem_ensures_after_write.vpr | ensures | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N)))) ? loc(member(loc
+7 e1e2c1_elem_ensures_after_write.vpr | assert | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N)))) ? loc(member(loc
+7 e2c1_call_add_ok.vpr | assert | (((offset_of(F) + N) + N) <= len(block_of(F)))) ==> (!(((offset_of(F) + N) < N) || (len(block_of(F)) < (offse
+7 fq_caller_ordered.vpr | assert | __N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && ((qN - offset_of(F)
+7 garr_alias_trap.vpr | assert |   assert loc(block_of(F), offset_of(F) + N).d_int
+7 rngd_element_guarded.vpr | ensures | ((res >= N) && (res < v)) && (((((block_of(loc(block_of(F), offset_of(F) + res)) == block_of(F)) && ((offset_of(
+7 rngd_element_guarded.vpr | assert | (res >= N) && (res < v)))) ==> (((block_of(loc(block_of(F), offset_of(F) + res)) == block_of(F)) && ((offset_of(
+6 e1e2c1_elem_nested_leaf.vpr | assert | ock_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N))))))) && (offset_of(par
+6 e1e2c1_elem_nested_leaf.vpr | assert | ock_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N)))))) < ((offset_of(p_p_
+6 e1e2c1_elem_nested_leaf.vpr | assert | ) + N) + v))) && (loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N) == loc(member(loc(membe
+6 e1e2c1_elem_nested_leaf.vpr | assert | ock_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N))))))), N), N), N), N)))
+6 e1e2c1_loop_element_guarded.vpr | assert | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + res), N), N))))), N), N))) || ((((offset_o
+6 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | assert | l qN: Int :: { hvq_f_f__N__p_a__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+6 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | assert | ll qN: Int :: { hvq_f_f__N__p_a__N_pre(qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+6 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | assert | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (hvq_f_f__N__p_a__N_pre(qN) 
+6 e1e2c2_forall_beside_global_framed_by_scalar_range.vpr | assert |  qN: Int :: { hvq_f_f__N__p_a__N_post(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+6 e1e2c2_garr_static_local.vpr | assert |   assert !(((offset_of(F) + N) < N) || (len(block_of(F)
+6 e1e2c2_garr_static_local.vpr | assert | f(F) + N) < N) || (len(block_of(F)) <= (offset_of(F) + N)))
+6 e1e2e_gsarr_loop_invariant_owns_reads.vpr | invariant |  + N) + N))) && ((N <= offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))) && (offset_of(loc(member(loc(
+6 e1e2e_gsarr_loop_invariant_owns_reads.vpr | invariant | v) + N), N), N))) && (offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)) < N))) && (loc(member(loc(bloc
+6 e1e2e_gsarr_loop_invariant_owns_reads.vpr | invariant | f(F) + N), N), N)) < N))) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(ga_g
+6 e1e2e_gsarr_loop_invariant_owns_reads.vpr | invariant | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), offset_of(loc(member(l
+6 e1e2e_gsarr_loop_invariant_owns_reads.vpr | invariant | _N) + N), N), N))))), N), offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))) ? loc(member(loc(block_of(g
+6 e1e2e_sarr_copy_in_a_range.vpr | ensures | ffset_of(F) + N), N), N)))))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N)
+6 e1e2e_sarr_copy_in_a_range.vpr | assert | ffset_of(F) + N), N), N)))))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N)
+6 e2c1_ens_result_add_body_wrong_fail.vpr | ensures |   ensures res == loc(block_of(F), offset_of(F) + N)
+6 e2c1_ens_result_add_body_wrong_fail.vpr | assert |   assert res == loc(block_of(F), offset_of(F) + N)
+6 e2c1_ens_result_add_body_wrong_fail.vpr | assert | ((offset_of(F) + N) + N) <= len(block_of(F))))) ==> (!(((offset_of(F) + N) < N) || (len(block_of(F)) < (offse
+6 e2c3r_add_inc_ok.vpr | requires | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N) < N
+6 e2c3r_add_inc_ok.vpr | ensures | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N) == (((((block_of(loc(block_o
+6 e2c3r_add_inc_ok.vpr | ensures | set_of(F) + N).v_int : N) == (((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+6 e2c3r_add_inc_ok.vpr | ensures | < ((offset_of(F) + N) + v))) ? old(loc(block_of(F), offset_of(F) + N).v_int) : N) + N)
+6 e2c3r_add_inc_ok.vpr | assert | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N) == (((((block_of(loc(block_o
+6 e2c3r_add_inc_ok.vpr | assert | set_of(F) + N).v_int : N) == (((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+6 e2c3r_add_inc_ok.vpr | assert | < ((offset_of(F) + N) + v))) ? old(loc(block_of(F), offset_of(F) + N).v_int) : N) + N)
+6 e2c3r_add_past_fail.vpr | requires | ), offset_of(F) + v)))) && (offset_of(loc(block_of(F), offset_of(F) + v)) < ((offset_of(F) + N) + p
+6 e2c3r_alias_tie_two_cells_ok.vpr | requires | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N) == N
+6 fq_both_states_pre_only.vpr | assert | ost(qN) } { hvq_f_both__N__p_a__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+6 fq_both_states_pre_only.vpr | assert | post(qN) } { hvq_f_both__N__p_a__N_pre(qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+6 fq_both_states_pre_only.vpr | assert | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || ((hvq_f_both__N__p_a__N_post
+6 fq_caller_ordered.vpr | requires | f(F), qN), loc(block_of(F), qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+6 fq_caller_ordered.vpr | requires | v), qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && (qN == ((offset_of(p_a__
+6 fq_caller_ordered.vpr | requires | of(F))) && ((qN - offset_of(F)) <= N)) && (qN == ((offset_of(F) + (qN - offset_of(F))) + N))) ==> ((!((
+6 fq_caller_ordered.vpr | requires | set_of(F)) <= N)) && (qN == ((offset_of(F) + (qN - offset_of(F))) + N))) ==> ((!(((qN - offset_of(F)) >
+6 fq_caller_ordered.vpr | requires | ((offset_of(F) + (qN - offset_of(F))) + N))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < (p_n__
+6 fq_caller_ordered.vpr | requires | of(F))) + N))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < (v - N)))) || (((((block_of(loc(bloc
+6 fq_caller_set_one.vpr | ensures | F), qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) ==> ((!((((qN - offset_of(p
+6 fq_caller_set_one.vpr | ensures | v))) && ((qN - offset_of(F)) <= N)) ==> ((!((((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v
+6 fq_caller_set_one.vpr | ensures | )) <= N)) ==> ((!((((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v)) && ((qN - offset_of(F)) != 
+6 fq_caller_set_one.vpr | ensures | t_of(F)) >= N) && ((qN - offset_of(F)) < v)) && ((qN - offset_of(F)) != v))) || (((((block_of(loc(block_of(
+6 fq_caller_set_one.vpr | assert | F), qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) ==> ((!((((qN - offset_of(p
+6 fq_caller_set_one.vpr | assert | v))) && ((qN - offset_of(F)) <= N)) ==> ((!((((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v
+6 fq_caller_set_one.vpr | assert | )) <= N)) ==> ((!((((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v)) && ((qN - offset_of(F)) != 
+6 fq_caller_set_one.vpr | assert | t_of(F)) >= N) && ((qN - offset_of(F)) < v)) && ((qN - offset_of(F)) != v))) || (((((block_of(loc(block_of(
+6 fq_caller_top3.vpr | assert | : Int :: { hvq_f_topN__N__p_a__N_post(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+6 fq_two_bases.vpr | assert | N)) && ((offset_of(v) + N) <= offset_of(loc(block_of(F), offset_of(F) + N)))) && (offset_of(loc(block_of(F), 
+6 fq_two_bases.vpr | assert | v), offset_of(F) + N)))) && (offset_of(loc(block_of(F), offset_of(F) + N)) < ((offset_of(v) + N) + v
+6 fql_copy_loop.vpr | assert | _post(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && (!(!(((qN - offset_of(p_
+6 fql_copy_loop.vpr | assert | v))) && ((qN - offset_of(F)) <= N)) && (!(!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < p_n_
+6 fql_copy_loop.vpr | assert | ) <= N)) && (!(!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))))) ==> ((((block_of(loc(block_of
+6 fql_max_index.vpr | assert |  :: { hvq_f_max_index__N__p_a__N_post(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+6 fql_sorted_loop.vpr | assert | f(F), qN), loc(block_of(F), qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+6 fql_sorted_loop.vpr | assert | v), qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && (qN == ((offset_of(p_a__
+6 fql_sorted_loop.vpr | assert | of(F))) && ((qN - offset_of(F)) <= N)) && (qN == ((offset_of(F) + (qN - offset_of(F))) + N))) ==> ((!((
+6 fql_sorted_loop.vpr | assert | set_of(F)) <= N)) && (qN == ((offset_of(F) + (qN - offset_of(F))) + N))) ==> ((!(((qN - offset_of(F)) >
+6 fql_sorted_loop.vpr | assert | ((offset_of(F) + (qN - offset_of(F))) + N))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < (p_n__
+6 fql_sorted_loop.vpr | assert | of(F))) + N))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < (v - N)))) || (((((block_of(loc(bloc
+6 fql_sorted_loop.vpr | assert |  :: { hvq_f_is_sorted__N__p_a__N_post(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+6 fql_sorted_loop.vpr | assert | :: { hvq_f_is_sorted__N__p_a__N_post(qN) } ((((-N) <= ((qN - offset_of(F)) - N)) && (((qN - offset_of(F)) - N) <=
+6 garr_owns_call.vpr | assert |   assert perm(loc(block_of(F), offset_of(F) + N).v_int) > none
+6 rngd_element_guarded.vpr | assert | s)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + res).v_int : N) < N))
+6 rngd_search.vpr | assert | s)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + res).v_int : N) == v))
+5 e1e2c1_elem_decreases.vpr | requires | v) + N), N), N))))), N), N)))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N) >= N
+5 e1e2c1_elem_ensures_after_write.vpr | ensures | v) + N), N), N))))), N), N)))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N) == N
+5 e1e2c1_elem_ensures_after_write.vpr | assert | v) + N), N), N))))), N), N)))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N) == N
+5 fq_caller_neg.vpr | assert |  :: { hvq_f_use_nonneg__N__p_a__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+5 fq_keep_fact.vpr | assert | N)) <= N)) && (!(!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))))) ==> (!(((hvq_f_kern__N__p_a__
+5 fq_later_clause.vpr | requires |   requires (v <= N) || ((((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+5 fq_later_clause.vpr | requires | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N) + N) > N)
+5 fq_same_field.vpr | assert | N)) <= N)) && (!(!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))))) ==> (!(((hvq_f_same_field__N_
+5 rng_decreases_element.vpr | requires | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N) >= N
+4 e1e2c1_elem_decreases.vpr | decreases | N) <= offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))) && (offset_of(parent_of(blo
+4 e1e2c1_elem_decreases.vpr | decreases | ))) && (offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)))) < ((offset_of(F) + N
+4 e1e2c1_elem_decreases.vpr | decreases | t_of(F) + N) + v))) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(p_p_
+4 e1e2c1_elem_index_inside.vpr | requires | N) <= offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + v), N), N))))) && (offset_of(parent_o
+4 e1e2c1_elem_index_inside.vpr | requires | ))) && (offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + v), N), N)))) < ((offset_of(F) +
+4 e1e2c1_elem_index_inside.vpr | requires | t_of(F) + N) + v))) && (loc(member(loc(block_of(F), offset_of(F) + v), N), N) == loc(member(loc(block_of
+4 e1e2c1_elem_index_inside.vpr | assert | N) <= offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + v), N), N))))) && (offset_of(parent_o
+4 e1e2c1_elem_index_inside.vpr | assert | ))) && (offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + v), N), N)))) < ((offset_of(F) +
+4 e1e2c1_elem_index_inside.vpr | assert | t_of(F) + N) + v))) && (loc(member(loc(block_of(F), offset_of(F) + v), N), N) == loc(member(loc(block_of
+4 e1e2c1_elem_nested_leaf.vpr | requires | ock_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N))))))) && (offset_of(par
+4 e1e2c1_elem_nested_leaf.vpr | requires | ock_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N)))))) < ((offset_of(p_p_
+4 e1e2c1_elem_nested_leaf.vpr | requires | ) + N) + v))) && (loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N) == loc(member(loc(membe
+4 e1e2c1_elem_nested_leaf.vpr | requires | ock_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N))))))), N), N), N), N)))
+4 e1e2c1_elem_pointer_leaf.vpr | requires | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N))) ? loc(member(loc(
+4 e1e2c1_elem_pointer_leaf.vpr | assert | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N)))
+4 e1e2c1_loop_assigned_param_other_range.vpr | requires | ))) && (offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)))) < ((offset_of(v) + N
+4 e1e2c1_loop_assigned_param_other_range.vpr | requires | t_of(v) + N) + v))) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(p_p_
+4 e1e2c1_loop_assigned_param_other_range.vpr | requires | t_of(F) + N) + v))) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(p_q_
+4 e1e2c1_loop_assigned_param_other_range.vpr | assert | ))) && (offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)))) < ((offset_of(v) + N
+4 e1e2c1_loop_assigned_param_other_range.vpr | assert | t_of(v) + N) + v))) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(p_p_
+4 e1e2c1_loop_assigned_param_other_range.vpr | assert | t_of(F) + N) + v))) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(p_q_
+4 e1e2c1_loop_element_guarded.vpr | ensures | N) <= offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + res), N), N))))) && (offset_of(parent_of(b
+4 e1e2c1_loop_element_guarded.vpr | ensures | ))) && (offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + res), N), N)))) < ((offset_of(F) + N
+4 e1e2c1_loop_element_guarded.vpr | ensures | t_of(F) + N) + v))) && (loc(member(loc(block_of(F), offset_of(F) + res), N), N) == loc(member(loc(block_of(p_
+4 e1e2c1_loop_element_guarded.vpr | assert | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + res), N), N))))), N), N)))) ? loc(member(l
+4 e1e2c1_loop_element_guarded.vpr | assert | __N) + res), N), N))))), N), N)))) ? loc(member(loc(block_of(F), offset_of(F) + res), N), N).v_int : N) < N))
+4 e1e2c2_forall_beside_member_framed_by_scalar_range.vpr | assert | N)) <= N)) && (!(!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))))) ==> ((loc(member(v, N), 
+4 e1e2c2_forall_beside_member_framed_by_scalar_range.vpr | assert |  != null)) && ((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of
+4 e1e2c2_garr_contract_read.vpr | res |   res := loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int
+4 e1e2c2_garr_owns_callee.vpr | assert |   assert loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int == N
+4 e1e2e_gsarr_contract_read_other_cell_fail.vpr | assert |   assert loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int != N
+4 e1e2e_gsarr_contract_read_other_cell_fail.vpr | assert |  assert !((N == (-N)) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int == (-N)))
+4 e1e2e_gsarr_contract_read_other_cell_fail.vpr | res |   res := c_div(N, loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int)
+4 e1e2e_gsarr_loop_invariant_owns_reads.vpr | assert |  + N) + N))) && ((N <= offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))) && (offset_of(loc(member(loc(
+4 e1e2e_gsarr_loop_invariant_owns_reads.vpr | assert | v) + N), N), N))) && (offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)) < N))) && (loc(member(loc(bloc
+4 e1e2e_gsarr_loop_invariant_owns_reads.vpr | assert | f(F) + N), N), N)) < N))) && (loc(member(loc(block_of(F), offset_of(F) + N), N), N) == loc(member(loc(block_of(ga_g
+4 e1e2e_gsarr_loop_invariant_owns_reads.vpr | assert | _N) + N), N), N))))), N), offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))))
+4 e1e2e_gsarr_loop_invariant_owns_reads.vpr | invariant | v) + N), N), N))))), N), N))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : ((((((offset_of(F
+4 e1e2e_srange_contract_read_other_cell_fail.vpr | requires | ffset_of(F) + N), N), N)))))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N) != N
+4 e1e2e_srange_contract_reads_keys.vpr | requires | ), offset_of(F) + N), N), N) == loc(member(loc(block_of(F), offset_of(F) + N), N), N)) ==> (hv_eN_pre == hv_eN_pre)
+4 e2c1l_call_order_caller_wrong_fail.vpr | ensures | = null) && (res != null)) && (block_of(F) == block_of(res))) && (offset_of(F) < offset_of(res))) && ((((res != null) && (l
+4 e2c1l_call_order_caller_wrong_fail.vpr | ensures | __N) < offset_of(res))) && ((((res != null) && (loc(block_of(F), offset_of(F) + N) != null)) && (block_of(res) == block_of
+4 e2c1l_call_order_caller_wrong_fail.vpr | ensures | N) + N) != null)) && (block_of(res) == block_of(loc(block_of(F), offset_of(F) + N)))) && (offset_of(res) <= offset_of(loc(
+4 e2c1l_call_order_caller_wrong_fail.vpr | ensures | F) + N)))) && (offset_of(res) <= offset_of(loc(block_of(F), offset_of(F) + N))))
+4 e2c1l_call_order_caller_wrong_fail.vpr | assert | = null) && (res != null)) && (block_of(F) == block_of(res))) && (offset_of(F) < offset_of(res))) && ((((res != null) && (l
+4 e2c1l_call_order_caller_wrong_fail.vpr | assert | __N) < offset_of(res))) && ((((res != null) && (loc(block_of(F), offset_of(F) + N) != null)) && (block_of(res) == block_of
+4 e2c1l_call_order_caller_wrong_fail.vpr | assert | N) + N) != null)) && (block_of(res) == block_of(loc(block_of(F), offset_of(F) + N)))) && (offset_of(res) <= offset_of(loc(
+4 e2c1l_call_order_caller_wrong_fail.vpr | assert | F) + N)))) && (offset_of(res) <= offset_of(loc(block_of(F), offset_of(F) + N))))
+4 e2c1l_call_order_caller_wrong_fail.vpr | assert | = null) && (res != null)) && (block_of(F) == block_of(res))) && (offset_of(F) < offset_of(res)))) ==> (F != null)
+4 e2c1l_call_order_caller_wrong_fail.vpr | assert | = null) && (res != null)) && (block_of(F) == block_of(res))) && (offset_of(F) < offset_of(res)))) ==> (!(((offset_of(p_p__
+4 e2c1l_call_order_caller_wrong_fail.vpr | assert | == block_of(res))) && (offset_of(F) < offset_of(res)))) ==> (!(((offset_of(F) + N) < N) || (len(block_of(F)) < (offse
+4 e2c3r_add_past_fail.vpr | requires |   requires ((((block_of(loc(block_of(F), offset_of(F) + v)) == block_of(F)) && ((offset_
+4 e2c3r_add_past_fail.vpr | requires | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) + v)))) && (offset_of(loc(block_of(p_p_
+4 e2c3r_two_spellings_one_ghost_ok.vpr | ensures | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N) == ((((block_of(loc(block_of
+4 e2c3r_two_spellings_one_ghost_ok.vpr | ensures | fset_of(F) + N).v_int : N) == ((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+4 e2c3r_two_spellings_one_ghost_ok.vpr | assert | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N) == ((((block_of(loc(block_of
+4 e2c3r_two_spellings_one_ghost_ok.vpr | assert | fset_of(F) + N).v_int : N) == ((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+4 fq_guard_cond.vpr | assert | Int :: { hvq_f_guard_n__N__p_a__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+4 fq_keep_fact.vpr | assert | N: Int :: { hvq_f_kern__N__p_a__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+4 fq_overflow_rests_on_clause.vpr | assert | Int :: { hvq_f_plus_one__N__p_a__N_pre(qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+4 fq_overflow_rests_on_clause.vpr | assert | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (hvq_f_plus_one__N__p_a__N_p
+4 fq_same_field.vpr | assert |  :: { hvq_f_same_field__N__p_a__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+4 fq_unindexed_read.vpr | assert | N: Int :: { hvq_f_best__N__p_a__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+4 fql_max.vpr | assert | N: Int :: { hvq_f_max__N__p_a__N_post(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+4 garr_callee_cell_and_array.vpr | assert |  ==> (!(((offset_of(F) + N) < N) || (len(block_of(F)) <= (offset_of(F) + N))))
+3 ctr_argument_reads.vpr | ensures | ensures res == ((((-N) <= ((((block_of(loc(block_of(F), offset_of(F) + (v - N))) == block_of(F)) && ((o
+3 ctr_argument_reads.vpr | ensures | ))) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + (v - N)).v_int : N)) && (((((block_of
+3 ctr_argument_reads.vpr | ensures | N) + (v - N)).v_int : N)) && (((((block_of(loc(block_of(F), offset_of(F) + (v - N))) == block_of(F)) && ((o
+3 ctr_argument_reads.vpr | ensures | ))) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + (v - N)).v_int : N) <= N)) ?
+3 ctr_argument_reads.vpr | ensures | N) <= N)) ? v((((block_of(loc(block_of(F), offset_of(F) + (v - N))) == block_of(F)) && ((o
+3 ctr_argument_reads.vpr | ensures | ))) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + (v - N)).v_int : N) : false)
+3 ctr_argument_reads.vpr | assert |  assert res == ((((-N) <= ((((block_of(loc(block_of(F), offset_of(F) + (v - N))) == block_of(F)) && ((o
+3 ctr_argument_reads.vpr | assert | ))) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + (v - N)).v_int : N)) && (((((block_of
+3 ctr_argument_reads.vpr | assert | N) + (v - N)).v_int : N)) && (((((block_of(loc(block_of(F), offset_of(F) + (v - N))) == block_of(F)) && ((o
+3 ctr_argument_reads.vpr | assert | ))) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + (v - N)).v_int : N) <= N)) ?
+3 ctr_argument_reads.vpr | assert | N) <= N)) ? v((((block_of(loc(block_of(F), offset_of(F) + (v - N))) == block_of(F)) && ((o
+3 ctr_argument_reads.vpr | assert | ))) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + (v - N)).v_int : N) : false)
+3 ctr_argument_reads.vpr | assert | _N) <= len(block_of(F))))) ==> (((block_of(loc(block_of(F), offset_of(F) + (v - N))) == block_of(F)) && ((o
+3 ctr_argument_reads_unframed.vpr | ensures | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) + v)))) && (offset_of(loc(block_of(p_a_
+3 ctr_argument_reads_unframed.vpr | assert | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) + v)))) && (offset_of(loc(block_of(p_a_
+3 e1e2c1_elem_nested_leaf.vpr | assert | set_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N))))) && (offset_of(paren
+3 e1e2c1_elem_nested_leaf.vpr | assert | set_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N)))) < ((offset_of(F
+3 e1e2c1_elem_nested_leaf.vpr | assert | ) + N) + v))) && (loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N) == loc(member(loc(block
+3 e1e2c1_elem_nested_leaf.vpr | assert | set_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N))))), N), N))) || ((((of
+3 e1e2c1_loop_element_clauses.vpr | requires | v) + N), N), N))))), N), N)))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N) <= N
+3 e1e2c2_seq_member_two_calls_disjoint.vpr | assert | _N != null) && (((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(
+3 e1e2c2_seq_member_two_calls_disjoint.vpr | assert | null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F
+3 e1e2c2_seq_member_two_calls_disjoint.vpr | assert | c(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F))))) && (((F != nu
+3 e1e2c2_seq_member_two_calls_disjoint.vpr | assert | (offset_of(F) <= len(block_of(F))))) && (((F != null) && (offset_of(F) < len(block_of(F)))) ==> ((len(member(t_
+3 e2c3b3_loop_two_reads_eat_entry_fail.vpr | requires | l) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_x_
+3 e2c3r_alias_tie_below_fail.vpr | assert | v) <= len(block_of(F))))) && (v == loc(block_of(F), offset_of(F) + N))) && (hv_eN_pre == N)) ==> (((block_of(
+3 e2cf_read_subscript_function_decreases_ok.vpr | decreases |   decreases (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+3 e2cf_read_subscript_function_decreases_ok.vpr | decreases | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) + N)))) && (offset_of(loc(block_of(F), 
+3 fq_arg_obligation.vpr | assert |  Int :: { hvq_f_argobl__N__p_a__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+3 fq_bool_ghost.vpr | requires | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || ((((block_of(loc(block_of(p_
+3 fq_bool_ghost.vpr | assert | nt :: { hvq_f_all_true__N__p_b__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+3 fq_both_states_pre_only.vpr | ensures |   ensures (v <= N) || ((((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+3 fq_both_states_pre_only.vpr | ensures | < ((offset_of(F) + N) + v))) ? old(loc(block_of(F), offset_of(F) + N).v_int) : N) + N) > N)
+3 fq_both_states_pre_only.vpr | requires |   requires hvq_f_both__N__p_a__N_pre(offset_of(F) + N) == hv_eN_pre
+3 fq_both_states_pre_only.vpr | assert | __N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && ((!(!(((qN - offset_of(p
+3 fq_both_states_pre_only.vpr | assert | v))) && ((qN - offset_of(F)) <= N)) && ((!(!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v
+3 fq_both_states_pre_only.vpr | assert | )) <= N)) && ((!(!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v)))) && (hvq_f_both__N__p_a__N_post
+3 fq_caller_neg.vpr | assert | orall qN: Int :: { loc(block_of(F), qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N))
+3 fq_caller_neg.vpr | assert | _of(F), qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) ==> ((!(((qN - offset_of(t_
+3 fq_caller_neg.vpr | assert | _of(F))) && ((qN - offset_of(F)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < N))) || 
+3 fq_caller_neg.vpr | assert | __N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < N))) || (((((block_of(loc(block_of(F),
+3 fq_caller_ordered.vpr | assert | ck_of(F), qN), loc(block_of(F), qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N))
+3 fq_caller_ordered.vpr | assert | of(F), qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && (qN == ((offset_of(F)
+3 fq_caller_ordered.vpr | assert | set_of(F))) && ((qN - offset_of(F)) <= N)) && (qN == ((offset_of(F) + (qN - offset_of(F))) + N))) ==> ((!(((q
+3 fq_caller_ordered.vpr | assert |  offset_of(F)) <= N)) && (qN == ((offset_of(F) + (qN - offset_of(F))) + N))) ==> ((!(((qN - offset_of(F)) >= 
+3 fq_caller_ordered.vpr | assert |  == ((offset_of(F) + (qN - offset_of(F))) + N))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < (N - N))
+3 fq_caller_ordered.vpr | assert | set_of(F))) + N))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < (N - N)))) || (((((block_of(loc(block_of(
+3 fq_cell_read.vpr | assert | qN: Int :: { hvq_f_cmp__N__p_a__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+3 fq_later_clause.vpr | requires |   requires hvq_f_later__N__p_a__N_pre(offset_of(F) + N) == hv_eN_pre
+3 fq_later_clause.vpr | assert | : Int :: { hvq_f_later__N__p_a__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+3 fq_later_clause.vpr | assert |  < N)))) && (!(v <= N))) ==> (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+3 fq_marked_site.vpr | assert |  qN: Int :: { hvq_f_mk__N__p_q__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+3 fq_next_guarded.vpr | requires | ll qN: Int :: { loc(block_of(F), qN) } (((-N) <= ((qN - offset_of(F)) - N)) && (((qN - offset_of(F)) - N) <=
+3 fq_next_guarded.vpr | requires | , qN) } (((-N) <= ((qN - offset_of(F)) - N)) && (((qN - offset_of(F)) - N) <= N)) ==> ((!((((qN - offset
+3 fq_next_guarded.vpr | requires | )) && (((qN - offset_of(F)) - N) <= N)) ==> ((!((((qN - offset_of(F)) - N) >= N) && (((qN - offset_of(F)) - 
+3 fq_overflow_rests_on_clause.vpr | assert | N)) <= N)) && (!(!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))))) ==> (!(((hvq_f_plus_one__N__p
+3 fq_ref_ghost.vpr | requires | ll qN: Int :: { loc(block_of(F), qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+3 fq_ref_ghost.vpr | requires | v), qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) ==> ((!(((qN - offset_of(p_
+3 fq_ref_ghost.vpr | requires | v))) && ((qN - offset_of(F)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < p_n__
+3 fq_ref_ghost.vpr | requires | )) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (((((block_of(loc(block_of(p
+3 fq_ref_ghost.vpr | assert | qN: Int :: { hvq_f_nn__N__p_pp__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+3 fq_ref_ghost.vpr | assert | _N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && (!(!(((qN - offset_of(p_
+3 fq_ref_ghost.vpr | assert | v))) && ((qN - offset_of(F)) <= N)) && (!(!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < p_n__
+3 fq_ref_ghost.vpr | assert | )) <= N)) && (!(!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))))) ==> (((block_of(loc(block_of(
+3 fq_trusted_fill.vpr | assert | : Int :: { hvq_f_fill__N__p_a__N_post(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+3 fq_two_bases.vpr | ensures |   ensures res == ((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(v)) && ((offset_of(p_
+3 fq_two_bases.vpr | ensures | N)) && ((offset_of(v) + N) <= offset_of(loc(block_of(F), offset_of(F) + N)))) && (offset_of(loc(block_of(F), 
+3 fq_two_bases.vpr | ensures | v), offset_of(F) + N)))) && (offset_of(loc(block_of(F), offset_of(F) + N)) < ((offset_of(v) + N) + v
+3 fq_two_bases.vpr | ensures | N)) < ((offset_of(v) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : ((((block_of(loc(block_of(p_q__
+3 fq_two_bases.vpr | ensures | N), offset_of(F) + N).v_int : ((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+3 fq_two_bases.vpr | ensures | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N))
+3 fq_two_bases.vpr | assert |   assert res == ((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(v)) && ((offset_of(p_
+3 fq_two_bases.vpr | assert | N)) < ((offset_of(v) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : ((((block_of(loc(block_of(p_q__
+3 fq_two_bases.vpr | assert | N), offset_of(F) + N).v_int : ((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+3 fq_two_bases.vpr | assert | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N))
+3 fq_two_bases.vpr | assert | ) <= len(block_of(F)))))) ==> ((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(v)) && ((offset_of(p_
+3 fq_two_bases.vpr | assert | t_of(v) + N) + v))) || (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+3 fql_copy_loop.vpr | ensures | v), qN), loc(block_of(v), qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+3 fql_copy_loop.vpr | ensures | __N), qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && (qN == (offset_of(p_src_
+3 fql_copy_loop.vpr | ensures | v))) && ((qN - offset_of(v)) <= N)) && (qN == (offset_of(F) + (qN - offset_of(v))))) ==> ((!(((qN
+3 fql_copy_loop.vpr | ensures | _of(F)) <= N)) && (qN == (offset_of(v) + (qN - offset_of(F))))) ==> ((!(((qN - offset_of(F)) >= N
+3 fql_copy_loop.vpr | ensures | = (offset_of(v) + (qN - offset_of(F))))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < p_n_
+3 fql_copy_loop.vpr | ensures | _of(F))))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (((((block_of(loc(block_of(p
+3 fql_copy_loop.vpr | assert | v), qN), loc(block_of(v), qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+3 fql_copy_loop.vpr | assert | __N), qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && (qN == (offset_of(p_src_
+3 fql_copy_loop.vpr | assert | v))) && ((qN - offset_of(v)) <= N)) && (qN == (offset_of(F) + (qN - offset_of(v))))) ==> ((!(((qN
+3 fql_copy_loop.vpr | assert | _of(F)) <= N)) && (qN == (offset_of(v) + (qN - offset_of(F))))) ==> ((!(((qN - offset_of(F)) >= N
+3 fql_copy_loop.vpr | assert | = (offset_of(v) + (qN - offset_of(F))))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < p_n_
+3 fql_copy_loop.vpr | assert | _of(F))))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (((((block_of(loc(block_of(p
+3 fql_copy_loop.vpr | assert | Int :: { hvq_f_copy__N__p_dst__N_post(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+3 fql_copy_loop.vpr | assert | Int :: { hvq_f_copy__N__p_src__N_post(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+3 fql_max_index.vpr | ensures | lock_of(F), qN).v_int : N) <= ((((block_of(loc(block_of(F), offset_of(F) + res)) == block_of(F)) && ((offset_of(
+3 fql_max_index.vpr | ensures | s)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + res).v_int : N)))
+3 fql_max_index.vpr | assert | lock_of(F), qN).v_int : N) <= ((((block_of(loc(block_of(F), offset_of(F) + res)) == block_of(F)) && ((offset_of(
+3 fql_max_index.vpr | assert | s)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + res).v_int : N)))
+3 fql_max_index.vpr | requires |   requires hvq_f_max_index__N__p_a__N_post(offset_of(F) + res) == hv_eN_post
+3 fql_max_index.vpr | assert | ffset_of(F)) < v))))) ==> (((block_of(loc(block_of(F), offset_of(F) + res)) == block_of(F)) && ((offset_of(
+3 fql_search.vpr | assert | Int :: { hvq_f_search__N__p_p__N_post(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+3 fql_sorted_loop.vpr | ensures | f(F), qN), loc(block_of(F), qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+3 fql_sorted_loop.vpr | ensures | v), qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && (qN == ((offset_of(p_a__
+3 fql_sorted_loop.vpr | ensures | of(F))) && ((qN - offset_of(F)) <= N)) && (qN == ((offset_of(F) + (qN - offset_of(F))) + N))) ==> ((!((
+3 fql_sorted_loop.vpr | ensures | set_of(F)) <= N)) && (qN == ((offset_of(F) + (qN - offset_of(F))) + N))) ==> ((!(((qN - offset_of(F)) >
+3 fql_sorted_loop.vpr | ensures | ((offset_of(F) + (qN - offset_of(F))) + N))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < (p_n__
+3 fql_sorted_loop.vpr | ensures | of(F))) + N))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < (v - N)))) || (((((block_of(loc(bloc
+3 fql_sorted_loop.vpr | assert | _N_post(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && ((qN - offset_of(F)
+3 garr_owns_call.vpr | assert |   assert loc(block_of(F), offset_of(F) + N).v_int == N
+3 garr_reads_call.vpr | res |   res := loc(block_of(F), offset_of(F) + N).v_int
+3 range_struct_pointee.vpr | requires | || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(p_s
+3 rng_old_element.vpr | ensures |   ensures ((((block_of(loc(block_of(F), offset_of(F) + v)) == block_of(F)) && ((offset_
+3 rng_old_element.vpr | ensures | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + v).v_int : N) == ((((block_of(loc(blo
+3 rng_old_element.vpr | ensures | of(F) + v).v_int : N) == ((((block_of(loc(block_of(F), offset_of(F) + v)) == block_of(F)) && ((offset_
+3 rng_old_element.vpr | ensures | < ((offset_of(F) + N) + v))) ? old(loc(block_of(F), offset_of(F) + v).v_int) : N)
+3 rng_old_element.vpr | assert |   assert ((((block_of(loc(block_of(F), offset_of(F) + v)) == block_of(F)) && ((offset_
+3 rng_old_element.vpr | assert | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + v).v_int : N) == ((((block_of(loc(blo
+3 rng_old_element.vpr | assert | of(F) + v).v_int : N) == ((((block_of(loc(block_of(F), offset_of(F) + v)) == block_of(F)) && ((offset_
+3 rng_old_element.vpr | assert | < ((offset_of(F) + N) + v))) ? old(loc(block_of(F), offset_of(F) + v).v_int) : N)
+3 rng_owns_changes.vpr | ensures | < ((offset_of(F) + N) + v))) ? old(loc(block_of(F), offset_of(F) + N).v_int) : N)
+3 rng_owns_changes.vpr | assert | < ((offset_of(F) + N) + v))) ? old(loc(block_of(F), offset_of(F) + N).v_int) : N)
+3 rng_read_in_range.vpr | requires | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + v).v_int : N) >= N
+3 rng_reads_read.vpr | ensures |   ensures res == ((((block_of(loc(block_of(F), offset_of(F) + v)) == block_of(F)) && ((offset_
+3 rng_reads_read.vpr | ensures | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + v).v_int : N)
+3 rng_reads_read.vpr | assert |   assert res == ((((block_of(loc(block_of(F), offset_of(F) + v)) == block_of(F)) && ((offset_
+3 rng_reads_read.vpr | assert | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + v).v_int : N)
+3 rngd_element_clauses.vpr | requires | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N) <= N
+3 rngd_element_clauses.vpr | assert | v > N)) && (hv_eN_pre >= N)) ==> (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+3 rngd_element_guarded.vpr | ensures | s)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + res).v_int : N) < N))
+3 rngd_search.vpr | ensures | s)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + res).v_int : N) == v))
+2 e1e2c1_elem_decreases.vpr | decreases | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N))) || ((((offset_of(
+2 e1e2c1_elem_decreases.vpr | decreases | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N)))) ? loc(member(loc
+2 e1e2c1_elem_decreases.vpr | decreases | v) + N), N), N))))), N), N)))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N
+2 e1e2c1_elem_index_inside.vpr | requires | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + v), N), N))))), N), N))) || ((((offse
+2 e1e2c1_elem_index_inside.vpr | requires | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + v), N), N))))), N), N)))) ? loc(membe
+2 e1e2c1_elem_index_inside.vpr | requires | ) + v), N), N))))), N), N)))) ? loc(member(loc(block_of(F), offset_of(F) + v), N), N).v_int : N) > N
+2 e1e2c1_elem_index_inside.vpr | assert | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + v), N), N))))), N), N))) || ((((offse
+2 e1e2c1_elem_index_inside.vpr | assert | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + v), N), N))))), N), N))))
+2 e1e2c1_elem_nested_leaf.vpr | requires | set_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N))))) && (offset_of(paren
+2 e1e2c1_elem_nested_leaf.vpr | requires | set_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N)))) < ((offset_of(F
+2 e1e2c1_elem_nested_leaf.vpr | requires | ) + N) + v))) && (loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N) == loc(member(loc(block
+2 e1e2c1_elem_nested_leaf.vpr | requires | set_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N))))), N), N))) || ((((of
+2 e1e2c1_elem_nested_leaf.vpr | ensures | ock_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N))))))) && (offset_of(par
+2 e1e2c1_elem_nested_leaf.vpr | ensures | ock_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N)))))) < ((offset_of(p_p_
+2 e1e2c1_elem_nested_leaf.vpr | ensures | ) + N) + v))) && (loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N) == loc(member(loc(membe
+2 e1e2c1_elem_nested_leaf.vpr | ensures | ock_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N))))))), N), N), N), N)))
+2 e1e2c1_elem_old.vpr | ensures | v) + N), N), N))))), N), N)))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N) == (((((((offset_of(
+2 e1e2c1_elem_old.vpr | ensures | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N)))) ? old(loc(member
+2 e1e2c1_elem_old.vpr | ensures | N) + N), N), N))))), N), N)))) ? old(loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int) : N) + N)
+2 e1e2c1_elem_old.vpr | assert | v) + N), N), N))))), N), N)))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N) == (((((((offset_of(
+2 e1e2c1_elem_old.vpr | assert | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N)))) ? old(loc(member
+2 e1e2c1_elem_old.vpr | assert | N) + N), N), N))))), N), N)))) ? old(loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int) : N) + N)
+2 e1e2c1_loop_assigned_param_other_range.vpr | requires | v) + N), N), N))))), N), N)))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : ((((((offset_of(F)
+2 e1e2c1_loop_assigned_param_other_range.vpr | requires | v) + N), N), N))))), N), N)))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N)) == N
+2 e1e2c1_loop_assigned_param_other_range.vpr | assert | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N)))) || (((((offset_o
+2 e1e2c1_loop_assigned_param_other_range.vpr | assert | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))), N), N)))))
+2 e1e2c1_loop_element_guarded.vpr | ensures | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + res), N), N))))), N), N))) || ((((offset_o
+2 e1e2c1_loop_element_guarded.vpr | ensures | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + res), N), N))))), N), N)))) ? loc(member(l
+2 e1e2c1_loop_element_guarded.vpr | ensures | __N) + res), N), N))))), N), N)))) ? loc(member(loc(block_of(F), offset_of(F) + res), N), N).v_int : N) < N))
+2 e1e2c1_loop_element_guarded.vpr | assert | v), offset_of(parent_of(block_of(loc(member(loc(block_of(F), offset_of(F) + res), N), N))))), N), N))))
+2 e1e2c2_forall_beside_member_framed_by_scalar_range.vpr | requires | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (((loc(member(v, N), N)
+2 e1e2c2_forall_beside_member_framed_by_scalar_range.vpr | ensures | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (((loc(member(v, N), N)
+2 e1e2c2_forall_beside_member_framed_by_scalar_range.vpr | assert | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (((loc(member(v, N), N)
+2 e1e2c2_forall_beside_range_framed_by_scalar_range.vpr | assert | lock_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F)))))) && (((F !=
+2 e1e2c2_forall_beside_range_framed_by_scalar_range.vpr | assert | set_of(F) <= len(block_of(F)))))) && (((F != null) && (offset_of(F) < len(block_of(F)))) ==> (len(member(p_
+2 e1e2c2_forall_beside_range_framed_by_scalar_range.vpr | assert | __N)))) ==> (len(member(F, N)) == N))) && (((F != null) && (offset_of(F) < len(block_of(F)))) ==> (len(member(p_
+2 e1e2c2_garr_loop_read_framed.vpr | invariant | v) + N), N), N))))), N), N))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : (((((offset_of(F)
+2 e1e2c2_garr_owns_callee.vpr | v_z__0 |   v := loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int
+2 e1e2c2_range_pointer_to_struct_write_through.vpr | requires | F) + N), N), N))))), N), N))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N) == N
+2 e1e2e_gsarr_call_owns.vpr | t__3 |   v := loc(member(loc(block_of(F), offset_of(F) + N), N), N)
+2 e1e2e_gsarr_loop_invariant_owns_reads.vpr | invariant |     invariant ((v >= N) && (v <= N)) ==> (!(((offset_of(F) + N) < N) || (len(block_of(F)) <= (off
+2 e1e2e_gsarr_loop_invariant_owns_reads.vpr | invariant |  ==> (!(((offset_of(F) + N) < N) || (len(block_of(F)) <= (offset_of(F) + N))))
+2 e1e2e_gsarr_loop_invariant_owns_reads.vpr | invariant | v) + N), N), N))))), N), N))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).d_int : ((((((offset_of(F
+2 e1e2e_gsarr_loop_invariant_owns_reads.vpr | invariant | fset_of(F) + N), N), N))))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).d_int : false))
+2 e1e2e_gsarr_loop_invariant_owns_reads.vpr | invariant | fset_of(F) + N), N), N))))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N)) == N
+2 e1e2e_gsarr_loop_invariant_owns_reads.vpr | invariant | fset_of(F) + N), N), N))))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N)) == N)) ==> (!(((N -
+2 e1e2e_gsarr_old_read.vpr | assert |   assert !(((loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int + N) < (-N)) || 
+2 e1e2e_gsarr_old_read.vpr | assert |  < (-N)) || (N < (loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int + N)))
+2 e1e2e_gsarr_old_read.vpr | t__0.v_int |   v.v_int := loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int + N
+2 e1e2e_gsarr_static_local.vpr | assert |   assert !(((offset_of(F) + N) < N) || (len(block_of(F)) <= (
+2 e1e2e_gsarr_static_local.vpr | assert | !(((offset_of(F) + N) < N) || (len(block_of(F)) <= (offset_of(F) + N)))
+2 e1e2e_sarr_copy_in_a_range.vpr | ensures | ffset_of(F) + N), N), N)))))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N) == ((((((offset_of(p
+2 e1e2e_sarr_copy_in_a_range.vpr | assert | ffset_of(F) + N), N), N)))))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N) == ((((((offset_of(p
+2 e1e2e_sarr_copy_in_a_range.vpr | requires | ), offset_of(F) + N), N), N) == loc(member(loc(block_of(F), offset_of(F) + N), N), N)) ==> (hv_eN_post == hv_eN_post)
+2 e1e2e_srange_contract_reads_keys_members.vpr | requires | __N) + N), N), N))))), N), offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))) || (((((offset_of(F) +
+2 e1e2e_srange_contract_reads_keys_members.vpr | assert | __N) + N), N), N))))), N), offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N))))) || (((((offset_of(F) +
+2 e1e2e_srange_old_read.vpr | requires | ffset_of(F) + N), N), N)))))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N) < N
+2 e1e2e_srange_old_read.vpr | ensures | ffset_of(F) + N), N), N)))))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N) == (((((((offset_of(
+2 e1e2e_srange_old_read.vpr | ensures | __N) + N), N), N))))), N), offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)))))) ? old(loc(member(loc(block
+2 e1e2e_srange_old_read.vpr | ensures | t_of(F) + N), N), N)))))) ? old(loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int) : N) + N)
+2 e1e2e_srange_old_read.vpr | assert | ffset_of(F) + N), N), N)))))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N) == (((((((offset_of(
+2 e1e2e_srange_old_read.vpr | assert | __N) + N), N), N))))), N), offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)))))) ? old(loc(member(loc(block
+2 e1e2e_srange_old_read.vpr | assert | t_of(F) + N), N), N)))))) ? old(loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int) : N) + N)
+2 e2c3r_alias_tie_below_fail.vpr | assert | v) <= len(block_of(F))))) && (v == loc(block_of(F), offset_of(F) + N))) && (hv_eN_pre == N)) && (hv_eN_pre ==
+2 e2c3r_sub_and_add_two_keys_ok.vpr | assert | v) <= len(block_of(F)))) && ((v == loc(block_of(F), offset_of(F) + N)) && ((hv_eN_pre == N) && (hv_eN_pre == 
+2 e2cf_read_subscript_function_decreases_ok.vpr | assert | v), offset_of(F) + N)))) && (offset_of(loc(block_of(F), offset_of(F) + N)) < ((offset_of(F) + N) + N)))
+2 fq_both_states_pre_only.vpr | assert |  N))))) && (!(v <= N)))) ==> (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+2 fq_guard_arithmetic.vpr | assert | l qN: Int :: { hvq_f_g__N__p_a__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+2 fq_keep_fact_facts_vacuity.vpr | assert | N: Int :: { hvq_f_kern__N__p_a__N_post(qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+2 fq_keep_fact_facts_vacuity.vpr | assert | __N_post(qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) ==> ((!(((qN - offset_of(p_
+2 fq_keep_fact_facts_vacuity.vpr | assert | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || ((hvq_f_kern__N__p_a__N_post
+2 fq_next_guarded.vpr | requires | N)) ==> ((!((((qN - offset_of(F)) - N) >= N) && (((qN - offset_of(F)) - N) < (v - N)))) || (((((block_of(loc
+2 fq_next_guarded.vpr | assert | (qN) } ((((-N) <= ((qN - offset_of(F)) - N)) && (((qN - offset_of(F)) - N) <= N)) && (((qN - offset_of(p
+2 fq_next_guarded.vpr | assert | ) - N)) && (((qN - offset_of(F)) - N) <= N)) && (((qN - offset_of(F)) - N) >= N)) ==> (!(((v - N) < (-N
+2 fq_same_field_facts_vacuity.vpr | assert | t :: { hvq_f_same_field__N__p_b__N_pre(qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+2 fq_same_field_facts_vacuity.vpr | assert | b__N_pre(qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) ==> ((!(((qN - offset_of(p_
+2 fq_same_field_facts_vacuity.vpr | assert | N)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || ((hvq_f_same_field__N__p_b__
+2 fq_two_bases.vpr | requires | f(F), qN), loc(block_of(v), qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+2 fq_two_bases.vpr | requires | v), qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && (qN == (offset_of(v
+2 fq_two_bases.vpr | requires | _of(v))) && ((qN - offset_of(v)) <= N)) && (qN == (offset_of(F) + (qN - offset_of(v))))) ==> ((!(((qN -
+2 fq_two_bases.vpr | requires | fset_of(F)) <= N)) && (qN == (offset_of(v) + (qN - offset_of(F))))) ==> ((!(((qN - offset_of(F)) >= N) 
+2 fq_two_bases.vpr | requires | qN == (offset_of(v) + (qN - offset_of(F))))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v
+2 fq_two_bases.vpr | requires | fset_of(F))))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (((((block_of(loc(block_of(p
+2 fq_two_bases.vpr | assert | nt :: { hvq_f_eq_first__N__p_p__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+2 fq_two_bases.vpr | assert | nt :: { hvq_f_eq_first__N__p_q__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+2 fq_two_bases.vpr | assert | re(qN), hvq_f_eq_first__N__p_q__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+2 fq_two_bases.vpr | assert | __N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N)) && (qN == (offset_of(v
+2 fq_two_bases.vpr | assert | _of(v))) && ((qN - offset_of(v)) <= N)) && (qN == (offset_of(F) + (qN - offset_of(v))))) ==> ((!(((qN -
+2 fq_two_bases.vpr | assert | fset_of(F)) <= N)) && (qN == (offset_of(v) + (qN - offset_of(F))))) ==> ((!(((qN - offset_of(F)) >= N) 
+2 fq_two_bases.vpr | assert | qN == (offset_of(v) + (qN - offset_of(F))))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v
+2 fq_two_bases.vpr | assert | fset_of(F))))) ==> ((!(((qN - offset_of(F)) >= N) && ((qN - offset_of(F)) < v))) || (hvq_f_eq_first__N__p_p__N_p
+2 fq_two_fields.vpr | assert |  :: { hvq_f_two_fields__N__p_a__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+2 fq_two_fields.vpr | assert | t :: { hvq_f_two_fields__N__p_a__N_pre(qN) } (((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+2 fq_two_fields.vpr | assert |  :: { hvq_f_two_fields__N__p_b__N_pre(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+2 fq_unindexed_read.vpr | requires | lock_of(F), qN).v_int : N) <= ((((block_of(loc(block_of(F), offset_of(F) + v)) == block_of(F)) && ((offset_
+2 fq_unindexed_read.vpr | requires | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) + v)))) && (offset_of(loc(block_of(p_a_
+2 fq_unindexed_read.vpr | requires | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + v).v_int : N)))
+2 fq_unindexed_read.vpr | requires |   requires hvq_f_best__N__p_a__N_pre(offset_of(F) + v) == hv_eN_pre
+2 fq_unindexed_read.vpr | assert | ffset_of(F)) < v))))) ==> (((block_of(loc(block_of(F), offset_of(F) + v)) == block_of(F)) && ((offset_
+2 fql_fill_range.vpr | ensures | ) + N) + v))) ? loc(block_of(F), qN).v_int : N) == (qN - offset_of(F))))
+2 fql_fill_range.vpr | assert | ) + N) + v))) ? loc(block_of(F), qN).v_int : N) == (qN - offset_of(F))))
+2 fql_fill_range.vpr | assert | : Int :: { hvq_f_fill__N__p_p__N_post(qN) } ((((-N) <= (qN - offset_of(F))) && ((qN - offset_of(F)) <= N
+2 garr_callee_cell_and_array.vpr | assert |   assert (v.v_int == N) ==> (!(((offset_of(F) + N) < N) || (len(block_of(F)) <= (off
+2 garr_callee_cell_and_array.vpr | assert |   assert (v.v_int == N) ==> (perm(loc(block_of(F), offset_of(F) + N).v_int) > none)
+2 garr_callee_cell_and_array.vpr | assert |   assert (v.v_int == N) ==> loc(block_of(F), offset_of(F) + N).d_int
+2 garr_callee_cell_and_array.vpr | assert |   assert (v.v_int == N) && (loc(block_of(F), offset_of(F) + N).v_int == N)
+2 garr_loop_callee.vpr | assert |     assert !(((offset_of(F) + v) < N) || (len(block_of(F)) <=
+2 garr_loop_callee.vpr | assert |  !(((offset_of(F) + v) < N) || (len(block_of(F)) <= (offset_of(F) + v)))
+2 garr_loop_reads_callee.vpr | assert |     assert perm(loc(block_of(F), offset_of(F) + v).v_int) > none
+2 garr_loop_reads_callee.vpr | assert |     assert loc(block_of(F), offset_of(F) + v).d_int
+2 garr_loop_reads_callee.vpr | v_s__0 |     v := loc(block_of(F), offset_of(F) + v).v_int
+2 garr_reads_call.vpr | assert |   assert (v == N) ==> (!(((offset_of(F) + N) < N) || (len(block_of(F)) <= (off
+2 garr_reads_call.vpr | assert |   assert (v == N) ==> (perm(loc(block_of(F), offset_of(F) + N).v_int) > none)
+2 garr_reads_call.vpr | assert |   assert (v == N) ==> loc(block_of(F), offset_of(F) + N).d_int
+2 garr_reads_call.vpr | assert |   assert (v == N) && (loc(block_of(F), offset_of(F) + N).v_int == N)
+2 range_struct_pointee.vpr | requires |   requires ((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_o
+2 range_struct_pointee.vpr | requires | k_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of(F) <= len(block_of(F))))) && (((F !
+2 range_struct_pointee.vpr | requires | t_of(F) <= len(block_of(F))))) && (((F != null) && (offset_of(F) < len(block_of(F)))) ==> (len(member(p
+2 rng_cell_and_element.vpr | requires |   requires v.v_int == ((v == loc(block_of(F), offset_of(F) + N)) ? loc(block_of(F), offset_of(p_q_
+2 rng_cell_and_element.vpr | requires | loc(block_of(F), offset_of(F) + N)) ? loc(block_of(F), offset_of(F) + N).v_int : ((((block_of(loc(block_of(p_q__
+2 rng_cell_and_element.vpr | requires | N), offset_of(F) + N).v_int : ((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+2 rng_cell_and_element.vpr | requires | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N))
+2 rng_cell_and_element.vpr | requires |   requires (v == loc(block_of(F), offset_of(F) + N)) ==> (hv_N_pre == hv_eN_pre)
+2 rng_cell_and_element.vpr | assert | N == F) && (v >= N))) ==> ((v == loc(block_of(F), offset_of(F) + N)) || (((block_of(loc(block_of(F), o
+2 rng_cell_and_element.vpr | assert | F), offset_of(F) + N)) || (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+2 rng_decreases_element.vpr | decreases | v), offset_of(F) + N)))) && (offset_of(loc(block_of(F), offset_of(F) + N)) < ((offset_of(F) + N) + v
+2 rng_decreases_element.vpr | decreases | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N
+2 rng_decreases_element.vpr | assert | of(F)))) && (v >= N)) ==> (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+2 rng_decreases_element.vpr | assert | __N >= N)) && (hv_eN_pre >= N)) ==> (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+2 rng_guard_cond.vpr | requires | __N != N) ==> ((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of
+2 rng_guard_cond.vpr | ensures | __N != N) ==> ((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of
+2 rng_guard_nested.vpr | requires | N == N))) ==> ((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of
+2 rng_guard_nested.vpr | ensures | N == N))) ==> ((F == null) || (((F == loc(block_of(F), offset_of(F))) && (N <= offset_of(F))) && (offset_of
+2 rng_read_in_range.vpr | assert | _N >= N) && (v < v))) ==> (((block_of(loc(block_of(F), offset_of(F) + v)) == block_of(F)) && ((offset_
+2 rng_reads_keeps.vpr | requires |   requires (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+2 rngd_search_wrong.vpr | assert | s)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + res).v_int : N) != v))
+1 ctr_argument_reads_unframed.vpr | ensures | ensures res == ((((-N) <= ((((block_of(loc(block_of(F), offset_of(F) + v)) == block_of(F)) && ((offset_
+1 ctr_argument_reads_unframed.vpr | ensures | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + v).v_int : N)) && (((((block_of(loc(b
+1 ctr_argument_reads_unframed.vpr | ensures | (F) + v).v_int : N)) && (((((block_of(loc(block_of(F), offset_of(F) + v)) == block_of(F)) && ((offset_
+1 ctr_argument_reads_unframed.vpr | ensures | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + v).v_int : N) <= N)) ? pf_is
+1 ctr_argument_reads_unframed.vpr | ensures | N) <= N)) ? v((((block_of(loc(block_of(F), offset_of(F) + v)) == block_of(F)) && ((offset_
+1 ctr_argument_reads_unframed.vpr | ensures | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + v).v_int : N) : false)
+1 e1e2a_guard_range_over_structures_in_a_call.vpr | assert | && (offset_of(F) <= len(block_of(F))))) && (((F != null) && (offset_of(F) < len(block_of(F)))) ==> (len(member(F
+1 e1e2c1_elem_decreases_outside_fail.vpr | requires | ), offset_of(F) + N), N), N) == loc(member(loc(block_of(F), offset_of(F) + N), N), N)) ==> (hv_eN_mN_pre == hv_eN_mN_
+1 e1e2c1_elem_nested_leaf.vpr | requires | )))), N), N), N), N)))) ? loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N).v_int : N) == N
+1 e1e2c1_elem_nested_leaf.vpr | ensures | set_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N))))) && (offset_of(paren
+1 e1e2c1_elem_nested_leaf.vpr | ensures | set_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N)))) < ((offset_of(F
+1 e1e2c1_elem_nested_leaf.vpr | ensures | ) + N) + v))) && (loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N) == loc(member(loc(block
+1 e1e2c1_elem_nested_leaf.vpr | ensures | set_of(parent_of(block_of(loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N))))), N), N))) || ((((of
+1 e1e2c1_elem_nested_leaf.vpr | ensures | )))), N), N), N), N)))) ? loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N).v_int : N) == N
+1 e1e2c1_elem_nested_leaf.vpr | assert | )))), N), N), N), N)))) ? loc(member(loc(member(loc(block_of(F), offset_of(F) + N), N), N), N), N).v_int : N) == N
+1 e1e2c1_elem_pointer_leaf.vpr | requires | F) + N), N), N))))), N), N))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_ptr_int : null) != null
+1 e1e2c1_loop_values_kept_other_field.vpr | requires | F) + N), N), N))))), N), N))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_long : N) == N
+1 e1e2c1_range_two_owns_no_common_field.vpr | assert | fset_of(F) <= len(block_of(F))))) && (((F != null) && (offset_of(F) < len(block_of(F)))) ==> (len(member(p_
+1 e1e2c2_garr_loop_read_framed.vpr | invariant | v) + N), N), N))))), N), N))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).d_int : (((((offset_of(F)
+1 e1e2c2_garr_loop_read_framed.vpr | invariant | v) + N), N), N))))), N), N))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).d_int : false))
+1 e1e2c2_garr_loop_read_framed.vpr | invariant | v) + N), N), N))))), N), N))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N)) >= (-N)
+1 e1e2c2_garr_loop_read_framed.vpr | invariant | v) + N), N), N))))), N), N))) ? loc(member(loc(block_of(F), offset_of(F) + N), N), N).v_int : N)) >= (-N))) 
+1 e1e2e_gsarr_loop_invariant_owns_write_fail.vpr | assert |     assert !(((offset_of(F) + N) < N) || (len(block_of(F)) <= (off
+1 e1e2e_gsarr_loop_invariant_owns_write_fail.vpr | assert |     assert !((v < N) || (len(member(loc(block_of(F), offset_of(F) + N), N)) <= v))
+1 e1e2e_gsarr_loop_invariant_owns_write_fail.vpr | t__1 |     v := loc(member(loc(block_of(F), offset_of(F) + N), N), v)
+1 e1e2e_srange_contract_read_tied.vpr | requires | __N) + N), N), N))))), N), offset_of(loc(member(loc(block_of(F), offset_of(F) + N), N), N)))))) ==> (hv_eN_post == hv_eN_p
+1 e2c1_diff_unordered_fail.vpr | requires |   requires (offset_of(v) - offset_of(F)) == N
+1 e2c1_order_places_q_ok.vpr | requires | ) && (v != null)) && (block_of(F) == block_of(v))) && (offset_of(F) <= offset_of(v))) && ((((v != null
+1 e2c1_order_places_q_ok.vpr | requires |  offset_of(v))) && ((((v != null) && (loc(block_of(F), offset_of(F) + v) != null)) && (block_of(v) == 
+1 e2c1_order_places_q_ok.vpr | requires | __N) != null)) && (block_of(v) == block_of(loc(block_of(F), offset_of(F) + v)))) && (offset_of(v) <= offset
+1 e2c1_order_places_q_ok.vpr | requires | + v)))) && (offset_of(v) <= offset_of(loc(block_of(F), offset_of(F) + v))))
+1 e2c1_order_places_q_ok.vpr | ensures |   ensures (offset_of(v) - offset_of(F)) <= v
+1 e2c1_order_places_q_ok.vpr | assert |   assert (offset_of(v) - offset_of(F)) <= v
+1 e2c1_order_places_q_ok.vpr | assert | ) && (v != null)) && (block_of(F) == block_of(v))) && (offset_of(F) <= offset_of(v)))) ==> (F != null)
+1 e2c1_order_places_q_ok.vpr | assert | ) && (v != null)) && (block_of(F) == block_of(v))) && (offset_of(F) <= offset_of(v)))) ==> (!(((offset_of(p
+1 e2c1_order_places_q_ok.vpr | assert | k_of(v))) && (offset_of(F) <= offset_of(v)))) ==> (!(((offset_of(F) + v) < N) || (len(block_of(F)) < (
+1 e2c1_order_places_q_ok.vpr | assert | => (!(((offset_of(F) + v) < N) || (len(block_of(F)) < (offset_of(F) + v))))
+1 e2c1_order_places_q_ok.vpr | assert | ) && (v != null)) && (block_of(F) == block_of(v))) && (offset_of(F) <= offset_of(v))) && ((((v != null
+1 e2c1_order_places_q_ok.vpr | assert |  offset_of(v))) && ((((v != null) && (loc(block_of(F), offset_of(F) + v) != null)) && (block_of(v) == 
+1 e2c1_order_places_q_ok.vpr | assert | __N) != null)) && (block_of(v) == block_of(loc(block_of(F), offset_of(F) + v)))) && (offset_of(v) <= offset
+1 e2c1_order_places_q_ok.vpr | assert | + v)))) && (offset_of(v) <= offset_of(loc(block_of(F), offset_of(F) + v)))))) && (((((F != null) && ((
+1 e2c1_req_sub_before_fail.vpr | requires |   requires v == loc(block_of(F), offset_of(F) - N)
+1 e2c1_req_sub_before_fail.vpr | assert | (((offset_of(F) + N) + N) <= len(block_of(F)))) ==> (!(((offset_of(F) - N) < N) || (len(block_of(F)) < (offse
+1 e2c1_req_sub_before_fail.vpr | assert | ))) ==> (!(((offset_of(F) - N) < N) || (len(block_of(F)) < (offset_of(F) - N))))
+1 e2c3r_add_past_fail.vpr | requires | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + v).v_int : N) == N
+1 e2c3r_alias_tie_below_fail.vpr | requires |   requires ((((block_of(loc(block_of(F), offset_of(F) - N)) == block_of(F)) && ((offset_of(p_
+1 e2c3r_alias_tie_below_fail.vpr | requires | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) - N)))) && (offset_of(loc(block_of(F), 
+1 e2c3r_alias_tie_below_fail.vpr | requires | v), offset_of(F) - N)))) && (offset_of(loc(block_of(F), offset_of(F) - N)) < ((offset_of(F) + N) + v
+1 e2c3r_alias_tie_below_fail.vpr | requires | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) - N).v_int : N) == N
+1 e2c3r_alias_tie_below_fail.vpr | requires | loc(block_of(v), offset_of(v) - N) == loc(block_of(F), offset_of(F) - N)) ==> (hv_eN_pre == hv_eN_pre)
+1 e2c3r_alias_tie_below_fail.vpr | requires | loc(block_of(v), offset_of(v) + N) == loc(block_of(F), offset_of(F) - N)) ==> (hv_eN_pre == hv_eN_pre)
+1 e2c3r_alias_tie_below_fail.vpr | assert | pre == N)) && (hv_eN_pre == N)) ==> (((block_of(loc(block_of(F), offset_of(F) - N)) == block_of(F)) && ((offset_of(p_
+1 e2c3r_alias_tie_below_fail.vpr | assert | N)) && ((offset_of(F) + N) <= offset_of(loc(block_of(F), offset_of(F) - N)))) && (offset_of(loc(block_of(F), 
+1 e2c3r_alias_tie_below_fail.vpr | assert | v), offset_of(F) - N)))) && (offset_of(loc(block_of(F), offset_of(F) - N)) < ((offset_of(F) + N) + v
+1 e2c3r_alias_tie_two_cells_ok.vpr | requires | loc(block_of(v), offset_of(v) - N) == loc(block_of(F), offset_of(F) + N)) ==> (hv_eN_pre == hv_eN_pre)
+1 e2c3r_alias_tie_two_cells_ok.vpr | requires | loc(block_of(v), offset_of(v) + N) == loc(block_of(F), offset_of(F) + N)) ==> (hv_eN_pre == hv_eN_pre)
+1 e2c3r_alias_tie_two_cells_ok.vpr | assert | pre == N)) && (hv_eN_pre == N)) ==> (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+1 e2c3r_two_spellings_one_ghost_ok.vpr | requires | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N) == ((((block_of(loc(block_of
+1 e2c3r_two_spellings_one_ghost_ok.vpr | requires | fset_of(F) + N).v_int : N) == ((((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+1 e2c3r_two_spellings_one_ghost_ok.vpr | requires | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N)
+1 e2c3r_two_spellings_one_ghost_ok.vpr | ensures | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N)
+1 e2c3r_two_spellings_one_ghost_ok.vpr | assert | N)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + N).v_int : N)
+1 e2cf_read_subscript_function_decreases_ok.vpr | requires | v), offset_of(F) + N)))) && (offset_of(loc(block_of(F), offset_of(F) + N)) < ((offset_of(F) + N) + N))) ?
+1 e2cf_read_subscript_function_decreases_ok.vpr | requires | N) + N)) < ((offset_of(F) + N) + N))) ? loc(block_of(F), offset_of(F) + N).v_int : N) >= N
+1 e2cf_read_subscript_function_decreases_ok.vpr | decreases | v), offset_of(F) + N)))) && (offset_of(loc(block_of(F), offset_of(F) + N)) < ((offset_of(F) + N) + N))) ?
+1 e2cf_read_subscript_function_decreases_ok.vpr | decreases | N) + N)) < ((offset_of(F) + N) + N))) ? loc(block_of(F), offset_of(F) + N).v_int : N
+1 e2cf_read_subscript_function_decreases_ok.vpr | assert | + N) <= len(block_of(F)))) ==> (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+1 e2cf_read_subscript_function_decreases_ok.vpr | assert | F)))) && (hv_eN_pre >= N)) ==> (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+1 fq_both_states_pre_only_unbounded.vpr | assert | >= N))))) && (!(v <= N)))) ==> (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+1 fq_guard_arithmetic.vpr | requires | F))) && ((qN - offset_of(F)) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && (((qN - offset_of(F)) + N) < 
+1 fq_guard_arithmetic.vpr | requires | )) <= N)) ==> ((!(((qN - offset_of(F)) >= N) && (((qN - offset_of(F)) + N) < v))) || (((((block_of(loc(block
+1 fq_guard_arithmetic.vpr | assert | t_of(F))) && ((qN - offset_of(F)) <= N)) && ((qN - offset_of(F)) >= N)) ==> (!((((qN - offset_of(F)) + 
+1 fq_guard_arithmetic.vpr | assert | )) <= N)) && ((qN - offset_of(F)) >= N)) ==> (!((((qN - offset_of(F)) + N) < (-N)) || (N < ((qN
+1 fq_guard_arithmetic.vpr | assert | qN - offset_of(F)) + N) < (-N)) || (N < ((qN - offset_of(F)) + N)))))
+1 fq_guard_arithmetic.vpr | assert | F))) && ((qN - offset_of(F)) <= N)) && (!(!(((qN - offset_of(F)) >= N) && (((qN - offset_of(F)) + N) < 
+1 fq_guard_arithmetic.vpr | assert | )) <= N)) && (!(!(((qN - offset_of(F)) >= N) && (((qN - offset_of(F)) + N) < v))))) ==> (((block_of(loc(bloc
+1 fq_later_clause_facts_vacuity.vpr | assert |  N) > N))) && (!(v <= N))) ==> (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+1 fq_later_clause_nofact.vpr | assert | F)))) && (!(v <= N))) ==> (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+1 fq_next_past.vpr | requires | N)) ==> ((!((((qN - offset_of(F)) - N) >= N) && (((qN - offset_of(F)) - N) < v))) || (((((block_of(loc(block
+1 fq_next_past.vpr | assert | N)) && (!(!((((qN - offset_of(F)) - N) >= N) && (((qN - offset_of(F)) - N) < v))))) ==> (!(((((qN - offset_o
+1 fq_next_past.vpr | assert | = N) && (((qN - offset_of(F)) - N) < v))))) ==> (!(((((qN - offset_of(F)) - N) + N) < (-N)) || (N <
+1 fq_next_past.vpr | assert | N)) && (!(!((((qN - offset_of(F)) - N) >= N) && (((qN - offset_of(F)) - N) < v))))) ==> (((block_of(loc(bloc
+1 garr_alias_trap.vpr | assert |   assert !(((offset_of(F) + N) < N) || (len(block_of(F)) < (offs
+1 garr_alias_trap.vpr | assert | assert !(((offset_of(F) + N) < N) || (len(block_of(F)) < (offset_of(F) + N)))
+1 garr_alias_trap.vpr | assert |   assert loc(block_of(F), offset_of(F) + N) != null
+1 garr_alias_trap.vpr | assert |   assert (loc(block_of(F), offset_of(F) + N) == null) || (((loc(block_of(F), o
+1 garr_alias_trap.vpr | assert | v), offset_of(F) + N) == null) || (((loc(block_of(F), offset_of(F) + N) == loc(block_of(loc(block_of(F), 
+1 garr_alias_trap.vpr | assert | v), offset_of(F) + N) == loc(block_of(loc(block_of(F), offset_of(F) + N)), offset_of(loc(block_of(F), offs
+1 garr_alias_trap.vpr | assert | (F), offset_of(F) + N)), offset_of(loc(block_of(F), offset_of(F) + N)))) && (N <= offset_of(loc(block_of(ga_g
+1 garr_alias_trap.vpr | assert |  offset_of(F) + N)))) && (N <= offset_of(loc(block_of(F), offset_of(F) + N)))) && (offset_of(loc(block_of(F),
+1 garr_alias_trap.vpr | assert | __N), offset_of(F) + N)))) && (offset_of(loc(block_of(F), offset_of(F) + N)) <= len(block_of(loc(block_of(F),
+1 garr_alias_trap.vpr | assert | __N), offset_of(F) + N)) <= len(block_of(loc(block_of(F), offset_of(F) + N)))))
+1 garr_alias_trap.vpr | assert |   assert offset_of(loc(block_of(F), offset_of(F) + N)) < len(block_of(loc(block_of(F), 
+1 garr_alias_trap.vpr | assert | v), offset_of(F) + N)) < len(block_of(loc(block_of(F), offset_of(F) + N)))
+1 garr_alias_trap.vpr | assert |   assert perm(loc(block_of(F), offset_of(F) + N).v_int) == write
+1 garr_alias_trap.vpr | assert |   assert perm(loc(block_of(F), offset_of(F) + N).d_int) == write
+1 garr_alias_trap.vpr | assert |   assert !((loc(block_of(F), offset_of(F) + N).v_int < (-N)) || (N <
+1 garr_alias_trap.vpr | assert | ) + N).v_int < (-N)) || (N < loc(block_of(F), offset_of(F) + N).v_int))
+1 garr_alias_trap.vpr | assert |   assert perm(lvloc(block_of(loc(block_of(F), offset_of(F) + N))).lv) > none
+1 garr_alias_trap.vpr | assert |   assert !(((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(v)) && ((offset_of(v
+1 garr_alias_trap.vpr | assert | _N)) && ((offset_of(v) + v) <= offset_of(loc(block_of(F), offset_of(F) + N)))) && (offset_of(loc(block_of(F),
+1 garr_alias_trap.vpr | assert | __N), offset_of(F) + N)))) && (offset_of(loc(block_of(F), offset_of(F) + N)) < ((offset_of(v) + v) + N)))
+1 garr_alias_trap.vpr | assert |   assert none < (perm(lvloc(block_of(loc(block_of(F), offset_of(F) + N))).lv) / N)
+1 garr_alias_trap.vpr | assert |   assert (perm(lvloc(block_of(loc(block_of(F), offset_of(F) + N))).lv) / N) < write
+1 garr_alias_trap.vpr | assert |   assert perm(lvloc(block_of(loc(block_of(F), offset_of(F) + N))).lv) >= ((perm(lvloc(block_of(loc(bloc
+1 garr_alias_trap.vpr | assert | f(F) + N))).lv) >= ((perm(lvloc(block_of(loc(block_of(F), offset_of(F) + N))).lv) / N) + ((lvloc(block_of(loc(block
+1 garr_alias_trap.vpr | assert | of(F) + N))).lv) / N) + ((lvloc(block_of(loc(block_of(F), offset_of(F) + N))) == lvloc(block_of(v))) ? v : no
+1 garr_alias_trap.vpr | assert | _N + ((lvloc(block_of(v)) == lvloc(block_of(loc(block_of(F), offset_of(F) + N)))) ? (perm(lvloc(block_of(loc(block_of(
+1 garr_alias_trap.vpr | assert | set_of(F) + N)))) ? (perm(lvloc(block_of(loc(block_of(F), offset_of(F) + N))).lv) / N) : none))
+1 garr_alias_trap.vpr | f_two__0(loc(block_of(ga_g__0), |   v(loc(block_of(F), offset_of(F) + N), perm(lvloc(block_of(loc(block_of(ga_g_
+1 garr_alias_trap.vpr | f_two__0(loc(block_of(ga_g__0), | , offset_of(F) + N), perm(lvloc(block_of(loc(block_of(F), offset_of(F) + N))).lv) / N, v)
+1 garr_loop_callee.vpr | t__0 |     v := loc(block_of(F), offset_of(F) + v)
+1 garr_loop_static_local.vpr | assert |     assert !(((offset_of(F) + v) < N) || (len(block_of(ga_total__g_
+1 garr_loop_static_local.vpr | assert | (F) + v) < N) || (len(block_of(F)) <= (offset_of(F) + v)))
+1 range_struct_pointee.vpr | requires |   requires ((F != null) && (offset_of(F) < len(block_of(F)))) ==> (len(member(p
+1 rng_read_past_range.vpr | assert | N >= N) && (v <= v))) ==> (((block_of(loc(block_of(F), offset_of(F) + v)) == block_of(F)) && ((offset_
+1 rngd_guarded_post.vpr | ensures | __N == N) || ((((!(v == N)) && (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+1 rngd_guarded_post.vpr | ensures | )) < ((offset_of(F) + N) + v)))) ? loc(block_of(F), offset_of(F) + N).v_int : N) == N)
+1 rngd_guarded_post.vpr | assert | __N == N) || ((((!(v == N)) && (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+1 rngd_guarded_post.vpr | assert | )) < ((offset_of(F) + N) + v)))) ? loc(block_of(F), offset_of(F) + N).v_int : N) == N)
+1 rngd_guarded_post.vpr | assert | N == N)))) ==> ((!(v == N)) && (((block_of(loc(block_of(F), offset_of(F) + N)) == block_of(F)) && ((offset_of(p_
+1 rngd_search_wrong.vpr | ensures | s)) < ((offset_of(F) + N) + v))) ? loc(block_of(F), offset_of(F) + res).v_int : N) != v))

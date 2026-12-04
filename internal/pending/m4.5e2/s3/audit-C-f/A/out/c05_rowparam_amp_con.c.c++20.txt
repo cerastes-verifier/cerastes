@@ -1,0 +1,6 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/c05_rowparam_amp_con.c", line 5: error #cerastes-unsupported_expression: the address of an element, `&p[e]`, over something other than a pointer parameter in a contract (a global or `static` array, an array member, a row, the result, a loaded pointer: M8, decision 0065 items 1 and 7) is not supported by "cerastes verify" (decision 0012)
+  int f(const int *p, int r[][3], int n) CERASTES_REQUIRES(cerastes_reads_range(p, n) && 3 <= n && cerastes_forall(nonneg, p, n) && mu(p, &r[1][0], n) == -1) CERASTES_ENSURES(x, cerastes_reads_range(p, n)) { (void)n; return r[0][0]; }
+                                                                                                                                               ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/c05_rowparam_amp_con.c".
+rc=2

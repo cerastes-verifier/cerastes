@@ -1,0 +1,10 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/p04_amp_ptr.c", line 5: error #cerastes-unsupported_expression: the address of `q` in an annotation, where the code never takes it is not supported by "cerastes verify" (decision 0012)
+  int ok(void)  { int a[4] = {9, 1, 2, 3}; int x = 1; int *q = &x; CERASTES_CHECK(mpp(a, &q, 3) == 9); return a[0] + *q; }
+                                                                                         ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/p04_amp_ptr.c", line 6: error #cerastes-unsupported_expression: the address of `q` in an annotation, where the code never takes it is not supported by "cerastes verify" (decision 0012)
+  int bad(void)  { int a[4] = {9, 1, 2, 3}; int x = 1; int *q = &x; CERASTES_CHECK(mpp(a, &q, 3) == -1); /*W L6*/ return a[0] + *q; }
+                                                                                          ^
+
+2 errors detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/p04_amp_ptr.c".
+rc=2

@@ -1,0 +1,7 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/p/c_second.c", line 4: error #cerastes-internal_inconsistency: an internal inconsistency: the pointer a quantified read subscripts is not a variable (a call binds it to a local) (the program was not checked; decision 0022 item 12)
+  int f1(const int *p, const int *q, int n) CERASTES_REQUIRES(cerastes_reads_range(p, n) && 3 <= n && q == p + 1 && pf(q, q, n - 1) >= -5) CERASTES_ENSURES(r, cerastes_reads_range(p, n)) { (void)p; (void)q; (void)n; return 0; }
+                                                                                                                      ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/p/c_second.c".
+cerastes: error: internal inconsistency in the encoder (the program was not checked)
+rc=3

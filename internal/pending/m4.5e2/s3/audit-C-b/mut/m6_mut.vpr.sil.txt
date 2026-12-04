@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 6.11s:
+  [0] Assert might fail. Assertion (block_of(loc(block_of(p_p__0), offset_of(p_p__0) + 1)) == block_of(p_p__0) && offset_of(p_p__0) + 1 <= offset_of(loc(block_of(p_p__0), offset_of(p_p__0) + 1)) && offset_of(loc(block_of(p_p__0), offset_of(p_p__0) + 1)) < offset_of(p_p__0) + 1 + p_n__2 ? loc(block_of(p_p__0), offset_of(p_p__0) + 1).v_int : (p_q__1 == loc(block_of(p_p__0), offset_of(p_p__0) + 1) ? loc(block_of(p_p__0), offset_of(p_p__0) + 1).v_int : 0)) + 1 > -2147483647 might not hold. (m6_mut.vpr@194.12--194.471)
+
+rc=1

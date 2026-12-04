@@ -1,0 +1,14 @@
+d/d01_unnamed_amp_chk.c
+d/d02_unnamed_amp_con.c
+d/d03_unnamed_row_chk.c
+d/d04_unnamed_member_elem_chk.c
+d/d05_unnamed_row0_chk.c
+d/d06_named_row_chk.c
+d/d07_unnamed_ptr_elem_con.c
+h/h08a_row_chk.c
+h/h08b_row0_chk.c
+h/h08d_star_m_chk.c
+h/h07c_member_bare_chk.c
+h/h07d_elem_member_chk.c
+h/h07a_member_elem_chk.c
+h/h08c_row_elem_chk.c

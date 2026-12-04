@@ -1,0 +1,158 @@
+--- a/scripts/lint_viper.py
++++ b/scripts/lint_viper.py
+@@ -2815,12 +2815,17 @@
+     return big in leaves and all(fs == {"v", "d"} for fs in held.values())
+ 
+ 
+-def _range_amount_inner(d: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None) -> bool:
++def _range_amount_inner(d: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None,
++                        offsets: dict[str, set[str]] | None = None) -> bool:
+     """The amount a range atom's call row divides (decision 0060 item 6, S44 (c), audit round 2 S5): the liveness
+     `perm(lvloc(block_of(B)).lv)` of a variable B (an `owns_range`), or, for a `reads_range`, `n > 0 ? min(perm(F.v_t), perm(F.d_t),
+     perm(L), a_1, ...) : perm(L)` over the first slot `F = loc(block_of(B), offset_of(B))`, the minimum written as nested conditionals
+     (Viper has no `min`) and the `a_i` the method's own `Perm` formals (the caller's read amounts, which only lower the amount).  The
+-    three `perm`s of the first slot and the liveness cell must all be in it; no other `perm`, local or literal may be."""
++    three `perm`s of the first slot and the liveness cell must all be in it; no other `perm`, local or literal may be.
++    Record 0065 item 8 (Part C), a CALL of a `reads_range` at an offset: `offsets` is {B: {T}} of the call group whose window holds the assignment
++    (`lint_perm_locals` hands it in for the lines between a group's shape row and its call, never anywhere else), and for such a B the first slot
++    is `loc(block_of(B), offset_of(B) + T)`, T the group's bound offset local, all three `perm`s of the slot at the same T; the zero form's slot
++    is then not accepted for that B.  A B that is not a base of the group keeps the zero form's slot, byte for byte."""
+     live = RANGE_LIVENESS_RE.match(_sq(d))
+     if live:
+         return True
+@@ -2839,8 +2844,24 @@
+     if leaves is None:
+         return False
+     slot = f"loc(block_of({bb}),offset_of({bb}))"
++    if offsets and bb in offsets:
++        # the slot of a range at an offset: the group's own T (one identifier or literal), tried one at a time so that all three `perm`s read the same T
++        def at_offset(t: str) -> bool:
++            slot_t = f"loc(block_of({bb}),offset_of({bb})+{t})"
++            # a range over structures at an offset: the structure minimum over the leaves of the element at THAT slot (every leaf path peels back to the one slot string, T included)
++            if any((m := PERM_LEAF_FIELD_RE.match(leaf)) is not None and m.group("cell") != slot_t for leaf in leaves if leaf != big and leaf not in formals):
++                return _struct_range_minimum_ok(leaves, slot_t, big, formals)
++            return _range_amount_slot_ok(leaves, slot_t, big, formals)
++
++        return any(at_offset(t) for t in sorted(offsets[bb]))
+     if any((m := PERM_LEAF_FIELD_RE.match(leaf)) is not None and m.group("cell") != slot for leaf in leaves if leaf != big and leaf not in formals):
+         return _struct_range_minimum_ok(leaves, slot, big, formals)
++    return _range_amount_slot_ok(leaves, slot, big, formals)
++
++
++def _range_amount_slot_ok(leaves: list[str], slot: str, big: str, formals: frozenset[str]) -> bool:
++    """The scalar minimum of `_range_amount_inner` over the first slot `slot`: `perm(slot.v_t)`, `perm(slot.d_t)` of ONE type, the liveness `big` and
++    the method's own `Perm` formals, nothing else (the part of `_range_amount_inner` that the offset form shares, text for text)."""
+     types = {m.group(1) for leaf in leaves if (m := re.fullmatch(rf"perm\({re.escape(slot)}\.v_({IDENT})\)", leaf))}
+     if len(types) != 1:
+         return False
+@@ -2849,18 +2870,20 @@
+     return required <= set(leaves) and all(leaf in required or leaf in formals for leaf in leaves)
+ 
+ 
+-def range_amount_dividend_ok(d: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None) -> bool:
++def range_amount_dividend_ok(d: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None,
++                             offsets: dict[str, set[str]] | None = None) -> bool:
+     """`_range_amount_inner`, or `g ? <that> : write` for a guarded atom (`g` plain: no permission, quantifier or heap read)."""
+-    if _range_amount_inner(d, formals, slots):
++    if _range_amount_inner(d, formals, slots, offsets):
+         return True
+     cond = _split_conditional(d)
+     if cond is None or _sq(cond[2]) != "write":
+         return False
+-    return (GUARD_BAD_RE.search(cond[0]) is None and _heap_free(cond[0]) and _range_amount_inner(cond[1], formals, slots)
++    return (GUARD_BAD_RE.search(cond[0]) is None and _heap_free(cond[0]) and _range_amount_inner(cond[1], formals, slots, offsets)
+             and not RANGE_LIVENESS_RE.match(_sq(cond[0])))
+ 
+ 
+-def perm_value_ok(text: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None) -> bool:
++def perm_value_ok(text: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None,
++                  offsets: dict[str, set[str]] | None = None) -> bool:
+     """Whether `text` is `perm(...)`, `none`, `write` or a conditional `c ? a : b` of those (parentheses anywhere), or the amount of
+     a range atom's call row divided by a decimal literal of 2 or more: `perm(lvloc(block_of(B)).lv) / (N + 1)`, with the guard
+     `(g ? perm(...) : write)` and, for `reads_range`, the minimum over the first slot (decision 0060 item 6: `range_amount_dividend_ok`).
+@@ -2870,7 +2893,7 @@
+         return True
+     div = _perm_divisor(text)
+     if div is not None:
+-        return div[1] >= 2 and range_amount_dividend_ok(div[0], formals, slots)
++        return div[1] >= 2 and range_amount_dividend_ok(div[0], formals, slots, offsets)
+     m = PERM_CALL_RE.match(text)
+     if m:
+         depth = 0
+@@ -2907,7 +2930,7 @@
+             nested -= 1
+     if colon < 0:
+         return False
+-    return perm_value_ok(text[q + 1:colon], formals, slots) and perm_value_ok(text[colon + 1:], formals, slots)
++    return perm_value_ok(text[q + 1:colon], formals, slots, offsets) and perm_value_ok(text[colon + 1:], formals, slots, offsets)
+ 
+ 
+ def while_loops(src: Source, d: Decl):
+@@ -3143,6 +3166,36 @@
+     return out
+ 
+ 
++def _offset_amount_windows(src: Source, d: Decl, by_name: dict[str, Decl]) -> list[tuple[int, int, str, str]]:
++    """Record 0065 item 8 (Part C): [(shape row, call, A, T)] of the calls of the method `d` whose callee holds a range at an offset, found as
++    `lint_offset_calls` finds them (the call statement, the argument A at the formal's position, the nearest shape row above the call with T and N).
++    The amount of a `reads_range` call row is assigned between a group's shape row and its call, and only there may its first slot be `offset_of(A) + T`."""
++    out: list[tuple[int, int, str, str]] = []
++    stmt = CallStatement()
++    for n in range(d.body_line, d.end_line + 1):
++        m = stmt.match(src.code[n - 1])
++        if m is None or m.group("name") not in by_name:
++            continue
++        callee = by_name[m.group("name")]
++        formals = [fm.group("name") for f in method_formals(src, callee) if (fm := re.match(rf"^\s*(?P<name>{IDENT})\s*:", f))]
++        ranges = _offset_callee_ranges(src, callee, formals) if formals else []
++        args = [a.strip() for a in parenthesized_list(src.code[n - 1], m.end() - 1)]
++        if not ranges or len(args) != len(formals):
++            continue
++        for pos, _k, _cnt in ranges:
++            a = args[pos]
++            if re.fullmatch(IDENT, a) is None:
++                continue
++            shape_re = _offset_call_shape_re(a)
++            for q in range(n - 1, d.body_line, -1):
++                sm = shape_re.fullmatch(" ".join(src.code[q - 1].split()))
++                if sm is not None:
++                    if re.fullmatch(IDENT, sm.group("t")) is not None:  # T is one identifier: a literal T (not in any real text) keeps the amount refused
++                        out.append((q, n, a, sm.group("t")))
++                    break
++    return out
++
++
+ def lint_perm_locals(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+     """Decision 0038 item 9: the amounts of a loop's invariant are `Perm` locals that snapshot what the method holds.  A
+     local is assigned only `perm(...)`, `none`, `write` or a conditional of those (an assignment of anything else, `wildcard`
+@@ -3156,11 +3209,20 @@
+         names = perm_local_names(src, d)
+         formals = frozenset(m.group("name") for f in method_formals(src, d) if (m := PERM_FORMAL_RE.match(f)))
+         slots = member_bound_slots(src, d)
++        windows = _offset_amount_windows(src, d, by_name)
++
++        def offsets_at(line: int) -> dict[str, set[str]] | None:
++            found: dict[str, set[str]] = {}
++            for q, call, a, t in windows:
++                if q <= line < call:
++                    found.setdefault(a, set()).add(t)
++            return found or None
++
+         for n in range(d.body_line, d.end_line + 1):
+             code = src.code[n - 1]
+             if (m := PERM_LOCAL_RE.search(code)) and ":=" in m.group("rest"):
+                 rhs = _statement_rhs(m.group("rest"), m.group("rest").index(":=") + 2)
+-                if not perm_value_ok(rhs, formals, slots) and not WILDCARD_RE.search(rhs):  # wildcard: reported by its own rule
++                if not perm_value_ok(rhs, formals, slots, offsets_at(n)) and not WILDCARD_RE.search(rhs):  # wildcard: reported by its own rule
+                     add(n, f"`Perm` local `{m.group('names')}` is initialized with `{rhs}`: a snapshot is `perm(...)`, `none`, "
+                            "`write` or a conditional of those (decision 0038 item 9)")
+             for name in sorted(names):
+@@ -3168,7 +3230,7 @@
+                 # 0044 item 13: a multi-target call is one assignment of every target; the first target must be seen too)
+                 for a in re.finditer(r"(?<![\w$'.])" + re.escape(name) + r"\s*(?=(?:,\s*[A-Za-z_$][\w$']*\s*)*:=)", code):
+                     rhs = _statement_rhs(code, code.index(":=", a.end()) + 2)
+-                    if not perm_value_ok(rhs, formals, slots) and not WILDCARD_RE.search(rhs):  # wildcard: reported by its own rule
++                    if not perm_value_ok(rhs, formals, slots, offsets_at(n)) and not WILDCARD_RE.search(rhs):  # wildcard: reported by its own rule
+                         if perm_call_target_ok(src, by_name, code, a.start(), a.end(), rhs):
+                             continue
+                         add(n, f"`Perm` local `{name}` is assigned `{rhs}`: a snapshot is `perm(...)`, `none`, `write` or a "

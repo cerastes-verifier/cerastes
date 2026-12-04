@@ -1,0 +1,435 @@
+v_n01_comma.c                      neg    range  `0, -1`
+      c23: R@14:unsupported_expression:the comma operator in an annotation, or in an expression the compiler 
+      c++20: R@14:unsupported_expression:the comma operator in an annotation, or in an expression the compiler 
+v_n02_neg_sizeof.c                 neg    range  `-(int)sizeof(int)`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n03_neg_alignof_c.c              neg    range  `-(int)_Alignof(int)`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n03_neg_alignof_cpp.cpp          neg    range  `-(int)alignof(int)`
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n04_complit_member.c             neg    range  `((struct S){-1, 0}).x`
+      c23: R@14:unsupported_annotation_expression:this version cannot check this part of an annotation: an expression of
+      c++20: R@14:unsupported_expression:a struct value in a contract (a contract reads the members of a struct
+v_n05_complit_scalar.c             neg    range  `(int){-1}`
+      c23: R@14:unsupported_annotation_expression:this version cannot check this part of an annotation: an expression of
+      c++20: R@14:unsupported_annotation_expression:this version cannot check this part of an annotation: an expression of
+v_n06_char_ff.c                    neg    range  `'\xff'`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_n07_wchar.c                      neg    range  `L'\xffffffff'`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_n08_char_diff.c                  neg    range  `'a' - 'b'`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n09_constexpr.cpp                neg    range  `K`
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n10_constexpr_plus0.cpp          neg    range  `K + 0`
+      c++20: R@14:NEG
+v_n11_constexpr_shift.cpp          neg    range  `K >> 1`
+      c++20: R@14:UNK
+v_n12_const_obj.c                  neg    range  `cm`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n13_const_obj_plus0.c            neg    range  `cm + 0`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n14_enumerator.c                 neg    range  `QM`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_expression:an enumeration value as an array index (write a cast to an integer typ
+v_n15_enumerator_cast.c            neg    range  `(int)QM`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n16_enumerator_static_cast.cpp   neg    range  `static_cast<int>(QM)`
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n17_enumerator_uplus.c           neg    range  `+QM`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n18_neg_enumerator.c             neg    range  `-QP`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n19_enumerator_times.c           neg    range  `QM * 1`
+      c23: R@14:NEG
+      c++20: R@14:UNK
+v_n20_scoped_enum.cpp              neg    range  `(int)EC::M`
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n21_not0_minus2.c                neg    range  `!0 - 2`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n22_neg_not0.c                   neg    range  `-!0`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n23_neg_eq.c                     neg    range  `-(1 == 1)`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n24_neg_true.c                   neg    range  `-true`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n25_neg_int_true.c               neg    range  `-(int)true`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n26_lt_minus2.c                  neg    range  `(1 < 2) - 2`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n27_neg_land.c                   neg    range  `-(1 && 1)`
+      c23: R@14:constant_logical_operand:the right operand of this `&&` or `||` is an integer constant, so it i
+      c++20: R@14:constant_logical_operand:the right operand of this `&&` or `||` is an integer constant, so it i
+v_n28_float_cast.c                 neg    range  `(int)-1.5`
+      c23: R@14:unsupported_type:type "double" is not supported by "cerastes verify": only integer type
+      c++20: R@14:unsupported_type:type "double" is not supported by "cerastes verify": only integer type
+v_n29_float_sub.c                  neg    range  `(int)(0.0 - 1.0)`
+      c23: R@14:unsupported_type:type "double" is not supported by "cerastes verify": only integer type
+      c++20: R@14:unsupported_type:type "double" is not supported by "cerastes verify": only integer type
+v_n30_neg_float_cast.c             neg    range  `-(int)1.5`
+      c23: R@14:unsupported_type:type "double" is not supported by "cerastes verify": only integer type
+      c++20: R@14:unsupported_type:type "double" is not supported by "cerastes verify": only integer type
+v_n31_null_eq.c                    neg    range  `(NULL == NULL) - 2`
+      c23: R@14:unsupported_type:type "void * (a pointer to void)" is not supported by "cerastes verify
+      c++20: R@14:NEG
+v_n32_voidp_eq.c                   neg    range  `((void *)0 == (void *)0) - 2`
+      c23: R@14:unsupported_type:type "void * (a pointer to void)" is not supported by "cerastes verify
+      c++20: R@14:unsupported_type:type "void * (a pointer to void)" is not supported by "cerastes verify
+v_n33_generic.c                    neg    range  `_Generic(0, int: -1, default: 1)`
+      c23: R@14:unsupported_expression:an expression of kind enk_c11_generic is not supported by "cerastes ve
+      c++20: R@14:unsupported_expression:an expression of kind enk_c11_generic is not supported by "cerastes ve
+v_n34_cond.c                       neg    range  `-1 ? -1 : 1`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n35_builtin_expect.c             neg    range  `__builtin_expect(-1, -1)`
+      c23: R@14:call_in_annotation:a call to "__builtin_expect" is not allowed in an annotation: only "ce
+      c++20: R@14:call_in_annotation:a call to "__builtin_expect" is not allowed in an annotation: only "ce
+v_n36_long_min.c                   neg    range  `LONG_MIN`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n37_llong_min_lit.c              neg    range  `-9223372036854775807LL - 1`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n38_int_min_times2.c             neg    range  `(long)INT_MIN * 2`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n39_neg_1u.c                     neg    range  `-1u`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n40_int_of_not0u.c               neg    range  `(int)~0u`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_n41_int_of_big.c                 neg    range  `(int)4294967295u`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_n42_offsetof_minus.c             neg    range  `offsetof(struct S, x) - 4`
+      c23: R@14:unsupported_expression:an expression of kind enk_builtin_operation is not supported by "ceras
+      c++20: R@14:unsupported_expression:an expression of kind enk_builtin_operation is not supported by "ceras
+v_n43_neg_offsetof.c               neg    range  `-(int)offsetof(struct S, y)`
+      c23: R@14:unsupported_expression:an expression of kind enk_builtin_operation is not supported by "ceras
+      c++20: R@14:unsupported_expression:an expression of kind enk_builtin_operation is not supported by "ceras
+v_n44_string_elem.c                neg    range  `"a"[0] - 'b'`
+      c23: R@14:unsupported_expression:an element of an array that is not a global array, an array member or 
+      c++20: R@14:unsupported_expression:an element of an array that is not a global array, an array member or 
+v_n45_char_cast.c                  neg    range  `(char)-1`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n46_schar_255.c                  neg    range  `(signed char)255`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_n47_short.c                      neg    range  `(short)-1`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n48_longlong.c                   neg    range  `(long long)-1`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n49_ptrdiff.c                    neg    range  `(ptrdiff_t)-1`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n50_size_t.c                     neg    range  `(size_t)-1`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n51_ll_suffix.c                  neg    range  `-1LL`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n52_uplus_neg.c                  neg    range  `+-1`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n53_triple_neg.c                 neg    range  `- - -1`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n54_notnot.c                     neg    range  `~~-1`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n55_macro.c                      neg    range  `M1`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n56_macro_expr.c                 neg    range  `NM - 5`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n57_one_minus_two.c              neg    range  `1 - 2`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n58_or.c                         neg    range  `-1 | 0`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n59_xor.c                        neg    range  `-1 ^ 0`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n60_cond_sym_arm.c               neg    range  `1 ? -1 : k`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n61_cond_sym_arm2.c              neg    range  `0 ? k : -1`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n62_land_short.c                 neg    range  `(0 && k) ? 1 : -1`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n63_line.c                       neg    range  `__LINE__ - 100`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n64_stmt_expr.c                  neg    range  `({ -1; })`
+      c23: R@14:statement_expression_in_annotation:a statement expression is not allowed in an annotation
+      c++20: R@14:statement_expression_in_annotation:a statement expression is not allowed in an annotation
+v_n65_enum_cast_to.c               neg    range  `(enum E)-1`
+      c23: R@14:unsupported_expression:an enumeration value as an array index (write a cast to an integer typ
+      c++20: R@14:unsupported_expression:an enumeration value as an array index (write a cast to an integer typ
+v_n66_nullptr_eq.c                 neg    range  `(nullptr == nullptr) - 2`
+      c23: R@14:unsupported_type:type "nullptr_t" is not supported by "cerastes verify": only integer t
+      c++20: R@14:unsupported_type:type "std::nullptr_t" is not supported by "cerastes verify": only inte
+v_n67_sizeof_expr.c                neg    range  `-(int)sizeof(ga)`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n68_bool_cast.c                  neg    range  `(bool)2 - 2`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n69_shift_big.c                  neg    range  `1 << 31`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_n70_mul_overflow.c               neg    range  `65536 * 65536`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_n71_hex.c                        neg    range  `-0x1`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n72_div.c                        neg    range  `-7 / 2`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n73_neg_char.c                   neg    range  `-'a'`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n74_u8char.c                     neg    range  `u8'a' - u8'b'`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_n75_cond_shift.c                 neg    range  `1 ? (-1 >> 1) : 0`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_n76_cond_unknown_cond.c          neg    range  `(1 << 1) ? -1 : -2`
+      c23: R@14:int_in_truth_context:an integer operation, a `?:` with integer constants or an enumerator i
+      c++20: R@14:int_in_truth_context:an integer operation, a `?:` with integer constants or an enumerator i
+v_n77_lor_shift.c                  neg    range  `((1 << 1) || 1) - 2`
+      c23: R@14:int_in_truth_context:an integer operation, a `?:` with integer constants or an enumerator i | R@14:constant_logical_operand:the right operand of this `&&` or `||` is an integer constant, so it i
+      c++20: R@14:int_in_truth_context:an integer operation, a `?:` with integer constants or an enumerator i | R@14:constant_logical_operand:the right operand of this `&&` or `||` is an integer constant, so it i
+v_n78_cpp_const_obj_shift.c        neg    range  `cm >> 1`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_n79_int128_lit.c                 neg    range  `(__int128)-1`
+      c23: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+      c++20: R@14:unsupported_annotation:"cerastes_owns_range" at a negative constant offset (a range or an ele
+v_n80_uint128.c                    neg    range  `(unsigned __int128)0 - 1`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_n81_enum_arith_cpp.cpp           neg    range  `QM - QP`
+      c++20: R@14:UNK
+v_n82_neg_sizeof_div.c             neg    range  `-(int)(sizeof(ga) / sizeof(ga[0]))`
+      c23: R@14:NEG
+      c++20: R@14:NEG
+v_s01_k_minus_k.c                  symneg range  `k - k - 1`
+      c23: E permission@15,permission@16
+      c++20: E permission@15,permission@16
+v_s02_and0.c                       symneg range  `(k & 0) - 1`
+      c23: E permission@15,permission@16
+      c++20: E permission@15,permission@16
+v_s03_times0.c                     symneg range  `k * 0 - 1`
+      c23: E permission@15,permission@16
+      c++20: E permission@15,permission@16
+v_s04_cond_both.c                  symneg range  `k ? -1 : -2`
+      c23: E permission@15,permission@16
+      c++20: E permission@15,permission@16
+v_s05_neg_sq.c                     symneg range  `-(k * k) - 1`
+      c23: E overflow@14,permission@15,permission@16
+      c++20: E overflow@14,permission@15,permission@16
+v_s06_const_first.c                symneg range  `-1 - (k - k)`
+      c23: E permission@15,permission@16
+      c++20: E permission@15,permission@16
+v_s07_n_based.c                    symneg range  `-n`
+      c23: E overflow@14,permission@15,permission@16
+      c++20: E overflow@14,permission@15,permission@16
+v_s08_lt.c                         symneg range  `(k < 0) - 1 - (k >= 0)`
+      c23: E permission@15,permission@16
+      c++20: E permission@15,permission@16
+v_s09_minus_k_minus_1.c            symneg range  `-k - 1`
+      c23: E overflow@14,permission@15,permission@16
+      c++20: E overflow@14,permission@15,permission@16
+v_s10_amp_k_minus_k.c              symneg amp    `k - k - 1`
+      c23: E permission@15,permission@16
+      c++20: E permission@15,permission@16
+v_n83_amp_shift.c                  neg    amp    `-1 >> 1`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_s10_elem_k_minus_k.c             symneg elem   `k - k - 1`
+      c23: E permission@15
+      c++20: E permission@15
+v_n83_elem_shift.c                 neg    elem   `-1 >> 1`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_s10_star_k_minus_k.c             symneg star   `k - k - 1`
+      c23: E permission@15
+      c++20: E permission@15
+v_n83_star_shift.c                 neg    star   `-1 >> 1`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_s10_rrange_k_minus_k.c           symneg rrange `k - k - 1`
+      c23: E permission@15,permission@16
+      c++20: E permission@15,permission@16
+v_n83_rrange_shift.c               neg    rrange `-1 >> 1`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_s10_relem_k_minus_k.c            symneg relem  `k - k - 1`
+      c23: E permission@15
+      c++20: E permission@15
+v_n83_relem_shift.c                neg    relem  `-1 >> 1`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_s11_struct_k_minus_k.c           symneg range  `k - k - 1`
+      c23: E permission@15
+      c++20: E permission@15
+v_n84_struct_shift.c               neg    range  `-1 >> 1`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_n85_struct_enum_cpp.cpp          neg    range  `QM + 0`
+      c++20: R@14:UNK
+v_p01_macro_minus1.c               pos    range  `NM - 1`
+      c23: E check@14
+      c++20: E check@14
+v_p02_sizeof_idiom.c               pos    range  `sizeof(ga) / sizeof(ga[0]) - 1`
+      c23: E check@14
+      c++20: E check@14
+v_p03_char_expr.c                  pos    range  `'a' - 'a' + 1`
+      c23: E check@14
+      c++20: E check@14
+v_p04_1u.c                         pos    range  `1u`
+      c23: E check@14
+      c++20: E check@14
+v_p05_2x2.c                        pos    range  `2 * 2 - 3`
+      c23: E check@14
+      c++20: E check@14
+v_p06_shift.c                      pos    range  `1 << 1`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_p07_macro_div.c                  pos    range  `NM / 2`
+      c23: E check@14
+      c++20: E check@14
+v_p08_sizeof_int.c                 pos    range  `sizeof(int) - 3`
+      c23: E check@14
+      c++20: E check@14
+v_p09_sizeof_ratio.c               pos    range  `sizeof(struct S) / sizeof(int)`
+      c23: E check@14
+      c++20: E check@14
+v_p10_constexpr.cpp                pos    range  `K2`
+      c++20: E check@14
+v_p11_constexpr_minus1.cpp         pos    range  `K2 - 1`
+      c++20: E check@14
+v_p12_const_obj.c                  pos    range  `cK`
+      c23: E check@14
+      c++20: E check@14
+v_p13_const_obj_minus1.c           pos    range  `cK - 1`
+      c23: E check@14
+      c++20: E check@14
+v_p14_enumerator.c                 pos    range  `N`
+      c23: E check@14
+      c++20: R@14:unsupported_expression:an enumeration value as an array index (write a cast to an integer typ
+v_p15_enumerator_minus1.c          pos    range  `N - 1`
+      c23: E check@14
+      c++20: R@14:UNK
+v_p16_enumerator_cast.c            pos    range  `(int)N - 1`
+      c23: E check@14
+      c++20: R@14:UNK
+v_p17_offsetof.c                   pos    range  `offsetof(struct S, y) / sizeof(int)`
+      c23: R@14:unsupported_expression:an expression of kind enk_builtin_operation is not supported by "ceras
+      c++20: R@14:unsupported_expression:an expression of kind enk_builtin_operation is not supported by "ceras
+v_p18_intmax.c                     pos    range  `INT_MAX - INT_MAX + 1`
+      c23: E check@14
+      c++20: E check@14
+v_p19_1L.c                         pos    range  `1 + 1L - 1`
+      c23: E check@14
+      c++20: E check@14
+v_p20_1ULL.c                       pos    range  `1ULL`
+      c23: E check@14
+      c++20: E check@14
+v_p21_size_t.c                     pos    range  `(size_t)1`
+      c23: E check@14
+      c++20: E check@14
+v_p22_ptrdiff.c                    pos    range  `(ptrdiff_t)1`
+      c23: E check@14
+      c++20: E check@14
+v_p23_cond.c                       pos    range  `1 ? 1 : 2`
+      c23: E check@14
+      c++20: E check@14
+v_p24_hex.c                        pos    range  `0x1`
+      c23: E check@14
+      c++20: E check@14
+v_p25_true.c                       pos    range  `true`
+      c23: E check@14
+      c++20: E check@14
+v_p26_not0.c                       pos    range  `!0`
+      c23: E check@14
+      c++20: E check@14
+v_p27_float.c                      pos    range  `(int)1.5`
+      c23: R@14:unsupported_type:type "double" is not supported by "cerastes verify": only integer type
+      c++20: R@14:unsupported_type:type "double" is not supported by "cerastes verify": only integer type
+v_p28_shr.c                        pos    range  `2 >> 1`
+      c23: R@14:UNK
+      c++20: R@14:UNK
+v_p29_div.c                        pos    range  `2 / 2`
+      c23: E check@14
+      c++20: E check@14
+v_p30_neg_neg.c                    pos    range  `- -1`
+      c23: E check@14
+      c++20: E check@14
+v_p31_not_plus.c                   pos    range  `~0 + 2`
+      c23: E check@14
+      c++20: E check@14
+v_p32_uplus.c                      pos    range  `+1`
+      c23: E check@14
+      c++20: E check@14
+v_p33_scoped_enum.cpp              pos    range  `(int)EC::P`
+      c++20: R@14:UNK
+v_p34_enum_static_cast.cpp         pos    range  `static_cast<int>(N) - 2`
+      c++20: R@14:UNK
+v_p35_alignof_c.c                  pos    range  `_Alignof(int) - 3`
+      c23: E check@14
+      c++20: E check@14
+v_p36_k_minus_1.c                  pos    range  `k`
+      c23: E check@14
+      c++20: E check@14
+v_p37_digitsep.c                   pos    range  `1'0 - 9`
+      c23: E check@14
+      c++20: E check@14
+v_p38_bin.c                        pos    range  `0b1`
+      c23: E check@14
+      c++20: E check@14
+v_p39_char.c                       pos    range  `'\1'`
+      c23: E check@14
+      c++20: E check@14
+v_p40_sizeof_char.c                pos    range  `sizeof(char)`
+      c23: E check@14
+      c++20: E check@14
+v_p41_unsigned_sub.c               pos    range  `2u - 1u`
+      c23: E check@14
+      c++20: E check@14
+v_p42_sizeof_minus.c               pos    range  `sizeof(int) - sizeof(short) - 1`
+      c23: E check@14
+      c++20: E check@14
+v_p43_long_mul.c                   pos    range  `1L * 1`
+      c23: E check@14
+      c++20: E check@14
+v_p44_macro_paren.c                pos    range  `(NM) - (3)`
+      c23: E check@14
+      c++20: E check@14

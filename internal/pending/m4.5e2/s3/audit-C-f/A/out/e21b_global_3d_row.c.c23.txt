@@ -1,0 +1,14 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e21b_global_3d_row.c", line 6: warning #550-D: variable "a" was set but never used
+  int main(void) { int a[4] = {9, 1, 2, 3}; CERASTES_CHECK(mu(a, gc[1][0], 3) == -1); return 0; }
+                       ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e21b_global_3d_row.c", line 5: warning #550-D: variable "gc" was set but never used
+  static int gc[2][2][2] = {{{1, 2}, {3, 4}}, {{5, 6}, {7, 8}}};
+             ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e21b_global_3d_row.c", line 5: error #cerastes-unsupported_type: type "int [2][2][2] (a leaf path of three index steps in a global or `static` local: not built; decision 0064 item 13 ("Three dimensions"), the planning that follows this session decides it)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+  static int gc[2][2][2] = {{{1, 2}, {3, 4}}, {{5, 6}, {7, 8}}};
+             ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/e/e21b_global_3d_row.c".
+rc=2

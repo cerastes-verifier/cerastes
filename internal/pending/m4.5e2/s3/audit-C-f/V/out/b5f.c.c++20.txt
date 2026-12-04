@@ -1,0 +1,10 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/b/b5f.c", line 5: error #cerastes-unsupported_expression: the application of 'pf' passes a pointer at an offset (`p + c`, `&p[c]`), and the contract of 'pf' holds a `cerastes_forall` (line 4): a function whose contract holds a quantified clause cannot be applied to a pointer at an offset (record 0065 item 10; M8). Apply it to a pointer parameter or variable that equals the offset pointer instead (in a contract `q == p + 1 && pf(q, ...)`; in a `check` or an invariant a pointer variable `q` set to `p + 1`) is not supported by "cerastes verify" (decision 0012)
+  int same(const int *p, int n) CERASTES_REQUIRES(cerastes_reads_range(p, n) && 3 <= n && pf(p + 1, p + 1, n - 1) >= -5) CERASTES_ENSURES(r, cerastes_reads_range(p, n)) { (void)p; (void)n; return 0; }
+                                                                                            ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/b/b5f.c", line 6: error #cerastes-unsupported_expression: the application of 'pf' passes a pointer at an offset (`p + c`, `&p[c]`), and the contract of 'pf' holds a `cerastes_forall` (line 4): a function whose contract holds a quantified clause cannot be applied to a pointer at an offset (record 0065 item 10; M8). Apply it to a pointer parameter or variable that equals the offset pointer instead (in a contract `q == p + 1 && pf(q, ...)`; in a `check` or an invariant a pointer variable `q` set to `p + 1`) is not supported by "cerastes verify" (decision 0012)
+  int differ(const int *p, int n) CERASTES_REQUIRES(cerastes_reads_range(p, n) && 3 <= n && pf(p + 1, p, n - 1) >= -5) /*W*/
+                                                                                              ^
+
+2 errors detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/build/m4.5e2/audit-C-f/b/b5f.c".
+rc=2
