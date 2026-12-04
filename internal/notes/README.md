@@ -1,0 +1,29 @@
+# internal/notes — notes for later sessions
+
+One file per session (or group of sessions) that will consume the notes, so that no session starts by reading
+what belongs to another (owner, 2026-12-04). Created by the re-plan of 2026-12-04
+(`.claude/plans/m4-replan-2-efficiency.md`) from `internal/handoff.md` §3 to §6 and from `plan.md`'s long rows,
+moved verbatim; the files before the move are `git show 2bd31a32:internal/handoff.md` and `git show 2bd31a32:plan.md`.
+
+**Who reads what.** A planning session reads its own row's file in full and cites what its plan needs. An
+execution session's orchestrator reads a note only where its plan cites it. A session that leaves a note for a
+later one appends it to that session's file, with its origin in brackets (session, audit item); it never adds it
+to the handoff.
+
+| File | For |
+|---|---|
+| `m4.5e2.md` | M4.5e2's remaining sessions (Part C's landing, Part D and what the consumer rule kept) |
+| `m4.5e1f.md` | M4.5e1f Range call rows |
+| `m4.5f.md` | M4.5f1 to M4.5f3 (predicates, lemmas, ghost sequences) |
+| `m4.6.md`, `m4.7.md` | M4.6 Chars and strings, M4.7 Function pointers |
+| `s10.md` | S10 Security evaluation |
+| `m4.8.md` | M4.8 C parity close-out: its full list of internal errors, false alarms and deferred forms |
+| `m5.md`, `m6-m7.md` | M5.0, M5 (the session designs of 2026-10-20), M6, M7 |
+| `m8.md` | M8: the known entries, the forms deferred from M4.5e2, M4.5e3 and M4.5e4 (moved by decision 2), known gaps |
+| `s9.md` | the Viper lint's open list (S9 as planned before record 0067) |
+| `side-sessions.md` | the EDG box session, the vlibc shim session, the claims audit |
+| `m4.5.md` | M4.5's design pointers, the port inventory, sizes against estimates (for planners) |
+| `standing.md` | notes for any session and notes to act on when the code is next touched |
+| `process.md` | operational know-how (the box's lanes, builds and baselines, snapshots, doc pitfalls, tool pitfalls) and the session rules as they stood before 2026-12-04 |
+| `done.md` | `plan.md`'s Done table in full |
+| `references.md` | the assessment of the references in `plan.md` (2026-12-04): BRiCk, Krebbers' thesis (CH2O), FloatLib, Vermilion |

@@ -21,6 +21,47 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## The re-plan of 2026-12-04 (a planning session, documents only): the consumer rule, M4.5e3 and M4.5e4 to M8, record 0067 (the lint), the session and cleanup rules, the documents cut to budget; M4.5e2 session 4 is next
+
+**What a reader needs first.** After a post-mortem of M4.5e2 session 3 (17 h 11 min; Part C built and not committed),
+the owner approved four decisions and asked for a re-plan, for plans and the handoff to be cleaned at the end of every
+planning session, and for every session to end with cleanup on every machine. All of it is in
+`.claude/plans/m4-replan-2-efficiency.md`. **The next session is M4.5e2 session 4** from
+`.claude/plans/m4-5e2-remaining.md`; `internal/handoff.md` §2 has the command.
+
+**Done:**
+- **Decision 1, the consumer rule** (`plan.md` M4 and "Against depth" rule 4; `orchestrator.md`): a consumer audit
+  (`internal/notes/consumer-audit-2026-12-04.md`) sent record 0065 items 12, 14's written range atom, 15, 20 to 24, the
+  measure form and `calloc`'s zero line to M8, and kept D2, D3 and H1 narrowed and the three sorts (record 0065 item 1
+  amended). Not applied: the strict reading (handoff §8, R1).
+- **Decision 2:** M4.5e3 and M4.5e4 are M8's (`internal/notes/m8.md`).
+- **Decision 3:** record 0067, filed; its spike S55 and the freeze are session 4's.
+- **Decision 4:** applied to F1 (record 0065 item 10, "Decided": option (3)).
+- **Session rules** (`plan.md` "Session protocol", `.claude/agents/orchestrator.md`): commit per item, stop after
+  about 10 hours or a compaction, scoped audit re-reads, blocking questions at once, mutation runs off the lowering
+  lane, cleanup on every machine (processes, zombies, `--init` containers, files) reported per machine, document
+  budgets at every close.
+- **Documents:** the handoff from 2,579 lines (260 KB) to 141 (11 KB); `plan.md` from 80 KB to 38 KB; the next plan
+  18 KB instead of 146 KB; start-up reading about 70 to 98 KB (measured by a cold read) against about 225K tokens
+  measured in session 3. A read-only cold read of the session-4 documents found 30 problems (3 blockers: the lint
+  diff's audit, Commit 1's staging, a second build directory); all were fixed before the commit. Everything
+  moved verbatim to `internal/notes/` and `internal/questions.md`.
+- **References** (`internal/notes/references.md`): BRiCk's license is not compatible (R2); CH2O is the reference C
+  semantics (question 529, unions, S10); FloatLib and Vermilion are M8's; nothing in M4 changes.
+- **Machines:** this workstation has no project container and no stray process; the box (read-only check): no
+  project container, zero zombies, 570 GB of 874 GB used; `~/cerastes-s8/run.sh` starts containers without `--init`,
+  the likely source of the zombies the owner removed (session 4 fixes it before using the box). This session started
+  no process or container. Ten finished worktrees (about 20 GB) are in the owner's cleanup script
+  (`internal/pending/m4.5e2/replan-2/cleanup.sh`, a dry run by default).
+
+**Not done:** nothing in `src/`, `tests/`, `doc/`, `scripts/`; Part C is still uncommitted in the worktree
+`m4.5e2-s3` (179 paths, unchanged, checked before and after the fast-forward).
+
+**Sessions used for M4.5e2:** 3 of 5 (re-estimated 5, likely 6). M4 left: about 15 to 17 execution sessions by the
+plan's likely figures, against 24 to 27 before.
+
+**The exact first step of the next session:** `internal/handoff.md` §2 step 3; then `.claude/plans/m4-5e2-remaining.md` §0.
+
 ## Between sessions (2026-12-04): the EDG fork moves to the organization (record 0066). Session 3's entry below is still the one the next session starts from
 
 **What a reader needs first.** The owner asked for all cerastes EDG work to move into the organization's copy of EDG,
@@ -259,6 +300,7 @@ The commit is documents and scripts only, and no pin moved. Sessions used for M4
 
 | Session | Date | Branch, merge | Records | Outcome |
 |---|---|---|---|---|
+| The re-plan of 2026-12-04 (planning; documents only) | 2026-12-04 | `main` (fast-forwarded into `m4.5e2-s3`; nothing pushed) | 0067 filed; 0065 items 1, 10, 25 amended | the consumer rule; M4.5e3 and M4.5e4 to M8; the lint by record 0067; session, cleanup and document rules; the handoff 2,579 to 141 lines, `plan.md` 80 to 38 KB; `.claude/plans/m4-5e2-remaining.md` for sessions 4 and 5 |
 | M4.5e2, session 3: Part C (pointer arithmetic in annotations), built and audited, NOT committed | 2026-12-03/04 | `m4.5e2-s3` (documents only on the branch; the tree is the local ref `refs/tmp/e2-wt09`; nothing pushed) | 0065 items 1 and 7 to 11 amended and "As built" (not accepted: the part is not committed) | `p + i`, `q - p` and orderings in contracts, loop invariants and checks; a range atom at an offset; an atom on one element; a quantifier's and a `pure` application's argument at a constant offset; three audit rounds and three re-reads; the commit and the full check wait on the owner's question 532 (the lint's reserved rules) and on one open finding (record 0065 item 10) |
 | M4.5e2, session 2: question 343's explicit row (Part X, Flips X), spike S52 | 2026-12-03 | `m4.5e2-s2` (not merged; nothing pushed) | 0065 accepted for item 11 as built; items 1, 7 to 10 and 14 amended (the edges of Part C, S52's facts); 0064 and 0028 amended | an explicit `permission` row before a call that passes a structure pointer and before a `return` of one ("passes `&p[n]`, which may point outside the structures this function holds"), where an internal error was before; the Viper of 425 existing test files changed by additions only, every outcome unchanged; spike S52 run, all five rows as expected; one audit round and a closing read, no wrong program verifies; the lint unchanged and clean; the full check green (19,050 passed, 0 failed, long tier); **Part C not started: moved whole to session 3** (its encoder half and tests prepared off the branch, unaudited); 2 of 5 sessions; questions 487 to 505 settled with the advisor, 499 and 501 new for the owner, 453, 454, 460 and 462 still open |
 | M4.5e2, session 1: pointer arithmetic in code, Flips P, pointer updates | 2026-12-02/03 | `m4.5e2-s1` (merged and pushed, 2026-12-03) | 0065 filed; accepted for items 2 to 6 and item 1's rows of those forms; 0028, 0039, 0042, 0059 amended | `p + i`, `p - i`, `*(p ± i)`, `p - q` and the orderings in code with their rows; the `*p` row's one-past-the-end clause (maps only); `p++`, `p += i` and kin on every pointer place, a stepped owner reported; four audit rounds, no wrong program verifies, no missed leak; the lint unchanged and clean; the full check green (18,978 passed, 0 failed, long tier); 1 of 5 sessions; questions 468 to 486 settled with the advisor, 453, 454, 460 and 462 re-asked in full |

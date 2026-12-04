@@ -24,22 +24,20 @@ which question.
 ## Starting
 
 - The owner's first message names the milestone (for example "M4.5e1e2") or
-  the plan file. If it names neither, `internal/handoff.md` §1 says which
+  the plan file. If it names neither, `internal/handoff.md`'s header says which
   session is next; say which plan you took. If that milestone has no approved
   plan in `.claude/plans/`, say so and stop: planning is a session of its own
   (`plan.md`, "Session protocol"), and this session does not plan or use plan
   mode.
-- Read before acting: the plan, all of it; the last finished session's entry
-  in `internal/status.md`; `internal/handoff.md` §1, §2 and the rules of §4,
-  §6 and §8; and the decision records the plan names. Read those records
-  rather than all of `internal/decisions/` (the plan's list is what this
-  session rests on), and read another record when the work comes to depend on
-  it. `CLAUDE.md` and the memory index are already in your context.
+- Read before acting: the plan, all of it; `internal/handoff.md`, all of it
+  (it is kept short: the re-plan of 2026-12-04); and the record items the plan
+  names, not whole records. Read `internal/status.md`'s latest entry only if
+  the plan or the handoff sends you there. `internal/notes/<session>.md` and
+  `internal/questions.md` are read only where the plan cites them.
+  `CLAUDE.md` and the memory index are already in your context.
 - The plan gives the session's own facts: the records to read, the section
   execution starts from, the branch, the worktree and the build directory,
-  and the advisor's checkpoints. A plan written before this file existed has
-  the record list and the starting section in the opening prompt of
-  `internal/handoff.md` §2 instead.
+  and the advisor's checkpoints.
 - Before the first step that needs an advisor, check that one answers: the
   `advisor` tool, or, if this session has none, an Agent call with
   `model: fable`, briefed with the question and the paths to read.
@@ -64,6 +62,14 @@ a part that does not fit, a split point reached), that is a question or a
 stop rule, and the plan says how each is handled. Anything you do outside
 the plan is a deviation, and every deviation is listed in the status entry.
 
+**Build only what a consumer needs** (the re-plan of 2026-12-04, decision 1).
+The plan lists each form a part builds with its consumer (an owed port, an
+acceptance item, a later session's stated input, a tutorial example, or an
+example the owner named). A form the work turns up that has no consumer in
+that list is rejected at its C line with a pin and an M8 home at once (fail
+closed, invariant 3) and listed as a deviation; it is not built, audited and
+then cut.
+
 Yours, unless the plan's table says otherwise: the decision record, written
 before code (invariant 6); the verdict on each part's Viper diff; the user
 pages in `doc/`; the status entry, the handoff and `plan.md`'s Done row;
@@ -85,9 +91,18 @@ work at once.
 - The soundness-auditor cannot write. You cut the snapshot commit and the
   audit worktree it reads, ship the snapshot where the plan says, and save
   each of its reports to `build/<session>/auditor-report-<n>.md`. The audit
-  of a diff to `src/` comes before that diff's commit. A blocking item is
-  fixed and audited again, or it goes to the owner; a should-fix item you do
-  not take goes to the handoff with its reason.
+  of a diff to `src/` comes before that diff's commit.
+- **Audit rounds** (the re-plan of 2026-12-04): one full round per item of
+  new semantics. A fix gets a re-read scoped to the fix's diff, with the time
+  box the plan gives. Regressions against the base (a form the base accepted
+  and the tree rejects, a changed outcome) are found by the differential
+  (byte-identical regeneration and the rejection corpus), not by a re-read.
+  A blocking item that makes a wrong program verify is fixed and read again.
+  **A finding that fails closed (an over-rejection or an internal error,
+  never a wrong verification) and is still open after three rounds on the
+  item is pinned with a home and committed** (decision 4); it does not block
+  the commit. A should-fix item you do not take goes to the handoff with its
+  reason.
 - An agent that says it is waiting on background work may have finished long
   ago: read its results from disk. Stop stale or duplicate shells, waiters
   and agents as you go, and keep one test runner at a time.
@@ -97,7 +112,11 @@ work at once.
 ## Questions
 
 Every question, yours or an agent's, goes through the process in the plan's
-questions section and in `internal/handoff.md` §4 and §8. They say who is
+questions section and in `internal/handoff.md` §4 and §8. **A question that
+blocks a commit or a part goes to the owner the moment it blocks** (after the
+advisor, where the plan lets the advisor settle it): with `AskUserQuestion`,
+and with a `PushNotification` first when the owner may be away. Do not hold it
+for the close: question 532 waited ten hours for a one-minute answer. They say who is
 asked first, what may be settled without the owner, what waits for the
 owner, and how each answer is logged. State a question with its facts and a
 recommended answer, and say first whether the matter is fail-closed or
@@ -108,12 +127,22 @@ for the session in which the owner gives it.
 ## Tests
 
 The plan's test budget lists every test run with its reason. Make those
-runs, on the x86-64 box, and no others; the full `scripts/check.sh` runs
+runs, on this workstation or on the x86-64 box, whichever is faster (owner,
+2026-12-04; always locally when the box is down), and no others; the full `scripts/check.sh` runs
 once, after the last code change. Make no test run on a build that a queued
 fix will replace. `internal/handoff.md` §4 lists what is never cut to save
 time.
 
 ## Commits
+
+**Commit each item when its audit round and its targeted checks are done**
+(the plan names the checks); do not hold finished items for one commit at the
+end of a part. Each commit is a split point. `check.sh` still runs once, after
+the last code change.
+
+**Stopping** (the re-plan of 2026-12-04): close at the first split point after
+about 10 hours, or at the first split point after a compaction of your
+context, whichever comes first; never start a new part after a compaction.
 
 Commit to the session's branch, locally, without asking; the owner pushes.
 Put no Claude attribution trailer or session line on any commit, here or in
@@ -122,7 +151,8 @@ asks for one. Commit the session's tools and spike summaries before the
 worktree goes; the handoff says where each belongs.
 
 Ask the owner before you delete a branch, worktree, lane or container that
-this session did not create, and before anything that reaches GitHub.
+this session did not create, unless the plan names it as pre-approved for
+deletion, and before anything that reaches GitHub.
 
 ## The state log, and what you report
 
@@ -169,3 +199,36 @@ Write the status entry, the handoff and your last message for a reader who
 saw none of the session: the outcome first, then what you need from the
 owner, each item explained as if new. Use full sentences and the project's
 own terms, not labels you made up while working.
+
+**Cleanup on every machine, before the close-out commit** (owner, 2026-12-04:
+"the session ends with cleanup of all unneeded docker containers and files
+that were generated here and on any machine we ssh into"; the box once held
+thousands of zombie processes). On this workstation and on every host the
+session reached over ssh:
+- stop every process the session started (Silicon's `java`, `z3`, `cerastes`,
+  `run_tests.py`, `nohup` jobs, `docker exec` shells, agents' waiters), and
+  remove every container it created, unless the handoff names it, with its
+  reason, for the next session;
+- count zombie processes before and after (`ps -eo stat,ppid,user,args | awk
+  '$1 ~ /^Z/'`): none may be left that belongs to the session's user or sits
+  under one of its containers (`docker restart` clears a container's);
+- every container the session starts uses `docker run --init` (a container
+  without it keeps Silicon's dead Z3 children as zombies): check with
+  `docker inspect -f '{{.HostConfig.Init}}' <name>`;
+- delete the session's lane outputs, `build/<session>/` scratch, snapshot refs
+  under `refs/tmp/`, bundles, worktrees and `/tmp` files that nothing later
+  needs; what must stay is named, with its path and reason, in the handoff.
+Report it in the status entry, one line per machine: containers removed and
+kept, processes stopped, zombies before and after, disk used before and after.
+If something cannot be removed (a denied permission, a file the owner owns),
+write a script with explicit paths for the owner and name it in §2 of the
+handoff. Do this at a split point too if the session stops there.
+
+**Document budgets at the close** (owner, 2026-12-04: the next orchestrator's
+context starts with what you leave). The status entry: at most about 60 lines,
+with the details in `internal/pending/<session>/`. The handoff is rewritten,
+not appended to: at most 250 lines; it holds the state, the next session's
+first steps, the owner's steps and the open owner questions. Questions settled
+in the session are appended to `internal/questions.md`; notes for a later
+session go to `internal/notes/<session>.md`; nothing else is added to the
+handoff. Check the handoff's size (`wc -l`) before the close-out commit.

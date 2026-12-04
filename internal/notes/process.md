@@ -1,0 +1,231 @@
+# Process notes and the session rules as they stood before the re-plan of 2026-12-04 (operational know-how; read the bullet a step needs)
+
+Moved verbatim from `internal/handoff.md` (`git show 2bd31a32:internal/handoff.md`) by the re-plan of 2026-12-04.
+The bracketed origin of each note is kept. Read the block your session needs; nothing here is read at session start.
+
+## From handoff §4, rules for every session (superseded by handoff §4 of 2026-12-04) (old lines 965–1024)
+
+## 4. Session plans
+
+**Rules for every session** (memory `session-size-few-hours`):
+- **Size:** what fits in one context, under about 12 h unless a reason is given (owner, 2026-10-30, question 77; was
+  ≤ 4 h), with fixed scope and stop rules.
+- **Up front:** owner decisions and pre-approved expectation changes are asked before the work.
+- **Invariants:** the decision record before code (6); must-verify and must-fail pairs (2); docs in the same session
+  (8).
+- **Team:** Sonnet agents with disjoint files (edg-backend: `src/backend`, `src/driver`, build; il-analyst:
+  probes, IL evidence, Silicon spikes, `src/vir` + `src/viper`; test-mutator: tests, harness, compiler matrices,
+  `mutate.py`; **from the plan of 2026-12-01 a fourth, the lint-owner** (a `test-mutator` instance that holds
+  `scripts/lint_viper.py`, its self-test and the mutation battery; the owner, question 407; three before, with the
+  lint the test-mutator's)) and the soundness-auditor, **Fable at `xhigh` again from 2026-12-03** (owner; Opus at `xhigh`
+  from 2026-12-01; Fable at `xhigh` from 2026-11-25; Opus before; one round per diff plus a re-audit of blocking
+  fixes; should-fix items not taken go to §3). The orchestrator is **Opus at `xhigh` from 2026-12-04** (owner:
+  Fable's weekly use ran ahead of all models'; Fable at `high` from 2026-12-03; Opus at `xhigh` from 2026-12-01; Fable
+  at `high` from 2026-11-25; Opus before): the main session, started with
+  `claude --agent orchestrator --model opus --effort xhigh`
+  (`.claude/agents/orchestrator.md` holds what the pasted opening prompts repeated; the plan names the records it
+  reads and its starting section, `plan.md`'s "Session protocol"). It consults a Fable advisor (owner,
+  2026-11-10); **from M4.5e1e1 every question goes to the advisor first, and to the owner only if the advisor
+  cannot settle it** (owner, 2026-11-25; §8). **A session's plan assigns the work** (owner, 2026-11-11: the
+  orchestrator does not decide the ensemble): section 2 of M4.5e1e1's and M4.5e1e2's plans is the model, and from
+  M4.5e1e2 the plan also holds each agent's briefing, ready to send (owner, 2026-11-25; section 12 of the
+  continuation's plan is the latest). At most
+  four Sonnet agents are alive at once (three until 2026-12-01). Every role is a chain of instances, each started from its predecessor's
+  state file (`build/<session>/<role>-state.md`): M4.5e1e1 needed four of each role, the auditor included (a fresh
+  auditor per round). The il-analyst is replaced, never resumed, after the spikes and wherever the plan says
+  (`lower.cpp` is 24,893 lines). `lower.cpp` and the VIR files have one holder at a time, with a commit or a snapshot between; an agent that needs the file
+  while another holds it asks the orchestrator. Each report also goes to `build/<session>/<role>-report-<n>.md`.
+- **While working:** single-file runs (`build/cerastes verify` directly: `run_tests.py` locks `build/vpr`); builds
+  serialized (`lockf build/<session>/build.lock cmake --build build/cmake`).
+- **`check.sh` once, at the end, after the last code change** (owner, 2026-11-09: "Since each run of check.sh now
+  takes hours we should change our future work to run it less"; targeted runs and the neutrality regeneration
+  before it), **on the x86-64 box only, never the Mac** (owner, 2026-11-09: "limit to just the linux because it's
+  much faster, and doesn't lock up the local machine"): the branch as a git bundle into the full check's directory (commands: §3, "M4.5e2's later sessions"), not S8's `ubuntu-26.04`
+  container, `~/cerastes-s8/p-ubuntu-26.04`, then `scripts/check.sh` there. Every other test run is on the box too
+  (owner, 2026-11-24; §6): the Mac builds to compile.
+- **A test budget** (owner, 2026-11-25: "I believe a wasteful amount of testing is occuring and these sessions are
+  taking 10-12 hours each. If that's needed so be it"). A session's plan lists every test run with its reason
+  (M4.5e1e1's section 3 is the model), and a run that is not listed is not made: byte identity of the kept Viper
+  (`vprdiff.py`) stands in for re-running a test; a new test runs once, at its part, timed on the box; no full
+  `run_tests.py` outside the one `check.sh`; spike fixtures and test files are capped. Never cut: invariant 2's
+  pairs, the audit of each `src` commit, the neutrality gate, the one full check.
+- **x86-64:** the EDG suites on the x86-64 host are their own session, but any x86-64 test run a session needs goes
+  to `matt@clang4.cpp.al` automatically (owner, 2026-10-29: not Docker multi-arch on the Mac, which is only the
+  fallback when the host is down).
+- **Records and plans:** a record takes the next free number when it is written (0064 is M4.5e1e2's; 0065 is M4.5e2's,
+  filed by its first session from its plan's section 7; 0066 is the next). The approved plan is saved as `.claude/plans/<milestone>-<topic>.md` (plan.md, "Session
+  protocol"); a sub-session that plans again after its spikes saves that plan the same way.
+- **What a worktree takes with it** (owner, 2026-11-09, question 193): session tools and spike summaries are
+  committed. `vprdiff.py` and `regen.py` were lost with d2b1's worktree and again with d2b2a's, and so was S39's
+  summary. From M4.5d2b2b they are `scripts/vprdiff.py` and `scripts/regen_vpr.py`, and a spike's summary goes into
+  `internal/il-inventory.md` beside its probes. e1b's rejection rerun (`r3.sh`, `widen.sh`) was lost the same way;
+  from M4.5e1c it is `scripts/rejections.py`.
+
+Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their plans (from M4.5b1a on),
+`internal/status.md` their results and the commits it names. The warning sweep (was M4.4e) is an M8 entry in
+`plan.md`.
+
+
+## From handoff §6, process notes (old lines 1368–1529)
+
+## 6. Process notes
+
+- **The box from M4.5e1d on** (owner, 2026-11-24/25: all testing there, several agents at once, fewer intermediate
+  checks). Lanes: `docker commit cerastes-s8-ubuntu-26.04 cerastes-e1d:26.04` (the toolchain `ci-linux.sh` installed),
+  `cp -a ~/cerastes-s8/p-ubuntu-26.04 ~/cerastes-e1d/<lane>`, then `docker run -d --init --name cerastes-e1d-<lane> -v
+  ~/cerastes-e1d/<lane>:/work/cerastes -e CERASTES_CI_PROFILE=ubuntu-26.04 -e CERASTES_JOBS=32 cerastes-e1d:26.04 sleep
+  infinity` (`--init` reaps Silicon's zombie Z3s; without it hundreds pile up). Ship work as a commit object (a
+  temporary index: `GIT_INDEX_FILE=… git read-tree HEAD; git add -A; git write-tree; git commit-tree`, a ref under
+  `refs/tmp/`) in a bundle, fetch it in the lane, check it out detached, `scripts/bootstrap.sh --build-only`. One lane
+  per agent that builds; a neutrality baseline and its comparison on the same host (the Mac and the box differ by
+  glibc parameter names and absolute paths). `tail` there is uutils (`tail -n 3`, not `tail -3`). The box's Z3 is
+  3–6.5 times slower than the Mac's per query on a hard refutation, while its 172 threads win on suites.
+- **Where M4.5e1d's 11.5 hours went** (its orchestrator's log; M4.5e1e1's plan, section 3, has the times): 4 h 25
+  came after the last part was built and proved. A full `run_tests.py` on the Mac (15,982 runs, 1 h 50) that the
+  box check then repeated; each part's run repeating the earlier parts' tests (333, 436, 483 runs) although
+  `vprdiff` had shown their Viper byte-identical; two tests found slow on the box only at hour 9, because the
+  Mac's Z3 is 3–6.5 times faster per hard query; a third validation round after the last audit. **From M4.5e1e1 a
+  plan carries a test budget** (§4): the box's lanes from Step 0, a new test timed there at its first run, one
+  preflight built from `check.sh`'s own steps, then the box check.
+- **M4.5e1e1 under the test budget** (its status entry): Commit 1 one hour in, Commit 2 at 5 h, Commit 3 at 6 h 10,
+  Commit 4 at 7 h 35, the close minutes later, without the box check or `mutate.py --validate` (the owner ended the
+  session and ran the full check afterwards: green). All nine questions went to the advisor and none waited on the
+  owner. Commits 2 and 3 were composed from proved snapshots (`refs/tmp/e1e1-*`) while the next part was built in the
+  same worktree; M4.5e1e2's plan makes that its method (a commit's tree is the tree its joined proof passed on).
+- **M4.5e1e2's first session under the budget** (its status entry): Commit 1 at 1 h 16; Part A proved at 0 h 46
+  (built during Step 1); audit round 1 back at 2 h 31 (74 minutes); Part B's halves proved at 4 h 35, joined at 5 h
+  03; audit round 2 back at 6 h 08 (60 minutes). Where the time went beyond the plan: a base unsoundness in
+  `restrict` that round 1 found and that took a record item, two probe rounds, a predicate, and a second fix cycle
+  after round 2 found more; question 304's rule, which had to be measured three times as each measurement showed
+  a wider set (the matrix, the nested forms, the designators); and a box loaded by other users (load 20–140), which
+  roughly doubled every Silicon time. The session closed at split point 1. Every role needed three or four
+  instances; the il-analyst's Part B lowering needed two (`lower.cpp` fills a context in about 3,000 changed
+  lines). An auditor's probes live outside the tree (its instructions forbid writing there): copy them into
+  `build/<session>/audit<n>/` the moment its report arrives. **The full check's first run was red on a new VIR
+  self-test case** that reported two errors at one line: the il-analysts had proved their cases with sweeps of
+  their own (Silicon by hand, comparing sets of error lines), and the harness counts errors. **From now on a
+  part's new VIR cases go through `scripts/run_tests.py --expect-passed <n>` over a directory holding them, as
+  `check.sh` does, in the half's own proof and again in the preflight**; and the preflight also runs the steps of
+  `check.sh` that follow the self-test (the walker oracle, the tree checks), so that the one check cannot stop
+  before them.
+- **The planning of the continuation** (one session that only planned, 2026-11-26 01:31 to about 02:25 UTC):
+  the handoff, the first plan, record 0064 and the three audit reports read in full by the planner; four read-only
+  surveys in parallel (the encoder's gates, the lowering's sites and guards, tests with lint and docs, every use of
+  `restrict`), each asked for file-and-line tables with "not found" in place of a guess, each spot-checked against
+  the tree; then the owner's dialog, which needed the `restrict` survey's exact file list (invariant 1: the owner
+  approves the files whose outcome a decision changes, so the list goes into the question). **A plan cites the
+  record's items and carries only the amendments; it does not restate the record** (the first plan's section 7
+  was out of date within hours of its session's start).
+- **What keeps a session short:** fixed scope with stop rules; the owner's decisions and pre-approved expectation
+  changes asked up front, each with a concrete default; the record written while the probes' results come in, audited in
+  the background; three agents with disjoint files; single-file runs during the work; questions to the advisor
+  first, the asking agent going on with what the question does not block (M4.5e1d waited on the owner fourteen
+  times, questions 273–286).
+- **Worktree.** Each session creates its own worktree, `.claude/worktrees/<session>` on its branch from `origin/main`
+  (`git worktree add .claude/worktrees/m4.5b2b -b <branch> origin/main`; the old `.claude/worktrees/m4.2b1` is gone since
+  M4.5b2b), with its submodules cloned with `--reference` to the main checkout's module stores (`third_party/edg`,
+  `third_party/silicon`, then `silver` inside it), then `scripts/bootstrap.sh`. A shell `cd` elsewhere may leave the
+  worktree: name it in every command.
+- **Builds and baselines.** Build in the session worktree, never in the main checkout (its `build/` is whatever was
+  last built there: on 2026-11-10 it predated d2b2b's last source change). Take the baseline before any change to
+  `src/`: `scripts/regen_vpr.py` (every kept `.vpr` and `.map` without Silicon, about a minute) and the VIR self-test
+  into `build/<session>/baseline/`, with a frozen copy of the build for probes. `scripts/vprdiff.py` against it after
+  each part answers "did any existing program's Viper change" long before `check.sh`; give each concurrent
+  regeneration its own output directory (two runs sharing one raced and printed false `MISSING` lines). Agents build
+  with `lockf build/<session>/build.lock cmake --build build/cmake`, and nothing builds while `check.sh` runs. Run
+  `scripts/bootstrap.sh` in a worktree that was last built for another branch (a stale EDG stamp stops
+  `run_tests.py`). A session that moves the pin runs `check.sh` once early.
+- **Dependabot and the CI guard** (M4.5b1c1): `scripts/test_run_tests.py`'s `CiGuardTests` holds a model of
+  `.github/workflows/ci.yml` with every action's SHA, and record 0001 lists them; a Dependabot bump changes only
+  `ci.yml`, so `main` failed the harness self-test from PR #16's merge (`fca0cbc`, `actions/setup-python` v7.1.0) until
+  this branch updated both. Each later bump needs the same two edits (or a change to the guard).
+- **Parallel Silicon runs saturate the Mac** (M4.5b1b: load averages up to 215 while an agent ran a test directory and
+  another timed programs): time single programs only on a quiet machine, and say so with each timing.
+- **Twins and Silicon's continuation:** after a failed check Silicon goes on with the failing value unconstrained, so a
+  twin whose failed read flows into an `ensures` fails twice; give such twins an `ensures` that holds for any value.
+- **Compiler matrices** (P41, P48, P50): clang and GCC, both modes, three tiers (no flag, `-Wall`, `-Wall -Wextra`); the
+  union rule of 0020 item 5 rejects what warns at the first two tiers. Measure the near misses too, natively: a positive
+  that holds them must compile with `-Wall -Wextra -Werror`.
+- **Mutation** runs once, after the last rebuild, alone on a quiet machine, with no external cap below the driver's
+  `--timeout` (M4.4b1: a SIGKILLed driver orphans Silicon). `mutate.py` reports progress on stderr; check `date` against
+  the budget before starting.
+- **Commits.** `git add <paths> && git commit` commits everything staged, including an earlier `git rm`: delete a retired
+  test in the working tree, and stage the deletion only in the commit that lands its feature. No Claude trailer; never
+  push.
+- **Doc pitfalls.** `[[cerastes::owning]]` in prose becomes an anchor (with `::`, even `+…+` and `{empty}` leave one, and
+  `check_doc_examples`' source lint refuses `++…++`): name the attribute (`cerastes::owning`) and let the example show
+  the brackets; a code span holding `**` needs `+…+`, or `pass:[…]` when it also holds ` + `; a backtick next to a double quote
+  (`` `*q`" ``) is a curved quote and breaks the span (M4.5b1c3). `[[noreturn]]` in text becomes an anchor even inside `+…+`; `__name` in backticks needs `+…+`; a
+  possessive after a code span breaks the next span; `pass:[…]` holding `<` or `>` is refused by
+  `check_doc_examples.py` (write `+…+`). `build_docs.sh` and `check_doc_examples.py --html build/doc` catch them.
+- **Test generators** (M4.5c1, M4.5c2a, M4.5d2b2a): a script that writes many tests lives in `build/<session>/`, not
+  `/tmp`, and is never re-run once any test it wrote is in the tree: a re-run silently restored an owner-approved
+  `expect:` change in M4.5c1 and wiped three hand-added expect lines in M4.5d2b2a (the audit caught it). After the
+  first full run the files in the tree are the source of truth; fix comments by hand.
+- **A test that loses an `expect:` line** (pre-approved) keeps its line numbers with a comment in its place
+  (M4.4c, the four `reject_assert_shape_*.c`).
+- **Builds during a suite run** (M4.5c2a): `lockf` serializes builds, not a build against a running `run_tests.py`; an
+  agent's rebuild replaced `build/cerastes` as the first suite run started. Tell every agent to hold builds before a
+  directory-wide run, and treat a run that overlapped a build as provisional.
+- **Snapshot worktrees for the audits and a second line of work** (M4.5d2b2a, M4.5d2b2b): each audit runs on a
+  snapshot commit in a second worktree (`.claude/worktrees/<session>-audit`) with its own build, so a part is audited
+  while the next is built, with no mixed working tree; d2b2b also built its lowering in `<session>-aux` (detached,
+  committed there). Snapshots are made with a temporary index (`GIT_INDEX_FILE=… git add -A; git write-tree;
+  git commit-tree`), and the branch's commits from the snapshots' trees (`git read-tree`, `git ls-tree -r <snap> --
+  src/ | git update-index --index-info`, `git commit-tree`, `git update-ref`, then `git reset -q`). A shell `rm`
+  inside `bash -c` is refused by the safety check: `git read-tree` replaces a temporary index anyway. The harness
+  refuses a subagent's second hand-back, which silently drops the report: have agents write each report to
+  `build/<session>/…-report-<n>.md` as well.
+- **Before the one box `check.sh`:** run `scripts/regen_vpr.py` over the final build and `scripts/lint_viper.py` over
+  its output and a fresh VIR self-test directory, and run the session's VIR cases through Silicon. M4.5d2b2b's first
+  box run had to be stopped: the last fixes had changed Viper shapes the lint pins, and the lint step comes late in
+  `check.sh`. [d2b2b]
+- **Every session that changes CI:** a new toolchain is one `[[profile]]` in `scripts/ci_toolchains.toml` at `dispatch`,
+  promoted to `nightly` after a green full check; the developer guide's "Adding a toolchain" has the fields. The guard
+  pins every assertion line of `ci.sh`/`ci-linux.sh` literally (messages included) and `ci.yml` as a pattern tree, so a
+  changed assertion or step is a self-test change too; the two references are pinned in `CI_REFERENCE_PROFILES`. [S8]
+- **Linux rehearsals on the box:** `~/cerastes-s8/run.sh setup|update|check <profile>` (a fresh copy of `base`, a
+  container per profile from a clean `ubuntu` image without compilers, `ci-linux.sh <profile>` then `check.sh`). Ship
+  commits as a git bundle (`git bundle create … <branch>`, then `run.sh update`). Never pipe a macOS `tar` into the
+  trees (it adds AppleDouble `._*` files, and `scripts/._*.sh` breaks `check.sh`'s lint), and never clean them with
+  `find -name "._*"`: EDG's test tree has directories named `._…`. [S8]
+- **Before an owner question about a lowering change** (M4.5d2b2d): run the end-to-end vprdiff against the session's
+  baseline and put every changed VIR self-test case through Silicon first; questions 219, 220 and 223 each needed a
+  correction because one of the two was skipped. [d2b2d]
+- **Tool pitfalls** (M4.5d2b2d): `patch -p1` leaves a `.orig` beside the patched file in `src/` (it reached an audit
+  snapshot once); `cerastes-vir-selftest --help` takes `--help` as its output directory and writes it; the box's
+  `ubuntu` containers have no `bc` (time with `date +%s%N` and shell arithmetic); a `pkill -f <word>` inside
+  `docker exec bash -c "…<word>…"` kills its own shell, and `docker restart <container>` is the clean way to stop
+  everything in a session's container. [d2b2d]
+- **Lessons of M4.5e1a:** (a) an allow-list computed by `grep` before a build must use the emitted spelling (the token
+  is the field `.tok`, so a search for `tok(` predicted 849 of 1,080 files): after the build, classify every changed
+  line by exact inverse rules (each line rewritten back must equal its baseline line), never by deleting conjuncts and
+  comparing. (b) The audit worktree needs no bootstrap: a source-only `git worktree add --detach` of the snapshot plus
+  a copy of the session's `build/cerastes`, `cerastes-fe` and `cerastes-vir-selftest` built from exactly that source
+  (and a copy of `fe-base.sh` pointing at them). (c) C++ positions an attributed statement at its first attribute (C at
+  the keyword): a new row reported "at the loop" uses `Stmt::keyword_loc`. (d) Proofs made while another agent builds
+  are provisional: the commit's validation runs once, on one build, with every build held. (e) A twin that runs a loop
+  further than its positive needs an `ensures` that holds at the wider exit state, or it fails twice. [e1a]
+- **Every session:** new tool code in the style (`CLAUDE.md`'s conventions, the developer guide's "Code style");
+  `scripts/format.sh` before committing; brace initialization, `U` and one declarator per declaration are review rules.
+  A new `.cpp` under `src/` changes `object_identity.py`'s TU-count constants (`EXPECTED_TU_ENTRIES` 30,
+  `EXPECTED_TU_FILES` 29): update them in the same commit, or the tool refuses. [S7]
+- **Refactors:** `python3 scripts/object_identity.py --before <base>` (and `--tokens none|braces`, `--formatted-by`)
+  proves a behaviour-neutral change long before `check.sh`; it compiles only the running platform's code, so a refactor
+  of platform code also runs it on the x86-64 box. [S7]
+- **Dependabot's npm bumps:** after one, check that `doc/package-lock.json` has one hoisted `@antora/logger` (`npm ls
+  @antora/logger`); nested copies silently stop `build_docs.sh` from failing on warnings (`DocBuildWarningsTests`
+  catches it). [S7, `9cff0ad`] PR #35 (Antora 3.2.3, 2026-11-23) did it again and left `main` red until `fabcd25`
+  (`npm dedupe`, then `npm ci`, `scripts/build_docs.sh` and `test_run_tests.py DocBuildWarningsTests`).
+- **Not done by S7** (questions 150, 151, answered 2026-11-05 with the recommendations): about 2,500 lines of `src/`
+  over 120 columns (almost all whole-line comments and long string literals) are re-wrapped as they are touched; the
+  132 `{ // comment` brace lines stay until touched, and **no new or touched line puts a comment on a line with a
+  brace** (`{ // …`, `} // …`; owner: "in the future I don't want comments on the same lines as braces"; `CLAUDE.md`,
+  the developer guide's "Code style"). A `for`-init with two declarators (`encode.cpp`, the line-scanning loop) is the
+  declarator rule's one exception. [S7]
+- **Tutorial upkeep** (0049 item 4): the arrays chapter is written (M4.5e1c, with quantifiers); M4.5e1d extends it
+  with the exact sum and M4.5e2 with pointer arithmetic (and the in-place loop of cut 1: its plan's section 15), M4.5f2 owes predicates and a linked list, M4.6 strings, M4.7 function pointers, M5 generic templates, M6
+  requirement contracts, M7 references and classes. Every session that changes a message, a category or an accepted
+  construct a chapter shows updates its prose and `console` blocks: the blocks are copied from a run in
+  `doc/modules/ROOT/examples/tutorial/` (`../../../../../build/cerastes verify <file>`), and only review checks them. A
+  check that reruns each shown command and compares the output is possible later work (0049, Consequences). [S6]

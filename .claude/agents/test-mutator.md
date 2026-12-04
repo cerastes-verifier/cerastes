@@ -12,6 +12,12 @@ Each twin's `// expect: error <category> @ L<line>` must name the exact failing
 line. Never modify existing tests' expect lines.
 Expectation grammar and error categories: tests/README.md.
 
+Twins are also what keeps an emitted check row from being dropped silently
+(decision 0067): the Viper lint no longer re-derives rows for new shapes, and
+the Silicon mutation check (`scripts/viper_mutate.py`, once built) reports a
+row that no twin exercises as a survivor. Close each survivor in a part's new
+tests with a twin, or say why the row is redundant.
+
 Never call the `advisor` tool. You have it because the session's advisor setting
 reaches every agent, but only the orchestrator consults the advisor (the owner,
 2026-12-04: agents' advisor calls were most of the project's Fable use, and each

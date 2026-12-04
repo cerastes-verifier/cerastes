@@ -89,6 +89,22 @@ known; every form this record builds is rejected with a diagnostic, except quest
 | a non-constant alignment argument | M8 |
 | the theme (d) and (e) forms of `plan.md`'s table | M8 (M4.5e4 for question 397) |
 
+**Amended by the re-plan of 2026-12-04** (the owner's decisions 1 and 2, `.claude/plans/m4-replan-2-efficiency.md`;
+the consumer audit `internal/notes/consumer-audit-2026-12-04.md`). A form is built only when a consumer needs it.
+**Kept, narrowed:** item 13 for one local copy of a range parameter stepped by `++` (the tutorial's "Pointer
+arithmetic"; a probe first decides whether the counter form `q == a + i` needs any new rule); item 14's `cerastes_old`
+only in the form of the tutorial's `inc_all` (`cerastes_old(a[k])` inside the `pure` function a loop invariant's
+`cerastes_forall` names, `a` a range parameter the function never assigns); items 16 to 19 for `malloc(n * sizeof(int))`
+of one scalar type, `free` of the n-slot block and loops over it, in one function, with item 18's re-argument and the
+traps (the tutorial's "An array on the heap", the owner's merge sort of question 462); the array insertion sort and the
+sortedness-only quicksort and merge sort of question 462 (tests; they need none of items 12 to 14). **Rejected and
+listed in M8, each fail closed, its current pin or rejection unchanged:** item 12 (a function that assigns its range
+parameter; question 237's pin keeps its false `lifetime` row), item 14's range atom written in a loop invariant, a
+measure with a pointer difference, item 15 (global initializers with an offset), item 20 (heap arrays of
+structures), items 21 and 22 (`owns_block(p, n)`, `owning(n)` beyond parameters), items 23 and 24 (`realloc` and the
+sized and aligned forms), and `calloc(n, sizeof(T))`'s zero line for a non-`char` `T` (M4.6 builds the `char` case if
+its planning keeps it). The text of those items stays as the design for M8.
+
 **2. `p + i`, `i + p`, `p - i` in code** (0028 item 2). VIR's `ElemAddr` gains a form (`Subscript`, `Add`,
 `Sub`) that says how the offset is computed and how the place is spelled; no other node is added for them.
 The value is `loc(block_of(p), offset_of(p) + i)` (`- i` for `Sub`: exact subtraction, never a negation).
@@ -581,6 +597,13 @@ subscripts, when the call's argument is not a variable (`f(a, a + 1, 4)`, also `
 anywhere): "the pointer a quantified read subscripts is not a variable"; writing the quantified fact over that
 parameter in the contract as well avoids it; (b) note N1 itself: such a callee whose clause has an unindexed
 read, applied to a pointer variable in a `check`.
+**Decided (owner, 2026-12-04, decision 4 of the re-plan: a finding that fails closed and is still open after three
+audit rounds is pinned and committed): option (3).** The code stays; the sentences above that say "exactly what the
+base did not accept" and "Part C changes nothing", the comments (vir.h about L1234, check.cpp about L6475, lower.cpp
+about L29695), the checker's message and `internal/encoding.md` are corrected to say that an array or an element
+address under a written pointer cast, passed for a parameter the callee's quantifier does not name, is rejected
+although the base verified it; the form is pinned (`mu(a, (const int *)b, 3)` in a `check` and in a loop invariant)
+and listed in M8. A pointer variable works.
 
 **11. Question 343: the explicit row** (the owner, 448; 0028 item 11). Before a call, for each argument of
 structure-pointer type, and before a `return` of a structure pointer: `permission`, "passes `&p[n]`, which
@@ -868,6 +891,8 @@ changes (category, line and count; checked by the inverse rewrite). A re-point b
 items 4, 5 and 11; an offset in a range atom's bounds; `program_start`'s pointer facts with a slot; the
 counted view and its quantified lines; the length-generic free rows; the counted block site; `realloc`'s
 view; the alignment cell. The offset-zero rules and the loop-carry exemption are not loosened.
+**Superseded for what follows Part C by decision 0067** (2026-12-04): no new lint rule is written for Part D or H1
+if spike S55 says adopt; question 532's three patch pairs are applied with Part C.
 
 **26. Categories:** none new. `pointer-comparison` gains the ordering and difference messages,
 `out-of-bounds` the arithmetic messages, `invalid-free` the array, size and alignment messages,

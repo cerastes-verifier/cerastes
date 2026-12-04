@@ -1,0 +1,143 @@
+# Five external references for cerastes: Vermilion, FloatLib, BRiCk, and Krebbers' thesis (CH2O)
+
+Researched 2026-12-04. Sources:
+- the blog post, via WebFetch;
+- shallow clones of the three repositories, each in its own directory under the scratchpad;
+- the pinned Silicon in `third_party/silicon`;
+- the thesis PDF, extracted with `pdftotext` (section 6 below);
+- CH2O's `LICENSE` file on GitHub.
+
+**[read]** means read from a source. **[inferred]** means my own judgement. Every page loaded.
+
+## 1. Facts
+
+| | Vermilion (blog + repo) | FloatLib | BRiCk |
+|---|---|---|---|
+| What | **[read]** An experimental Lean 4 back end for Verus (Rust). It branches at Verus's SST, "before the SMT-specific encoding". A Rust adapter writes a versioned S-expression IR, and Lean turns it into readable theorems, one per VC. The `vrml` tactic ladder (`grind`, `omega`, `bv_decide`, `nlinarith`, and cvc5 with proof reconstruction) closes most of them. Failed ones go to editable "proof twins" written by hand or by an AI agent. | **[read]** A Lean 4 library for verified floating-point arithmetic: executable formats refined against real-valued specifications, plus the tactics `float_decide`, `roundoff` and `interval`. | **[read]** "A program logic for verifying concurrent C++ in Rocq". It is an Iris separation logic. `cpp2v` turns Clang ASTs into Rocq terms. |
+| Maturity | **[read]** A research prototype ("first built in a few days", "rough edges"). 25 commits on main, 72 stars; last commit 2026-11-04. About 5.6k lines of Lean and 11k of Rust (my count). Case studies: merge sort (31 of 40 obligations automatic), binary search, dalek-lite field arithmetic (partly). Out of scope: ghost memory (`PointsTo`, raw pointers), statics, concurrency, floats ("frontier features"). Measured slowdown against Z3: median 4.2× on five examples, about 16× over 180 cases. | **[read]** Version "4.3" (2026-12-02). 43 commits, 100 stars, no GitHub releases; about 1,935 Lean files and 418k lines (my count). Paper: arXiv 2609.19352. All 127.7M Berkeley TestFloat level-1 vectors match on values and flags, but the campaigns exclude binary80. Axiom audit: only `propext`, `Classical.choice` and `Quot.sound`; no `sorry`. Codex helped with proofs. | **[read]** Industrial and active: 7,423 commits, 114 stars, last commit 2026-12-03. About 606 `.v` files and 120k lines. The C++ semantics is **axiomatic**: 333 `Axiom` declarations in `logic/*.v` (`wp_operand_new`, `wp_operand_delete`, …). |
+| License | **[read]** `Apache-2.0`, without the LLVM exception. | **[read]** `MIT`. `third_party/` has its own licenses. | **[read]** Mostly `LicenseRef-BedRock`: **LGPL-2.1 plus a network addendum** in the AGPL style (409 of 606 `.v` files carry it). `semantics/subtyping.v` and `semantics/dispatch.v` are **`AGPL-3.0-or-later`**. cpp2v's Clang-derived files also carry `Apache-2.0 WITH LLVM-exception`. A few files are MIT-0, BSD-3-Clause or Apache-2.0. |
+| Toolchain | **[read]** Lean `v4.33.0` with Mathlib (by elan and Lake), Rust (rustup), a Verus fork (`ilyasergey/verus`), and a C toolchain. | **[read]** Lean `v4.36.0` with Mathlib (`lake exe cache get`). | **[read]** Rocq, Iris, stdpp, Flocq, Elpi and Equations, with dune ≥ 3.26, built through the `SkylabsAI/workspace` meta-repo. The exact Rocq version is pinned there; I did not read it. cpp2v needs LLVM 20 to 23. |
+
+### FloatLib's floating-point semantics [read]
+
+- **Formats.** IEEE 754-2019 binary16, 32, 64 and 128, bfloat16, decimal32, 64 and 128 (BID and DPD), posits, FP8/6/4, and fixed point after TR 18037.
+- **Values and rounding.** Subnormals, signed zeros, infinities, NaNs and the status flags are modelled, **with flags returned as data**. All five rounding directions are covered.
+- **Basic operations.** `+ - * /`, `fma`, `sqrt`, conversions, comparisons and `roundToIntegral` are proved correctly rounded, with the flags.
+- **Elementary functions.** `ExecFloat.Binary.CorrectlyRounded` has the 30 functions IEEE 754 clause 9.2 recommends, plus `pow`: `exp`, `log`, `expm1`, `logp1`, `exp2`, `log10`, `sinPi`, `atan2`, `hypot`, `rootn` and the rest. Each is proved to be "the real function rounded once", in every direction, for finite inputs in the theorem's domain.
+- **Gaps.** At infinities, NaNs and outside the domains, the results are definitions without theorems. The fast `Configured.Transcendentals` kernels, `sin` and `cos` among them, have no proved bound. `is754version2019` is still `false`.
+- **Error analysis.** `roundoff` generates forward and backward error-bound theorems for programs written over Lean's `Float` and `Float32` through their Binary64 and Binary32 models. Rump's summation bound and the Jeannerod–Rump dot-product bound are proved.
+- **No C semantics.** FloatLib names its operations after C23 Annex F, Table F.2, but does not model C itself. On errno, one file says: "a value model, without C memory or errno mutation".
+
+### What the pinned Viper already has [read, `third_party/silicon/silver/.../BackendTypeFactories.scala`]
+
+`FloatFactory(mant, exp, roundingMode)` maps a Viper domain to the SMT-LIB sort `(_ FloatingPoint e m)`, with `fp.add`, `fp.mul` and the rest under one of RNE, RNA, RTP, RTN or RTZ. Silicon has a test for it (`SiliconBackendTypeTest.scala`).
+
+**[inferred]** So the plan's statement "Z3 cannot perform real analysis" needs one qualification. Z3 can decide IEEE arithmetic bit-precisely, and cerastes's toolchain already exposes that. What Z3 lacks:
+- transcendental functions;
+- scalable proofs that mix floats with reals, such as an error bound `|fl(e) − e| ≤ k·u·Σ|…|`, because multiplication and division are bit-blasted.
+
+Those two gaps are exactly where FloatLib is strong.
+
+## 2. What each could do for cerastes [inferred unless marked]
+
+**Multi-modal floating point (M8, then the milestone that builds floats).** I see three routes from Viper and SMT to Lean.
+
+| Route | How | Verdict |
+|---|---|---|
+| **A. Whole obligations to Lean** (Vermilion's way) | A second VC generator branches at VIR, as Vermilion does at SST before AIR, and prints Lean theorems. | Too costly as a main path. Most of cerastes's obligations are heap and permission obligations, and Vermilion itself excludes ghost memory. It would fit only pure obligations, such as a `pure` function's float postcondition. |
+| **B. Trusted facts backed by Lean** (recommended) | Viper and Silicon do all the program reasoning, with floats as `FloatFactory` backend types. Each fact Z3 cannot prove is emitted as a tagged trusted axiom or bodiless lemma (invariant 4). Examples: a `vlibm_exp` contract, an error-bound lemma, an `interval` fact about a polynomial. One generator prints both the Viper statement and its Lean twin over FloatLib's `Binary64`, and the twin is proved once per library build, not per call. | This replaces VeriFast-style lemmas with kernel-checked Lean proofs. Two things become trusted: the twin's correspondence, and the claim that SMT-LIB FP equals FloatLib's IEEE model on the fragment used. Both models claim IEEE 754, and FloatLib's side is validated by TestFloat. |
+| **C. Checks per call** | `float_decide` proves closed goals by kernel computation, at 72 to 141 µs per binary64 operation [read]. | Only for constant arguments, for example a `static_assert` over float constants (the M4.4b2 style). A minor add-on to B. |
+
+**On vlibm.** FloatLib's correctly-rounded theorems are about **FloatLib's own Lean algorithms**, not about any C code. They can serve vlibm in three ways:
+- as the **specification** of a `vlibm_<name>` contract ("`r == round(exp(x))`", stated over `roundReal fmt mode`);
+- as the **mathematical lemmas** inside a vlibm proof: polynomial and argument-reduction bounds through `interval`, Sterbenz's lemma, and error propagation through `roundoff`;
+- not as a proof of a C implementation. That still needs cerastes to verify the C code, with B supplying the math.
+
+The plan's wording "use its Lean proofs directly … for implementation" should be read as "for the specification and the math".
+
+**On M7 (BRiCk).** It is a detailed, test-backed account of the C++ object model:
+- `initializers.v`, `destroy.v` (construction and destruction order), `new_delete.v`, `ptrs.v` (provenance), `layout.v`, `object_repr.v`, `const.v`, `arr.v`, `evaluation_order.v`, and `dispatch.v` / `dynamic_cast.v`;
+- its `tests/`, such as `constructor_l2r.v` and `base_derived_offsets.v`.
+
+It is good reference material for M7's records, and `const.v` is also relevant to M4.6's `const` objects. It cannot be reused as code:
+- cpp2v is Clang-based and cerastes uses EDG;
+- the semantics are Rocq axioms, so carrying them over means re-stating them as Viper axioms, each with a record and a lint tag.
+
+**On Vermilion.** No code to reuse: it is Rust and Lean bound to Verus. Its design is a good template for route A or B:
+- a versioned, fail-closed boundary IR;
+- proof twins keyed by obligation hash;
+- an SMT fallback that reconstructs proofs, so Lean's kernel stays the judge;
+- `docs/trust.md`'s ledger of trusted assumptions;
+- a differential gate against the original verifier.
+
+## 3. Anything to decide during M4? **Nothing now.**
+
+What keeps a second back end possible is already true:
+- **VIR** is front-end-agnostic, and every node carries a `SrcLoc` (`src/vir/vir.h`). The Viper-specific parts (integer semantics, permissions) live in `lower.cpp` and `lowered.h`, which corresponds to Vermilion's branch point.
+- **The position map's** payload (`MapEntry`: category, file, line, column, message, note) is back-end-neutral. Only its key, the `.vpr` line, is Viper's, and a Lean back end would write its own map.
+
+Two notes for later sessions, not decisions:
+- **M4.5f3's lemma design.** Keep a lemma's statement separable from its proof, so that a later "proved externally" kind fits route B.
+- **M8.** VIR values are only `Int` and `Bool` today; adding float types is M8's or later work.
+
+CH2O (section 6) adds no new decision. It informs one question that is already open: 529.
+
+## 4. Risks
+
+| Risk | Detail |
+|---|---|
+| License | **BRiCk is not compatible for reuse.** LGPL-2.1 with a network addendum, and AGPL-3.0 on two files, do not mix with Apache-2.0 WITH LLVM-exception. Treat it as **ideas only**, like VerCors. The plan's line "it has a compatible license" does not match what I read (my reading, not legal advice). FloatLib (MIT) and Vermilion (Apache-2.0) are fine, and FloatLib would be a separate Lake dependency, not code copied in. |
+| Toolchain | A Lean pin (elan, Lean, Mathlib's multi-GB cache) is a fourth pinned stack beside EDG, the JDK and Z3 (record 0001). Vermilion (4.33) and FloatLib (4.36) already disagree on the Lean version, and Mathlib moves monthly. BRiCk needs opam, Rocq, Iris and LLVM 23. |
+| Maturity | Vermilion is a prototype (its trust document records a false green in an earlier runner). FloatLib is young (43 commits) but heavily validated. BRiCk is mature. |
+| C semantics against IEEE | **[inferred]** Each needs a rule in M8's record:<br>• **`FLT_EVAL_METHOD`:** 0 on x86-64 SSE and arm64, so require 0.<br>• **Contraction:** clang fuses `a*b+c` within a statement by default, and GCC does so in GNU modes. Model both results, or require `FP_CONTRACT OFF`.<br>• **Rounding mode:** with `FENV_ACCESS` off, only round-to-nearest-even is sound.<br>• **errno:** glibc's `math_errhandling` includes `MATH_ERRNO`. errno must be a ghost global in vlibm contracts; FloatLib has no errno.<br>• **Sticky flags:** FloatLib returns flags per operation, while C's flags are sticky in `fenv`.<br>• **`long double`:** binary80 on x86-64 Linux, which FloatLib does not list or test; binary128 on aarch64 Linux; binary64 on Apple arm64.<br>• **NaN payloads:** SMT-LIB has a single NaN, which matters for bit casts.<br>• **`-ffast-math`, FTZ and DAZ:** reject.<br>• **Correct rounding:** glibc's `<math.h>` is not correctly rounded, so a correctly-rounded contract binds only vlibm's own implementations. |
+
+## 5. First spikes
+
+- **Floating-point bridge (at M8's planning or its float session, about 8 hours).**
+  1. Hand-write three `.vpr` files on `FloatFactory(53, 11, RNE)`: a two-double midpoint, a three-term sum with an error bound (does Silicon accept `fp.to_real` and a `Real` sort?), and a bodiless `vlibm_sqrt` contract. Time them on the pinned Silicon and Z3.
+  2. In a scratch Lake project that requires FloatLib, prove the Lean twins: `roundoff` for the sum, and FloatLib's correctly-rounded `sqrt` theorem for the contract.
+  3. Write the correspondence table between SMT-LIB fp and FloatLib's `Binary64`, with its gaps (NaN payloads, flags, binary80).
+
+  Output: the measurements and a decision table for route B.
+- **Vermilion:** no build. At most 2 hours reading `DESIGN.md`, `docs/vcgen.md` and `docs/trust.md`, and only if route A or a Lean twin generator is planned.
+- **BRiCk:** 4 to 6 hours of reading at M7's planning, after the owner rules on the license. Map M7's construct list (references, `new`/`delete`, constructors and destructors, members) onto BRiCk's axioms and tests. No build.
+
+## 6. Krebbers, "The C standard formalized in Coq" (PhD thesis, Radboud, 2015)
+
+**What it is [read].** The PDF loaded (227 pages, dated 2015-12-23). Its subject is **CH2O**, a formal semantics of *sequential* C11 in Coq. It comes in three versions, operational, executable and axiomatic (a separation logic), and the thesis proves they correspond. The memory model chapter (ch. 5) uses:
+- a **forest of typed trees**, one per object, with permission-annotated bits at the leaves;
+- **symbolic bits**: `E` for indeterminate bits, and pointer fragments;
+- **pointers as paths**, `(o : τ, r⃗, i)` = object identifier, then a path through arrays, structs and unions, then a byte offset.
+
+Doubtful cases are made undefined "so as to ensure that CH2O is safe with respect to existing compilers" (§1.5).
+
+Not covered (§11.2.1): floating point, bit-fields, untyped `malloc` (CH2O's `alloc_τ` is typed), `const`, `restrict`, `volatile`, variadic functions, pointer-to-integer casts (undefined, §2.6.2), and concurrency.
+
+**Licenses [read].** The thesis text is CC BY-SA 4.0. The Coq development (`github.com/robbertkrebbers/ch2o`; 91 stars, last push 2022-02-09) is under a **BSD license** whose text is BSD-3-Clause. The exceptions are four parser and printing files taken from CompCert, which are GPL-2.0, and CIL's parser files, which are BSD. The semantics proper is therefore compatible with Apache-2.0 WITH LLVM-exception, given attribution [inferred]. In practice it is a reference to state and test against, not code to import. I did not check the Coq version it builds with.
+
+| cerastes topic | CH2O's semantics [read] | Against cerastes today [inferred] | Bears on |
+|---|---|---|---|
+| **Pointer ordering, "one object"** | Def. 6.3.1: `<` and `<=` are defined iff both addresses have the same **object identifier**, meaning the whole variable or allocation (the root of the tree). They are then compared by bit offset, so member order counts: `s1.a <= s1.b` is OK, `s1.a <= s2.a` is undefined. `==` across different objects requires both pointers to be strict (not one-past); one-past against another object is undefined, as in §2.5.8 with GCC's DR 260 behaviour. Dangling operands are undefined, even for `==`. | 0028 item 3's rule for `==` is the same in substance (it reports one-past across blocks). The difference is that cerastes's "one object" is a **block**: one member, or one array. In code, `&s.x < &s.y` is reported where CH2O defines it, a fail-closed completeness gap (0028 item 16). In annotations, `!(&s.x < &s.y)` holds, which CH2O contradicts. | **Question 529 (M4.8).** CH2O is the precise reading behind the owner's alternative. Adopting it in full needs a ghost "enclosing object and layout offset" for member blocks. The cheaper alternative, leaving the statement undecided across blocks of one enclosing object, never contradicts CH2O. To check: does cerastes report `==` on a freed pointer? (I did not look.) |
+| **Pointer difference and `p + i`** | Def. 6.3.2: subtraction requires the **same array object** (equal frozen paths), which is stricter than comparison: `s.a - s.b` is undefined. Def. 6.3.3: `p + j` must stay within the array subobject, `0 ≤ i + j·size ≤ n·size`. | This matches record 0065 items 3 and 4, where the block is the array, and the member-array bounds. | M4.5e2 (as built). Usable as an independent check-list. |
+| **Unions, effective types** | The tree records the active variant. Pointers to union variants carry a "punning allowed" mark (`•`), which is removed ("frozen") when the pointer is stored or passed. That is GCC's reading: punning only through the union lvalue. Theorem 5.7.2 proves strict aliasing (type-based alias analysis is sound). | Unions are not supported (deferred beyond M4). cerastes's typed cells are already a high-level model of the same kind. | **M8** (unions): the best available design to adapt. An active-variant ghost field per union block, plus a rule that an access through a stored or passed pointer to an inactive variant is an error. |
+| **Character-type access** | `τ >∗ unsigned char` and `void` only, so `(short*)(void*)&x` is undefined (§5.2, §6.3.4). Byte addresses, byte-wise copies including padding, and `byte b⃗` values holding pointer fragments are defined. | Rejected; the plan lists "character-type aliasing" among M7's rejections. M4.6 adds `char` buffers, but not byte views of other objects. | **M8 / M7.** A bit-level model is heavy for SMT. Use CH2O as the definition of what is defined, not as an encoding. |
+| **Unsequenced side effects** | Dynamic: a store **locks** the object until the next sequence point, and any access to a locked object is undefined. Every evaluation order must be free of undefined behaviour, so `x + (x = 1)` is undefined. Calls are sequence points: `assign(&x,3) + assign(&x,4)` is defined and nondeterministic. Logic (§8.4): `{P1 * P2} e1 ⊙ e2 {Q1 * Q2}`, i.e. the operands need disjoint permissions. | This is the permission reading cerastes's `unsequenced` checks (0020, 0039) implement in Viper, and a semantics to state their soundness argument against. **C only:** CH2O does not cover C++17's sequencing changes, which matters because `.c` tests also run as C++20 (BRiCk's `evaluation_order.v` covers C++). | Soundness argument (`internal/soundness/`); **M7** for C++. |
+| **Uninitialized, indeterminate values** | `E` bits and `indet τ` values. Reading an uninitialized `int` and branching on an indeterminate value are undefined. `unsigned char` may read and store indeterminate bytes, but any other use (even `+ 0`) is undefined (§2.6.1, after DR 260 and DR 451). Padding is always indeterminate. | It agrees with cerastes's `uninitialized` errors at the read (0019, P4222). What CH2O defines and cerastes may refuse: copying a structure whose members are partly indeterminate (struct values are never trap representations) and byte copies. Fail closed if refused. | **M4.8** check items; **M8** (byte copies). |
+
+**Spike (3 to 4 hours, read-only, any time before M4.8).** Port the roughly 15 example programs of chapter 2 and §6.3 as new C23 tests, with outcomes taken from CH2O's verdicts. Examples: one-past `==`, free-then-malloc `p == q`, `s1.a <= s1.b`, `s.a - s.b`, `(x=3)+(x=4)`, the `assign` pair, punning through a pointer. Run cerastes on them and tabulate agreement. Every disagreement is either a known fail-closed gap (pin it) or a finding for S10 or M4.8. This also gives S10's pointer evaluation an external oracle.
+
+## Recommendation for the plan
+
+- **FloatLib:** belongs to M8's floating-point entry and to vlibm's `<math.h>`, and later to the milestone that builds floats, through **route B**: Viper backend floats in Z3, with trusted facts proved once in Lean.
+- **Vermilion:** design reference only, for the same milestone. Not a component.
+- **BRiCk:** reference for **M7**'s records (and M4.6's `const`), **ideas only**. Its license is LGPL-2.1 with a network addendum and AGPL on two files, so the plan's note that it "has a compatible license" should be corrected.
+- **Krebbers / CH2O:** the reference semantics for cerastes's C memory model, and the one of the five that bears on M4:
+  - its rule for "one object" answers **question 529** (M4.8): `<` is defined across members of one complete object and ordered by layout;
+  - its union and effective-type design is **M8**'s starting point for unions and character access;
+  - its lock and separation-logic treatment of sequence points is the semantics for cerastes's `unsequenced` soundness argument (C only; C++ sequencing is M7's);
+  - its Coq development is BSD-licensed (CompCert's parser files GPL-2.0).
+
+  Recommended: the example-port spike above, as input to S10 and M4.8.
+- **The current M4 plan does not change.** Two notes:
+  - for M4.5f3's planning: keep a lemma's statement separable from its proof;
+  - for question 529 and M4.8: cite CH2O Def. 6.3.1 when the owner decides.
