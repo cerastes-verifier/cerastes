@@ -129,6 +129,18 @@ the advisor; the lint-owner's reports and the table in `internal/pending/m4.5e2/
     linted clean under the unfrozen lint); the freeze lands last, as its own commit, after a scoped re-read of its diff,
     or in M4.5e2's next session if that re-read is not back clean in time.
 
+16. **Item 10 in practice (measured in session 4; settled with the advisor):** the newness key, a (class, whole
+    folded row) group, is not a usable commit gate. Row shapes are per program (a test's own invariant rows can be
+    killed only by that test), duplicate rows mapped to one C line shadow each other (each single drop survives), and
+    the twins written to close groups bring groups of their own (101 for Part C's 27 twins); three shape definitions
+    gave X2 4, 0 and 0, D3 0, 23 and 91, Part C 70, 112 and 108. **Applied instead:** each check row a part adds is shown
+    exercised by a killed mutant, or by dropping a shadowed pair by hand. Flips X2 adds no new row shape (its rows are
+    Part X's). D3's two rows: the entry framing row is killed (a dropped row in `old_loop_entry_given_equal.c`, a widened
+    one in `arrays_inc_all_offbyone.c`); the entry flag row is a shadowed pair (two `invariant` lines), killed when both
+    are dropped (`internal/pending/m4.5e2/s4/d3-entry-row-kills.txt`). Part C's 108 groups of spike S55:
+    46 closed by 27 twins, 37 by stated reasons, 25 not triaged and listed for M4.8
+    (`internal/pending/m4.5e2/s4/partc-triage.md`).
+
 ## Consequences
 
 - `check.sh`'s two lint commands gate on G only; R warnings appear in their output.

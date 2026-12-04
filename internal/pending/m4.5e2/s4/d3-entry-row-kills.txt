@@ -1,0 +1,16 @@
+D3 entry rows in the mutation results (d3b.jsonl + d3c.jsonl; map lines of build/m4.5e2/s4/lint2/regen5):
+  ('ENTRY-FLAG', 'bound-widened', 'survived') 114
+  ('ENTRY-FLAG', 'clause-dropped', 'survived') 38
+  ('ENTRY-FLAG', 'guard-true', 'survived') 38
+  ('ENTRY-FRAME', 'assert-dropped', 'killed') 3
+  ('ENTRY-FRAME', 'assert-dropped', 'survived') 35
+  ('ENTRY-FRAME', 'bound-widened', 'killed') 9
+  ('ENTRY-FRAME', 'bound-widened', 'survived') 105
+  ('ENTRY-FRAME', 'guard-true', 'survived') 38
+  KILLED example ('ENTRY-FRAME', 'assert-dropped') ('old_loop_entry_given_equal.c', 'c23', 93, 'new')
+  KILLED example ('ENTRY-FRAME', 'bound-widened') ('arrays_inc_all_offbyone.c', 'c23', 68, 'new')
+Hand check of the ENTRY-FLAG row (build/m4.5e2/s4/orch-flag/): in old_loop_entry_uninit.c (c23) the flag row is two
+invariant lines (75, 76) mapped to the same message (a shadowed pair: each single drop survives). Dropping BOTH:
+base = 1 error, the loop invariant at line 75 (the expected `uninitialized` at C line 18); noflag = 1 error, an
+`Assert might fail` at Viper line 97 (another row): the expected error is lost -> killed. Both of D3's added check rows
+(the entry framing row and the entry flag row) are exercised by the session's twins.
