@@ -20787,6 +20787,48 @@ class InhaleExhaleBracketTests(unittest.TestCase):
             self.assertEqual(code, 1, out.getvalue())
             self.assertIn(self.RULE, out.getvalue())
 
+    def test_a_string_or_an_annotation_hides_nothing(self):
+        # audit A5r: `split_source` does not know Viper's string literals, so a string (which may span lines and hold `//` or `/*`) could hide a `[A, B]` or an `inhale`; the G rule on the RAW
+        # line refuses any `"` and any `@` on a line that does not start with `//`
+        for what, lines in (("A: a multi-line string", ["  var z: Bool := true && @a(\"x", "\") true && [false, true]"]),
+                            ("B: block comment openers and closers in two strings", ["  var z: Bool := @a(\"x /*\") true && [false, true] && @b(\"*/ y\") true"]),
+                            ("a string that holds //", ["  @a(\"x //\") inhale false"]),
+                            ("a string that holds /*", ["  @a(\"x /*\") inhale false  // */"]),
+                            ("a quote alone", ["  var z: Bool := \"x\" == \"y\""]),
+                            ("a quote after code, in a comment", ["  var z: Int := 1  // a \"quoted\" word"]),
+                            ("an annotation alone", ["  @a() assert true"]),
+                            ("an at sign alone", ["  var z: Int := 1 @"])):
+            with self.subTest(what):
+                text, map_text = edited(insert_before("  goto end", *lines))
+                hits = self.hits(text, map_text)
+                self.assertTrue(hits, lines)
+                self.assertTrue(all("invariant 4" in h for h in hits), hits)
+
+    def test_the_string_rule_has_teeth(self):
+        # with the rule blinded the two string repros are no longer refused (the older `inhale` hidden by a string, issue 2 of audit A5r)
+        text, map_text = edited(insert_before("  goto end", '  @a("x //") inhale false'))
+        self.assertTrue(self.hits(text, map_text))
+        with mock.patch.object(lv, "STRING_OR_ANNOTATION_RE", re.compile(r"(?!x)x")):
+            self.assertEqual(self.hits(text, map_text), [])
+
+    def test_a_quote_or_an_at_sign_in_a_comment_line_stays_admitted(self):
+        for line in ('  // a "quoted" word', '// expect: error assert:assertion.false @ L15', '    // @a("x")', '\t// "', '  /* import "x" */', '  /* @a("x") */ // "'):
+            with self.subTest(line):
+                text, map_text = edited(insert_before("  goto end", line))
+                self.assertEqual(self.hits(text, map_text), [], line)
+
+    def test_a_string_is_refused_by_the_exit_status(self):
+        text, map_text = edited(insert_before("  goto end", '  @a("x //") inhale false'))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "t.vpr"
+            path.write_text(text)
+            Path(str(path) + ".map").write_text(map_text)
+            with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+                code = lv.main([str(path)])
+        self.assertEqual(code, 1, out.getvalue())
+        self.assertIn("record 0067 item 15", out.getvalue())
+
+
 
 if __name__ == "__main__":
     unittest.main()

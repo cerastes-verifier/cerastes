@@ -267,7 +267,11 @@ INHALE_WORD_RE = re.compile(r"\b(inhale|assume)\b")
 # record 0067 item 15 (a), the G rule on `[A, B]`: an inhale-exhale assertion assumes `A` where the clause is assumed and exhales `B` where it is checked, so no `[` may stand in the code
 # but the two the encoder writes: the label of `old[<label>](e)` and the `[r.f]` of a `forperm`
 BRACKET_ALLOWED_RE = re.compile(r"\bold\[[A-Za-z_$][\w$']*\]|\bforperm\s+[\w$']+\s*:\s*Ref\s*\[[\w$']+\.[\w$']+\]")
-STRING_LITERAL_RE = re.compile(r'"[^"\n]*"')
+# record 0067 item 15 (a), audit A5r: `split_source` does not know Viper's string literals (an annotation `@a("...")`; a string may span lines and hold `//` or `/*`), so a string can hide
+# a `[A, B]` or an `inhale` from the rules that read the code.  The encoder writes no string and no annotation: a `"` or an `@` on any line that does not start with `//` (after its complete `/* ... */` comments are taken out) is refused.
+# A line that starts with `//` is a comment to Silicon too, unless a string is open, and a string cannot open without a `"` on a line that is refused here
+STRING_OR_ANNOTATION_RE = re.compile(r'["@]')
+BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/")
 CHECK_LINE_RE = re.compile(r"^\s*(assert|requires|ensures|invariant|decreases)\b")
 CHECK_WORD_RE = re.compile(r"\b(assert|requires|ensures|invariant|decreases)\b")
 DECREASES_LINE_RE = re.compile(r"^\s*decreases\b(?P<measure>.*)$")
@@ -12317,10 +12321,16 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
                             "(invariant 4)")
             elif not tag.group("reason"):
                 add(lineno, "`// cerastes:inhale-ok` needs a reason")
+    for lineno, raw in enumerate(text.split("\n"), start=1):
+        # record 0067 item 15 (a) and invariant 4, audit A5r: a G rule, never marked, on the RAW line (before comments are stripped: a string may hold `//` or `/*`)
+        bare = BLOCK_COMMENT_RE.sub(" ", raw)  # a complete `/* ... */` on the line is a comment to Silicon too; a quote needs a `"` outside every one, and that one is refused
+        if STRING_OR_ANNOTATION_RE.search(bare) and not bare.lstrip().startswith("//"):
+            add(lineno, "`\"` or `@`: a Viper string literal or annotation can hold `//` or `/*` and hide an `inhale` or an inhale-exhale `[A, B]` from every rule that reads the code "
+                        "(invariant 4; record 0067 item 15): the encoder writes neither, so a line with one that does not start with `//` is refused")
     for lineno, code in enumerate(src.code, start=1):
         # record 0067 item 15 (a): a G rule, never marked and independent of the row rules: an inhale-exhale assertion `[A, B]` is `inhale A` where it is assumed
         # (invariant 4 by another spelling), so any `[` in the code that is not `old[<label>]` or a `forperm`'s `[r.f]` is refused
-        if "[" in BRACKET_ALLOWED_RE.sub("", STRING_LITERAL_RE.sub('""', code)):
+        if "[" in BRACKET_ALLOWED_RE.sub("", code):
             add(lineno, "`[`: an inhale-exhale assertion `[A, B]` assumes `A` where its clause is assumed (invariant 4; record 0067 item 15); "
                         "only `old[<label>](e)` and a `forperm`'s `[r.f]` may bracket")
     ghost_domain_decls = ghost_domains(src, decls)

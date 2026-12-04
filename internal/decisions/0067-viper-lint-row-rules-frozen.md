@@ -141,6 +141,10 @@ the advisor; the lint-owner's reports and the table in `internal/pending/m4.5e2/
     statement keyword is no warning position; (g) the corrected table's R list lives under `scripts/testdata/freeze/`
     and its test fails when the list is absent; the issues of the audit become tests. A further scoped re-read decides
     whether the freeze lands in this session.
+    **(h), after the re-read A5r, also independent of the freeze:** a Viper string literal or annotation (`"`, `@`) is
+    refused anywhere outside a `//` comment line: a string may span lines and hold `/*` or `//`, so it could hide an
+    `[A, B]` or an `inhale` from the comment-stripped text the other G rules read (A5r showed both; the `inhale` route is
+    older than the freeze). The encoder never writes either.
 
 16. **Item 10 in practice (measured in session 4; settled with the advisor):** the newness key, a (class, whole
     folded row) group, is not a usable commit gate. Row shapes are per program (a test's own invariant rows can be
