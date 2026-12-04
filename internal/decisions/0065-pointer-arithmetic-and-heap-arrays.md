@@ -458,6 +458,13 @@ the argument stays rejected; C++'s `&*(p + c)` as the argument stays rejected wh
 `p + c`, accepts it (item 2's mode difference, pinned per mode); a constant negative `c` (`&q[-1]`, `p + -1`) is
 rejected at its C line (item 1). A global or `static` array plus a constant as the argument in a `check` or an
 invariant follows item 7's paragraph on that form (question 510).
+**Amended during Part C's code (session 3, 2026-12-04; question 536, fail closed):** the offset `c` of a
+quantifier's or an application's pointer argument is **an integer constant** (`p + 1`, `&p[2]`, `a + 1`), as in
+every example above and in every test written for this item. `p + k` with a variable `k`, which "`c` reading no
+memory" could be read to allow, is rejected at its C line (M8): a variable offset would make each read class's
+offset, the index `i = q0 − offset_of(base) − c` and the tie between two classes expressions over the state the
+quantifier is stated in, which no port needs. A function that needs it states the quantifier over a second
+pointer parameter placed by item 7's value form (`q == p + k && forall(f, q, n)`), which verifies today.
 
 **11. Question 343: the explicit row** (the owner, 448; 0028 item 11). Before a call, for each argument of
 structure-pointer type, and before a `return` of a structure pointer: `permission`, "passes `&p[n]`, which
