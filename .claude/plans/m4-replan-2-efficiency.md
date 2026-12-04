@@ -91,7 +91,7 @@ against about 24 to 27 before this re-plan.
 
 | | Before | After |
 |---|---|---|
-| `internal/handoff.md` | 2,579 lines, 260 KB | 141 lines, 11 KB |
+| `internal/handoff.md` | 2,579 lines, 260 KB | 142 lines, 11 KB |
 | `plan.md` (loaded into every session and agent) | 80 KB | 38 KB |
 | the next session's plan | 146 KB | 18 KB (`m4-5e2-remaining.md`) |
 | the orchestrator's start-up reading | about 225K tokens measured | about 70 KB (98 KB if record 0065 items 7 to 10 are read whole): the plan, the handoff, record 0065 items 1, 7 to 10 (their "As built" paragraphs), 11, 13, 14 and record 0067; a cold read measured it |

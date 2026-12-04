@@ -68,9 +68,10 @@ change (handoff §4's pre-approval). No existing `expect:` line changes; if one 
 
 ## 2. Session 4
 
-The serial path is about 9 hours with the full check: Step 0 (0.5), C-land (3.5), X2 (1.5), D2/D3 (3.5); S1, S2 and
-L run beside it. **Start the full check by hour 9** whatever is committed; a part not committed by then waits for
-session 5.
+The serial path is about 9 hours WITHOUT the full check: Step 0 (0.5), C-land (3.5), X2 (1.5), D2/D3 (3.5); S1, S2 and
+L run beside it. The full check took 1 h 40 min at 24 jobs on the box and has never been timed on this workstation's
+16 threads. **Start the full check by hour 7.5** whatever is committed, so the session closes near hour 10; D2 and D3
+will likely slip to session 5, and a part not committed by then waits for session 5.
 
 ### Step 0 (about 30 minutes)
 1. The HEAD check of §0; `git status --short` equals `internal/pending/m4.5e2/replan-2/wt-dirty-before.txt`; rebuild;
@@ -94,7 +95,8 @@ session 5.
    `internal/encoding.md`'s phrase and raises `scripts/check.sh`'s `VIR_CASES_MIN` to the self-test's count;
    test-mutator pins `mu(a, (const int *)b, 3)` in a `check` and in a loop invariant (`tests/memory/`, the rows the
    checker reports, a `Pins:` comment naming M8); the orchestrator corrects record 0065 item 10's sentences "exactly
-   what the base did not accept" and "Part C changes nothing" (and item 10's other uses of them).
+   what the base did not accept" and "Part C changes nothing" (and item 10's other uses of them), and item 13's "open
+   with the owner" line to the owner's answer to question 460 ("Follow recommendation": option 1).
 4. **Proofs:** `scripts/regen_vpr.py` into `build/m4.5e2/s4/regen` and `scripts/vprdiff.py` against
    `e2s3-base/regen`: only the files session 3's joined proof listed; `python3 scripts/rejections.py build/m4.5e2/s4/rejected-c.txt --base .claude/worktrees/m4.5e2-s3-local/build/e2s3-rejected-base.txt`:
    only session 3's 22 runs and F1's message change; the VIR self-test into `build/vir-selftest`: 0 problems; the two
@@ -179,9 +181,10 @@ is allowed; then decision 4 applies to what fails closed and is still open, and 
 program verify blocks.
 
 ### Close-out of session 4
-1. **The full check, once, by hour 9:** `CERASTES_LONG=1 scripts/check.sh` in the worktree. If it is red, a failure
+1. **The full check, once, by hour 7.5:** `CERASTES_LONG=1 scripts/check.sh` in the worktree. If it is red, a failure
    small enough for one targeted fix is fixed (with a 30-minute re-read if it touches `src/`) and the full check runs
-   once more; otherwise the session reports the red steps and the commit they start at, and session 5 starts there.
+   once more. A check that is still red goes to the owner at once (the question dialog, a push notification first):
+   `CLAUDE.md` and invariant 8 require it green before a session ends, and no plan waives that.
 2. **Cleanup on every machine** (`.claude/agents/orchestrator.md`, "Closing the session"). Pre-approved by the owner's
    cleanup rule of 2026-12-04 for what M4.5e2's own sessions created, once Commit 1 holds Part C's tree: session 3's
    lane directories (`build/m4.5e2/lint/{m5,m6,m7,m8,m9,m10}`, the `regen` and `vir` directories under
@@ -241,7 +244,7 @@ they hand back.
 | S55's Silicon runs | lane L, capped at 2 hours | record 0067 item 4's table |
 | `viper_mutate.py` on new must-fail tests | X2, D2/D3 (after the freeze) | no survivor, or a twin per survivor |
 | `scripts/build_docs.sh`, `check_doc_examples.py --html build/doc` | X2, D2/D3 | clean |
-| `CERASTES_LONG=1 scripts/check.sh` | once, by hour 9 | green |
+| `CERASTES_LONG=1 scripts/check.sh` | once, by hour 7.5 | green |
 
 No other run.
 
@@ -256,5 +259,5 @@ decides D2 and D3; the others block nothing).
 ## 7. Acceptance of session 4
 
 Commit 1 (Part C) on `m4.5e2-s3`, plus as many of Commits 2 to 5 as the stop rule allows; the full check green after
-the last code change (or its red steps reported as in the close-out); the cleanup reported per machine; the status
+the last code change (a check that stays red is the owner's, as in the close-out); the cleanup reported per machine; the status
 entry and handoff within their budgets; the sessions used stated against 5.
