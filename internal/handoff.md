@@ -42,7 +42,7 @@ check's Viper lint step refuses Part C's own emitted text in three older, reserv
 it is the owner's decision (question 532, §8's last subsection, first); (2) the last audit re-read (round
 C-f) found that the rule taken for question 543 still rejects one form the tree before the session verified
 (record 0065 item 10, "Open at the close of session 3"): fail closed, not fixed in this session. The full
-check was NOT run** (the answer to 532 changes the tree, and so does the fix). **THE OWNER ANSWERED QUESTION 532 IN THE SESSION'S LAST DIALOG (2026-12-04, 13:45 UTC): "Admit (Recommended)".** The answer came
+check was NOT run** (the answer to 532 changes the tree, and so does the fix). **THE OWNER ANSWERED QUESTION 532 IN THE SESSION'S LAST DIALOG (2026-12-04, between 13:41 and 13:42 UTC): "Admit (Recommended)".** The answer came
 after the close-out commit; by the advisor's ruling (544) no code was changed in this session after it: the
 three patch pairs are applied by the next session, in the order of the steps below (1, 1a, 2).
 
@@ -2201,7 +2201,7 @@ and 7 to 11) carries what each decided; the reports are in `internal/pending/m4.
 
 Each says first whether it is fail closed or unsound, and gives a recommended default.
 
-**1. Question 532: ANSWERED.** **THE OWNER ANSWERED QUESTION 532 IN THE SESSION'S LAST DIALOG (2026-12-04, 13:45 UTC): "Admit (Recommended)".** It is kept here in full for the record; nothing more is asked. The next
+**1. Question 532: ANSWERED.** **THE OWNER ANSWERED QUESTION 532 IN THE SESSION'S LAST DIALOG (2026-12-04, between 13:41 and 13:42 UTC): "Admit (Recommended)".** It is kept here in full for the record; nothing more is asked. The next
 session applies the three patch pairs and has an auditor read the lint's whole diff before Part C's commit.
 **The question as it was put (fail closed either way: it decides which emitted Viper the lint refuses, not
 what `cerastes verify` reports):**

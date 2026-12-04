@@ -2208,7 +2208,7 @@ Not alive: test-mutator (next: copy the 53 files into tests/ and run once, at th
   whatever the answer).
 
 ## The owner's answer to question 532
-- 13:45 (the dialog, AskUserQuestion; stamped by the `date -u` that followed it): **"Admit (Recommended)"**: the three reserved
+- 13:42 (the dialog, AskUserQuestion; between the `date -u` of 13:40:59 and that of 13:42:24): **"Admit (Recommended)"**: the three reserved
   lint rules may admit a range at an offset (the amount rule, the two kept-fact interval rules, the
   application guard). The dialog said that no code changes in this session whatever the answer, and that
   Part C's commit also waits on round C-f's finding. So, by the advisor's ruling 544: NOTHING is applied
@@ -2216,3 +2216,8 @@ Not alive: test-mutator (next: copy the 53 files into tests/ and run once, at th
   patch files, the lint's suites, the two lint commands, THE AUDIT READ OF THE LINT'S WHOLE DIFF (the
   application-guard gate first), the preflight, the ONE full check, Part C's commit, checkpoint 3, Flips X2.
   The handoff (§1's head, §8's question 1), the status entry and plan.md's row say the answer.
+- 13:43 a correction (documents): the answer's time was first written as 13:45; the clock's bounds are 13:40:59 and
+  13:42:24. The commits of the close: `20ff83c9` (the close-out), `d3cd8e72` (the answer), and this
+  correction. Fifteen commits on `m4.5e2-s3` before it, all documents. THE SESSION ENDS HERE: no agent is
+  alive; no background job of the session runs (the box watcher exited at 07:45); the worktree, the local
+  lane, the audit worktree and every `refs/tmp/e2-*` ref are kept for the next session.
