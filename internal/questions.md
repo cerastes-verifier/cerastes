@@ -1047,3 +1047,29 @@ Question 455 said that an owner never holds an interior pointer, and that a stor
 2. **Add value rows at alias stores into owning members and globals now,** so the store itself is reported. This changes the Viper of existing programs that store through an alias into an owner (your approval; a flip of its own commit, every affected test re-run). It is listed in M4.8's row today.
 
 Keep as built
+
+## The re-plan of 2026-12-04: R1 to R3, answered by the owner on 2026-12-04 ("Follow recommendation for R1, R2 and R3")
+
+**R1. The strict reading of the consumer rule for three narrowed parts** (fail closed either way: a form not built is
+rejected at its C line). Decision 1 as approved counts tutorial examples and the owner's named examples as consumers.
+Under it the re-plan KEEPS, narrowed: a walking pointer local (D2, for the tutorial's "Pointer arithmetic"),
+`cerastes_old` in a loop invariant in one form (D3, for the tutorial's `inc_all`), and `malloc(n * sizeof(int))` with
+`free` and loops (H1, for the tutorial's "An array on the heap" and your merge sort of question 462). No owed VeriFast
+port needs any of the three (the consumer audit, `internal/notes/consumer-audit-2026-12-04.md`). *Options:*
+(1, recommended, and what session 4 builds unless you answer otherwise before its Part D starts) keep them as approved: about one session (most of it H1, whose soundness obligations come with any
+n-slot block); (2) the strict reading (ports, acceptance and vlibc only): all three to M8, the tutorial's sections
+and the merge sort dropped, M4.5e2 ends after session 4.
+
+**R2. BRiCk's license.** `plan.md` says BRiCk "has a compatible license". The research of 2026-12-04
+(`internal/notes/references.md`) read it: most files are under the "BedRock Open-Source License" (LGPL-2.1 with an
+AGPL-style network clause), two are AGPL-3.0-or-later, and its C++ semantics is mostly axioms. *Recommended:* treat it
+as ideas only for M7's records, like VerCors; the plan's note now carries the assessment beside your sentence. No
+soundness content.
+
+**R3. `CLAUDE.md` loads `plan.md` into every session and every agent** (`Plan: @plan.md`). After the re-plan it is
+37.8 KB (about 9,500 tokens per agent; it was 80 KB), and the Sonnet implementers never use the roadmap. *Options:*
+(1, recommended) replace `@plan.md` with the plain path `plan.md`, so planners and orchestrators read it when their
+protocol says and agents do not load it (one character to revert); (2) keep the import. No soundness content.
+
+All three: Follow recommendation (owner, 2026-12-04). R1: option (1), D2, D3 and H1 kept narrowed. R2: BRiCk is
+ideas only. R3: `CLAUDE.md` names `plan.md` without the `@` import; planners and orchestrators read it.

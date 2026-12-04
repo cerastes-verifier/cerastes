@@ -54,6 +54,10 @@ planning session, and for every session to end with cleanup on every machine. Al
   no process or container. Ten finished worktrees (about 20 GB) are in the owner's cleanup script
   (`internal/pending/m4.5e2/replan-2/cleanup.sh`, a dry run by default).
 
+**The owner's answers after the re-plan** (2026-12-04, "Follow recommendation for R1, R2 and R3"): D2, D3 and H1 stay
+narrowed; BRiCk is ideas only; `CLAUDE.md` names `plan.md` without importing it. The owner then had the session push
+`main` and run the cleanup script (below).
+
 **Not done:** nothing in `src/`, `tests/`, `doc/`, `scripts/`; Part C is still uncommitted in the worktree
 `m4.5e2-s3` (179 paths, unchanged, checked before and after the fast-forward).
 

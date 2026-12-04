@@ -6,7 +6,8 @@ Sessions are planned and run by the "Session protocol" at the end of this file. 
 plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan names; a planning session also reads its
 row's notes (`internal/notes/<session>.md`).
 
-This file holds what is live, at most about 45 KB: `CLAUDE.md` loads it into every session and every agent. The last
+This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
+planning sessions and the orchestrator read it and agents do not. The last
 change is the re-plan of 2026-12-04 (`.claude/plans/m4-replan-2-efficiency.md`: the consumer rule, M4.5e3 and
 M4.5e4 to M8, record 0067's lint, the session rules and the document budgets); the long rows and lists it moved are in
 `internal/notes/`. Earlier states: `git show 2bd31a32:plan.md` (before the re-plan of 2026-12-04),
@@ -215,7 +216,7 @@ copies no files, and any axiom it adopts gets its own decision record and lint t
 It contains formalizations of parts of C++ in ROCq which we can then translate into cerastes for our useage.
 *Assessed 2026-12-04 (`internal/notes/references.md`): its license is NOT compatible (the "BedRock Open-Source
 License", LGPL-2.1 with an AGPL-style network clause; two files AGPL-3.0-or-later), and its C++ semantics is mostly
-axioms; ideas only, for M7's records, like VerCors. The owner decides whether that stands.*
+axioms; ideas only, for M7's records, like VerCors. The owner, 2026-12-04: ideas only.*
 
 **Reference: C formalized in Coq**: https://robbertkrebbers.nl/research/thesis.pdf . This formalization of C should help.
 *Assessed 2026-12-04: CH2O (Coq code BSD-3-Clause, four CompCert files GPL-2.0) is the reference semantics for
@@ -425,7 +426,7 @@ start"):
 - `internal/handoff.md` is rewritten, not appended to: at most 250 lines (the state, the next session's first
   steps, the owner's steps, the open owner questions);
 - notes for later sessions go to `internal/notes/<session>.md`, settled questions to `internal/questions.md`;
-- `plan.md` keeps only what is live, at most about 45 KB (`CLAUDE.md` loads it into every session and agent);
+- `plan.md` keeps only what is live, at most about 45 KB (planning sessions and the orchestrator read it);
 - the status entry states the orchestrator's start-up reading (the plan, the handoff and the record items the plan
   names), at most about 120 KB (M4.5e2 session 3 read about 225K tokens before its first agent).
 Execution sessions close under the same budgets (`.claude/agents/orchestrator.md`, "Closing the session").

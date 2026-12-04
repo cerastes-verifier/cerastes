@@ -43,8 +43,8 @@ left: sessions 4 and 5, likely one more; so 5 (6).
 
 ## 1. Scope, with each form's consumer
 
-The consumer rule (`plan.md`, M4; decision 1). Evidence: `internal/notes/consumer-audit-2026-12-04.md`. **D2 and D3
-are built under handoff §8's R1 option (1) unless the owner answers otherwise before D2 starts.**
+The consumer rule (`plan.md`, M4; decision 1). Evidence: `internal/notes/consumer-audit-2026-12-04.md`. **D2, D3 and
+H1 are kept as narrowed: the owner's answer to R1, 2026-12-04, option (1).**
 
 | Item | What is built | Consumer |
 |---|---|---|
@@ -253,8 +253,8 @@ No other run.
 Settled before the session (the owner, 2026-12-04): 532 "Admit" (with A1L); F1 option (3) by decision 4; the lint by
 record 0067; the consumer verdicts above; 499 X2 now; 453, 454 by measurement (S53, session 5); 460, 462 "Follow
 recommendation". A question goes to the advisor first; one that blocks a commit or a part goes to the owner at once
-(the question dialog; a push notification first when the owner may be away). Open for the owner: handoff §8 (R1
-decides D2 and D3; the others block nothing).
+(the question dialog; a push notification first when the owner may be away). R1 to R3 of the re-plan are answered
+(`internal/questions.md`).
 
 ## 7. Acceptance of session 4
 

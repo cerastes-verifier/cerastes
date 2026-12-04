@@ -59,7 +59,7 @@ and writes the sorts. The re-plan that set this up is `.claude/plans/m4-replan-2
 3. **Start session 4** (first check that `git -C .claude/worktrees/m4.5e2-s3 rev-parse HEAD` equals `git rev-parse main`):
    `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3 && claude --agent orchestrator --model opus --effort xhigh`,
    first message `M4.5e2, session 4, from Step 0 (.claude/plans/m4-5e2-remaining.md)`.
-4. **Answer §8 when convenient;** nothing in it blocks session 4.
+4. **§8 has no open question** (R1 to R3 answered on 2026-12-04).
 
 ## 3. Notes for later sessions
 
@@ -113,28 +113,10 @@ Moved to `internal/notes/process.md`; the rules that every session needs are in 
 Each session's acceptance commands are in its plan (`.claude/plans/`); the results of finished sessions are in
 `internal/status.md` (the latest entry) and the commits it names.
 
-## 8. Questions for the owner (open; only R1 bears on session 4, and its default is built unless you answer first)
+## 8. Questions for the owner
 
-**R1. The strict reading of the consumer rule for three narrowed parts** (fail closed either way: a form not built is
-rejected at its C line). Decision 1 as approved counts tutorial examples and the owner's named examples as consumers.
-Under it the re-plan KEEPS, narrowed: a walking pointer local (D2, for the tutorial's "Pointer arithmetic"),
-`cerastes_old` in a loop invariant in one form (D3, for the tutorial's `inc_all`), and `malloc(n * sizeof(int))` with
-`free` and loops (H1, for the tutorial's "An array on the heap" and your merge sort of question 462). No owed VeriFast
-port needs any of the three (the consumer audit, `internal/notes/consumer-audit-2026-12-04.md`). *Options:*
-(1, recommended, and what session 4 builds unless you answer otherwise before its Part D starts) keep them as approved: about one session (most of it H1, whose soundness obligations come with any
-n-slot block); (2) the strict reading (ports, acceptance and vlibc only): all three to M8, the tutorial's sections
-and the merge sort dropped, M4.5e2 ends after session 4.
-
-**R2. BRiCk's license.** `plan.md` says BRiCk "has a compatible license". The research of 2026-12-04
-(`internal/notes/references.md`) read it: most files are under the "BedRock Open-Source License" (LGPL-2.1 with an
-AGPL-style network clause), two are AGPL-3.0-or-later, and its C++ semantics is mostly axioms. *Recommended:* treat it
-as ideas only for M7's records, like VerCors; the plan's note now carries the assessment beside your sentence. No
-soundness content.
-
-**R3. `CLAUDE.md` loads `plan.md` into every session and every agent** (`Plan: @plan.md`). After the re-plan it is
-37.8 KB (about 9,500 tokens per agent; it was 80 KB), and the Sonnet implementers never use the roadmap. *Options:*
-(1, recommended) replace `@plan.md` with the plain path `plan.md`, so planners and orchestrators read it when their
-protocol says and agents do not load it (one character to revert); (2) keep the import. No soundness content.
+None open. R1 to R3 of the re-plan were answered on 2026-12-04 ("Follow recommendation for R1, R2 and R3") and are in
+`internal/questions.md`: the narrowed D2, D3 and H1 stay; BRiCk is ideas only; `CLAUDE.md` no longer imports `plan.md`.
 
 **For review only (no decision waiting):** the questions settled with the advisor in session 3 (506 to 544) and the
 items of session 3's list that the re-plan routed (its 5: narrowings 536, 539, 541, 543; its 7: older internal errors,

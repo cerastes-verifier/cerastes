@@ -1,6 +1,8 @@
 # cerastes — C/C++ verifier (EDG → Viper/Silicon → Z3)
 
-Plan: @plan.md   Status: internal/status.md (session log; read when needed)
+Plan: plan.md (not imported since 2026-12-04, owner: planning sessions and the orchestrator read it; its "Session
+  protocol" holds the planning, running and cleanup rules; every planning session ends by cleaning the plan, `plan.md`
+  and `internal/handoff.md` to their budgets)   Status: internal/status.md (session log; read when needed)
 Session plans: .claude/plans/<milestone>-<topic>.md (the approved plan of each session, e.g.
   m4-5b1b-pointer-params.md; from M4.5b1b)
 User docs: doc/ (Antora) → https://cerastes.dev/cerastes/doc/ (decision 0004): a tutorial
