@@ -545,6 +545,24 @@ quantifier at an offset must have (every read indexed by the bound variable, no 
 predicate over the callee's clause whose completeness only probes can show, the kind of repair that had just
 failed.
 
+**Amended before the code (session 3, 2026-12-04; the second re-read, round C-e, finding S1):** the paragraph
+above says "for a callee with a quantified clause Part C therefore changes nothing", and the rule as first
+built broke that in one form: it rejected EVERY element address among the arguments, and so a matrix row
+(`m[1]`) passed for a pointer parameter that neither an atom nor a quantified clause of the callee names,
+which the tree before this milestone verified (`mu(a, m[1], 3)`). The rule is therefore exactly "what the base
+did not accept": the application is rejected when (i) the argument for a parameter that an atom or a
+quantified clause of the callee names is any element address (the base rejected that), or (ii) the argument
+for any other pointer parameter is one of Part C's forms (`p + c`, `&p[c]`, `a + c`, `&a[c]`, `c + p`; the
+base's encoder rejected those). A row of a matrix for a parameter the callee does not name is accepted as
+before, and the lowering's guard is the same condition.
+**Two older internal errors stand behind the workaround** (the same round's S2; neither is this milestone's;
+both fail closed; listed for M4.8 with note N1): (a) a CALL from code of a function whose `requires` applies a
+callee with a quantified clause to a pointer parameter that no quantifier WRITTEN in that `requires`
+subscripts, when the call's argument is not a variable (`f(a, a + 1, 4)`, also `g(a, 3)` with no offset
+anywhere): "the pointer a quantified read subscripts is not a variable"; writing the quantified fact over that
+parameter in the contract as well avoids it; (b) note N1 itself: such a callee whose clause has an unindexed
+read, applied to a pointer variable in a `check`.
+
 **11. Question 343: the explicit row** (the owner, 448; 0028 item 11). Before a call, for each argument of
 structure-pointer type, and before a `return` of a structure pointer: `permission`, "passes `&p[n]`, which
 may point outside the structures this function holds" ("returns …"), asserting the `WF_S` that the callee's
