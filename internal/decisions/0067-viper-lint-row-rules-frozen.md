@@ -5,6 +5,8 @@
   0012 item 11 (the lint) and the lint items that extended it: 0043 item 13, 0059 item 12, 0060 item 16, 0061 item 11,
   0062 item 12, 0063 item 15, 0064 item 17. Reverses the owner's answers 407 (a fourth agent holds the lint), 408 and 409
   (S9: tighten the lint) for what follows the spike. Invariant 4 is unchanged.
+- **Session 4 (2026-12-04):** spike S55 adopted (item 8); the mutation check built (items 2, 9, 10, 16); the freeze
+  built and PARKED, not in effect (item 14); the lint's gates of item 15 committed.
 - **Milestone:** the re-plan of 2026-12-04; built in M4.5e2 session 4.
 
 ## Context
@@ -120,14 +122,31 @@ the advisor; the lint-owner's reports and the table in `internal/pending/m4.5e2/
     (`assert`, `exhale`, `invariant`, the ending row); (c) its text comes from an R function of the classification as
     corrected by A3. Every other finding stays a refusal, the default. A3's corrections to G: `lint_integer_range_consistency`,
     `wf_assert_verdict`, `struct_wf_member_array_row` (missing from the table), `loop_prior_verdict`,
-    `lint_duplicate_quantified_clauses`, `lint_scope_exits`. **Every `requires` of a method with a body stays G** (A3's
+    `lint_duplicate_quantified_clauses`, `lint_scope_exits`, and `struct_wf_prior_problem` (A3's note U3: an `f__wf` row
+    whose prior holds the layout row; the implementer's fail-closed reading, accepted; the position test refuses it anyway). **Every `requires` of a method with a body stays G** (A3's
     finding 7: assumed in the body and checked only where the unit holds a call; the owner may relax this; it is the
-    fail-closed reading). Question 532's three pairs sit in G rules (the classification), so they stay gates. A3's 13
+    fail-closed reading). Question 532's amount and kept-fact pairs sit in G rules, so they stay gates; the third pair's
+    application guard is G in a `pf_` body and R in a method's own checked clause (A3, section B; corrected after audit A5). A3's 13
     mutants of assumed clauses become tests that must still exit non-zero after the freeze.
 13. **Order** (a deviation from the session plan's step order, listed in its status entry): the tool, its test, the
     `check.sh` line that runs the test and this amendment are one commit; X2, the sorts and Part D follow (their Viper
     linted clean under the unfrozen lint); the freeze lands last, as its own commit, after a scoped re-read of its diff,
     or in M4.5e2's next session if that re-read is not back clean in time.
+
+14. **Built in session 4 and PARKED, not in effect** (the advisor's cut-off: a clean re-read by hour 6.5): the freeze
+    was built (a finding is a warning only when an R function's text carries the mark and the position test of item 12
+    passes: a body `assert` or `invariant` or an `ensures` of a bodied method, never an `exhale`; a G function's text
+    stays a refusal through any R caller; the corrected table `internal/pending/m4.5e2/s4/lint-classes.md` has 126 rows,
+    G 94, R 32; 211 existing tests pinned by their (warnings, refusals) split) and is kept whole as the snapshot
+    `refs/tmp/e2-s4-frz4` (`scripts/lint_viper.py`, `scripts/test_lint_viper.py`, `scripts/testdata/freeze/`, the table).
+    **`check.sh` still gates on every finding.** Its four re-reads (A5, A5r, A5r2, A5r3) found no G finding turned into
+    a warning by the freeze itself, but each found another lexical route by which a Viper file passes the lint while
+    Silicon reads an unchecked assumption (an inhale-exhale assertion, a string or annotation, a block comment, a lone
+    carriage return, a digit glued to `inhale`, a `define` macro renaming a domain function); in three of the four, the
+    unfrozen lint still refused the repro through a row rule while the frozen one only warned. The lint reads text and
+    Silicon reads tokens, so the class is not closed by patching: the gates of item 15 close the routes found, and a
+    token-level check on Silicon's own parser is the proposed next step before the freeze lands (an owner question).
+    Findings at call lines stay refusals; `loop_prior_verdict` stays G (the quicksort's first spelling stays refused).
 
 15. **Amended after audit A5, before the fix** (session 4, 2026-12-04; the re-read of the freeze found it not clean):
     (a) **a new G rule, independent of the freeze:** an inhale-exhale assertion `[A, B]` anywhere in the Viper is refused
@@ -151,6 +170,10 @@ the advisor; the lint-owner's reports and the table in `internal/pending/m4.5e2/
     only the lexical subset the encoder writes, read from the file's bytes without newline translation: no `\r`, no `/*`
     or `*/` anywhere, and no `"` or `@` on a line that does not start with `//`. Then every line is a whole `//` comment
     or code with an optional trailing `//` comment, to Silicon and to the lint alike.
+    **(i) and (j), after the re-read A5r3 (one bounded round, no further re-read; both only add refusals):** a number
+    glued to an identifier (`0inhale false`: the lint's word patterns see no keyword, Silicon reads `0` then `inhale`) and
+    the token `define` (a macro can rename a domain function such as `offset_of`) are refused in code. The encoder writes
+    neither.
 
 16. **Item 10 in practice (measured in session 4; settled with the advisor):** the newness key, a (class, whole
     folded row) group, is not a usable commit gate. Row shapes are per program (a test's own invariant rows can be
