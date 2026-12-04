@@ -447,8 +447,12 @@ room for it (`1 <= k` below, `offset_of(p) + k + n < len` past the end): the tes
   so such an offset could be negative unseen (`p + (-1 >> 1)` made the `requires` unsatisfiable and the
   function verified whatever its body did). The offset is rejected at its C line: write the number. **This
   changes outcomes** (probes in both modes, the lowering agent's report 17): accepted before and rejected
-  now: in C++20 a positive enumerator inside an operator (`p + (N - 1)`, `p + (N + 0)`; C23 folds the
-  enumerator and still accepts it: a wider mode difference), and in both modes `p + (1 << 1)` and
+  now: in C++20 a positive enumerator inside an operator or under a cast (`p + (N - 1)`, `p + (N + 0)`,
+  `p + (int)N`, `p + static_cast<int>(N)`: the last two verified on the tree before this rule, by a probe),
+  so that **in C++20 no spelling of an enumerator is accepted as an atom's offset** (a bare `p + N` was
+  already refused there by the subscript's rule): write a number, a macro or a `constexpr` object; C23 folds
+  the enumerator and accepts `p + N`, `p + (N - 1)` and `p + ((int)N - 1)`: a wider mode difference; and in
+  both modes `p + (1 << 1)` and
   `p + ((__int128)0 + 1)`; an error row before and rejected now: `p + (0u - 1)` and `p + (sizeof(int) - 8)`
   (`overflow`), `p + (-1 << 0)` (`shift`), `p + ((unsigned char)(0 - 1))` (`conversion`), `p + (2147483647 +
   1)`. Unchanged: `p + (2 - 1)`, a `bool` constant, and every offset with a parameter in it (`p + (k - 1)`),
@@ -522,14 +526,24 @@ spellings and the emitted Viper is byte for byte that of `p + c`, in both modes 
 round's probe pair q539); only a message's spelling follows the source. This differs from an atom's base,
 where `k + p` stays rejected (item 1, question 508): refusing it here would have meant new encoder code after
 the last audit, and accepting it cannot be wrong. Recorded after the code (a deviation, listed).
-**As built (session 3, 2026-12-04; audit round C-c's X1):** a `pure` application at an offset whose callee
-has a quantified clause that reads the pointer other than at the bound variable's index (`minfirst(p + 1, n -
-1)`, where `minfirst` requires `forall(ge_first, a, n)` and `ge_first` reads `a[0]`) is rejected at the
-application's C line (M8), by the predicate that already rejects such a read under a written quantifier whose
-argument is at an offset: the read class of an unindexed read has no index to take the offset. The same
-callee applied to a bare pointer verifies in a contract. (In a `check` it stops with an internal error that is
-older than this milestone: the round's note N1, listed for M4.8.) A clause that uses its pointers only as
-values is accepted at an offset.
+**Amended before the code (session 3, 2026-12-04; question 543, fail closed; it replaces the paragraph "As built
+... audit round C-c's X1" of commit 5dbfb58f, which the re-read round C-d found broader than the code in one
+sentence and wrong in another):** **a `pure` application whose pointer argument is at an offset is rejected at
+the application's C line when the callee's contract holds a quantified clause** (`minfirst(p + 1, n - 1)`,
+where `minfirst` requires `cerastes_forall(...)`), whatever the clause reads (M8). The lowering instantiates a
+callee's quantified clause at each application, and the read classes of that instance would have to take the
+argument's offset; a first repair refused only the clause shapes found to stop the lowering (an unindexed read
+of the offset pointer), and the re-read found two more that still ended in an internal error (the offset
+pointer used as a value inside another pointer's index; another pointer's unindexed read in a `check`): two
+findings in one rule, so by the plan's section 13 the construct is rejected, not patched a third time. For a
+callee with a quantified clause Part C therefore changes nothing: an argument at an offset is rejected, as
+before this milestone, and a bare argument takes the paths it took (the internal error of such a callee
+applied to a bare argument in a `check`, round C-c's note N1, is older than this milestone and is listed for
+M4.8). A callee WITHOUT a quantified clause is applied at an offset as the first paragraphs say. *Alternative
+not taken:* accept the application when every quantified clause of the callee is in the plain form a written
+quantifier at an offset must have (every read indexed by the bound variable, no pointer used as a value): a
+predicate over the callee's clause whose completeness only probes can show, the kind of repair that had just
+failed.
 
 **11. Question 343: the explicit row** (the owner, 448; 0028 item 11). Before a call, for each argument of
 structure-pointer type, and before a `return` of a structure pointer: `permission`, "passes `&p[n]`, which
