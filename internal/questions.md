@@ -1073,3 +1073,43 @@ protocol says and agents do not load it (one character to revert); (2) keep the 
 
 All three: Follow recommendation (owner, 2026-12-04). R1: option (1), D2, D3 and H1 kept narrowed. R2: BRiCk is
 ideas only. R3: `CLAUDE.md` names `plan.md` without the `@` import; planners and orchestrators read it.
+
+## M4.5e2 session 4 (2026-12-04): questions settled in the session (with the advisor, or by the orchestrator where the plan allows), for the owner's review
+
+None reached the owner; none was unsound. Each is fail closed unless said.
+
+- **Q-s4-1. Audit A1L's issue 2: the application guard's call-site gate takes the next method call anywhere later in
+  the body** (question 532's third patch pair). An R backstop gap (a guarded `pf_` application in a body row whose guard
+  is made stronger can pass vacuously), never an assumed fact; Silicon checks the callee's `requires` at the call.
+  Admitted with Part C; recorded in record 0065 item 25. (Advisor.)
+- **Q-s4-2. Audit A1L's issue 3: the scalar tie `hvq_p_st(offset_of(p) - e) == hv_k_st` of an `f__wf` method.** A G
+  admission of an old class (the lint never read `+ e` against the C read either); from session 3's own Part C lint,
+  not one of question 532's pairs; correctness rests on the encoder and `ptr_spec_wf_ties_wrong.c`. Recorded in record
+  0065 item 25. (Advisor.)
+- **Q-s4-3. D3's three pins** `old_loop_invariant_reject_{cell,elem,scalar}.c` keep their two diagnostics and `expect:`
+  lines; only their `Pins:` comments name M8 (the plan's "a message naming M8" would have meant new categories). (Advisor.)
+- **Q-s4-4. D3's order of work:** the lowering (the `old(...)` wrap) and the VIR check land together, before the
+  encoder's gate; only the macro spelling `cerastes_old` is built. (Advisor.)
+- **Q-s4-5. D3's framing obligation line:** built; audit A4 then found the first build's reuse of the loop's framing
+  wrong (fail closed) and record 0065 item 14 was amended to entry places only. (Advisor; A4.)
+- **Q-s4-6. D2: no code** (the probe: the counter form verifies with no new rule); item 13's automatic `WF(q)` conjunct
+  is not built. (Plan's branch; advisor.)
+- **Q-s4-7. Audit A1's note 3 (a test of the cast form's workaround) and the matrix row in a loop invariant:** not in
+  Commit 1 (the lint's application guard refuses such Viper); left for after the freeze (handoff). (Advisor.)
+- **Q-s4-8. Record 0067 item 10's "row shape":** the whole folded row (fail closed), with generated names folded; then
+  the newness key was found unusable as a commit gate (item 16) and replaced by "each added row exercised". (Orchestrator;
+  advisor.)
+- **Q-s4-9. Spike S55's branch:** ADOPT, resting on the tool's JVM flags (checked on 24 mutants); the survivor sentence
+  of item 2 corrected to its gloss; `lint_scope_exits` stays G. (Advisor.)
+- **Q-s4-10. The freeze's rulings:** `struct_wf_prior_problem` G; existing tests pinned by their (warnings, refusals)
+  split; `loop_prior_verdict` G (so the quicksort's first spelling stays refused); findings at call lines stay refusals;
+  after audit A5: the G rule against inhale-exhale assertions, `exhale` never a warning position, G helpers' texts
+  unmarked through R callers, A3's U4 functions G (record 0067 item 15). (Orchestrator, from the audits.)
+- **Q-s4-11. Commit order:** 1, 4, 3, 2, 5, with Commit 3 the mutation tool alone and the freeze last as its own commit,
+  because no pending part's Viper needed the freeze (advisor). A listed deviation.
+- **Q-s4-12. The entry row's text** for the listed false alarms: "... which no range of the function's `requires`
+  owns" (re-read A4r's note 2). (Orchestrator.)
+- **Q-s4-13. The lint's two G rules found by the freeze's re-reads** (A5, A5r): an inhale-exhale assertion `[A, B]`
+  and a string literal or annotation (`"`, `@`) are refused anywhere; both close routes to an unchecked assumption that
+  the committed lint did not read (the encoder writes neither); each committed on HEAD's lint on its own, independent
+  of the freeze (record 0067 item 15 (a) and (h)). (Orchestrator, from the audits.)
