@@ -238,8 +238,9 @@ critical path is done: M4.5e4's planning decides, with a measurement, between on
 building the new shapes on `vir::LeafPath` (question 421; `internal/pending/m4-replan/b-per-shape-code.md`).
 Question 238 is a false alarm, not unsoundness, and is fixed in e1f with question 242's row order (S45 (r):
 Silicon takes the form). The ensemble (the owner, 2026-12-01): a fourth Sonnet agent holds the lint (question 407); the orchestrator is
-Fable at `high` and the soundness-auditor Fable at `xhigh` (the owner, 2026-12-03; both were Opus at `xhigh` from
-2026-12-01).
+Opus at `xhigh` (the owner, 2026-12-04: Fable's weekly use ran ahead of all models', 48% against 35%; it was Fable
+at `high` from 2026-12-03) and the soundness-auditor Fable at `xhigh` (the owner, 2026-12-03; both were Opus at `xhigh`
+from 2026-12-01).
 vlibc's and vlibm's implementations are named `vlibc_<name>` and `vlibm_<name>`, declared beside the standard names with
 the same contracts; neither library replaces a standard name (owner, 2026-11-04, question 128, record 0048).
 
@@ -532,11 +533,12 @@ with the planning commit and named in the status entry and the handoff.
 4. **Each part of a plan names what needs it:** an acceptance item, a port, a later session or the owner's word. A part that names none is scheduled after the critical path unless the owner says otherwise.
 
 **Execution sessions** (owner, 2026-11-25): a session that executes an approved plan starts with
-`claude --agent orchestrator --model fable --effort high` and the milestone's name (owner, 2026-12-03: the orchestrator
-is Fable at `high` again; it was Opus at `xhigh` from 2026-12-01 and Fable at `high` from 2026-11-25). `.claude/agents/orchestrator.md` holds what the pasted opening prompts repeated, so a planning writes no opening prompt: the plan itself names
+`claude --agent orchestrator --model opus --effort xhigh` and the milestone's name (owner, 2026-12-04: the orchestrator
+is Opus at `xhigh`, because Fable's weekly use ran ahead of all models'; it was Fable at `high` from 2026-12-03, Opus at
+`xhigh` from 2026-12-01 and Fable at `high` from 2026-11-25). `.claude/agents/orchestrator.md` holds what the pasted opening prompts repeated, so a planning writes no opening prompt: the plan itself names
 the decision records its orchestrator reads and the section execution starts from. The flags are needed: checked on
 2026-11-25, a main session started from the file alone ran at the saved effort level, not the file's; whether a saved
-default model also wins over the file's was not checked (the owner's saved default is Fable since 2026-12-01).
+default model also wins over the file's was not checked (the owner's saved default is Opus at `xhigh` since 2026-12-04; it was Fable from 2026-12-01).
 
 **During the session**
 - Delegate must-fail twins and mutants to the `test-mutator` subagent.

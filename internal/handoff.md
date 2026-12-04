@@ -1,8 +1,8 @@
 # Handoff after M4.5e2 session 2 (2026-12-03) — session 3 of M4.5e2 is next (Step 0, then Part C)
 
 The next session reads this file after `CLAUDE.md`. **It is an execution session**, started with
-`claude --agent orchestrator --model fable --effort high` (the orchestrator is Fable at `high` and the
-soundness-auditor Fable at `xhigh`: the owner, 2026-12-03) in the worktree `.claude/worktrees/m4.5e2-s3`, and the
+`claude --agent orchestrator --model opus --effort xhigh` (the orchestrator is Opus at `xhigh`: the owner, 2026-12-04;
+the soundness-auditor Fable at `xhigh`: the owner, 2026-12-03) in the worktree `.claude/worktrees/m4.5e2-s3`, and the
 first message `M4.5e2, session 3, from Part C (.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md)`. The plan
 holds everything specific to the row: the ensemble, the method, the box rule and the test budget, the survey facts,
 the parts with their owners and proofs, the Flips and each agent's briefing. **Record 0065**
@@ -165,7 +165,7 @@ three patch pairs are applied by the next session, in the order of the steps bel
    itself is not pushed yet either). Never reset or rebase. If the git client auto-stashes on a merge or a pull,
    commit or discard any edit in the main checkout first: an earlier auto-stash silently dropped a section of this
    file.
-2. **Start session 3 of M4.5e2:** `claude --agent orchestrator --model fable --effort high` in the worktree
+2. **Start session 3 of M4.5e2:** `claude --agent orchestrator --model opus --effort xhigh` in the worktree
    `.claude/worktrees/m4.5e2-s3`, first message
    `M4.5e2, session 3, from Part C (.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md)`. A session started
    near 17:00 UTC has its last eight hours inside the box's uncapped window; session 2 started at 14:35 UTC and
@@ -954,9 +954,10 @@ section 10)
   `scripts/lint_viper.py`, its self-test and the mutation battery; the owner, question 407; three before, with the
   lint the test-mutator's)) and the soundness-auditor, **Fable at `xhigh` again from 2026-12-03** (owner; Opus at `xhigh`
   from 2026-12-01; Fable at `xhigh` from 2026-11-25; Opus before; one round per diff plus a re-audit of blocking
-  fixes; should-fix items not taken go to §3). The orchestrator is **Fable at `high` again from 2026-12-03** (owner;
-  Opus at `xhigh` from 2026-12-01; Fable at `high` from 2026-11-25; Opus before): the main session, started with
-  `claude --agent orchestrator --model fable --effort high`
+  fixes; should-fix items not taken go to §3). The orchestrator is **Opus at `xhigh` from 2026-12-04** (owner:
+  Fable's weekly use ran ahead of all models'; Fable at `high` from 2026-12-03; Opus at `xhigh` from 2026-12-01; Fable
+  at `high` from 2026-11-25; Opus before): the main session, started with
+  `claude --agent orchestrator --model opus --effort xhigh`
   (`.claude/agents/orchestrator.md` holds what the pasted opening prompts repeated; the plan names the records it
   reads and its starting section, `plan.md`'s "Session protocol"). It consults a Fable advisor (owner,
   2026-11-10); **from M4.5e1e1 every question goes to the advisor first, and to the owner only if the advisor

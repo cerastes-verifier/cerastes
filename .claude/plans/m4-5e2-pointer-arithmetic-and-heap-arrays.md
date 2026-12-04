@@ -13,8 +13,10 @@ the rule text: where it and section 7 differ, the record wins,** and a later ses
 section 7.
 
 **Written for this ensemble** (the owner, 2026-12-02, question 445: "Keep the lint-owner"; the models of the
-orchestrator and the auditor changed by the owner on 2026-12-03, from session 2 on): a **Fable orchestrator at
-`high`**, the main session, started with `claude --agent orchestrator --model fable --effort high` (the flags
+orchestrator and the auditor changed by the owner on 2026-12-03, from session 2 on, and the orchestrator's again on
+2026-12-04, from session 4 on, because Fable's weekly use ran ahead of all models'): an **Opus orchestrator at
+`xhigh`** (Fable at `high` in sessions 2 and 3), the main session, started with
+`claude --agent orchestrator --model opus --effort xhigh` (the flags
 are needed: a saved effort level wins over the agent file's, and a saved default model may too); **four Sonnet
 agents** (`edg-backend`, `il-analyst`, `test-mutator`, and a **lint-owner**: a second `test-mutator` instance
 that holds the lint); the **Fable `soundness-auditor` at `xhigh`**; the advisor. (Session 1 ran with the
