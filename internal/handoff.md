@@ -2266,11 +2266,15 @@ set whether "one object" should become "one outermost object"; the il-analyst's 
 report 8. *Alternative:* build the outermost-object meaning now (a change to every ordering statement's
 Viper).
 
+Follow recommendation.
+
 **3. Question 506: does the session-length rule stand?** No soundness content. You lifted the twelve-hour cap.
 The rule taken: decide only at split points; a part begun runs to its commit; the next part starts only if
 the orchestrator's context has not compacted, or once with the state log re-read; never after a second
 compaction. This session ran about seventeen hours on one part; the orchestrator's context compacted once. *Recommended:* keep the rule, and add "a part that has had three audit rounds is closed at the next
 clean snapshot even if its commit is blocked" (this session's situation).
+
+Follow recommendation, you can decide what your cap needs to be based on how you operate. Be able to explain why for example this session took 17 hours.
 
 **4. The model bound of an object's length (question 528's alternative).** Fail closed today: a pointer
 difference used other than as the direct operand of a comparison must fit its type, and cerastes can show
@@ -2278,6 +2282,8 @@ that only where a range bounds both pointers (`return q - p;` under an ordering 
 `overflow`). *Alternative:* state in the model that no object has more than `PTRDIFF_MAX` elements; it
 changes every program's Viper (a flip of its own). *Recommended:* leave it; revisit with H1 (heap arrays),
 where the allocation's size gives the bound.
+
+Follow recommendation.
 
 **5. Narrowings of record 0065 taken with the advisor, for your review** (each fail closed; §8's session 3
 subsection has them in full): 536 (a quantifier's or application's argument offset is a constant); 541 (a
@@ -2349,6 +2355,8 @@ Through a local variable (`struct holder h = {&p[n], 0}; takes(h);`) there is no
 2. **Session 3 builds it first, as a flip of its own ("Flips X2"), with its own commit.** About an hour: one lowering sub-step, the proof that the change is additions only, a re-run of every test whose Viper changes, a short audit read. It adds to a session that already holds all of Part C.
 3. Leave it listed with no home. Not recommended: M4's acceptance asks for diagnostics in source terms.
 
+Follow option 2. I think we are defering too much to M4.8.
+
 #### 501 — four pins from session 1 that Part C will lift are not on the plan's pre-approved list (invariant 1; no soundness content; session 3 needs the answer before Part C's tests are final)
 
 **What this is about.** A "pin" is a test that expects a rejection, so that the rejection cannot go away unnoticed. Session 1 wrote four "staging pins" for forms that had no pin at all, each with the comment "staging pin, retired by Part C": `tests/memory/negative/reject_contract_pointer_add.c` (`p + 1` in a contract), `reject_range_at_offset.c` and `reject_range_at_element_address.c` (`owns_range(p + 1, …)`, `owns_range(&p[1], …)`), and `ptr_arith_reject_pure_arg.c` (its row for `pick(p + 1, 0)` in a `check`). Part C makes exactly these forms work, so each must then lose its `expect: rejected` row. The plan's list of pre-approved expectation changes for Part C (section 11, "Flips C") names the older pins of these forms but not these four, because they were written after the plan. Invariant 1 says no `expect:` line is edited to make a test pass without your word.
@@ -2356,6 +2364,8 @@ Through a local variable (`struct holder h = {&p[n], 0}; takes(h);`) there is no
 **Options.**
 1. **Retire them with Part C (recommended default):** each file is deleted when its form is built (the three whose rows are all lifted), and `ptr_arith_reject_pure_arg.c` loses that one row and keeps its others, exactly as the plan's Flips C treats the older pins; each lifted form gets a positive test with a failing twin. Session 1 retired its two staging pins for Part B the same way, by name in the plan.
 2. Keep them rejected: not possible together with Part C; it would mean leaving those four forms unbuilt.
+
+Follow recommendation.
 
 #### 453 — the shape of `calloc`'s zero facts for the programs that work today (fail closed either way; Part H1, now session 5)
 
@@ -2381,6 +2391,8 @@ values):
 3. **Decide by measurement (recommended):** spike S53 (c), which already runs before H1, also times both shapes on
    the existing `calloc` tests; take (2) if no test is more than 10% slower with it, otherwise (1). The result and
    the choice are reported to you; a flip under (2) is its own commit as above.
+
+Follow recommendation
 
 #### 454 — one form of `free` for every heap program, or only where a type is allocated as an array (fail closed either way; Part H1, now session 5)
 
@@ -2422,6 +2434,8 @@ of rework.
    and the numbers are reported to you. A portfolio of back ends is recorded as an M8/M9 entry for you to schedule,
    not built.
 
+Follow recommendation
+
 #### 462 — pulling the sorting ports into M4.5e2 (no soundness content)
 
 **What it is about.** You asked to pull sorting into M4.5e2 if it can be done by the end of the milestone. The
@@ -2448,6 +2462,8 @@ a temporary array on the heap (Part H1).
 2. As planned: the insertion sort only in M4.5e2; both ports in M4.8.
 3. Pull the split of one range into several (question 466's M4.8 deferral) into M4.5e2 too, so `partition`'s
    contract reads like VeriFast's; about one more session, and the permutation proof still waits for M4.5f3.
+
+Follow recommendation
 
 #### 460 — the fact a "walking pointer" needs in a loop, and whether existing loops change (fail closed either way; Part D, now session 4)
 
