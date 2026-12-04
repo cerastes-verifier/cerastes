@@ -1,0 +1,439 @@
+#!/usr/bin/env python3
+# Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+"""Self-test of scripts/viper_mutate.py (record 0067 item 2).
+
+The twins of the check itself: a mutant that drops the row that produces the test's expected error must be KILLED (the error is lost: the
+twin exercises the row); a mutant that drops a row the twin is not about must SURVIVE (Silicon reports exactly the base's errors); a mutation that
+Silicon cannot read is INVALID, never a survivor; `--rows expected` mutates only the rows that map to the expected C lines.  The Silicon runs of the
+last class are real.  The pinned tools are read from build/env.sh (rt.load_env(), as the other self-tests do, so that check.sh needs no `. build/env.sh`)
+or from the environment.  Without them the class is skipped, and said to be skipped, unless CERASTES_REQUIRE_E2E=1 (scripts/check.sh sets it), in which
+case it FAILS: a missing Silicon must not switch the check's own self-test off."""
+
+import os
+import random
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import viper_mutate as vm  # noqa: E402
+import run_tests as rt  # noqa: E402
+
+# a method with two checked rows: line 4 (`assert x > 1`, fails for the caller's bound x > 0) and line 5 (`assert x > 0`, holds)
+SMALL = """method m(x: Int)
+  requires x > 0
+{
+  assert x > 1
+  assert x > 0
+  assert x > -1 && -5 < x
+}
+"""
+SMALL_MAP = "\n".join(["2\tnot.wellformed\tinternal\tt.c\t1\t1\tinternal",
+                       "4\tassert.failed\tassertion\tt.c\t5\t3\tthe first check",
+                       "5\tassert.failed\tassertion\tt.c\t7\t3\tthe second check",
+                       "6\tassert.failed\tassertion\tt.c\t9\t3\tthe third check", ""])
+
+
+TOOL_KEYS = ("CERASTES_JAVA", "SILICON_JAR", "Z3_EXE")
+
+
+def pinned_tools(environ=None, load=None) -> dict[str, str]:
+    """The pinned tools that exist: from build/env.sh (authoritative, as rt.load_env), else the environment.  A path that is not a file is missing."""
+    env = (rt.load_env() if load is None else load()) if environ is None else environ
+    return {k: env[k] for k in TOOL_KEYS if k in env and Path(env[k]).is_file()}
+
+
+def silicon_gate(tools: dict[str, str], require: bool):
+    """Class decorator for the tests that run Silicon: they run when all three tools exist; else they are skipped, or fail when `require`."""
+    if all(k in tools for k in TOOL_KEYS):
+        return lambda cls: cls
+    reason = "SKIPPED: " + ", ".join(k for k in TOOL_KEYS if k not in tools) + " missing (`. build/env.sh`; scripts/bootstrap.sh)"
+    if require:
+        def fail(cls):
+            def set_up_class():
+                raise AssertionError(f"CERASTES_REQUIRE_E2E=1 but {reason}")
+            cls.setUpClass = staticmethod(set_up_class)
+            return cls
+        return fail
+    return unittest.skip(reason)
+
+
+def e2e_required() -> bool:
+    return os.environ.get("CERASTES_REQUIRE_E2E") == "1"
+
+
+TOOLS = pinned_tools()
+
+
+class MapTests(unittest.TestCase):
+    def test_a_map_line_is_read_and_a_marked_id_keeps_its_reason(self):
+        rows = vm.parse_map("7\tassert.failed[insufficient.permission]\tassertion\tt.c\t3\t1\tmsg\n8\tassert.failed\tassertion\tt.c\t4\t1\tmsg\n")
+        self.assertEqual((rows[0].viper_id, rows[0].reason, rows[0].line), ("assert.failed", "insufficient.permission", 3))
+        self.assertEqual((rows[1].viper_id, rows[1].reason), ("assert.failed", ""))
+
+    def test_a_malformed_map_is_refused(self):
+        with self.assertRaises(ValueError):
+            vm.parse_map("7\tassert.failed\tassertion\n")
+
+    def test_the_viper_id_of_a_message_comes_from_its_fixed_text(self):
+        self.assertEqual(vm.viper_id_of("Assert might fail. Assertion x > 1 might not hold. (t.vpr@4.3--4.14)"), "assert.failed")
+        self.assertEqual(vm.viper_id_of("Postcondition of m might not hold. Assertion false might not hold. (t.vpr@2.3)"), "postcondition.violated")
+        self.assertEqual(vm.viper_id_of("something else"), "unknown")
+
+    def test_an_error_at_a_line_the_map_does_not_explain_is_a_problem_not_a_mapped_error(self):
+        rows = vm.parse_map(SMALL_MAP)
+        err = rt.ReportedError("assert", "assertion.false", 5, "t.vpr", "Assert might fail. Assertion false might not hold. (t.vpr@5.3)")
+        wrong_id = rt.ReportedError("call", "assertion.false", 4, "t.vpr", "Method call might fail. Assertion false might not hold. (t.vpr@4.3)")
+        self.assertEqual(vm.map_errors([err], rows)[0], {("assertion", "t.c", 7)})
+        mapped, problems = vm.map_errors([wrong_id], rows)
+        self.assertEqual((mapped, len(problems)), (set(), 1))
+
+
+class VariantTests(unittest.TestCase):
+    def kinds(self, body, kw="assert"):
+        return {c: n for c, _d, n in reversed(vm.body_variants(body, "  ", kw))}
+
+    def test_a_conjunct_is_dropped_first_and_last(self):
+        v = [(d, n) for c, d, n in vm.body_variants("(A && B) && C", "  ", "assert") if c == "conjunct-dropped"]
+        self.assertEqual([n for _d, n in v], ["  assert C", "  assert (A && B)"])
+
+    def test_the_conjunct_chain_is_the_consequent_of_a_guarded_row(self):
+        v = [n for c, _d, n in vm.body_variants("G ==> (A && B)", "  ", "ensures") if c == "conjunct-dropped"]
+        self.assertEqual(v, ["  ensures G ==> B", "  ensures G ==> A"])
+
+    def test_a_guard_becomes_true_and_a_true_guard_is_left(self):
+        self.assertEqual([n for c, _d, n in vm.body_variants("G ==> C", "  ", "assert") if c == "guard-true"], ["  assert true ==> C"])
+        self.assertEqual([n for c, _d, n in vm.body_variants("true ==> C", "  ", "assert") if c == "guard-true"], [])
+
+    def test_the_guard_of_a_quantified_row_is_its_antecedent_not_the_header(self):
+        v = [n for c, _d, n in vm.body_variants("forall k: Int :: { loc(b, k) } (0 <= k) ==> acc(loc(b, k).v_int)", "  ", "assert") if c == "guard-true"]
+        self.assertEqual(v, ["  assert forall k: Int :: { loc(b, k) } true ==> acc(loc(b, k).v_int)"])
+
+    def test_a_bound_is_widened_by_one_both_ways(self):
+        v = [n for c, _d, n in vm.body_variants("0 <= k && k < n", "  ", "assert") if c == "bound-widened"]
+        self.assertIn("  assert 0 <= (k + 1) && k < n", v)
+        self.assertIn("  assert (0 - 1) <= k && k < n", v)
+        self.assertIn("  assert 0 <= k && k < (n + 1)", v)
+
+    def test_a_permission_comparison_is_not_widened(self):
+        self.assertEqual([n for c, _d, n in vm.body_variants("perm(x.f) < write", "  ", "assert") if c == "bound-widened"], [])
+
+    def test_an_explicit_amount_is_raised_to_write_and_write_is_left(self):
+        self.assertEqual([n for c, _d, n in vm.body_variants("acc(x.f, p)", "  ", "requires") if c == "amount-raised"], ["  requires acc(x.f, write)"])
+        self.assertEqual([n for c, _d, n in vm.body_variants("acc(x.f, write)", "  ", "requires") if c == "amount-raised"], [])
+        self.assertEqual([n for c, _d, n in vm.body_variants("acc(x.f)", "  ", "requires") if c == "amount-raised"], [])
+
+    def test_a_row_with_nothing_to_mutate_has_no_variant(self):
+        self.assertEqual(vm.body_variants("x > 0 || y", "  ", "assert"), [])
+
+
+class GenerateTests(unittest.TestCase):
+    lines = SMALL.split("\n")
+    rows = vm.parse_map(SMALL_MAP)
+
+    def test_internal_rows_are_never_targets(self):
+        self.assertEqual(vm.check_rows(self.lines, self.rows, None, "t.c"), [4, 5, 6])
+
+    def test_expected_mode_keeps_the_rows_that_map_to_the_expected_line(self):
+        self.assertEqual(vm.check_rows(self.lines, self.rows, {("t.c", 5)}, "t.c"), [4])
+        self.assertEqual(vm.check_rows(self.lines, self.rows, {("t.c", 99)}, "t.c"), [])
+
+    def test_the_classes_of_the_record_are_generated(self):
+        muts = vm.generate(self.lines, [4, 5, 6])
+        kinds = {m.cls for m in muts}
+        self.assertTrue({"assert-dropped", "conjunct-dropped", "bound-widened"} <= kinds, kinds)
+        dropped = [m for m in muts if m.cls == "assert-dropped"]
+        self.assertEqual(sorted(next(iter(m.drops)) for m in dropped), [4, 5, 6])
+
+    def test_an_exhale_statement_is_dropped_by_its_own_class_in_methods_that_hold_a_target(self):
+        lines = ["method m(x: Ref)", "{", "  exhale acc(x.f)", "  assert true", "}", "method n(y: Ref)", "{", "  exhale acc(y.f)", "  assert true", "}"]
+        self.assertEqual(vm.exhale_rows(lines, [4]), [3])
+        self.assertEqual(vm.exhale_rows(lines, [4, 9]), [3, 8])
+        self.assertEqual(vm.exhale_rows(lines, []), [])
+        muts = vm.generate(lines, [4])
+        self.assertEqual([(m.cls, sorted(m.drops)) for m in muts if m.cls == "exhale-dropped"], [("exhale-dropped", [3])])
+        self.assertEqual([m for m in vm.generate(lines, [4], frozenset({"assert-dropped"})) if m.cls == "exhale-dropped"], [])
+
+    def test_a_class_not_asked_for_is_not_generated(self):
+        self.assertEqual({m.cls for m in vm.generate(self.lines, [4, 5, 6], frozenset({"assert-dropped"}))}, {"assert-dropped"})
+
+    def test_sampling_keeps_one_per_class_and_is_seeded(self):
+        muts = vm.generate(self.lines, [4, 5, 6])
+        a = vm.sample(muts, 1, random.Random("1:t.c"))
+        b = vm.sample(muts, 1, random.Random("1:t.c"))
+        self.assertEqual([m.desc for m in a], [m.desc for m in b])
+        self.assertEqual(len({m.cls for m in a}), len(a))
+
+    def test_a_dropped_row_keeps_the_numbering_and_loses_its_map_entries(self):
+        mut = next(m for m in vm.generate(self.lines, [4], frozenset({"assert-dropped"})))
+        from lint_mutate import apply
+        text, map_text = apply(self.lines, SMALL_MAP, mut)
+        self.assertEqual(len(text.split("\n")), len(self.lines))
+        self.assertTrue(text.split("\n")[3].lstrip().startswith("//"))
+        self.assertNotIn("\n4\t", "\n" + map_text)
+        self.assertIn("\n5\t", "\n" + map_text)
+
+
+class JudgeTests(unittest.TestCase):
+    rows = vm.parse_map(SMALL_MAP)
+    base = {("assertion", "t.c", 5)}
+
+    def err(self, line):
+        return rt.ReportedError("assert", "assertion.false", line, "t.vpr", f"Assert might fail. Assertion false might not hold. (t.vpr@{line}.3)")
+
+    def run_of(self, verified=False, errors=(), problem=None):
+        return vm.Run(verified, list(errors), problem, 1.0, 1.0)
+
+    def test_the_same_errors_make_a_survivor(self):
+        kind, _ = vm.judge(self.base, self.run_of(errors=[self.err(4)]), self.rows)
+        self.assertEqual(kind, "same")
+        self.assertEqual(vm.Result("t", "c23", "assert-dropped", 5, "", kind, 0, 0).verdict, "survivor")
+
+    def test_a_lost_expected_error_is_killed(self):
+        kind, detail = vm.judge(self.base, self.run_of(errors=[self.err(6)]), self.rows)
+        self.assertEqual(kind, "lost")
+        self.assertIn("assertion@L5", detail)
+        self.assertEqual(vm.Result("t", "c23", "assert-dropped", 4, "", kind, 0, 0).verdict, "killed")
+
+    def test_a_mutant_that_verifies_is_killed(self):
+        kind, _ = vm.judge(self.base, self.run_of(verified=True), self.rows)
+        self.assertEqual(kind, "verified")
+        self.assertEqual(vm.Result("t", "c23", "x", 1, "", kind, 0, 0).verdict, "killed")
+
+    def test_an_extra_error_is_killed(self):
+        kind, detail = vm.judge(self.base, self.run_of(errors=[self.err(4), self.err(5)]), self.rows)
+        self.assertEqual(kind, "new")
+        self.assertIn("assertion@L7", detail)
+
+    def test_no_verdict_is_invalid_and_never_a_survivor(self):
+        kind, _ = vm.judge(self.base, self.run_of(problem="Silicon did not produce a verdict (exit status 1)"), self.rows)
+        self.assertEqual(kind, "invalid")
+        self.assertEqual(vm.Result("t", "c23", "x", 1, "", kind, 0, 0).verdict, "invalid")
+
+    def test_an_error_the_map_does_not_explain_is_not_the_base(self):
+        odd = rt.ReportedError("assert", "assertion.false", 3, "t.vpr", "Assert might fail. Assertion false might not hold. (t.vpr@3.3)")
+        kind, _ = vm.judge(self.base, self.run_of(errors=[self.err(4), odd]), self.rows)
+        self.assertEqual(kind, "new")
+
+    def test_the_survivor_reading_has_one_place(self):
+        self.assertEqual(vm.SURVIVOR_KINDS, frozenset({"same"}))
+
+
+class NewnessTests(unittest.TestCase):
+    """Record 0067 item 10: only a group whose row shape is NEW with the part and that no test kills is owed."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR"))
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name)
+
+    def result(self, test, cls, kind, row, line=4, mode="c23"):
+        return vm.Result(test, mode, cls, line, f"line {line}: x", kind, 1.0, 1.0, "", row)
+
+    def regen(self, name, text):
+        d = self.dir / name
+        (d / "tests").mkdir(parents=True)
+        (d / "tests" / "old.c.c23.vpr").write_text(text)
+        (d / "tests" / "old.c.c23.vpr.map").write_text("not a vpr file")  # never read as rows
+        return d
+
+    def test_the_shape_folds_generated_names_and_numbers(self):
+        self.assertEqual(vm.shape("assert  x_a__12 < 7 && y__3 <= 40"), "assert N < 0 && N <= 0")
+
+    def test_generated_leaf_and_index_names_fold_like_other_generated_names(self):
+        self.assertEqual(vm.shape("assert res_m0_m0_e0 == null"), vm.shape("assert res_m0 == null"))
+        self.assertEqual(vm.shape("assert res_m0_m0_e0 == null"), "assert N == null")
+        for name in ("kv_v_s__2_m0__0", "hv_e0_post", "hv_0_m0_pre", "amt_0", "q1", "k0", "v_ptr_struct_0_S", "GB_global1__0", "lb_2__0", "eb_1"):
+            self.assertEqual(vm.shape(f"assert {name} < 1"), "assert N < 0", name)
+
+    def test_names_of_the_program_and_viper_words_are_not_folded(self):
+        for name in ("v_x", "p_n", "offset_of", "block_of", "forall", "Int", "perm", "pf_lastof_", "loc"):
+            self.assertEqual(vm.shape(f"assert {name} < 1"), f"assert {name} < 0", name)
+        self.assertNotEqual(vm.shape("assert v_x < 0"), vm.shape("assert v_y < 0"))
+
+    def test_the_default_shape_is_the_whole_row(self):
+        self.assertEqual(vm.SHAPE_WIDTH, 0)
+        a, b = "assert " + "a && " * 60 + "x__1 < 3", "assert " + "a && " * 60 + "x__1 <= 4"
+        self.assertEqual(len(vm.groups_of([self.result("a", "assert-dropped", "same", a), self.result("a", "assert-dropped", "same", b, line=5)])), 2)
+
+    def test_the_known_shapes_are_the_row_lines_of_every_vpr_file(self):
+        d = self.regen("old", "method m(x__1: Int)\n  requires x__1 > 5\n{\n  assert x__1 < 9\n  exhale acc(p__2.f)\n  var y: Int := 3\n}\n")
+        self.assertEqual(vm.known_shapes(d), {"requires N > 0", "assert N < 0", "exhale acc(N.f)"})
+
+    def test_a_group_with_an_old_shape_is_not_owed_and_a_new_one_is(self):
+        old = vm.known_shapes(self.regen("old", "  assert 1 <= 3\n"))
+        rs = [self.result("a", "assert-dropped", "same", "assert 2 <= 9"), self.result("a", "assert-dropped", "same", "assert k__1 < n__2", line=5)]
+        new, older = vm.owed_groups(rs, None, old)
+        self.assertEqual([g.key for g in new], [("assert-dropped", "assert", "assert N < N")])
+        self.assertEqual([g.key for g in older], [("assert-dropped", "assert", "assert 0 <= 0")])
+
+    def test_a_group_that_any_test_kills_is_not_owed(self):
+        rs = [self.result("a", "assert-dropped", "same", "assert x__1 < 3"), self.result("b", "assert-dropped", "lost", "assert x__2 < 4"),
+              self.result("c", "guard-true", "same", "assert x__1 < 3")]
+        new, _ = vm.owed_groups(rs, None, set())
+        self.assertEqual([g.key[0] for g in new], ["guard-true"])  # the class is part of the group
+
+    def test_without_new_vs_every_unkilled_group_is_new(self):
+        new, older = vm.owed_groups([self.result("a", "assert-dropped", "same", "assert 1 <= 3")], None, None)
+        self.assertEqual((len(new), len(older)), (1, 0))
+
+    def test_invalid_mutants_and_base_runs_belong_to_no_group(self):
+        rs = [self.result("a", "assert-dropped", "invalid", "assert 1 <= 3"), self.result("a", "base", "same", "")]
+        self.assertEqual(vm.groups_of(rs), {})
+
+    def test_the_shape_width_cuts_the_row_and_zero_keeps_it_whole(self):
+        long_a, long_b = "assert " + "a && " * 50 + "x__1 < 3", "assert " + "a && " * 50 + "x__1 <= 4"
+        rs = [self.result("a", "assert-dropped", "same", long_a), self.result("a", "assert-dropped", "same", long_b, line=5)]
+        self.assertEqual(len(vm.groups_of(rs, width=80)), 1)
+        self.assertEqual(len(vm.groups_of(rs, width=0)), 2)
+        old = vm.known_shapes(self.regen("w", long_a + "\n"), 80)
+        self.assertEqual((len(vm.owed_groups(rs, None, old, 80)[0]), len(vm.owed_groups(rs, None, old, 80)[1])), (0, 1))
+        old0 = vm.known_shapes(self.regen("w0", long_a + "\n"), 0)
+        self.assertEqual((len(vm.owed_groups(rs, None, old0, 0)[0]), len(vm.owed_groups(rs, None, old0, 0)[1])), (1, 1))
+
+    def test_a_result_without_a_row_reads_it_from_the_kept_viper(self):
+        vd = self.dir / "vpr"
+        (vd / "tests").mkdir(parents=True)
+        (vd / "tests" / "t.c.c23.vpr").write_text("method m()\n  assert q__1 < 8\n")
+        (vd / "tests" / "t.c.c23.vpr.map").write_text("2\tassert.failed\tassertion\ttests/t.c\t5\t3\tm\n")
+        r = vm.Result("tests/t.c", "c23", "assert-dropped", 2, "", "same", 1.0, 1.0)
+        self.assertEqual(vm.row_of(r, vd), "assert q__1 < 8")
+        self.assertEqual(vm.c_line_of(r, vd), "tests/t.c:5")
+
+    def test_the_owed_file_lists_new_groups_only_with_an_example_and_cli_reads_results(self):
+        old = self.regen("old", "  assert 1 <= 3\n")
+        res = self.dir / "r.jsonl"
+        rows = [self.result("tests/t.c", "assert-dropped", "same", "assert 2 <= 9"), self.result("tests/t.c", "bound-widened", "same", "assert k__1 < n__2", line=5),
+                self.result("tests/t.c", "clause-dropped", "lost", "requires 0 < 1", line=6)]
+        import dataclasses
+        import json
+        res.write_text("\n".join(json.dumps(dataclasses.asdict(r)) for r in rows) + "\n")
+        out = self.dir / "owed.md"
+        self.assertEqual(vm.main(["--vpr-dir", str(self.dir), "--from-results", str(res), "--new-vs", str(old), "--owed", str(out)]), 0)
+        text = out.read_text()
+        self.assertIn("**1 are NEW**", text)
+        self.assertIn("| bound-widened | assert | 1 | 1 | tests/t.c V5 |", text)
+        self.assertNotIn("| clause-dropped", text)  # killed
+        self.assertIn("## Old shapes", text)
+
+    def test_the_command_line_needs_tests_or_results_and_a_regen_directory(self):
+        self.assertEqual(vm.main(["--vpr-dir", str(self.dir)]), 2)
+        self.assertEqual(vm.main(["--vpr-dir", str(self.dir), "--from-results", "x.jsonl", "t.c"]), 2)
+        self.assertEqual(vm.main(["--vpr-dir", str(self.dir), "--from-results", "x.jsonl", "--new-vs", str(self.dir / "nope")]), 2)
+
+
+class SummaryTests(unittest.TestCase):
+    def test_the_summary_counts_survivors_killed_and_invalid_per_class(self):
+        rs = [vm.Result("t", "m", "assert-dropped", 4, "", "lost", 2.0, 1.0), vm.Result("t", "m", "assert-dropped", 5, "", "same", 4.0, 1.0),
+              vm.Result("t", "m", "assert-dropped", 6, "", "invalid", 0.0, 1.0), vm.Result("t", "m", "base", 0, "", "same", 9.0, 1.0)]
+        self.assertIn("| assert-dropped | 3 | 1 | 1 | 1 | 2.00 |", vm.summarize(rs))
+
+
+class GateTests(unittest.TestCase):
+    """The twin of the gate: it must fail, not skip, when CERASTES_REQUIRE_E2E=1 and a pinned tool is missing."""
+
+    def gated(self, tools, require):
+        @silicon_gate(tools, require)
+        class Inner(unittest.TestCase):
+            def test_x(self):
+                pass
+        result = unittest.TestResult()
+        unittest.defaultTestLoader.loadTestsFromTestCase(Inner).run(result)
+        return result
+
+    def test_present_tools_run_the_tests(self):
+        r = self.gated({k: "x" for k in TOOL_KEYS}, True)
+        self.assertEqual((r.testsRun, len(r.skipped), len(r.errors), len(r.failures)), (1, 0, 0, 0))
+
+    def test_missing_tools_skip_without_the_switch_and_say_which(self):
+        r = self.gated({"CERASTES_JAVA": "x"}, False)
+        self.assertEqual((len(r.skipped), len(r.errors)), (1, 0))
+        self.assertIn("SILICON_JAR, Z3_EXE missing", r.skipped[0][1])
+
+    def test_missing_tools_fail_with_the_switch(self):
+        r = self.gated({"CERASTES_JAVA": "x"}, True)
+        self.assertEqual((len(r.skipped), len(r.errors) + len(r.failures)), (0, 1))
+        self.assertIn("CERASTES_REQUIRE_E2E=1", (r.errors + r.failures)[0][1])
+
+    def test_a_tool_path_that_is_not_a_file_is_missing(self):
+        self.assertEqual(pinned_tools({"CERASTES_JAVA": "/nonexistent/java", "Z3_EXE": __file__}), {"Z3_EXE": __file__})
+
+    def test_build_env_sh_is_read_when_the_environment_names_nothing(self):
+        self.assertEqual(set(pinned_tools(load=lambda: {})), set())
+        self.assertEqual(set(pinned_tools(load=lambda: {k: __file__ for k in TOOL_KEYS})), set(TOOL_KEYS))
+
+    def test_the_real_tools_exist_under_the_switch(self):
+        if e2e_required():
+            self.assertEqual(set(TOOLS), set(TOOL_KEYS), "the pinned tools are missing: scripts/bootstrap.sh")
+
+
+@silicon_gate(TOOLS, e2e_required())
+class SiliconTests(unittest.TestCase):
+    """Real Silicon runs on SMALL (about 3 s each)."""
+
+    @classmethod
+    def setUpClass(cls):
+        patcher = mock.patch.dict(os.environ, TOOLS)
+        patcher.start()
+        cls.addClassCleanup(patcher.stop)
+        cls.tmp = tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR"))
+        cls.env = vm.silicon_env()
+        case = vm.Case("t.c", "c23", SMALL.split("\n"), SMALL_MAP, vm.parse_map(SMALL_MAP), {("assertion", "t.c", 5)})
+        cls.results, cls.bad = vm.mutate_case(case, cls.env, Path(cls.tmp.name), frozenset(vm.CLASSES), "all", 0, 1, 4)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def of(self, cls, line):
+        return [r for r in self.results if r.cls == cls and r.line == line]
+
+    def test_the_base_reproduces_the_expected_error(self):
+        self.assertIsNone(self.bad)
+        self.assertEqual(self.of("base", 0)[0].kind, "same")
+
+    def test_dropping_the_row_that_fails_is_killed_the_twin_exercises_it(self):
+        r = self.of("assert-dropped", 4)[0]
+        self.assertEqual((r.kind, r.verdict), ("verified", "killed"))
+
+    def test_dropping_a_row_the_twin_is_not_about_survives(self):
+        r = self.of("assert-dropped", 5)[0]
+        self.assertEqual((r.kind, r.verdict), ("same", "survivor"))
+
+    def test_a_weakened_conjunct_row_survives_where_the_twin_does_not_read_it(self):
+        rs = self.of("conjunct-dropped", 6)
+        self.assertTrue(rs and all(r.verdict == "survivor" for r in rs), rs)
+
+    def test_a_row_without_a_less_than_has_no_bound_mutant(self):
+        self.assertEqual(self.of("bound-widened", 4), [])
+
+    def test_dropping_an_exhale_that_fails_is_killed_and_an_unrelated_assert_survives(self):
+        lines = ["field f: Int", "method m(x: Ref)", "{", "  exhale acc(x.f)", "  assert true", "}", ""]
+        # here the exhale itself fails (and has a map entry); the exhale of a method that holds a target row is dropped either way
+        mp = "4\texhale.failed\tleak\tt.c\t9\t1\tleak\n5\tassert.failed\tassertion\tt.c\t9\t1\tcheck\n"
+        case = vm.Case("t.c", "c23", lines, mp, vm.parse_map(mp), {("leak", "t.c", 9)})
+        results, bad = vm.mutate_case(case, self.env, Path(self.tmp.name) / "exh", frozenset(vm.CLASSES), "all", 0, 1, 2)
+        self.assertIsNone(bad)
+        ex = [r for r in results if r.cls == "exhale-dropped"]
+        self.assertEqual([(r.line, r.verdict) for r in ex], [(4, "killed")])
+        asserts = [r for r in results if r.cls == "assert-dropped"]
+        self.assertEqual([(r.line, r.verdict) for r in asserts], [(5, "survivor")])
+
+    def test_a_result_carries_the_row_it_changed(self):
+        self.assertEqual(self.of("assert-dropped", 4)[0].row, "assert x > 1")
+
+    def test_every_run_has_a_cpu_time(self):
+        self.assertTrue(all(r.cpu > 0 for r in self.results))
+
+    def test_a_mutation_silicon_cannot_read_is_invalid_not_a_survivor(self):
+        path = Path(self.tmp.name) / "broken.vpr"
+        path.write_text("method m(x: Int)\n{\n  assert x >\n}\n")
+        run = vm.run_silicon(path, self.env)
+        self.assertEqual(vm.judge({("assertion", "t.c", 5)}, run, vm.parse_map(SMALL_MAP))[0], "invalid")
+
+
+if __name__ == "__main__":
+    unittest.main()

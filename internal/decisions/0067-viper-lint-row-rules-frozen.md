@@ -92,6 +92,43 @@ open that gap, so the freeze comes with a check that closes it with Silicon as t
 7. **The ensemble:** after the freeze the lint is the test-mutator's again (three Sonnet agents, as before
    2026-12-01); the lint-owner lane ends with S55 and the classification.
 
+**Amended after spike S55 and audit A3, before the freeze's code** (M4.5e2 session 4, 2026-12-04; settled with
+the advisor; the lint-owner's reports and the table in `internal/pending/m4.5e2/s4/`: `s55.md`, `lint-classes.md`,
+`auditor-report-A3.md`):
+8. **S55 selected ADOPT.** The full check over a part of Part C's size projects to 54.6 minutes of wall time at
+   `-j16` (CPU-seconds measured under a load of 8 to 19, divided by 16; 30 minutes calibrated on eight tests at a load
+   of 3 to 8), with the tool's JVM options `-XX:TieredStopAtLevel=1 -XX:+UseSerialGC`, which gave the same verdicts as
+   the default JVM on 24 mutants; with the default JVM the projection is 118 minutes (the sampled branch). The sampled
+   check is 5 minutes; the whole corpus over the expected rows 8 to 15 hours. The inputs differed from item 4's counts:
+   72 new must-fail tests (not 69) and 3,053 older ones (not 2,945), of which 667 are raw `.vpr` smoke tests without a
+   position map, which the tool cannot mutate. 1,451 mutants ran.
+9. **Item 2's sentence on "caught" is corrected** (it contradicted its own gloss): a mutant after which Silicon reports
+   exactly the base's errors (the test's `expect:` lines still pass) is a **survivor**: the dropped or weakened row is
+   not exercised by that test; a mutant that loses an expected error, verifies, or reports a new error is **killed**. A
+   (class, row shape) group survives a set of tests when no test of the set kills it.
+10. **What a part owes.** Only the groups whose row shape is NEW with the part (absent from the regeneration before
+    the part) and that no test kills are closed before the part's commit, by a twin or by a stated reason; older shapes
+    (for example `assert 1 <= 3`, `assert none < t`) go to M4.8's list. Part C's survivors (159 groups, an upper bound:
+    62 of its 72 tests were sampled once per class) are triaged and listed.
+11. **The class "exhale dropped"** (audit A3's finding 10) survived 572 times in 572: no twin exercises a scope-exit
+    or range `exhale`, so `lint_scope_exits` has no replacement in the mutation check and **stays G**.
+12. **The freeze keys on the judged line, not on the function** (audit A3, section B: the R helpers are also the only
+    gate on quantifiers in three assumed positions, the `requires` of `f__wf` methods, the clauses of bodyless trusted
+    user methods, and the facts the encoder adds to every `requires`). A finding prints as a warning only if all of these
+    hold: (a) its line is inside a method WITH A BODY whose name does not end in `__wf` and that is not `program_start`,
+    `alloc_*`, `zero_arr_*`, `copy_arr_*` or a typed view; (b) the line is an `ensures` clause or a body statement
+    (`assert`, `exhale`, `invariant`, the ending row); (c) its text comes from an R function of the classification as
+    corrected by A3. Every other finding stays a refusal, the default. A3's corrections to G: `lint_integer_range_consistency`,
+    `wf_assert_verdict`, `struct_wf_member_array_row` (missing from the table), `loop_prior_verdict`,
+    `lint_duplicate_quantified_clauses`, `lint_scope_exits`. **Every `requires` of a method with a body stays G** (A3's
+    finding 7: assumed in the body and checked only where the unit holds a call; the owner may relax this; it is the
+    fail-closed reading). Question 532's three pairs sit in G rules (the classification), so they stay gates. A3's 13
+    mutants of assumed clauses become tests that must still exit non-zero after the freeze.
+13. **Order** (a deviation from the session plan's step order, listed in its status entry): the tool, its test, the
+    `check.sh` line that runs the test and this amendment are one commit; X2, the sorts and Part D follow (their Viper
+    linted clean under the unfrozen lint); the freeze lands last, as its own commit, after a scoped re-read of its diff,
+    or in M4.5e2's next session if that re-read is not back clean in time.
+
 ## Consequences
 
 - `check.sh`'s two lint commands gate on G only; R warnings appear in their output.

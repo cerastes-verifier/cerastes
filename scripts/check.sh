@@ -86,6 +86,7 @@ python3 scripts/test_walker_oracle.py
 python3 scripts/test_lint_viper.py
 python3 scripts/test_lint_mutate.py
 python3 scripts/test_lintcmp.py
+python3 scripts/test_viper_mutate.py
 python3 scripts/test_mutate.py
 python3 scripts/test_vlibc_contracts.py
 python3 scripts/test_object_identity.py

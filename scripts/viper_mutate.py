@@ -1,0 +1,772 @@
+#!/usr/bin/env python3
+# Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+"""The Silicon mutation check (record 0067 item 2): which checked rows of a must-fail test's Viper does no twin exercise?
+
+    viper_mutate.py --vpr-dir <dir of kept .vpr + .vpr.map> [--classes a,b] [--rows expected|all] [--max-per-class N]
+                    [--seed S] [--jobs N] [--out FILE.jsonl] [--summary] <test file | dir>...
+
+For every test with an `expect: error` line, the kept Viper (`<vpr-dir>/<test path>.<mode>.vpr` and `.vpr.map`, the layout of
+scripts/regen_vpr.py and build/vpr; the first mode of the test that has a file) is mutated in memory, one mutant at a time, and Silicon
+is run on each mutant.  The errors Silicon reports are mapped to C lines through the `.vpr.map` exactly as the driver does
+(src/driver/report.cpp `map_errors`: the entry of the same Viper line and the same Viper error id gives the category and the C line).
+
+The mutants model an encoder that drops or weakens one row (`CLASSES`):
+
+  assert-dropped     a body `assert` row replaced by a comment line (its map entries dropped, the numbering kept)
+  exhale-dropped     an `exhale` statement of a method body removed (audit A3 finding 10: the scope-exit and range exhales).  An `exhale` has no map
+                     entry, so the targets are the `exhale` lines of every method that holds a mutated check row
+  clause-dropped     a `requires`, `ensures` or `invariant` row dropped
+  conjunct-dropped   one conjunct of a row's top-level `&&` chain (the first, or the last) dropped; the chain is the consequent after the last
+                     top-level `==>`, or the whole row
+  bound-widened      the first `<` and the first `<=` of the row, each weakened by one (`a < b` as `a < (b + 1)`; `a <= k` as `(a - 1) <= k` for a variable k)
+  amount-raised      an explicit amount `acc(x.f, a)` raised to `write`
+  guard-true         the guard of `G ==> C` (the first top-level `==>`) replaced by `true`
+
+By default (`--rows expected`) the rows mutated are the CHECK rows (an `assert`, `requires`, `ensures` or `invariant` line with a map entry whose category is not `internal`) that map to a C line the test
+expects an error at: the rows the twin is about.  `--rows all` mutates every check row (a row no must-fail test is about can only be a survivor).
+
+The verdict of one mutant, against the unmutated Viper's own mapped errors (the base, which must equal the test's expected errors, or the
+test is skipped):
+
+  survivor   Silicon reports exactly the errors of the base: the test's `expect:` lines still pass, no twin notices the dropped or weakened
+             row.  This is "a row no twin exercises" (record 0067 item 2, its gloss; the check's purpose).
+  killed     an expected error is lost, or the mutant verifies, or it reports an error the base did not: the test would fail.  (A killed mutant
+             says: some twin exercises this row.)  `kind` says which: `lost`, `verified`, `new`.
+  invalid    Silicon did not give a clean verdict on the mutant (a parse or type error of the mutation, no verdict, a timeout): not counted.
+
+NOTE for the reader of record 0067 item 2, whose sentence reads "a mutant that still reports the test's expected error is caught; a mutant that
+verifies or loses an expected error is a survivor": that is the reverse of the gloss "a row no twin exercises".  This tool follows the gloss and
+the purpose (a survivor is an unexercised row); `Result.kind` keeps the raw outcome so either reading is a one-line change (`SURVIVOR_KINDS`).
+
+NEWNESS (record 0067 item 10).  A part owes a twin only for a (class, row shape) group that is NEW with the part and that no test kills.  The row shape is the
+row's text with generated names and numbers folded (`shape`), cut to `--shape-width` characters (default 0: the whole row; the S55 tables cut it to 160, which can hide a different tail), keyed with
+the class and the row's keyword.  `--new-vs <regen dir>` names the regeneration from BEFORE the part (the layout of scripts/regen_vpr.py: `.vpr` files below
+it): a group whose shape occurs on some `assert`, `requires`, `ensures`, `invariant` or `exhale` line of any file there is old (listed in the tool's output as
+old, owed to M4.8's list); the others are NEW.  A group is unkilled when no result of the run kills any of its mutants.  `--owed FILE.md` writes the new,
+unkilled groups (class, shape, survived mutants, tests, an example row with its test, Viper line and C line); `--from-results FILE.jsonl` (repeatable) reads
+the results of earlier runs (`--out`) instead of running Silicon, the row text coming from the Result or from `--vpr-dir`.
+
+Silicon is run with one prover thread (`--numberOfParallelVerifiers 1`) so that `--jobs` runs share the machine honestly; the CPU time of a run is
+the user+system time of the java process tree that the harness waited for (`os.wait4`).  Exit status: 0, 2 for usage.
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import dataclasses
+import json
+import os
+import random
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+_HERE = Path(__file__).resolve().parent
+for _d in (_HERE, *_HERE.parents):
+    if (_d / "scripts" / "run_tests.py").is_file():
+        sys.path.insert(0, str(_d / "scripts"))  # the build copy of this file lives under build/; scripts/ is found upward
+        break
+sys.path.insert(0, str(_HERE))
+import lint_mutate as lm  # noqa: E402  (the mutant record and `apply`: the generator's own)
+import run_tests as rt  # noqa: E402  (the header reader and Silicon's output parser)
+
+CLASSES = ("assert-dropped", "exhale-dropped", "clause-dropped", "conjunct-dropped", "bound-widened", "amount-raised", "guard-true")
+# the raw outcomes that make a mutant a survivor: the one place the record's two readings differ
+SURVIVOR_KINDS = frozenset({"same"})
+# JVM options of the mutation runs: a run is dominated by the JVM's own JIT and collector threads (11 CPU-s against 3 with these, measured on one test
+# of the suite); no verdict depends on them.  `--plain-jvm` runs the harness's command line instead.
+JVM_OPTS = ["-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC"]
+CHECK_LINE_RE = re.compile(r"^(\s*)(assert|requires|ensures|invariant) (.*)$")
+INDEXED_PATH_RE = re.compile(r"\.(c23|c\+\+20)\.vpr$")
+CMP_RE = re.compile(r"(?<![<=!>])(<=|<)(?![=>])")
+NO_PERM_RE = re.compile(r"\b(perm|write|none|wildcard|acc|old|forall|exists)\b")
+IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_$']*$")
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# the position map
+# ----------------------------------------------------------------------------------------------------------------------
+
+@dataclasses.dataclass(frozen=True)
+class MapRow:
+    vpr_line: int
+    viper_id: str
+    category: str
+    file: str
+    line: int
+    reason: str  # the expected reason of a marked row (`assert.failed[insufficient.permission]`), else ""
+
+
+def parse_map(text: str) -> list[MapRow]:
+    """The rows of a position map (the driver's `parse_position_map`: 7 or 8 tab-separated fields; a malformed line is an error here)."""
+    rows: list[MapRow] = []
+    for n, raw in enumerate(text.split("\n"), start=1):
+        if not raw:
+            continue
+        f = raw.split("\t")
+        if len(f) not in (7, 8) or not (f[0].isdigit() and f[4].isdigit()):
+            raise ValueError(f"the position map line {n} is malformed")
+        viper_id, reason = f[1], ""
+        if "[" in viper_id:
+            viper_id, _, rest = viper_id.partition("[")
+            reason = rest.rstrip("]")
+        rows.append(MapRow(int(f[0]), viper_id, f[2], f[3], int(f[4]), reason))
+    return rows
+
+
+def viper_id_of(message: str) -> str:
+    """The Viper error id of one Silicon error message (the fixed text each error class starts with, run_tests.py's table)."""
+    m = rt._POSITION_RE.search(message)
+    text = (message[:m.start()] if m else message).strip()
+    for regex, viper_id, _category in rt._ERROR_KINDS:
+        if regex.fullmatch(text):
+            return viper_id
+    return "unknown"
+
+
+Mapped = tuple[str, str, int]  # (category, file, C line); the file of the test's own errors is its path
+
+
+def map_errors(errors: list[rt.ReportedError], rows: list[MapRow]) -> tuple[set[Mapped], list[str]]:
+    """The C-line errors of Silicon's errors and the problems (an error the map does not explain: the driver's refusal)."""
+    out: set[Mapped] = set()
+    problems: list[str] = []
+    for e in errors:
+        vid = viper_id_of(e.message)
+        hits = [r for r in rows if r.vpr_line == e.line and r.viper_id == vid]
+        if not hits:
+            problems.append(f"unmapped {vid} at Viper line {e.line}")
+            continue
+        out.update((h.category, h.file, h.line) for h in hits)
+    return out, problems
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# mutants
+# ----------------------------------------------------------------------------------------------------------------------
+
+def top_level(s: str, op: str) -> list[int]:
+    """The indices of every top-level occurrence of ` op ` in `s` (outside (), [], {})."""
+    depth = 0
+    at: list[int] = []
+    for i, c in enumerate(s):
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        elif depth == 0 and s.startswith(f" {op} ", i):
+            at.append(i)
+    return at
+
+
+def unwrap(s: str) -> str:
+    """`s` without the parentheses that enclose all of it (as many layers as there are)."""
+    s = s.strip()
+    while s.startswith("(") and s.endswith(")"):
+        depth = 0
+        for i, c in enumerate(s):
+            depth += c == "("
+            depth -= c == ")"
+            if depth == 0 and i < len(s) - 1:
+                return s
+        s = s[1:-1].strip()
+    return s
+
+
+def split_chain(s: str, op: str) -> list[str]:
+    at = top_level(s, op)
+    cuts = [-len(op) - 2] + at + [len(s)]
+    return [s[a + len(op) + 2:b] for a, b in zip(cuts, cuts[1:])]
+
+
+def operand_end(s: str, start: int) -> int:
+    """The end of the operand that starts at `start`: before the next top-level `&&`, `||`, `==>` or an unmatched `)`."""
+    depth = 0
+    i = start
+    while i < len(s):
+        c = s[i]
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            if depth == 0:
+                return i
+            depth -= 1
+        elif depth == 0 and any(s.startswith(f" {o} ", i) for o in ("&&", "||", "==>", "<=>")):
+            return i
+        i += 1
+    return len(s)
+
+
+def operand_start(s: str, end: int) -> int:
+    """The start of the operand that ends at `end` (before the nearest top-level `&&`, `||`, `==>` or unmatched `(` to its left)."""
+    depth = 0
+    i = end - 1
+    while i >= 0:
+        c = s[i]
+        if c == "}" and depth == 0:
+            return i + 1  # the end of a trigger set: the antecedent of a quantifier starts after it
+        if c in ")]}":
+            depth += 1
+        elif c in "([{":
+            if depth == 0:
+                return i + 1
+            depth -= 1
+        elif depth == 0 and c == " " and any(s[max(0, i - len(o)):i] == o for o in ("&&", "||", "==>")):
+            return i + 1
+        i -= 1
+    return 0
+
+
+def quantifier_header(body: str) -> int:
+    """The length of the `forall v: T :: { trigger } ...` header of a quantified row (0 for a row that is no quantifier): the guard follows it."""
+    m = re.match(r"\s*forall .*? :: ", body)
+    if m is None:
+        return 0
+    i = m.end()
+    while i < len(body) and body[i] == "{":
+        depth = 0
+        while i < len(body):
+            depth += body[i] == "{"
+            depth -= body[i] == "}"
+            i += 1
+            if depth == 0:
+                break
+        while i < len(body) and body[i] == " ":
+            i += 1
+    return i
+
+
+def body_variants(body: str, ind: str, kw: str) -> list[tuple[str, str, str]]:
+    """(class, description, new line) for every textual mutation of the row `kw body` (one line of the emitted Viper)."""
+    out: list[tuple[str, str, str]] = []
+
+    def line(new_body: str) -> str:
+        return f"{ind}{kw} {new_body}"
+
+    # conjunct-dropped: the chain of the consequent (after the last top-level `==>`) or of the whole row
+    qh = quantifier_header(body)
+    arrows = [a for a in top_level(body, "==>") if a >= qh]
+    head, tail = (body[:arrows[-1] + 5], body[arrows[-1] + 5:]) if arrows else ("", body)
+    chain = split_chain(unwrap(tail), "&&")
+    if len(chain) >= 2:
+        for which, parts in (("first", chain[1:]), ("last", chain[:-1])):
+            rest = " && ".join(parts)
+            out.append(("conjunct-dropped", f"the {which} conjunct dropped", line(f"{head}{rest}" if head else rest)))
+    # guard-true: the first top-level `==>`
+    if arrows and body[qh:arrows[0]].strip() != "true":
+        out.append(("guard-true", "the guard replaced by `true`", line(body[:qh] + "true ==> " + body[arrows[0] + 5:].lstrip())))
+    # bound-widened: the first `<` and the first `<=` whose operands are no permission and no quantifier
+    seen_ops: set[str] = set()
+    for m in CMP_RE.finditer(body):
+        if m.group(1) in seen_ops:
+            continue  # the first `<` and the first `<=` of the row
+        a, b = m.start(), m.end()
+        right_end = operand_end(body, b)
+        right = body[b:right_end].strip()
+        left_start = operand_start(body, a)
+        left = body[left_start:a].strip()
+        if not right or NO_PERM_RE.search(right) or NO_PERM_RE.search(left):
+            continue
+        out.append(("bound-widened", f"`{left} {m.group(1)} {right}`: the right operand raised by one (a weaker row)",
+                    line(body[:b] + f" ({right} + 1)" + body[right_end:])))
+        if m.group(1) == "<=" and IDENT_RE.match(right) and left:
+            out.append(("bound-widened", f"`{left} <= {right}`: the left operand lowered by one (a weaker row)",
+                        line(body[:left_start] + (" " if body[:left_start].endswith("}") else "") + f"({left} - 1) <= " + body[b:].lstrip())))
+        seen_ops.add(m.group(1))
+    # amount-raised: an explicit amount of an `acc(place, amount)` that is not `write`
+    for m in re.finditer(r"acc\(", body):
+        depth, i, comma = 1, m.end(), -1
+        while i < len(body) and depth:
+            c = body[i]
+            depth += c == "("
+            depth -= c == ")"
+            if c == "," and depth == 1 and comma < 0:
+                comma = i
+            i += 1
+        if comma > 0 and depth == 0:
+            amount = body[comma + 1:i - 1].strip()
+            if amount and amount != "write":
+                out.append(("amount-raised", f"the amount `{amount}` of an `acc` raised to `write`",
+                            line(body[:comma + 1] + " write" + body[i - 1:])))
+                break
+    return out
+
+
+def check_rows(lines: list[str], rows: list[MapRow], expected_lines: set[tuple[str, int]] | None, test_file: str) -> list[int]:
+    """The 1-based Viper lines of the check rows to mutate: a `requires`, `ensures`, `invariant` or `assert` line with a map entry whose
+    category is not `internal`, and (when `expected_lines` is given) one that maps to a C line a test error is expected at."""
+    by_line: dict[int, list[MapRow]] = {}
+    for r in rows:
+        by_line.setdefault(r.vpr_line, []).append(r)
+    chosen: list[int] = []
+    for n in sorted(by_line):
+        if n > len(lines) or CHECK_LINE_RE.match(lines[n - 1]) is None:
+            continue
+        group = [r for r in by_line[n] if r.category != "internal"]
+        if not group:
+            continue
+        if expected_lines is not None and not any((r.file or test_file, r.line) in expected_lines for r in group):
+            continue
+        chosen.append(n)
+    return chosen
+
+
+EXHALE_RE = re.compile(r"^\s*exhale ")
+HEAD_RE = re.compile(r"^(method|function|domain|field|predicate)\b")
+
+
+def exhale_rows(lines: list[str], targets: list[int]) -> list[int]:
+    """The `exhale` statements to drop (class exhale-dropped, audit A3 finding 10).  An `exhale` statement carries no map entry (the check that
+    follows it does), so it cannot be tied to a C line: they are the `exhale` lines of every method that holds a mutated check row (`targets`)."""
+    spans: list[tuple[int, int]] = []
+    start = None
+    for n, line in enumerate(lines, start=1):
+        if HEAD_RE.match(line):
+            if start is not None:
+                spans.append((start, n - 1))
+            start = n if line.startswith("method") else None
+    if start is not None:
+        spans.append((start, len(lines)))
+    chosen: list[int] = []
+    for a, b in spans:
+        if any(a <= t <= b for t in targets):
+            chosen += [n for n in range(a, b + 1) if EXHALE_RE.match(lines[n - 1])]
+    return chosen
+
+
+def generate(lines: list[str], targets: list[int], classes: frozenset[str] = frozenset(CLASSES), exhales: list[int] | None = None) -> list[lm.Mutant]:
+    """Every mutant of the classes for the rows `targets` (and the `exhales` statements dropped), in a deterministic order; a mutant whose text
+    equals the original is left out."""
+    out: list[lm.Mutant] = []
+    if "exhale-dropped" in classes:
+        for n in (exhale_rows(lines, targets) if exhales is None else exhales):
+            out.append(lm.Mutant("exhale-dropped", n, f"line {n}: the `exhale` statement dropped", drops={n}))
+    for n in targets:
+        m = CHECK_LINE_RE.match(lines[n - 1])
+        if m is None:
+            continue
+        ind, kw, body = m.groups()
+        if kw == "assert" and "assert-dropped" in classes:
+            out.append(lm.Mutant("assert-dropped", n, f"line {n}: the `assert` row dropped", drops={n}))
+        if kw in ("requires", "ensures", "invariant") and "clause-dropped" in classes:
+            out.append(lm.Mutant("clause-dropped", n, f"line {n}: the `{kw}` row dropped", drops={n}))
+        for cls, desc, new in body_variants(body, ind, kw):
+            if cls in classes and new != lines[n - 1]:
+                out.append(lm.Mutant(cls, n, f"line {n}: {desc}", edits={n: new}))
+    return out
+
+
+def sample(muts: list[lm.Mutant], per_class: int, rng: random.Random) -> list[lm.Mutant]:
+    """At most `per_class` mutants of each class (a seeded choice), in the original order."""
+    if per_class <= 0:
+        return muts
+    keep: set[int] = set()
+    for cls in sorted({m.cls for m in muts}):
+        idx = [i for i, m in enumerate(muts) if m.cls == cls]
+        keep.update(rng.sample(idx, min(per_class, len(idx))))
+    return [m for i, m in enumerate(muts) if i in keep]
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Silicon
+# ----------------------------------------------------------------------------------------------------------------------
+
+@dataclasses.dataclass
+class Run:
+    verified: bool
+    errors: list[rt.ReportedError]
+    problem: str | None  # not a clean verdict
+    cpu: float
+    wall: float
+
+
+def silicon_env() -> dict[str, str]:
+    env = dict(os.environ)
+    for key in ("CERASTES_JAVA", "SILICON_JAR", "Z3_EXE"):
+        if key not in env:
+            raise SystemExit(f"{key} is not set: `. build/env.sh` first")
+    return env
+
+
+def run_silicon(path: Path, env: dict[str, str], timeout: int = 300, jvm_opts: list[str] | None = None) -> Run:
+    """One Silicon run on `path` (the harness's command line with one prover thread); the CPU is the process tree's user+system time."""
+    cmd = [env["CERASTES_JAVA"], *(JVM_OPTS if jvm_opts is None else jvm_opts), "-Xss128m", "-jar", env["SILICON_JAR"], "--z3Exe", env["Z3_EXE"], "--numberOfErrorsToReport", "0",
+           "--numberOfParallelVerifiers", "1", str(path)]
+    t0 = time.monotonic()
+    with tempfile.TemporaryFile() as out:
+        proc = subprocess.Popen(cmd, stdout=out, stderr=subprocess.STDOUT, env=env)
+        timer = threading.Timer(timeout, proc.kill)
+        timer.start()
+        try:
+            _pid, status, usage = os.wait4(proc.pid, 0)
+        finally:
+            timer.cancel()
+        proc.returncode = os.waitstatus_to_exitcode(status)
+        timed_out = proc.returncode == -signal.SIGKILL
+        out.seek(0)
+        text = out.read().decode("utf-8", "surrogateescape")
+    wall = time.monotonic() - t0
+    cpu = usage.ru_utime + usage.ru_stime
+    if timed_out:
+        return Run(False, [], f"timed out after {timeout}s", cpu, wall)
+    wall = time.monotonic() - t0
+    result = rt.parse_silicon_output(text, proc.returncode)
+    return Run(result.verified, result.errors, result.problem, cpu, wall)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# verdicts
+# ----------------------------------------------------------------------------------------------------------------------
+
+@dataclasses.dataclass
+class Result:
+    test: str
+    mode: str
+    cls: str
+    line: int
+    desc: str
+    kind: str  # same | lost | verified | new | invalid
+    cpu: float
+    wall: float
+    detail: str = ""
+    row: str = ""  # the Viper row the mutant changed (stripped); empty in older result files: `row_of` then reads it from the kept Viper
+
+    @property
+    def verdict(self) -> str:
+        return "invalid" if self.kind == "invalid" else ("survivor" if self.kind in SURVIVOR_KINDS else "killed")
+
+
+def judge(base: set[Mapped], run: Run, rows: list[MapRow]) -> tuple[str, str]:
+    """(kind, detail) of a mutant's run against the base's mapped errors."""
+    if run.problem and not run.errors:
+        return "invalid", run.problem
+    if run.verified:
+        return "verified", "the mutant verifies"
+    mapped, problems = map_errors(run.errors, rows)
+    if problems and not mapped:
+        # an error the map does not explain: Silicon rejected the mutation (a type error has no id) or reports at a line the map lacks
+        if all(p.startswith("unmapped unknown") for p in problems):
+            return "invalid", "; ".join(problems)
+    lost = base - mapped
+    extra = mapped - base
+    if problems:
+        extra |= {("unmapped", "?", 0)}
+    if not lost and not extra:
+        return "same", ""
+    if lost:
+        return "lost", "lost " + ", ".join(f"{c}@L{n}" for c, _f, n in sorted(lost))
+    return "new", "new " + ", ".join(f"{c}@L{n}" for c, _f, n in sorted(extra))
+
+
+def expected_mapped(exp: rt.Expectation, test_path: str) -> set[Mapped]:
+    return {(e.category, e.file or test_path, e.line) for e in exp.errors}
+
+
+@dataclasses.dataclass
+class Case:
+    test: str  # repository-relative path
+    mode: str
+    lines: list[str]
+    map_text: str
+    rows: list[MapRow]
+    expected: set[Mapped]
+
+
+def load_case(test: Path, vpr_dir: Path) -> Case | str:
+    """The case of one test (or why there is none: a skipped test is named, never silently dropped)."""
+    exp = rt.read_header(test)
+    if isinstance(exp, rt.HeaderError):
+        return f"header error: {exp}"
+    if exp.kind != "error":
+        return f"expect: {exp.kind}"
+    rel = rt.rel(test)
+    for mode in exp.modes:
+        base = vpr_dir / f"{rel}.{mode}.vpr"
+        if base.is_file() and Path(str(base) + ".map").is_file():
+            text = base.read_text()
+            map_text = Path(str(base) + ".map").read_text()
+            return Case(rel, mode, text.split("\n"), map_text, parse_map(map_text), expected_mapped(exp, rel))
+    return "no kept Viper for any mode"
+
+
+def mutate_case(case: Case, env: dict[str, str], work: Path, classes: frozenset[str], rows_mode: str, per_class: int, seed: int,
+                jobs: int, limit: int = 0, jvm_opts: list[str] | None = None) -> tuple[list[Result], Result | None]:
+    """Run the base and the mutants of one case.  The second result is a `base-differs` marker (the base Silicon does not reproduce the
+    expected errors: no mutant is run)."""
+    work.mkdir(parents=True, exist_ok=True)
+    base_path = work / "base.vpr"
+    base_path.write_text("\n".join(case.lines))
+    base_run = run_silicon(base_path, env, jvm_opts=jvm_opts)
+    base_mapped, base_problems = map_errors(base_run.errors, case.rows)
+    if base_run.problem or base_problems or base_mapped != case.expected:
+        why = base_run.problem or ("; ".join(base_problems) if base_problems else
+                                   f"base {sorted(base_mapped)} != expected {sorted(case.expected)}")
+        return [], Result(case.test, case.mode, "base", 0, "the unmutated Viper", "invalid", base_run.cpu, base_run.wall, why)
+    expected_lines = {(f, n) for _c, f, n in case.expected}
+    targets = check_rows(case.lines, case.rows, expected_lines if rows_mode == "expected" else None, case.test)
+    muts = generate(case.lines, targets, classes)
+    muts = sample(muts, per_class, random.Random(f"{seed}:{case.test}"))
+    if limit:
+        muts = muts[:limit]
+    results: list[Result] = [Result(case.test, case.mode, "base", 0, "the unmutated Viper", "same", base_run.cpu, base_run.wall)]
+
+    def one(args: tuple[int, lm.Mutant]) -> Result:
+        i, mut = args
+        text, _map = lm.apply(case.lines, case.map_text, mut)
+        path = work / f"m{i}.vpr"
+        path.write_text(text)
+        run = run_silicon(path, env, jvm_opts=jvm_opts)
+        path.unlink()
+        kind, detail = judge(base_mapped, run, case.rows)
+        return Result(case.test, case.mode, mut.cls, mut.line, mut.desc, kind, run.cpu, run.wall, detail, case.lines[mut.line - 1].strip())
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        results += list(pool.map(one, list(enumerate(muts))))
+    base_path.unlink(missing_ok=True)
+    return results, None
+
+
+GENERATED_INDEX_RE = re.compile(r"^[A-Za-z]{0,2}\d+$")
+TOKEN_RE = re.compile(r"\b[A-Za-z_][A-Za-z0-9_']*\b")
+
+
+def generated_name(token: str) -> bool:
+    """Whether an identifier carries a generated index: `__<digits>` anywhere (`v_a__0`, `kv_v_s__2_m0__0`), or an `_`-separated segment of at most two
+    letters and then digits (`q0`, `amt_0`, `res_m0_m0_e0`, `hv_e0_post`, `v_ptr_struct_0_S`).  Names of the program (`v_x`, `p_n`) have neither."""
+    if re.search(r"__\d", token):
+        return True
+    return any(GENERATED_INDEX_RE.match(seg) for seg in token.split("_") if seg)
+
+
+def shape(desc_line: str) -> str:
+    """The row text with numbers and generated names folded (a survivor's shape: `t__12`, `res_m0_m0_e0`, `q1` and `7` are not part of it)."""
+    s = TOKEN_RE.sub(lambda m: "N" if generated_name(m.group(0)) else m.group(0), desc_line)
+    s = re.sub(r"\b\d+\b", "0", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def summarize(results: list[Result]) -> str:
+    rows = [r for r in results if r.cls != "base"]
+    lines = ["| class | mutants | survivors | killed | invalid | CPU s (mean) |", "|---|---|---|---|---|---|"]
+    for cls in CLASSES:
+        cs = [r for r in rows if r.cls == cls]
+        if not cs:
+            continue
+        lines.append(f"| {cls} | {len(cs)} | {sum(r.verdict == 'survivor' for r in cs)} | {sum(r.verdict == 'killed' for r in cs)} | "
+                     f"{sum(r.verdict == 'invalid' for r in cs)} | {sum(r.cpu for r in cs) / len(cs):.2f} |")
+    return "\n".join(lines)
+
+
+SHAPE_WIDTH = 0  # the whole folded row (record 0067 item 10, the coordinator's reading of 2026-12-04: fail closed); S55's tables used 160
+ROW_KEYWORD_RE = re.compile(r"^\s*(assert|requires|ensures|invariant|exhale)\b")
+
+
+def row_key(cls: str, row: str, width: int = SHAPE_WIDTH) -> tuple[str, str, str]:
+    """The group of a mutant: its class, the keyword of its row and the row's folded shape (cut to `width` characters; 0: whole)."""
+    text = shape(row)
+    kw = text.split(" ", 1)[0] if text else "?"
+    return (cls, kw, text[:width] if width else text)
+
+
+def known_shapes(regen_dir: Path, width: int = SHAPE_WIDTH) -> set[str]:
+    """The folded shapes of every `assert`, `requires`, `ensures`, `invariant` and `exhale` line of every `.vpr` file below `regen_dir`."""
+    out: set[str] = set()
+    for path in sorted(regen_dir.rglob("*.vpr")):
+        with path.open(errors="surrogateescape") as f:
+            for line in f:
+                if ROW_KEYWORD_RE.match(line):
+                    text = shape(line)
+                    out.add(text[:width] if width else text)
+    return out
+
+
+def row_of(r: Result, vpr_dir: Path | None) -> str:
+    """The row a result's mutant changed: the Result's own, else the line of the kept Viper (results written before `row` existed)."""
+    if r.row or vpr_dir is None:
+        return r.row
+    try:
+        return (vpr_dir / f"{r.test}.{r.mode}.vpr").read_text().split("\n")[r.line - 1].strip()
+    except (OSError, IndexError):
+        return ""
+
+
+@dataclasses.dataclass
+class Group:
+    key: tuple[str, str, str]
+    survived: int = 0
+    killed: int = 0
+    tests: set[str] = dataclasses.field(default_factory=set)
+    example: Result | None = None
+    example_row: str = ""
+
+    @property
+    def unkilled(self) -> bool:
+        return self.killed == 0 and self.survived > 0
+
+
+def groups_of(results: list[Result], vpr_dir: Path | None = None, width: int = SHAPE_WIDTH) -> dict[tuple[str, str, str], Group]:
+    """The (class, row shape) groups of the valid mutants (invalid ones and the base runs count nowhere)."""
+    out: dict[tuple[str, str, str], Group] = {}
+    for r in results:
+        if r.cls == "base" or r.kind == "invalid":
+            continue
+        row = row_of(r, vpr_dir)
+        g = out.setdefault(row_key(r.cls, row, width), Group(row_key(r.cls, row, width)))
+        if r.verdict == "survivor":
+            g.survived += 1
+            if g.example is None:
+                g.example, g.example_row = r, row
+        else:
+            g.killed += 1
+        g.tests.add(r.test)
+    return out
+
+
+def owed_groups(results: list[Result], vpr_dir: Path | None, old: set[str] | None, width: int = SHAPE_WIDTH) -> tuple[list[Group], list[Group]]:
+    """(new unkilled groups, old unkilled groups).  Without `old` (no `--new-vs`) every unkilled group is new."""
+    new: list[Group] = []
+    older: list[Group] = []
+    for key, g in sorted(groups_of(results, vpr_dir, width).items(), key=lambda kv: (-kv[1].survived, kv[0])):
+        if not g.unkilled:
+            continue
+        (older if old is not None and key[2] in old else new).append(g)
+    return new, older
+
+
+def c_line_of(r: Result, vpr_dir: Path | None) -> str:
+    """`file:line` of the C line the example's Viper row maps to (empty: no map)."""
+    if vpr_dir is None:
+        return ""
+    try:
+        rows = parse_map((vpr_dir / f"{r.test}.{r.mode}.vpr.map").read_text())
+    except (OSError, ValueError):
+        return ""
+    for m in rows:
+        if m.vpr_line == r.line and m.category != "internal":
+            return f"{m.file or r.test}:{m.line}"
+    return ""
+
+
+def owed_report(title: str, results: list[Result], vpr_dir: Path | None, old: set[str] | None, new_vs: Path | None, width: int = SHAPE_WIDTH) -> str:
+    new, older = owed_groups(results, vpr_dir, old, width)
+    groups = groups_of(results, vpr_dir, width)
+    valid = sum(r.cls != "base" and r.kind != "invalid" for r in results)
+    out = [f"# {title}", "",
+           f"{valid} valid mutants of {len({r.test for r in results if r.cls != 'base'})} tests in {len(groups)} (class, row shape) groups "
+           f"(shape: {f'cut to {width} characters' if width else 'the whole folded row'}); {sum(g.unkilled for g in groups.values())} groups are unkilled (no test of the set kills "
+           f"any mutant of the group): **{len(new)} are NEW** (record 0067 item 10: closed before the part's commit by a twin or a stated reason)"
+           + (f" and {len(older)} are old (their shape occurs in `{new_vs}`: M4.8's list)." if old is not None else " (no `--new-vs`: all unkilled groups count as new)."),
+           "", "A survivor is a mutant after which Silicon reports exactly the base's errors.", ""]
+    if not new:
+        out.append("No new unkilled group is owed.")
+    else:
+        out += ["| class | row | survived | tests | example (test, Viper line, C line) | example row |", "|---|---|---|---|---|---|"]
+        for g in new:
+            ex = g.example
+            where = f"{ex.test} V{ex.line}" + (f" ({c_line_of(ex, vpr_dir)})" if c_line_of(ex, vpr_dir) else "")
+            out.append(f"| {g.key[0]} | {g.key[1]} | {g.survived} | {len(g.tests)} | {where} | `{g.example_row[:200].replace('|', '/')}` |")
+    if older:
+        out += ["", "## Old shapes (not owed; M4.8's list)", "", "| class | row | survived | example |", "|---|---|---|---|"]
+        for g in older:
+            out.append(f"| {g.key[0]} | {g.key[1]} | {g.survived} | `{g.example_row[:120].replace('|', '/')}` |")
+    return "\n".join(out) + "\n"
+
+
+def load_results(path: Path) -> list[Result]:
+    known = {f.name for f in dataclasses.fields(Result)}
+    return [Result(**{k: v for k, v in json.loads(line).items() if k in known}) for line in path.read_text().splitlines() if line.strip()]
+
+
+def collect(paths: list[str]) -> list[Path]:
+    out: list[Path] = []
+    for p in paths:
+        path = Path(p)
+        if path.is_dir():
+            out += sorted(x for x in path.rglob("*") if x.suffix in (".c", ".cpp") and x.is_file())
+        else:
+            out.append(path)
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--vpr-dir", required=True, type=Path)
+    ap.add_argument("--classes", default=",".join(CLASSES))
+    ap.add_argument("--rows", choices=("expected", "all"), default="expected")
+    ap.add_argument("--max-per-class", type=int, default=0, help="at most N mutants per class per test (0: all)")
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--jobs", type=int, default=int(os.environ.get("CERASTES_JOBS", "1")))
+    ap.add_argument("--out", type=Path, help="one JSON line per mutant")
+    ap.add_argument("--count-only", action="store_true", help="generate and count the mutants, run no Silicon")
+    ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--plain-jvm", action="store_true", help="the harness's JVM options (none) instead of JVM_OPTS")
+    ap.add_argument("--limit", type=int, default=0, help="at most N mutants per test (the first N after sampling)")
+    ap.add_argument("--new-vs", type=Path, help="the regeneration from before the part: a (class, row shape) group whose shape occurs there is old, not owed")
+    ap.add_argument("--shape-width", type=int, default=SHAPE_WIDTH, help="characters of the folded row shape that make a group (default 0: the whole row)")
+    ap.add_argument("--owed", type=Path, help="write the new, unkilled groups to this markdown file")
+    ap.add_argument("--from-results", type=Path, action="append", default=[], help="read the results of an earlier run (--out) instead of running Silicon")
+    ap.add_argument("tests", nargs="*")
+    args = ap.parse_args(argv)
+    if bool(args.from_results) == bool(args.tests):
+        print("give test files or directories, or --from-results, not both and not neither", file=sys.stderr)
+        return 2
+    if args.new_vs is not None and not args.new_vs.is_dir():
+        print(f"--new-vs: {args.new_vs} is not a directory", file=sys.stderr)
+        return 2
+    classes = frozenset(c for c in args.classes.split(",") if c)
+    if not classes <= set(CLASSES):
+        print(f"unknown class: {sorted(classes - set(CLASSES))}", file=sys.stderr)
+        return 2
+    if args.from_results:
+        loaded = [r for f in args.from_results for r in load_results(f)]
+        return finish(args, loaded)
+    env = None if args.count_only else silicon_env()
+    work_root = Path(os.environ.get("TMPDIR", tempfile.gettempdir())) / f"viper_mutate.{os.getpid()}"  # removed at the end
+    all_results: list[Result] = []
+    sink = args.out.open("w") if args.out else None
+    for test in collect(args.tests):
+        case = load_case(test, args.vpr_dir)
+        if isinstance(case, str):
+            print(f"skipped {test}: {case}", file=sys.stderr)
+            continue
+        if args.count_only:
+            exp_lines = {(f, n) for _c, f, n in case.expected}
+            targets = check_rows(case.lines, case.rows, exp_lines if args.rows == "expected" else None, case.test)
+            muts = sample(generate(case.lines, targets, classes), args.max_per_class, random.Random(f"{args.seed}:{case.test}"))
+            for m in muts:
+                all_results.append(Result(case.test, case.mode, m.cls, m.line, m.desc, "uncounted", 0.0, 0.0))
+            continue
+        results, bad = mutate_case(case, env, work_root / re.sub(r"\W", "_", case.test), classes, args.rows, args.max_per_class, args.seed, args.jobs, args.limit, [] if args.plain_jvm else None)
+        if bad is not None:
+            print(f"base differs {case.test}: {bad.detail}", file=sys.stderr)
+            results = [bad]
+        all_results += results
+        if sink:
+            for r in results:
+                sink.write(json.dumps(dataclasses.asdict(r)) + "\n")
+            sink.flush()
+    if sink:
+        sink.close()
+    shutil.rmtree(work_root, ignore_errors=True)
+    return finish(args, all_results)
+
+
+def finish(args: argparse.Namespace, results: list[Result]) -> int:
+    if args.summary or args.count_only or args.from_results:
+        print(summarize(results) if not args.count_only else f"{len(results)} mutants")
+    if args.owed and not args.count_only:
+        old = known_shapes(args.new_vs, args.shape_width) if args.new_vs else None
+        args.owed.write_text(owed_report(args.owed.stem, results, args.vpr_dir, old, args.new_vs, args.shape_width))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
