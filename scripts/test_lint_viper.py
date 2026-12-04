@@ -20870,5 +20870,63 @@ class InhaleExhaleBracketTests(unittest.TestCase):
 
 
 
+class DigitGluedAndDefineTests(unittest.TestCase):
+    """Record 0067 item 15 (i) and (j), audit A5r3: a keyword glued to a number (`0inhale false`) escapes the `\\b` word patterns while Silicon reads `0` then `inhale false`, and a `define` macro
+    (top-level or in a body) can rename a domain function (`define offset_of(p) (0)`).  Two G rules on the code, never marked, naming invariant 4 and item 15."""
+
+    RULE = "record 0067 item 15"
+
+    def hits(self, text, map_text):
+        return [p for p in lint_vpr_other(text, map_text, "t.vpr", "t.vpr.map") if self.RULE in p]
+
+    def test_a_keyword_glued_to_a_number_is_refused(self):
+        for what, line in (("d1: a var with `0inhale`", "  var zz: Int := 0inhale false"),
+                           ("d2: a var with `0assume`", "  var zz: Int := 0assume false"),
+                           ("d3: an assert row ending in `0inhale`", "  assert ((x == 4) ? 1 : 0) != 0inhale false"),
+                           ("d4: an assert row ending in `0assume`", "  assert ((x == 4) ? 1 : 0) != 0assume false"),
+                           ("a check word glued to a number", "  requires x >= 0decreases _"),
+                           ("a number then a letter alone", "  var zz: Int := 12a"),
+                           ("a number then `$`", "  var zz: Int := 1$a")):
+            with self.subTest(what):
+                text, map_text = edited(insert_before("  goto end", line))
+                hits = self.hits(text, map_text)
+                self.assertTrue(hits, line)
+                self.assertTrue(all("invariant 4" in h for h in hits), hits)
+
+    def test_a_define_is_refused(self):
+        text, map_text = edited(insert_before("  goto end", "  define zz(x) (x)"))
+        self.assertTrue([h for h in self.hits(text, map_text) if "`define`" in h])  # in a body
+        good, good_map = build(good_lines())
+        for what, extra in (("n1: a top-level macro", "define zzmac(x) (x)"), ("q1: a macro over a domain function", "define offset_of(p) (0)"),
+                            ("a macro at the end of a statement line", "  var zz: Int := 1  define zzmac(x) (x)")):
+            with self.subTest(what):
+                text = good + "\n" + extra + "\n" if not extra.startswith("  ") else None
+                if text is None:
+                    text, map_text = edited(insert_before("  goto end", extra))
+                    self.assertTrue([h for h in self.hits(text, map_text) if "`define`" in h])
+                    continue
+                found = [h for h in self.hits(text, good_map) if "`define`" in h]
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("invariant 4", found[0])
+
+    def test_names_and_numbers_the_encoder_writes_stay_admitted(self):
+        for line in ("  var t__6x: Int := 0", "  var v_a__0: Int := 1 + 0", "  var zz: Int := (0)", "  var zz: Int := 0 + 1", "  var define_x: Int := 0",
+                     "  var redefined: Int := 0", "  var zz: Int := 0  // 0inhale and define", "  // define x 0assume"):
+            with self.subTest(line):
+                text, map_text = edited(insert_before("  goto end", line))
+                self.assertEqual(self.hits(text, map_text), [], line)
+
+    def test_the_exit_status_is_1(self):
+        text, map_text = edited(insert_before("  goto end", "  var zz: Int := 0inhale false"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "t.vpr"
+            path.write_bytes(text.encode())
+            Path(str(path) + ".map").write_bytes(map_text.encode())
+            with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+                code = lv.main([str(path)])
+        self.assertEqual(code, 1, out.getvalue())
+        self.assertIn("record 0067 item 15", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

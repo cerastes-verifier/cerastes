@@ -273,6 +273,11 @@ BRACKET_ALLOWED_RE = re.compile(r"\bold\[[A-Za-z_$][\w$']*\]|\bforperm\s+[\w$']+
 # (read without newline translation, `read_raw`): (i) any `\r`; (ii) any `/*` or `*/`; (iii) a `"` or an `@` on a line that does not start with `//` after spaces and tabs.  A line is then
 # either a whole `//` comment or code with an optional trailing `//` comment, for Silicon and for `split_source` alike.
 STRING_OR_ANNOTATION_RE = re.compile(r'["@]')
+# record 0067 item 15 (i), audit A5r3: Python's `\b` sees no boundary between a digit and a letter, Silicon's integer literal has no look-ahead (`0inhale false` is `0` then `inhale false`), so every
+# `\b` keyword pattern (`inhale`, `assume`, the check words, `while`) misses a keyword glued to a number: a number token directly followed by an identifier-start character is refused (the encoder's
+# names, `t__6x`, `v_a__0`, never start a token with a digit).  A top-level or in-body `define` is a macro that can rename a domain function (`define offset_of(p) (0)`): the token is refused.
+DIGIT_GLUED_RE = re.compile(r"(?<![A-Za-z0-9_$'])[0-9]+[A-Za-z_$]")
+DEFINE_WORD_RE = re.compile(r"(?<![\w$'])define(?![\w$'])")
 CHECK_LINE_RE = re.compile(r"^\s*(assert|requires|ensures|invariant|decreases)\b")
 CHECK_WORD_RE = re.compile(r"\b(assert|requires|ensures|invariant|decreases)\b")
 DECREASES_LINE_RE = re.compile(r"^\s*decreases\b(?P<measure>.*)$")
@@ -12338,6 +12343,13 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
         if "[" in BRACKET_ALLOWED_RE.sub("", code):
             add(lineno, "`[`: an inhale-exhale assertion `[A, B]` assumes `A` where its clause is assumed (invariant 4; record 0067 item 15); "
                         "only `old[<label>](e)` and a `forperm`'s `[r.f]` may bracket")
+    for lineno, code in enumerate(src.code, start=1):
+        # record 0067 item 15 (i) and (j), audit A5r3: two G rules on the code (comments taken out), never marked
+        if DIGIT_GLUED_RE.search(code):
+            add(lineno, "a number directly followed by a letter: `0inhale` is `0` then `inhale` to Silicon but one token to the lint's word patterns, so a keyword glued to a number is hidden "
+                        "(invariant 4; record 0067 item 15): the encoder writes none")
+        if DEFINE_WORD_RE.search(code):
+            add(lineno, "`define`: a macro can rename a domain function (`define offset_of(p) (0)`) and so change what every row means (invariant 4; record 0067 item 15): the encoder writes none")
     ghost_domain_decls = ghost_domains(src, decls)
     for d in decls:
         if d.kind == "import":
