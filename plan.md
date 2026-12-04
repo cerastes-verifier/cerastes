@@ -181,7 +181,7 @@ row also needs a planning session first.
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 1 | **M4.5e2 Pointer arithmetic and heap arrays**, sessions 4 on: `.claude/plans/m4-5e2-remaining.md` | nothing | 5 (6): 3 used; sessions 4 and 5 left |
+| 1 | **M4.5e2 Pointer arithmetic and heap arrays**, session 5: `.claude/plans/m4-5e2-remaining.md` §3 | nothing | 5 (6): 4 used; session 5 left (H1, the merge sort, the row's close) |
 | 2 | **M4.5f1 Predicates** | done sessions only | 1 (2) |
 | 3 | **M4.5f2 Recursive predicates** | M4.5f1 | 1 (2) |
 | 4 | **M4.5f3 Lemmas and ghost sequences** | M4.5f2 | 1 (2) |
@@ -198,7 +198,7 @@ narrowed adds no array shape). **S9** is re-scoped by record 0067 (its list: `in
 
 | Session | Scope (the full lists: `internal/notes/<session>.md`) |
 |---|---|
-| **M4.5e2** (record 0065) | built: A, B (session 1), X (session 2), C (session 3, landed in session 4 with question 532's lint patches and the open finding pinned by decision 4); left (`.claude/plans/m4-5e2-remaining.md`): Flips X2 (question 499), record 0067's lint freeze, the array insertion sort and the sortedness-only quicksort and merge sort (question 462), Part D narrowed to a walking local and `cerastes_old` in `inc_all`'s form, H1 narrowed to `malloc(n * sizeof(int))`, `free` and loops in one function. To M8 by the consumer rule: record 0065 items 12, 14's written range atom, 15, 20 to 24, the measure form, `calloc`'s zero line (item 1 as amended) |
+| **M4.5e2** (record 0065; record 0067 for the lint) | built: A, B (session 1), X (session 2), C (session 3, committed in session 4 with question 532's lint patches and F1 pinned by decision 4), and in session 4: Flips X2 (question 499), Part D narrowed (D2: a walking local needs no rule; D3: `cerastes_old(a[k])` in a loop invariant's quantifier, the tutorial's `inc_all`), the array insertion sort and a sortedness-only quicksort (question 462), the Silicon mutation check (`scripts/viper_mutate.py`; spike S55 adopted) and the lint's lexical and inhale-exhale gates; **the row freeze built and parked** (record 0067 item 14, `refs/tmp/e2-s4-frz4`: a token-level check on Silicon's parser is proposed first); left (`.claude/plans/m4-5e2-remaining.md` §3): H1 narrowed to `malloc(n * sizeof(int))`, `free` and loops in one function, the merge sort, the row's close. To M8 by the consumer rule: record 0065 items 12, 14's written range atom, 15, 20 to 24, the measure form, `calloc`'s zero line (item 1 as amended) |
 | **M4.5f1 Predicates** | predicate bodies encoded (0011 item 4 lifted), `fold`/`unfold`, non-recursive predicates, `pure` functions over predicates; port `cell.c`; whether pointer arithmetic may stand in a `pure` body (question 451) |
 | **M4.5f2 Recursive predicates** | recursive predicates; a linked list (push, pop, length; M4's acceptance); recursive owning fields; ports `stack.c`, `sum.c`, `popn.c` |
 | **M4.5f3 Lemmas and ghost sequences** | lemma functions and ghost sequences for content specifications (M4.6's string contracts); ports `reverse.c`, `sum_full.c`, `push_all.c`; its record decides how much is in M4 (a lemma's statement kept separable from its proof: `internal/notes/references.md`) |
