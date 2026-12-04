@@ -264,6 +264,10 @@ BLOCK_DOMAIN_RE = re.compile(r"^\s*domain\s+Block\s*\{")
 AXIOM_DECL_RE = re.compile(r"^\s*axiom\s+(?P<name>[A-Za-z_$][\w$']*)\s*\{")
 NEW_RE = re.compile(r"(?<![\w$'.])new\s*\(")
 INHALE_WORD_RE = re.compile(r"\b(inhale|assume)\b")
+# record 0067 item 15 (a), the G rule on `[A, B]`: an inhale-exhale assertion assumes `A` where the clause is assumed and exhales `B` where it is checked, so no `[` may stand in the code
+# but the two the encoder writes: the label of `old[<label>](e)` and the `[r.f]` of a `forperm`
+BRACKET_ALLOWED_RE = re.compile(r"\bold\[[A-Za-z_$][\w$']*\]|\bforperm\s+[\w$']+\s*:\s*Ref\s*\[[\w$']+\.[\w$']+\]")
+STRING_LITERAL_RE = re.compile(r'"[^"\n]*"')
 CHECK_LINE_RE = re.compile(r"^\s*(assert|requires|ensures|invariant|decreases)\b")
 CHECK_WORD_RE = re.compile(r"\b(assert|requires|ensures|invariant|decreases)\b")
 DECREASES_LINE_RE = re.compile(r"^\s*decreases\b(?P<measure>.*)$")
@@ -12313,6 +12317,12 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
                             "(invariant 4)")
             elif not tag.group("reason"):
                 add(lineno, "`// cerastes:inhale-ok` needs a reason")
+    for lineno, code in enumerate(src.code, start=1):
+        # record 0067 item 15 (a): a G rule, never marked and independent of the row rules: an inhale-exhale assertion `[A, B]` is `inhale A` where it is assumed
+        # (invariant 4 by another spelling), so any `[` in the code that is not `old[<label>]` or a `forperm`'s `[r.f]` is refused
+        if "[" in BRACKET_ALLOWED_RE.sub("", STRING_LITERAL_RE.sub('""', code)):
+            add(lineno, "`[`: an inhale-exhale assertion `[A, B]` assumes `A` where its clause is assumed (invariant 4; record 0067 item 15); "
+                        "only `old[<label>](e)` and a `forperm`'s `[r.f]` may bracket")
     ghost_domain_decls = ghost_domains(src, decls)
     for d in decls:
         if d.kind == "import":

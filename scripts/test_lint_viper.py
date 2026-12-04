@@ -20707,5 +20707,86 @@ class PartCKeepFactOffsetTests(unittest.TestCase):
             self.assertTrue(self.refused_at(lines, mp, self.B4_LINE))
 
 
+class InhaleExhaleBracketTests(unittest.TestCase):
+    """Record 0067 item 15 (a), audit A5's issue 1: an inhale-exhale assertion `[A, B]` assumes `A` where its clause is assumed (a bodied method's `ensures`, an
+    `invariant`), and no rule read `[` at all (invariant 4 by another spelling; the encoder never writes one).  The G rule refuses any `[` in the code that is not
+    `old[<label>]` or a `forperm`'s `[r.f]`, whatever the row, and is never a warning."""
+
+    RULE = "record 0067 item 15"
+    FORALL = ("  ensures forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + 3))) ==> "
+              "acc(loc(block_of(p_p__0), k).v_int, amt_0)")
+
+    def hits(self, text, map_text):
+        return [p for p in lint_vpr_other(text, map_text, "t.vpr", "t.vpr.map") if self.RULE in p]
+
+    def refused(self, fragment, replacement):
+        """the problems that name the rule after the one line holding `fragment` becomes `replacement`"""
+        lines = good_lines()
+        i = find(lines, fragment)
+        lines[i] = Check(replacement)
+        text, map_text = build(lines)
+        return self.hits(text, map_text), i + 1
+
+    def test_the_plain_clauses_are_refused(self):
+        for what, fragment, replacement in (
+                ("a method's ensures", "  ensures res > x", "  ensures res > x && [false, true]"),
+                ("the same, inhale part true", "  ensures res > x", "  ensures [true, res > x]"),
+                ("a method's requires", "  requires x > 0", "  requires [x > 0, true]"),
+                ("a loop invariant", "    invariant 0 <= i__1", "    invariant (0 <= i__1) && [false, true]"),
+                ("an assert", "  assert y > 0", "  assert [false, true]")):
+            with self.subTest(what):
+                hits, n = self.refused(fragment, replacement)
+                self.assertEqual(len(hits), 1, hits)
+                self.assertIn(f"t.vpr:{n}: ", hits[0])
+                self.assertIn("invariant 4", hits[0])
+
+    def test_a_bodied_methods_quantified_ensures_is_refused(self):
+        # audit A5's repro: `ensures forall ... ==> acc(...) && [false, true]` on a method with a body
+        lines = good_lines()
+        i = find(lines, "  ensures res > x")
+        lines.insert(i, Check(self.FORALL + " && [false, true]", P, "postcondition"))
+        text, map_text = build(lines)
+        hits = self.hits(text, map_text)
+        self.assertEqual(len(hits), 1, hits)
+        self.assertIn(f"t.vpr:{i + 1}: ", hits[0])
+
+    def test_an_inhale_exhale_on_every_line_form_is_refused(self):
+        for what, line in (("with spaces", "  var z: Bool := [false, true]"),
+                           ("in a nested term", "  var z: Bool := (x > 0) ==> [false, true]"),
+                           ("a sequence index", "  var z: Int := s[0]"),
+                           ("a second bracket after an allowed one", "  var z: Bool := old[l](x) > 0 && [false, true]"),
+                           ("a forperm bracket that is no field", "  assert forperm t: Ref [t] :: false"),
+                           ("old with no label", "  var z: Int := old[](x)"),
+                           ("old with a computed label", "  var z: Int := old[l + 1](x)")):
+            with self.subTest(what):
+                text, map_text = edited(insert_before("  goto end", line))
+                self.assertEqual(len(self.hits(text, map_text)), 1, line)
+
+    def test_old_labels_and_forperm_brackets_stay_admitted(self):
+        for what, line in (("old with a label", "  var z: Int := old[lh_0](x)"),
+                           ("a forperm", "  assert forperm t: Ref [t.tok] :: false")):
+            with self.subTest(what):
+                text, map_text = edited(insert_before("  goto end", line))
+                self.assertEqual(self.hits(text, map_text), [], line)
+
+    def test_a_bracket_in_a_comment_or_a_string_is_no_bracket(self):
+        for line in ("  var z: Int := x  // [false, true]", "  /* [false, true] */ var z: Int := x", "  var z: Int := x  /* [a, b] */"):
+            with self.subTest(line):
+                text, map_text = edited(insert_before("  goto end", line))
+                self.assertEqual(self.hits(text, map_text), [], line)
+
+    def test_the_refusal_is_a_refusal_in_the_exit_status(self):
+        text, map_text = edited(replace_line("  ensures res > x", Check("  ensures res > x && [false, true]", P, "postcondition")))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "t.vpr"
+            path.write_text(text)
+            Path(str(path) + ".map").write_text(map_text)
+            err = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(err):
+                code = lv.main([str(path)])
+            self.assertEqual(code, 1, out.getvalue())
+            self.assertIn(self.RULE, out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

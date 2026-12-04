@@ -129,6 +129,19 @@ the advisor; the lint-owner's reports and the table in `internal/pending/m4.5e2/
     linted clean under the unfrozen lint); the freeze lands last, as its own commit, after a scoped re-read of its diff,
     or in M4.5e2's next session if that re-read is not back clean in time.
 
+15. **Amended after audit A5, before the fix** (session 4, 2026-12-04; the re-read of the freeze found it not clean):
+    (a) **a new G rule, independent of the freeze:** an inhale-exhale assertion `[A, B]` anywhere in the Viper is refused
+    (any `[` in code that is not `old[<label>]` or a `forperm`'s `[r.f]`); Silicon assumes `A` where the clause is assumed,
+    and the lint had no rule on it at all (invariant 4 by another spelling; the encoder never writes one); (b) a scope-exit
+    or range `exhale` is never a warning position (item 11: no mutation class replaces it); (c) a G function's text stays
+    unmarked when an R caller returns it (`wea_tie_problem`, `struct_wf_member_array_row`, `_offset_range_bounds_problem`,
+    `struct_wf_lens_problem`, `quantifier_tie_problem`, `computed_loc_problem`): it is a refusal at every position; (d) a G
+    check on a line runs whether or not an R helper on the same line has a finding; (e) A3's note U4:
+    `lint_contract_length_counts` and `struct_lens_conjuncts_problem` are G; (f) a line that holds a second clause or
+    statement keyword is no warning position; (g) the corrected table's R list lives under `scripts/testdata/freeze/`
+    and its test fails when the list is absent; the issues of the audit become tests. A further scoped re-read decides
+    whether the freeze lands in this session.
+
 16. **Item 10 in practice (measured in session 4; settled with the advisor):** the newness key, a (class, whole
     folded row) group, is not a usable commit gate. Row shapes are per program (a test's own invariant rows can be
     killed only by that test), duplicate rows mapped to one C line shadow each other (each single drop survives), and
