@@ -234,7 +234,7 @@ class InhaleTests(unittest.TestCase):
 
     def test_the_words_inside_comments_and_names_are_fine(self):
         self.assertEqual(self.problems("  // we never inhale here, or assume"), [])
-        self.assertEqual(self.problems("  /* assume */ var inhaled: Int := 0"), [])
+        self.assertEqual(self.problems("  var inhaled: Int := 0  // assume"), [])
         self.assertEqual(self.problems("  var assumed: Int := 0"), [])
 
     def test_inhale_inside_an_expression_line_is_found_too(self):
@@ -322,7 +322,7 @@ class BodylessTests(unittest.TestCase):
         self.assertTrue(any("`domain D`" in p for p in probs), probs)
 
     def test_the_words_in_comments_are_fine(self):
-        text = "// no domain, no axiom here\nmethod m() {\n  /* domain axiom */\n}\n"
+        text = "// no domain, no axiom here\nmethod m() {\n  // domain axiom\n}\n"
         self.assertEqual(lint_vpr_other(text, "", "t.vpr", "t.vpr.map"), [])
 
 
@@ -365,7 +365,7 @@ class MapCoverageTests(unittest.TestCase):
         self.assertTrue(any("`call of h` line" in p for p in probs), probs)
 
     def test_commented_out_checks_need_no_entry(self):
-        text = "method m() {\n  // assert false\n  /* assert true */\n}\n"
+        text = "method m() {\n  // assert false\n  // assert true\n}\n"
         self.assertEqual(lint_vpr_other(text, "", "t.vpr", "t.vpr.map"), [])
 
     def test_a_check_after_a_block_comment_is_still_a_check(self):
@@ -541,7 +541,7 @@ class TriggerAndImportTests(unittest.TestCase):
                                     for p in probs), probs)
 
     def test_import_in_a_comment_or_as_a_name_is_fine(self):
-        text = ("// import \"evil.vpr\"\n/* import \"x\" */\nmethod z() {\n"
+        text = ("// import \"evil.vpr\"\n// import \"x\"\nmethod z() {\n"
                 "  var imported: Int := 0\n}\n")
         self.assertEqual(self.problems(text), [])
 
@@ -1523,7 +1523,7 @@ class FlagTests(unittest.TestCase):
     def test_blank_lines_and_comments_between_the_pair_are_skipped(self):
         x = self.X
         self.assertEqual(self.probs(f"  d_{x} := false", "", "  // the dummy", f"  {x} := 0", f"  {x} := y",
-                                    "  /* set */", f"  d_{x} := true"), [])
+                                    "  // set", f"  d_{x} := true"), [])
 
     def test_a_write_in_a_branch_with_its_flag_is_clean(self):
         x = self.X
@@ -20770,7 +20770,7 @@ class InhaleExhaleBracketTests(unittest.TestCase):
                 self.assertEqual(self.hits(text, map_text), [], line)
 
     def test_a_bracket_in_a_comment_or_a_string_is_no_bracket(self):
-        for line in ("  var z: Int := x  // [false, true]", "  /* [false, true] */ var z: Int := x", "  var z: Int := x  /* [a, b] */"):
+        for line in ("  var z: Int := x  // [false, true]", "  // [false, true]", "  var z: Int := x  // [a, b]"):
             with self.subTest(line):
                 text, map_text = edited(insert_before("  goto end", line))
                 self.assertEqual(self.hits(text, map_text), [], line)
@@ -20812,7 +20812,7 @@ class InhaleExhaleBracketTests(unittest.TestCase):
             self.assertEqual(self.hits(text, map_text), [])
 
     def test_a_quote_or_an_at_sign_in_a_comment_line_stays_admitted(self):
-        for line in ('  // a "quoted" word', '// expect: error assert:assertion.false @ L15', '    // @a("x")', '\t// "', '  /* import "x" */', '  /* @a("x") */ // "'):
+        for line in ('  // a "quoted" word', '// expect: error assert:assertion.false @ L15', '    // @a("x")', '\t// "', ' \t // @a("x")'):
             with self.subTest(line):
                 text, map_text = edited(insert_before("  goto end", line))
                 self.assertEqual(self.hits(text, map_text), [], line)
@@ -20827,6 +20827,46 @@ class InhaleExhaleBracketTests(unittest.TestCase):
                 code = lv.main([str(path)])
         self.assertEqual(code, 1, out.getvalue())
         self.assertIn("record 0067 item 15", out.getvalue())
+
+    def test_the_lexical_gate_refuses_what_the_lint_and_silicon_read_differently(self):
+        # audits A5r2: a block comment that spans lines (E1 to E4, B6), a lone carriage return (e5_cr), a lone `/*` and a lone `*/`; the gate (record 0067 item 15 (h)) refuses `\\r`, `/*` and `*/`
+        # anywhere on the raw text, whatever the lint's own comment handling would make of them
+        for what, lines in (("E1: a block comment, `// */` closes it", ["  /*", '  // */ @a("x //") inhale false']),
+                            ("E2: `/*/`", ["  /*", '  /*/ @a("x //") inhale false // */']),
+                            ("E3: `*/*`", ["  var zz: Int := 2 /*", '  */* @a("x //") 3 inhale false // */']),
+                            ("E4: a string over two comment lines", ["  /*", '  // */ @a("x', '  // ") inhale false']),
+                            ("B6: an inhale-exhale after a block comment closes", ["  /*", "  // */ var z: Bool := true && [false, true]"]),
+                            ("e5_cr: a lone carriage return", ["  // foo\r/*", "  inhale false", "  // */"]),
+                            ("a carriage return alone", ["  var z: Int := 1\r"]),
+                            ("a lone `/*`", ["  var z: Int := 1 /*"]),
+                            ("a lone `*/`", ["  var z: Int := 1 */"]),
+                            ("a `/*` inside a `//` comment line", ["  // a /* comment"]),
+                            ("a `*/` inside a `//` comment line", ["  // a */ comment"]),
+                            ("a whole block comment on one line", ["  /* nothing */"])):
+            with self.subTest(what):
+                text, map_text = edited(insert_before("  goto end", *lines))
+                hits = [h for h in self.hits(text, map_text) if "item 15 (h)" in h]
+                self.assertTrue(hits, lines)
+                self.assertTrue(all("invariant 4" in h for h in hits), hits)
+
+    def test_a_carriage_return_is_read_raw_from_a_file(self):
+        # `read_text` turns a lone `\\r` into `\\n` (e5_cr hid an `inhale` from the lint that way): `lint_file` reads without newline translation, and `lint_directory` goes through it
+        text, map_text = edited(insert_before("  goto end", "  // foo\r/*", "  inhale false", "  // */"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "t.vpr"
+            path.write_bytes(text.encode())
+            Path(str(path) + ".map").write_bytes(map_text.encode())
+            found = lv.lint_file(path)
+            self.assertTrue([f for f in found if "a carriage return" in f and "item 15 (h)" in f], found)
+            self.assertEqual(lv.read_raw(path), text)
+            with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+                code = lv.main([str(path)])
+            self.assertEqual(code, 1, out.getvalue())
+
+    def test_a_tab_before_the_comment_slashes_is_still_a_comment_line(self):
+        for line in ('\t// "q"', ' \t // @a("x")'):
+            text, map_text = edited(insert_before("  goto end", line))
+            self.assertEqual(self.hits(text, map_text), [], line)
 
 
 

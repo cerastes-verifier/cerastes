@@ -145,6 +145,12 @@ the advisor; the lint-owner's reports and the table in `internal/pending/m4.5e2/
     refused anywhere outside a `//` comment line: a string may span lines and hold `/*` or `//`, so it could hide an
     `[A, B]` or an `inhale` from the comment-stripped text the other G rules read (A5r showed both; the `inhale` route is
     older than the freeze). The encoder never writes either.
+    **(h) extended after the re-read A5r2 (a lexical gate):** each re-read found another place where the lint's comment
+    and string handling differs from Silicon's lexer (a block comment spanning lines; a lone carriage return, which the
+    lint's text reading turned into a line break while Silicon's `//` comment runs to the newline). So the lint admits
+    only the lexical subset the encoder writes, read from the file's bytes without newline translation: no `\r`, no `/*`
+    or `*/` anywhere, and no `"` or `@` on a line that does not start with `//`. Then every line is a whole `//` comment
+    or code with an optional trailing `//` comment, to Silicon and to the lint alike.
 
 16. **Item 10 in practice (measured in session 4; settled with the advisor):** the newness key, a (class, whole
     folded row) group, is not a usable commit gate. Row shapes are per program (a test's own invariant rows can be

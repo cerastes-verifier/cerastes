@@ -219,8 +219,8 @@ status 1) on:
   verify test of the tree expects Viper (a `verified` or `error` test in C or
   C++): once one exists, an absent or empty `build/vpr` is a failure.
 
-A comment is `//` to the end of the line, or `/* ... */`; a tag in a block
-comment does not count.  Exit status: 0 clean, 1 problems, 2 usage error.
+A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
+line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error.
 """
 
 from __future__ import annotations
@@ -267,11 +267,12 @@ INHALE_WORD_RE = re.compile(r"\b(inhale|assume)\b")
 # record 0067 item 15 (a), the G rule on `[A, B]`: an inhale-exhale assertion assumes `A` where the clause is assumed and exhales `B` where it is checked, so no `[` may stand in the code
 # but the two the encoder writes: the label of `old[<label>](e)` and the `[r.f]` of a `forperm`
 BRACKET_ALLOWED_RE = re.compile(r"\bold\[[A-Za-z_$][\w$']*\]|\bforperm\s+[\w$']+\s*:\s*Ref\s*\[[\w$']+\.[\w$']+\]")
-# record 0067 item 15 (a), audit A5r: `split_source` does not know Viper's string literals (an annotation `@a("...")`; a string may span lines and hold `//` or `/*`), so a string can hide
-# a `[A, B]` or an `inhale` from the rules that read the code.  The encoder writes no string and no annotation: a `"` or an `@` on any line that does not start with `//` (after its complete `/* ... */` comments are taken out) is refused.
-# A line that starts with `//` is a comment to Silicon too, unless a string is open, and a string cannot open without a `"` on a line that is refused here
+# record 0067 item 15 (h), the lexical gate (audits A5r and A5r2): `split_source` knows neither Viper's string literals (`@a("...")`, which may span lines and hold `//` or `/*`) nor
+# Silicon's `/* */` pairing (`/*/`, `*/*`, a comment that spans lines) nor its newline (a line comment ends at `\n` only, a lone `\r` is no newline to it), so every divergence is a way
+# to hide an `inhale` or an inhale-exhale `[A, B]` from the rules that read the code.  The encoder writes none of the three, so the gate refuses them on the RAW text of the file
+# (read without newline translation, `read_raw`): (i) any `\r`; (ii) any `/*` or `*/`; (iii) a `"` or an `@` on a line that does not start with `//` after spaces and tabs.  A line is then
+# either a whole `//` comment or code with an optional trailing `//` comment, for Silicon and for `split_source` alike.
 STRING_OR_ANNOTATION_RE = re.compile(r'["@]')
-BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/")
 CHECK_LINE_RE = re.compile(r"^\s*(assert|requires|ensures|invariant|decreases)\b")
 CHECK_WORD_RE = re.compile(r"\b(assert|requires|ensures|invariant|decreases)\b")
 DECREASES_LINE_RE = re.compile(r"^\s*decreases\b(?P<measure>.*)$")
@@ -12322,11 +12323,15 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
             elif not tag.group("reason"):
                 add(lineno, "`// cerastes:inhale-ok` needs a reason")
     for lineno, raw in enumerate(text.split("\n"), start=1):
-        # record 0067 item 15 (a) and invariant 4, audit A5r: a G rule, never marked, on the RAW line (before comments are stripped: a string may hold `//` or `/*`)
-        bare = BLOCK_COMMENT_RE.sub(" ", raw)  # a complete `/* ... */` on the line is a comment to Silicon too; a quote needs a `"` outside every one, and that one is refused
-        if STRING_OR_ANNOTATION_RE.search(bare) and not bare.lstrip().startswith("//"):
+        # record 0067 item 15 (h): the lexical gate on the RAW lines (G, never marked)
+        if "\r" in raw:
+            add(lineno, "a carriage return: Silicon's line comment ends at `\\n` only, so a `\\r` lets the lint and Silicon read different comments and hide an `inhale` (invariant 4; record 0067 item 15 (h)); the encoder writes none")
+        if "/*" in raw or "*/" in raw:
+            add(lineno, "`/*` or `*/`: a block comment is read differently by the lint and by Silicon (`/*/`, `*/*`, a comment that spans lines) and can hide an `inhale` or an inhale-exhale `[A, B]` "
+                        "(invariant 4; record 0067 item 15 (h)); the encoder writes none")
+        if STRING_OR_ANNOTATION_RE.search(raw) and not raw.lstrip(" \t").startswith("//"):
             add(lineno, "`\"` or `@`: a Viper string literal or annotation can hold `//` or `/*` and hide an `inhale` or an inhale-exhale `[A, B]` from every rule that reads the code "
-                        "(invariant 4; record 0067 item 15): the encoder writes neither, so a line with one that does not start with `//` is refused")
+                        "(invariant 4; record 0067 item 15 (h)): the encoder writes neither, so a line with one that does not start with `//` is refused")
     for lineno, code in enumerate(src.code, start=1):
         # record 0067 item 15 (a): a G rule, never marked and independent of the row rules: an inhale-exhale assertion `[A, B]` is `inhale A` where it is assumed
         # (invariant 4 by another spelling), so any `[` in the code that is not `old[<label>]` or a `forperm`'s `[r.f]` is refused
@@ -12810,13 +12815,19 @@ def lint_directory(directory: Path, expect_viper: Callable[[], bool] | None = No
     return problems, len(files), None, run_id
 
 
+def read_raw(path: Path) -> str:
+    """The text of `path` WITHOUT newline translation (`newline=""`): `read_text` turns a lone `\\r` into `\\n`, which Silicon's lexer does not (record 0067 item 15 (h), audit A5r2)."""
+    with path.open(encoding="utf-8", newline="") as f:
+        return f.read()
+
+
 def lint_file(path: Path) -> list[str]:
     mapf = path.with_name(path.name + MAP_SUFFIX)
     try:
-        text = path.read_text()
-    except OSError as err:
+        text = read_raw(path)
+    except (OSError, UnicodeDecodeError) as err:
         return [f"{path}: cannot read ({err})"]
-    map_text = mapf.read_text() if mapf.is_file() else None
+    map_text = read_raw(mapf) if mapf.is_file() else None
     return lint_vpr(text, map_text, str(path), str(mapf))
 
 
