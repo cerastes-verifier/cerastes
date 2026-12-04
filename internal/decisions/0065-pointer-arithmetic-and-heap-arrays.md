@@ -441,6 +441,18 @@ room for it (`1 <= k` below, `offset_of(p) + k + n < len` past the end): the tes
   inside an attribute's argument (`p + (0 - 1)`, `&p[0 - 1]`, `owns(p[0 - 1])`: audit round C-b's W1).
   `p + (2 - 1)` is an offset of 1. A symbolic offset that is always negative (`p + (k - k - 1)`) stays held by
   the shape line's `0 <= k`: no caller can call the function.
+- **An offset built only of constants that the checker cannot compute is rejected** (audit round C-c's V1,
+  question 541; fail closed): `check.cpp`'s evaluator gives no value for a shift, a 128-bit operand, an
+  overflowing or a converted-out-of-range constant expression and, in C++, an enumerator inside an operator,
+  so such an offset could be negative unseen (`p + (-1 >> 1)` made the `requires` unsatisfiable and the
+  function verified whatever its body did). The offset is rejected at its C line: write the number. **This
+  changes outcomes** (probes in both modes, the lowering agent's report 17): accepted before and rejected
+  now: in C++20 a positive enumerator inside an operator (`p + (N - 1)`, `p + (N + 0)`; C23 folds the
+  enumerator and still accepts it: a wider mode difference), and in both modes `p + (1 << 1)` and
+  `p + ((__int128)0 + 1)`; an error row before and rejected now: `p + (0u - 1)` and `p + (sizeof(int) - 8)`
+  (`overflow`), `p + (-1 << 0)` (`shift`), `p + ((unsigned char)(0 - 1))` (`conversion`), `p + (2147483647 +
+  1)`. Unchanged: `p + (2 - 1)`, a `bool` constant, and every offset with a parameter in it (`p + (k - 1)`),
+  which stays held by the shape line.
 - **A block site beside a range or an element atom at an offset** on another parameter (`owns_block(b) &&
   owns_range(p + 1, n)`, an owning result) verifies: the block rows compare liveness cells, which name the
   block and read no offset (audit round C-b's F1: three readers had been settled as unreachable by reading
@@ -504,6 +516,20 @@ pointer parameter placed by item 7's value form (`q == p + 1 && forall(f, q, n)`
 probe x11; the form with a variable, `q == p + k`, is the same bare-parameter quantifier and gets a test with
 Part C's set). *This amendment followed the code by minutes (the lowering instance built the narrowing and
 asked): a deviation from "record before code", listed in the status entry.*
+**As built (session 3, 2026-12-04; question 539, audit round C-c's note N3):** the argument may also be written
+with the constant first, `c + p` (`forall(f, 1 + p, n)`, `g(1 + a, m)`): the encoder builds one node for both
+spellings and the emitted Viper is byte for byte that of `p + c`, in both modes and in every position (the
+round's probe pair q539); only a message's spelling follows the source. This differs from an atom's base,
+where `k + p` stays rejected (item 1, question 508): refusing it here would have meant new encoder code after
+the last audit, and accepting it cannot be wrong. Recorded after the code (a deviation, listed).
+**As built (session 3, 2026-12-04; audit round C-c's X1):** a `pure` application at an offset whose callee
+has a quantified clause that reads the pointer other than at the bound variable's index (`minfirst(p + 1, n -
+1)`, where `minfirst` requires `forall(ge_first, a, n)` and `ge_first` reads `a[0]`) is rejected at the
+application's C line (M8), by the predicate that already rejects such a read under a written quantifier whose
+argument is at an offset: the read class of an unindexed read has no index to take the offset. The same
+callee applied to a bare pointer verifies in a contract. (In a `check` it stops with an internal error that is
+older than this milestone: the round's note N1, listed for M4.8.) A clause that uses its pointers only as
+values is accepted at an offset.
 
 **11. Question 343: the explicit row** (the owner, 448; 0028 item 11). Before a call, for each argument of
 structure-pointer type, and before a `return` of a structure pointer: `permission`, "passes `&p[n]`, which
