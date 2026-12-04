@@ -368,6 +368,11 @@ parameter that is stepped and then passed on is `uninit_ref_initialized` under `
   no case shows the difference's obligation at an index, and nothing in M4.5e2 needs the form; a pin holds it.
   Written with a local (`long d = q - p; … check(a[d] == 0)`) it is code's.
 
+**As built (session 3, 2026-12-04; audit round C-b, a note on question 528):** "no conversion peeled" means a
+conversion VIR sees. A cast between two types of one width and signedness (`(long long)(q - p) <= n` where
+`long` and `long long` are both 64 bits) leaves no node in VIR, so the difference is still the direct operand
+and draws no overflow row; its value cannot differ.
+
 **8. Annotations: a range based at an offset.** `owns_range(p + k, n)`, `owns_range(&p[k], n)` and the
 `reads_range` forms, `p` a pointer parameter and `k` an expression that reads no memory, in the positions of
 record 0060 item 3. Meaning: record 0060 item 4 with the bounds `offset_of(p) + k` and `offset_of(p) + k +
@@ -424,6 +429,26 @@ room for it (`1 <= k` below, `offset_of(p) + k + n < len` past the end): the tes
   line by the encoder (item 1; question 512); for a symbolic `k` the shape line's `0 <= k` is the guard, and a
   caller that passes a `k` that may be negative fails at the call's shape row (`permission`), with a test.
 
+**As built (session 3, 2026-12-04; audit round C-b and questions 536 to 538):**
+- **The offset's type** follows item 2's operand rule as it stands for a subscript: a `bool` offset
+  (`p + true`, `p + b`) is accepted in both modes with the value 0 or 1; an enumerator is accepted in C23 and
+  refused in C++20; an enumeration parameter is refused in both (pinned).
+- **A constant negative offset** (question 512) is refused in two places: the encoder refuses a constant as the
+  front end delivers it (a literal, a signed or a converted one; so `(unsigned)-1` and `-1u`, whose value is a
+  large unsigned number, are refused with the text of a negative constant: the encoder reads the constant
+  under its conversion; fail closed, pinned), and `check.cpp` refuses an offset whose value its own constant
+  evaluator (`eval_const`) finds negative, which covers the operator expressions the front end does not fold
+  inside an attribute's argument (`p + (0 - 1)`, `&p[0 - 1]`, `owns(p[0 - 1])`: audit round C-b's W1).
+  `p + (2 - 1)` is an offset of 1. A symbolic offset that is always negative (`p + (k - k - 1)`) stays held by
+  the shape line's `0 <= k`: no caller can call the function.
+- **A block site beside a range or an element atom at an offset** on another parameter (`owns_block(b) &&
+  owns_range(p + 1, n)`, an owning result) verifies: the block rows compare liveness cells, which name the
+  block and read no offset (audit round C-b's F1: three readers had been settled as unreachable by reading
+  alone and stopped with an internal error).
+- **Loops and markers** are built as the first paragraph says; nothing of them stays refused at an offset.
+- **Messages** spell a range at an offset as `p[1..4)` (two numbers) or `p[k..k + n)`, with the caller's
+  argument substituted at a call (`q[1..1 + m)`), and never the zero form's `[0..n)`.
+
 **9. Annotations: an atom on one element.** `owns(p[i])`, `reads(p[i])`, `owns(*(p + i))` are
 `owns_range(&p[i], 1)` and `reads_range(&p[i], 1)`: the range of one element, under item 8's rules, with the
 place spelled as written in every message. For a pointer to structures it is a range over one structure
@@ -441,6 +466,12 @@ structurally (record 0060 item 3), and an element atom's count is not a written 
 name one range; the refusal has a text of its own ("the same range spelled differently: write the pair with one
 spelling"), not the text for another count or offset. `owns(p[i])` pairs with `owns(p[i])` and with `owns(*(p + i))`
 (the same offset expression: session 2's probes e18 and r12c), with a positive test and a twin.
+
+**As built (session 3, 2026-12-04; audit round C-b's F4):** the refusal of "the same range spelled differently"
+holds whatever the count's type: `owns(p[i])` against `owns_range(&p[i], 1L)` was matched until the round found
+it (the element atom's count is a `long` 1) and is refused now, in both orders. An element atom is spelled in
+messages as it is written: `p[i]`, or `*(p + i)` (also for `*(i + p)`); at a call with the caller's argument
+(`q[n]`); for a structure "(the member `x` of the element)".
 
 **10. Quantifier and pure-application bases.** The pointer argument of `cerastes_forall` and of a `pure`
 application may be `&a[c]`, `&p[c]`, `a + c`, `p + c` over a base the position already accepts, `c` reading
