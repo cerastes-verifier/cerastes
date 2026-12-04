@@ -43,6 +43,12 @@ which question.
 - Before the first step that needs an advisor, check that one answers: the
   `advisor` tool, or, if this session has none, an Agent call with
   `model: fable`, briefed with the question and the paths to read.
+- Only you call the advisor. The agents you spawn have the `advisor` tool
+  too (the session's advisor setting reaches every agent; Claude Code has no
+  per-agent switch), and their agent files forbid them to use it (the owner,
+  2026-12-04: their calls were most of the project's Fable use). Take their
+  questions to the advisor in batches. If an agent says it consulted the
+  advisor, tell it again in the short form and note it in the status entry.
 - Then execute the plan from its starting section. Say in one line which
   plan you took and where you start.
 

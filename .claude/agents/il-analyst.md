@@ -12,6 +12,12 @@ plan the orchestrator names, internal/status.md, internal/decisions/, and
 internal/il-inventory.md if it exists.
 
 Rules:
+- Never call the `advisor` tool. You have it because the session's advisor setting
+  reaches every agent, but only the orchestrator consults the advisor (the owner,
+  2026-12-04: agents' advisor calls were most of the project's Fable use, and
+  each sends your whole transcript). A question you would put to it goes to the
+  orchestrator, with the facts and what you would do; go on with whatever it
+  does not block.
 - A claim about the IL is only as good as its evidence. Every claim cites the
   probe file and line and a short excerpt of tool output you actually
   produced (for example `scripts/cerastes-fe.sh --c++20 --il_display

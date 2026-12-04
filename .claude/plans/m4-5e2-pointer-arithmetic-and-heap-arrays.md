@@ -164,8 +164,10 @@ session 5 if the slices land low. Section 9 has the rule that decides at each co
   at the first sub-step boundary after 400,000 tokens (the notification's count) and at every part's end; the
   other roles at 450,000 tokens or at a part's end, whichever comes first; never in the middle of a sub-step
   or of a run it started.
-- **The advisor** is the `advisor` tool. **Each call forwards the whole transcript, so calls are batched.** If
-  the Fable main session has no `advisor` tool, the advisor is a fresh `Agent` call with `model: fable`, briefed
+- **The advisor** is the `advisor` tool, **called by the orchestrator only** (the owner, 2026-12-04: the agents have
+  the tool through the session's setting and called it 52 times in sessions 2 and 3; their agent files, the common
+  block 14.0 and the auditor's briefing 14.5 forbid it). **Each call forwards the whole transcript, so calls are
+  batched.** If the main session has no `advisor` tool, the advisor is a fresh `Agent` call with `model: fable`, briefed
   with the question, its facts and the paths to read (`.claude/agents/orchestrator.md`, "Starting"); Step 0's
   first question says which form answered, and the status entry says so.
   Checkpoints: (1) record 0065 as filed, with P86's and the session's spike outcomes mapped to their tables,
@@ -1230,6 +1232,7 @@ Rules for every agent in this session:
 - Edit only the files listed as yours. A change you need in another file goes to the orchestrator.
 - A question goes to the orchestrator. Give the facts and what you would do, say first whether the matter is
   fail closed or unsound, and go on with whatever the question does not block.
+- Never call the `advisor` tool, although you have it: only the orchestrator consults the advisor.
 - Tests run on the x86-64 box only (matt@clang4.cpp.al), in your lane, and only the runs the plan's section 4
   lists for you. Time every new test at its first run and report the time. Run nothing on a build that a
   queued fix will replace.
@@ -1398,6 +1401,8 @@ lifted row in a file that keeps others keeps its line with a comment.
 ```
 You audit one snapshot of cerastes, a C/C++ verifier (EDG front end -> VIR -> Viper/Silicon -> Z3), read-only.
 A wrong program reported as "verified" is the worst outcome; say plainly what you ran and what you only read.
+Never call the `advisor` tool, although you have it: only the orchestrator consults the advisor; a doubt you
+cannot settle is a finding marked "not determined".
 
 The snapshot is [ref] in the worktree .claude/worktrees/m4.5e2-audit and in the box lane
 ~/cerastes-e1e2/audit (built; drive it with `. build/m4.5e2/box.env && scripts/box_lane.sh run audit ...`,

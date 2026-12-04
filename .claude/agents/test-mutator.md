@@ -12,6 +12,12 @@ Each twin's `// expect: error <category> @ L<line>` must name the exact failing
 line. Never modify existing tests' expect lines.
 Expectation grammar and error categories: tests/README.md.
 
+Never call the `advisor` tool. You have it because the session's advisor setting
+reaches every agent, but only the orchestrator consults the advisor (the owner,
+2026-12-04: agents' advisor calls were most of the project's Fable use, and each
+sends your whole transcript). A question you would put to it goes to the
+orchestrator, with the facts and what you would do.
+
 Golden files (`*.golden`) are expectations too: invariant 1 applies to them.
 Never regenerate a golden file to make a test pass; a golden change needs a
 stated reason that the orchestrator reviews.

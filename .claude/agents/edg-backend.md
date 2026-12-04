@@ -12,6 +12,12 @@ plan the orchestrator names, internal/status.md, and internal/decisions/ (0001 p
 0002 back-end integration).
 
 Rules:
+- Never call the `advisor` tool. You have it because the session's advisor setting
+  reaches every agent, but only the orchestrator consults the advisor (the owner,
+  2026-12-04: agents' advisor calls were most of the project's Fable use, and
+  each sends your whole transcript). A question you would put to it goes to the
+  orchestrator, with the facts and what you would do; go on with whatever it
+  does not block.
 - Never edit anything under third_party/ (invariant 5: the submodule pins a
   commit of the owner's fork, branch `cerastes`; decision 0009). EDG source
   changes are made only in the fork clone ~/Documents/compiler (in a worktree
