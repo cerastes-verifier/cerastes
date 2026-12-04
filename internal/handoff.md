@@ -42,7 +42,9 @@ check's Viper lint step refuses Part C's own emitted text in three older, reserv
 it is the owner's decision (question 532, §8's last subsection, first); (2) the last audit re-read (round
 C-f) found that the rule taken for question 543 still rejects one form the tree before the session verified
 (record 0065 item 10, "Open at the close of session 3"): fail closed, not fixed in this session. The full
-check was NOT run** (either answer to 532 changes the tree, and so does the fix).
+check was NOT run** (the answer to 532 changes the tree, and so does the fix). **THE OWNER ANSWERED QUESTION 532 IN THE SESSION'S LAST DIALOG (2026-12-04, 13:45 UTC): "Admit (Recommended)".** The answer came
+after the close-out commit; by the advisor's ruling (544) no code was changed in this session after it: the
+three patch pairs are applied by the next session, in the order of the steps below (1, 1a, 2).
 
 - **Git.** Branch `m4.5e2-s3` (worktree `.claude/worktrees/m4.5e2-s3`), base `aeffe16c`. ON THE BRANCH: only
   record 0065's amendments (thirteen documents-only commits, `7f022d16` to `6dcad27c`) and the close-out's commit
@@ -81,7 +83,7 @@ check was NOT run** (either answer to 532 changes the tree, and so does the fix)
    same phrase in `internal/encoding.md` (edg-backend's file: stale by name); a dead branch in the
    self-test's `mu_row` helper. Add to the preflight: `scripts/check.sh`'s `VIR_CASES_MIN` (3,738 at the base)
    is raised to the self-test's new count.
-2. **If the answer is "admit" (the recommended one):** from the worktree root apply the six patch files of
+2. **The answer is "Admit":** from the worktree root apply the six patch files of
    `internal/pending/m4.5e2/s3/lint/amount-patch/` with the one `for` loop of its README; run `python3 scripts/test_lint_viper.py`, `test_lint_mutate.py`,
    `test_lintcmp.py`; run check.sh's two lint commands over the tests' kept Viper and the self-test's output
    (0 refused expected: the session's last measurement, `internal/pending/m4.5e2/s3/lint/all3-a.txt` and
@@ -93,7 +95,7 @@ check was NOT run** (either answer to 532 changes the tree, and so does the fix)
    it was down from 23:18 to 07:45 UTC and rebooted; its lanes hold only early snapshots of session 3 and
    its containers are stopped); then Part C's commit by `git commit-tree` of the joined tree with the
    documents; then advisor checkpoint 3 and Flips X2.
-3. **If the answer is "keep the rules":** Part C commits WITHOUT what the three rules refuse; that is new code
+3. (Not taken: the owner did not choose "keep the rules".) Had the answer been "keep", Part C would commit WITHOUT what the three rules refuse; that is new code
    (refusals in the encoder or the checker), a new audit read and a new joined proof: plan it as the first
    part of the session, from lint-owner report 6 item 5 (the exact contract shapes) and report 8 (R1).
 4. Before either: re-read the status entry's deviations list (`internal/status.md`) and this block. The state
@@ -2199,8 +2201,10 @@ and 7 to 11) carries what each decided; the reports are in `internal/pending/m4.
 
 Each says first whether it is fail closed or unsound, and gives a recommended default.
 
-**1. Question 532 (Part C's commit and the full check wait on it). Fail closed either way: it decides which
-emitted Viper the lint refuses, not what `cerastes verify` reports.**
+**1. Question 532: ANSWERED.** **THE OWNER ANSWERED QUESTION 532 IN THE SESSION'S LAST DIALOG (2026-12-04, 13:45 UTC): "Admit (Recommended)".** It is kept here in full for the record; nothing more is asked. The next
+session applies the three patch pairs and has an auditor read the lint's whole diff before Part C's commit.
+**The question as it was put (fail closed either way: it decides which emitted Viper the lint refuses, not
+what `cerastes verify` reports):**
 The Viper lint is an allow-list over the text cerastes emits; the full check runs it over every test's Viper
 and over the VIR self-test's output. Three of its OLDER rules, of the kinds the plan reserves for you ("any
 edit that would loosen an amount, guard, kept-flag or offset-zero rule of the lint"), refuse text that Part C

@@ -2199,3 +2199,20 @@ Not alive: test-mutator (next: copy the 53 files into tests/ and run once, at th
   review, 501's text, the older problems for M4.8 and S9, the cleanup not done). STALE BY NAME, not edited
   (edg-backend's file): `internal/encoding.md` says "exactly what the base did not accept" (uncommitted; in
   `e2-wt09`). NOT RUN: the preflight, the full check. The session's new tests ran in the timed runs above.
+- 13:41 **THE CLOSE-OUT COMMIT: `20ff83c9`** (documents only; signed; no trailer): status, handoff, plan.md, record 0065,
+  `internal/pending/m4.5e2/s3/` (2,912 files changed). The code, the tests, the pages, the lint and
+  `internal/encoding.md` stay uncommitted (145 untracked, 10 deleted, 24 modified).
+  **`refs/tmp/e2-wt09`: THE whole-worktree snapshot of the session's final tree, on top of that commit** (its
+  src/ equals `e2-j46`; its lint equals `e2-lint50`). The handoff, the status entry and plan.md name it.
+  NEXT: the question dialog for 532 (only that; the commit also waits on F1; no code in this session
+  whatever the answer).
+
+## The owner's answer to question 532
+- 13:45 (the dialog, AskUserQuestion; stamped by the `date -u` that followed it): **"Admit (Recommended)"**: the three reserved
+  lint rules may admit a range at an offset (the amount rule, the two kept-fact interval rules, the
+  application guard). The dialog said that no code changes in this session whatever the answer, and that
+  Part C's commit also waits on round C-f's finding. So, by the advisor's ruling 544: NOTHING is applied
+  now; the handoff's first steps for the next session are: (1a) F1 with its own re-read, (2) apply the six
+  patch files, the lint's suites, the two lint commands, THE AUDIT READ OF THE LINT'S WHOLE DIFF (the
+  application-guard gate first), the preflight, the ONE full check, Part C's commit, checkpoint 3, Flips X2.
+  The handoff (§1's head, §8's question 1), the status entry and plan.md's row say the answer.
