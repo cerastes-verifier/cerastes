@@ -1564,6 +1564,7 @@ void define_quantifier_loops();
 #include "selftest_cases41.inc"
 #include "selftest_cases42.inc"
 #include "selftest_cases43.inc"
+#include "selftest_cases44.inc"
 
 namespace {
 
@@ -1960,6 +1961,7 @@ int main(int argc, char** argv)
     define_e2a_cases();
     define_e2b_cases();
     define_e2x_cases();
+    define_e2x2_cases();
     define_e2c0_check_cases();
     define_e2c0b_cases();
     define_e2c1_cases();

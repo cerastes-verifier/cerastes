@@ -1260,15 +1260,21 @@ that holds structures or arrays; `cerastes::ref_to_uninit` or
 atom on a member of one element (`cerastes_owns(p[1].x)`); a member read
 through a pointer at an offset in a contract (`+(p + 1)->x+`: write `p[1].x`); a
 read through a pointer member of an element in a contract or a
-loop invariant (`*p[0].q`, `p[0].q->x`). Two known limits: a function marked
+loop invariant (`*p[0].q`, `p[0].q->x`). A known limit: a function marked
 `cerastes::must_init` that gives the elements their values in a loop is
 reported as not keeping its promise, because a loop cannot say yet which
-members it has written; and a pointer to an element that the contract does not
-cover, written as a member of a structure that is passed or returned by value
-in place (`takes((struct holder){&p[n], 0})`), stops `cerastes verify` with an
-internal error instead of the diagnostic above. Nothing is reported as verified
-in either case. A function that reads two ranges of the same structure type and
-has a loop is slow to verify, and may run into the time limit.
+members it has written. Nothing is reported as verified in that case. A
+function that reads two ranges of the same structure type and has a loop is
+slow to verify, and may run into the time limit.
+
+The same check covers a pointer that is a member of a structure passed or
+returned by value, at any depth: a pointer to an element that the contract does
+not cover, written in place (`takes((struct holder){&p[n], 0})`,
+`return (struct holder){&p[n], 0};`), is reported at the call or at the
+`return` as "passes a pointer, which may point outside the structures this
+function holds" ("returns a pointer, ..."). Written through a named local first
+(`struct holder h = {&p[n], 0}; takes(h);`), the store into the local is
+reported, as for any pointer.
 
 [#array-parameters]
 === Array parameters

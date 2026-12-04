@@ -697,6 +697,22 @@ uniform trial changes an existing test's outcome or takes one past 120 s (Flips 
   value (a nested structure's pointer leaf) are in; an array member's elements follow the by-value limit of
   question 309 (at most 7 array elements). If the trial shows a form whose row cannot be written as the callee's
   own formula, that form stays the listed limit (M4.8) and is said here.
+  *As built (session 4, Commit 2):* no form was left as the limit. The rows are written after Part X's argument rows
+  (a second pass in `struct_pointer_rows`) and before a `return`'s postcondition rows, one per structure-pointer
+  leaf of each by-value structure, at any depth and for each element of an array member; the formula is `wf_expr`
+  of the leaf at its type (what the callee's `requires`, or the function's `ensures`, states per pointer leaf), null
+  allowed, no guard. The binding is a separate `bl__<n>` local (its own counter, so Part X's `b__<n>` are not
+  renumbered) with an `internal` obligation for its place. A leaf whose value is read from memory is spelled by that
+  read (`h.q` for a structure variable, `v[1].q`, `ph->q`, and `h.q` also inside a structure written in place,
+  `(struct H){h.q, 0}`); any other leaf is "a pointer" (an address formed in place, a plain pointer variable written
+  in place, a call result; audit A2). The bound row (`bl__<n>`) has no failing case: from C it cannot fail alone (a
+  pointee whose shape quantifies cannot be the base of a range or of `p + 1`/`&p[n]` today), as Part X's `b__<n>` row
+  (the next bullet); a VIR-level failing case is added with Commit 5. A leaf whose callee also holds an atom
+  on it reports twice at the call, as Part X's arguments do (question 497's shape: "calls `takes`, which needs to own
+  `*h.q`, without owning it" and "passes a pointer, ..."; both true). Not read, as for Part X: the `pure`
+  application path and `wf_method`; a non-structure pointer leaf (`int *`) gets no row, as an `int *` argument gets
+  none. The listed limit of the previous bullet ("a LEAF of a structure passed or returned by value ... still ends
+  in Silicon's own check") is gone.
 - **The quantified row's failing path** is reached from C only together with other errors on the same line (a
   loop-assigned pointer to such a structure): it has a verifying test and no one-error failing test; a failing pin
   is written with Part D, whose items 12 and 13 change that line's rows.

@@ -2572,6 +2572,8 @@ private:
         int ntemp {0};
         int nbind {
             0}; // the locals `b__<n>` the rows of Part X bind a structure pointer to (they take no number of `ntemp`: no older function's temporaries are renamed)
+        int nbind_leaf {
+            0}; // the locals `bl__<n>` the rows of Flips X2 bind a structure pointer leaf of a by-value structure to (a counter of their own: no `b__<n>` of Part X is renumbered)
         // Decision 0019: the locals declared without an initializer (by Var::id) each get a ghost flag `d_<name>`, true exactly
         // when the object holds a value; a loop that assigns one declared outside it gets a snapshot `ds_<name>__<loop>`.
         std::set<int> flagged;
@@ -16143,6 +16145,62 @@ private:
             }
             obl(full, nullptr, {}, wf_expr(value, &pt), args[k].dep, std::move(m), &pre.ex);
         }
+        // Record 0065 item 11, "Flips X2" (the owner's answer to question 499): the same row for each structure-pointer LEAF, at any depth, of an argument passed by value as a structure
+        // (after the rows above, before the callee's).  The callee's `requires` states `wf_expr(<leaf>, <its type>)` for each pointer leaf of a structure parameter (`function` states it per
+        // `param_var`), null allowed: that formula is the row's, over the leaf's value.  An array member's elements are leaves of their own (`struct_value_leaves`, at most the by-value
+        // limit of question 309).
+        for (size_t k {0U}; k < e.args.size() && k < callee.params.size() && k < args.size(); ++k)
+        {
+            const Type& st {callee.params[k].type};
+            if (!st.is_struct() || args[k].leaves.empty())
+            {
+                continue;
+            }
+            const std::vector<StructLeaf> ls {checked_value_leaves(*st.struct_type)};
+            if (ls.size() != args[k].leaves.size())
+            {
+                internal_error(
+                    e.loc,
+                    "a by-value structure argument with a different number of leaves than its parameter's type reached lowering");
+            }
+            for (size_t i {0U}; i < ls.size() && i < args[k].leaves.size(); ++i)
+            {
+                const Type& lt {ls[i].type};
+                if (!lt.is_ptr() || lt.pointee == nullptr || !lt.pointee->is_struct())
+                {
+                    continue;
+                }
+                low::Meta m {meta("permission", e.loc,
+                                  "passes " + quoted(value_leaf_spelling(*e.args[k], i), "a pointer") +
+                                      ", which may point outside the structures this function holds")};
+                E value {args[k].leaves[i]};
+                const E formula {wf_expr(value, &lt)};
+                if (value->kind != low::LExpr::Kind::Var && lexpr_has_forall(formula))
+                {
+                    // the binding of Part X's rows (the callee's quantifier is instantiated at the value; an address expression is no trigger), under a name of its own
+                    const std::string name {"bl__" + std::to_string(fn_.nbind_leaf++)};
+                    fn_.temps.push_back(low::LVar {name, low::LType::Ref});
+                    obl(full, nullptr, {}, low::bool_lit(true), args[k].dep,
+                        meta("internal", e.loc,
+                             "internal check: a structure pointer a call passes in a structure bound to a local"),
+                        &pre.ex);
+                    assign(full.obls.back().stmts, name, value);
+                    value = low::var(name);
+                }
+                obl(full, nullptr, {}, wf_expr(value, &lt), args[k].dep, std::move(m), &pre.ex);
+            }
+        }
+    }
+
+    // The spelling of the i-th leaf of a by-value structure `a` in a row's message: a structure built from the reads of a variable's members (`h`: an `Aggregate` of `Deref`s of member addresses)
+    // spells each leaf as the member (`h.q`, `h.in.q`, `h.a[1]`); any other leaf (an address written in place, a call's result) is "a pointer".
+    static std::string value_leaf_spelling(const Expr& a, size_t i)
+    {
+        if (a.kind != Expr::Kind::Aggregate || i >= a.args.size() || a.args[i]->kind != Expr::Kind::Deref)
+        {
+            return "";
+        }
+        return a.args[i]->c_text;
     }
 
     LV call(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
@@ -18699,6 +18757,24 @@ private:
                             meta("permission", s.loc,
                                  "returns " + quoted(s.expr->c_text, "a pointer") +
                                      ", which may point outside the structures this function holds"));
+            }
+            // Record 0065 item 11, "Flips X2": the same row for each structure-pointer leaf of a structure returned by value (the function's `ensures` states `wf_expr(<leaf>, <its type>)` for each
+            // pointer leaf of the result); `postconditions` asserts it as an `internal` check.  A returned variable `r` spells its leaf `r.q`; any other leaf, "a pointer".
+            if (s.expr != nullptr && fn_.f->ret.is_struct())
+            {
+                const Env renv {contract_env()};
+                const std::vector<StructLeaf> ls {checked_value_leaves(*fn_.f->ret.struct_type)};
+                for (size_t i {0U}; i < ls.size() && i < renv.result_leaves.size(); ++i)
+                {
+                    const Type& lt {ls[i].type};
+                    if (lt.is_ptr() && lt.pointee != nullptr && lt.pointee->is_struct())
+                    {
+                        emit_assert(out, wf_expr(renv.result_leaves[i], &lt),
+                                    meta("permission", s.loc,
+                                         "returns " + quoted(value_leaf_spelling(*s.expr, i), "a pointer") +
+                                             ", which may point outside the structures this function holds"));
+                    }
+                }
             }
             postconditions(s.loc, out);
         }
