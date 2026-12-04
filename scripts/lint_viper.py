@@ -2815,12 +2815,17 @@ def _struct_range_minimum_ok(leaves: list[str], slot: str, big: str, formals: fr
     return big in leaves and all(fs == {"v", "d"} for fs in held.values())
 
 
-def _range_amount_inner(d: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None) -> bool:
+def _range_amount_inner(d: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None,
+                        offsets: dict[str, set[str]] | None = None) -> bool:
     """The amount a range atom's call row divides (decision 0060 item 6, S44 (c), audit round 2 S5): the liveness
     `perm(lvloc(block_of(B)).lv)` of a variable B (an `owns_range`), or, for a `reads_range`, `n > 0 ? min(perm(F.v_t), perm(F.d_t),
     perm(L), a_1, ...) : perm(L)` over the first slot `F = loc(block_of(B), offset_of(B))`, the minimum written as nested conditionals
     (Viper has no `min`) and the `a_i` the method's own `Perm` formals (the caller's read amounts, which only lower the amount).  The
-    three `perm`s of the first slot and the liveness cell must all be in it; no other `perm`, local or literal may be."""
+    three `perm`s of the first slot and the liveness cell must all be in it; no other `perm`, local or literal may be.
+    Record 0065 item 8 (Part C), a CALL of a `reads_range` at an offset: `offsets` is {B: {T}} of the call group whose window holds the assignment
+    (`lint_perm_locals` hands it in for the lines between a group's shape row and its call, never anywhere else), and for such a B the first slot
+    is `loc(block_of(B), offset_of(B) + T)`, T the group's bound offset local, all three `perm`s of the slot at the same T; the zero form's slot
+    is then not accepted for that B.  A B that is not a base of the group keeps the zero form's slot, byte for byte."""
     live = RANGE_LIVENESS_RE.match(_sq(d))
     if live:
         return True
@@ -2839,8 +2844,24 @@ def _range_amount_inner(d: str, formals: frozenset[str] = frozenset(), slots: di
     if leaves is None:
         return False
     slot = f"loc(block_of({bb}),offset_of({bb}))"
+    if offsets and bb in offsets:
+        # the slot of a range at an offset: the group's own T (one identifier or literal), tried one at a time so that all three `perm`s read the same T
+        def at_offset(t: str) -> bool:
+            slot_t = f"loc(block_of({bb}),offset_of({bb})+{t})"
+            # a range over structures at an offset: the structure minimum over the leaves of the element at THAT slot (every leaf path peels back to the one slot string, T included)
+            if any((m := PERM_LEAF_FIELD_RE.match(leaf)) is not None and m.group("cell") != slot_t for leaf in leaves if leaf != big and leaf not in formals):
+                return _struct_range_minimum_ok(leaves, slot_t, big, formals)
+            return _range_amount_slot_ok(leaves, slot_t, big, formals)
+
+        return any(at_offset(t) for t in sorted(offsets[bb]))
     if any((m := PERM_LEAF_FIELD_RE.match(leaf)) is not None and m.group("cell") != slot for leaf in leaves if leaf != big and leaf not in formals):
         return _struct_range_minimum_ok(leaves, slot, big, formals)
+    return _range_amount_slot_ok(leaves, slot, big, formals)
+
+
+def _range_amount_slot_ok(leaves: list[str], slot: str, big: str, formals: frozenset[str]) -> bool:
+    """The scalar minimum of `_range_amount_inner` over the first slot `slot`: `perm(slot.v_t)`, `perm(slot.d_t)` of ONE type, the liveness `big` and
+    the method's own `Perm` formals, nothing else (the part of `_range_amount_inner` that the offset form shares, text for text)."""
     types = {m.group(1) for leaf in leaves if (m := re.fullmatch(rf"perm\({re.escape(slot)}\.v_({IDENT})\)", leaf))}
     if len(types) != 1:
         return False
@@ -2849,18 +2870,20 @@ def _range_amount_inner(d: str, formals: frozenset[str] = frozenset(), slots: di
     return required <= set(leaves) and all(leaf in required or leaf in formals for leaf in leaves)
 
 
-def range_amount_dividend_ok(d: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None) -> bool:
+def range_amount_dividend_ok(d: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None,
+                             offsets: dict[str, set[str]] | None = None) -> bool:
     """`_range_amount_inner`, or `g ? <that> : write` for a guarded atom (`g` plain: no permission, quantifier or heap read)."""
-    if _range_amount_inner(d, formals, slots):
+    if _range_amount_inner(d, formals, slots, offsets):
         return True
     cond = _split_conditional(d)
     if cond is None or _sq(cond[2]) != "write":
         return False
-    return (GUARD_BAD_RE.search(cond[0]) is None and _heap_free(cond[0]) and _range_amount_inner(cond[1], formals, slots)
+    return (GUARD_BAD_RE.search(cond[0]) is None and _heap_free(cond[0]) and _range_amount_inner(cond[1], formals, slots, offsets)
             and not RANGE_LIVENESS_RE.match(_sq(cond[0])))
 
 
-def perm_value_ok(text: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None) -> bool:
+def perm_value_ok(text: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None,
+                  offsets: dict[str, set[str]] | None = None) -> bool:
     """Whether `text` is `perm(...)`, `none`, `write` or a conditional `c ? a : b` of those (parentheses anywhere), or the amount of
     a range atom's call row divided by a decimal literal of 2 or more: `perm(lvloc(block_of(B)).lv) / (N + 1)`, with the guard
     `(g ? perm(...) : write)` and, for `reads_range`, the minimum over the first slot (decision 0060 item 6: `range_amount_dividend_ok`).
@@ -2870,7 +2893,7 @@ def perm_value_ok(text: str, formals: frozenset[str] = frozenset(), slots: dict[
         return True
     div = _perm_divisor(text)
     if div is not None:
-        return div[1] >= 2 and range_amount_dividend_ok(div[0], formals, slots)
+        return div[1] >= 2 and range_amount_dividend_ok(div[0], formals, slots, offsets)
     m = PERM_CALL_RE.match(text)
     if m:
         depth = 0
@@ -2907,7 +2930,7 @@ def perm_value_ok(text: str, formals: frozenset[str] = frozenset(), slots: dict[
             nested -= 1
     if colon < 0:
         return False
-    return perm_value_ok(text[q + 1:colon], formals, slots) and perm_value_ok(text[colon + 1:], formals, slots)
+    return perm_value_ok(text[q + 1:colon], formals, slots, offsets) and perm_value_ok(text[colon + 1:], formals, slots, offsets)
 
 
 def while_loops(src: Source, d: Decl):
@@ -3143,6 +3166,36 @@ def member_bound_slots(src: Source, d: Decl) -> dict[str, str]:
     return out
 
 
+def _offset_amount_windows(src: Source, d: Decl, by_name: dict[str, Decl]) -> list[tuple[int, int, str, str]]:
+    """Record 0065 item 8 (Part C): [(shape row, call, A, T)] of the calls of the method `d` whose callee holds a range at an offset, found as
+    `lint_offset_calls` finds them (the call statement, the argument A at the formal's position, the nearest shape row above the call with T and N).
+    The amount of a `reads_range` call row is assigned between a group's shape row and its call, and only there may its first slot be `offset_of(A) + T`."""
+    out: list[tuple[int, int, str, str]] = []
+    stmt = CallStatement()
+    for n in range(d.body_line, d.end_line + 1):
+        m = stmt.match(src.code[n - 1])
+        if m is None or m.group("name") not in by_name:
+            continue
+        callee = by_name[m.group("name")]
+        formals = [fm.group("name") for f in method_formals(src, callee) if (fm := re.match(rf"^\s*(?P<name>{IDENT})\s*:", f))]
+        ranges = _offset_callee_ranges(src, callee, formals) if formals else []
+        args = [a.strip() for a in parenthesized_list(src.code[n - 1], m.end() - 1)]
+        if not ranges or len(args) != len(formals):
+            continue
+        for pos, _k, _cnt in ranges:
+            a = args[pos]
+            if re.fullmatch(IDENT, a) is None:
+                continue
+            shape_re = _offset_call_shape_re(a)
+            for q in range(n - 1, d.body_line, -1):
+                sm = shape_re.fullmatch(" ".join(src.code[q - 1].split()))
+                if sm is not None:
+                    if re.fullmatch(IDENT, sm.group("t")) is not None:  # T is one identifier: a literal T (not in any real text) keeps the amount refused
+                        out.append((q, n, a, sm.group("t")))
+                    break
+    return out
+
+
 def lint_perm_locals(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
     """Decision 0038 item 9: the amounts of a loop's invariant are `Perm` locals that snapshot what the method holds.  A
     local is assigned only `perm(...)`, `none`, `write` or a conditional of those (an assignment of anything else, `wildcard`
@@ -3156,11 +3209,20 @@ def lint_perm_locals(src: Source, decls: list[Decl], add: Callable[[int, str], N
         names = perm_local_names(src, d)
         formals = frozenset(m.group("name") for f in method_formals(src, d) if (m := PERM_FORMAL_RE.match(f)))
         slots = member_bound_slots(src, d)
+        windows = _offset_amount_windows(src, d, by_name)
+
+        def offsets_at(line: int) -> dict[str, set[str]] | None:
+            found: dict[str, set[str]] = {}
+            for q, call, a, t in windows:
+                if q <= line < call:
+                    found.setdefault(a, set()).add(t)
+            return found or None
+
         for n in range(d.body_line, d.end_line + 1):
             code = src.code[n - 1]
             if (m := PERM_LOCAL_RE.search(code)) and ":=" in m.group("rest"):
                 rhs = _statement_rhs(m.group("rest"), m.group("rest").index(":=") + 2)
-                if not perm_value_ok(rhs, formals, slots) and not WILDCARD_RE.search(rhs):  # wildcard: reported by its own rule
+                if not perm_value_ok(rhs, formals, slots, offsets_at(n)) and not WILDCARD_RE.search(rhs):  # wildcard: reported by its own rule
                     add(n, f"`Perm` local `{m.group('names')}` is initialized with `{rhs}`: a snapshot is `perm(...)`, `none`, "
                            "`write` or a conditional of those (decision 0038 item 9)")
             for name in sorted(names):
@@ -3168,7 +3230,7 @@ def lint_perm_locals(src: Source, decls: list[Decl], add: Callable[[int, str], N
                 # 0044 item 13: a multi-target call is one assignment of every target; the first target must be seen too)
                 for a in re.finditer(r"(?<![\w$'.])" + re.escape(name) + r"\s*(?=(?:,\s*[A-Za-z_$][\w$']*\s*)*:=)", code):
                     rhs = _statement_rhs(code, code.index(":=", a.end()) + 2)
-                    if not perm_value_ok(rhs, formals, slots) and not WILDCARD_RE.search(rhs):  # wildcard: reported by its own rule
+                    if not perm_value_ok(rhs, formals, slots, offsets_at(n)) and not WILDCARD_RE.search(rhs):  # wildcard: reported by its own rule
                         if perm_call_target_ok(src, by_name, code, a.start(), a.end(), rhs):
                             continue
                         add(n, f"`Perm` local `{name}` is assigned `{rhs}`: a snapshot is `perm(...)`, `none`, `write` or a "
@@ -7723,6 +7785,467 @@ def _guard_has_only_null_tests(guard: str) -> bool:
     return all(_heap_free(c) or _canonical_null_test(c) for c in parts)
 
 
+OFFSET_TERM_CHARS_RE = re.compile(r"[\w$'+\-*/%()]+")
+# Question 540 (item 1), a K that holds a conditional or a comparison (`(p_b ? 1 : 0)`, `((n > 2) ? 1 : 0)`): the characters of the second grammar.  A K of the
+# old characters is read exactly as before; the new grammar admits only what the lowering writes (an Int expression of formals and literals: no heap, no
+# call, no quantifier, no `old`, no implication), and a K of it stands in the rows as ONE parenthesised unit.
+OFFSET_K_CHARS_RE = re.compile(r"[\w$'+\-*/%()?:<>=!&|]+")
+OFFSET_K_FORBIDDEN_RE = re.compile(r"==>|<==>|(?<![\w$'])(?:forall|exists|acc|perm|old|forperm|none|write|wildcard|offset_of|len|block_of|loc|lvloc|null|result|unfolding|let)(?![\w$'])")
+OFFSET_K_ATOM_RE = re.compile(rf"(?:{IDENT}|[0-9]+|\(-[0-9]+\))")
+
+
+def _offset_k_expression(k: str) -> bool:
+    """Whether the squashed `k` is a K of the second grammar: an Int expression over names and literals that reads no heap, calls nothing and holds no
+    quantifier, `old` or implication (the characters of `OFFSET_K_CHARS_RE`, balanced parentheses, no name followed by a parenthesis)."""
+    return (bool(k) and OFFSET_K_CHARS_RE.fullmatch(k) is not None and OFFSET_K_FORBIDDEN_RE.search(k) is None and _heap_free(k)
+            and _parens_balanced(k) and re.search(r"[\w$']\s*\(", k) is None)
+
+
+def _offset_k_substitute(k: str, formals: list[str], args: list[str]) -> str | None:
+    """The text of the callee's K (squashed, not wrapped) with the call's actuals put for its formals, or None when K is not of the second grammar, names
+    anything but a formal of the callee or `true`/`false`, or an actual is not an atom (a name, a number, a negative number in parentheses).  One pass over
+    the name tokens of K: a call whose actuals name the callee's own formals (a recursion) is substituted once, never twice."""
+    if not _offset_k_expression(k):
+        return None
+    bad = False
+
+    def put(m: re.Match[str]) -> str:
+        nonlocal bad
+        w = m.group(0)
+        if w in ("true", "false"):
+            return w
+        if w not in formals or len(args) != len(formals):
+            bad = True
+            return w
+        a = _squash(args[formals.index(w)])
+        if OFFSET_K_ATOM_RE.fullmatch(a) is None:
+            bad = True
+        return a
+
+    out = re.sub(r"(?<![\w$'])[A-Za-z_$][\w$']*", put, k)
+    return None if bad else out
+
+
+def _parens_balanced(text: str) -> bool:
+    depth = 0
+    for ch in text:
+        depth += (ch == "(") - (ch == ")")
+        if depth < 0:
+            return False
+    return depth == 0
+
+
+def _offset_range_bounds_problem(x: str, k: str, low: str, high: str) -> str | None:
+    """Record 0065 item 8 (Part C): why the bounds of a quantified row over a range atom based at an offset are not the lowering's, or None.
+    `low` and `high` are squashed and unwrapped.  The rows run over `(offset_of(X) + K) <= k && k < ((offset_of(X) + K) + N)`: K is
+    what the record allows a count (an expression of parameters and constants that reads no memory and does not name the bound variable `k`),
+    NOT zero (a zero offset is dropped by the Builder: the zero form's text has no `+ 0`) and not a negative literal; the upper bound
+    is the lower bound in a group plus the count N, the very same K text (a bound whose K differs from the lower bound's, or whose offset is
+    dropped, is refused: Silicon is no backstop for it, item 8)."""
+    off = low[len(f"offset_of({x})+"):]
+    inner = _strip_wrap(off)
+    if not off or not inner:
+        return f"the range's offset after `offset_of({x}) + ` is empty"
+    if re.fullmatch(r"-?0+", inner) or re.fullmatch(r"-[0-9]+", inner):
+        return f"the range's offset `{off}` is zero or a negative literal: a zero offset is the zero form's text, a negative one is rejected (record 0065 item 8)"
+    # a K of the second grammar (a conditional, a comparison) stands as ONE parenthesised unit, as the lowering writes it (question 540, item 1)
+    second = (OFFSET_TERM_CHARS_RE.fullmatch(off) is None and off.startswith("(") and _group_end(off, 0) == len(off) - 1 and _offset_k_expression(off))
+    if ((OFFSET_TERM_CHARS_RE.fullmatch(off) is None and not second) or not _heap_free(off) or not _parens_balanced(off) or re.search(r"[\w$']\s*\(", off) is not None
+            or inner.startswith("-")):
+        return (f"the range's offset `{off}` is not an arithmetic expression of parameters and constants that reads no heap "
+                "(an application, a function of the block such as `offset_of` or `len`, and a leading minus are not that)")
+    if re.search(rf"(?<![\w$']){re.escape(k)}(?![\w$'])", off):
+        return f"the range's offset `{off}` names the bound variable {k}"
+    prefix = f"({low})+"
+    if not high.startswith(prefix):
+        return f"the range does not end at `(offset_of({x}) + {off}) + <a count>`: the upper bound's offset is the lower bound's"
+    count = high[len(prefix):]
+    if not count or re.search(rf"(?<![\w$']){re.escape(k)}(?![\w$'])", count) or not _heap_free(count):
+        return f"the range's count after `(offset_of({x}) + {off}) + ` is empty, names {k} or reads the heap"
+    return None
+
+
+def _offset_row_facts(src: Source, md: Decl) -> tuple[list[dict], dict[str, set[tuple[str, str]]]]:
+    """Record 0065 item 8 (Part C), the clause reader of the range atoms' offset rules: (the quantified range rows of the method's `requires` and
+    `ensures`, the plain clause lines).  A row is {kind, line, x, off, count, guard, recv, field, amount}: `off` is K of the second production
+    (`offset_of(X) + K`), "0" for the zero form (`offset_of(X)` alone), None for any other lower bound (a bound local's rows `0 <= k < N`);
+    guard is the squashed guard or "".  The plain lines are {kind: {(guard, squashed line)}}, a guard `g ==> line` split at the top."""
+    rows: list[dict] = []
+    plain: dict[str, set[tuple[str, str]]] = {"requires": set(), "ensures": set()}
+    for kw, ln, text in clause_texts(src, md):
+        if kw not in ("requires", "ensures"):
+            continue
+        if not FORALL_RE.search(text):
+            parts = _split_top(text.strip(), "==>")
+            if len(parts) in (1, 2):
+                guard_text, body = ("", parts[0]) if len(parts) == 1 else (_squash(_strip_wrap(parts[0])), parts[1])
+                sides = _split_top(_strip_wrap(body), "<=")
+                if len(sides) == 2:
+                    # `0 <= K` is stored as ("0<=", K), `((offset_of(X) + K) + N) <= len(block_of(X))` as ("<=len", `(offset_of(X)+K)+N`, X): the operands unwrapped, as the rows' bounds are
+                    left, right = _squash(_strip_wrap(sides[0])), _squash(_strip_wrap(sides[1]))
+                    plain[kw].add((guard_text, "0<=" + right) if left == "0" else (guard_text, f"{left}<=" + right))
+            continue
+        guard, qt = split_guard(text)
+        q = (parse_range_quantifier_full(qt) or parse_leaf_row(qt)) if qt is not None else None  # a leaf row of a range over structures has its receiver as the seventh field
+        bm = BLOCK_BASE_RE.match(_squash(q[1])) if q is not None else None
+        if q is None or bm is None or q[2]:
+            continue
+        x = bm.group(1)
+        low, high = _squash(_strip_wrap(q[4])), _squash(_strip_wrap(q[5]))
+        off: str | None = None
+        off_raw = "0"
+        count = ""
+        if low == f"offset_of({x})" and high.startswith(f"offset_of({x})+"):
+            off, count = "0", high[len(f"offset_of({x})+"):]
+        elif low.startswith(f"offset_of({x})+") and high.startswith(f"({low})+"):
+            off, count = _squash(_strip_wrap(low[len(f"offset_of({x})+"):])), high[len(f"({low})+"):]
+            off_raw = low[len(f"offset_of({x})+"):]
+        count = _squash(_strip_wrap(count))
+        acc = _row_acc(q)
+        rows.append({"kind": kw, "line": ln, "x": x, "off": off, "off_raw": off_raw, "count": count, "guard": _squash(_strip_wrap(guard)) if guard else "", "high": high,
+                     "recv": _squash(q[6]) if len(q) > 6 and q[6] else "", "field": acc[0] if acc else None, "amount": acc[1] if acc else None})
+    return rows, plain
+
+
+def offset_row_problem(facts: tuple[list[dict], dict[str, set[tuple[str, str]]]], kind: str, lineno: int) -> str | None:
+    """Record 0065 item 8 (Part C), the rules over the range rows at an offset, for the `requires` or `ensures` row at `lineno` (its own bounds are
+    `range_atom_row_problem`'s second production).  Both read offset text only: a method whose rows over X are all at offset zero is never
+    judged here (the zero form's rules are untouched; decision 0064 item 17 and question 505).
+    P2, the shape group: the same clause kind (and the same guard) holds the lines `0 <= K`, `0 <= N` and `((offset_of(X) + K) + N) <= len(block_of(X))`
+    of this row's K and N, written as the lowering writes them (the offset form always writes `0 <= K`, a literal K included).
+    P3, the partners: where X has range rows at an offset in either clause kind and rows in both kinds, every (K, N) of one kind is one of the other's
+    (the pair `requires(owns_range(p, n))` and `ensures(owns_range(p + 1, n))` is refused here, as by the lowering: Silicon is no backstop); and
+    each permission row's amount (a field of one receiver) equals its partner's."""
+    rows, plain = facts
+    mine = [r for r in rows if r["line"] == lineno and r["kind"] == kind]
+    if not mine:
+        return None
+    r = mine[0]
+    x = r["x"]
+    at_offset = any(o["x"] == x and o["off"] not in (None, "0") for o in rows)
+    if not at_offset:
+        return None
+    if r["off"] not in (None, "0"):
+        k = r["off"]
+        wanted = [(f"0<={k}", f"0 <= {k}"), (f"0<={r['count']}", f"0 <= {r['count']}"), (f"{r['high']}<=len(block_of({x}))", f"({r['high']}) <= len(block_of({x}))")]
+        for w, shown in wanted:
+            if (r["guard"], w) not in plain[kind]:
+                return (f"a range row at an offset needs the shape line `{shown}` in the same `{kind}` (under the same guard), as the lowering writes it "
+                        "(record 0065 item 8: the shape line gains `0 <= K`)")
+    other = "ensures" if kind == "requires" else "requires"
+    theirs = [o for o in rows if o["x"] == x and o["kind"] == other and o["off"] is not None]
+    if theirs and r["off"] is not None and (r["off"], r["count"]) not in {(o["off"], o["count"]) for o in theirs}:
+        return (f"the range of `{x}` in the `{kind}` (offset `{r['off']}`, count `{r['count']}`) is not the one of its partner in the `{other}`: a pair of range atoms "
+                "has the same offset and count (record 0065 item 8: Silicon is no backstop for it)")
+    if theirs and r["field"] is not None:
+        partners = [o for o in theirs if o["field"] == r["field"] and o["recv"] == r["recv"] and (o["off"], o["count"]) == (r["off"], r["count"])]
+        if partners and all(o["amount"] != r["amount"] for o in partners):
+            return (f"the permission row of `{x}` in the `{kind}` has the amount `{r['amount']}`, its partner's in the `{other}` is `{partners[0]['amount']}`: "
+                    "a pair of range atoms has the same amount (record 0065 item 8)")
+    return None
+
+
+def _offset_callee_ranges(src: Source, callee: Decl, formal_names: list[str]) -> list[tuple[int, str, str]]:
+    """Record 0065 item 8 (Part C, the CALLERS' text): [(the position of the formal X, K, N)] of the ranges the callee's `requires` holds at an offset
+    (`offset_of(X) + K`, K not zero), K and N squashed.  A callee with none is never the gate of `lint_offset_calls`."""
+    rows, _plain = _offset_row_facts(src, callee)
+    out: list[tuple[int, str, str]] = []
+    for r in rows:
+        if r["kind"] == "requires" and r["off"] not in (None, "0") and r["x"] in formal_names:
+            item = (formal_names.index(r["x"]), r["off"], r["count"])
+            if item not in out:
+                out.append(item)
+    return out
+
+
+def _offset_call_shape_re(a: str) -> re.Pattern[str]:
+    """The shape row of a call's range at an offset, with the bound locals T and N captured (a range over structures holds the structure type's
+    length facts after the well-formedness conjunct: `(wf && (((A != null) && (offset_of(A) < len(block_of(A)))) ==> <len(member(A, j)) == c ...>))`)."""
+    wf = f"(({a} == null) || ((({a} == loc(block_of({a}), offset_of({a}))) && (0 <= offset_of({a}))) && (offset_of({a}) <= len(block_of({a})))))"
+    group = f"(?:[0-9]+|{IDENT})"
+    facts = r"[\w$',()=! &]+?"  # only the characters real facts use (names, numbers, parentheses, commas, `==`, `!=`, `&&`: no `||`, `==>`, `?:`, `<`); the facts are not read by this rule (an admission, pinned), real text has nested members `len(member(loc(member(A, 0), 0), 0)) == 1` and the exclusion `A != loc(member(A, 0), 0)`
+    lens = re.escape(f"({wf} && ((({a} != null) && (offset_of({a}) < len(block_of({a})))) ==> ") + f"{facts}" + re.escape("))")
+    return re.compile(r"\s*" + re.escape(f"assert (((({a} != null) && ") + "(?:" + re.escape(wf) + "|" + lens + ")" + re.escape(") && (0 <= ") + f"(?P<t>{group})"
+                      + re.escape(")) && (0 <= ") + f"(?P<n>{group})" + re.escape(f")) && (((offset_of({a}) + ") + "(?P=t)" + re.escape(") + ") + "(?P=n)"
+                      + re.escape(f") <= len(block_of({a})))"))
+
+
+def lint_offset_calls(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Record 0065 item 8 (Part C of M4.5e2), a CALL of a function whose `requires` holds a range atom at an offset (`owns_range(p + k, n)`):
+    the lowering binds the callee's offset K and count N to locals (`T := K[actuals]`, `N := n[actuals]`) beside the base A (the argument), writes
+    the shape row `(((A != null && wf(A)) && 0 <= T) && 0 <= N) && ((offset_of(A) + T) + N) <= len(block_of(A))`, and every marked row, the sum forms
+    and the separation rows read A's range as `offset_of(A) + T` ... `(offset_of(A) + T) + N`.  The rule engages only for a call whose callee has such a
+    row (the zero form's call text is never judged here: the base corpus has no such call) and refuses a group it cannot read.  It checks, per range:
+    (S) the shape row of A, T and N, exactly, before the call; (B) T and N are assigned once each, before the shape row, the callee's K and N with the
+    call's actuals substituted (K and N are a literal or a formal of the callee: any other expression is refused as not read); (U) between the shape
+    row and the call, `offset_of(A)` occurs only as `offset_of(A) + T` (a dropped offset, two bounds on different locals, a bare separation end, a row
+    at offset zero are refused) and in the shape row's own well-formedness conjunct; (R) a quantified row over A holds the bounds
+    `((offset_of(A) + T) <= k) && (k < ((offset_of(A) + T) + N))`, and the sum form of another range's interval over A's rows holds that range's.
+    It does NOT read: the amounts, guards and kept flags (their own rules; the amount of a reads range's first slot is `_range_amount_inner`'s), that
+    every row of a group is present, the count N of a separation row's interval end, and where A comes from."""
+    by_name = {x.name: x for x in decls if x.kind == "method"}
+    callees: dict[str, tuple[list[str], list[tuple[int, str, str]]]] = {}
+    for name, c in by_name.items():
+        formals = [m.group("name") for f in method_formals(src, c) if (m := re.match(rf"^\s*(?P<name>{IDENT})\s*:", f))]
+        ranges = _offset_callee_ranges(src, c, formals) if formals else []
+        if ranges:
+            callees[name] = (formals, ranges)
+    if not callees:
+        return
+    stmt = CallStatement()
+    for d in decls:
+        if d.kind != "method" or not d.has_body:
+            continue
+        assigns: dict[str, list[tuple[int, str]]] = {}
+        for n in range(d.body_line, d.end_line + 1):
+            code = src.code[n - 1]
+            if (m := LOCAL_ASSIGN_RE.match(code)):
+                targets = [t.strip() for t in m.group("lhs").split(",")]
+                for t in targets:
+                    assigns.setdefault(t, []).append((n, _squash(m.group("rhs")) if len(targets) == 1 else "<multi-target>"))
+        for n in range(d.body_line, d.end_line + 1):
+            m = stmt.match(src.code[n - 1])
+            if m is None or m.group("name") not in callees:
+                continue
+            callee = m.group("name")
+            formals, ranges = callees[callee]
+            args = [a.strip() for a in parenthesized_list(src.code[n - 1], m.end() - 1)]
+            if len(args) != len(formals):
+                add(n, f"the call of `{callee}` has {len(args)} arguments for {len(formals)} formals: the range at an offset it passes cannot be read (record 0065 item 8)")
+                continue
+            found: list[tuple[str, str, str, int]] = []
+            for pos, k, cnt in ranges:
+                a = args[pos]
+                if re.fullmatch(IDENT, a) is None:
+                    add(n, f"the call of `{callee}` passes `{a}` as the base of a range at an offset: the lint reads a variable there (record 0065 item 8)")
+                    continue
+                exps: list[str] = []
+                compound_k = False
+                for what, text in (("offset", k), ("count", cnt)):
+                    if re.fullmatch(r"[0-9]+", text):
+                        exps.append(text)
+                    elif text in formals:
+                        exps.append(_squash(args[formals.index(text)]))
+                    elif what == "offset" and (sub := _offset_k_substitute(text, formals, args)) is not None:
+                        # question 540, item 1: a K that is an Int expression of the callee's formals and literals (`(b ? 1 : 0)`, `2 - 1`): the bound local's
+                        # right side is that expression with the actuals put for the formals, as text (the temporary's-own-value allowance of the one-name K stays
+                        # with the one-name K: a K with a name whose actual is a temporary is refused as not read)
+                        exps.append(sub)
+                        compound_k = True
+                    else:
+                        add(n, f"the call of `{callee}` passes a range whose {what} `{text}` is not a literal or a formal of the callee: not read (record 0065 item 8)")
+                        break
+                if len(exps) != 2:
+                    continue
+                shape_re = _offset_call_shape_re(a)
+                shape = None
+                for q in range(n - 1, d.body_line, -1):
+                    sm = shape_re.fullmatch(" ".join(src.code[q - 1].split()))
+                    if sm is not None:
+                        shape = (q, sm.group("t"), sm.group("n"))
+                        break
+                if shape is None:
+                    add(n, f"the call of `{callee}` passes `{a}` as a range at an offset and no shape row `0 <= T`, `0 <= N`, "
+                           f"`((offset_of({a}) + T) + N) <= len(block_of({a}))` precedes it (record 0065 item 8)")
+                    continue
+                q, t, cn = shape
+                for local, want, what in ((t, exps[0], "offset"), (cn, exps[1], "count")):
+                    hits = assigns.get(local, [])
+                    if local == want:
+                        continue
+                    # the actual may itself be a temporary of the call (`t := 2`, passed as `t`): the local holds the temporary's own value expression too
+                    wants = {want} | ({assigns[want][0][1]} if len(assigns.get(want, [])) == 1 and not (compound_k and what == "offset") else set())
+                    if len(hits) != 1 or hits[0][0] >= q or hits[0][1] not in wants:
+                        add(q, f"the range's {what} local `{local}` is not assigned once, before its shape row, the call's `{want}` ({what} of `{callee}`): it is "
+                               f"{', '.join(f'`{h[1]}` at line {h[0]}' for h in hits) or 'never assigned'} (record 0065 item 8)")
+                found.append((a, t, cn, q))
+            seen: set[tuple[str, str, str]] = set()
+            for a, t, cn, q in found:
+                if (a, t, cn) in seen:
+                    continue
+                seen.add((a, t, cn))
+                bare = re.compile(rf"offset_of\({re.escape(a)}\)(?! \+ {re.escape(t)}(?![\w$']))")
+                interval = f"(((offset_of({a}) + {t}) <= k) && (k < ((offset_of({a}) + {t}) + {cn})))"
+                wf = f"(({a} == null) || ((({a} == loc(block_of({a}), offset_of({a}))) && (0 <= offset_of({a}))) && (offset_of({a}) <= len(block_of({a})))))"
+                for w in range(q, n):
+                    line = " ".join(src.code[w - 1].split())
+                    if w == q:
+                        line = line.replace(wf, "").replace(f"(offset_of({a}) < len(block_of({a})))", "")
+                    if bare.search(line):
+                        add(w, f"`offset_of({a})` without the call's offset `{t}` between the shape row (line {q}) and the call: every bound, sum, amount and "
+                               f"separation row of the range reads `offset_of({a}) + {t}` (record 0065 item 8)")
+                    head = line.split("==>")[0]
+                    if line.startswith("assert forall") and f"loc(block_of({a}), k)" in head:
+                        if interval not in head:
+                            add(w, f"a quantified row over `{a}` does not run over `{interval}`: the offset and the count of the call's range (record 0065 item 8)")
+                        for b, tb, cb, _qb in found:
+                            if b != a and f"block_of({b}) == block_of({a})" in line:
+                                wanted = f"((offset_of({b}) + {tb}) <= k)) && (k < ((offset_of({b}) + {tb}) + {cb}))"
+                                if wanted not in line:
+                                    add(w, f"the sum form of the range of `{b}` over the rows of `{a}` does not hold its interval `{wanted}` (record 0065 item 8)")
+
+
+def _equalities(line: str) -> list[tuple[str, str, int, int]]:
+    """[(S, T, start, end)] of every `(block_of(S) == block_of(T))` of the normalized `line`, T a variable and S any text (a variable or a `loc(...)`
+    term); `start` is the index of its `(` and `end` the one after its `)`."""
+    out: list[tuple[str, str, int, int]] = []
+    pos = 0
+    while True:
+        i = line.find("(block_of(", pos)
+        if i < 0:
+            return out
+        pos = i + 1
+        j = i + len("(block_of(")
+        depth = 1
+        while j < len(line) and depth:
+            depth += {"(": 1, ")": -1}.get(line[j], 0)
+            j += 1
+        if depth:
+            continue
+        m = re.match(rf" == block_of\((?P<t>{IDENT})\)\)", line[j:])
+        if m is not None:
+            out.append((line[i + len("(block_of("):j - 1], m.group("t"), i, j + m.end()))
+
+
+def _offset_loop_ranges(src: Source, d: Decl) -> dict[str, dict[tuple[str, str], str]]:
+    """Record 0065 items 8 and 25 (Part C), the body of a function whose `requires` holds a range atom at an offset: {X: {(K, N)}} for the formals X that
+    carry one (the rows `_offset_row_facts` reads: K not zero), K and N squashed and unwrapped, as the rows' bounds are."""
+    formals = [m.group("name") for f in method_formals(src, d) if (m := re.match(rf"^\s*(?P<name>{IDENT})\s*:", f))]
+    rows, _plain = _offset_row_facts(src, d)
+    out: dict[str, dict[tuple[str, str], str]] = {}
+    for r in rows:
+        if r["kind"] == "requires" and r["off"] not in (None, "0") and r["x"] in formals:
+            # (K, N) -> K as the row writes it (squashed, NOT unwrapped): the body's shape lines and tests spell a K that is not one token with its parentheses
+            out.setdefault(r["x"], {}).setdefault((r["off"], r["count"]), r["off_raw"])
+    return out
+
+
+def _offset_loop_ranges_text(ranges: dict[tuple[str, str], str] | set[tuple[str, str]]) -> str:
+    return ", ".join(f"K = `{k}`, N = `{c}`" for k, c in sorted(ranges))
+
+
+_APPLICATION_COUNT = r"(?:[0-9]+|[A-Za-z_$][\w$']*)"
+
+
+def _application_rows_removed(line: str, rest: str, x: str, ranges: dict[tuple[str, str], str]) -> str:
+    """Question 540, item 2: `rest` (the text of `line` that L3 and L4 read) without the rows of a `pure` application over X at offset zero, BELOW the
+    atom of X (the application's interval `[offset_of(X), offset_of(X) + M)` against the holder's `[offset_of(X) + K, (offset_of(X) + K) + N)`), as the lowering
+    writes them and only with the atom's own K and N (the `requires`' text: a changed K or N is not recognised, and the bare `offset_of(X)` stays refused):
+    (F) the frame row `(((block_of(X) == block_of(X)) && ((offset_of(X) + K) <= offset_of(X))) && ((offset_of(X) + M) <= ((offset_of(X) + K) + N)))`;
+    (S) the application's own shape row `((offset_of(X) + M) <= len(block_of(X)))` when the frame row of the same M follows it (`... ) && FRAME`);
+    (C) the same shape row as the CONCLUSION of an `assert PRIOR ==> ((offset_of(X) + M) <= len(block_of(X)))` whose PRIOR holds the atom's own shape row
+    `(((offset_of(X) + K) + N) <= len(block_of(X)))` (a shape row that dropped K, stated where the atom's own is not, is refused as before).
+    M is a name or a literal."""
+    ex = re.escape(x)
+
+    def frame(m: str, e_kr: str, e_c: str) -> str:
+        return (rf"\(\(\(block_of\({ex}\) == block_of\({ex}\)\) && \(\(offset_of\({ex}\) \+ {e_kr}\) <= offset_of\({ex}\)\)\) && "
+                rf"\(\(offset_of\({ex}\) \+ {m}\) <= \(\(offset_of\({ex}\) \+ {e_kr}\) \+ {e_c}\)\)\)")
+
+    for (_k, c), kr in ranges.items():
+        e_kr, e_c = re.escape(kr), re.escape(c)
+        shape = rf"\(\(offset_of\({ex}\) \+ (?P<m>{_APPLICATION_COUNT})\) <= len\(block_of\({ex}\)\)\)\) && "
+        rest = re.sub(shape + frame("(?P=m)", e_kr, e_c), "", rest)
+        rest = re.sub(frame(_APPLICATION_COUNT, e_kr, e_c), "", rest)
+    stmt = QUANT_STMT_RE.match(line)
+    if stmt is not None and stmt.group("kw") == "assert":
+        parts = _split_top(stmt.group("rest"), "==>")
+        if len(parts) == 2:
+            conclusion = _strip_wrap(parts[1])
+            if re.fullmatch(rf"\(offset_of\({ex}\) \+ {_APPLICATION_COUNT}\) <= len\(block_of\({ex}\)\)", conclusion) is not None:
+                own = [f"(((offset_of({x}) + {kr}) + {c}) <= len(block_of({x})))" for (_k, c), kr in ranges.items()]
+                if any(o in parts[0] for o in own) and rest.rstrip().endswith(parts[1].strip()):
+                    rest = rest.rstrip()[:-len(parts[1].strip())]
+    return rest
+
+
+def lint_offset_loops(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Record 0065 items 8 and 25 (Part C of M4.5e2), the BODY of a function whose `requires` holds a range atom at an offset (`owns_range(p + k, n)`,
+    `reads_range(p + k, n)`): the entry rows, the loop's invariant conjuncts, its back-edge rows and the rows after the loop all read the range of
+    the formal X as `offset_of(X) + K` ... `(offset_of(X) + K) + N`, at its entry values (the formal is never assigned).  The rule engages only for
+    such a function (a function whose ranges are all at offset zero is never judged here: the zero form's rules are untouched, question 505) and
+    reads, per range (X, K, N) of the `requires`, the lines of the body:
+    (L1) every quantified `invariant` or `assert` row over X (guarded; a leaf row of a range over structures too) runs over exactly
+    `((offset_of(X) + K) <= k) && (k < ((offset_of(X) + K) + N))`: a bound that dropped the offset, two bounds at different offsets or counts, and
+    an entry row and a back-edge row that differ are each refused (the invariant's conjuncts, the marked rows and the rows of the return alike);
+    (L2) every test that a pointer lies in X's range (`((block_of(R) == block_of(X)) && (LO <= offset_of(R))) && (offset_of(R) < HI)`: a cell place's
+    guard, a read's interval frame) and every sum form of X's interval inside another row's amount (`((block_of(X) == block_of(Y)) && (LO <= k)) &&
+    (k < HI)`) holds that interval;
+    (L3) a shape line `E <= len(block_of(X))` has `((offset_of(X) + K) + N)` on its left (or is the well-formedness conjunct);
+    (L4) `offset_of(X)` stands only in the well-formedness conjuncts of X or as `offset_of(X) + <an expression>` (an access or a bound), never bare.
+    L2 reads the function's own `requires`/`ensures` lines too, and the whole body of its `<f>__wf` method (the same formals) reads L1 to L4.
+    It does NOT read: amounts, guards and kept flags (their own rules), that every row of a group is there (a dropped row), which loop a row stands
+    in, the rows over a pointer that is not a formal of the function (a local's range, a walking pointer: Part D's), nor `requires`/`ensures` (P1 to P3)."""
+    ranges_of: dict[str, dict[str, dict[tuple[str, str], str]]] = {}
+    for d in decls:
+        if d.kind == "method" and d.has_body and (g := _offset_loop_ranges(src, d)):
+            ranges_of[d.name] = g
+    for d in decls:
+        if d.kind != "method" or not d.has_body:
+            continue
+        # a `<f>__wf` method is the well-formedness check of the contract of `<f>`: its formals are the same, and it states the contract's own rows and tests
+        gate = ranges_of.get(d.name) or (ranges_of.get(d.name[:-4]) if d.name.endswith("__wf") else None)
+        if not gate:
+            continue
+        wfs = {x: f"(({x} == null) || ((({x} == loc(block_of({x}), offset_of({x}))) && (0 <= offset_of({x}))) && (offset_of({x}) <= len(block_of({x})))))" for x in gate}
+        lens_re = {x: re.compile(rf"\(\({re.escape(x)} != null\) && \(offset_of\({re.escape(x)}\) < len\(block_of\({re.escape(x)}\)\)\)\)") for x in gate}
+        # the header's `requires` and `ensures` hold the frames of a read and the sum forms too (their quantified rows and shape lines are P1 to P3's)
+        header = range(d.line, d.body_line) if d.name in ranges_of else range(0)
+        for n in [*header, *range(d.body_line, d.end_line + 1)]:
+            line = " ".join(src.code[n - 1].split())
+            if not line or "offset_of(" not in line:
+                continue
+            in_body = n >= d.body_line
+            stmt = QUANT_STMT_RE.match(line)
+            # L1: the bounds of a quantified row over a range atom's formal
+            if in_body and stmt is not None and stmt.group("kw") in ("assert", "invariant") and FORALL_RE.search(line):
+                _guard, qt = split_guard(stmt.group("rest"))
+                q = (parse_range_quantifier_full(qt) or parse_leaf_row(qt)) if qt is not None else None
+                bm = BLOCK_BASE_RE.match(_squash(q[1])) if q is not None else None
+                x = bm.group(1) if bm is not None else None
+                if x in gate:
+                    low, high = _squash(_strip_wrap(q[4])), _squash(_strip_wrap(q[5]))
+                    prefix = f"offset_of({x})+"
+                    good = False
+                    if low.startswith(prefix) and high.startswith(f"({low})+"):
+                        pair = (_squash(_strip_wrap(low[len(prefix):])), _squash(_strip_wrap(high[len(low) + 3:])))
+                        good = pair in gate[x]
+                    if not good:
+                        add(n, f"a quantified row over `{x}` in the body of a function whose range atom is at an offset does not run over "
+                               f"`((offset_of({x}) + K) <= k) && (k < ((offset_of({x}) + K) + N))` of the `requires` ({_offset_loop_ranges_text(gate[x])}): "
+                               "the loop's place, its entry and back-edge rows and the rows of the return read the atom's own bounds (record 0065 item 8)")
+            # L2: a test that a pointer lies in X's range, and a sum form of X's interval
+            for s, t, _start, end in _equalities(line):
+                tail = _squash(line[end:])
+                if t in gate and re.match(rf"^&&\(.*?<=offset_of\({re.escape(_squash(s))}\)\)\)&&\(offset_of\({re.escape(_squash(s))}\)<", tail):
+                    ss = _squash(s)
+                    if not any(tail.startswith(f"&&((offset_of({t})+{kr})<=offset_of({ss})))&&(offset_of({ss})<((offset_of({t})+{kr})+{c}))") for (k, c), kr in gate[t].items()):
+                        add(n, f"the test that `{s}` lies in the range of `{t}` does not hold its interval "
+                               f"`((offset_of({t}) + K) <= offset_of(..)) && (offset_of(..) < ((offset_of({t}) + K) + N))` of the `requires` ({_offset_loop_ranges_text(gate[t])}) "
+                               "(record 0065 item 8)")
+                if s in gate and re.match(r"^&&\(.*?<=k\)\)&&\(k<", tail):
+                    if not any(tail.startswith(f"&&((offset_of({s})+{kr})<=k))&&(k<((offset_of({s})+{kr})+{c}))") for (k, c), kr in gate[s].items()):
+                        add(n, f"the sum form of the range of `{s}` over the rows of `{t}` does not hold its interval "
+                               f"`((offset_of({s}) + K) <= k) && (k < ((offset_of({s}) + K) + N))` of the `requires` ({_offset_loop_ranges_text(gate[s])}) (record 0065 item 8)")
+            # L3 and L4: the shape lines and every other occurrence of `offset_of(X)`
+            for x, ranges in (gate.items() if in_body else ()):
+                rest = _application_rows_removed(line, lens_re[x].sub("", line.replace(wfs[x], "")), x, ranges)
+                for m in re.finditer(rf"(?P<pre>[^<>=!]*?)<= len\(block_of\({re.escape(x)}\)\)", rest):
+                    pre = _squash(m.group("pre"))
+                    if pre.endswith(f"(offset_of({x})"):
+                        continue
+                    if not any(pre.endswith(f"((offset_of({x})+{kr})+{c})") for (_k, c), kr in ranges.items()):
+                        add(n, f"a shape line `... <= len(block_of({x}))` whose left side is not `((offset_of({x}) + K) + N)` of the `requires` "
+                               f"({_offset_loop_ranges_text(ranges)}) (record 0065 item 8)")
+                # a quantifier's own binder `q<j>` (declared by the line's `forall q<j>`): `(q<j> - offset_of(X))` is the element's index relative to X (the
+                # lowering writes it for a quantified clause over `X + c`, question 543's family): an index, not a bound of the atom (audit M4.5e2 session 3)
+                for binder in set(re.findall(r"(?<![\w$'])forall\s+(q[0-9]+)\s*:", line)):
+                    rest = rest.replace(f"({binder} - offset_of({x}))", "")
+                if re.search(rf"offset_of\({re.escape(x)}\)(?! \+ )", rest) is not None:
+                    add(n, f"`offset_of({x})` stands bare in the body of a function whose range atom of `{x}` is at an offset: the range is read as "
+                           f"`offset_of({x}) + K` (record 0065 item 8)")
+
+
 def range_atom_row_problem(kw: str, guard: str | None, q, perm_formals: set[str],
                            bound: Callable[[str], tuple[set[int], str] | None] | None = None) -> str | None:
     """Decision 0060 item 16: why the quantified `requires`, `ensures` or pure `assert` row `q` (under `guard`) is not one of the rows
@@ -7755,6 +8278,11 @@ def range_atom_row_problem(kw: str, guard: str | None, q, perm_formals: set[str]
             return why
         if not re.fullmatch(r"[0-9]+", high) or int(high) not in counts:
             return f"the count {high} of the rows over the bound local `{x}` is not the `len(...) == N` its block's facts state ({', '.join(map(str, sorted(counts)))})"
+    elif low.startswith(f"offset_of({x})+"):
+        # record 0065 item 8 (Part C): the second production, a range atom based at `p + k`; the zero form's branch below is untouched
+        why = _offset_range_bounds_problem(x, k, low, high)
+        if why is not None:
+            return why
     elif low != f"offset_of({x})":
         return f"the range does not start at `offset_of({x})`"
     else:
@@ -8452,6 +8980,77 @@ def quantifier_problem(q, ghosts: frozenset[str] | None) -> str | None:
                 "(`lo_T <= (q0 - offset_of(X)) && (q0 - offset_of(X)) <= hi_T`; without it the quantifier ranges over values no `i` has)")
     if computed_loc_problem(body, names, ghosts or frozenset()):
         return "the body holds a computed `loc` term over a binder (`loc(block_of(X), q0 + 1)`: T1's form, whose instances never end; use a binder per class)"
+    return quantifier_tie_problem(binders, triggers, body, ghosts)
+
+
+def quantifier_tie_problem(binders: list[tuple[str, str]], triggers: list[list[str]], body: str, ghosts: frozenset[str] | None) -> str | None:
+    """Record 0065 items 10 and 25 (M4.5e2's Part C, P5): the first binder's index expression and the tie of the other classes' slots to it.  Read from the text of a quantifier
+    of a method's own clauses (`forall q0[, q1 ...] :: { loc(block_of(X0), q0)[, loc(block_of(X1), q1)] } ANTECEDENT ==> BODY`):
+    * the INDEX `E` of the first binder is the subject of the antecedent's type range (`lo <= E && E <= hi`) and is `(q0 - offset_of(X0))`, or `((q0 - offset_of(X0)) - c)` / `+ c`
+      (c a literal), over the root X0 of the binder's own trigger term; no other spelling of `q0 - offset_of(X)` stands in the clause (the bounds and the tie hold `E` itself: a bound
+      that lost or changed the constant leaves a bare `(q0 - offset_of(X))` behind);
+    * each other binder `qj` has exactly ONE tie in the antecedent, `qj == offset_of(Xj) + E` with an optional `+ c`, Xj the root of ITS trigger term.
+    What no clause can state: the constant `c` of a class or its argument's offset (it stands in no other place of the clause), and `E` changed the same way everywhere (the user's
+    `a[i + c]`); a tie whose constant is changed with the index kept is not read (`test_listed_admission_*`)."""
+    names = [n for n, _ in binders]
+    roots: dict[str, list[str]] = {}
+    for tset in triggers:
+        for term in tset:
+            m = re.fullmatch(rf"loc\(\s*block_of\(\s*({IDENT})\s*\)\s*,\s*({IDENT})\s*\)", term) if ghosts is None else re.fullmatch(rf"({IDENT})\(\s*({IDENT})\s*\)", term)
+            if m is not None:
+                roots.setdefault(m.group(2), []).append(m.group(1))
+
+    def over(name: str, x: str) -> bool:
+        """Whether `x` is the root of the binder's own trigger term: the variable of `loc(block_of(X), q)`, or, in an `f__wf` method, the formal a ghost function `hvq_<method>__<X>_<state>` of the term names."""
+        if ghosts is None:
+            return roots[name][0] == x
+        return any(g.endswith(f"__{x}_pre") or g.endswith(f"__{x}_post") for g in roots[name])
+
+    if len(roots) != len(names):
+        return None
+    b0 = names[0]
+    parts = _split_top(body, "==>")
+    if len(parts) < 2:
+        return None
+    try:
+        conj = [_squash(c) for c in _flatten_and(parts[0])]
+    except ValueError:
+        return None
+    index_re = rf"\(\({re.escape(b0)}-offset_of\(({IDENT})\)\)[-+][0-9]+\)|\({re.escape(b0)}-offset_of\(({IDENT})\)\)"
+    iv = None
+    for lo_text, hi_text in zip(conj, conj[1:]):
+        lo = re.fullmatch(r"\(?(-?[0-9]+)\)?<=(.+)", lo_text)
+        hi = re.fullmatch(r"(.+)<=\(?(-?[0-9]+)\)?", hi_text)
+        if lo and hi and lo.group(2) == hi.group(1) and (int(lo.group(1)), int(hi.group(2))) in VIEW_STANDARD_RANGES \
+                and re.search(rf"(?<![\w$']){re.escape(b0)}(?![\w$'])", lo.group(2)):
+            iv = lo.group(2)
+            break
+    m = None if iv is None else re.fullmatch(index_re, iv)
+    if m is None:
+        return None  # the subject of the type range is not an index of this binder: not judged (a loop view's rows over another expression)
+    root = m.group(1) or m.group(2)
+    if not over(b0, root):
+        return f"the index `{iv}` is over `{root}`, which is not the root of the trigger term of `{b0}` (`{roots[b0][0]}`; record 0065 item 10)"
+    outside = _squash(body).replace(iv, "")
+    if re.search(rf"(?<![\w$']){re.escape(b0)}-offset_of\(", outside) is not None:
+        return (f"the index of `{b0}` is `{iv}` in the type range and `{b0} - offset_of(...)` stands in the clause in another spelling (the offset of the base and the class's constant are "
+                f"the same text in the type range, the bounds and the tie; record 0065 item 10)")
+    for name in names[1:]:
+        ties = [c for c in conj if re.match(rf"\(*{re.escape(name)}==", c)]
+        if len(ties) != 1:
+            return (f"`{name}` has {len(ties)} ties in the antecedent: each class after the first is tied to the first by exactly one `{name} == offset_of(X) + <index of {b0}>[ + c]` "
+                    f"(without it the clause ranges over slots no index names; record 0065 item 10)")
+        rhs = ties[0].split("==", 1)[1]
+        while rhs.startswith("(") and _strip_wrap(rhs) != rhs:
+            rhs = _strip_wrap(rhs)
+        const = r"(?:-?[0-9]+|\(-?[0-9]+\))"
+        ivx = re.escape(iv)
+        tm = re.fullmatch(rf"offset_of\(({IDENT})\)\+{ivx}(?:\+{const})?", rhs) or re.fullmatch(rf"\(offset_of\(({IDENT})\)\+{ivx}\)\+{const}", rhs)
+        if tm is None:
+            return (f"the tie of `{name}` is `{name} == {rhs}`: expected `offset_of(X) + {iv}` with an optional `+ c` (the first class's index `{iv}` as the type range spells it; "
+                    f"record 0065 item 10)")
+        if not over(name, tm.group(1)):
+            return f"the tie of `{name}` is over `{tm.group(1)}`, which is not the root of the trigger term of `{name}` (`{roots[name][0]}`; record 0065 item 10)"
     return None
 
 
@@ -8623,6 +9222,7 @@ class RangeAtom:
     amount: str | None
     count: str | None  # normalized count of a range
     guard: str | None
+    offset: str = "0"  # K of a range based at `offset_of(X) + K` (squashed, as the row writes it), "0" for the zero form (the only form in `WfContext.atoms`)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -8650,6 +9250,7 @@ class WfContext:
     atoms: list[RangeAtom]
     method: str = ""  # the `__wf` method's own name without `__wf`: ghost functions are named `hvq_<method>__<formal>_<state>`
     pfs: dict[str, PfInfo] = dataclasses.field(default_factory=dict)  # the `pf_` functions of the file (decision 0062 item 12)
+    offset_atoms: list[RangeAtom] = dataclasses.field(default_factory=list)  # the range atoms of the method at an offset (record 0065 item 8): read ONLY by the two keep-fact rules
 
     @property
     def names(self) -> frozenset[str]:
@@ -8713,6 +9314,35 @@ def method_atoms(src: Source, d: Decl) -> list[RangeAtom]:
                 if cell.group(3) is None or cell.group(3) in perm_formals or (d.kind == "function" and cell.group(3) == "wildcard"):  # an owns(*p) atom has no amount
                     out.append(RangeAtom(clause, "cell", cell.group(1), cell.group(2), cell.group(3), None,
                                          norm_viper(parts[0]) if len(parts) > 1 else None))
+    return out
+
+
+def method_offset_atoms(src: Source, d: Decl) -> list[RangeAtom]:
+    """The range atoms of method `d` based at an offset (record 0065 item 8): `acc(loc(block_of(X), k).v_T[, amt])` over `(offset_of(X) + K) <= k < ((offset_of(X) + K) + N)`
+    with K and N as `_offset_range_bounds_problem` reads them.  They are NOT in `method_atoms`'s list: no rule but the two keep-fact rules (`hva_fact_problem` (iii) and
+    `wf_fact_verdict` (d)) knows an atom at an offset, so no other rule is widened by them."""
+    perm_formals = {m.group("name") for f in method_formals(src, d) if (m := PERM_FORMAL_RE.match(f))}
+    out: list[RangeAtom] = []
+    for lineno in range(d.line, d.end_line + 1):
+        m = QUANT_STMT_RE.match(src.code[lineno - 1])
+        if m is None or m.group("kw") not in ("requires", "ensures"):
+            continue
+        guard, body = split_guard(m.group("rest"))
+        q = parse_range_quantifier_full(body) if body is not None else None
+        if q is None or q[2]:
+            continue
+        k, b, _extra, cons, lo, hi = q
+        acc = _range_acc(cons, k, b)
+        bm = BLOCK_BASE_RE.match(_squash(b))
+        if acc is None or bm is None or not acc[0].startswith("v_"):
+            continue
+        x = bm.group(1)
+        low, high = _squash(_strip_wrap(lo)), _squash(_strip_wrap(hi))
+        if not low.startswith(f"offset_of({x})+") or _offset_range_bounds_problem(x, k, low, high) is not None:
+            continue
+        amount = acc[1].strip() if acc[1] is not None else None
+        if amount is None or amount in perm_formals or (d.kind == "function" and amount == "wildcard"):
+            out.append(RangeAtom(m.group("kw"), "range", x, acc[0], amount, high[len(f"({low})+"):], None if guard is None else norm_viper(guard), low[len(f"offset_of({x})+"):]))
     return out
 
 
@@ -8781,6 +9411,25 @@ def _type_range_problem(field: str, ret: str, ghost: str, s: str, qbody: str) ->
     return f"the range of the element type `{t}` of the application (not another type's, not a narrower one)"
 
 
+def _keep_offset_interval(p: str, s: str, antecedent: str) -> tuple[str, str] | None:
+    """(K, N) of a keep fact's antecedent `(offset_of(p) + K) <= s && s < ((offset_of(p) + K) + N)` (record 0065 item 8) with K and N as the range rows' bounds
+    read them (`_offset_range_bounds_problem`: K not zero, not negative, over parameters and constants; the upper bound repeats K), else None."""
+    try:
+        conj = [_squash(_strip_wrap(x)) for x in _flatten_and(antecedent)]
+    except ValueError:
+        return None
+    if len(conj) != 2:
+        return None
+    lo = _split_top(conj[0], "<=")
+    hi = _split_top(conj[1], "<")
+    if len(lo) != 2 or len(hi) != 2 or _squash(_strip_wrap(lo[1])) != s or _squash(_strip_wrap(hi[0])) != s:
+        return None
+    low, high = _squash(_strip_wrap(lo[0])), _squash(_strip_wrap(hi[1]))
+    if not low.startswith(f"offset_of({p})+") or _offset_range_bounds_problem(p, s, low, high) is not None:
+        return None
+    return low[len(f"offset_of({p})+"):], high[len(f"({low})+"):]
+
+
 def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
     """Why the `requires` of an `f__wf` method that holds a ghost application or a user binder is none of item 7's assumed facts, or None.
     Each fact is checked against the method's own atoms (record 0061 item 11, audit round 1 B2): a false fact is a vacuous prior or a wrong pass."""
@@ -8823,8 +9472,10 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
                 return f"`{p}` has no place atom in the method's contract: a read of `{p}` under a binder needs one"
             idx = m.group(2)
             if idx != f"offset_of({p})":
-                if not idx.startswith(f"offset_of({p})+"):
-                    return f"an application at a scalar ghost's slot is `hvq_{p}_{st}(offset_of({p}) + e)`"
+                # the slot below the pointer is `offset_of(p) - e` on purpose (record 0065 item 7: the element read `*(p - i)` is
+                # never a negated index); the rest of the branch reads `e` as before
+                if not idx.startswith((f"offset_of({p})+", f"offset_of({p})-")):
+                    return f"an application at a scalar ghost's slot is `hvq_{p}_{st}(offset_of({p}) + e)` or `(offset_of({p}) - e)`"
                 e = idx[len(f"offset_of({p})+"):]
                 if not _heap_free(e) or QUANT_FORBIDDEN_RE.search(e) or any(w not in ctx.formals for w in re.findall(rf"(?<![\w$']){IDENT}", e)
                                                                            if not w[0].isdigit()):
@@ -8898,11 +9549,14 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
             ante = [norm_viper(x) for x in _flatten_and(parts[0])]
         except ValueError:
             return "the antecedent is `offset_of(p) <= s && s < offset_of(p) + n`"
-        if len(ante) != 2 or ante[0] != f"offset_of({p})<={s}" or not ante[1].startswith(f"{s}<offset_of({p})+"):
+        interval = _keep_offset_interval(p, s, parts[0]) if len(ante) == 2 and ante[0] != f"offset_of({p})<={s}" else None
+        if interval is None and (len(ante) != 2 or ante[0] != f"offset_of({p})<={s}" or not ante[1].startswith(f"{s}<offset_of({p})+")):
             return "the antecedent is `offset_of(p) <= s && s < offset_of(p) + n`"
-        count = ante[1][len(f"{s}<offset_of({p})+"):]
-        reads = [x for x in ctx.atoms if x.formal == p and x.kind == "range" and x.clause == "requires" and x.amount is not None]
-        partners = [x for x in ctx.atoms if x.formal == p and x.kind == "range" and x.clause == "ensures" and x.amount is not None]
+        # the zero form reads `offset_of(p) <= s < offset_of(p) + n` of an atom with no offset; a fact at an offset reads `(offset_of(p) + K) <= s < ((offset_of(p) + K) + n)`
+        # of an atom at THAT K and that n (record 0065 item 8)
+        offset, count = ("0", ante[1][len(f"{s}<offset_of({p})+"):]) if interval is None else interval
+        reads = [x for x in [*ctx.atoms, *ctx.offset_atoms] if x.formal == p and x.kind == "range" and x.clause == "requires" and x.amount is not None and x.offset == offset]
+        partners = [x for x in [*ctx.atoms, *ctx.offset_atoms] if x.formal == p and x.kind == "range" and x.clause == "ensures" and x.amount is not None and x.offset == offset]
         for r in reads:
             for e in partners:
                 if (r.field, r.amount, r.count) == (e.field, e.amount, e.count) and count == r.count \
@@ -9218,19 +9872,23 @@ def loop_clause_scopes(src: Source, d: Decl) -> dict[int, frozenset[str]]:
     return out
 
 
-def _reads_as_markers(norm_text: str, accept: Callable[[str, str], bool], cross: bool = False) -> str:
+def _reads_as_markers(norm_text: str, accept: Callable[[str, str], bool], cross: bool = False, exprs: bool = False) -> str:
     """The normalized text with each read `(membership ? loc(block_of(p), q<j>).v_<t> : 0)` whose membership is an interval `[r, r + count)` that
     `accept(r, count)` allows replaced by the marker `@rd(p,q<j>)`.  `r` is `p` in a contract (the read pointer's own interval); with `cross`, as in a
     loop's `invariant` line, it may be another pointer (a site atom's, the method's formal `p_a` while the read names the loop's variable `v_a`):
-    the membership test is about the cell's block and offset, so the read is of a cell that atom holds either way."""
+    the membership test is about the cell's block and offset, so the read is of a cell that atom holds either way.  With `exprs` (a call's `assert` row, whose
+    membership names the callee's atom at the call's actual arguments: question 543's second-pointer family) the interval's pointer may also be the address
+    `loc(block_of(X), offset_of(X) + K)` of an argument, written out."""
     def site(m: re.Match) -> str:
         return f"@rd({m.group(1)},{m.group(2)})" if accept(m.group(3), norm_viper(m.group(4))) and (cross or m.group(1) == m.group(3)) else m.group(0)
 
-    return re.sub(rf"block_of\(loc\(block_of\(({IDENT})\),(q[0-9]+)\)\)==block_of\(({IDENT})\)&&offset_of\(\3\)<=offset_of\(loc\(block_of\(\1\),\2\)\)"
+    member = rf"{IDENT}|loc\(block_of\({IDENT}\),offset_of\({IDENT}\)\+[0-9]+\)" if exprs else IDENT
+    return re.sub(rf"block_of\(loc\(block_of\(({IDENT})\),(q[0-9]+)\)\)==block_of\(({member})\)&&offset_of\(\3\)<=offset_of\(loc\(block_of\(\1\),\2\)\)"
                   rf"&&offset_of\(loc\(block_of\(\1\),\2\)\)<offset_of\(\3\)\+([^?]+?)\?loc\(block_of\(\1\),\2\)\.v_[\w$']+:0", site, norm_text)
 
 
-def app_guard_quantifier_problem(code: str, scope: str, pfs: dict[str, PfInfo], site_counts: dict[str, set[str]], cross: bool = False) -> str | None:
+def app_guard_quantifier_problem(code: str, scope: str, pfs: dict[str, PfInfo], site_counts: dict[str, set[str]], cross: bool = False,
+                                 exprs: bool = False) -> str | None:
     """Decision 0062 items 7 and 12 (cut 2): a line holds a user quantifier (`forall q<j>`) only as a parenthesized conjunct of the guard of an application
     (in a `pf_` body, a method's `requires` or `ensures`, a call's or a return's `assert` row, a loop's `invariant` line: with `cross`, whose
     reads may name another pointer than the site atom whose interval is their membership), and then it is the quantified `requires` clause of an applied
@@ -9267,7 +9925,7 @@ def app_guard_quantifier_problem(code: str, scope: str, pfs: dict[str, PfInfo], 
                 break
         if end < 0:
             return "a quantifier of an application's guard is not closed on its line"
-        got = _reads_as_markers(norm_viper(code[m.start():end]), lambda p, c: c in allowed.get(p, set()), cross)
+        got = _reads_as_markers(norm_viper(code[m.start():end]), lambda p, c: c in allowed.get(p, set()), cross, exprs)
         if got not in expected:
             return ("a quantifier of a line is the quantified clause of the `requires` of a function applied there, at that application's "
                     "arguments, its element reads over the interval of the callee at the arguments or of an atom of the site (the guard of the "
@@ -9283,6 +9941,42 @@ def pf_body_quantifier_problem(src: Source, d: Decl, pfs: dict[str, PfInfo], cod
     for pname, cnt, _f in (own.atoms if own is not None else ()):
         site.setdefault(pname, set()).add(cnt)
     return app_guard_quantifier_problem(code, body, pfs, site)
+
+
+def call_row_site_counts(src: Source, d: Decl, lineno: int, decls: list[Decl]) -> dict[str, set[str]]:
+    """The atoms of the CALLEE of the next call statement after the `assert` row at `lineno` in the body of `d`, at the call's actual arguments: by the
+    pointer's text (an argument's single assignment from the body, `t__4 := loc(block_of(v_a__0), offset_of(v_a__0) + 0)`, put for the temporary) the counts
+    of the callee's `requires` range atoms of that formal, each count with the actuals put for the formals (a temporary's single assignment, `t__5 := 4`).
+    The row restates the callee's `requires` at the arguments' own expressions, so a read it makes is of the callee's atom there (the zero form's
+    `block_of(p_p__0)` membership of a method's own atom is the site's; this is the same at a call).  Empty when no method is called after the row."""
+    methods = {x.name: x for x in decls if x.kind == "method"}
+    stmt = CallStatement()
+    for n in range(lineno + 1, d.end_line + 1):
+        m = stmt.match(src.code[n - 1])
+        if m is None or m.group("name") not in methods:
+            continue
+        callee = methods[m.group("name")]
+        formals = [fm.group("name") for f in method_formals(src, callee) if (fm := re.match(rf"^\s*(?P<name>{IDENT})\s*:", f))]
+        args = [a.strip() for a in parenthesized_list(src.code[n - 1], m.end() - 1)]
+        if len(args) != len(formals):
+            return {}
+        defs: dict[str, list[str]] = {}
+        for k in range(d.body_line, n):
+            am = LOCAL_ASSIGN_RE.match(src.code[k - 1])
+            if am is not None:
+                for t in am.group("lhs").split(","):
+                    defs.setdefault(t.strip(), []).append(am.group("rhs") if "," not in am.group("lhs") else "<multi-target>")
+        mapping: dict[str, str] = {}
+        for f, a in zip(formals, args):
+            if a in defs and len(defs[a]) == 1 and defs[a][0] != "<multi-target>":
+                a = defs[a][0]
+            mapping[f] = f"({a.strip()})"
+        out: dict[str, set[str]] = {}
+        for atom in method_atoms(src, callee):
+            if atom.kind == "range" and atom.clause == "requires" and atom.count is not None and atom.formal in mapping:
+                out.setdefault(norm_viper(_strip_wrap(mapping[atom.formal])), set()).add(norm_viper(_substitute(atom.count, mapping)))
+        return out
+    return {}
 
 
 def classify_quantified_lines(src: Source, decls: list[Decl]) -> QuantifiedLines:
@@ -9309,7 +10003,8 @@ def classify_quantified_lines(src: Source, decls: list[Decl]) -> QuantifiedLines
         if wf:
             # the definition check of a `pf_` function (decision 0062 item 9) reads its atoms from the function's own `requires` lines
             base = next((b for b in decls if b.name == d.name[:-len("__wf")] and (b.kind == "method" or PF_NAME_RE.match(b.name))), None)
-            ctx = WfContext(ghost_types, frozenset(_formal_names(src, d)), method_atoms(src, base) if base is not None else [], d.name[:-len("__wf")], pfs)
+            ctx = WfContext(ghost_types, frozenset(_formal_names(src, d)), method_atoms(src, base) if base is not None else [], d.name[:-len("__wf")], pfs,
+                            method_offset_atoms(src, base) if base is not None else [])
         for lineno in range(d.line, d.end_line + 1):
             if lineno in domain_lines:
                 continue
@@ -9353,7 +10048,10 @@ def classify_quantified_lines(src: Source, decls: list[Decl]) -> QuantifiedLines
                 for atom in method_atoms(src, d):
                     if atom.kind == "range" and atom.count is not None:
                         site.setdefault(atom.formal, set()).add(atom.count)
-                why = app_guard_quantifier_problem(code, code, pfs, site, kind == "invariant")
+                call_site = call_row_site_counts(src, d, lineno, decls) if kind == "assert" else {}
+                for ptr, counts in call_site.items():
+                    site.setdefault(ptr, set()).update(counts)
+                why = app_guard_quantifier_problem(code, code, pfs, site, kind in ("invariant", "requires") or bool(call_site), bool(call_site))
                 out.verdicts[lineno] = (why is None, "" if why is None else f"{Q11}: {why}", False)
             elif USER_QUANT_RE.search(code):
                 if kind not in ("requires", "ensures", "invariant", "assert"):
@@ -9734,6 +10432,7 @@ def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry]
         return wf_ctx[md.line]
 
     bound_ctx: dict[int, dict[str, tuple[set[int], str]]] = {}
+    offset_ctx: dict[int, tuple[list[dict], dict[str, set[tuple[str, str]]]]] = {}
     labels_before: dict[int, set[str]] = {}
     for d in decls:
         if d.kind != "method":
@@ -10021,6 +10720,10 @@ def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry]
             if md0.line not in bound_ctx:
                 bound_ctx[md0.line] = bound_locals(src, md0, decls, gb_names, array_counts, struct_counts)
             why = range_atom_row_problem(kind, guard, q, perm_formals(lineno), bound_ctx[md0.line].get) or ""
+            if not why and kind in ("requires", "ensures"):
+                if md0.line not in offset_ctx:
+                    offset_ctx[md0.line] = _offset_row_facts(src, md0)
+                why = offset_row_problem(offset_ctx[md0.line], kind, lineno) or ""
             if not why and WEA_NAME_RE.search(guard or ""):
                 # decision 0064 item 15 (Part D): the ending row under a flag snapshot `wea_<...>`: the bound local's block and the count are the snapshot's own
                 xw = BLOCK_BASE_RE.match(_squash(q[1])).group(1)
@@ -10767,11 +11470,11 @@ def hva_fact_problem(rest: str, ctx: WfContext) -> str | None:
                 mine[c] = "?" + c
             elif pre or post:
                 mine[c] = ("pre:" if pre else "post:") + re.sub(r"(?<![\w$'])hv_[\w$']*_(?:pre|post)(?![\w$'])", "@h", c)
-        for r in ctx.atoms:
+        for r in [*ctx.atoms, *ctx.offset_atoms]:
             if r.kind != kind or r.clause != "requires" or r.amount is None:
                 continue
-            for e in ctx.atoms:
-                if (e.kind, e.clause, e.formal, e.field, e.amount, e.count) == (kind, "ensures", r.formal, r.field, r.amount, r.count):
+            for e in [*ctx.atoms, *ctx.offset_atoms]:
+                if (e.kind, e.clause, e.formal, e.field, e.amount, e.count, e.offset) == (kind, "ensures", r.formal, r.field, r.amount, r.count, r.offset):
                     need = _keep_atom_guard(r, "pre") | _keep_atom_guard(e, "post")
                     ok = True
                     callee_atoms = [(pname, cnt, field) for pname, cnt, field in info.atoms] if kind == "range" else [(pname, "1", field) for pname, field in info.cells]
@@ -10781,9 +11484,11 @@ def hva_fact_problem(rest: str, ctx: WfContext) -> str | None:
                             ok = False
                             break
                         need.add(norm_viper(f"(block_of({arg}) == block_of({r.formal}))"))
-                        need.add(norm_viper(f"(offset_of({r.formal}) <= offset_of({arg}))"))
+                        # the method's atom at an offset K (record 0065 item 8): its interval is `[offset_of(p) + K, (offset_of(p) + K) + n)`; the zero form's text is unchanged
+                        low = f"offset_of({r.formal})" if r.offset == "0" else f"(offset_of({r.formal}) + {r.offset})"
+                        need.add(norm_viper(f"({low} <= offset_of({arg}))"))
                         count = _substitute(cnt, cmap) if kind == "range" else "1"
-                        need.add(norm_viper(f"((offset_of({arg}) + {count}) <= (offset_of({r.formal}) + {r.count if kind == 'range' else '1'}))"))
+                        need.add(norm_viper(f"((offset_of({arg}) + {count}) <= ({low} + {r.count if kind == 'range' else '1'}))"))
                     got = {mine.get(c, c) for c in have}
                     if ok and got == need:
                         return None
@@ -11690,6 +12395,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_scope_exits(src, decls, add)
     lint_copy_source_rows(src, decls, add)
     lint_range_length_facts(src, decls, add)
+    lint_offset_calls(src, decls, add)
+    lint_offset_loops(src, decls, add)
     lint_block_length_facts(src, decls, add)
     lint_index_length_facts(src, decls, add)
     lint_contract_length_counts(src, decls, add)

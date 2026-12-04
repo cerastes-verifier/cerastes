@@ -1086,6 +1086,93 @@ says which ones the loop has written with an invariant over every element
 `cerastes::owning(n)` on a parameter is `p == NULL || cerastes_owns_range(p, n)`
 (xref:annotations.adoc#_owning_parameters[Owning parameters]).
 
+[#ranges-at-an-offset]
+==== A range that starts inside an array, and one element
+
+A range need not start where its pointer points.
+`cerastes_owns_range(p + k, n)`, also written `cerastes_owns_range(&p[k], n)`,
+holds the `n` elements `p[k]` to `p[k + n - 1]`, and
+`cerastes_reads_range(p + k, n)` reads them. `p` is a pointer parameter, and
+`k`, like the count, is written over the parameters and constants and reads no
+memory. Such a range implies `p != NULL` and `+0 <= k+`:
+
+[source,c]
+----
+include::example$memory/range_offset.c[tag=source]
+----
+
+The function holds nothing below `p[k]`, so a read of `p[0]` under
+`cerastes_owns_range(p + 1, n)` is reported as
+xref:error-messages.adoc#_permission[`permission`], like a read past the end of
+the range.
+
+A caller is checked as for a range that starts at the pointer, with the
+elements counted from `k`: the object the argument points into must reach to
+element `k + n`, the caller must hold the elements `k` to `k + n - 1` and each
+must have a value, and a `k` that may be negative is reported. What the caller
+holds outside the range is not touched by the call: the elements below `k` and
+from `k + n` on keep their values, and the caller may name one of them beside
+the call in the same expression.
+
+[source,c]
+----
+include::example$memory/range_offset_error.c[tag=source]
+----
+
+[source,console]
+----
+range_offset_error.c:20: error: permission: calls `set_two`, which needs to own `q[1..1 + m)`, without owning it
+----
+
+A loop in a function that holds a range at an offset carries it as it carries
+a range that starts at the pointer: the loop holds the elements `p[k]` to
+`p[k + n - 1]`, with `k` and `n` at the values they had on entry, and an
+invariant or a measure may read an element of them. The markers apply to the
+same elements: `cerastes::must_init` on `p` with
+`cerastes_owns_range(p + 1, n)` promises a value for `p[1]` to `p[n]` and says
+nothing about `p[0]`. Messages name the elements as the contract counts them
+(`p[1..4)`, `p[k..k + n)`), and one element by its index (`p[i]`).
+
+A function still states one range for each pointer parameter, and its
+`requires` and `ensures` name it the same way: the same offset and the same
+count. `cerastes_owns_range(p, n)` in the `requires` with
+`cerastes_owns_range(p + 1, n)` in the `ensures` is rejected, since the
+function would hand back elements it never took. `p + 0` and `&p[0]` are `p`.
+
+One element is the range of one: `cerastes_owns(p[i])` and
+`cerastes_reads(p[i])`, also written `cerastes_owns(*(p + i))`, hold the
+element `p[i]` and nothing else, under the rules above with `i` as the offset.
+For a pointer to structures the element is one whole structure with its
+members.
+
+[source,c]
+----
+include::example$memory/element_atom.c[tag=source]
+----
+
+A function that owns an element may write it, so a function that returns the
+element's value and leaves it alone says so (`p[i] == cerastes_old(p[i])`), or
+takes it with `cerastes_reads`; without that, its caller does not know that the
+element still has the value it had before the call. `cerastes_owns(p[0])` in
+one clause and `cerastes_owns_range(p, 1)` in the other name one range in two
+spellings, and the pair is rejected with a diagnostic that says so: write both
+with one spelling.
+
+Rejected, each with a diagnostic: a range or an element below its pointer
+(`cerastes_owns_range(p - k, n)`, `cerastes_owns(*(p - i))`, a constant
+negative offset, however it is written: `p + -1`, `p + (0 - 1)`); an offset
+written only with constants whose value cerastes does not compute (a shift such
+as `+p + (1 << 1)+`, a 128-bit operand, an expression that overflows): write the
+number, a macro or a `const` integer; in pass:[C++], an enumerator anywhere in
+the offset (`p + N`, `p + (int)N`, `p + (N - 1)`; C accepts these); the offset
+written first (`k + p`); an offset that reads
+memory, calls a function or names the result; a range at an offset over a
+parameter that points to rows of a matrix; an atom on a member of an element
+(`cerastes_owns(p[i].x)`); `cerastes_live` of an element or of a pointer at an
+offset (`cerastes_live(p + i)`: `cerastes_live(p)` already says that the object
+is alive); and a second range or element on the same parameter
+(`cerastes_owns(p[i]) && cerastes_owns(p[j])`).
+
 [#ranges-of-structures]
 ==== Ranges of structures
 
@@ -1169,10 +1256,10 @@ structures this function holds".
 Not supported yet, each rejected with a diagnostic unless said otherwise: a
 range of structures that have an owning or marked member, or an array member
 that holds structures or arrays; `cerastes::ref_to_uninit` or
-`cerastes::must_init` on a range of structures that have an array member; a
-range on part of an array (`cerastes_owns_range(&v[1], n)`) and an atom on one
-element (`cerastes_owns(p[1])`, `cerastes_owns(p[1].x)`); `&p[i]` in a
-contract; a read through a pointer member of an element in a contract or a
+`cerastes::must_init` on a range of structures that have an array member; an
+atom on a member of one element (`cerastes_owns(p[1].x)`); a member read
+through a pointer at an offset in a contract (`+(p + 1)->x+`: write `p[1].x`); a
+read through a pointer member of an element in a contract or a
 loop invariant (`*p[0].q`, `p[0].q->x`). Two known limits: a function marked
 `cerastes::must_init` that gives the elements their values in a loop is
 reported as not keeping its promise, because a loop cannot say yet which
@@ -1273,13 +1360,13 @@ Not supported yet, each rejected with a diagnostic: designators in an array's
 initializer (`{[2] = 5}`: the front end keeps only the index's computed value,
 which cerastes cannot check as written); an element of the initializer that reads,
 writes or takes the address of the array itself; arrays of more than one
-dimension and of owning pointers; `const` arrays; a variable length; one element as a
-contract's object (`cerastes_owns(p[i])`), a range of elements in a loop invariant, a
-range whose pointer is not a parameter; pointer arithmetic
-(`p + 1`); and in a `forall`, an index other than `i`, `i + c` and `i - c`, arithmetic on reads
+dimension and of owning pointers; `const` arrays; a variable length; a range of elements
+in a loop invariant, a range or an element whose pointer is not a parameter; and in a
+`forall`, an index other than `i`, `i + c` and `i - c`, arithmetic on reads
 of two arrays or two offsets (and, in loops and checks, on the second of two reads), a pointer
 argument other than a parameter (in a contract) or a pointer variable, local array or global
-array (in a loop or a `check`), the shapes a loop invariant or a `check` does not accept yet
+array (in a loop or a `check`), or one of those at a constant offset that is not negative
+(`p + 1`, `&a[2]`; `p - 1` and `p + k` are rejected), the shapes a loop invariant or a `check` does not accept yet
 (above), structure members and array members under the quantifier, and the positions
 xref:annotations.adoc#forall[forall] lists.
 
@@ -1321,7 +1408,12 @@ What `cerastes verify` does not compute by itself:
 * One range of the caller must hold every element a call reads: a call over elements held by two different
   ranges is reported as `permission`.
 * A pointer argument of a call, for a parameter that the callee reads through, is a parameter (in a contract) or a
-  pointer variable or a local array (in a loop invariant or a `check`); `&a[1]` or `p + 1` there is rejected.
+  pointer variable or a local array (in a loop invariant or a `check`), or one of those at a constant offset
+  that is not negative (`sum_to(a + 1, n - 1)`, `sum_to(&p[2], m)`: the call then reads from that element on, and
+  forming the argument is checked like any `p + 1`); `p - 1` and an offset that is a variable (`p + k`) are
+  rejected. A function whose own contract holds a `cerastes_forall` cannot be called on a pointer at an
+  offset at all: give it a second pointer instead (`q == p + 1 && g(q, n - 1)` in a contract, a pointer
+  variable in a loop invariant or a `check`).
 * A call in a loop invariant or a `check` of a function that reads elements which are themselves pointers (`+int **+`,
   with `cerastes_reads_range(pp, n)`) is rejected; the same call in a contract is accepted. A pointer argument that
   pass:[C++] converts below its first level (an `+int **+` for a `const int *const *` parameter) is rejected, as the same
@@ -1405,10 +1497,85 @@ about it, and so is the update of a `pass:[void *]`, of a function pointer and o
 a row of an array of arrays. A pointer marked `CERASTES_REF_TO_UNINIT` that is
 moved is reported under `--strict-init`.
 
-Pointer arithmetic in contracts, loop invariants and `CERASTES_CHECK`
-(`result == p + i`, `cerastes_owns_range(p + 1, n - 1)`), and a loop whose
-invariant places a moving pointer by an ordering (`a <= q && q <= a + n`), come
-later in this milestone.
+[#pointer-arithmetic-in-annotations]
+=== In contracts, loop invariants and checks
+
+A contract, a loop invariant and a `CERASTES_CHECK` form pointers as code does:
+`result == p + i`, `q == &p[k]`, `+p <= q && q <= p + n+`, `q - p == k`. In a
+contract the pointer that is moved is a pointer parameter (`g + 1` of a global
+array, `+s->a + 1+` of an array member and `result + 1` are rejected there); in a
+loop invariant and a check it is whatever code may move: a parameter, a pointer
+variable, a local array, a global array.
+
+What code checks where it forms a pointer, an annotation owes where it is
+written. A `requires` or an `ensures` that forms `p + i` is checked once, with
+its function: the clauses before it must keep `p` non-null and `p + i` inside
+the object or one past its end, or the contract itself is reported
+(xref:error-messages.adoc#_out_of_bounds[`out-of-bounds`]: "forms `p + i` before
+the start or beyond one past the end of the object `p` points into";
+xref:error-messages.adoc#_null_dereference[`null-dereference`]). A loop
+invariant owes the same on entry and after every iteration ("this loop
+invariant forms `p + m` before the start or beyond one past the end of the
+object `p` points into"), and a check where it stands. `*(p + i)` in a contract
+is the element `p[i]`, read as the elements of a range are
+(<<ranges>>).
+
+[source,c]
+----
+include::example$memory/pointer_arithmetic_contract.c[tag=source]
+----
+
+Without `i < n` in its `requires`, `at` promises a pointer it may not be able to
+form, and the contract is reported:
+
+[source,c]
+----
+include::example$memory/pointer_arithmetic_contract_error.c[tag=source]
+----
+
+*An ordering comparison in an annotation is a statement, not a check.* `p < q`
+there says three things at once: both pointers are non-null, both point into
+the same object (or one past its end), and `p` comes before `q`. So `+p <= q && q <= p + n+` places `q` within the `n` elements at `p`, and nothing has to be
+proved before it is written. Because "the same object" is part of what it
+says, *its negation is not the opposite ordering*: `!(p < q)` also holds when
+the two point into different objects, and does not give `+q <= p+`.
+
+[source,c]
+----
+include::example$memory/pointer_order_statement_error.c[tag=source]
+----
+
+"The same object" means the same array, or the same single variable or member.
+Two members of one structure are different objects to cerastes, as they are for
+a comparison in code (above). So in an annotation `&s.x < &s.y` is false and
+`!(&s.x < &s.y)` holds, although C orders the members of a structure: do not
+use an ordering to relate two members, or elements of two rows of an array of
+arrays. A function without a body whose `ensures` states an ordering is
+believed by its callers, as everything a trusted contract states is.
+
+A difference `q - p` in an annotation is the number of elements from `p` to
+`q`. Where it is written the two must be known to point into one object, which
+an ordering before it says (`+p <= q && q - p == k+`); otherwise the annotation is
+reported (xref:error-messages.adoc#_pointer_comparison[`pointer-comparison`]:
+"subtracts `p` from `q`, which may not point into one object"). Compared
+directly with a signed integer (`q - p == k`, `+q - p <= n+`), it owes nothing
+more. Used in any other way (`(q - p) + 1`, converted to another type, passed
+to a `pure` function, compared with an unsigned value) it must also fit its
+type, `long` (xref:error-messages.adoc#_overflow[`overflow`], with the message
+that the difference `q - p` may not fit in `long`), and cerastes can show that only where
+something bounds the two pointers, such as a range that holds both (`+p <= q && q <= p + n+` under `cerastes_reads_range(p, n)`). Code has the same limit:
+`return q - p;` verifies under such a range and is reported under an ordering
+alone, because cerastes does not yet know that no object has more than
+`PTRDIFF_MAX` elements.
+
+Rejected in annotations: these forms in a termination measure
+(`CERASTES_DECREASES(q - p)`: later in this milestone) and in a `pure`
+function's body or its own contract; inside an index, a count or an argument
+of `cerastes_forall` (`p[q - p]`, `cerastes_owns_range(p, q - p)`: give the
+value a parameter of its own); an ordering or a difference of two addresses the
+compiler can compute (`&g[1] < &g[2]`, `&a[3] - &a[1]`); an ordering or a
+difference of an `int *` with a `const int *` in a contract; and
+`cerastes_live` of an element or of `p + i`.
 
 [#globals]
 == Global variables
@@ -2526,7 +2693,7 @@ These are rejected with a diagnostic, never approximated
   (<<array-members>>); `calloc` of a structure with an array member that holds more
   than 24 values in all; part of a
   global array or of an array member in a contract (`cerastes_owns_range(table,
-  n)`, `&table[2]`, `table + i`), one element as an atom; an array member as
+  n)`, `&table[2]`, `table + i`), one element of either as an atom; an array member as
   the argument of a quantifier or a `pure` function anywhere, and a global array as
   one in a contract; a structure value holding more than 7 array
   elements passed or returned by value; an array compound literal in pass:[C++];
@@ -2606,7 +2773,8 @@ These are rejected with a diagnostic, never approximated
   rejected as a type; in the type of a cast or of a compound literal it is
   accepted and promises nothing;
 * conversions between pointer types other than adding `const` to the object
-  pointed to, comparisons of order and arithmetic on pointers.
+  pointed to; arithmetic and comparisons of order on `void *`, on pointers to
+  functions and on pointers to the rows of a matrix (<<pointer-arithmetic>>).
 
 In C, the compiler's warnings about pointers of incompatible types
 (`long *q = &i;` for an `int i`) are errors under `cerastes verify`.

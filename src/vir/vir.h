@@ -500,6 +500,8 @@ struct Expr
         // contract `a` may also be a GlobalAddr (`owns(g)`, `reads(g)`; the Owns of a `static` local's implicit atom
         // has `implicit_atom`).  An atom pairs with its `requires` partner by place (atom_place_key), not by the
         // parameter's index.  Record 0060 item 3: a range atom (OwnsRange, ReadsRange) holds its count in `b`.
+        // Record 0065 item 8: a range atom's OFFSET is its third operand `c` (null = absent = zero); `a` stays the bare
+        // `Formal`, so every rule keyed by the parameter holds as before.  See `range_offset`.
         Atom,
         // ---- a write through a pointer used as a value (decision 0039 item 2; appended) ----
         // `*c := a` as a value: `c` is the address (a Ptr), `a` the stored value (already of the pointee's type); the
@@ -1229,6 +1231,26 @@ struct AtomSite
 // operand first; the arms of `?:` then-arm first).  An Atom in a position the record forbids (under `!`, inside `==`, as an argument, on
 // the left of `||`, under `Old`, ...) is not listed: check_program reports it.  The k-th `requires` site's `amount` is k.
 std::vector<AtomSite> contract_atoms(const Function& f);
+// Record 0065 item 10 (question 543, audit round C-e finding S1): the application of a `pure` function `g` to `args` that the checker refuses and the lowering backstops with the same test.  It is an
+// argument that is a pointer-typed element address (an `ElemAddr`: `p + c`, `&p[c]`, `a + c`, `&a[c]`, a matrix row's decay) when a `cerastes_forall` occurs anywhere in a `requires` or an `ensures`
+// of `g` AND either (i) the argument is for a parameter that an atom (a `requires` atom whose base is the formal) or a quantified clause of `g` (a pointer formal among the trailing arguments of a
+// `Forall` of a `requires`) NAMES, or (ii) it is for any other pointer parameter and is not the decay of a matrix row (`matrix_row_decay`).  A matrix row's decay for a parameter the callee does not name is
+// therefore accepted, as it was before this milestone, and takes the paths it took.  (ii) is NOT "what the tree before this milestone rejected": it rejects every other element address, and that includes an
+// array's or an element's address under a written pointer cast (`(const int *)b`, `(const int *)&b[1]`), which the tree before this milestone verified.  A cast between pointer types of one pointee leaves no
+// node in VIR, so the rule cannot tell `(const int *)b` from `&b[0]`, nor `(const int *)&b[1]` from `&b[1]` (the same nodes).  Decided by the owner, 2026-12-04 (record 0065 item 10, "Decided", option (3)): the
+// code stays, the form is pinned and listed for M8.  A pointer variable (`const int *q = b; mu(a, q, 3)`) is accepted.  `arg` is the first such argument and `clause` the first quantifier of `g`'s contract (null, null: none).
+// check.cpp's `apply` and lower.cpp's `apply_site_forall` both call this function: it is the one place the condition is written
+struct QuantifiedCalleeOffset
+{
+    const Expr* arg {nullptr};
+    const Expr* clause {nullptr};
+};
+QuantifiedCalleeOffset quantified_callee_offset(const Function& g, const std::vector<const Expr*>& args);
+// Whether `a` is the DECAY of a matrix row used as a pointer value (`m[i]` of `m[i][j]`, `c[1][0]` of a three-dimensional array, a global's, a member's or a row parameter's row): an `ElemAddr` in the
+// Subscript form, with the constant index `0`, over a row (`row_base`'s predicate: a pointer-to-array `ElemAddr` whose chain ends in an array local, a global matrix, a matrix member or a row parameter)
+bool matrix_row_decay(const Expr* a);
+// The formals of the enclosing function that the trailing arguments of each `Forall` in `e` mention (record 0062 item 7)
+void collect_quantified_formals(const Expr* e, std::set<int>& out);
 // The `OwnsBlock` atoms of `f`'s contract (decision 0047 item 4), the `requires` first and then the `ensures`, in evaluation order, with the same guards
 // and positions as contract_atoms (an OwnsBlock in a position the record forbids is not listed: check_program reports it).  contract_atoms never lists
 // them, so every loop over its sites, the numbering of the ghost amounts and every `nreq` stay as they were.  `AtomSite::clause`/`in_ensures` say where
@@ -1341,8 +1363,16 @@ struct PlaceKey
 };
 PlaceKey atom_place(const Expr& atom);
 // Whether the atoms `a` (an `ensures` atom) and `b` (a `requires` atom) are partners: the same kind on the same place and, for the range atoms of record 0060 item 3, counts that are
-// structurally equal (`same_pure_expr`; the place of a range atom is its parameter, the count is not in it).  False when either has no place.
+// structurally equal (`same_pure_expr`; the place of a range atom is its parameter, the count is not in it) and offsets that are equal (`same_range_offset`, record 0065 item 8).  False when either has no place.
 bool atom_partners(const Expr& a, const Expr& b);
+// Record 0065 item 8: the offset of a range atom (`Expr::c`, null = absent = zero) and whether it is zero (absent, or the constant `0`).
+inline const Expr* range_offset(const Expr& atom)
+{
+    return is_range_atom(atom.atom) ? atom.c : nullptr;
+}
+bool range_offset_is_zero(const Expr& atom);
+// Whether two range atoms have the same offset: absent equals a constant 0; two present offsets are equal by `same_pure_expr`; absent against a non-zero offset is unequal.
+bool same_range_offset(const Expr& a, const Expr& b);
 // The root of a place expression (decision 0045 item 2): `e` under any number of MemberAddr, Deref and Field nodes (and an `Old` of a Formal directly under a Field), the
 // first node that is none of them (a Formal, Result, GlobalAddr, Local, AddrOf, or anything else, which a caller refuses).  `*steps` (if given) receives the
 // steps from the root outward, members included (so the steps of `member_root`'s path come last).  A read of a cell by name, a `Local` whose variable is
@@ -1468,7 +1498,9 @@ public:
     const Expr* global_atom(AtomKind kind, const Expr* global_addr, int amount, SrcLoc loc, bool implicit = false);
     // A range atom (record 0060 item 3): `kind` is OwnsRange or ReadsRange, `ptr` a `Formal` of pointer type (the atom's `a`), `count` an integer expression (the
     // atom's `b`), `amount` as for atom().  Type Bool.  c_text: "owns_range(p, n)" or "reads_range(p, n)" when both operands have a spelling.
-    const Expr* range_atom(AtomKind kind, const Expr* ptr, const Expr* count, int amount, SrcLoc loc);
+    // Record 0065 item 8: `offset` (an integer expression, null = absent = zero) is the atom's third operand `c`; a constant 0 is dropped to absent (so `p + 0` is `p`, byte for byte); with a non-zero one the encoder spells the atom's `c_text`.
+    const Expr* range_atom(AtomKind kind, const Expr* ptr, const Expr* count, int amount, SrcLoc loc,
+                           const Expr* offset = nullptr);
 
     // Pointers (decision 0032).  `ptr_type` is a Ptr type from Program::pointer_to.
     const Expr* null_const(Type ptr_type, SrcLoc loc);

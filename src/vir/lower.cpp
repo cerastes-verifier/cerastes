@@ -2791,6 +2791,51 @@ private:
         errors_.push_back(Diag {loc, std::move(what)});
     }
 
+    // The count of a range atom, read for the consumer named by `site` (record 0065 item 8, Part C's first sub-step): every count read of a range atom in the lowering goes
+    // through this function.  A consumer reads the count as the atom's `[offset_of(p), offset_of(p) + n)`; an atom at a non-zero offset states `[offset_of(p) + k,
+    // offset_of(p) + k + n)`, so a consumer that has not yet been built for the offset reports an internal error here, naming itself, and the count is still returned
+    // (the program is not lowered: the errors are fatal to the run, as every internal error).  Part C3 builds the offset into each consumer and removes the call's
+    // error with it.
+    const Expr& range_count(const Expr& atom, const char* site)
+    {
+        if (!range_offset_is_zero(atom))
+        {
+            internal_error(atom.loc, std::string {"a range permission atom at an offset reached "} + site +
+                                         " (record 0065 item 8: Part C3 builds it)");
+        }
+        return *atom.b;
+    }
+
+    // The base of a range atom, read for the consumer named by `site`, where a consumer reads the base (the parameter's slot) and no count: the same refusal for an atom at a
+    // non-zero offset, since the base is then `offset_of(p) + k`, not the parameter's first slot.
+    const Expr& range_base(const Expr& atom, const char* site)
+    {
+        if (!range_offset_is_zero(atom))
+        {
+            internal_error(atom.loc, std::string {"a range permission atom at an offset reached "} + site +
+                                         " (record 0065 item 8: Part C3 builds it)");
+        }
+        return *atom.a;
+    }
+
+    // The root of a quantifier's pointer argument and its constant offset (record 0065 item 10): `p + c`, `&p[c]` are `p` at `c`; any other argument is its own root at 0.  Null for an
+    // element address the lowering does not read (`p - c`, a `c` that is no constant): check.cpp refuses them and this is the backstop.
+    static const Expr* fq_arg_root(const Expr& arg, long long* c)
+    {
+        *c = 0;
+        if (arg.kind != Expr::Kind::ElemAddr)
+        {
+            return &arg;
+        }
+        if (arg.elem_form == ElemForm::Sub || arg.a == nullptr || arg.b == nullptr ||
+            arg.b->kind != Expr::Kind::Const || !vir::dec::valid(arg.b->value) || arg.b->value.size() >= 17U)
+        {
+            return nullptr;
+        }
+        *c = std::stoll(arg.b->value);
+        return arg.a;
+    }
+
     // The leaves of `st` in the OLD view (vir::struct_leaves), guarded (decision 0063 item 4, M4.5e1e1 part A): a structure with an array member reaches a site that
     // treats every leaf as a cell (a leaf of the array's type, whose cell would be a 1-slot block) is an internal error, not a wrong row.  The sites of the object view
     // (part C) and of the value view (part E: struct_value_leaves) do not call it; what still does is the owner and heap code (decision 0063 item 1's rejections come first).
@@ -4904,6 +4949,7 @@ private:
                 emit_ending_assert(out,
                                    low::implies(low::and_(known, low::var(nm)),
                                                 range_quant(low::var(name), low::int_lit(std::to_string(al.count)),
+                                                            E() /* no offset: a whole array part, never a range atom */,
                                                             [&](const E& slot)
                                                             {
                                                                 return cell_flag(slot, et);
@@ -5741,6 +5787,18 @@ private:
     {
         return is_array_global_ref(p) ? low::int_lit("0") : low::dom("offset_of", {p});
     }
+    // Record 0065 item 8 (Part C3a): the first slot of a range `base[off .. off + n)`: `offset_of(base) + off` for an atom at an offset `off`, `offset_of(base)` (byte for byte as before) for none
+    // (`off` null).  Every helper that takes a range takes its offset after the count with no default, so that the compiler lists every caller.
+    E lo_of(const E& base, const E& off) const
+    {
+        return off != nullptr ? plus(off_of(base), off) : off_of(base);
+    }
+    // The same over the raw `offset_of(base)` (no fold to the literal 0 of an array global's first slot): what leaf_in_range, leaf_ranges_disjoint and range_disjoint wrote before the offset
+    E lo_raw(const E& base, const E& off) const
+    {
+        const E o {low::dom("offset_of", {base})};
+        return off != nullptr ? plus(o, off) : o;
+    }
     static E plus(const E& a, const E& b)
     {
         if (a->kind == low::LExpr::Kind::IntLit && b->kind == low::LExpr::Kind::IntLit)
@@ -5752,18 +5810,18 @@ private:
     // `forall k: Int :: { loc(block_of(p), k) } offset_of(p) <= k && k < offset_of(p) + n ==> BODY(loc(block_of(p), k))` (record 0060 item 4): the rows of a range atom over
     // the absolute slot `k`.  `ptr` is a variable (S44 F-b1: Silicon refuses a trigger `loc(block_of(e), k)` whose `e` holds an operator) and `count` reads no heap and does not
     // mention `k`; the lint admits exactly these shapes.
-    E range_quant(const E& ptr, const E& count, const std::function<E(const E&)>& body)
+    E range_quant(const E& ptr, const E& count, const E& off, const std::function<E(const E&)>& body)
     {
-        return range_quant(ptr, count, std::vector<int> {}, body);
+        return range_quant(ptr, count, off, std::vector<int> {}, body);
     }
     // The same over a LEAF PATH of the element (decision 0064 item 7): the quantifier's trigger and the body's receiver are the leaf's receiver
     // `loc(member(loc(block_of(p), k), j), 0)` (one member step per path entry); an empty path is the slot itself, the text above.
-    E range_quant(const E& ptr, const E& count, const std::vector<int>& path, const std::function<E(const E&)>& body,
-                  unsigned long long cells = 0U, unsigned long long cells2 = 0U)
+    E range_quant(const E& ptr, const E& count, const E& off, const std::vector<int>& path,
+                  const std::function<E(const E&)>& body, unsigned long long cells = 0U, unsigned long long cells2 = 0U)
     {
         const E k {low::var("k")};
         const E slot {low::dom("loc", {block_of(ptr), k})};
-        const E lo {off_of(ptr)};
+        const E lo {lo_of(ptr, off)};
         const E hi {plus(lo, count)};
         const E in {low::bin(low::BinOp::And, low::bin(low::BinOp::Le, lo, k), low::bin(low::BinOp::Lt, k, hi))};
         if (cells2 != 0U)
@@ -5795,9 +5853,9 @@ private:
         return low::forall_("k", {recv}, low::bin(low::BinOp::Implies, in, body(recv)));
     }
     // `q` is a slot of the range `base[0..n)`: the same block, `offset_of(base) <= offset_of(q) < offset_of(base) + n` (item 5's framing, item 9's sums).
-    E in_range(const E& q, const E& base, const E& count)
+    E in_range(const E& q, const E& base, const E& count, const E& off)
     {
-        const E lo {off_of(base)};
+        const E lo {lo_of(base, off)};
         return low::bin(low::BinOp::And,
                         low::bin(low::BinOp::And, low::bin(low::BinOp::Eq, block_of(q), block_of(base)),
                                  low::bin(low::BinOp::Le, lo, low::dom("offset_of", {q}))),
@@ -5805,13 +5863,19 @@ private:
     }
     // The pure line of a range atom (item 4): `p != null && WF(p) && 0 <= n && offset_of(p) + n <= len(block_of(p))`; the shape row of a call (`!(p == null || !WF(p) || n < 0 ||
     // len(block_of(p)) < offset_of(p) + n)`) is its negation.
-    E range_shape(const E& ptr, const Type& ptr_type, const E& count)
+    E range_shape(const E& ptr, const Type& ptr_type, const E& count, const E& off)
     {
         const E lo {low::dom("offset_of", {ptr})};
         E r {low::and_(low::bin(low::BinOp::Ne, ptr, low::null_()), wf_expr(ptr, &ptr_type))};
+        // record 0065 item 8: an atom at an offset states `0 <= k` (a literal `k` included: the shape line of a call checks it), then the bound `(offset_of(p) + k) + n <= len`
+        if (off != nullptr)
+        {
+            r = low::and_(r, low::bin(low::BinOp::Le, low::int_lit("0"), off));
+        }
         r = low::and_(r, low::bin(low::BinOp::Le, low::int_lit("0"), count));
-        return low::and_(
-            r, low::bin(low::BinOp::Le, low::bin(low::BinOp::Add, lo, count), low::dom("len", {block_of(ptr)})));
+        return low::and_(r,
+                         low::bin(low::BinOp::Le, low::bin(low::BinOp::Add, off != nullptr ? plus(lo, off) : lo, count),
+                                  low::dom("len", {block_of(ptr)})));
     }
     // The element type's range over the value `v` (an integer type's range, WF of a pointer element, nothing for a `bool`): null for none.
     E element_range(const E& v, const Type& t)
@@ -6943,9 +7007,18 @@ private:
         }
         return ", or " + quoted(root->c_text, "the pointer") + " may be one past the end of its object";
     }
+    // Record 0065 items 3 and 7: `*(p + i)` and `*(p - i)` of a pointer parameter with a scalar element, read in a `requires` or an `ensures` (Method, Wf, Call, Ret: not a loop invariant,
+    // not under a quantifier's binder): the element read of record 0060 item 5, whose slot, key and framing read the node's form (check.cpp's `contract_arith_element` is the same shape)
+    bool contract_arith_element(const Expr& e) const
+    {
+        return fq_ == nullptr && cmode_ != CMode::None && cmode_ != CMode::Inv && e.a != nullptr &&
+               e.a->kind == Expr::Kind::ElemAddr && e.a->elem_form != ElemForm::Subscript && e.a->a != nullptr &&
+               e.a->a->kind == Expr::Kind::Formal && !arith_form_chain(e.a->a) && !e.type.is_struct() &&
+               !e.type.is_array();
+    }
     LV deref(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
-        if ((fq_ != nullptr || cmode_ != CMode::None) && arith_form_chain(e.a))
+        if ((fq_ != nullptr || cmode_ != CMode::None) && arith_form_chain(e.a) && !contract_arith_element(e))
         {
             internal_error(
                 e.loc,
@@ -7093,7 +7166,7 @@ private:
 
     // `p - q` (record 0065 item 4, 0028 items 2 and 3): both operands are uses of a pointer value (`lifetime`, `p` then `q`); then the one-object row, `pointer-comparison`
     // (`p != null && q != null && block_of(p) == block_of(q)`: a null operand and two blocks are the same row); then `overflow` of the result type.  The value is the difference of the
-    // offsets, in the IL's result type.  Code only (an annotation is Part C's).
+    // offsets, in the IL's result type.  The same rows in an annotation (record 0065 item 7: a requires, an ensures, a loop invariant and a `check`).
     LV ptr_diff(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
         using low::BinOp;
@@ -7103,6 +7176,8 @@ private:
                 e.loc, "a pointer difference of anything but two pointers, with an integer result, reached lowering");
             return {low::int_lit("0"), {}};
         }
+        // read before the operands are lowered (a nested comparison inside one of them sets the member again)
+        const bool direct {&e == diff_direct_};
         const LV a {lower(*e.a, env, guard, gdep, full)};
         const LV b {lower(*e.b, env, guard, gdep, full)};
         const Deps dep {join(a.dep, b.dep)};
@@ -7113,6 +7188,13 @@ private:
                  "subtracts " + quoted(e.b->c_text, "a pointer") + " from " + quoted(e.a->c_text, "a pointer") +
                      ", which may not point into one object"));
         const E v {low::bin(BinOp::Sub, off_of(a.e), off_of(b.e))};
+        // record 0065 item 7 ("Its `overflow` row", question 528): in an annotation the row is not written where the difference is the DIRECT operand of a comparison with a signed operand
+        // of its type or a wider one (binary() decides and sets `diff_direct_`); the comparison then reads the exact difference of the two offsets and nothing else consumes it.  Everywhere
+        // else in an annotation, and always in code, the row stays.
+        if (direct && annotation())
+        {
+            return {v, dep};
+        }
         obl(full, guard, gdep, range_obligation(v, *e.type.int_type), dep,
             meta("overflow", e.loc,
                  (e.c_text.empty() ? std::string("the difference of two pointers")
@@ -7145,6 +7227,33 @@ private:
                         : e.bop == BinaryOp::Gt ? BinOp::Gt
                                                 : BinOp::Ge};
         return {low::bin(op, off_of(a.e), off_of(b.e)), dep};
+    }
+    // Whether an expression is being lowered as an annotation: a contract or a loop invariant (`cmode_` not None) or a `check` (`annot_`, set around its expression; an `assert`, a loop
+    // condition and every statement of code are not)
+    bool annotation() const
+    {
+        return cmode_ != CMode::None || annot_;
+    }
+    // `p < q`, `p <= q`, `p > q`, `p >= q` of two pointers in an annotation (record 0065 item 7, Part C1c): "both are non-null, point into one object, and the offsets compare".  A statement, with
+    // no row of its own and no use of either operand (a use is the code's liveness row), so that `p <= q && q <= p + n` places `q` in the range of `p`, and `!(p < q)` is the negation of the
+    // WHOLE statement: it does not say `q <= p` (two pointers into different objects satisfy it).  `==` stays identity (record 0037 item 12).
+    LV ptr_order_statement(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
+    {
+        using low::BinOp;
+        if (e.a == nullptr || e.b == nullptr || !e.a->type.is_ptr() || !e.b->type.is_ptr())
+        {
+            internal_error(e.loc,
+                           "an ordering of anything but two pointers reached lowering as an ordering of pointers");
+            return {low::bool_lit(false), {}};
+        }
+        const LV a {lower(*e.a, env, guard, gdep, full)};
+        const LV b {lower(*e.b, env, guard, gdep, full)};
+        const Deps dep {join(a.dep, b.dep)};
+        const BinOp op {e.bop == BinaryOp::Lt   ? BinOp::Lt
+                        : e.bop == BinaryOp::Le ? BinOp::Le
+                        : e.bop == BinaryOp::Gt ? BinOp::Gt
+                                                : BinOp::Ge};
+        return {low::bin(BinOp::And, one_object(a.e, b.e), low::bin(op, off_of(a.e), off_of(b.e))), dep};
     }
     // both pointers non-null and into one block: the row of a pointer difference and of an ordering
     E one_object(const E& a, const E& b)
@@ -7999,11 +8108,16 @@ private:
     }
     // The slot `base[idx]` of an array or pointer first slot `base`: `loc(block_of(base), offset_of(base) + idx)`, and for an array member's first slot `loc(member(X, k), 0)` the block
     // term `loc(member(X, k), idx)` (decision 0063 item 5: a clause has no local)
-    E elem_slot(const E& base, const E& idx)
+    // Record 0065 item 2: for the form `Sub` (`p - i`) the slot is `loc(block_of(base), offset_of(base) - idx)`, the exact difference (never `+ (-idx)`: an unsigned operand has no negation)
+    E elem_slot(const E& base, const E& idx, ElemForm form = ElemForm::Subscript)
     {
         if (const E mb {first_slot_block(base)}; mb != nullptr)
         {
             return low::dom("loc", {mb, idx});
+        }
+        if (form == ElemForm::Sub)
+        {
+            return low::dom("loc", {block_of(base), low::bin(low::BinOp::Sub, off_of(base), idx)});
         }
         return low::dom("loc", {block_of(base), plus(off_of(base), idx)});
     }
@@ -8013,7 +8127,8 @@ private:
         for (size_t i {0U}; i < elems_.size(); ++i)
         {
             const ElemRead& r {elems_[i]};
-            if (r.f == &f && same_elem_base(*r.addr->a, *addr.a) && same_pure_expr(*r.addr->b, *addr.b))
+            if (r.f == &f && same_elem_base(*r.addr->a, *addr.a) && same_pure_expr(*r.addr->b, *addr.b) &&
+                (r.addr->elem_form == ElemForm::Sub) == (addr.elem_form == ElemForm::Sub))
             {
                 return kElemKeyBase + static_cast<int>(i);
             }
@@ -8078,7 +8193,7 @@ private:
         }
         const LV b {lower(*addr.a, env, nullptr, Deps {}, scratch)};
         const LV i {lower(*addr.b, env, nullptr, Deps {}, scratch)};
-        return elem_slot(b.e, i.e);
+        return elem_slot(b.e, i.e, addr.elem_form);
     }
     static bool is_derived_key(int k)
     {
@@ -8395,7 +8510,9 @@ private:
     E block_ptr(const AtomSite& s, const Env& env, const E& guard = nullptr, const Deps& gdep = Deps {},
                 Full* full = nullptr)
     {
-        return site_root(s, env, guard, gdep, full);
+        return site_root(
+            s, false /* GUARD: an `owns_block` site is an OwnsBlock atom, never a range atom (is_range_atom, vir.h) */,
+            env, guard, gdep, full);
     }
     // The pointer of an `ensures` block site read in the return state (decision 0054 item 2: the leak exemption and the returned owners): outside a contract a site
     // through a load is read through its framed chain, as at a return; a site on a formal or the result is the formal or the result.
@@ -9075,7 +9192,7 @@ private:
                     "uninitialized", al.first,
                     [&](const E& t)
                     {
-                        return range_quant(t, nlit,
+                        return range_quant(t, nlit, E() /* no offset: a whole array part, never a range atom */,
                                            [&](const E& slot)
                                            {
                                                return cell_flag(slot, et);
@@ -9092,7 +9209,7 @@ private:
                     "internal", al.first,
                     [&](const E& t)
                     {
-                        return range_quant(t, nlit,
+                        return range_quant(t, nlit, E() /* no offset: a whole array part, never a range atom */,
                                            [&](const E& slot)
                                            {
                                                return low::implies(cell_flag(slot, et),
@@ -9199,7 +9316,11 @@ private:
             {
                 const AtomSite& o {fa.sites[static_cast<size_t>(j)]};
                 const E og {site_guard(o, cenv)};
-                const E oroot {site_root(o, cenv)};
+                const E oroot {site_root(
+                    o,
+                    true /* `o` is ANY atom of the contract, a range or element atom at an offset on another parameter included (audit round C-b, F1): the row compares liveness cells, which name the block, so the offset is not read (record 0065 item 8; cases e2cb_block_*) */
+                    ,
+                    cenv)};
                 sep_row(deep(i), low::and_(bs[i].g, og),
                         low::bin(low::BinOp::Ne, live_cell(bs[i].ptr), live_cell(oroot)),
                         "passes " + (bs[i].text.empty() ? std::string("a pointer") : "`" + bs[i].text + "`") + " and " +
@@ -9418,9 +9539,18 @@ private:
     // Decision 0045: a site with steps has a BASE pointer (`s.base`) that is lowered in the current contract mode, framed by the atoms before the site: a
     // chain-guarded read (Method, Call, Ret), a ghost value with its framing obligation in `full` (Wf), the argument's read at a call.  Outside a contract (the
     // body) it is the entry snapshot `eb_N` of a loading `requires` place, or the leaf formal itself (a pointer leaf of a by-value parameter reads no heap).
-    E site_root(const AtomSite& s, const Env& env, const E& guard = nullptr, const Deps& gdep = Deps {},
-                Full* full = nullptr)
+    //
+    // `reads_offset` (record 0065 item 8, Part C3): true for a caller that reads a range atom's offset itself (it builds the first slot `offset_of(p) + k` with the helpers of Step A); false
+    // for every other caller, which stays loud on an atom at a non-zero offset until its own sub-step builds it (each such caller passes false with a `GUARD` comment naming the predicate that keeps it unreached: the callee-side readers of a `pure` function, whose own atom has no offset).  No default.
+    E site_root(const AtomSite& s, bool reads_offset, const Env& env, const E& guard = nullptr,
+                const Deps& gdep = Deps {}, Full* full = nullptr)
     {
+        // record 0065 item 8 (Part C's first sub-step): the root of a range atom at an offset is `offset_of(p) + k`, not the parameter's first slot; a consumer that reads
+        // the root alone (no count: the shape, a slot of the base, a place's key turned into a bound, the liveness of the block) reaches here
+        if (is_range_atom(s.atom->atom) && !reads_offset)
+        {
+            range_base(*s.atom, "site_root (a reader of the range atom's base)");
+        }
         if (s.via.empty())
         {
             return place_of(env, site_key(s));
@@ -9452,10 +9582,10 @@ private:
         }
         return lower(*s.base, env, guard, gdep, fl).e;
     }
-    E site_ref(const AtomSite& s, const Env& env, const E& guard = nullptr, const Deps& gdep = Deps {},
-               Full* full = nullptr)
+    E site_ref(const AtomSite& s, bool reads_offset, const Env& env, const E& guard = nullptr,
+               const Deps& gdep = Deps {}, Full* full = nullptr)
     {
-        return chain_ref(site_root(s, env, guard, gdep, full), s.path);
+        return chain_ref(site_root(s, reads_offset, env, guard, gdep, full), s.path);
     }
     std::string lb_name(const Derived& d) const
     {
@@ -9485,8 +9615,12 @@ private:
         return lower(*s.base, env, nullptr, Deps {}, scratch).e;
     }
     // The same as a variable of the function being lowered (its own formals; a global's address; a derived place's entry snapshot).
-    E site_var(const AtomSite& s)
+    E site_var(const AtomSite& s, bool reads_offset)
     {
+        if (is_range_atom(s.atom->atom) && !reads_offset)
+        {
+            range_base(*s.atom, "site_var (a reader of the range atom's base)");
+        }
         if (!s.via.empty())
         {
             return chain_ref(derived_body_root(s, contract_env()), s.path);
@@ -9590,7 +9724,8 @@ private:
         const E mb {arr_block_term(first)};
         if (mb == nullptr)
         {
-            return range_quant(first, low::int_lit(std::to_string(count)), path, body, cells);
+            return range_quant(first, low::int_lit(std::to_string(count)),
+                               E() /* no offset: a whole array part, never a range atom */, path, body, cells);
         }
         out_.memory = true;
         const E k {low::var("k")};
@@ -9610,7 +9745,13 @@ private:
     }
     std::vector<Cell> site_cells(const AtomSite& s, const Env& env)
     {
-        return site_cells(s, site_ref(s, env));
+        return site_cells(
+            s,
+            site_ref(
+                s,
+                false /* GUARD: this overload has no caller; a cell site is never a range atom (site_cells(s, place) returns nothing for a range site) */
+                ,
+                env));
     }
     // The VIR field (its Viper suffix) of every cell of a site, without an environment: what `owns` and `reads` atoms are matched on (decision 0043 item 9, N2).
     std::set<std::string> site_fields(const AtomSite& s)
@@ -9786,8 +9927,9 @@ private:
                 {
                     if (cell_suffix(cb.type) == cell_suffix(ea.type))
                     {
-                        out.push_back(low::not_(
-                            leaf_meets(cb.recv, la.first, low::int_lit(std::to_string(la.count)), ea.path, ea.count)));
+                        out.push_back(low::not_(leaf_meets(cb.recv, la.first, low::int_lit(std::to_string(la.count)),
+                                                           E() /* no offset: a whole array part, never a range atom */,
+                                                           ea.path, ea.count)));
                     }
                 }
                 for (const ArrLeaf& lb : ba)
@@ -9816,8 +9958,9 @@ private:
                 {
                     if (cell_suffix(ca.type) == cell_suffix(eb.type))
                     {
-                        out.push_back(low::not_(
-                            leaf_meets(ca.recv, lb.first, low::int_lit(std::to_string(lb.count)), eb.path, eb.count)));
+                        out.push_back(low::not_(leaf_meets(ca.recv, lb.first, low::int_lit(std::to_string(lb.count)),
+                                                           E() /* no offset: a whole array part, never a range atom */,
+                                                           eb.path, eb.count)));
                     }
                 }
             }
@@ -9877,6 +10020,71 @@ private:
     {
         return *call.args[static_cast<size_t>(site_key(s))];
     }
+    // Record 0065 item 9 (invariant 7): how a message spells the place of a range atom at an offset, `base[off..off + count)`, or `base[off..end)` with the end computed when `off` and `count` are
+    // both numbers, and an element atom (`owns(p[i])`) as the element `base[off]`.  Every part is the user's own spelling; no spelling for a part gives no spelling for the place.
+    static bool spelled_number(const std::string& t)
+    {
+        return !t.empty() && t.find_first_not_of("0123456789") == std::string::npos && t.size() < 9U;
+    }
+    // An element atom's text is the atom as written, `owns(p[i])` or `reads(*(p + i))` (the encoder's `element_atom`); a range atom's is `owns_range(...)` or empty
+    static bool range_atom_is_element(const Expr& atom)
+    {
+        return atom.c_text.rfind("owns(", 0U) == 0U || atom.c_text.rfind("reads(", 0U) == 0U;
+    }
+    // The place an element atom's text names, as written (audit round C-b, item 5 (a); record 0065 item 9: "the place spelled as written in every message"): `p[i]` of `owns(p[i])`,
+    // `*(p + i)` of `reads(*(p + i))`; empty when the text has no such shape
+    static std::string element_place_text(const Expr& atom)
+    {
+        const std::string& t {atom.c_text};
+        const size_t open {t.find('(')};
+        if (open == std::string::npos || t.size() < open + 3U || t.back() != ')')
+        {
+            return std::string();
+        }
+        return t.substr(open + 1U, t.size() - open - 2U);
+    }
+    // an element atom written `*(p + i)`: a message at a call spells the argument's place the same way, `*(q + n)`
+    static bool element_written_deref(const Expr& atom)
+    {
+        return element_place_text(atom).rfind("*(", 0U) == 0U;
+    }
+    // An element atom of a range site (a range of one, `owns(p[i])`), not a global's whole-array atom (`owns(g)`, whose text also begins `owns(`)
+    bool is_element_site(const AtomSite& site) const
+    {
+        return site_is_range(site) && !site_array(site) && range_atom_is_element(*site.atom);
+    }
+    // The text of a written operand: its spelling, else the value of a constant (`1` in `p + 1` may carry no spelling), else nothing
+    static std::string spelled_const(const Expr& e)
+    {
+        const Expr* c {&e};
+        while (c->c_text.empty() && c->kind == Expr::Kind::Convert && c->a != nullptr)
+        {
+            c = c->a;
+        }
+        if (!c->c_text.empty())
+        {
+            return c->c_text;
+        }
+        return c->kind == Expr::Kind::Const ? c->value : std::string();
+    }
+    static std::string range_place_text(const std::string& base, const std::string& off, const std::string& count,
+                                        bool element, bool deref = false)
+    {
+        if (base.empty() || off.empty() || (!element && count.empty()))
+        {
+            return std::string();
+        }
+        if (element)
+        {
+            return deref ? "*(" + base + " + " + off + ")" : base + "[" + off + "]";
+        }
+        if (spelled_number(off) && spelled_number(count))
+        {
+            return base + "[" + off + ".." + std::to_string(std::stol(off) + std::stol(count)) + ")";
+        }
+        const bool wrap {count.find_first_of("?<>&|^") != std::string::npos};
+        return base + "[" + off + ".." + off + " + " + (wrap ? "(" + count + ")" : count) + ")";
+    }
     // The user's spelling of the place a site names in the contract: `*p` for a parameter's pointee (empty if unknown), `g` for a global.
     std::string site_text(const AtomSite& s) const
     {
@@ -9888,6 +10096,18 @@ private:
         {
             // `p[0..n)`: the pointer and the count as the user wrote them (empty if either has no spelling)
             const std::string& base {s.atom->a->c_text};
+            // record 0065 item 9: an atom at an offset is `p[k..k + n)` (`p[1..4)` for two numbers), an element atom `owns(p[i])` the element `p[i]`; the zero form's text is unchanged
+            const bool element {range_atom_is_element(*s.atom)};
+            if (element && !element_place_text(*s.atom).empty())
+            {
+                return element_place_text(*s.atom); // the element as the user wrote it
+            }
+            if (range_offset(*s.atom) != nullptr || element)
+            {
+                return range_place_text(base,
+                                        range_offset(*s.atom) != nullptr ? spelled_const(*range_offset(*s.atom)) : "0",
+                                        s.atom->b != nullptr ? spelled_const(*s.atom->b) : std::string(), element);
+            }
             const std::string& count {s.atom->b != nullptr ? s.atom->b->c_text : std::string()};
             return base.empty() || count.empty() ? std::string() : base + "[0.." + count + ")";
         }
@@ -9938,16 +10158,55 @@ private:
         {
             c = c->a;
         }
-        std::string count;
-        if (c != nullptr && c->kind == Expr::Kind::Formal && c->index >= 0 &&
-            static_cast<size_t>(c->index) < call.args.size())
+        // the same reading of an operand the callee wrote: a bare parameter is the argument's spelling, a constant its own
+        const auto operand = [&](const Expr* o)
         {
-            count = spelled ? arg_spelling(*call.args[static_cast<size_t>(c->index)])
-                            : call.args[static_cast<size_t>(c->index)]->c_text;
-        }
-        else if (c != nullptr && c->kind == Expr::Kind::Const)
+            while (o != nullptr && o->kind == Expr::Kind::Convert && o->a != nullptr)
+            {
+                o = o->a;
+            }
+            std::string t;
+            if (o != nullptr && o->kind == Expr::Kind::Formal && o->index >= 0 &&
+                static_cast<size_t>(o->index) < call.args.size())
+            {
+                t = spelled ? arg_spelling(*call.args[static_cast<size_t>(o->index)])
+                            : call.args[static_cast<size_t>(o->index)]->c_text;
+            }
+            else if (o != nullptr && o->kind == Expr::Kind::Const)
+            {
+                t = o->c_text.empty() ? o->value : o->c_text;
+            }
+            return t;
+        };
+        const std::string count {operand(c)};
+        // record 0065 item 9: a range at an offset is `q[1..4)` or `q[k..k + n)`, an element atom the element `q[n]` (the offset's argument substituted as the count's is); the zero form below is unchanged
+        const bool element {range_atom_is_element(*s.atom)};
+        if (range_offset(*s.atom) != nullptr || element)
         {
-            count = c->c_text.empty() ? c->value : c->c_text;
+            std::string off {range_offset(*s.atom) != nullptr ? operand(range_offset(*s.atom)) : std::string("0")};
+            if (base_text.empty() || off.empty() || (!element && count.empty()))
+            {
+                return std::string();
+            }
+            std::string name {postfix_operand_text(base_text)};
+            const std::string& bt {base_text};
+            const size_t open {bt.rfind('[')};
+            if (bt.size() > 3U && bt[0U] == '&' && bt.back() == ']' && open != std::string::npos && open > 1U &&
+                postfix_operand_text(bt.substr(1U, open - 1U)) == bt.substr(1U, open - 1U))
+            {
+                // `&a[i]` and an offset `k` name a[i + k]: both numbers add, an `i` of 0 leaves `k`
+                const std::string idx {bt.substr(open + 1U, bt.size() - open - 2U)};
+                name = bt.substr(1U, open - 1U);
+                if (spelled_number(idx) && spelled_number(off))
+                {
+                    off = std::to_string(std::stol(idx) + std::stol(off));
+                }
+                else if (!(spelled_number(idx) && std::stol(idx) == 0L))
+                {
+                    off = (spelled_number(off) && std::stol(off) == 0L) ? idx : idx + " + " + off;
+                }
+            }
+            return range_place_text(name, off, count, element, element && element_written_deref(*s.atom));
         }
         if (base_text.empty() || count.empty())
         {
@@ -10258,12 +10517,26 @@ private:
             E same;
             if (kk == AtomKind::Live)
             {
-                same = low::bin(low::BinOp::Eq, live_cell(site_root(j, env)), live_cell(site_root(k, env)));
+                same = low::bin(
+                    low::BinOp::Eq,
+                    live_cell(site_root(
+                        j,
+                        false /* GUARD: `k` is an output atom (every call of cov_of tests is_output first: its six calls) and `j` an implicit atom (a `static` local's owns(s)): neither is a range atom (case e2c3g1_partnerless_ensures_range_refused) */
+                        ,
+                        env)),
+                    live_cell(site_root(
+                        k,
+                        false /* GUARD: `k` is an output atom (every call of cov_of tests is_output first: its six calls) and `j` an implicit atom (a `static` local's owns(s)): neither is a range atom (case e2c3g1_partnerless_ensures_range_refused) */
+                        ,
+                        env)));
             }
             else if ((jk == AtomKind::Owns || (jk == AtomKind::Reads && kk == AtomKind::Reads)) &&
                      site_pointee(j) == site_pointee(k))
             {
-                same = low::bin(low::BinOp::Eq, site_ref(j, env), site_ref(k, env));
+                same = low::bin(
+                    low::BinOp::Eq,
+                    site_ref(j, false /* GUARD: same as the site_root above (output atom, implicit atom) */, env),
+                    site_ref(k, false /* GUARD: same as the site_root above (output atom, implicit atom) */, env));
             }
             else if ((jk == AtomKind::Owns || (jk == AtomKind::Reads && kk == AtomKind::Reads)) &&
                      site_pointee(j).is_struct() && !site_pointee(k).is_struct() && j.path.empty())
@@ -10272,7 +10545,14 @@ private:
                 {
                     if (!l.array && l.type == site_pointee(k))
                     {
-                        const E t {low::bin(low::BinOp::Eq, site_ref(k, env), chain_ref(site_ref(j, env), l.path))};
+                        const E t {low::bin(
+                            low::BinOp::Eq,
+                            site_ref(k, false /* GUARD: same as the site_root above (output atom, implicit atom) */,
+                                     env),
+                            chain_ref(
+                                site_ref(j, false /* GUARD: same as the site_root above (output atom, implicit atom) */,
+                                         env),
+                                l.path))};
                         same = same ? low::bin(low::BinOp::Or, same, t) : t;
                     }
                 }
@@ -10322,7 +10602,13 @@ private:
             {
                 if (!l.array && l.type == t)
                 {
-                    leaves.push_back(chain_ref(site_ref(j, env), l.path));
+                    leaves.push_back(chain_ref(
+                        site_ref(
+                            j,
+                            false /* GUARD: `k` is an output atom (its only caller filters is_output) and `j` an implicit atom (case e2c3g1_partnerless_ensures_range_refused) */
+                            ,
+                            env),
+                        l.path));
                 }
             }
         }
@@ -10333,7 +10619,16 @@ private:
         E r {cell_value(leaves.back(), t)};
         for (size_t i {leaves.size() - 1U}; i-- > 0U;)
         {
-            r = low::ite(low::bin(low::BinOp::Eq, site_ref(k, env), leaves[i]), cell_value(leaves[i], t), r);
+            r = low::ite(
+                low::bin(
+                    low::BinOp::Eq,
+                    site_ref(
+                        k,
+                        false /* GUARD: `k` is an output atom (its only caller filters is_output) and `j` an implicit atom (case e2c3g1_partnerless_ensures_range_refused) */
+                        ,
+                        env),
+                    leaves[i]),
+                cell_value(leaves[i], t), r);
         }
         return r;
     }
@@ -10357,6 +10652,16 @@ private:
         return !s.via.empty() && is_derived_key(site_key(s)) && derived_of(site_key(s)).has_load;
     }
 
+    // The offset of a range atom lowered like its count (record 0065 item 8): a null `e` for an absent offset or a constant zero (a hand-built atom that the Builder did not drop).
+    LV range_offset_value(const Expr& atom, const Env& env, const E& guard, const Deps& gdep, Full& fl)
+    {
+        if (range_offset_is_zero(atom))
+        {
+            return LV {};
+        }
+        return lower(*range_offset(atom), env, guard, gdep, fl);
+    }
+
     // A range atom `owns_range(p, n)` or `reads_range(p, n)` (record 0060 items 3 and 4) in a function's own method (Method) or its well-formedness method (Wf).  `p` is a
     // parameter and `n` reads no memory; the count is lowered like any contract expression (its obligations are `f__wf`'s).  Wf: the pure line alone (no heap).  Method:
     // that line, then one conjunct per fact, each quantified over the absolute slot: the permission to the value cells and the flag cells (write permission for `owns_range`,
@@ -10371,16 +10676,26 @@ private:
             internal_error(e.loc, "a range permission atom without its ghost amount reached lowering");
             return {low::bool_lit(true), {}};
         }
-        const E root {site_root(site, env, guard, gdep, full)};
+        const E root {site_root(site, true, env, guard, gdep, full)};
         const Type& t {site_pointee(site)};
         Full scratch;
         Full& fl {full != nullptr ? *full : scratch};
         const LV n {lower(*e.b, env, guard, gdep, fl)};
+        // record 0065 item 8: the offset `k` is lowered with the count's rule (the same obligations, in `f__wf`); an absent or zero offset is a null E, and every helper then writes the older text
+        const LV off {range_offset_value(e, env, guard, gdep, fl)};
+        if (off.e != nullptr && (is_row(site_pointee(site)) || is_matrix(site_pointee(site))))
+        {
+            // record 0065 item 1 (question 479, 492): a row pointer at an offset is rejected by the encoder; the row consumers (the length facts per slot, the leaves of a row) are not built for an offset
+            internal_error(
+                e.loc,
+                "a range over rows or matrices at an offset reached lowering (record 0065 item 1: row-pointer arithmetic is rejected)");
+            return {low::bool_lit(true), {}};
+        }
         // the whole-array atom of a global array (decision 0063 item 7) states no shape line: the facts (`len(GB_g()) == N`) give it, and it is no pointer a caller passes
-        const E pure {site_array(site) ? E() : range_shape(root, e.a->type, n.e)};
+        const E pure {site_array(site) ? E() : range_shape(root, e.a->type, n.e, off.e)};
         if (cmode_ == CMode::Wf)
         {
-            return {pure ? pure : low::bool_lit(true), n.dep};
+            return {pure ? pure : low::bool_lit(true), join(n.dep, off.dep)};
         }
         const bool owns {e.atom == AtomKind::OwnsRange};
         const E amount {low::var(amount_name(e.amount))};
@@ -10432,7 +10747,7 @@ private:
         {
             // Decision 0064 item 7 (Part E, slice 2c), "the first line" for rows: item 3's LENGTH FACT of the row at every slot of the range, `len(member(slot, 0)) == M`, one quantifier
             // over the absolute slot with the slot as its trigger (the length facts a caller discharges at its shape row, an allocation or its own atom gives; never an axiom)
-            r = low::and_(r, range_quant(root, n.e,
+            r = low::and_(r, range_quant(root, n.e, off.e,
                                          [&](const E& slot)
                                          {
                                              return low::bin(
@@ -10446,7 +10761,7 @@ private:
             // decision 0064 item 13, "Three dimensions" (slice 2c), "the first line" for matrices: the nested LENGTH FACTS of the matrix at every slot of the range (its block's length, then every
             // row's), one quantifier over the absolute slot (what an allocation of an array of matrices states; hypotheses a caller discharges, never axioms)
             const MatLeaf m {mat_leaf(t)};
-            r = low::and_(r, range_quant(root, n.e,
+            r = low::and_(r, range_quant(root, n.e, off.e,
                                          [&](const E& slot)
                                          {
                                              return mat_lens(slot, m);
@@ -10456,7 +10771,7 @@ private:
         {
             // Decision 0064 item 7, "the first line": item 3's LENGTH FACTS of every slot of the range, one quantifier over the absolute slot with the slot as its trigger (what
             // `struct_lens` states of one structure slot).  A hypothesis the caller discharges at its LENS row, an allocation or its own atom gives it; never an axiom.
-            r = low::and_(r, range_quant(root, n.e,
+            r = low::and_(r, range_quant(root, n.e, off.e,
                                          [&](const E& slot)
                                          {
                                              return struct_lens(slot, *t.struct_type);
@@ -10466,14 +10781,14 @@ private:
         {
             const std::string sfx {use_cell_type(l.type)};
             r = low::and_(r, range_quant(
-                                 root, n.e, l.path,
+                                 root, n.e, off.e, l.path,
                                  [&](const E& recv)
                                  {
                                      return owns ? low::acc(recv, "v_" + sfx) : low::acc(recv, "v_" + sfx, amount);
                                  },
                                  l.cells, l.cells2));
             r = low::and_(r, range_quant(
-                                 root, n.e, l.path,
+                                 root, n.e, off.e, l.path,
                                  [&](const E& recv)
                                  {
                                      return owns ? low::acc(recv, "d_" + sfx) : low::acc(recv, "d_" + sfx, amount);
@@ -10482,7 +10797,7 @@ private:
             if (plain)
             {
                 r = low::and_(r, range_quant(
-                                     root, n.e, l.path,
+                                     root, n.e, off.e, l.path,
                                      [&](const E& recv)
                                      {
                                          return cell_flag(recv, l.type);
@@ -10493,7 +10808,7 @@ private:
             {
                 const E gp {site_guard(atoms_of(*cf_).sites[static_cast<size_t>(e.amount)], env)};
                 r = low::and_(r, range_quant(
-                                     root, n.e, l.path,
+                                     root, n.e, off.e, l.path,
                                      [&](const E& recv)
                                      {
                                          E kept {low::old_(cell_flag(recv, l.type))};
@@ -10508,7 +10823,7 @@ private:
             if (!l.type.is_bool())
             {
                 r = low::and_(r, range_quant(
-                                     root, n.e, l.path,
+                                     root, n.e, off.e, l.path,
                                      [&](const E& recv)
                                      {
                                          const E range {element_range(cell_value(recv, l.type), l.type)};
@@ -10550,7 +10865,9 @@ private:
         // The facts about the ROOT pointer (decision 0043 item 9: each atom, a member atom too, gives `root != null`, `WF_S(root)` and `offset_of(root) < len(block_of(root))`);
         // for a place without a path the root is the place.  A derived place's root is its lowered base (decision 0045): the loads of the atom's own place are read
         // once here, framed by the atoms before it (in the well-formedness method with their framing obligations).
-        const E root {site_root(site, env, guard, gdep, full)};
+        const E root {
+            site_root(site, false /* GUARD: never a range atom: `is_range_atom` returns to range_atom_value above */,
+                      env, guard, gdep, full)};
         const E p {chain_ref(root, site.path)};
         const Type& t {site_pointee(site)};
         E pure {low::and_(low::bin(BinOp::Ne, root, low::null_()), wf_expr(root, &member_root(site.atom->a)->type))};
@@ -10587,7 +10904,15 @@ private:
                     {
                         continue;
                     }
-                    for (const auto& [x, y] : overlap_pairs(o, site_ref(o, env), site, p))
+                    for (
+                        const auto& [x, y] : overlap_pairs(
+                            o,
+                            site_ref(
+                                o,
+                                false /* GUARD: never a range atom (see the note at `atom`: the range atom returns above; `o` is an `owns` cell site; a partner has the atom's own kind) */
+                                ,
+                                env),
+                            site, p))
                     {
                         // an output atom's facts hold where it is not covered (decision 0052 item 2: a cover names the
                         // same place)
@@ -10605,7 +10930,11 @@ private:
                     // array parts: their first slots differ); each is implied by the `requires`' own quantified permissions
                     if (site_has_arrays(o) || site_has_arrays(site))
                     {
-                        const E po {site_ref(o, env)};
+                        const E po {site_ref(
+                            o,
+                            false /* GUARD: never a range atom (see the note at `atom`: the range atom returns above; `o` is an `owns` cell site; a partner has the atom's own kind) */
+                            ,
+                            env)};
                         for (const E& c : arr_disjoint(site_cells(o, po), site_arrays(o, po), site_cells(site, p),
                                                        site_arrays(site, p)))
                         {
@@ -10646,9 +10975,22 @@ private:
                 {
                     const AtomSite& partner {fa.sites[static_cast<size_t>(e.amount)]};
                     const std::string base {e.a != nullptr ? e.a->c_text : std::string()};
-                    const E same {site_takes_cell(site)
-                                      ? low::bin(BinOp::Eq, p, site_ref(partner, env))
-                                      : low::bin(BinOp::Eq, live_cell(p), live_cell(site_ref(partner, env)))};
+                    const E same {
+                        site_takes_cell(site)
+                            ? low::bin(
+                                  BinOp::Eq, p,
+                                  site_ref(
+                                      partner,
+                                      false /* GUARD: never a range atom (see the note at `atom`: the range atom returns above; `o` is an `owns` cell site; a partner has the atom's own kind) */
+                                      ,
+                                      env))
+                            : low::bin(
+                                  BinOp::Eq, live_cell(p),
+                                  live_cell(site_ref(
+                                      partner,
+                                      false /* GUARD: never a range atom (see the note at `atom`: the range atom returns above; `o` is an `owns` cell site; a partner has the atom's own kind) */
+                                      ,
+                                      env)))};
                     obl(*full, guard, gdep, same, {},
                         meta("permission", e.loc,
                              "the contract of `" + cf_->c_name + "` returns " +
@@ -10667,7 +11009,15 @@ private:
                             continue;
                         }
                         const E go_ {site_guard(o, env)};
-                        for (const auto& [x, y] : overlap_pairs(o, site_ref(o, env), site, p))
+                        for (
+                            const auto& [x, y] : overlap_pairs(
+                                o,
+                                site_ref(
+                                    o,
+                                    false /* GUARD: never a range atom (see the note at `atom`: the range atom returns above; `o` is an `owns` cell site; a partner has the atom's own kind) */
+                                    ,
+                                    env),
+                                site, p))
                         {
                             obl(*full, guard, gdep,
                                 go_ ? low::implies(go_, low::bin(BinOp::Ne, x, y)) : low::bin(BinOp::Ne, x, y), {},
@@ -10692,15 +11042,26 @@ private:
             internal_error(e.loc, "a permission atom without its ghost amount reached lowering");
             return {low::bool_lit(true), {}};
         }
-        const E amount {cmode_ == CMode::Method && site.in_ensures
-                            ? ens_amount(
-                                  fa, site, p,
-                                  [&](const AtomSite& rs)
-                                  {
-                                      return rs.via.empty() ? site_ref(rs, env) : low::old_(site_ref(rs, env));
-                                  },
-                                  env)
-                            : low::var(amount_name(e.amount))};
+        const E amount {
+            cmode_ == CMode::Method && site.in_ensures
+                ? ens_amount(
+                      fa, site, p,
+                      [&](const AtomSite& rs)
+                      {
+                          return rs.via.empty()
+                                     ? site_ref(
+                                           rs,
+                                           false /* GUARD: never a range atom (see the note at `atom`: the range atom returns above; `o` is an `owns` cell site; a partner has the atom's own kind) */
+                                           ,
+                                           env)
+                                     : low::old_(site_ref(
+                                           rs,
+                                           false /* GUARD: never a range atom (see the note at `atom`: the range atom returns above; `o` is an `owns` cell site; a partner has the atom's own kind) */
+                                           ,
+                                           env));
+                      },
+                      env)
+                : low::var(amount_name(e.amount))};
         E r {pure};
         // An output atom (decision 0052 item 2) states its permissions only where it is not covered, and its facts
         // about the cells (the flag, the range) always, after them:
@@ -11164,6 +11525,8 @@ private:
         std::string binder;
         // `f__wf`: the ghost functions of the class's reads, one per state read (the first read's first): each is a trigger of its binder, one trigger set per state
         std::vector<std::string> ghosts;
+        // record 0065 item 10 (Part C4): the constant offset of the class's pointer ARGUMENT (`p + 1`, `&p[1]`): the class's base is the argument's root and its slot is `offset_of(root) + ac + i + c`
+        long long ac {0};
     };
     // The quantifier being lowered (no nesting: check_program refuses it).  `view` -1: the joint view (the value: every class at its own binder, `i` from
     // class 0); `view` j: the one binder of class j (an obligation row: `i` from class j, the other classes' slots computed).  `cur_class`: the class of the
@@ -11183,7 +11546,12 @@ private:
     struct Fq
     {
         const Expr* node {nullptr};
+        // `args[j]` is the ROOT of pointer argument `j` (the argument itself when it is no element address), `vals[j]` its value as written (`p + 1` as a pointer), `aoff[j]` the constant offset
+        // between them (record 0065 item 10); `roots[j]` is the root's node
         std::vector<LV> args;
+        std::vector<LV> vals;
+        std::vector<long long> aoff;
+        std::vector<const Expr*> roots;
         std::vector<FqClass> classes;
         int view {-1};
         int cur_class {-1};
@@ -11300,13 +11668,18 @@ private:
                     {
                         return;
                     }
-                    if (x->kind == Expr::Kind::ElemAddr && x->a != nullptr && x->a->kind == Expr::Kind::ForallArg &&
-                        fq_mentions(x->b, Expr::Kind::Bound, e->bound_id) && x->a->arg_index >= 0 &&
-                        static_cast<size_t>(x->a->arg_index) < e->args.size() &&
-                        e->args[static_cast<size_t>(x->a->arg_index)] != nullptr &&
-                        e->args[static_cast<size_t>(x->a->arg_index)]->kind == Expr::Kind::Formal)
+                    // (record 0065 item 10: a pointer argument at an offset, `p + 1`, binds the formal `p` it is rooted at)
+                    long long ignored {0};
+                    const Expr* const root {x->kind == Expr::Kind::ElemAddr && x->a != nullptr &&
+                                                    x->a->kind == Expr::Kind::ForallArg && x->a->arg_index >= 0 &&
+                                                    static_cast<size_t>(x->a->arg_index) < e->args.size() &&
+                                                    e->args[static_cast<size_t>(x->a->arg_index)] != nullptr
+                                                ? fq_arg_root(*e->args[static_cast<size_t>(x->a->arg_index)], &ignored)
+                                                : nullptr};
+                    if (root != nullptr && root->kind == Expr::Kind::Formal &&
+                        fq_mentions(x->b, Expr::Kind::Bound, e->bound_id))
                     {
-                        out.insert(e->args[static_cast<size_t>(x->a->arg_index)]->index);
+                        out.insert(root->index);
                     }
                     for (const Expr* y : {x->a, x->b, x->c})
                     {
@@ -11402,7 +11775,11 @@ private:
             }
             if (!known)
             {
-                q.classes.push_back(FqClass {e->a->a->arg_index, c, "q" + std::to_string(q.classes.size()), {}});
+                q.classes.push_back(FqClass {e->a->a->arg_index, c, "q" + std::to_string(q.classes.size()), {}, 0});
+                if (static_cast<size_t>(e->a->a->arg_index) < q.aoff.size())
+                {
+                    q.classes.back().ac = q.aoff[static_cast<size_t>(e->a->a->arg_index)];
+                }
             }
         }
         for (const Expr* x : {e->a, e->b, e->c})
@@ -11447,6 +11824,17 @@ private:
         }
         if (e->kind == Expr::Kind::ForallArg)
         {
+            if (e->bound_id == fq_->node->bound_id && e->arg_index >= 0 &&
+                static_cast<size_t>(e->arg_index) < fq_->node->args.size() &&
+                fq_->node->args[static_cast<size_t>(e->arg_index)]->kind == Expr::Kind::ElemAddr)
+            {
+                // record 0065 item 10: a place over a pointer argument at an offset (a read the bound variable does not index) of a written quantifier is refused by check.cpp (`forall_shape`, through `read_not_indexed_by_bound`), and a callee's quantified
+                // clause is never instantiated at an application with an element address for a parameter it names (`apply` refuses the application: `quantified_callee_offset`); this is the backstop of both
+                internal_error(
+                    e->loc,
+                    "a read the bound variable does not index, under a quantifier whose pointer argument is at an offset, reached lowering (record 0065 item 10)");
+                return e;
+            }
             return e->bound_id == fq_->node->bound_id && e->arg_index >= 0 &&
                            static_cast<size_t>(e->arg_index) < fq_->node->args.size()
                        ? fq_->node->args[static_cast<size_t>(e->arg_index)]
@@ -11479,13 +11867,15 @@ private:
         const FqClass& k {q.classes[cls]};
         E d {low::bin(low::BinOp::Sub, low::var(k.binder),
                       low::dom("offset_of", {q.args[static_cast<size_t>(k.arg)].e}))};
-        if (k.c > 0)
+        // the class's constant: the index's `c` and the argument's offset (C4: `i = q - offset_of(root) - ac - c`)
+        const long long kc {k.c + k.ac};
+        if (kc > 0)
         {
-            d = low::bin(low::BinOp::Sub, d, low::int_lit(std::to_string(k.c)));
+            d = low::bin(low::BinOp::Sub, d, low::int_lit(std::to_string(kc)));
         }
-        else if (k.c < 0)
+        else if (kc < 0)
         {
-            d = low::bin(low::BinOp::Add, d, low::int_lit(std::to_string(-k.c)));
+            d = low::bin(low::BinOp::Add, d, low::int_lit(std::to_string(-kc)));
         }
         return d;
     }
@@ -11495,9 +11885,11 @@ private:
         const FqClass& k {q.classes[cls]};
         E s {
             low::bin(low::BinOp::Add, low::dom("offset_of", {q.args[static_cast<size_t>(k.arg)].e}), fq_ival(q, from))};
-        if (k.c != 0)
+        // (C4: the class's own argument offset is part of its slot: the tie between two classes reads EACH class's offset, record 0065 item 10)
+        const long long kc {k.c + k.ac};
+        if (kc != 0)
         {
-            s = low::bin(low::BinOp::Add, s, low::int_lit(std::to_string(k.c)));
+            s = low::bin(low::BinOp::Add, s, low::int_lit(std::to_string(kc)));
         }
         return s;
     }
@@ -11548,8 +11940,33 @@ private:
         Deps adep;
         for (const Expr* a : e.args)
         {
-            q.args.push_back(lower(*a, env, guard, gdep, full));
-            adep = join(adep, q.args.back().dep);
+            // record 0065 item 10 (Part C4): a pointer argument at an offset (`p + 1`, `&p[1]`) is lowered whole for its own rows (the null and the bound of the address) and again by its ROOT
+            // for the classes, whose slots are `offset_of(root) + offset + i + c`; its value as written is `vals`
+            long long ac {0};
+            const Expr* const root {fq_arg_root(*a, &ac)};
+            if (root == nullptr)
+            {
+                internal_error(
+                    a->loc,
+                    "a quantifier's pointer argument at an offset that is no constant element address reached lowering");
+                return {low::bool_lit(true), {}};
+            }
+            LV whole {lower(*a, env, guard, gdep, full)};
+            if (root != a)
+            {
+                Full root_scratch; // the root's own rows are the whole address's (null, liveness, the bound)
+                LV r {lower(*root, env, guard, gdep, root_scratch)};
+                r.dep = whole.dep;
+                q.args.push_back(std::move(r));
+            }
+            else
+            {
+                q.args.push_back(whole);
+            }
+            q.vals.push_back(whole);
+            q.aoff.push_back(ac);
+            q.roots.push_back(root);
+            adep = join(adep, whole.dep);
         }
         fq_collect(e.a, q);
         if (q.classes.empty())
@@ -11818,7 +12235,8 @@ private:
         } class_reset {fq_};
         fq_->cur_class = cls;
         const FqClass& cl {fq_->classes[static_cast<size_t>(cls)]};
-        const Expr& arg {*fq_->node->args[static_cast<size_t>(cl.arg)]};
+        const Expr& written {*fq_->node->args[static_cast<size_t>(cl.arg)]};
+        const Expr& arg {*fq_->roots[static_cast<size_t>(cl.arg)]};
         const E bv {fq_->args[static_cast<size_t>(cl.arg)].e};
         const bool named {is_named_array(arg)};
         // the index's own obligation (`i + c` may overflow) is a row of this class; the value is the slot
@@ -11836,7 +12254,7 @@ private:
                 r.base = bv;
                 r.type = t;
                 r.text = text;
-                r.base_text = named ? named_array_name(arg) : arg.c_text;
+                r.base_text = named ? named_array_name(arg) : written.c_text;
                 r.loc = e.loc;
                 r.array = named;
                 r.guard = guard;
@@ -12062,7 +12480,7 @@ private:
             {
                 const LV b {lower(*ea->a, env, guard, gdep, full)};
                 const LV i {lower(*ea->b, env, guard, gdep, full)};
-                p = elem_slot(b.e, i.e);
+                p = elem_slot(b.e, i.e, ea->elem_form);
             }
         }
         else if (struct_elem)
@@ -12176,11 +12594,13 @@ private:
                 // Record 0060 item 5: a range atom frames the cells of its interval: `g_i && block_of(q) == block_of(p_i) && offset_of(p_i) <= offset_of(q) < offset_of(p_i) + n_i`
                 Full scratch;
                 const LV n {lower(*s.atom->b, env, nullptr, Deps {}, scratch)};
+                // record 0065 item 8: the interval is `[offset_of(p) + k, (offset_of(p) + k) + n)` for an atom at an offset (null `off`: the older text)
+                const E off {range_offset_value(*s.atom, env, nullptr, Deps {}, scratch).e};
                 // Decision 0064 item 7: a range over structures frames the cell `p` when it is a cell of that field of an element slot inside the range, one membership test per leaf
                 // of the element that holds the field (`range_covers_cell`: `in_range` for a scalar element, as before)
                 const E d {site_pointee(s).is_struct() || is_row(site_pointee(s)) || is_matrix(site_pointee(s))
-                               ? range_covers_cell(p, sfx, site_pointee(s), site_ref(s, env), n.e)
-                               : in_range(p, site_ref(s, env), n.e)};
+                               ? range_covers_cell(p, sfx, site_pointee(s), site_ref(s, true, env), n.e, off)
+                               : in_range(p, site_ref(s, true, env), n.e, off)};
                 if (d == nullptr)
                 {
                     continue;
@@ -12199,7 +12619,8 @@ private:
             const E g {site_guard(s, env)};
             // One disjunct per cell of the atom with this read's field (decision 0043 item 9): the guard and, unless the cell is the very place read (the same root and
             // path), `place == cell`.
-            for (const Cell& c : site_cells(s, site_ref(s, env)))
+            for (const Cell& c :
+                 site_cells(s, site_ref(s, false /* not a range atom: the range sites left above */, env)))
             {
                 if (cell_suffix(c.type) != sfx)
                 {
@@ -12217,7 +12638,7 @@ private:
             // decision 0063 item 7: an array part frames the cells of its range (the site's guard, the same block, the index inside `[0, N)`: `in_range` over its first slot)
             if (site_has_arrays(s))
             {
-                for (const ArrLeaf& al : site_arrays(s, site_ref(s, env)))
+                for (const ArrLeaf& al : site_arrays(s, site_ref(s, false /* not a range atom */, env)))
                 {
                     // as the range over structures above: an array part of structures frames no read under a binder (its membership test is a computed `loc` term over the binder)
                     if (fq_cls >= 0 && (al.element.is_struct() || is_row(al.element)))
@@ -12232,7 +12653,9 @@ private:
                         {
                             continue;
                         }
-                        const E in {leaf_meets(p, al.first, low::int_lit(std::to_string(al.count)), pl.path, pl.count)};
+                        const E in {leaf_meets(p, al.first, low::int_lit(std::to_string(al.count)),
+                                               E() /* no offset: a whole array part, never a range atom */, pl.path,
+                                               pl.count)};
                         ds.push_back(g ? low::and_(g, in) : in);
                     }
                 }
@@ -12290,7 +12713,8 @@ private:
                     {
                         continue;
                     }
-                    const E in {leaf_meets(p, al.first, low::int_lit(std::to_string(al.count)), {})};
+                    const E in {leaf_meets(p, al.first, low::int_lit(std::to_string(al.count)),
+                                           E() /* no offset: a block's array part, never a range atom */, {})};
                     ds.push_back(g ? low::and_(g, in) : in);
                 }
             }
@@ -12308,8 +12732,8 @@ private:
         {
             // Record 0061 item 7 (variant M): the read is the ghost function of its base parameter and state at the slot; the framing row (item 7) is one obligation
             // of the class, quantified by the quantifier's own rows
-            const int formal {
-                fq_->node->args[static_cast<size_t>(fq_->classes[static_cast<size_t>(fq_cls)].arg)]->index};
+            // (the base formal of the class: the ROOT of its argument, `p` for `p + 1`: record 0065 item 10)
+            const int formal {fq_->roots[static_cast<size_t>(fq_->classes[static_cast<size_t>(fq_cls)].arg)]->index};
             const std::string ghost {hvq_name(*cf_, formal, post)};
             wf_hvq_[{formal, post}] = t;
             FqClass& cl {fq_->classes[static_cast<size_t>(fq_cls)]};
@@ -12356,7 +12780,10 @@ private:
                 if (read_text.empty() && elem && ea->a != nullptr && ea->b != nullptr && !ea->a->c_text.empty() &&
                     !ea->b->c_text.empty())
                 {
-                    read_text = ea->a->c_text + "[" + ea->b->c_text + "]";
+                    read_text = ea->elem_form == ElemForm::Subscript
+                                    ? ea->a->c_text + "[" + ea->b->c_text + "]"
+                                    : "*(" + ea->a->c_text + (ea->elem_form == ElemForm::Sub ? " - " : " + ") +
+                                          ea->b->c_text + ")";
                 }
                 const char* what_read {elem || struct_elem ? "an element of a pointer" : "a pointer's object"};
                 obl(full, guard, gdep, any, {}, meta("permission", e.loc, unowned_read_text(read_text, what_read)));
@@ -12433,6 +12860,9 @@ private:
             std::string text;
             bool loads {false};
             E count; // a range atom (record 0060 item 10): the place is the range's first element and `count` its length; null for a cell
+            // record 0065 item 8 (Part C3): the atom's offset `k` (the range is `[offset_of(place) + k, offset_of(place) + k + count)`); null = none.  Filled where the carrier is built;
+            // a builder that is not built for an offset reports an internal error through `range_count` first
+            E off;
             // a range over structures (decision 0064 items 7 and 10): ONE atom per leaf path, `place` the range's base pointer and `leaf` that leaf's member steps; `elem` the element
             bool agg {false};
             std::vector<int> leaf;
@@ -12927,7 +13357,7 @@ private:
     // leaf would let an alias through a nested leaf pass; a bare block comparison is never written (the member blocks of two elements differ).
     // `cells` > 0 (decision 0064 item 13, Part E slice 2b): the leaf is an ARRAY of `cells` cells in the member block at `path` (a row of a matrix: path {0}); `q` is a cell of it at the slot the
     // parents recover, `loc(member(slot, 0), offset_of(q))` with `0 <= offset_of(q) < cells`
-    E leaf_in_range(const E& q, const E& base, const E& count, const std::vector<int>& path,
+    E leaf_in_range(const E& q, const E& base, const E& count, const E& off, const std::vector<int>& path,
                     unsigned long long cells = 0U, unsigned long long cells2 = 0U)
     {
         using low::BinOp;
@@ -12942,7 +13372,7 @@ private:
                 ms = low::dom("parent_of", {block_of(ms)});
             }
             const E at {low::dom("offset_of", {ms})};
-            const E lo {low::dom("offset_of", {base})};
+            const E lo {lo_raw(base, off)};
             const E row_index {low::dom("offset_of", {rs})};
             const E index {low::dom("offset_of", {q})};
             E r {low::bin(BinOp::And, low::bin(BinOp::Le, lo, at),
@@ -12959,7 +13389,7 @@ private:
             x = low::dom("parent_of", {block_of(x)});
         }
         const E at {low::dom("offset_of", {x})};
-        const E lo {low::dom("offset_of", {base})};
+        const E lo {lo_raw(base, off)};
         E r {low::bin(BinOp::And, low::bin(BinOp::Le, lo, at),
                       low::bin(BinOp::Lt, at, low::bin(BinOp::Add, lo, count)))};
         if (cells != 0U)
@@ -12977,9 +13407,9 @@ private:
     {
         if (!k.agg)
         {
-            return place_disjoint(q, nullptr, k.place, k.count);
+            return place_disjoint(q, nullptr, nullptr, k.place, k.count, k.off);
         }
-        return low::not_(leaf_in_range(q, k.place, k.count, k.leaf, k.leaf_cells, k.leaf_cells2));
+        return low::not_(leaf_in_range(q, k.place, k.count, k.off, k.leaf, k.leaf_cells, k.leaf_cells2));
     }
     // The condition that two atoms of memory calls share no slot (decision 0064 item 7, Form P): a range over structures against a cell range or one cell by `leaf_in_range`, two ranges over
     // structures per leaf path by `leaf_ranges_disjoint` (the slot row; the element structures may differ).
@@ -12988,7 +13418,7 @@ private:
         using low::BinOp;
         if (!k1.agg && !k2.agg)
         {
-            return place_disjoint(k1.place, k1.count, k2.place, k2.count);
+            return place_disjoint(k1.place, k1.count, k1.off, k2.place, k2.count, k2.off);
         }
         if (k1.agg != k2.agg)
         {
@@ -12996,7 +13426,7 @@ private:
             // the empty range meets nothing
             const Acc::Atom& g {k1.agg ? k1 : k2};
             const Acc::Atom& o {k1.agg ? k2 : k1};
-            E meets {leaf_in_range(o.place, g.place, g.count, g.leaf, g.leaf_cells, g.leaf_cells2)};
+            E meets {leaf_in_range(o.place, g.place, g.count, g.off, g.leaf, g.leaf_cells, g.leaf_cells2)};
             if (o.count != nullptr)
             {
                 meets = low::and_(low::bin(BinOp::Lt, low::int_lit("0"), o.count), meets);
@@ -13010,8 +13440,9 @@ private:
                 "a range over structures without its element type reached the sequencing rows (decision 0064 item 7)");
             return low::bool_lit(false);
         }
-        const E row {leaf_ranges_disjoint(k1.place, k1.count, k1.leaf, *k1.elem, k2.place, k2.count, k2.leaf, *k2.elem,
-                                          k1.leaf_cells, k2.leaf_cells, k1.leaf_cells2, k2.leaf_cells2)};
+        const E row {leaf_ranges_disjoint(k1.place, k1.count, k1.off, k1.leaf, *k1.elem, k2.place, k2.count, k2.off,
+                                          k2.leaf, *k2.elem, k1.leaf_cells, k2.leaf_cells, k1.leaf_cells2,
+                                          k2.leaf_cells2)};
         return row != nullptr ? row : low::bool_lit(true);
     }
     // Decision 0064 item 7, Form P, "Two ranges": the condition that the leaf path `la` of the range `pa[0..na)` over `ea` and the leaf path `lb` of `pb[0..nb)` over `eb` (the two leaves are
@@ -13020,9 +13451,10 @@ private:
     // block comparison.  Any other pair (the element structures may differ: a range over `struct T` at `&v[1].t` meets a range over `struct S` through `t.a`): each range's first leaf
     // receiver is a cell of the other's leaf or it is not; a range that meets another in any slot has its first slot, or the other's, among the shared ones (a member block holds one slot, a
     // block of slots is one interval), so the two membership tests are the whole row.
-    E leaf_ranges_disjoint(const E& pa, const E& na, const std::vector<int>& la, const Type& ea, const E& pb,
-                           const E& nb, const std::vector<int>& lb, const Type& eb, unsigned long long ca = 0U,
-                           unsigned long long cb = 0U, unsigned long long ca2 = 0U, unsigned long long cb2 = 0U)
+    E leaf_ranges_disjoint(const E& pa, const E& na, const E& offa, const std::vector<int>& la, const Type& ea,
+                           const E& pb, const E& nb, const E& offb, const std::vector<int>& lb, const Type& eb,
+                           unsigned long long ca = 0U, unsigned long long cb = 0U, unsigned long long ca2 = 0U,
+                           unsigned long long cb2 = 0U)
     {
         using low::BinOp;
         // (decision 0064 item 7, Part E slice 2c: two ranges over rows of one row type are the same-type case: each range's first cell is the first cell of the row at its first slot, and two such
@@ -13040,8 +13472,8 @@ private:
         const E zero {low::int_lit("0")};
         if (same_type && la == lb)
         {
-            const E op {low::dom("offset_of", {pa})};
-            const E oq {low::dom("offset_of", {pb})};
+            const E op {lo_raw(pa, offa)};
+            const E oq {lo_raw(pb, offb)};
             auto at_index = [&](const E& base, const E& index)
             {
                 // (slice 2h: for a leaf that is a MATRIX the compared receiver is its first CELL, `(0, 0)`: a cell carries a permission chunk, so Silicon proves the slot row from two full
@@ -13061,23 +13493,25 @@ private:
             both = low::and_(both, low::bin(BinOp::Or, q_in_p, p_in_q));
             return low::not_(both);
         }
-        auto first = [&](const E& p, const std::vector<int>& path, unsigned long long c2)
+        auto first = [&](const E& p, const E& off, const std::vector<int>& path, unsigned long long c2)
         {
             if (c2 != 0U)
             {
-                return deep_slot(p, low::dom("offset_of", {p}), path, low::int_lit("0"), low::int_lit("0"));
+                return deep_slot(p, lo_raw(p, off), path, low::int_lit("0"), low::int_lit("0"));
             }
-            return path.empty() ? p : chain_ref(low::dom("loc", {block_of(p), low::dom("offset_of", {p})}), path);
+            return path.empty() ? p : chain_ref(low::dom("loc", {block_of(p), lo_raw(p, off)}), path);
         };
-        const E a_in_b {low::and_(low::bin(BinOp::Lt, zero, na), leaf_meets(first(pa, la, ca2), pb, nb, lb, cb, cb2))};
-        const E b_in_a {low::and_(low::bin(BinOp::Lt, zero, nb), leaf_meets(first(pb, lb, cb2), pa, na, la, ca, ca2))};
+        const E a_in_b {
+            low::and_(low::bin(BinOp::Lt, zero, na), leaf_meets(first(pa, offa, la, ca2), pb, nb, offb, lb, cb, cb2))};
+        const E b_in_a {
+            low::and_(low::bin(BinOp::Lt, zero, nb), leaf_meets(first(pb, offb, lb, cb2), pa, na, offa, la, ca, ca2))};
         return low::not_(low::bin(BinOp::Or, a_in_b, b_in_a));
     }
     // The cell `q` is a cell of the leaf `path` of the range `base[0..count)`: the slot test for a scalar element, `leaf_in_range` for a leaf of a structure
-    E leaf_meets(const E& q, const E& base, const E& count, const std::vector<int>& path, unsigned long long cells = 0U,
-                 unsigned long long cells2 = 0U)
+    E leaf_meets(const E& q, const E& base, const E& count, const E& off, const std::vector<int>& path,
+                 unsigned long long cells = 0U, unsigned long long cells2 = 0U)
     {
-        return path.empty() ? in_range(q, base, count) : leaf_in_range(q, base, count, path, cells, cells2);
+        return path.empty() ? in_range(q, base, count, off) : leaf_in_range(q, base, count, off, path, cells, cells2);
     }
     // Whether the element of a range holds a cell of the field `sfx` (a scalar element is one cell; a structure, its leaves)
     bool elem_holds_field(const Type& elem, const std::string& sfx)
@@ -13106,24 +13540,25 @@ private:
     }
     // Decision 0064 item 7: the condition that the cell `q` of the field `sfx` is a cell of the range `base[0..count)` over `elem`, one membership test per leaf of the element that holds the field
     // (a scalar element: `in_range`, as before); null when the element holds no cell of the field.
-    E range_covers_cell(const E& q, const std::string& sfx, const Type& elem, const E& base, const E& count)
+    E range_covers_cell(const E& q, const std::string& sfx, const Type& elem, const E& base, const E& count,
+                        const E& off)
     {
         if (is_row(elem))
         {
             // decision 0064 item 7 (Part E, slice 2b): a range over rows frames the cell `q` when it is a cell of the row's block at a slot inside the range
             const ElemLeaf l {row_leaf(elem)};
-            return cell_suffix(l.type) == sfx ? leaf_in_range(q, base, count, l.path, l.count) : nullptr;
+            return cell_suffix(l.type) == sfx ? leaf_in_range(q, base, count, off, l.path, l.count) : nullptr;
         }
         if (is_matrix(elem))
         {
             // decision 0064 item 13, "Three dimensions" (slice 2c): a range over matrices frames the cell `q` when it is a cell of a row's block of a matrix at a slot inside the range
             const MatLeaf m {mat_leaf(elem)};
-            return cell_suffix(m.type) == sfx ? leaf_in_range(q, base, count, std::vector<int> {0}, m.rows, m.cols)
+            return cell_suffix(m.type) == sfx ? leaf_in_range(q, base, count, off, std::vector<int> {0}, m.rows, m.cols)
                                               : nullptr;
         }
         if (!elem.is_struct())
         {
-            return cell_suffix(elem) == sfx ? in_range(q, base, count) : nullptr;
+            return cell_suffix(elem) == sfx ? in_range(q, base, count, off) : nullptr;
         }
         E r;
         for (const ElemLeaf& l : elem_leaves_ext(elem))
@@ -13132,14 +13567,14 @@ private:
             {
                 continue;
             }
-            const E m {leaf_in_range(q, base, count, l.path, l.count)};
+            const E m {leaf_in_range(q, base, count, off, l.path, l.count)};
             r = r ? low::bin(low::BinOp::Or, r, m) : m;
         }
         return r;
     }
     // The condition that two places do not overlap (0039 item 4's pair rows, record 0060 item 10): two cells differ; a cell is outside a range; two ranges (a null `count_*` is a
     // cell) share no slot, item 8's formulas.
-    E place_disjoint(const E& pa, const E& count_a, const E& pb, const E& count_b)
+    E place_disjoint(const E& pa, const E& count_a, const E& off_a, const E& pb, const E& count_b, const E& off_b)
     {
         using low::BinOp;
         if (count_a == nullptr && count_b == nullptr)
@@ -13148,20 +13583,20 @@ private:
         }
         if (count_a != nullptr && count_b == nullptr)
         {
-            return low::not_(in_range(pb, pa, count_a));
+            return low::not_(in_range(pb, pa, count_a, off_a));
         }
         if (count_a == nullptr)
         {
-            return low::not_(in_range(pa, pb, count_b));
+            return low::not_(in_range(pa, pb, count_b, off_b));
         }
-        return range_disjoint(pa, count_a, pb, count_b);
+        return range_disjoint(pa, count_a, off_a, pb, count_b, off_b);
     }
     // `!(block_of(p) == block_of(q) && 0 < n && 0 < m && offset_of(p) < offset_of(q) + m && offset_of(q) < offset_of(p) + n)` (record 0060 item 8)
-    E range_disjoint(const E& p, const E& n, const E& q, const E& m)
+    E range_disjoint(const E& p, const E& n, const E& po, const E& q, const E& m, const E& qo)
     {
         using low::BinOp;
-        const E op {low::dom("offset_of", {p})};
-        const E oq {low::dom("offset_of", {q})};
+        const E op {lo_raw(p, po)};
+        const E oq {lo_raw(q, qo)};
         E r {low::bin(BinOp::Eq, block_of(p), block_of(q))};
         r = low::and_(r, low::bin(BinOp::Lt, low::int_lit("0"), n));
         r = low::and_(r, low::bin(BinOp::Lt, low::int_lit("0"), m));
@@ -13869,13 +14304,8 @@ private:
             case Expr::Kind::ElemValue:
                 return elem_value(e, env, guard, gdep, full);
             case Expr::Kind::PtrDiff:
-                // record 0065 item 4 (Part A, sub-step A4): in code the rows of ptr_diff; in an annotation Part C's
-                if (cmode_ != CMode::None)
-                {
-                    internal_error(
-                        e.loc, "a pointer difference in an annotation reached lowering (record 0065 item 7: Part C)");
-                    return {low::int_lit("0"), {}};
-                }
+                // record 0065 item 4 (Part A, sub-step A4): the rows of ptr_diff; in an annotation (item 7, Part C1d) the same rows are obligations of the position (rows of `f__wf`,
+                // obligation lines of an invariant, rows of a `check`), the liveness rows of ptr_use being the code's alone
                 return ptr_diff(e, env, guard, gdep, full);
             case Expr::Kind::Forall:
                 return forall_expr(e, env, guard, gdep, full);
@@ -13893,7 +14323,7 @@ private:
                     internal_error(e.loc, "an argument of a quantifier outside its quantifier reached lowering");
                     return {e.type.is_bool() ? low::bool_lit(true) : low::int_lit("0"), {}};
                 }
-                return fq_->args[static_cast<size_t>(e.arg_index)];
+                return fq_->vals[static_cast<size_t>(e.arg_index)];
             case Expr::Kind::Apply:
                 return apply_node(e, env, guard, gdep, full);
             case Expr::Kind::Atom:
@@ -14113,18 +14543,19 @@ private:
         {
             strict_elems_.erase(strict_it);
         }
-        // record 0065 item 2 (Part A, sub-step A1): the `Add` and `Sub` forms exist in VIR, their rows are A3's; a node of either form would otherwise lower as a subscript (`Sub` with the wrong sign)
-        if (e.elem_form != ElemForm::Subscript && cmode_ != CMode::None)
-        {
-            internal_error(
-                e.loc, "the address `p + i` or `p - i` in an annotation reached lowering (record 0065 item 7: Part C)");
-            return {low::null_(), {}};
-        }
-        // an address of an element is a value in a loop invariant or measure (record 0060 item 11: `q == a`, the decay of an array local), as in code; in a contract it is refused
+        // record 0065 item 7 (Part C1a): the address of an element as a VALUE in an annotation.  A loop invariant (Inv) takes every form its code takes (the bases of the code: a
+        // parameter, a local pointer, a named array); a contract (Method, Wf, Call, Ret) takes the value forms over a pointer PARAMETER's formal alone (check_program's rule, item 7 and
+        // question 491), and this is the backstop where a base that is not one (a global or `static` array, an array member, a row, the result) would otherwise be read as a code base
         if (cmode_ != CMode::None && cmode_ != CMode::Inv)
         {
-            internal_error(e.loc, "the address of an array element in a contract reached lowering");
-            return {low::null_(), {}};
+            if (e.a == nullptr || e.a->kind != Expr::Kind::Formal || !e.a->type.is_ptr() ||
+                e.a->type.pointee == nullptr || e.a->type.pointee->is_array())
+            {
+                internal_error(
+                    e.loc,
+                    "the address of an array element in a contract reached lowering over a base that is not a pointer parameter (record 0065 item 7)");
+                return {low::null_(), {}};
+            }
         }
         if (e.a == nullptr || e.b == nullptr || !e.a->type.is_ptr())
         {
@@ -14182,6 +14613,8 @@ private:
         // the bound row of a `p + i` or `p - i` also fails for an offset before the start: its words say so (a `&p[i]` keeps its text byte for byte)
         const std::string span_words {arith ? " before the start or beyond one past the end of "
                                             : " beyond one past the end of "};
+        // record 0065 item 7 (Part C1a): a loop invariant that forms `p + i` or `p - i` says so ("this loop invariant forms ..."); the other positions and every subscript keep their text
+        const std::string subject {arith && cmode_ == CMode::Inv ? "this loop " + inv_what_ + " " : std::string()};
         const std::string object {named ? (e.a->kind == Expr::Kind::GlobalAddr
                                                ? "`" + e.a->global->c_name + "`"
                                                : (row_elem      ? quoted(place_text(*e.a), "the row")
@@ -14194,7 +14627,7 @@ private:
             obl(full, guard, gdep, low::bin(BinOp::Ne, b.e, low::null_()), b.dep,
                 meta("null-dereference", at,
                      place   ? "dereferences " + quoted(e.a->c_text, "the pointer") + ", which may be null"
-                     : arith ? std::string(e.elem_form == ElemForm::Sub ? "subtracts from " : "adds to ") +
+                     : arith ? subject + std::string(e.elem_form == ElemForm::Sub ? "subtracts from " : "adds to ") +
                                    quoted(e.a->c_text, "the pointer") + ", which may be null"
                              : "forms " + quoted(addr_text, "the address of an element") + ", but " +
                                    quoted(e.a->c_text, "the pointer") + " may be null"));
@@ -14242,7 +14675,7 @@ private:
                                         object
                                   : std::string(writing ? "writes " : "reads ") + quoted(spelling, "an element") +
                                         " outside " + object)
-                         : "forms " + quoted(addr_text, "the address of an element") + span_words + object));
+                         : subject + "forms " + quoted(addr_text, "the address of an element") + span_words + object));
         return {low::dom("loc", {mblock != nullptr ? mblock : block_of(b.e), offset}), dep};
     }
     // `member(X, k)` of the first slot `loc(member(X, k), 0)` of an array member, null for any other term
@@ -14342,11 +14775,10 @@ private:
         if ((e.bop == BinaryOp::Lt || e.bop == BinaryOp::Le || e.bop == BinaryOp::Gt || e.bop == BinaryOp::Ge) &&
             e.a != nullptr && e.a->type.is_ptr())
         {
-            if (cmode_ != CMode::None)
+            // record 0065 item 7 (Part C1c): in an annotation an ordering of two pointers is a STATEMENT, not a check
+            if (annotation())
             {
-                internal_error(
-                    e.loc, "an ordering of pointers in an annotation reached lowering (record 0065 item 7: Part C)");
-                return {low::bool_lit(false), {}};
+                return ptr_order_statement(e, env, guard, gdep, full);
             }
             return ptr_order(e, env, guard, gdep, full);
         }
@@ -14358,6 +14790,18 @@ private:
         }
         const size_t left_effect_from {full.effects.size()};
         const size_t left_obl_from {full.obls.size()};
+        // record 0065 item 7 (question 528): a pointer difference that is itself an operand of a comparison with a signed operand of its type or a wider one draws no `overflow` row in an
+        // annotation; a conversion on the difference is not peeled (the node under the comparison is then the conversion)
+        const bool diff_cmp {annotation() && (e.bop == BinaryOp::Eq || e.bop == BinaryOp::Ne || e.bop == BinaryOp::Lt ||
+                                              e.bop == BinaryOp::Le || e.bop == BinaryOp::Gt || e.bop == BinaryOp::Ge)};
+        const auto direct_diff = [&](const Expr* d, const Expr* other)
+        {
+            return diff_cmp && d != nullptr && d->kind == Expr::Kind::PtrDiff && other != nullptr &&
+                   other->type.is_int() && other->type.int_type != nullptr && d->type.is_int() &&
+                   d->type.int_type != nullptr && other->type.int_type->is_signed &&
+                   other->type.int_type->bits >= d->type.int_type->bits;
+        };
+        diff_direct_ = direct_diff(e.a, e.b) ? e.a : nullptr;
         LV a {lower(*e.a, env, guard, gdep, full)};
         E gb {guard};
         Deps gbd {gdep};
@@ -14377,7 +14821,9 @@ private:
         {
             gbd = join(gbd, since(full, left_effect_from, left_obl_from));
         }
+        diff_direct_ = direct_diff(e.b, e.a) ? e.b : nullptr;
         LV b {lower(*e.b, env, gb, gbd, full)};
+        diff_direct_ = nullptr;
         const Deps dep {join(a.dep, b.dep)};
         if ((e.bop == BinaryOp::Eq || e.bop == BinaryOp::Ne) && e.a->type.is_ptr())
         {
@@ -14694,6 +15140,9 @@ private:
             // a range atom (record 0060 item 8): `root` is the base bound to a local and `count` the count bound to another, so no row reads the heap for them
             bool range {false};
             E count;
+            // record 0065 item 8: the offset `k` of a range atom `owns_range(p + k, n)`, bound to a local like the base and the count (null for none: the text is then the older text byte for byte; always null for
+            // an array part)
+            E off;
             // decision 0063 item 8: an ARRAY PART of the struct site `parent` (an array leaf of its pointee, or the member of `owns(p->a)`) taken as a range of its own at the end of `ss`:
             // `root` is the part's first slot bound to a local, `count` the literal N, `t` its element type; it shares its parent's guard and its ghost amount
             bool synth {false};
@@ -14725,7 +15174,7 @@ private:
         { // the requires atoms come first in `sites`
             S x;
             x.site = &fa.sites[i];
-            x.root = site_root(*x.site, cenv);
+            x.root = site_root(*x.site, true, cenv);
             // (audit round 3, S2: in a call with array parts every site's root is a Viper variable, so that the amounts the parts' marked rows add name a variable's liveness cell)
             if ((site_has_arrays(*x.site) || any_arrays) && x.root->kind != low::LExpr::Kind::Var)
             {
@@ -14744,10 +15193,21 @@ private:
             {
                 x.range = true;
                 Full scratch;
-                const LV cnt {lower(*x.site->atom->b, cenv, nullptr, Deps {}, scratch)};
+                const Expr& cn_expr {*x.site->atom->b};
+                const LV cnt {lower(cn_expr, cenv, nullptr, Deps {}, scratch)};
                 x.root = bind(x.root, low::LType::Ref);
                 // (a whole global array's count is the literal N: no local for it, decision 0063 item 8)
                 x.count = site_array(*x.site) ? cnt.e : bind(cnt.e, low::LType::Int);
+                // record 0065 item 8: the offset of the callee's atom over the call's arguments, bound to a local with the base and the count (no row's base, bound, count or offset reads the heap, and
+                // no trigger holds a `+`); an absent or constant-zero offset stays null
+                {
+                    Full off_scratch;
+                    const LV ov {range_offset_value(*x.site->atom, cenv, nullptr, Deps {}, off_scratch)};
+                    if (ov.e != nullptr)
+                    {
+                        x.off = bind(ov.e, low::LType::Int);
+                    }
+                }
                 x.p = x.root;
                 const int k {site_key(*x.site)};
                 if (bound_args != nullptr && k >= 0 && static_cast<size_t>(k) < args.size() && args[k].leaves.empty())
@@ -14755,7 +15215,7 @@ private:
                     (*bound_args)[static_cast<size_t>(k)] = x.root;
                 }
                 // a count that is exactly a parameter passes its bound local too (audit round 3, N2): the value is the argument's own
-                const Expr* cn {x.site->atom->b};
+                const Expr* cn {&cn_expr};
                 if (bound_args != nullptr && cn != nullptr && cn->kind == Expr::Kind::Formal && cn->index >= 0 &&
                     static_cast<size_t>(cn->index) < args.size() && args[static_cast<size_t>(cn->index)].leaves.empty())
                 {
@@ -14837,7 +15297,7 @@ private:
         // The first slot's leaf receiver of a range: `loc(member(loc(block_of(root), offset_of(root)), j), 0)`, the slot itself for an empty path
         auto first_leaf = [&](const S& x, const std::vector<int>& path)
         {
-            return chain_ref(low::dom("loc", {block_of(x.root), low::dom("offset_of", {x.root})}), path);
+            return chain_ref(low::dom("loc", {block_of(x.root), lo_raw(x.root, x.off)}), path);
         };
         auto text_of = [&](const S& x)
         {
@@ -14933,7 +15393,7 @@ private:
                 // `reads_range` the first slot's two permissions, then the liveness row; the marked rows follow the amounts
                 if (!site_array(*x.site) && !x.synth)
                 {
-                    add(x.g, range_shape(x.root, x.root_ptr, x.count), m);
+                    add(x.g, range_shape(x.root, x.root_ptr, x.count, x.off), m);
                 }
                 if (reads_part(x))
                 {
@@ -15073,9 +15533,9 @@ private:
                                 {
                                     continue;
                                 }
-                                if (const E row =
-                                        leaf_ranges_disjoint(a.root, a.count, la.path, *a.t, b.root, b.count, lb.path,
-                                                             *b.t, la.count, lb.count, la.count2, lb.count2))
+                                if (const E row = leaf_ranges_disjoint(a.root, a.count, a.off, la.path, *a.t, b.root,
+                                                                       b.count, b.off, lb.path, *b.t, la.count,
+                                                                       lb.count, la.count2, lb.count2))
                                 {
                                     add(both, row, "passes " + na + " and " + nb + msg_tail);
                                 }
@@ -15093,7 +15553,8 @@ private:
                                 if (cell_suffix(l.type) == cell_suffix(cl.type))
                                 {
                                     add(both,
-                                        low::not_(leaf_meets(cl.recv, r.root, r.count, l.path, l.count, l.count2)),
+                                        low::not_(
+                                            leaf_meets(cl.recv, r.root, r.count, r.off, l.path, l.count, l.count2)),
                                         "passes " + na + " and " + nb + msg_tail);
                                 }
                             }
@@ -15110,7 +15571,7 @@ private:
                 }
                 if (a.range && b.range)
                 {
-                    add(both, range_disjoint(a.root, a.count, b.root, b.count),
+                    add(both, range_disjoint(a.root, a.count, a.off, b.root, b.count, b.off),
                         "passes " + na + " and " + nb + msg_tail);
                     continue;
                 }
@@ -15122,7 +15583,8 @@ private:
                     {
                         continue;
                     }
-                    add(both, low::not_(in_range(cl.recv, r.root, r.count)), "passes " + na + " and " + nb + msg_tail);
+                    add(both, low::not_(in_range(cl.recv, r.root, r.count, r.off)),
+                        "passes " + na + " and " + nb + msg_tail);
                 }
             }
         }
@@ -15180,7 +15642,7 @@ private:
                     {
                         continue;
                     }
-                    const E q {site_var(cs)};
+                    const E q {site_var(cs, false /* cs is a `reads` cell site, never a range atom */)};
                     for (const auto& [px, pq] : overlap_pairs(*x.site, x.p, cs, q))
                     {
                         if (same_expr(px, pq))
@@ -15336,7 +15798,7 @@ private:
             }
             const std::string m {text_of(x)};
             const bool owns {owns_part(x)};
-            const E lo {low::dom("offset_of", {x.root})};
+            const E lo {lo_raw(x.root, x.off)};
             const E hi {low::bin(BinOp::Add, lo, x.count)};
             const std::vector<RLeaf> leaves {leaves_of(x)};
             const bool aggregate {agg_t(*x.t)};
@@ -15345,7 +15807,7 @@ private:
                 // decision 0064 item 13, "Three dimensions" (slice 2c): the nested length facts of every matrix of the range (an obligation of the call, once for the range)
                 const MatLeaf ml {mat_leaf(*x.t)};
                 add(x.g,
-                    range_quant(x.root, x.count,
+                    range_quant(x.root, x.count, x.off,
                                 [&](const E& slot)
                                 {
                                     return mat_lens(slot, ml);
@@ -15356,7 +15818,7 @@ private:
             {
                 // decision 0064 item 8: item 3's length facts of the range (an obligation of the call, written once for the range)
                 add(x.g,
-                    range_quant(x.root, x.count,
+                    range_quant(x.root, x.count, x.off,
                                 [&](const E& slot)
                                 {
                                     return struct_lens(slot, *x.t->struct_type);
@@ -15367,7 +15829,7 @@ private:
             {
                 // decision 0064 items 7 and 8 (Part E, slice 2c): the length fact of every row of the range, `len(member(slot, 0)) == M` (an obligation of the call, once for the range)
                 add(x.g,
-                    range_quant(x.root, x.count,
+                    range_quant(x.root, x.count, x.off,
                                 [&](const E& slot)
                                 {
                                     return low::bin(BinOp::Eq,
@@ -15393,7 +15855,7 @@ private:
                     {
                         continue; // (a range over structures beside a read part of another element type that shares a leaf field adds its amount per leaf, below)
                     }
-                    const E loj {low::dom("offset_of", {ss[j].root})};
+                    const E loj {lo_raw(ss[j].root, ss[j].off)};
                     const E inside {
                         low::bin(BinOp::And,
                                  low::bin(BinOp::And, low::bin(BinOp::Eq, block_of(ss[j].root), block_of(x.root)),
@@ -15448,8 +15910,8 @@ private:
                         {
                             continue;
                         }
-                        if (const E cov =
-                                range_covers_cell(recv, cell_suffix(l.type), *ss[j].t, ss[j].root, ss[j].count))
+                        if (const E cov = range_covers_cell(recv, cell_suffix(l.type), *ss[j].t, ss[j].root,
+                                                            ss[j].count, ss[j].off))
                         {
                             leaf_amount = low::bin(BinOp::Add, leaf_amount,
                                                    low::ite(low::and_(ss[j].g, cov), amt(amounts, j), none));
@@ -15459,7 +15921,8 @@ private:
                 // the messages of item 8: the member of every element, in source terms
                 const std::string lm {is_matrix(*x.t) ? m + " (every cell of every row of every matrix)"
                                       : is_row(*x.t)  ? m + " (every cell of every row)"
-                                      : aggregate     ? m + " (the member `" + l.text + "` of every element)"
+                                      : aggregate     ? m + " (the member `" + l.text + "` of " +
+                                                            (is_element_site(*x.site) ? "the" : "every") + " element)"
                                                       : m};
                 obl(full, nullptr, adep, low::bool_lit(true), {},
                     meta("internal", e.loc, "internal check: the marked rows of a call's range atom"), &pre.ex);
@@ -15485,11 +15948,13 @@ private:
                 const bool marked_range {site_marker(callee, *x.site) != InitMarker::None};
                 if (!marked_range)
                 {
-                    const std::string every {is_matrix(*x.t)
-                                                 ? std::string("every cell of every row of every matrix of ")
-                                             : is_row(*x.t) ? std::string("every cell of every row of ")
-                                             : aggregate    ? "the member `" + l.text + "` of every element of "
-                                                            : std::string("every element of ")};
+                    const std::string every {
+                        is_matrix(*x.t) ? std::string("every cell of every row of every matrix of ")
+                        : is_row(*x.t)  ? std::string("every cell of every row of ")
+                        : aggregate ? "the member `" + l.text + "` of " + (is_element_site(*x.site) ? "the" : "every") +
+                                          " element of "
+                        : is_element_site(*x.site) ? std::string()
+                                                   : std::string("every element of ")};
                     // the whole-array atom of a global (decision 0063 item 7) names no argument: "calls `f`, which needs every element of `g` to have a value"
                     std::string flag_message;
                     if (x.synth)
@@ -15512,14 +15977,26 @@ private:
                                                : arg.c_text.empty()         ? std::string("a pointer")
                                                                             : "`" + arg.c_text + "`"};
                         const std::string& pname {callee.params[static_cast<size_t>(site_key(*x.site))].name};
+                        // audit round C-b, item 5 (c): a range at an offset and an element atom are named in the CALLER's terms (the argument substituted, as the permission row's message
+                        // does); the callee's own spelling when the call spells no part of it, and for the zero form always (its text is unchanged)
+                        std::string place;
+                        if (site_is_range(*x.site) &&
+                            (range_offset(*x.site->atom) != nullptr || is_element_site(*x.site)))
+                        {
+                            place = site_call_text(*x.site, e);
+                        }
+                        if (place.empty())
+                        {
+                            place = site_text(*x.site);
+                        }
                         flag_message = "passes " + who + " to `" + callee.c_name + "`, whose parameter " +
                                        (pname.empty() ? std::string() : "`" + pname + "` ") + "needs " + every +
-                                       quoted(site_text(*x.site), "the range it points to") +
+                                       quoted(place, "the range it points to") +
                                        " to have a value; it may not have one here";
                     }
                     add_as("uninitialized", x.g,
                            range_quant(
-                               x.root, x.count, l.path,
+                               x.root, x.count, x.off, l.path,
                                [&](const E& slot)
                                {
                                    return cell_flag(slot, l.type);
@@ -15531,7 +16008,7 @@ private:
                 {
                     add(x.g,
                         range_quant(
-                            x.root, x.count, l.path,
+                            x.root, x.count, x.off, l.path,
                             [&](const E& slot)
                             {
                                 return low::implies(cell_flag(slot, l.type),
@@ -15588,7 +16065,7 @@ private:
                                 if (reads_part(ss[j]))
                                 {
                                     if (const E cov = range_covers_cell(ci.recv, cell_suffix(ci.type), *ss[j].t,
-                                                                        ss[j].root, ss[j].count))
+                                                                        ss[j].root, ss[j].count, ss[j].off))
                                     {
                                         total =
                                             low::bin(BinOp::Add, total, term(low::and_(ss[j].g, cov), amt(amounts, j)));
@@ -15599,9 +16076,10 @@ private:
                             if (reads_part(ss[j]) && cell_suffix(*ss[j].t) == cell_suffix(ci.type) &&
                                 !(ss[j].synth && ss[j].parent == i))
                             {
-                                total = low::bin(BinOp::Add, total,
-                                                 term(low::and_(ss[j].g, in_range(ci.recv, ss[j].root, ss[j].count)),
-                                                      amt(amounts, j)));
+                                total = low::bin(
+                                    BinOp::Add, total,
+                                    term(low::and_(ss[j].g, in_range(ci.recv, ss[j].root, ss[j].count, ss[j].off)),
+                                         amt(amounts, j)));
                             }
                         }
                         add(ss[i].g,
@@ -15632,8 +16110,8 @@ private:
     // parameter (the method `function` builds states it for each pointer leaf of a parameter: `p == null || (p == loc(block_of(p), offset_of(p)) && 0 <= offset_of(p) && offset_of(p) <=
     // len(block_of(p)))`, and for a pointer to a structure the member blocks of the structure it points to have length 1), and Silicon checks it at the call as `call.precondition`
     // (an internal error when it fails).  A structure pointer the function forms outside the slots its atoms cover (`&p[n]`) cannot be shown well-formed: the same formula, over the same
-    // argument and the callee's own parameter type, is the user's `permission` row here, before any row of the callee's.  Only a parameter of structure-pointer type has the clause that
-    // reads more than the shape (a `void *` parameter states the shape alone and is not a structure pointer to the callee).
+    // argument and the callee's own parameter type, is the user's `permission` row here, before any row of the callee's.  Every pointer parameter's `requires` states the shape; a
+    // structure pointer's states `WF_S` (audit X, note 10: `void *` is rejected in user code and the vlibc views are typed, so `free(q)` of a structure pointer gets the row).
     void struct_pointer_rows(const Expr& e, const Function& callee, const std::vector<LV>& args, const Deps& pre,
                              Full& full)
     {
@@ -16003,7 +16481,7 @@ private:
                     cens_ = false;
                     cold_ = false;
                     guard_of_site = site_guard(site, cenv);
-                    site_cs = site_cells(site, site_ref(site, cenv));
+                    site_cs = site_cells(site, site_ref(site, false /* a cell site, never a range atom */, cenv));
                 }
                 const std::string base_text {site_call_text(site, e)};
                 // One access per cell of the atom (decision 0043 items 9 and 12): a struct atom is a memory call on every leaf field, with an obligation per leaf.
@@ -16056,9 +16534,11 @@ private:
                     cens_ = false;
                     cold_ = false;
                     k.guard = site_guard(site, cenv);
-                    k.place = site_ref(site, cenv);
+                    k.place = site_ref(site, true, cenv);
                     Full scratch;
                     k.count = lower(*site.atom->b, cenv, nullptr, Deps {}, scratch).e;
+                    // record 0065 item 8: the interval of the call's range is `[offset_of(place) + k, offset_of(place) + k + count)`: a missed offset here loses an `unsequenced` row
+                    k.off = range_offset_value(*site.atom, cenv, nullptr, Deps {}, scratch).e;
                 }
                 k.owns = site.atom->atom == AtomKind::OwnsRange;
                 k.text = site_call_text(site, e);
@@ -16100,7 +16580,8 @@ private:
                 cold_ = false;
                 const E guard_of_site {site_guard(site, cenv)};
                 const std::string base_text {site_call_text(site, e)};
-                for (const ArrLeaf& al : site_arrays(site, site_ref(site, cenv)))
+                for (const ArrLeaf& al : site_arrays(
+                         site, site_ref(site, false /* a struct or member-array site, never a range atom */, cenv)))
                 {
                     Acc::Atom k;
                     k.guard = guard_of_site;
@@ -17809,6 +18290,8 @@ private:
                 {
                     parts.push_back(s.expr);
                 }
+                const bool saved_annot {annot_};
+                annot_ = !s.from_assert;
                 for (const Expr* part : parts)
                 {
                     LV v {full_expr(*part, out)};
@@ -17816,6 +18299,7 @@ private:
                                 meta("check", s.loc,
                                      s.from_assert ? "this `assert` may not hold" : "this `check` may not hold"));
                 }
+                annot_ = saved_annot;
                 break;
             }
             case Stmt::Kind::Block:
@@ -18352,7 +18836,11 @@ private:
                 cold_ = false;
                 cseen_ = gi;
                 cbseen_ = block_sites_before(gs.atom);
-                root = site_root(gs, cenv);
+                root = site_root(
+                    gs,
+                    false /* GUARD: `gs` is an output atom (amount >= nreq); a range atom with no partner is refused by check.cpp (case e2c3g1_partnerless_ensures_range_refused) */
+                    ,
+                    cenv);
             }
             if (root == nullptr)
             {
@@ -18380,7 +18868,9 @@ private:
                 const AtomSite& site {fa.sites[static_cast<size_t>(i)]};
                 if (done.insert(site_key(site)).second)
                 {
-                    split(site_var(site));
+                    split(site_var(
+                        site,
+                        true /* BUILT (reads no offset): the split compares liveness cells, which name the block of p, and the shape row puts p + k in p's block (case e2c3g1_given_result_beside_range_ok) */));
                 }
             }
             if (gs.atom->atom != AtomKind::Live && site_takes_cell(gs) && !site_pointee(gs).is_struct())
@@ -18455,7 +18945,11 @@ private:
                 continue;
             }
             std::vector<E> cands;
-            split_candidates(site_var(site), site_pointee(site), target, cands);
+            split_candidates(
+                site_var(
+                    site,
+                    false /* GUARD: after `if (!site_takes_cell(site)) continue`, false for a range atom (case e2c3g1_atomless_param_beside_range_ok calls a pointer-returning function beside one) */),
+                site_pointee(site), target, cands);
             if (cands.empty() || !done.insert({site_key(site), site.path}).second)
             {
                 continue;
@@ -18516,7 +19010,11 @@ private:
             {
                 CtxSave save(*this);
                 cmode_ = CMode::Method;
-                chain = site_root(s, env);
+                chain = site_root(
+                    s,
+                    false /* GUARD: never a range atom: `s.via.empty()` skips every site without a load, and a range atom's base is a pointer parameter (case e2c3g1_range_on_loaded_base_refused) */
+                    ,
+                    env);
             }
             const Derived& d {derived_of(k)};
             fn_.snapshots.push_back(low::LVar {eb_name(d), low::LType::Ref});
@@ -18540,7 +19038,11 @@ private:
             {
                 CtxSave save(*this);
                 cmode_ = CMode::Method;
-                chain = site_root(s, env);
+                chain = site_root(
+                    s,
+                    false /* GUARD: never a range atom: `s.via.empty()` skips every site without a load, and a range atom's base is a pointer parameter (case e2c3g1_range_on_loaded_base_refused) */
+                    ,
+                    env);
             }
             const Derived& d {derived_of(k)};
             fn_.snapshots.push_back(low::LVar {eb_name(d), low::LType::Ref});
@@ -18566,11 +19068,16 @@ private:
         }
         auto p = [&](size_t i)
         {
-            return site_ref(fa.sites[i], env);
+            return site_ref(
+                fa.sites[i],
+                false /* GUARD: never a range atom: p(i) is read after `site_takes_cell` (false for a range atom) and after the `AtomKind::Owns` filter below; case e2c3g1_atomless_param_beside_range_ok */
+                ,
+                env);
         };
         auto root = [&](size_t i)
         {
-            return site_root(fa.sites[i], env);
+            // the lambda's readers take the block's liveness cell (the splits below), which names the block of `p` and not a slot of it: the same for an atom at an offset (record 0065 item 8)
+            return site_root(fa.sites[i], true, env);
         };
         for (size_t i {0U}; i < n; ++i)
         {
@@ -18698,7 +19205,7 @@ private:
             g.push_back(site_guard(fa.sites[i], env));
             // the rows at a return are code: a global array's rows name its bound local (decision 0063 item 5)
             root.push_back(site_array(fa.sites[i]) ? array_global_local(*fa.sites[i].atom->a->global)
-                                                   : site_root(fa.sites[i], env));
+                                                   : site_root(fa.sites[i], true, env));
             p.push_back(chain_ref(root.back(), fa.sites[i].path));
         }
         auto loads = [&](size_t k)
@@ -18712,7 +19219,9 @@ private:
                 fa, fa.sites[ens[k]], p[k],
                 [&](const AtomSite& rs)
                 {
-                    return site_var(rs);
+                    return site_var(
+                        rs,
+                        false /* GUARD: never a range atom (ens_amount reads a `requires` atom of the ensures atom's own kind, and only for a place through a load; a range atom's base is a pointer parameter: check.cpp 'a range permission atom of something other than a pointer parameter'; case e2c3g1_range_on_loaded_base_refused) */);
                 },
                 env);
         };
@@ -19060,11 +19569,13 @@ private:
                                 }
                                 Full scratch;
                                 const E nj {lower(*sj.atom->b, env, nullptr, Deps {}, scratch).e};
+                                const E offj {range_offset_value(*sj.atom, env, nullptr, Deps {}, scratch).e};
                                 // (a range over structures: the cell is one of its leaf cells of the field, `leaf_in_range` per leaf, decision 0064 item 7)
-                                total = low::bin(BinOp::Add, total,
-                                                 term(low::and_(g[j], range_covers_cell(c.recv, cell_suffix(c.type),
-                                                                                        site_pointee(sj), p[j], nj)),
-                                                      amt_of(j)));
+                                total =
+                                    low::bin(BinOp::Add, total,
+                                             term(low::and_(g[j], range_covers_cell(c.recv, cell_suffix(c.type),
+                                                                                    site_pointee(sj), p[j], nj, offj)),
+                                                  amt_of(j)));
                             }
                             add(low::bin(BinOp::Ge, flag ? flag_perm(c.recv, c.type) : value_perm(c.recv, c.type),
                                          total),
@@ -19173,7 +19684,11 @@ private:
                                        : chain_ref(low::dom("loc", {block_of(tr), low::var("k")}), el.path)};
                     auto rq = [&](const std::function<E(const E&)>& body)
                     {
-                        return range_quant(tr, nlit, el.path, body, el.count);
+                        return range_quant(
+                            tr, nlit,
+                            E() /* GUARD: a whole array part of a structure site: site_has_arrays is false for a range atom (cases e2c3g1_array_part_beside_reads_range_ok, _beside_struct_range_ok: a range at an offset in the same ensures passes this loop unread) */
+                            ,
+                            el.path, body, el.count);
                     };
                     auto row = [&](E cond)
                     {
@@ -19199,8 +19714,9 @@ private:
                                     // that cell (`range_covers_cell`)
                                     Full sc3;
                                     const E nj3 {lower(*sj.atom->b, env, nullptr, Deps {}, sc3).e};
+                                    const E offj3 {range_offset_value(*sj.atom, env, nullptr, Deps {}, sc3).e};
                                     if (const E cov = range_covers_cell(leafrecv, cell_suffix(et), site_pointee(sj),
-                                                                        root[j], nj3))
+                                                                        root[j], nj3, offj3))
                                     {
                                         amount = low::bin(BinOp::Add, amount,
                                                           low::ite(low::and_(g[j], cov), amt_of(j), none));
@@ -19213,7 +19729,8 @@ private:
                                 }
                                 Full sc2;
                                 const E nj {lower(*sj.atom->b, env, nullptr, Deps {}, sc2).e};
-                                const E loj {low::dom("offset_of", {root[j]})};
+                                const E offj2 {range_offset_value(*sj.atom, env, nullptr, Deps {}, sc2).e};
+                                const E loj {lo_raw(root[j], offj2)};
                                 const E inside {
                                     low::bin(BinOp::And,
                                              low::bin(BinOp::And, low::bin(BinOp::Eq, block_of(root[j]), block_of(tr)),
@@ -19377,8 +19894,10 @@ private:
             const bool owns {site.atom->atom == AtomKind::OwnsRange};
             Full scratch;
             const E n {lower(*site.atom->b, env, nullptr, Deps {}, scratch).e};
+            // record 0065 item 8: the range is `[offset_of(p) + k, (offset_of(p) + k) + n)`; a null `off` (no offset) writes the older text
+            const E off {range_offset_value(*site.atom, env, nullptr, Deps {}, scratch).e};
             const E ptr {root[k]};
-            const E lo {low::dom("offset_of", {ptr})};
+            const E lo {lo_raw(ptr, off)};
             const E hi {low::bin(low::BinOp::Add, lo, n)};
             const std::string pl {quoted(
                 name(k), "the range")}; // site_text: `p[0..n)` from the written pointer and count, or no spelling
@@ -19409,7 +19928,8 @@ private:
                     {
                         Full sc2;
                         const E nj {lower(*sj.atom->b, env, nullptr, Deps {}, sc2).e};
-                        const E loj {low::dom("offset_of", {root[j]})};
+                        const E offj {range_offset_value(*sj.atom, env, nullptr, Deps {}, sc2).e};
+                        const E loj {lo_raw(root[j], offj)};
                         inside = low::bin(low::BinOp::And,
                                           low::bin(low::BinOp::And,
                                                    low::bin(low::BinOp::Eq, block_of(root[j]), block_of(ptr)),
@@ -19418,7 +19938,7 @@ private:
                     }
                     else
                     {
-                        const E qj {site_ref(sj, env)};
+                        const E qj {site_ref(sj, false /* a cell atom: no offset */, env)};
                         inside = low::bin(low::BinOp::And, low::bin(low::BinOp::Eq, block_of(qj), block_of(ptr)),
                                           low::bin(low::BinOp::Eq, low::dom("offset_of", {qj}), kv));
                     }
@@ -19457,7 +19977,9 @@ private:
                                 {
                                     Full sc2;
                                     const E nj {lower(*sj.atom->b, env, nullptr, Deps {}, sc2).e};
-                                    cov = range_covers_cell(recv, cell_suffix(l.type), site_pointee(sj), root[j], nj);
+                                    const E offj {range_offset_value(*sj.atom, env, nullptr, Deps {}, sc2).e};
+                                    cov = range_covers_cell(recv, cell_suffix(l.type), site_pointee(sj), root[j], nj,
+                                                            offj);
                                 }
                             }
                             else if (agg_t(t))
@@ -19495,12 +20017,12 @@ private:
             }
             if (!site_array(site))
             {
-                row(range_shape(ptr, site.atom->a->type, n));
+                row(range_shape(ptr, site.atom->a->type, n, off));
             }
             if (t.is_struct())
             {
                 // the shape row's length facts (decision 0064 items 7 and 8): the same quantifier the atom states
-                row(range_quant(ptr, n,
+                row(range_quant(ptr, n, off,
                                 [&](const E& slot)
                                 {
                                     return struct_lens(slot, *t.struct_type);
@@ -19510,7 +20032,7 @@ private:
             {
                 // the same for matrices (three dimensions, slice 2c): the nested length facts of every matrix of the range
                 const MatLeaf ml {mat_leaf(t)};
-                row(range_quant(ptr, n,
+                row(range_quant(ptr, n, off,
                                 [&](const E& slot)
                                 {
                                     return mat_lens(slot, ml);
@@ -19519,7 +20041,7 @@ private:
             else if (is_row(t))
             {
                 // the same for rows (Part E, slice 2c): the length fact of every row of the range
-                row(range_quant(ptr, n,
+                row(range_quant(ptr, n, off,
                                 [&](const E& slot)
                                 {
                                     return low::bin(low::BinOp::Eq,
@@ -19540,7 +20062,7 @@ private:
                 if (mk == InitMarker::None)
                 {
                     row(range_quant(
-                        ptr, n, l.path,
+                        ptr, n, off, l.path,
                         [&](const E& slot)
                         {
                             return cell_flag(slot, l.type);
@@ -19550,22 +20072,24 @@ private:
                 else if (mk == InitMarker::MustInit)
                 {
                     const std::string& pname {f.params[static_cast<size_t>(site_key(site))].name};
-                    row_as(range_quant(
-                               ptr, n, l.path,
-                               [&](const E& slot)
-                               {
-                                   return cell_flag(slot, l.type);
-                               },
-                               l.count, l.count2),
-                           cat_meta("postcondition",
-                                    "returns without initializing " +
-                                        (is_row(t)       ? std::string("every cell of every row of ")
-                                         : t.is_struct() ? "the member `" + l.text + "` of every element of "
-                                                         : std::string("every element of ")) +
-                                        pl + ", which `cerastes::must_init` on " +
-                                        (pname.empty() ? std::string("the parameter") : "`" + pname + "`") +
-                                        " promises",
-                                    k));
+                    row_as(
+                        range_quant(
+                            ptr, n, off, l.path,
+                            [&](const E& slot)
+                            {
+                                return cell_flag(slot, l.type);
+                            },
+                            l.count, l.count2),
+                        cat_meta("postcondition",
+                                 "returns without initializing " +
+                                     (is_row(t)       ? std::string("every cell of every row of ")
+                                      : t.is_struct() ? "the member `" + l.text + "` of " +
+                                                            (is_element_site(site) ? "the" : "every") + " element of "
+                                      : is_element_site(site) ? std::string()
+                                                              : std::string("every element of ")) +
+                                     pl + ", which `cerastes::must_init` on " +
+                                     (pname.empty() ? std::string("the parameter") : "`" + pname + "`") + " promises",
+                                 k));
                 }
                 else
                 {
@@ -19575,7 +20099,7 @@ private:
                         gp = site_guard(fa.sites[static_cast<size_t>(site.atom->amount)], env);
                     }
                     row_as(range_quant(
-                               ptr, n, l.path,
+                               ptr, n, off, l.path,
                                [&](const E& slot)
                                {
                                    E kept {low::old_(cell_flag(slot, l.type))};
@@ -19594,7 +20118,7 @@ private:
                 if (!l.type.is_bool())
                 {
                     row(range_quant(
-                        ptr, n, l.path,
+                        ptr, n, off, l.path,
                         [&](const E& slot)
                         {
                             const E range {element_range(cell_value(slot, l.type), l.type)};
@@ -19762,8 +20286,15 @@ private:
                 const AtomSite& o {fa.sites[static_cast<size_t>(j)]};
                 emit_assert(
                     out,
-                    low::implies(low::and_(g[i], site_guard(o, env)),
-                                 low::bin(low::BinOp::Ne, live_cell(ptr[i]), live_cell(site_root(o, env)))),
+                    low::implies(
+                        low::and_(g[i], site_guard(o, env)),
+                        low::bin(
+                            low::BinOp::Ne, live_cell(ptr[i]),
+                            live_cell(site_root(
+                                o,
+                                true /* `o` is ANY atom of the contract, a range or element atom at an offset on another parameter included (audit round C-b, F1): the row compares liveness cells, which name the block, so the offset is not read (record 0065 item 8; cases e2cb_block_*) */
+                                ,
+                                env)))),
                     meta("internal", f.loc,
                          "internal check: a block and a place the contract of `" + f.c_name + "` owns are different"));
             }
@@ -19917,14 +20448,22 @@ private:
                 {
                     continue;
                 }
-                emit_assert(out,
-                            low::implies(low::and_(rs[i].g, site_guard(o, env)),
-                                         low::bin(low::BinOp::Ne, live_cell(rs[i].ptr), live_cell(site_root(o, env)))),
-                            note(meta("permission", at,
-                                      "returns " + name(rs[i]) + " as an owned allocation and " +
-                                          quoted(site_text(o), "another object") +
-                                          " as an owned place, but they may be the same object"),
-                                 *rs[i].site));
+                emit_assert(
+                    out,
+                    low::implies(
+                        low::and_(rs[i].g, site_guard(o, env)),
+                        low::bin(
+                            low::BinOp::Ne, live_cell(rs[i].ptr),
+                            live_cell(site_root(
+                                o,
+                                true /* `o` is ANY atom of the contract, a range or element atom at an offset on another parameter included (audit round C-b, F1): the row compares liveness cells, which name the block, so the offset is not read (record 0065 item 8; cases e2cb_block_*) */
+                                ,
+                                env)))),
+                    note(meta("permission", at,
+                              "returns " + name(rs[i]) + " as an owned allocation and " +
+                                  quoted(site_text(o), "another object") +
+                                  " as an owned place, but they may be the same object"),
+                         *rs[i].site));
             }
         }
     }
@@ -20338,6 +20877,7 @@ private:
         const AtomSite* site {nullptr};
         E base;
         E count;
+        E off; // record 0065 item 8 (Part C3): the atom's offset, null = none; filled where the place is built (`range_places`)
         E lo;
         E hi;
         E guard; // null: unconditional
@@ -20435,9 +20975,9 @@ private:
     {
         if (!rp.leaf.empty())
         {
-            return low::and_(rp.guard, leaf_in_range(q, rp.base, rp.count, rp.leaf, rp.cells, rp.cells2));
+            return low::and_(rp.guard, leaf_in_range(q, rp.base, rp.count, rp.off, rp.leaf, rp.cells, rp.cells2));
         }
-        return low::and_(rp.guard, in_range(q, rp.base, rp.count));
+        return low::and_(rp.guard, in_range(q, rp.base, rp.count, rp.off));
     }
 
     // The amount of `rp`'s marked rows at the entry and the back edge of a loop: a read place's own amount plus, over the binder `k`, the amount of every other read place of the field
@@ -20478,14 +21018,14 @@ private:
                                       : o.leaf == rp.leaf && rp.site != nullptr && o.site != nullptr &&
                                             o.cells == rp.cells && o.cells2 == rp.cells2 &&
                                             site_pointee(*rp.site).struct_type == site_pointee(*o.site).struct_type};
-            const E inside {
-                same_leaf
-                    ? low::bin(low::BinOp::And,
-                               low::bin(low::BinOp::And, low::bin(low::BinOp::Eq, block_of(o.base), block_of(rp.base)),
-                                        low::bin(low::BinOp::Le, o.lo, kv)),
-                               low::bin(low::BinOp::Lt, kv, o.hi))
-                : o.leaf.empty() ? in_range(rp_slot(rp, kv, jv, lv), o.base, o.count)
-                                 : leaf_in_range(rp_slot(rp, kv, jv, lv), o.base, o.count, o.leaf, o.cells, o.cells2)};
+            const E inside {same_leaf ? low::bin(low::BinOp::And,
+                                                 low::bin(low::BinOp::And,
+                                                          low::bin(low::BinOp::Eq, block_of(o.base), block_of(rp.base)),
+                                                          low::bin(low::BinOp::Le, o.lo, kv)),
+                                                 low::bin(low::BinOp::Lt, kv, o.hi))
+                            : o.leaf.empty() ? in_range(rp_slot(rp, kv, jv, lv), o.base, o.count, o.off)
+                                             : leaf_in_range(rp_slot(rp, kv, jv, lv), o.base, o.count, o.off, o.leaf,
+                                                             o.cells, o.cells2)};
             amount = low::bin(low::BinOp::Add, amount, low::ite(low::and_(o.guard, inside), o.amount, low::no_perm()));
         }
         return amount;
@@ -20543,7 +21083,14 @@ private:
             if (site_has_arrays(site) && !site.in_ensures && binds != nullptr &&
                 (key_is_global(site_key(site)) || fn_.assigned_params.count(site_key(site)) == 0U))
             {
-                for (const ArrLeaf& al : site_arrays(site, site_ref(site, env)))
+                for (
+                    const ArrLeaf& al : site_arrays(
+                        site,
+                        site_ref(
+                            site,
+                            false /* GUARD: site_has_arrays is false for a range atom, so no range atom at an offset reaches here */
+                            ,
+                            env)))
                 {
                     RangePlace rp;
                     rp.site = &site;
@@ -20589,14 +21136,16 @@ private:
             RangePlace rp;
             rp.site = &site;
             // a global array's rows in a loop are code: over its bound local (decision 0063 items 5 and 10)
-            rp.base = site_array(site) ? array_global_local(*site.atom->a->global) : site_root(site, env);
+            rp.base = site_array(site) ? array_global_local(*site.atom->a->global) : site_root(site, true, env);
             {
                 CtxSave save(*this);
                 cmode_ = CMode::Wf; // the count reads no heap: a value over the formals
                 Full scratch;
                 rp.count = lower(*site.atom->b, env, nullptr, Deps {}, scratch).e;
+                // record 0065 item 8: the place's bounds are `offset_of(p) + k` and `offset_of(p) + k + n` at their entry values (the offset lowered like the count; null for none)
+                rp.off = range_offset_value(*site.atom, env, nullptr, Deps {}, scratch).e;
             }
-            rp.lo = low::dom("offset_of", {rp.base});
+            rp.lo = lo_raw(rp.base, rp.off);
             rp.hi = low::bin(low::BinOp::Add, rp.lo, rp.count);
             rp.guard = site_guard(site, env);
             rp.owns = site.atom->atom == AtomKind::OwnsRange;
@@ -23890,8 +24439,7 @@ private:
                         // a leaf of an array of structures stands in a block of one slot: the range's first slot is one of the leaf's cells or it is not; for a leaf of a range over
                         // structures the range's first cell of that leaf is the term compared
                         const E first {rp.leaf.empty() ? rp.base
-                                                       : rp_slot(rp, low::dom("offset_of", {rp.base}),
-                                                                 rp.cells != 0U ? low::int_lit("0") : E(),
+                                                       : rp_slot(rp, rp.lo, rp.cells != 0U ? low::int_lit("0") : E(),
                                                                  rp.cells2 != 0U ? low::int_lit("0") : E())};
                         case_split(entry, ap.agg ? array_place_hit(ap, first)
                                                  : low::bin(BinOp::Eq, block_of(first), block_of(ap_ref(ap))));
@@ -26690,6 +27238,7 @@ private:
                     emit_ending_assert(
                         out,
                         low::implies(b.g, range_quant(low::var(name), low::int_lit(std::to_string(al.count)),
+                                                      E() /* no offset: a whole array part, never a range atom */,
                                                       [&](const E& slot)
                                                       {
                                                           return cell_flag(slot, et);
@@ -27551,7 +28100,12 @@ private:
         {
             Full full;
             once_invariant_ = true;
+            // record 0065 item 7 (audit round C-a, finding 5): the invariant of a `do { } while (0)` is an annotation, though it is lowered here with `cmode_` None: an ordering in it is
+            // the statement and the value forms draw the invariant's rows
+            const bool saved_annot {annot_};
+            annot_ = true;
             LV v {lower(*c.expr, body_env(), nullptr, {}, full)};
+            annot_ = saved_annot;
             once_invariant_ = false;
             pure_full(full, *c.expr, "a loop invariant");
             for (Obl& o : full.obls)
@@ -28728,14 +29282,16 @@ private:
     {
         const Type& t {site_pointee(s)};
         const std::string sfx {use_cell_type(t)};
-        const E root {site_root(s, env)};
+        // GUARD (record 0065 item 8, Part C3): the atom is the `pure` function's OWN, and check.cpp refuses a range atom at an offset in a `pure` function's contract (the predicate: `a.atom` is a range atom
+        // and `!range_offset_is_zero(a)` at check.cpp's `pure`-contract rule), so `site_root(s, false, ...)` and `range_count` below stay loud and the offset operand of `range_quant` is the absent one
+        const E root {site_root(s, false, env)};
         const E wild {low::var("wildcard")};
         std::vector<E> out;
         if (site_is_range(s))
         {
             Full scratch;
-            const E n {lower(*s.atom->b, env, nullptr, Deps {}, scratch).e};
-            out.push_back(range_quant(root, n,
+            const E n {lower(range_count(*s.atom, "pf_atom_quants"), env, nullptr, Deps {}, scratch).e};
+            out.push_back(range_quant(root, n, E() /* a `pure` function's own range atom has no offset (GUARD above) */,
                                       [&](const E& slot)
                                       {
                                           return low::acc(slot, "v_" + sfx, wild);
@@ -28743,6 +29299,7 @@ private:
             if (element_range(cell_value(root, t), t))
             {
                 out.push_back(range_quant(root, n,
+                                          E() /* a `pure` function's own range atom has no offset (GUARD above) */,
                                           [&](const E& slot)
                                           {
                                               return element_range(cell_value(slot, t), t);
@@ -28905,14 +29462,18 @@ private:
             {
                 continue; // (decision 0064 item 13, Part E slice 2c: and a range over rows, whose cells are the slots of the row blocks, never the slots of this block)
             }
-            const E ref {site_ref(s, env)};
+            // record 0065 item 8 (Part C3): the HOLDER's range atom (the enclosing function's own, `s`) may sit at an offset, `requires(reads_range(p + 1, n))`; its interval is `[offset_of(p) + k,
+            // offset_of(p) + k + n)`, compared with the callee's by absolute slots.  The callee's own atom (`gs`) is at offset zero (check.cpp refuses a `pure` function's range atom at an offset)
+            const E ref {site_ref(s, true, env)};
             E n_site {low::int_lit("1")};
+            E k_site;
             if (site_is_range(s))
             {
                 Full scratch;
                 n_site = lower(*s.atom->b, env, nullptr, Deps {}, scratch).e;
+                k_site = range_offset_value(*s.atom, env, nullptr, Deps {}, scratch).e;
             }
-            const E off_site {low::dom("offset_of", {ref})};
+            const E off_site {lo_raw(ref, k_site)};
             const E off_callee {low::dom("offset_of", {root})};
             E d {site_guard(s, env)};
             d = low::and_(d, low::bin(BinOp::Eq, block_of(root), block_of(ref)));
@@ -28950,7 +29511,8 @@ private:
                 if (site_is_range(gs))
                 {
                     Full scratch;
-                    count = lower(*gs.atom->b, aenv, nullptr, Deps {}, scratch).e;
+                    // GUARD (record 0065 item 8, Part C3): `gs` is the callee's own atom, a `pure` function's, which check.cpp refuses at an offset (the `pure`-contract rule); range_count stays loud
+                    count = lower(range_count(*gs.atom, "apply_conjuncts"), aenv, nullptr, Deps {}, scratch).e;
                 }
                 ApplyConj c;
                 c.kind = ApplyConj::Kind::Frame;
@@ -29130,6 +29692,21 @@ private:
     // in place of the parameters (item 7), the body is the same (it names its arguments by position, and the bound variable)
     const Expr* apply_site_forall(const Expr& app, const Expr& forall)
     {
+        // The checker refuses an application of a function whose contract holds a quantified clause when an argument is an element address for a parameter the callee names, or any element
+        // address that is not a matrix row's decay for any other pointer parameter (`p + c`, `&p[c]`, `a + c`, `&a[c]`, and an array or an element address under a written pointer cast, which the tree
+        // before this milestone verified: record 0065 item 10, question 543, "Decided", option (3); M8; `apply` in check.cpp); a matrix row's decay for a parameter the callee does not name is
+        // accepted, as it was before this milestone, and the clause never takes that argument (only the parameters its trailing arguments mention are substituted below).  This is the one place the lowering
+        // instantiates such a clause at an application, reached from `apply_node` (a contract, an `ensures`, a `pure` body's guard, `f__wf`), `apply_inv` (a loop invariant, a do-once invariant) and
+        // `apply_check` (a `check`).  The test is the checker's, `quantified_callee_offset` (vir.h); loud if the rule is ever missed
+        if (app.callee != nullptr)
+        {
+            if (const QuantifiedCalleeOffset q {quantified_callee_offset(*app.callee, app.args)}; q.arg != nullptr)
+            {
+                internal_error(
+                    app.loc,
+                    "a quantified clause of a callee instantiated at an application whose pointer argument is at an offset reached lowering (record 0065 item 10, question 543)");
+            }
+        }
         std::vector<const Expr*> args;
         for (const Expr* x : forall.args)
         {
@@ -29244,6 +29821,35 @@ private:
         return {low::fn(ghost, args), adep};
     }
 
+    // The pointer argument of an application that a callee's atom names, as the rows of a `check` and of a loop invariant read it (record 0065 item 10, Part C4): `p + c` and `&p[c]` are the
+    // ROOT `p` at the constant `c` (`c` is 0 for any other argument, which is its own root); the rows' places are the root's slots from `offset_of(p) + c` for the callee's count.  The argument's
+    // own value (`full`) is the callee's argument; a form the lowering does not read (`p - c`, a `c` that is no constant: check.cpp refuses them) is an internal error here.
+    struct AppArg
+    {
+        const Expr* root_expr {nullptr};
+        E root;
+        long long c {0};
+    };
+    AppArg app_arg(const Expr& argx, const E& full, const Env& env, const Deps& gdep)
+    {
+        AppArg r;
+        r.root_expr = fq_arg_root(argx, &r.c);
+        if (r.root_expr == nullptr)
+        {
+            internal_error(argx.loc,
+                           "a pointer argument of a `pure` application at an offset the lowering does not read "
+                           "(record 0065 item 10: `p + c` and `&p[c]` with a constant `c`)");
+            return r;
+        }
+        if (r.root_expr == &argx)
+        {
+            r.root = full;
+            return r;
+        }
+        Full scratch;
+        r.root = lower(*r.root_expr, env, nullptr, gdep, scratch).e;
+        return r;
+    }
     // An application in a loop invariant (item 7, M4.5e1d part D).  The framing of each callee atom is an `InvRead` (its interval inside one place the loop holds: asserted at entry and at the back edge
     // like a read's); the rows are obligation clauses before the user's line (the callee's pure lines and value clauses, a named array's bound, the flags over the interval in 0061's binder form under the
     // framing); the value is `(G ? pf(args) : d)`, G the callee's lines at the arguments, its quantified clauses and the framing.
@@ -29263,6 +29869,7 @@ private:
             E any;
             bool named;
             std::string place;
+            long long c;
         };
         std::vector<AtomRow> atoms;
         for (const AtomSite& gs : atoms_of(g).sites)
@@ -29273,7 +29880,9 @@ private:
             }
             const size_t key {static_cast<size_t>(site_key(gs))};
             const Expr& argx {*e.args[key]};
-            const E base {args[key]};
+            // record 0065 item 10 (Part C4): the argument may be `p + c` or `&p[c]`; the rows read the ROOT `p` and the interval moves by `c`, the framing reads the argument itself
+            const AppArg aa {app_arg(argx, args[key], env, gdep)};
+            const E base {aa.root};
             if (base == nullptr || base->kind != low::LExpr::Kind::Var)
             {
                 internal_error(e.loc,
@@ -29284,10 +29893,11 @@ private:
             if (site_is_range(gs))
             {
                 Full scratch;
-                count = lower(*gs.atom->b, aenv, nullptr, Deps {}, scratch).e;
+                // GUARD (record 0065 item 8, Part C3): `gs` is the callee's own atom, a `pure` function's, which check.cpp refuses at an offset (the `pure`-contract rule); range_count stays loud
+                count = lower(range_count(*gs.atom, "apply_inv"), aenv, nullptr, Deps {}, scratch).e;
             }
             InvRead r;
-            r.ptr = base;
+            r.ptr = args[key];
             r.type = site_pointee(gs);
             r.loc = e.loc;
             r.text = site_call_text(gs, e, true);
@@ -29305,9 +29915,9 @@ private:
             fc.site = &gs;
             fc.loc = gs.atom->loc;
             conj.push_back(std::move(fc));
-            const bool named {is_named_array(argx)};
-            atoms.push_back(
-                AtomRow {&gs, base, count, any, named, named ? named_array_name(argx) : arg_spelling(argx)});
+            const bool named {is_named_array(*aa.root_expr)};
+            atoms.push_back(AtomRow {&gs, base, count, any, named,
+                                     named ? named_array_name(*aa.root_expr) : arg_spelling(argx), aa.c});
         }
         // the callee's quantified clauses at the arguments, lowered as if written here (0061 item 9's rows come with the lowering)
         std::vector<E> quants;
@@ -29345,7 +29955,9 @@ private:
             }
             const std::string binder {"q" + std::to_string(atom_no++)};
             const E q {low::var(binder)};
-            const E off {low::bin(BinOp::Sub, q, low::dom("offset_of", {a.base}))};
+            const E off {a.c != 0 ? low::bin(BinOp::Sub, low::bin(BinOp::Sub, q, low::dom("offset_of", {a.base})),
+                                             low::int_lit(std::to_string(a.c)))
+                                  : low::bin(BinOp::Sub, q, low::dom("offset_of", {a.base}))};
             const E ante {
                 low::and_(range_check(off, *bound_type),
                           low::and_(low::bin(BinOp::Le, low::int_lit("0"), off), low::bin(BinOp::Lt, off, a.count)))};
@@ -29423,8 +30035,11 @@ private:
             }
             const size_t key {static_cast<size_t>(site_key(gs))};
             const Expr& argx {*e.args[key]};
-            const bool named {is_named_array(argx)};
-            const E base {args[key]};
+            // record 0065 item 10 (Part C4): the argument may be `p + c` or `&p[c]`; the rows read the ROOT `p` and the interval moves by `c`
+            const AppArg aa {app_arg(argx, args[key], env, gdep)};
+            const bool named {aa.root_expr != nullptr && is_named_array(*aa.root_expr)};
+            const E base {aa.root};
+            const long long arg_c {aa.c};
             if (base == nullptr || base->kind != low::LExpr::Kind::Var)
             {
                 internal_error(
@@ -29440,7 +30055,8 @@ private:
             if (site_is_range(gs))
             {
                 Full scratch;
-                count = lower(*gs.atom->b, aenv, nullptr, Deps {}, scratch).e;
+                // GUARD (record 0065 item 8, Part C3): `gs` is the callee's own atom, a `pure` function's, which check.cpp refuses at an offset (the `pure`-contract rule); range_count stays loud
+                count = lower(range_count(*gs.atom, "apply_check"), aenv, nullptr, Deps {}, scratch).e;
                 if (gs.atom->b->type.is_int() && gs.atom->b->type.int_type != nullptr)
                 {
                     bound_type = gs.atom->b->type.int_type;
@@ -29448,7 +30064,9 @@ private:
             }
             const std::string binder {"q" + std::to_string(atom_no++)};
             const E q {low::var(binder)};
-            const E off {low::bin(BinOp::Sub, q, low::dom("offset_of", {base}))};
+            const E off {arg_c != 0 ? low::bin(BinOp::Sub, low::bin(BinOp::Sub, q, low::dom("offset_of", {base})),
+                                               low::int_lit(std::to_string(arg_c)))
+                                    : low::bin(BinOp::Sub, q, low::dom("offset_of", {base}))};
             const E ante {
                 low::and_(range_check(off, *bound_type),
                           low::and_(low::bin(BinOp::Le, low::int_lit("0"), off), low::bin(BinOp::Lt, off, count)))};
@@ -29457,8 +30075,7 @@ private:
             {
                 return low::forall_({low::LVar {binder, low::LType::Int}}, {{slot}}, low::implies(reach, cond));
             };
-            const std::string text {gs.atom->a != nullptr ? gs.atom->a->c_text : std::string()};
-            const std::string base_text {named ? named_array_name(argx) : arg_spelling(argx)};
+            const std::string base_text {named ? named_array_name(*aa.root_expr) : arg_spelling(argx)};
             const std::string place {quoted(base_text, "the memory")};
             const auto where = [&](low::Meta m)
             {
@@ -29813,12 +30430,15 @@ private:
                     continue;
                 }
                 const std::string sfx {use_cell_type(site_pointee(rs))};
-                const E ref {site_ref(rs, env)};
+                // record 0065 item 8 (Part C3): the holder's `reads_range(p + k, n)` is the interval `[offset_of(p) + k, offset_of(p) + k + n)`; the callee's atoms (`gs`, below) are at offset zero
+                const E ref {site_ref(rs, true, env)};
                 E n_site {low::int_lit("1")};
+                E k_site;
                 if (range)
                 {
                     Full scratch;
                     n_site = lower(*rs.atom->b, env, nullptr, Deps {}, scratch).e;
+                    k_site = range_offset_value(*rs.atom, env, nullptr, Deps {}, scratch).e;
                 }
                 // every interval of the callee's atoms inside this one: the same block, the same cell field, a pointer argument that is a variable
                 E inside;
@@ -29836,9 +30456,10 @@ private:
                     if (site_is_range(*gs))
                     {
                         Full scratch;
-                        count = lower(*gs->atom->b, aenv, nullptr, Deps {}, scratch).e;
+                        // GUARD (record 0065 item 8, Part C3): `gs` is the callee's own atom, a `pure` function's, which check.cpp refuses at an offset (the `pure`-contract rule); range_count stays loud
+                        count = lower(range_count(*gs->atom, "wf_keep_facts #2"), aenv, nullptr, Deps {}, scratch).e;
                     }
-                    const E off_site {low::dom("offset_of", {ref})};
+                    const E off_site {lo_raw(ref, k_site)};
                     const E off_callee {low::dom("offset_of", {root})};
                     inside = low::and_(inside, low::bin(BinOp::Eq, block_of(root), block_of(ref)));
                     inside = low::and_(inside, low::bin(BinOp::Le, off_site, off_callee));
@@ -30451,8 +31072,10 @@ private:
                                 continue;
                             }
                             Full scratch_row;
-                            const E cover {range_covers_cell(addr, cell_suffix(t), site_pointee(rs), site_ref(rs, env),
-                                                             lower(*rs.atom->b, env, nullptr, Deps {}, scratch_row).e)};
+                            const E cover {
+                                range_covers_cell(addr, cell_suffix(t), site_pointee(rs), site_ref(rs, true, env),
+                                                  lower(*rs.atom->b, env, nullptr, Deps {}, scratch_row).e,
+                                                  range_offset_value(*rs.atom, env, nullptr, Deps {}, scratch_row).e)};
                             if (cover == nullptr)
                             {
                                 continue;
@@ -30489,9 +31112,10 @@ private:
                             E cond {low::and_(site_guard(rs, env), site_guard(es, env))};
                             if (!path.empty() || member_of_elem)
                             {
-                                const E cover {range_covers_cell(addr, cell_suffix(t), site_pointee(rs),
-                                                                 site_ref(rs, env),
-                                                                 lower(*rs.atom->b, env, nullptr, Deps {}, scratch).e)};
+                                const E cover {
+                                    range_covers_cell(addr, cell_suffix(t), site_pointee(rs), site_ref(rs, true, env),
+                                                      lower(*rs.atom->b, env, nullptr, Deps {}, scratch).e,
+                                                      range_offset_value(*rs.atom, env, nullptr, Deps {}, scratch).e)};
                                 if (cover == nullptr)
                                 {
                                     continue;
@@ -30501,10 +31125,11 @@ private:
                                                                              low::var(ghost_name(kr, path, false)))));
                                 continue;
                             }
-                            cond =
-                                low::and_(cond, range ? in_range(addr, site_ref(rs, env),
-                                                                 lower(*rs.atom->b, env, nullptr, Deps {}, scratch).e)
-                                                      : low::bin(low::BinOp::Eq, addr, site_ref(rs, env)));
+                            cond = low::and_(
+                                cond, range ? in_range(addr, site_ref(rs, true, env),
+                                                       lower(*rs.atom->b, env, nullptr, Deps {}, scratch).e,
+                                                       range_offset_value(*rs.atom, env, nullptr, Deps {}, scratch).e)
+                                            : low::bin(low::BinOp::Eq, addr, site_ref(rs, true, env)));
                             facts_.push_back(low::implies(cond, low::bin(low::BinOp::Eq, low::var(ghost_name(key)),
                                                                          low::var(ghost_name(kr, path, false)))));
                         }
@@ -30633,7 +31258,8 @@ private:
                     }
                     formal = addr.a->index;
                     Full scratch;
-                    slot = low::bin(low::BinOp::Add, low::dom("offset_of", {formal_var(formal)}),
+                    slot = low::bin(addr.elem_form == ElemForm::Sub ? low::BinOp::Sub : low::BinOp::Add,
+                                    low::dom("offset_of", {formal_var(formal)}),
                                     lower(*addr.b, env, nullptr, Deps {}, scratch).e);
                 }
                 else if (kr >= 0 && static_cast<size_t>(kr) < f.params.size() && std::get<1>(gk).empty())
@@ -30699,7 +31325,9 @@ private:
                         {
                             Full scratch;
                             const E n {lower(*rs.atom->b, env, nullptr, Deps {}, scratch).e};
-                            const E lo {low::dom("offset_of", {p})};
+                            // record 0065 item 8 (Part C3): the kept interval of `reads_range(p + k, n)` starts at `offset_of(p) + k`
+                            const E k {range_offset_value(*rs.atom, env, nullptr, Deps {}, scratch).e};
+                            const E lo {lo_raw(p, k)};
                             hvq_facts.push_back(low::implies(
                                 guards, low::forall_({low::LVar {"s", low::LType::Int}},
                                                      {{app(key.first, true, s)}, {app(key.first, false, s)}},
@@ -30809,6 +31437,12 @@ private:
     // The contract being lowered (decision 0037): the mode, the function whose atoms the sites are, whether it is an `ensures`, whether under `old`,
     // and how many atoms (of `contract_atoms(*cf_)`) the lowering has passed so far.
     CMode cmode_ {CMode::None};
+    // Record 0065 item 7 (Part C0): true while the expression of a `check` (not an `assert`: `from_assert`) is lowered.  A `check` and a loop invariant are lowered with
+    // `cmode_` None or Inv, the modes of code, so the mode alone cannot say that an ordering of pointers in a `check` is a statement ("one object and ordered") and not the code's
+    // `pointer-comparison` row; `annotation()` reads this bit (with `cmode_`) and `binary` gives the ordering that meaning.
+    bool annot_ {false};
+    // Record 0065 item 7 (question 528): the pointer-difference node that binary() found as the direct operand of an eligible comparison in an annotation; ptr_diff reads it first thing
+    const Expr* diff_direct_ {nullptr};
     const Function* cf_ {nullptr};
     bool cens_ {false};
     bool cold_ {false};

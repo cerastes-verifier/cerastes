@@ -758,6 +758,33 @@ code, and cerastes checks it with its run-time meaning
 an empty statement behind in an ordinary build (see
 xref:ordinary-compilers.adoc[Building annotated code with ordinary compilers]).
 
+[#pointer-orderings]
+== Pointer arithmetic and orderings in annotations
+
+A `requires`, an `ensures`, a loop invariant and a `check` may form pointers and
+relate them: `result == p + i`, `+p <= q && q <= p + n+`, `q - p == k`
+(xref:memory.adoc#pointer-arithmetic-in-annotations[Memory and ownership] has
+the rules and the examples). Two things differ from code and are worth knowing
+before the first such annotation is written.
+
+*An ordering is a statement, not a check.* In code, `p < q` is checked: the two
+pointers must point into one object, or the comparison is reported. In an
+annotation `p < q` _says_ that they do: both non-null, both in the same object,
+`p` before `q`. Nothing is reported where it is written. The price is that its
+negation is not the opposite ordering: `!(p < q)` is also true of two pointers
+into different objects, so it does not give `+q <= p+`. To say that `q` is not before
+`p`, write `+p <= q+`. "The same object" is the same array, or the same single
+variable or member; two members of one structure are different objects here,
+so an ordering cannot relate them.
+
+*`p + i` and `q - p` owe what code owes, at the annotation.* A clause that forms
+`p + i` must follow clauses that keep it inside the object `p` points into (or
+one past its end), and a clause that subtracts must follow one that says the
+two point into one object, usually the ordering: `+p <= q && q - p == k+`. A
+contract is checked for this once, with its function, and reported at its own
+line; a loop invariant on entry and after every iteration; a `check` where it
+stands.
+
 == Predicates, pure functions, fold and unfold
 
 A *predicate* is a function that you write in pass:[C++] and mark as specification:
@@ -934,11 +961,16 @@ owns entirely, everything `free` needs; on a pointer parameter or, in an
 | `p` is not null and the function may read and write the `n` elements `p[0]` to `p[n
 - 1]`, each of which holds a value (unless the parameter is marked `must_init` or
 `ref_to_uninit`); on a pointer parameter, with a count over the
-parameters (xref:memory.adoc#ranges[Ranges in contracts])
+parameters (xref:memory.adoc#ranges[Ranges in contracts]). The range may start
+inside the array: `owns_range(p + k, n)` and `owns_range(&p[k], n)` name the
+elements `p[k]` to `p[k + n - 1]`, and `owns(p[i])` or `owns(*(p + i))` the one
+element `p[i]` (xref:memory.adoc#ranges-at-an-offset[A range that starts inside
+an array, and one element])
 
 | `reads_range(p, n)`
 | `cerastes_reads_range(p, n)`
-| `p` is not null and the function may read the `n` elements starting at `p`
+| `p` is not null and the function may read the `n` elements starting at `p`;
+`reads_range(p + k, n)` and `reads(p[i])` as for `owns_range`
 
 | `forall(f, free...)`
 | `cerastes_forall(f, free...)`
@@ -1045,7 +1077,13 @@ otherwise `cerastes-forall_argument_mismatch`. An argument reads no memory: writ
 `f`. Each argument is evaluated once, at the `forall`, and its own checks (an overflow in `n +
 1`) are made there, whether or not `f` uses it. A pointer argument whose elements `f` reads
 is a pointer parameter in a contract, and a pointer variable, a local array or a global
-array in a loop invariant or a `check`. In a loop invariant and a `check`, `E` does not dereference an array
+array in a loop invariant or a `check`; or one of those at a constant offset, written `p + 1`,
+`&p[1]`, `a + 2` or `&a[2]`. The elements are then counted from the offset:
+`cerastes_forall(f, p + 1, n - 1)` speaks of `p[1]` to `p[n - 1]`, and forming the argument is
+checked like any `p + 1` (xref:memory.adoc#pointer-arithmetic-in-annotations[Pointer arithmetic
+in contracts, loop invariants and checks]). The offset is an integer constant that is not
+negative, and it may stand first (`1 + p`): `p - 1`, an offset that is a variable (`p + k`) and, in
+pass:[C++], `+&*(p + 1)+` are rejected. In a loop invariant and a `check`, `E` does not dereference an array
 argument (`*a`) or use a pointer argument as a value (`p != q`), and when it reads through two
 pointers or at two offsets it computes only with the reads of the first one `E` reads (`a[k] <= a[k + 1]` is
 accepted, `a[k] < a[k + 1] + 1` is not yet). In a `check` it also reads only elements at an

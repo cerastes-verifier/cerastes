@@ -1225,6 +1225,8 @@ private:
         ok_members_.clear();
         array_addr_ok_.clear();
         contract_elem_ok_.clear();
+        read_places_.clear();
+        member_steps_.clear();
         contract_struct_elem_ok_.clear();
         loop_struct_elem_ok_.clear();
         struct_pos_.clear();
@@ -1918,8 +1920,17 @@ private:
             const Expr& partner {*req[static_cast<size_t>(a.amount)]->atom};
             if (!atom_partners(a, partner))
             {
-                err(a.loc,
-                    "an `ensures` atom whose partner in the `requires` is of another kind or on another parameter or global (decisions 0037 item 6, 0041 item 8)");
+                if (is_range_atom(a.atom) && a.atom == partner.atom && !same_range_offset(a, partner))
+                {
+                    // record 0065 item 8 (Part C0): the same range at another offset is never a partner, whatever the counts (a pair is refused, never matched)
+                    err(a.loc,
+                        "an `ensures` range atom at another offset than its `requires` partner's (record 0065 item 8: write the pair at one offset)");
+                }
+                else
+                {
+                    err(a.loc,
+                        "an `ensures` atom whose partner in the `requires` is of another kind or on another parameter or global (decisions 0037 item 6, 0041 item 8)");
+                }
             }
             else if (partner.implicit_atom != a.implicit_atom)
             {
@@ -1957,6 +1968,55 @@ private:
         not_invalidating_markers(f, sites, block_sites);
     }
 
+    // Whether `e` holds one of the forms of `new_pointer_form`.
+    static bool mentions_new_pointer_form(const Expr& e)
+    {
+        if (new_pointer_form(e))
+        {
+            return true;
+        }
+        for (const Expr* x : {e.a, e.b, e.c})
+        {
+            if (x != nullptr && mentions_new_pointer_form(*x))
+            {
+                return true;
+            }
+        }
+        for (const Expr* x : e.args)
+        {
+            if (x != nullptr && mentions_new_pointer_form(*x))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Whether an expression is built of constants alone: its leaves are all `Const` and its nodes are the ones `eval_const` reads (no parameter, no variable, no memory, no call).
+    static bool constants_only(const Expr* e)
+    {
+        if (e == nullptr)
+        {
+            return false;
+        }
+        switch (e->kind)
+        {
+            case Expr::Kind::Const:
+                return true;
+            case Expr::Kind::ReportAt:
+            case Expr::Kind::ToBool:
+            case Expr::Kind::BoolToInt:
+            case Expr::Kind::Convert:
+            case Expr::Kind::Unary:
+                return constants_only(e->a);
+            case Expr::Kind::Binary:
+                return constants_only(e->a) && constants_only(e->b);
+            case Expr::Kind::Cond:
+                return constants_only(e->a) && constants_only(e->b) && constants_only(e->c);
+            default:
+                return false;
+        }
+    }
     // Whether `e` mentions a node of the kind `k`.
     static bool mentions_kind(const Expr* e, Expr::Kind k)
     {
@@ -2014,7 +2074,58 @@ private:
             array_addr_ok_.insert(e.a);
         }
         expr(*e.a, ctx, false);
+        const bool contract_atom {ctx == Ctx::Requires || ctx == Ctx::Ensures};
+        const bool saved_count {in_count_};
+        in_count_ = in_count_ || contract_atom;
         expr(*e.b, ctx, false);
+        if (e.c != nullptr)
+        {
+            // record 0065 item 8 (Part C0): the offset is the atom's third operand; the base stays the bare parameter, so the key is the parameter's as before
+            expr(*e.c, ctx, false);
+        }
+        in_count_ = saved_count;
+        if (e.c != nullptr)
+        {
+            // (a range atom outside a `requires` and an `ensures` is refused by `expr` before this function: a loop invariant's, at an offset or not, is Part D's)
+            if (e.implicit_atom)
+            {
+                err(e.c->loc, "an implicit range permission atom at an offset (record 0065 item 8)");
+            }
+            if (array_atom || row_atom || e.a->kind != Expr::Kind::Formal)
+            {
+                err(e.c->loc,
+                    "a range permission atom at an offset whose base is not a pointer parameter to a bool, an integer, an enumeration, a pointer or a structure (record 0065 items 1 and 8: a global, a member, a row, the result: M8)");
+            }
+            if (!e.c->type.is_int() || e.c->type.is_bool() || is_enum(e.c->type))
+            {
+                err(e.c->loc, "the offset of a range permission atom has the type " + e.c->type.str() +
+                                  ", not an integer (record 0065 item 8)");
+            }
+            if (reads_heap(*e.c) || mentions_kind(e.c, Expr::Kind::Result) || mentions_kind(e.c, Expr::Kind::Old))
+            {
+                err(e.c->loc,
+                    "the offset of a range permission atom reads memory, names the result or is under `old` (record 0065 item 8)");
+            }
+            // audit round C-b, W1: the front end does not fold an operator over constants in an attribute's argument, so `p + (0 - 1)`, `&p[0 - 1]` and `owns(p[0 - 1])` reach
+            // here as `Sub(Const 0, Const 1)`: the value is the constant evaluator's (`eval_const`, the one the `do ... while (0)` rule uses; an expression it cannot fold, a
+            // symbolic `k` or an overflow, is not a constant and stays accepted: its shape row states `0 <= k`)
+            if (const ConstVal cv {eval_const(*e.c)}; cv.ok && !cv.is_bool && cv.v < 0)
+            {
+                err(e.c->loc,
+                    "the offset of a range permission atom is a negative constant: a range based below its pointer is M8's (record 0065 items 1 and 8, question 512)");
+            }
+            else if (!cv.ok && constants_only(e.c))
+            {
+                // audit round C-c, V1: built of constants alone (no parameter, no variable, no memory) and `eval_const` cannot give its value (a shift, a 128-bit operand, a C++
+                // enumerator inside an operator): the value might be negative, and a function that holds such an atom is vacuous.  A symbolic offset (`p + (k - 1)`) is not refused
+                // an element atom (`owns(p[i])`, `reads(*(p + i))`) is the range of one element at that offset: the message names the element's index
+                const bool element_atom {e.c_text.rfind("owns(", 0U) == 0U || e.c_text.rfind("reads(", 0U) == 0U};
+                err(e.c->loc,
+                    std::string {element_atom ? "the index of an element permission atom"
+                                              : "the offset of a range permission atom"} +
+                        " is built of constants but its value is not one the checker can compute: write a number, an arithmetic expression of numbers (`2 - 1`), a macro for one, or a `constexpr` or `const` integer object (a shift and a 128-bit operand are not computed, and in C++ an enumerator cannot be used in an offset) (record 0065 item 8; M8)");
+            }
+        }
         if (array_atom)
         {
             const Type& at {e.a->type};
@@ -2036,7 +2147,7 @@ private:
             e.a->type.pointee == nullptr)
         {
             err(e.loc,
-                "a range permission atom of something other than a pointer parameter to a bool, an integer, an enumeration, a pointer, a structure or a row (record 0060 item 3, decision 0064 item 7; other bases: M4.5e2)");
+                "a range permission atom of something other than a pointer parameter to a bool, an integer, an enumeration, a pointer, a structure or a row (record 0060 item 3, decision 0064 item 7; other bases: M8, record 0065 item 1)");
         }
         else if (e.a->type.pointee->is_struct())
         {
@@ -2799,6 +2910,20 @@ private:
         }
         return array_of_named(a) != nullptr;
     }
+    // The root of a quantifier's pointer argument (record 0065 item 10): `p + c` and `&p[c]` (an element address of the Add or Subscript form) are `p` at an offset, anything else is its own root.
+    static const Expr* forall_arg_root(const Expr* x)
+    {
+        return x != nullptr && x->kind == Expr::Kind::ElemAddr && x->elem_form != ElemForm::Sub && x->a != nullptr
+                   ? x->a
+                   : x;
+    }
+    // Record 0065 item 10's rule on a quantifier body whose pointer argument is at an offset (`p + c`, `&p[c]`): a read of the argument that the bound variable does not index
+    // (`*a`, `a[0]`) is refused.  `addr` is the address the read dereferences; the rule of a written quantifier (`forall_shape`).  A callee's quantified clause at
+    // a `pure` application is not walked: an application at an offset of a function whose contract holds one is refused whole (`apply`, question 543).
+    static bool read_not_indexed_by_bound(const Expr* addr, int bound_id)
+    {
+        return !(addr->kind == Expr::Kind::ElemAddr && mentions_bound(addr->b, bound_id));
+    }
     // Whether a node of an argument reads a cell by name (an address-taken local's value is a read of memory: an argument reads none, question 248).
     static bool reads_cell(const Expr* e)
     {
@@ -2839,10 +2964,18 @@ private:
                 "the address of an element used as a value in the body of a quantifier (record 0061 item 4: only `p[e]` is read there)");
             return;
         }
+        if (e->kind == Expr::Kind::ForallArg && e->type.is_ptr() && e->bound_id == q.bound_id && e->arg_index >= 0 &&
+            static_cast<size_t>(e->arg_index) < q.args.size() && q.args[static_cast<size_t>(e->arg_index)] != nullptr &&
+            forall_arg_root(q.args[static_cast<size_t>(e->arg_index)]) != q.args[static_cast<size_t>(e->arg_index)])
+        {
+            err(e->loc,
+                "a pointer argument at an offset (`p + c`, `&p[c]`) used as a value in the body of a quantifier (record 0065 item 10: a pointer argument is only read through, `a[i + c]`; M8)");
+            return;
+        }
         if (loop_site && e->kind == Expr::Kind::ForallArg && e->type.is_ptr())
         {
             err(e->loc,
-                "a pointer argument used as a value in the body of a quantifier (record 0061 item 4: a pointer is only read through; M4.5e2)");
+                "a pointer argument used as a value in the body of a quantifier (record 0061 item 4: a pointer is only read through; M8, record 0065 item 1)");
             return;
         }
         if (loop_site && e->kind == Expr::Kind::Deref && e->type.is_ptr() && in_check_)
@@ -2858,21 +2991,28 @@ private:
             if (base != nullptr && base->kind == Expr::Kind::ForallArg && base->bound_id == q.bound_id)
             {
                 const size_t k {static_cast<size_t>(base->arg_index)};
-                const bool bad_base {
-                    k >= q.args.size() || q.args[k] == nullptr ||
-                    (loop_site ? !forall_loop_base(q.args[k]) : q.args[k]->kind != Expr::Kind::Formal)};
-                if (loop_site && addr->kind != Expr::Kind::ElemAddr && !bad_base &&
-                    q.args[k]->kind != Expr::Kind::Local)
+                // record 0065 item 10 (Part C4): the argument may be `&p[c]` or `p + c` over a base the position accepts; the base is its ROOT (`forall_arg_root`)
+                const Expr* const root {k < q.args.size() ? forall_arg_root(q.args[k]) : nullptr};
+                const bool bad_base {k >= q.args.size() || q.args[k] == nullptr ||
+                                     (loop_site ? !forall_loop_base(root) : root->kind != Expr::Kind::Formal)};
+                const bool at_offset {!bad_base && root != q.args[k]};
+                if (at_offset && read_not_indexed_by_bound(addr, q.bound_id))
                 {
                     err(e->loc,
-                        "`*p` in the body of a quantifier of an array argument (record 0061 item 3: write `p[0]`; M4.5e2)");
+                        "a read the bound variable does not index (`*a` or `a[c]`), under a quantifier whose pointer argument is at an offset (`p + c`, `&p[c]`: record 0065 item 10 builds the reads the bound variable indexes; M8)");
+                }
+                else if (loop_site && addr->kind != Expr::Kind::ElemAddr && !bad_base &&
+                         root->kind != Expr::Kind::Local)
+                {
+                    err(e->loc,
+                        "`*p` in the body of a quantifier of an array argument (record 0061 item 3: write `p[0]`; M8, record 0065 item 1)");
                 }
                 else if (bad_base)
                 {
                     err(e->loc,
                         loop_site
-                            ? "an element read under a quantifier whose pointer argument is not a pointer variable or a named local array (record 0061 item 3: `&a[1]`, `p + 1`, a loaded pointer are M4.5e2's)"
-                            : "an element read under a quantifier whose pointer argument is not a pointer parameter (record 0061 item 1: a base that is not a bare pointer parameter is M4.5e2's)");
+                            ? "an element read under a quantifier whose pointer argument is not a pointer variable or a named local array, or `&a[c]` or `a + c` over one (record 0061 item 3, record 0065 item 10; a loaded pointer, a global or `static` array, a member is M8's, item 1)"
+                            : "an element read under a quantifier whose pointer argument is not a pointer parameter, or `&p[c]` or `p + c` over one (record 0061 item 1, record 0065 item 10; any other base that is not a pointer parameter is M8's, item 1)");
                 }
                 else if (loop_site && in_check_ &&
                          !(addr->kind == Expr::Kind::ElemAddr && mentions_bound(addr->b, q.bound_id)))
@@ -3095,12 +3235,39 @@ private:
                 err(e.loc, "a quantifier with a missing argument");
                 return;
             }
+            if (x->kind == Expr::Kind::ElemAddr && x->type.is_ptr())
+            {
+                // record 0065 item 10 (Part C4): the pointer argument at an offset is `p + c` or `&p[c]` with a constant `c`; `p - c`, a variable offset and a negative constant stay refused
+                if (x->elem_form == ElemForm::Sub)
+                {
+                    err(x->loc,
+                        "`p - c` as the pointer argument of a quantifier (record 0065 item 10: `p + c` and `&p[c]`; an element below the pointer is M8)");
+                    return;
+                }
+                if (x->b == nullptr || x->b->kind != Expr::Kind::Const ||
+                    x->b->value.find_first_not_of("-0123456789") != std::string::npos || x->b->value.size() > 16U)
+                {
+                    err(x->loc,
+                        "a pointer argument of a quantifier at an offset that is not written as an integer constant (a number or a named constant, as in `p + 1`; not `p + k`, `p + (2 - 1)` or `p + true`: record 0065 item 10, `p + c` with a constant `c`; a variable offset is M8)");
+                    return;
+                }
+                if (x->b->value.front() == '-')
+                {
+                    err(x->loc,
+                        "a pointer argument of a quantifier at a negative constant offset (`&p[-1]`, `p + -1`: an element below the pointer, record 0065 items 1 and 10, question 512; M8)");
+                    return;
+                }
+            }
             if (loop_site && array_of_named(x) != nullptr)
             {
                 array_addr_ok_.insert(
                     x); // the decay of a named array, the base its element reads subscript (checked by `forall_shape`)
             }
+            // record 0065 items 7 and 10 (Part C0): a trailing argument of a contract's quantifier (an argument that is no pointer) is held to the count's rule
+            const bool saved_count {in_count_};
+            in_count_ = in_count_ || ((ctx == Ctx::Requires || ctx == Ctx::Ensures) && !x->type.is_ptr());
             expr(*x, ctx, false);
+            in_count_ = saved_count;
             if (reads_heap(*x) || mentions_old(x) || reads_cell(x))
             {
                 err(x->loc,
@@ -3140,7 +3307,9 @@ private:
         }
         const bool saved {no_ptr_};
         no_ptr_ = !memory_ok;
+        in_measure_ = true;
         expr(*c.expr, ctx, false);
+        in_measure_ = false;
         no_ptr_ = saved;
         if (!c.expr->type.is_int())
         {
@@ -3813,6 +3982,7 @@ private:
         {
             err(e.loc, "expression without a source position");
         }
+        new_form_rules(e, ctx);
         if (cur_forall_ != nullptr)
         {
             // record 0061 items 3-4: the body of a quantifier holds a value computed from the bound variable, the trailing arguments and element reads
@@ -3985,6 +4155,14 @@ private:
                 {
                     err(e.loc, "`old` of the result (it has no value on entry)");
                 }
+                // `old(*(p + i))` is `old` of the element READ (a scalar), which item 7 builds; `old(p + i)` of the pointer VALUE, a difference and an ordering stay refused
+                if (e.a != nullptr && mentions_new_pointer_form(*e.a) &&
+                    !(e.a->kind == Expr::Kind::Deref && contract_arith_element(*e.a) &&
+                      !mentions_new_pointer_form(*e.a->a->b)))
+                {
+                    err(e.loc,
+                        "`old` of a pointer value formed by arithmetic, a pointer difference or an ordering of pointers (record 0065 item 7: C1; `old(*(p + i))`, the read of one element, is accepted)");
+                }
                 if (cur_forall_ != nullptr && (e.a == nullptr || e.a->kind != Expr::Kind::Deref))
                 {
                     err(e.loc,
@@ -4138,6 +4316,22 @@ private:
                 break;
             }
             case Expr::Kind::Deref:
+                mark_read_places(e.a);
+                // record 0065 item 7 (Part C1): `*(p ± i)` and `(p ± i)->m` as a READ of a contract or a loop invariant (a measure: Part D's) are the element read `p[±i]` (items 3 and 7's
+                // amendment), a later sub-step of Part C; a `check` reads like code, which builds it (Part A).  Until then they are refused where the blanket refused them
+                // Record 0065 items 3 and 7 (Part C, the element read): the read `*(p + i)`, `*(p - i)` of a pointer PARAMETER with a scalar pointee in a `requires` or an `ensures` outside a
+                // quantifier is the element read `p[±i]` of record 0060 item 5 (the form is carried by the node, so that its slot, its key and its framing read the sign); every other read
+                // through the forms (a member of the element, a loop invariant, a quantifier's body) stays refused
+                if (!in_measure_ &&
+                    (ctx == Ctx::Requires || ctx == Ctx::Ensures || (ctx == Ctx::Annot && in_invariant_)) &&
+                    arith_form_read_chain(e.a) &&
+                    !((ctx == Ctx::Requires || ctx == Ctx::Ensures) && cur_forall_ == nullptr &&
+                      contract_arith_element(e)))
+                {
+                    err(e.loc,
+                        "a read through `p + i` or `p - i` in an annotation is not accepted yet (record 0065 items 3 and 7: the element read `*(p + i)`, `*(p - i)` is built in a `requires` and an `ensures` over a pointer parameter; a member of the element, a loop invariant and a quantifier's body are not)");
+                    break;
+                }
                 if (cur_forall_ != nullptr &&
                     (e.a == nullptr || (e.a->kind != Expr::Kind::ElemAddr && e.a->kind != Expr::Kind::ForallArg) ||
                      (e.a->kind == Expr::Kind::ElemAddr &&
@@ -4291,7 +4485,7 @@ private:
                 if (is_range_atom(e.atom) && ctx != Ctx::Requires && ctx != Ctx::Ensures)
                 {
                     err(e.loc,
-                        "a range permission atom (`owns_range`, `reads_range`) outside the `requires` and `ensures` of a function (record 0060 item 3; in a loop invariant: M4.5e2, question 237)");
+                        "a range permission atom (`owns_range`, `reads_range`) outside the `requires` and `ensures` of a function (record 0060 item 3; in a loop invariant: M4.5e2's Part D, record 0065 item 1, question 237)");
                     break;
                 }
                 // Decision 0037 item 5: owns(*p), reads(*p) and live(p) of a pointer parameter p, in a contract, outside `old`.  Where it may
@@ -4322,6 +4516,11 @@ private:
                 {
                     range_atom_operands(e, ctx);
                     break;
+                }
+                if (e.atom != AtomKind::OwnsBlock)
+                {
+                    // the operand of `owns`, `reads` and `live` is a PLACE (`p[e].x`, `v[e]`), not a value: its element steps are places, as a read's are (`read_places_`)
+                    mark_read_places(e.a);
                 }
                 if (e.atom == AtomKind::OwnsBlock)
                 {
@@ -4544,6 +4743,17 @@ private:
             {
                 // Decision 0043 item 5: `&a->m` of a pointer `a` to a struct and a member index of it; the node is a place or a value by its context
                 // (Expr::Kind::MemberAddr), and in a contract only a place rooted at a parameter, a global or, in an `ensures`, the result.
+                if (const Expr* step {e.a}; step != nullptr)
+                {
+                    while (step->kind == Expr::Kind::ReportAt && step->a != nullptr)
+                    {
+                        step = step->a;
+                    }
+                    if (step->kind == Expr::Kind::ElemAddr)
+                    {
+                        member_steps_.insert(step);
+                    }
+                }
                 if (!sub(e.a))
                 {
                     break;
@@ -4695,13 +4905,8 @@ private:
                 break;
             case Expr::Kind::PtrDiff:
             {
-                // record 0065 item 4 (Part A, sub-step A2): in code, two pointers of one accepted type, a signed result; an annotation is Part C's
-                if (!pointer_arithmetic_position(ctx))
-                {
-                    err(e.loc, "a pointer difference `" + (e.c_text.empty() ? std::string("p - q") : e.c_text) +
-                                   "` in an annotation is not accepted yet (record 0065 item 7: Part C)");
-                    break;
-                }
+                // record 0065 item 4 (Part A, sub-step A2): two pointers of one accepted type, a signed result; in an annotation (item 7, Part C1d) a requires, an ensures, a loop invariant and a
+                // `check` take it, and `new_form_rules` refuses it in a measure, a `pure` function's contract, a count, an offset, an index and a trailing quantifier argument
                 if (!sub(e.a) || !sub(e.b))
                 {
                     break;
@@ -4717,14 +4922,20 @@ private:
             }
             case Expr::Kind::ElemAddr:
             {
-                if (e.elem_form != ElemForm::Subscript && !pointer_arithmetic_position(ctx))
+                // record 0065 items 1 and 7 (Part C0): in a contract the address of an element as a VALUE (`&p[e]`, `p + i`; the operand of `p[e]` is a read and in `contract_elem_ok_`) is
+                // taken over a pointer PARAMETER alone, and never over a row pointer; the refusals that follow are the ones that were there
+                if ((ctx == Ctx::Requires || ctx == Ctx::Ensures) && contract_elem_ok_.count(&e) == 0U)
                 {
-                    // record 0065 item 7 (Part A, sub-step A2): `p + i` and `p - i` are accepted in code alone; an annotation (a contract, a loop clause, a `check`, a `pure` body, an
-                    // initializer) is Part C's, and lowering would read a node of either form as `&p[i]`
-                    err(e.loc,
-                        "the address `" + (e.c_text.empty() ? std::string("p + i") : e.c_text) +
-                            "` of an array element in an annotation is not accepted yet (record 0065 item 7: Part C)");
-                    break;
+                    if (e.type.is_ptr() && e.type.pointee != nullptr && e.type.pointee->is_array())
+                    {
+                        err(e.loc,
+                            "the address of a row of an array of arrays in a contract (`&m[k]`, `m + k`) is not accepted (record 0065 item 1, question 492: no arithmetic and no atom on a row pointer)");
+                    }
+                    else if (e.a == nullptr || e.a->kind != Expr::Kind::Formal)
+                    {
+                        err(e.loc,
+                            "the address of an element in a contract over a base that is not a pointer parameter (a global or `static` array, an array member, the result) is M8's (record 0065 items 1 and 7, question 491)");
+                    }
                 }
                 // Decision 0063 item 4: the address of an array member is the base of an element in the Builder and refused here until part C accepts it, whatever the
                 // position; the address of a global or `static` array (part B) is a named base, as an array local's is.
@@ -4757,10 +4968,14 @@ private:
                 // its address as a value (`&p[e]`, `p + i`) is M4.5e2's (question 236).
                 if (ctx == Ctx::Requires || ctx == Ctx::Ensures)
                 {
-                    if (contract_elem_ok_.count(&e) == 0U)
+                    // record 0065 item 7 (Part C2): the address as a VALUE (`&p[e]`, `p + i`, `p - i`) over a pointer parameter whose pointee is no array (the top of this case refused every other base
+                    // and a row pointer); an element atom is item 9's and stays refused where it is read
+                    const bool value_form {contract_elem_ok_.count(&e) == 0U && e.a != nullptr &&
+                                           e.a->kind == Expr::Kind::Formal && !member_base};
+                    if (contract_elem_ok_.count(&e) == 0U && !value_form)
                     {
                         err(e.loc,
-                            "the address of an array element in a contract is a read only as the operand of `p[e]`; used as a value (`&p[e]`, `p + i`, an atom on an element) it is M4.5e2's (record 0060 item 1, question 236)");
+                            "the address of an array element in a contract is a read only as the operand of `p[e]`; used as a value over a base that is not a pointer parameter (`&g[1]`, `s.a + 1`) it is M8's (record 0065 items 1 and 7, question 491)");
                         break;
                     }
                     if (e.a == nullptr || e.b == nullptr ||
@@ -4847,7 +5062,11 @@ private:
                     array_addr_ok_.insert(e.a);
                 }
                 const bool base_ok {sub(e.a)};
+                // record 0065 items 7 and 8 (Part C0): the index of an element read in a contract is held to the count's rule
+                const bool saved_count {in_count_};
+                in_count_ = in_count_ || ctx == Ctx::Requires || ctx == Ctx::Ensures;
                 const bool index_ok {sub(e.b)};
+                in_count_ = saved_count;
                 if (!base_ok || !index_ok)
                 {
                     break;
@@ -4878,7 +5097,10 @@ private:
                     {
                         // decision 0064 item 5 (Part B): `p[i]` of a pointer to a verified structure in code; the element of a pointer in a contract is Part C's, and one whose
                         // structure holds an array member is an array of arrays (Part E)
-                        if ((ctx == Ctx::Requires || ctx == Ctx::Ensures) && contract_struct_elem_ok_.count(&e) == 0U)
+                        // record 0065 item 7 (audit round C-a, finding 6; question 530): the VALUE form (`p + i`, `&p[e]`: an element address that is no place of a read) over a pointer to structures
+                        // is item 7's term and is not this rule's; a read of the element that is not a member read stays refused
+                        if ((ctx == Ctx::Requires || ctx == Ctx::Ensures) && contract_struct_elem_ok_.count(&e) == 0U &&
+                            !elem_value_form(e))
                         {
                             err(e.loc,
                                 "the element of a pointer to a structure in a contract other than the read of one of its members, `p[e].x` (decision 0064 item 7)");
@@ -4886,7 +5108,8 @@ private:
                         }
                         // a loop invariant or measure reads memory through the loop's places (item 10): `v[e].x` of a named local array is framed by the leaf's place, `p[e].x` through
                         // a pointer is Part C's (the framing of an element of a pointer's range), refused here until then
-                        if ((in_invariant_ || in_loop_measure_) && loop_struct_elem_ok_.count(&e) == 0U)
+                        if ((in_invariant_ || in_loop_measure_) && loop_struct_elem_ok_.count(&e) == 0U &&
+                            !elem_value_form(e))
                         {
                             err(e.loc,
                                 "the element of a pointer to a structure in a loop invariant or measure other than the read of one of its members through a local pointer, `p[e].x` (decision 0064 item 10)");
@@ -5675,12 +5898,103 @@ private:
         }
         return false;
     }
-    // Record 0065 items 2 to 5 (M4.5e2 Part A, sub-step A2): the positions that take pointer arithmetic, a pointer difference and a pointer ordering.  Only code does: a function body, a
-    // loop condition and `assert`.  A contract, a loop invariant or measure, a `check`, a `pure` body (checked as a contract) and an initializer are Part C's (item 7), and the lowering
-    // reads an annotation's pointer node as it reads a subscript.
-    static bool pointer_arithmetic_position(Ctx ctx)
+    // Record 0065 items 3 and 7: whether the read `e` (a Deref) is `*(p + i)` or `*(p - i)` with `p` a pointer parameter and a scalar element (no structure, no array): the element read of a contract
+    static bool contract_arith_element(const Expr& e)
     {
-        return ctx == Ctx::Body || ctx == Ctx::LoopCond || ctx == Ctx::Assert;
+        return e.kind == Expr::Kind::Deref && e.a != nullptr && e.a->kind == Expr::Kind::ElemAddr &&
+               e.a->elem_form != ElemForm::Subscript && e.a->a != nullptr && e.a->a->kind == Expr::Kind::Formal &&
+               e.a->b != nullptr && !e.type.is_struct() && !e.type.is_array() && !arith_form_read_chain(e.a->a);
+    }
+    // Whether the address chain `a` of a read (element and member steps) holds an element address of the form `p + i` or `p - i`
+    static bool arith_form_read_chain(const Expr* a)
+    {
+        while (a != nullptr && (a->kind == Expr::Kind::ElemAddr || a->kind == Expr::Kind::MemberAddr ||
+                                a->kind == Expr::Kind::ReportAt))
+        {
+            if (a->kind == Expr::Kind::ElemAddr && a->elem_form != ElemForm::Subscript)
+            {
+                return true;
+            }
+            a = a->a;
+        }
+        return false;
+    }
+    // Whether the element address `e` is a VALUE (`p + i`, `&p[e]`): neither a place of a read or of an atom nor the base of a member step
+    bool elem_value_form(const Expr& e) const
+    {
+        return read_places_.count(&e) == 0U && member_steps_.count(&e) == 0U;
+    }
+    // The element addresses on the address chain `a` of a read (element and member steps) are places of that read, not values (see `read_places_`)
+    void mark_read_places(const Expr* a)
+    {
+        while (a != nullptr)
+        {
+            if (a->kind == Expr::Kind::ElemAddr)
+            {
+                read_places_.insert(a);
+            }
+            else if (a->kind != Expr::Kind::MemberAddr && a->kind != Expr::Kind::ReportAt)
+            {
+                return;
+            }
+            a = a->a;
+        }
+    }
+    // Record 0065 items 2 to 5 and 7: the forms M4.5e2 adds to pointer values, which an annotation takes only where Part C1 built them (a requires, an ensures, a loop invariant and a `check`; `new_form_rules` refuses the rest): `p + i` and `p - i` (an element address of the Add or
+    // Sub form), a pointer difference and an ordering of two pointers (an `==` is an identity and old).
+    static bool new_pointer_form(const Expr& e)
+    {
+        switch (e.kind)
+        {
+            case Expr::Kind::PtrDiff:
+                return true;
+            case Expr::Kind::ElemAddr:
+                return e.elem_form != ElemForm::Subscript;
+            case Expr::Kind::Binary:
+                return (e.bop == BinaryOp::Lt || e.bop == BinaryOp::Le || e.bop == BinaryOp::Gt ||
+                        e.bop == BinaryOp::Ge) &&
+                       e.a != nullptr && e.b != nullptr && (e.a->type.is_ptr() || e.b->type.is_ptr());
+            default:
+                return false;
+        }
+    }
+    // The place where each of the rules of Part C's first sub-step (C0) stands before the refusal of an annotation's pointer forms that the blanket made before Part C1: each says what
+    // the construct will be when Part C lifts that refusal, so the refusal that is left when it is lifted is the rule's and not the blanket's.  None accepts anything: every form
+    // below is refused today in an annotation, and `expr` goes on to the refusal that was there.
+    void new_form_rules(const Expr& e, Ctx ctx)
+    {
+        // record 0065 item 7 (audit round C-a, finding 4): `&p[e]` as a VALUE (a Subscript element address that is not on the address chain of a read) is refused wherever `p + i` is
+        // (over a POINTER base: the address of an element of a named array, `&a[1]` in a loop invariant or measure, is older and stays)
+        const bool value_subscript {e.kind == Expr::Kind::ElemAddr && e.elem_form == ElemForm::Subscript &&
+                                    elem_value_form(e) && e.a != nullptr && e.a->type.is_ptr() &&
+                                    e.a->type.pointee != nullptr && !e.a->type.pointee->is_array()};
+        if (!new_pointer_form(e) && !value_subscript)
+        {
+            return;
+        }
+        const std::string what {
+            e.kind == Expr::Kind::PtrDiff ? "a pointer difference"
+            : e.kind == Expr::Kind::ElemAddr
+                ? "the address `" + (e.c_text.empty() ? std::string(value_subscript ? "&p[e]" : "p + i") : e.c_text) +
+                      "`"
+                : "an ordering of pointers"};
+        if (in_measure_)
+        {
+            err(e.loc,
+                what +
+                    " in a measure (a `decreases`) is Part D's (record 0065 item 7, question 490: `p[e]` and `*p` are built there, these forms are not)");
+        }
+        if (fn_ != nullptr && fn_->pure && (ctx == Ctx::Requires || ctx == Ctx::Ensures))
+        {
+            err(e.loc, what + " in the body, the `requires` or the `ensures` of the `pure` function '" + fn_->c_name +
+                           "' is M4.5f1's (record 0065 items 1 and 7, questions 451 and 493)");
+        }
+        if (in_count_)
+        {
+            err(e.loc,
+                what +
+                    " in the count, the offset, the index of an element or a trailing quantifier argument of a contract is not accepted (record 0065 item 7)");
+        }
     }
     // The operands of a pointer difference and of a pointer ordering (record 0065 items 4 and 5): two pointers of ONE type, an accepted pointer (so never `void *`, a function pointer or a
     // pointer to an array: those are rejected by the encoder and this is the backstop), neither of them the null constant (an ordering against `NULL` is rejected: item 5; a difference of
@@ -5805,16 +6119,8 @@ private:
             case BinaryOp::Ge:
                 if (a.is_ptr() || b.is_ptr())
                 {
-                    // record 0065 item 5 (Part A, sub-step A2): an ordering of two pointers of one type, in code; in an annotation it is a statement, not a check, and Part C's
-                    if (!pointer_arithmetic_position(ctx))
-                    {
-                        err(e.loc,
-                            "an ordering of pointers in an annotation is not accepted yet (record 0065 item 7: Part C)");
-                    }
-                    else
-                    {
-                        pointer_pair_rules(e, "an ordering of pointers");
-                    }
+                    // record 0065 item 5 (Part A, sub-step A2): an ordering of two pointers of one type; in an annotation (item 7, Part C1c) it is a statement, not a check
+                    pointer_pair_rules(e, "an ordering of pointers");
                     if (!e.type.is_bool())
                     {
                         err(e.loc,
@@ -6094,18 +6400,46 @@ private:
                 }
             }
         }
+        bool arg_refused_any {false};
         for (size_t k {0U}; k < e.args.size(); ++k)
         {
             const Expr* a {e.args[k]};
             if (a == nullptr)
             {
                 err(e.loc, "an application with a missing argument");
+                arg_refused_any = true;
                 continue;
             }
             if (in_check && named.count(static_cast<int>(k)) != 0U && array_of_named(a) != nullptr)
             {
                 array_addr_ok_.insert(a); // the decay of a named array: the base the callee's rows subscript
             }
+            // record 0065 item 10 (Part C4): the pointer argument a callee's atom or quantified clause names may be `p + c` or `&p[c]` (an element address of the Add or Subscript form) with a
+            // constant `c >= 0`; its base is the ROOT `p`, and the callee's read interval moves by `c`.  `p - c`, a variable offset and a negative constant stay refused (M8)
+            bool arg_refused {false};
+            if (named.count(static_cast<int>(k)) != 0U && a->kind == Expr::Kind::ElemAddr && a->type.is_ptr())
+            {
+                if (a->elem_form == ElemForm::Sub)
+                {
+                    err(a->loc,
+                        "`p - c` as the pointer argument of a `pure` application that reads through it (record 0065 item 10: `p + c` and `&p[c]`; an element below the pointer is M8)");
+                    arg_refused = true;
+                }
+                else if (a->b == nullptr || a->b->kind != Expr::Kind::Const ||
+                         a->b->value.find_first_not_of("-0123456789") != std::string::npos || a->b->value.size() > 16U)
+                {
+                    err(a->loc,
+                        "a pointer argument of a `pure` application at an offset that is not written as an integer constant (a number or a named constant, as in `p + 1`; not `p + k`, `p + (2 - 1)` or `p + true`: record 0065 item 10, `p + c` with a constant `c`; a variable offset is M8)");
+                    arg_refused = true;
+                }
+                else if (a->b->value.front() == '-')
+                {
+                    err(a->loc,
+                        "a pointer argument of a `pure` application at a negative constant offset (`&p[-1]`, `p + -1`: an element below the pointer, record 0065 items 1 and 10, question 512; M8)");
+                    arg_refused = true;
+                }
+            }
+            arg_refused_any = arg_refused_any || arg_refused;
             expr(*a, ctx, false);
             // a named array passed for a pointer to its element type is the decay (as e1c's quantifier argument is)
             const Type* named_array {array_of_named(a)};
@@ -6117,65 +6451,47 @@ private:
                 err(a->loc, "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name + "' is " +
                                 a->type.str() + ", the parameter is " + g.params[k].type.str() + " (convert it)");
             }
-            if (named.count(static_cast<int>(k)) != 0U)
+            if (named.count(static_cast<int>(k)) != 0U && !arg_refused)
             {
-                const bool ok {in_pure
-                                   ? a->kind == Expr::Kind::Formal
-                                   : ((a->kind == Expr::Kind::Local && a->var != nullptr && !a->var->address_taken) ||
-                                      array_of_named(a) != nullptr)};
+                // the root of an argument at an offset (record 0065 item 10); any other argument is its own root
+                const Expr* const root {a->kind == Expr::Kind::ElemAddr && a->type.is_ptr() && a->a != nullptr ? a->a
+                                                                                                               : a};
+                const bool ok {
+                    in_pure ? root->kind == Expr::Kind::Formal
+                            : ((root->kind == Expr::Kind::Local && root->var != nullptr && !root->var->address_taken) ||
+                               array_of_named(root) != nullptr)};
                 if (!ok)
                 {
-                    err(a->loc, "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name +
-                                    "' is a pointer the callee's `reads` names, and is not " +
-                                    (in_pure ? "a parameter of the function"
-                                             : "a pointer variable that is not address-taken or a named array") +
-                                    " (record 0062 item 4: M4.5e2)");
+                    err(a->loc,
+                        "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name +
+                            "' is a pointer the callee's `reads` names, and is not " +
+                            (in_pure
+                                 ? "a parameter of the function, or `p + c` or `&p[c]` over one"
+                                 : "a pointer variable that is not address-taken or a named array, or `p + c` or `&p[c]` over one") +
+                            " (record 0062 item 4, record 0065 item 10; any other argument: M8)");
                 }
             }
         }
-    }
-
-    // The parameters of the enclosing function that the trailing arguments of each quantifier in `e` mention
-    static void collect_quantified_formals(const Expr* e, std::set<int>& out)
-    {
-        if (e == nullptr)
+        // record 0065 item 10 (question 543, audit round C-e finding S1): a `pure` application whose callee's contract holds a quantified clause is refused when an argument is an element address
+        // (`p + c`, `&p[c]`, `a + c`, `&a[c]`) for a parameter that an atom or a quantified clause of the callee names (the set called `named` above), or for any other pointer parameter unless it is
+        // the decay of a matrix row.  A row for a parameter the callee does not name is accepted as before this milestone; (ii) is NOT "what the tree before this milestone did not accept" (its encoder refused
+        // `p + c` and `&p[c]` at the argument's top node, and the check above refused an element address for a named parameter): it also rejects an array's or an element's address under a written pointer cast
+        // (`(const int *)b`, `(const int *)&b[1]`), which that tree verified, because such a cast leaves no node in VIR, so the rule cannot tell `(const int *)b` from `&b[0]`, nor `(const int *)&b[1]` from `&b[1]` (record 0065 item 10, "Decided", option (3); M8).  The lowering instantiates a callee's quantified clauses of its `requires` at an application
+        // (`apply_site_forall`, from `apply_node`, `apply_inv` and `apply_check`) over the arguments, and its read classes would have to take the argument's offset; two rounds of repairs for the
+        // shapes that stopped it left two more that did.  The test is `quantified_callee_offset` (vir.h), which lower.cpp's guard in `apply_site_forall` calls too
+        if (!arg_refused_any)
         {
-            return;
-        }
-        if (e->kind == Expr::Kind::Forall)
-        {
-            const std::function<void(const Expr*)> walk {[&](const Expr* x)
-                                                         {
-                                                             if (x == nullptr)
-                                                             {
-                                                                 return;
-                                                             }
-                                                             if (x->kind == Expr::Kind::Formal)
-                                                             {
-                                                                 out.insert(x->index);
-                                                             }
-                                                             for (const Expr* y : {x->a, x->b, x->c})
-                                                             {
-                                                                 walk(y);
-                                                             }
-                                                             for (const Expr* y : x->args)
-                                                             {
-                                                                 walk(y);
-                                                             }
-                                                         }};
-            for (const Expr* x : e->args)
+            if (const QuantifiedCalleeOffset q {quantified_callee_offset(g, e.args)}; q.arg != nullptr)
             {
-                walk(x);
+                err(e.loc,
+                    "the application of '" + g.c_name +
+                        "' passes an element address (`p + c`, `&p[c]`, `a + c`, `&a[c]`, or an array or an element under a pointer cast: `(const int *)b`), and the contract of '" +
+                        g.c_name + "' holds a `cerastes_forall` (line " + std::to_string(q.clause->loc.line) +
+                        "): a function whose contract holds a quantified clause cannot be applied to an element address (record 0065 item 10; M8). Apply it to a pointer parameter or variable that holds the address instead (in a contract `q == p + 1 && " +
+                        g.c_name +
+                        "(q, ...)`; in a `check` or an invariant a pointer variable `q`: `const int *q = b; " +
+                        g.c_name + "(..., q, ...)`)");
             }
-            return;
-        }
-        for (const Expr* x : {e->a, e->b, e->c})
-        {
-            collect_quantified_formals(x, out);
-        }
-        for (const Expr* x : e->args)
-        {
-            collect_quantified_formals(x, out);
         }
     }
 
@@ -6237,6 +6553,11 @@ private:
         for (const AtomSite& s : contract_atoms(f))
         {
             const Expr& a {*s.atom};
+            if (is_range_atom(a.atom) && !range_offset_is_zero(a))
+            {
+                err(a.loc, "a range atom at an offset in the contract of the `pure` function '" + f.c_name +
+                               "' (record 0065 item 1: M4.5f1)");
+            }
             if (s.in_ensures)
             {
                 err(a.loc, "a permission atom in the `ensures` of the `pure` function '" + f.c_name +
@@ -6374,6 +6695,10 @@ private:
     bool in_invariant_ {false};
     // a loop's `decreases` (Ctx::Annot, memory read like an invariant's; decision 0064 item 10)
     bool in_loop_measure_ {false};
+    // Record 0065 items 7 and 8 (M4.5e2, Part C0): a function's `decreases` or a loop's measure is being checked (`measure`): the new pointer forms are Part D's there
+    bool in_measure_ {false};
+    // Record 0065 items 7 and 8 (Part C0): the count, the offset, the index of an element read or a trailing quantifier argument of a CONTRACT is being checked: the new pointer forms are refused there
+    bool in_count_ {false};
     // the invariant of a `do ... while (0)` loop is asserted once like a `check`: an application there takes the check form (owner, question 284)
     bool in_once_invariant_ {false};
     bool in_check_ {false}; // a `check` statement's expression (not C's `assert`): a quantifier may stand there
@@ -6391,6 +6716,10 @@ private:
     std::set<const Expr*> array_addr_ok_;
     // the ElemAddr nodes that are the operand of a Deref in a contract (record 0060 item 5: `p[e]` is a read there, `&p[e]` is not)
     std::set<const Expr*> contract_elem_ok_;
+    // the ElemAddr nodes on the address chain of a Deref in any position (`p[e]`, `p[e].x`, `p[e][f]`): the place of a READ, which record 0065 item 7's value-form rules do not touch
+    std::set<const Expr*> read_places_;
+    // the ElemAddr nodes that are the base of a member step (`&p[e].x`): the address of a member, no element address as a value
+    std::set<const Expr*> member_steps_;
     // the ElemAddr nodes of a pointer parameter to structures that stand under member steps in the place of a read in a contract (`p[e].x`, decision 0064 item 7)
     std::set<const Expr*> contract_struct_elem_ok_;
     // the same in a loop invariant or measure: the ElemAddr nodes of a local pointer to structures under member steps (`p[e].x`, decision 0064 item 10)

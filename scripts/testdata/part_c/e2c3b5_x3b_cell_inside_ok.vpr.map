@@ -1,0 +1,210 @@
+32	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kx`
+33	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kx`
+34	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kx`
+35	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kx`
+36	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kx`
+37	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+38	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+39	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+40	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+41	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+42	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+43	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+44	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+45	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+46	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+47	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+48	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+49	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+50	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+51	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+52	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+53	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+54	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+55	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+56	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+57	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+58	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+59	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+60	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+61	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+62	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+63	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+64	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+65	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+66	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+67	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+68	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+69	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+70	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+71	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `kx`
+72	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kx`
+72	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the postcondition of `kx`
+73	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+73	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+74	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+74	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+75	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+75	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+76	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+76	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+77	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+77	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+78	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+78	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+79	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+79	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+80	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+80	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+81	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+81	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+82	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+82	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+83	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+83	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+84	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+84	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+85	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+85	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+86	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+86	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+87	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+87	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+88	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+88	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+89	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+89	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+90	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+90	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+91	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+91	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+92	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+92	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+93	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+93	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+94	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+94	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+95	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+95	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+96	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+96	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+97	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+97	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+98	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+98	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+99	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+99	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+100	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+100	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+101	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+101	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+102	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+102	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+103	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+103	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+104	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+104	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+105	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `kx`
+105	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `kx`
+116	assert.failed	permission	t.c	35	3	returns without the permission to read `*c`, which it borrowed	t.c:33:this is the postcondition
+117	assert.failed	internal	t.c	35	3	internal check: WF of a pointer parameter
+118	assert.failed	internal	t.c	35	3	internal check: a pointer parameter points into its block
+119	assert.failed	permission	t.c	35	3	returns without the permission to read `*c`, which it borrowed	t.c:33:this is the postcondition
+120	assert.failed	permission	t.c	35	3	returns without the permission to read `*c`, which it borrowed	t.c:33:this is the postcondition
+121	assert.failed	permission	t.c	35	3	returns without the permission to read `*c`, which it borrowed	t.c:33:this is the postcondition
+122	assert.failed	permission	t.c	35	3	returns without the permission to read `*c`, which it borrowed	t.c:33:this is the postcondition
+123	assert.failed	permission	t.c	35	3	returns without the permission to read `*c`, which it borrowed	t.c:33:this is the postcondition
+124	assert.failed[insufficient.permission]	permission	t.c	35	3	returns without the permission to read `w[2..2 + n)` it borrowed	t.c:33:this is the postcondition
+125	assert.failed[insufficient.permission]	permission	t.c	35	3	returns without the permission to read `w[2..2 + n)` it borrowed	t.c:33:this is the postcondition
+126	assert.failed[insufficient.permission]	permission	t.c	35	3	returns without the permission to read `w[2..2 + n)` it borrowed	t.c:33:this is the postcondition
+127	assert.failed[insufficient.permission]	permission	t.c	35	3	returns without the permission to read `w[2..2 + n)` it borrowed	t.c:33:this is the postcondition
+128	assert.failed[insufficient.permission]	permission	t.c	35	3	returns without the permission to read `w[2..2 + n)` it borrowed	t.c:33:this is the postcondition
+129	assert.failed[insufficient.permission]	permission	t.c	35	3	returns without the permission to read `w[2..2 + n)` it borrowed	t.c:33:this is the postcondition
+130	assert.failed	permission	t.c	35	3	returns without the permission to read `w[2..2 + n)` it borrowed	t.c:33:this is the postcondition
+131	assert.failed	permission	t.c	35	3	returns without the permission to read `w[2..2 + n)` it borrowed	t.c:33:this is the postcondition
+132	assert.failed	permission	t.c	35	3	returns without the permission to read `w[2..2 + n)` it borrowed	t.c:33:this is the postcondition
+133	assert.failed	permission	t.c	35	3	returns without the permission to read `w[2..2 + n)` it borrowed	t.c:33:this is the postcondition
+134	assert.failed	permission	t.c	35	3	returns without the permission to read `w[2..2 + n)` it borrowed	t.c:33:this is the postcondition
+135	assert.failed	permission	t.c	35	3	returns without the permission to read `w[2..2 + n)` it borrowed	t.c:33:this is the postcondition
+136	assert.failed	permission	t.c	35	3	returns without the permission to read `w[2..2 + n)` it borrowed	t.c:33:this is the postcondition
+137	assert.failed	permission	t.c	35	3	returns without the permission to read `w[2..2 + n)` it borrowed	t.c:33:this is the postcondition
+138	assert.failed	permission	t.c	35	3	returns without the permission to read `w[2..2 + n)` it borrowed	t.c:33:this is the postcondition
+140	assert.failed	missing-return	t.c	37	3	control may reach the end of `kx` without returning a value
+146	not.wellformed	internal	t.c	38	3	internal check: well-formedness of the contract of `cs`
+147	not.wellformed	internal	t.c	38	3	internal check: well-formedness of the contract of `cs`
+148	not.wellformed	internal	t.c	38	3	internal check: well-formedness of the contract of `cs`
+149	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+150	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+151	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+152	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+153	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+154	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+155	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+156	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+157	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+158	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+159	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+160	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+161	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+162	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+163	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+164	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+165	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+166	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+167	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+168	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+169	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+170	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+171	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+172	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+173	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `cs`
+185	assert.failed	null-dereference	t.c	55	3	forms `&q[3]`, but `q` may be null
+186	assert.failed	lifetime	t.c	55	3	uses `q` after the object it points to may have ended
+187	assert.failed	out-of-bounds	t.c	56	3	forms `&q[3]`, whose index may be outside the object `q` points into
+188	assert.failed	permission	t.c	59	3	passes `q`, which may point outside the structures this function holds
+192	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it
+193	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it
+194	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it
+195	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it
+196	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it
+197	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read `q[3].p.x`, without the permission to read it
+198	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read `q[3].p.x`, without the permission to read it
+199	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read `q[3].p.x`, without the permission to read it
+200	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read `q[3].p.x`, without the permission to read it
+201	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read `q[3].p.x`, without the permission to read it
+202	assert.failed	uninitialized	t.c	59	3	passes `&q[3].p.x` to `kx`, whose parameter `c` needs `*c` to have a value; it may not have one here
+203	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read `q[3].p.x`, without the permission to read it
+204	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read `q[3].p.x`, without the permission to read it
+206	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it
+207	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it
+208	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read `q[3].p.x`, without the permission to read it
+209	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read `q[3].p.x`, without the permission to read it
+210	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it
+211	assert.failed[insufficient.permission]	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it (the member `p.x` of every element)
+212	assert.failed[insufficient.permission]	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it (the member `p.x` of every element)
+213	assert.failed	uninitialized	t.c	59	3	passes `q` to `kx`, whose parameter `w` needs the member `p.x` of every element of `w[2..2 + n)` to have a value; it may not have one here
+214	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it (the member `p.x` of every element)
+215	assert.failed[insufficient.permission]	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it (the member `p.y` of every element)
+216	assert.failed[insufficient.permission]	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it (the member `p.y` of every element)
+217	assert.failed	uninitialized	t.c	59	3	passes `q` to `kx`, whose parameter `w` needs the member `p.y` of every element of `w[2..2 + n)` to have a value; it may not have one here
+218	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it (the member `p.y` of every element)
+219	assert.failed[insufficient.permission]	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it (the member `z` of every element)
+220	assert.failed[insufficient.permission]	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it (the member `z` of every element)
+221	assert.failed	uninitialized	t.c	59	3	passes `q` to `kx`, whose parameter `w` needs the member `z` of every element of `w[2..2 + n)` to have a value; it may not have one here
+222	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it (the member `z` of every element)
+223	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read the range the pointer points to, without the permission to read it
+224	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read `q[3].p.x`, without the permission to read it
+225	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read `q[3].p.x`, without the permission to read it
+226	assert.failed	permission	t.c	59	3	calls `kx`, which needs to read `q[3].p.x`, without the permission to read it
+227	assert.failed	lifetime	t.c	52	3	uses `q` after the object it points to may have ended
+228	assert.failed	precondition	t.c	59	3	the precondition of `kx` may not hold	t.c:25:this is the requirement of `kx`
+229	call.precondition	internal	t.c	59	3	internal check: Silicon's own check of the precondition of `kx`
+235	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kx (well-formedness)`
+236	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kx (well-formedness)`
+237	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kx (well-formedness)`
+238	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kx (well-formedness)`
+239	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kx (well-formedness)`
+240	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `kx (well-formedness)`
+248	not.wellformed	internal	t.c	38	3	internal check: well-formedness of the contract of `cs (well-formedness)`
+249	not.wellformed	internal	t.c	38	3	internal check: well-formedness of the contract of `cs (well-formedness)`
+250	not.wellformed	internal	t.c	38	3	internal check: well-formedness of the contract of `cs (well-formedness)`

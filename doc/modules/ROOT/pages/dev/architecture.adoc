@@ -134,6 +134,15 @@ The permission atoms over a range of elements (`owns_range` and `reads_range`, d
 guard), and a call, a return and a framed element read have their own explicit rows, so Silicon's check of the quantified
 permission never fails first. The lint admits exactly these shapes and the quantifiers below, and no other `forall`.
 
+A range atom may be based at an offset (decision {gh}/internal/decisions/0065-pointer-arithmetic-and-heap-arrays.md[0065], items 8 and 9: `+owns_range(p + k, n)+`,
+`+owns_range(&p[k], n)+`, and `+owns(p[i])+` as the range of one element). The base stays the bare pointer parameter and the offset
+`k` is an operand of the atom, so the shape line gains `+0 <= k+`, the bounds are `+offset_of(p) + k+` and
+`+offset_of(p) + k + n+`, and the trigger does not change. A call binds the argument, the count and the offset to locals before its
+rows, and a partner is matched by count, offset and spelling (an absent offset is a constant zero). The block-liveness row of an
+`owns_block` site compares two blocks and reads no offset. Every site of the lowering that consumes an atom (call and return
+rows, framing, loops, markers) reads the offset, and an offset that evaluates to a negative constant is refused by `check.cpp`
+with VIR's own constant evaluator, whatever its spelling.
+
 A call to a function that takes a pointer to a structure, and a return of one, also have an explicit `permission` row that
 asserts the well-formedness formula the callee's `requires` (the function's `ensures`) states for that pointer (decision
 {gh}/internal/decisions/0065-pointer-arithmetic-and-heap-arrays.md[0065], item 11), so a pointer formed outside the structures
@@ -141,6 +150,14 @@ the function holds is reported at its C line, not by Silicon's own check of the 
 variable and the structure's shape holds a quantifier, the row is written over a fresh `Ref` local (`+b__<n>+`) assigned on the
 line before it, because Silicon refuses an address expression in a quantifier's trigger; a return's row is over the result and
 needs none.
+
+A value of pointer arithmetic in an annotation (`+p + i+`, `+p - i+`, `+&p[e]+`, a difference, an ordering; decision
+{gh}/internal/decisions/0065-pointer-arithmetic-and-heap-arrays.md[0065], item 7) is built in a `requires`, an `ensures`, a loop invariant and a `check` only, and in a contract over a pointer
+parameter. Its null and bound rows are rows of the position, not of the expression: asserts of `+f__wf+` in a contract,
+`+invariant <prefix> ==> <row>+` lines in a loop, `assert` lines in a `check`. An ordering is the statement "both non-null, one
+block, offsets ordered" and draws no row; a difference draws the one-object `pointer-comparison` row, and its `overflow` row is
+dropped only where the difference is the direct operand of a comparison with a signed operand of its type or wider. A form
+outside those positions or over another root is refused by `encode.cpp` with a text that names the form's home.
 
 A user quantifier (`cerastes_forall(f, ...)`, decision
 {gh}/internal/decisions/0061-quantifiers.md[0061]) is the other: the encoder reads the body of the `pure` function `f` at the
@@ -152,8 +169,12 @@ needs (the permission to the elements, the bound of a named array, the flag that
 body) is a row over the binder, reported at the `cerastes_forall` with a note at the operation in the function. A function's
 well-formedness method (`+f__wf+`) stays free of heap permission: a read under a binder is a ghost function of the pointer
 parameter and the state, `+hvq_<method>__<parameter>_pre+` or `+_post+`, declared in a domain of its own with no axiom and
-related to the scalar ghosts and to the element type's range by assumed facts whose exact shapes the lint pins. In a loop
-invariant and in a `check` the quantifier's pointer argument is a pointer variable or a named local array. What is not read is
+related to the scalar ghosts and to the element type's range by assumed facts whose exact shapes the lint pins. The quantifier's pointer argument is
+a bare pointer parameter in a contract and a pointer variable or a named local array in a loop invariant and in a `check`. At a
+constant offset `c >= 0` (`+p + c+`, `+&p[c]+`, `+a + c+`, `+&a[c]+`, decision {gh}/internal/decisions/0065-pointer-arithmetic-and-heap-arrays.md[0065], item 10) the argument's offset is subtracted
+from the element's position in the quantifier's index and the read class is based at the root, so that two arguments of one root are tied
+by `+q1 == q0 + (c1 - c0)+`; the same forms are the pointer argument of a `pure` application, which then receives the element's address,
+and a callee's `reads_range` rows are written over the caller's slots. A variable offset (`+p + k+`) is refused by `check.cpp`. What is not read is
 rejected with a message naming the session that will read it (the encoding specification lists them).
 
 A `pure` function that an annotation applies, or that carries a contract, is the third (decision

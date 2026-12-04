@@ -1,0 +1,179 @@
+30	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
+31	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
+32	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
+33	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
+34	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
+35	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
+36	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
+37	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
+38	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
+39	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
+40	postcondition.violated	postcondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	17	11	`firstnn` may return a value that its postcondition does not allow	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:15:this is the postcondition
+40	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn`
+48	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+49	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+49	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+50	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+50	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+51	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+51	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+52	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+52	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+53	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+53	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+58	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer`
+59	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer`
+60	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer`
+61	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer`
+62	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
+63	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
+64	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
+65	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
+66	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
+67	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
+68	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
+69	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
+70	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
+71	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
+72	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
+73	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
+74	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	5	internal check: well-formedness of the contract of `second_pointer`
+75	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer`
+75	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: Silicon's own check of the postcondition of `second_pointer`
+76	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
+76	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
+77	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
+77	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
+78	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
+78	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
+79	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
+79	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
+80	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
+80	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
+81	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
+81	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
+82	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
+82	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
+83	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
+83	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
+84	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: well-formedness of the contract of `second_pointer`
+84	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	22	5	internal check: Silicon's own check of the postcondition of `second_pointer`
+93	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	24	9	uses `p` after the object it points to may have ended
+94	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	25	9	uses `q` after the object it points to may have ended
+96	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	27	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:22:this is the postcondition
+97	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	27	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:22:this is the postcondition
+98	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	27	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:22:this is the postcondition
+99	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	27	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:22:this is the postcondition
+100	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	27	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:22:this is the postcondition
+101	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	27	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:22:this is the postcondition
+103	assert.failed	missing-return	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	28	1	control may reach the end of `second_pointer` without returning a value
+109	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	30	5	internal check: well-formedness of the contract of `use_second_pointer`
+109	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	30	5	internal check: Silicon's own check of the postcondition of `use_second_pointer`
+122	call.precondition	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	7	internal check: Silicon's own check of the allocation of `a`
+123	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	15	writes `a[0]`, whose index may be outside `a`
+124	assert.failed	overflow	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	15	negating the smallest value of `int` overflows
+126	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	15	writes `a[0]` without owning it: a callee may have kept its object
+129	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	19	writes `a[1]`, whose index may be outside `a`
+131	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	19	writes `a[1]` without owning it: a callee may have kept its object
+134	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	22	writes `a[2]`, whose index may be outside `a`
+136	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	22	writes `a[2]` without owning it: a callee may have kept its object
+139	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	25	writes `a[3]`, whose index may be outside `a`
+141	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	32	25	writes `a[3]` without owning it: a callee may have kept its object
+144	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	25	forms `&a[0]` beyond one past the end of `a`
+145	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	30	forms `a + 1` before the start or beyond one past the end of `a`
+148	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
+149	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
+150	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
+152	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
+153	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
+154	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
+155	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
+156	assert.failed	uninitialized	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	passes `a` to `second_pointer`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+157	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
+158	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	calls `second_pointer`, which needs to read `a[0..4)`, without the permission to read it
+160	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	the precondition of `second_pointer` may not hold	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:21:this is the requirement of `second_pointer`
+161	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	the precondition of `second_pointer` may not hold	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:21:this is the requirement of `second_pointer`
+162	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	the precondition of `second_pointer` may not hold	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:21:this is the requirement of `second_pointer`
+163	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	the precondition of `second_pointer` may not hold	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:21:this is the requirement of `second_pointer`
+164	call.precondition	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	24	internal check: Silicon's own check of the precondition of `second_pointer`
+166	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	3	the address of an element of `a` may still be in use when its lifetime ends
+167	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	3	the address of an element of `a` may still be in use when its lifetime ends
+168	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	33	3	the address of `a` may still be in use when its lifetime ends
+173	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	34	1	the address of an element of `a` may still be in use when its lifetime ends
+174	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	34	1	the address of an element of `a` may still be in use when its lifetime ends
+175	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	34	1	the address of `a` may still be in use when its lifetime ends
+179	assert.failed	missing-return	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	34	1	control may reach the end of `use_second_pointer` without returning a value
+185	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	36	5	internal check: well-formedness of the contract of `check_variable`
+185	postcondition.violated	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	36	5	internal check: Silicon's own check of the postcondition of `check_variable`
+196	call.precondition	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	7	internal check: Silicon's own check of the allocation of `a`
+197	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	15	writes `a[0]`, whose index may be outside `a`
+198	assert.failed	overflow	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	15	negating the smallest value of `int` overflows
+200	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	15	writes `a[0]` without owning it: a callee may have kept its object
+203	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	19	writes `a[1]`, whose index may be outside `a`
+205	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	19	writes `a[1]` without owning it: a callee may have kept its object
+208	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	22	writes `a[2]`, whose index may be outside `a`
+210	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	22	writes `a[2]` without owning it: a callee may have kept its object
+213	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	25	writes `a[3]`, whose index may be outside `a`
+215	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	38	25	writes `a[3]` without owning it: a callee may have kept its object
+218	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	39	37	forms `a + 1` before the start or beyond one past the end of `a`
+220	assert.failed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	internal check: an argument of the application of `firstnn` is a value of its parameter's type
+221	assert.failed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	internal check: an argument of the application of `firstnn` is a value of its parameter's type
+222	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
+223	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
+224	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
+225	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	this `check` calls `firstnn`, whose `requires` may not hold: `q[0..3)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
+226	assert.failed	null-dereference	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `firstnn(q, 3)`: reads through `q`, which may be null
+228	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `firstnn(q, 3)`: uses `q` after the object it points to may have ended
+229	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `firstnn(q, 3)`: reads `q` without owning it: the object it points to may have ended
+230	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `firstnn(q, 3)`: reads `q` without owning it: the object it points to may have ended
+231	assert.failed	uninitialized	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `firstnn(q, 3)`: reads an element of `q` before it is given a value
+232	assert.failed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	internal check: the elements an application reads are values of their type
+233	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	this `check` calls `firstnn`, whose `requires` may not hold	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `requires` of `firstnn`
+234	assert.failed	null-dereference	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `nonneg`: dereferences `q`, which may be null	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
+236	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `nonneg`: uses `q` after the object it points to may have ended	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
+237	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `nonneg`: reads `a[i]` without owning it: the object it points to may have ended	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
+238	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `nonneg`: reads `a[i]` without owning it: the object it points to may have ended	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
+239	assert.failed	uninitialized	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	in `nonneg`: `a[i]` may be read here before it is given a value	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
+240	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	25	this `check` calls `firstnn`, whose `requires` may not hold: `forall(nonneg, a, n)`	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `requires` of `firstnn`
+241	assert.failed	check	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	40	37	this `check` may not hold
+242	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	41	11	reads `a[0]`, whose index may be outside `a`
+243	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	41	11	reads `a[0]` without owning it: a callee may have kept its object
+244	assert.failed	uninitialized	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	41	11	`a[0]` may be read here before it is given a value
+246	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	41	3	the address of an element of `a` may still be in use when its lifetime ends
+247	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	41	3	the address of an element of `a` may still be in use when its lifetime ends
+248	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	41	3	the address of `a` may still be in use when its lifetime ends
+253	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	42	1	the address of an element of `a` may still be in use when its lifetime ends
+254	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	42	1	the address of an element of `a` may still be in use when its lifetime ends
+255	assert.failed	lifetime	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	42	1	the address of `a` may still be in use when its lifetime ends
+259	assert.failed	missing-return	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	42	1	control may reach the end of `check_variable` without returning a value
+270	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
+271	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
+272	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
+273	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
+274	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
+275	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	13	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
+278	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	14	78	in `nonneg`: the contract of `firstnn` reads `a[i]` without owning it	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
+279	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	17	11	in `firstnn`: reads `a[0]`, which its `requires` does not own
+290	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
+291	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
+292	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
+293	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
+294	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
+295	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
+296	not.wellformed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	20	5	internal check: well-formedness of the contract of `second_pointer (well-formedness)`
+299	assert.failed	null-dereference	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	70	adds to `p`, which may be null
+300	assert.failed	out-of-bounds	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	70	forms `p + 1` before the start or beyond one past the end of the object `p` points into
+301	assert.failed	overflow	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	106	signed `int` subtraction may overflow
+302	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	92	in `nonneg`: the contract of `second_pointer` reads `a[i]` without owning it	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
+303	assert.failed	overflow	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	127	signed `int` subtraction may overflow
+304	assert.failed	overflow	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	127	signed `int` subtraction may overflow
+305	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	in `nonneg`: the contract of `second_pointer` reads `a[i]` without owning it	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:10:this is the operation in `nonneg`
+306	assert.failed	permission	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	the contract of `second_pointer` calls `firstnn`, which reads `q[0..n - 1)`, without owning it	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
+307	assert.failed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	internal check: an argument of the application of `firstnn` is a value of its parameter's type
+308	assert.failed	internal	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	internal check: an argument of the application of `firstnn` is a value of its parameter's type
+309	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold: `q[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
+310	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold: `q[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
+311	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold: `q[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
+312	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold: `q[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `reads` of `firstnn`
+313	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `requires` of `firstnn`
+314	assert.failed	precondition	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c	21	121	the contract of `second_pointer` calls `firstnn`, whose `requires` may not hold: `forall(nonneg, a, n)`	tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c:14:this is the `requires` of `firstnn`

@@ -3,6 +3,7 @@
 #include "vir.h"
 #include <algorithm>
 #include <cctype>
+#include <functional>
 #include <map>
 
 namespace cerastes::vir {
@@ -996,14 +997,20 @@ const Expr* Builder::atom(AtomKind kind, const Expr* ptr, int amount, SrcLoc loc
     return e;
 }
 
-const Expr* Builder::range_atom(AtomKind kind, const Expr* ptr, const Expr* count, int amount, SrcLoc loc)
+const Expr* Builder::range_atom(AtomKind kind, const Expr* ptr, const Expr* count, int amount, SrcLoc loc,
+                                const Expr* offset)
 {
     Expr* e {fresh(p_, Expr::Kind::Atom, Type::bool_type(), std::move(loc))};
     e->atom = kind;
     e->a = ptr;
     e->b = count; // record 0060 item 3: the count is the atom's second operand
+    // record 0065 item 8: the offset is the third operand (null = zero); a constant 0 is dropped to absent, so `owns_range(p + 0, n)` and `owns_range(&p[0], n)` are `owns_range(p, n)`
+    // in VIR and in the emitted text
+    e->c = offset != nullptr && offset->kind == Expr::Kind::Const && offset->type.is_int() && offset->value == "0"
+               ? nullptr
+               : offset;
     e->amount = amount;
-    if (ptr != nullptr && count != nullptr && !ptr->c_text.empty() && !count->c_text.empty())
+    if (e->c == nullptr && ptr != nullptr && count != nullptr && !ptr->c_text.empty() && !count->c_text.empty())
     {
         e->c_text = std::string(kind == AtomKind::OwnsRange ? "owns_range(" : "reads_range(") + ptr->c_text + ", " +
                     count->c_text + ")";
@@ -2153,7 +2160,25 @@ bool atom_partners(const Expr& a, const Expr& b)
     {
         return false;
     }
-    return !is_range_atom(a.atom) || (a.b != nullptr && b.b != nullptr && same_pure_expr(*a.b, *b.b));
+    return !is_range_atom(a.atom) ||
+           (a.b != nullptr && b.b != nullptr && same_pure_expr(*a.b, *b.b) && same_range_offset(a, b));
+}
+
+bool range_offset_is_zero(const Expr& atom)
+{
+    const Expr* o {range_offset(atom)};
+    return o == nullptr || (o->kind == Expr::Kind::Const && o->value == "0");
+}
+
+bool same_range_offset(const Expr& a, const Expr& b)
+{
+    const Expr* oa {range_offset(a)};
+    const Expr* ob {range_offset(b)};
+    if (range_offset_is_zero(a) || range_offset_is_zero(b))
+    {
+        return range_offset_is_zero(a) && range_offset_is_zero(b);
+    }
+    return same_pure_expr(*oa, *ob);
 }
 
 int atom_place_key(const Expr& atom)
@@ -2242,6 +2267,140 @@ std::vector<AtomSite> contract_atoms(const Function& f)
 std::vector<AtomSite> contract_block_atoms(const Function& f)
 {
     return collect_contract_atoms(f, true);
+}
+
+void collect_quantified_formals(const Expr* e, std::set<int>& out)
+{
+    if (e == nullptr)
+    {
+        return;
+    }
+    if (e->kind == Expr::Kind::Forall)
+    {
+        const std::function<void(const Expr*)> walk {[&](const Expr* x)
+                                                     {
+                                                         if (x == nullptr)
+                                                         {
+                                                             return;
+                                                         }
+                                                         if (x->kind == Expr::Kind::Formal)
+                                                         {
+                                                             out.insert(x->index);
+                                                         }
+                                                         for (const Expr* y : {x->a, x->b, x->c})
+                                                         {
+                                                             walk(y);
+                                                         }
+                                                         for (const Expr* y : x->args)
+                                                         {
+                                                             walk(y);
+                                                         }
+                                                     }};
+        for (const Expr* x : e->args)
+        {
+            walk(x);
+        }
+        return;
+    }
+    for (const Expr* x : {e->a, e->b, e->c})
+    {
+        collect_quantified_formals(x, out);
+    }
+    for (const Expr* x : e->args)
+    {
+        collect_quantified_formals(x, out);
+    }
+}
+
+bool matrix_row_decay(const Expr* a)
+{
+    return a != nullptr && a->kind == Expr::Kind::ElemAddr && a->type.is_ptr() && a->elem_form == ElemForm::Subscript &&
+           a->b != nullptr && a->b->kind == Expr::Kind::Const && a->b->value == "0" &&
+           row_base(a->a).kind != RowBase::Kind::None;
+}
+
+QuantifiedCalleeOffset quantified_callee_offset(const Function& g, const std::vector<const Expr*>& args)
+{
+    // the first quantifier anywhere in a `requires` or an `ensures` of `g` (a presence test: no clause is classified)
+    const std::function<const Expr*(const Expr*)> find_quantifier {
+        [&](const Expr* x) -> const Expr*
+        {
+            if (x == nullptr)
+            {
+                return nullptr;
+            }
+            if (x->kind == Expr::Kind::Forall)
+            {
+                return x;
+            }
+            for (const Expr* y : {x->a, x->b, x->c})
+            {
+                if (const Expr* const r {find_quantifier(y)}; r != nullptr)
+                {
+                    return r;
+                }
+            }
+            for (const Expr* y : x->args)
+            {
+                if (const Expr* const r {find_quantifier(y)}; r != nullptr)
+                {
+                    return r;
+                }
+            }
+            return nullptr;
+        }};
+    QuantifiedCalleeOffset out;
+    for (const Clause& c : g.requires_)
+    {
+        out.clause = out.clause != nullptr ? out.clause : find_quantifier(c.expr);
+    }
+    for (const Clause& c : g.ensures_)
+    {
+        out.clause = out.clause != nullptr ? out.clause : find_quantifier(c.expr);
+    }
+    if (out.clause == nullptr)
+    {
+        return {};
+    }
+    // the parameters `g`'s contract NAMES: the base of a `requires` atom (a formal), and a pointer formal among the trailing arguments of a quantified clause of a `requires`.  This is the set
+    // `apply` in check.cpp calls `named`
+    std::set<int> named;
+    for (const AtomSite& s : contract_atoms(g))
+    {
+        if (!s.in_ensures && s.atom->a != nullptr && s.atom->a->kind == Expr::Kind::Formal)
+        {
+            named.insert(s.atom->a->index);
+        }
+    }
+    std::set<int> quantified;
+    for (const Clause& c : g.requires_)
+    {
+        collect_quantified_formals(c.expr, quantified);
+    }
+    for (int k : quantified)
+    {
+        if (k >= 0 && static_cast<size_t>(k) < args.size() && args[static_cast<size_t>(k)] != nullptr &&
+            static_cast<size_t>(k) < g.params.size() && g.params[static_cast<size_t>(k)].type.is_ptr())
+        {
+            named.insert(k);
+        }
+    }
+    for (size_t k {0U}; k < args.size(); ++k)
+    {
+        const Expr* const a {args[k]};
+        if (a == nullptr || a->kind != Expr::Kind::ElemAddr || !a->type.is_ptr())
+        {
+            continue;
+        }
+        // (i) an element address for a parameter the contract names; (ii) any other, but the decay of a matrix row, which the tree before this milestone accepted for a parameter nothing reads (this also refuses an array or an element address under a written pointer cast, which that tree accepted too: record 0065 item 10, option (3); M8)
+        if (named.count(static_cast<int>(k)) != 0U || !matrix_row_decay(a))
+        {
+            out.arg = a;
+            return out;
+        }
+    }
+    out.clause = nullptr;
+    return out;
 }
 
 std::vector<AtomSite> loop_atoms(const Stmt& s)

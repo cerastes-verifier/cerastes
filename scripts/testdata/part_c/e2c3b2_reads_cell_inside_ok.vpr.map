@@ -1,0 +1,118 @@
+32	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `hc`
+33	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `hc`
+34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `hc`
+35	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `hc`
+36	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `hc`
+37	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+38	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+39	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+40	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+41	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+42	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+43	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+44	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+45	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+46	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+47	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+48	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+49	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+50	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+51	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+52	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+53	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+54	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+55	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+56	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+57	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `hc`
+58	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `hc`
+58	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `hc`
+70	assert.failed	missing-return	t.c	24	3	control may reach the end of `hc` without returning a value
+76	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `f`
+77	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `f`
+78	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `f`
+79	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `f`
+83	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `f`
+84	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `f`
+85	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `f`
+86	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `f`
+87	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `f`
+88	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `f`
+89	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `f`
+90	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `f`
+91	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `f`
+92	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `f`
+93	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `f`
+94	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `f`
+94	postcondition.violated	internal	t.c	25	3	internal check: Silicon's own check of the postcondition of `f`
+105	assert.failed	null-dereference	t.c	57	3	dereferences `p`, which may be null
+106	assert.failed	lifetime	t.c	57	3	uses `p` after the object it points to may have ended
+107	assert.failed	out-of-bounds	t.c	57	3	writes an element outside the object `p` points into
+109	assert.failed	permission	t.c	57	3	writes the object the pointer points to without owning it: the object it points to may have ended
+112	assert.failed	overflow	t.c	50	3	signed `int` addition may overflow
+113	assert.failed	overflow	t.c	52	3	signed `int` subtraction may overflow
+114	assert.failed	null-dereference	t.c	61	3	dereferences `p`, which may be null
+115	assert.failed	lifetime	t.c	61	3	uses `p` after the object it points to may have ended
+116	assert.failed	out-of-bounds	t.c	61	3	writes an element outside the object `p` points into
+118	assert.failed	permission	t.c	61	3	writes the object the pointer points to without owning it: the object it points to may have ended
+123	assert.failed	missing-return	t.c	65	3	control may reach the end of `f` without returning a value
+129	not.wellformed	internal	t.c	66	3	internal check: well-formedness of the contract of `c`
+130	not.wellformed	internal	t.c	66	3	internal check: well-formedness of the contract of `c`
+131	not.wellformed	internal	t.c	66	3	internal check: well-formedness of the contract of `c`
+132	not.wellformed	internal	t.c	80	3	internal check: well-formedness of the contract of `c`
+133	not.wellformed	internal	t.c	80	3	internal check: well-formedness of the contract of `c`
+134	not.wellformed	internal	t.c	80	3	internal check: well-formedness of the contract of `c`
+135	not.wellformed	internal	t.c	80	3	internal check: well-formedness of the contract of `c`
+136	not.wellformed	internal	t.c	80	3	internal check: well-formedness of the contract of `c`
+137	not.wellformed	internal	t.c	80	3	internal check: well-formedness of the contract of `c`
+138	not.wellformed	internal	t.c	80	3	internal check: well-formedness of the contract of `c`
+139	not.wellformed	internal	t.c	80	3	internal check: well-formedness of the contract of `c`
+140	not.wellformed	internal	t.c	80	3	internal check: well-formedness of the contract of `c`
+141	not.wellformed	internal	t.c	80	3	internal check: well-formedness of the contract of `c`
+142	not.wellformed	internal	t.c	80	3	internal check: well-formedness of the contract of `c`
+154	assert.failed	null-dereference	t.c	84	3	forms `&q[3]`, but `q` may be null
+155	assert.failed	lifetime	t.c	84	3	uses `q` after the object it points to may have ended
+156	assert.failed	out-of-bounds	t.c	84	3	forms `&q[3]` beyond one past the end of the object `q` points into
+160	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read the range the pointer points to, without the permission to read it
+161	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read the range the pointer points to, without the permission to read it
+162	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read the range the pointer points to, without the permission to read it
+163	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read `q[3]`, without the permission to read it
+164	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read `q[3]`, without the permission to read it
+165	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read `q[3]`, without the permission to read it
+166	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read `q[3]`, without the permission to read it
+167	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read `q[3]`, without the permission to read it
+168	assert.failed	uninitialized	t.c	86	3	passes `&q[3]` to `hc`, whose parameter `c` needs `*c` to have a value; it may not have one here
+169	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read `q[3]`, without the permission to read it
+170	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read `q[3]`, without the permission to read it
+172	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read the range the pointer points to, without the permission to read it
+173	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read the range the pointer points to, without the permission to read it
+174	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read `q[3]`, without the permission to read it
+175	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read `q[3]`, without the permission to read it
+176	assert.failed[insufficient.permission]	permission	t.c	86	3	calls `hc`, which needs to read the range the pointer points to, without the permission to read it
+177	assert.failed[insufficient.permission]	permission	t.c	86	3	calls `hc`, which needs to read the range the pointer points to, without the permission to read it
+178	assert.failed	uninitialized	t.c	86	3	passes `q` to `hc`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+179	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read the range the pointer points to, without the permission to read it
+180	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read the range the pointer points to, without the permission to read it
+181	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read `q[3]`, without the permission to read it
+182	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read `q[3]`, without the permission to read it
+183	assert.failed	permission	t.c	86	3	calls `hc`, which needs to read `q[3]`, without the permission to read it
+184	assert.failed	lifetime	t.c	81	3	uses `q` after the object it points to may have ended
+185	assert.failed	lifetime	t.c	84	3	uses `&q[3]` after the object it points to may have ended
+186	assert.failed	precondition	t.c	86	3	the precondition of `hc` may not hold	t.c:20:this is the requirement of `hc`
+187	call.precondition	internal	t.c	86	3	internal check: Silicon's own check of the precondition of `hc`
+193	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `hc (well-formedness)`
+194	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `hc (well-formedness)`
+195	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `hc (well-formedness)`
+196	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `hc (well-formedness)`
+197	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `hc (well-formedness)`
+198	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `hc (well-formedness)`
+206	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `f (well-formedness)`
+207	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `f (well-formedness)`
+208	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `f (well-formedness)`
+209	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `f (well-formedness)`
+210	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `f (well-formedness)`
+218	not.wellformed	internal	t.c	66	3	internal check: well-formedness of the contract of `c (well-formedness)`
+219	not.wellformed	internal	t.c	66	3	internal check: well-formedness of the contract of `c (well-formedness)`
+220	not.wellformed	internal	t.c	66	3	internal check: well-formedness of the contract of `c (well-formedness)`

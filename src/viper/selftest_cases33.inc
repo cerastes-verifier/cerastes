@@ -1905,14 +1905,16 @@ void define_pure_loop_applications()
                },
                true);
        });
-    rc("ctd_apply_invariant_pointer_not_a_variable", "not a pointer variable that is not address-taken",
+    // record 0065 item 10 (Part C4): `&p[c]` and `p + c` are built; `p - c` stays refused
+    rc("ctd_apply_invariant_pointer_not_a_variable", "`p - c` as the pointer argument of a `pure` application",
        [=](Kit& k)
        {
            loop_with(
                k,
                [&](Function* g, Var* p)
                {
-                   return k.eq(app(k, g, {k.b.elem_addr(k.pn(p), N(k, "1"), k.at())}, "get(&p[1])"), N(k, "0"));
+                   return k.eq(app(k, g, {k.b.elem_addr(k.pn(p), N(k, "1"), k.at(), ElemForm::Sub)}, "get(p - 1)"),
+                               N(k, "0"));
                },
                false);
        });

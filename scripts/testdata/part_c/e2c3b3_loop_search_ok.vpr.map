@@ -1,0 +1,98 @@
+32	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `search`
+33	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `search`
+34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `search`
+35	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `search`
+36	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `search`
+37	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `search`
+38	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `search`
+39	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `search`
+40	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `search`
+41	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `search`
+42	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `search`
+43	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `search`
+44	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `search`
+45	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `search`
+46	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `search`
+47	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `search`
+48	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `search`
+48	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `search`
+49	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `search`
+49	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `search`
+50	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `search`
+50	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `search`
+51	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `search`
+51	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `search`
+52	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `search`
+52	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `search`
+53	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `search`
+53	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `search`
+54	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `search`
+54	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `search`
+55	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `search`
+55	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `search`
+56	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `search`
+56	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `search`
+57	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `search`
+57	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `search`
+58	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `search`
+58	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `search`
+59	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `search`
+59	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `search`
+72	assert.failed[insufficient.permission]	permission	t.c	89	3	this loop begins without the permission to every element of `p[1..1 + n)`
+73	assert.failed[insufficient.permission]	permission	t.c	89	3	this loop begins without the permission to every element of `p[1..1 + n)`
+74	assert.failed	permission	t.c	50	3	this loop invariant reads an object, which this loop does not hold
+77	invariant.not.established	internal	t.c	89	3	internal check: automatic range invariant of `i`
+77	invariant.not.preserved	internal	t.c	89	3	internal check: automatic range invariant of `i`
+78	invariant.not.established	internal	t.c	89	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+78	invariant.not.preserved	internal	t.c	89	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+79	invariant.not.established	internal	t.c	89	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+79	invariant.not.preserved	internal	t.c	89	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+80	invariant.not.established	internal	t.c	89	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+80	invariant.not.preserved	internal	t.c	89	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+81	invariant.not.established	internal	t.c	89	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+81	invariant.not.preserved	internal	t.c	89	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+82	invariant.not.established	internal	t.c	89	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+82	invariant.not.preserved	internal	t.c	89	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+83	invariant.not.established	internal	t.c	89	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+83	invariant.not.preserved	internal	t.c	89	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+84	invariant.not.established	uninitialized	t.c	50	3	this loop invariant reads an object before it is given a value
+84	invariant.not.preserved	uninitialized	t.c	50	3	this loop invariant reads an object before it is given a value
+85	invariant.not.established	invariant-entry	t.c	84	3	this loop invariant may not hold on entry
+85	invariant.not.preserved	invariant-preserved	t.c	84	3	this loop invariant may not be preserved by an iteration
+86	invariant.not.established	overflow	t.c	87	3	signed `int` subtraction may overflow
+86	invariant.not.preserved	overflow	t.c	87	3	signed `int` subtraction may overflow
+87	termination.failed	termination	t.c	88	3	the measure of this loop may not decrease, or may not be bounded below by zero
+89	assert.failed	overflow	t.c	64	3	signed `int` addition may overflow
+90	assert.failed	null-dereference	t.c	67	3	dereferences `p`, which may be null
+91	assert.failed	lifetime	t.c	67	3	uses `p` after the object it points to may have ended
+92	assert.failed	out-of-bounds	t.c	67	3	reads an element outside the object `p` points into
+93	assert.failed	permission	t.c	67	3	reads the object the pointer points to without owning it: the object it points to may have ended
+94	assert.failed	uninitialized	t.c	67	3	the object the pointer points to may be read here before it is given a value
+97	assert.failed[insufficient.permission]	permission	t.c	71	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:42:this is the postcondition
+98	assert.failed[insufficient.permission]	permission	t.c	71	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:42:this is the postcondition
+99	assert.failed	permission	t.c	71	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:42:this is the postcondition
+100	assert.failed	permission	t.c	71	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:42:this is the postcondition
+101	assert.failed	permission	t.c	71	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:42:this is the postcondition
+102	assert.failed	permission	t.c	71	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:42:this is the postcondition
+103	assert.failed	postcondition	t.c	71	3	the postcondition of `search` may not hold	t.c:42:this is the postcondition
+106	assert.failed	overflow	t.c	77	3	signed `int` addition may overflow
+108	assert.failed	permission	t.c	80	3	an iteration of this loop ends without the permission to `p[1..1 + n)` that it began with
+109	assert.failed[insufficient.permission]	permission	t.c	80	3	an iteration of this loop ends without the permission to `p[1..1 + n)` that it began with
+110	assert.failed[insufficient.permission]	permission	t.c	80	3	an iteration of this loop ends without the permission to `p[1..1 + n)` that it began with
+111	assert.failed	permission	t.c	50	3	this loop invariant reads an object, which this loop does not hold
+114	assert.failed[insufficient.permission]	permission	t.c	93	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:42:this is the postcondition
+115	assert.failed[insufficient.permission]	permission	t.c	93	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:42:this is the postcondition
+116	assert.failed	permission	t.c	93	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:42:this is the postcondition
+117	assert.failed	permission	t.c	93	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:42:this is the postcondition
+118	assert.failed	permission	t.c	93	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:42:this is the postcondition
+119	assert.failed	permission	t.c	93	3	returns without the permission to read `p[1..1 + n)` it borrowed	t.c:42:this is the postcondition
+120	assert.failed	postcondition	t.c	93	3	the postcondition of `search` may not hold	t.c:42:this is the postcondition
+122	assert.failed	missing-return	t.c	95	3	control may reach the end of `search` without returning a value
+128	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `search (well-formedness)`
+129	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `search (well-formedness)`
+130	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `search (well-formedness)`
+131	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `search (well-formedness)`
+132	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `search (well-formedness)`
+133	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `search (well-formedness)`
+136	assert.failed	overflow	t.c	20	3	signed `int` addition may overflow
+137	assert.failed	permission	t.c	22	3	the contract of `search` reads an element of a pointer without owning it

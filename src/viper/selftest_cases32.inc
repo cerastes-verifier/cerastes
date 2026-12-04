@@ -872,14 +872,15 @@ void define_quantifier_loops()
                },
                LoopForm::While, false);
        });
-    rc("fql_rej_base_element_address", "is not a pointer variable or a named local array",
+    // (record 0065 item 10, Part C4: `&a[1]` is built; an element below the array's first is refused)
+    rc("fql_rej_base_element_address", "at a negative constant offset",
        [=](Kit& k)
        {
            in_loop(
                k,
                [=](Kit& kk, Function*, Var* a, Var* i)
                {
-                   return nonneg(kk, 0, aat(kk, a, N(kk, "1")), kk.v(i));
+                   return nonneg(kk, 0, aat(kk, a, N(kk, "-1")), kk.v(i));
                },
                LoopForm::While, false);
        });

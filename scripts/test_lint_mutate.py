@@ -422,11 +422,386 @@ class QuestionFourThirtyThreeTests(unittest.TestCase):
         self.assertIn("REGRESSION", out.getvalue())
 
 
+class OffsetClassTests(unittest.TestCase):
+    """Part C's offset classes (record 0065 item 8; scripts/testdata/part_c holds REAL emitted text of a callee with `owns_range(p + k, n)`): each class generates the mutants it says on the
+    rows at an offset and on nothing else, and the real lint refuses every one (a twin of the lint's rules P1 to P3: weaken a rule and the last test fails)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    CLASSES = sorted(lm.OFFSET_CLASSES)
+
+    def setUp(self):
+        self.lines = (self.DATA / "e2c3b1_owns_rw_ok.vpr").read_text().split("\n")
+
+    def muts(self, cls):
+        return [m for m in lm.generate(self.lines, frozenset({cls}), "contracts") if m.cls == cls]
+
+    def test_the_classes_are_the_eleven_of_part_c(self):
+        self.assertEqual(len(self.CLASSES), 11)
+        self.assertTrue(lm.OFFSET_CLASSES <= set(lm.CLASSES))
+
+    def test_each_class_generates_its_mutants_on_the_rows_at_an_offset_only(self):
+        want = {"offset-dropped-hi": 8, "offset-dropped-lo": 8, "offsets-differing": 8, "offset-count-dropped": 8, "shape-line-dropped": 6, "shape-bound-lt": 2,
+                "shape-k-swapped": 4, "partner-offset-changed": 1, "partner-count-changed": 1, "partner-amount-changed": 2, "row-offset-moved": 4}
+        for cls, n in want.items():
+            with self.subTest(cls=cls):
+                self.assertEqual(len(self.muts(cls)), n)
+        zero = [l for l in self.lines if "offset_of(p_p__0) + p_k__1" not in l]
+        self.assertEqual(lm.generate(zero, lm.OFFSET_CLASSES, "contracts"), [])
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        hi = self.muts("offset-dropped-hi")[0]
+        (n, text), = hi.edits.items()
+        self.assertEqual(text, self.lines[n - 1].replace("((offset_of(p_p__0) + p_k__1) + p_n__2)", "(offset_of(p_p__0) + p_n__2)", 1))
+        lt = self.muts("shape-bound-lt")[0]
+        (n, text), = lt.edits.items()
+        self.assertEqual(text, self.lines[n - 1].replace(" <= len(", " < len(", 1))
+        drop = self.muts("shape-line-dropped")
+        self.assertTrue(all(len(m.drops) == 1 and not m.edits for m in drop))
+        ens = self.muts("partner-count-changed")[0]
+        self.assertTrue(all(self.lines[n - 1].lstrip().startswith("ensures ") for n in ens.edits))
+        self.assertEqual(self.muts("partner-amount-changed")[0].edits.popitem()[1].count("amt_0"), 1)
+        one = self.muts("row-offset-moved")
+        self.assertTrue(all(len(m.edits) == 1 for m in one))
+        self.assertTrue(all(self.lines[n - 1].lstrip().startswith("ensures ") for m in one for n in m.edits))
+
+    def test_a_shape_line_the_text_states_twice_has_no_mutant(self):
+        """Real text (probe49k) states `0 <= p_i__1` twice where the user wrote `requires(0 <= i)`, and `0 <= 1` twice at K = N = 1: dropping or swapping one copy is an equivalent mutant."""
+        first = next(i for i, l in enumerate(self.lines) if l.strip() == "requires 0 <= p_k__1")
+        before = len(self.muts("shape-line-dropped")), len(self.muts("shape-k-swapped"))
+        doubled = self.lines[:first + 1] + [self.lines[first]] + self.lines[first + 1:]
+        muts = [m for m in lm.generate(doubled, frozenset({"shape-line-dropped", "shape-k-swapped"}), "contracts")]
+        self.assertEqual(len([m for m in muts if m.cls == "shape-line-dropped"]), before[0] - 1)
+        self.assertEqual(len([m for m in muts if m.cls == "shape-k-swapped"]), before[1] - 1)
+
+    def test_the_amount_class_reaches_a_leaf_row_of_a_range_over_structures(self):
+        lines = (self.DATA / "e2c3b1_struct_rw_ok.vpr").read_text().split("\n")
+        muts = [m for m in lm.generate(lines, frozenset({"partner-amount-changed"}), "contracts")]
+        leaf = [m for m in muts if any("loc(member(loc(block_of(" in lines[n - 1] for n in m.edits)]
+        self.assertTrue(leaf, "no mutant on a leaf row")
+
+    def test_the_real_lint_refuses_every_offset_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for suffix in ("", ".map"):
+                (corpus / f"e2c3b1_owns_rw_ok.vpr{suffix}").write_text((self.DATA / f"e2c3b1_owns_rw_ok.vpr{suffix}").read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+
+
+class CallClassTests(unittest.TestCase):
+    """Part C's call classes (record 0065 item 8, the CALLERS' text; scripts/testdata/part_c holds REAL emitted text of a call of `f(p, k, n)` with `owns_range(p + k, n)`,
+    `e2c3b2_call_owns_ok`, and of two ranges with a separation row, `e2c3b2_sep_ranges_two_offsets_ok`): each class generates the mutants it says on the call's group and on
+    nothing else, and the real lint refuses every one (a twin of `lint_offset_calls`: weaken the rule and the last test fails)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    CLASSES = sorted(lm.CALL_CLASSES)
+
+    def setUp(self):
+        self.lines = (self.DATA / "e2c3b2_call_owns_ok.vpr").read_text().split("\n")
+
+    def muts(self, cls, lines=None):
+        return [m for m in lm.generate(lines or self.lines, frozenset({cls}), "contracts") if m.cls == cls]
+
+    def test_the_classes_are_the_twelve_of_the_callers(self):
+        self.assertEqual(len(self.CLASSES), 12)
+        self.assertTrue(lm.CALL_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.CALL_CLASSES & lm.OFFSET_CLASSES)
+
+    def test_each_class_generates_its_mutants_on_the_group_of_a_call_only(self):
+        want = {"call-row-offset-dropped-lo": 4, "call-row-offset-dropped-hi": 4, "call-row-count-dropped": 4, "call-row-bounds-differing": 4, "call-row-zero-form": 4,
+                "call-shape-dropped": 1, "call-shape-offset-dropped": 1, "call-binding-dropped": 1, "call-binding-doubled": 1, "call-binding-wrong": 1}
+        for cls, n in want.items():
+            with self.subTest(cls=cls):
+                self.assertEqual(len(self.muts(cls)), n)
+        sep = (self.DATA / "e2c3b2_sep_ranges_two_offsets_ok.vpr").read_text().split("\n")
+        self.assertEqual(len(self.muts("call-separation-end", sep)), 2)
+        sums = (self.DATA / "e2c3b2_reads_two_ranges_ok.vpr").read_text().split("\n")
+        self.assertEqual(len(self.muts("call-sum-interval", sums)), 8)
+        zero = [l for l in self.lines if "offset_of(t__6) + t__8" not in l]
+        self.assertEqual(lm.generate(zero, lm.CALL_CLASSES, "contracts"), [])
+        self.assertEqual(lm.generate(self.lines, lm.CALL_CLASSES, "trusted"), [])
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        hi = self.muts("call-row-offset-dropped-hi")[0]
+        (n, text), = hi.edits.items()
+        self.assertEqual(text, self.lines[n - 1].replace("((offset_of(t__6) + t__8) + t__7)", "(offset_of(t__6) + t__7)", 1))
+        cnt = self.muts("call-row-count-dropped")[0]
+        (n, text), = cnt.edits.items()
+        self.assertEqual(text, self.lines[n - 1].replace("((offset_of(t__6) + t__8) + t__7)", "(offset_of(t__6) + t__8)", 1))
+        wrong = self.muts("call-binding-wrong")[0]
+        (n, text), = wrong.edits.items()
+        self.assertEqual(text, "  t__8 := (2) + 1")
+        self.assertTrue(all(len(m.drops) == 1 and not m.edits for m in self.muts("call-shape-dropped")))
+        self.assertEqual([m.double_after for m in self.muts("call-binding-doubled")], [next(i + 1 for i, l in enumerate(self.lines) if l == "  t__8 := 2")])
+
+    def test_the_real_lint_refuses_every_call_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in ("e2c3b2_call_owns_ok", "e2c3b2_sep_ranges_two_offsets_ok", "e2c3b2_struct_sep_ranges_ok"):
+                for suffix in ("", ".map"):
+                    (corpus / f"{name}.vpr{suffix}").write_text((self.DATA / f"{name}.vpr{suffix}").read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+
+
+class LoopClassTests(unittest.TestCase):
+    """Part C's loop classes (record 0065 items 8 and 25, the BODY of a function whose `requires` holds a range atom at an offset; scripts/testdata/part_c holds REAL emitted text:
+    `e2c3b3_loop_fill_ok` a loop over `owns_range(p + k, n)`, `e2c3b3_loop_two_reads_offsets_ok` two read ranges with their sum forms, `e2c3b3_loop_search_ok` the interval frame
+    of a read, `e2c3b3_loop_cell_beside_owns_ok` the cell place's guard): each class generates the mutants it says on the body's rows and on nothing else, and the real lint
+    refuses every one (a twin of `lint_offset_loops`: weaken the rule and the last test fails)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    CLASSES = sorted(lm.LOOP_CLASSES)
+    FILES = ("e2c3b3_loop_fill_ok", "e2c3b3_loop_two_reads_offsets_ok", "e2c3b3_loop_search_ok", "e2c3b3_loop_cell_beside_owns_ok")
+
+    def lines(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n")
+
+    def muts(self, cls, name="e2c3b3_loop_fill_ok"):
+        return [m for m in lm.generate(self.lines(name), frozenset({cls}), "contracts") if m.cls == cls]
+
+    def test_the_classes_are_the_nine_of_the_loops(self):
+        self.assertEqual(len(self.CLASSES), 9)
+        self.assertTrue(lm.LOOP_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.LOOP_CLASSES & (lm.OFFSET_CLASSES | lm.CALL_CLASSES))
+
+    def test_each_class_generates_its_mutants_on_the_body_only(self):
+        lines = self.lines("e2c3b3_loop_fill_ok")
+        start = next(i for i, l in enumerate(lines) if l.startswith("{") and i > 30)
+        for cls in ("loop-row-offset-dropped-lo", "loop-row-offset-dropped-hi", "loop-row-count-dropped", "loop-assert-bounds-differing", "loop-invariant-bounds-differing"):
+            ms = self.muts(cls)
+            with self.subTest(cls=cls):
+                self.assertGreaterEqual(len(ms), 4)
+                self.assertTrue(all(n > start for m in ms for n in m.edits), cls)
+        self.assertEqual(len(self.muts("loop-shape-offset-dropped")), 1)
+        self.assertTrue(self.muts("loop-frame-offset-dropped", "e2c3b3_loop_search_ok"))
+        self.assertTrue(self.muts("loop-frame-count-dropped", "e2c3b3_loop_cell_beside_owns_ok"))
+        self.assertTrue(self.muts("loop-sum-offset-dropped", "e2c3b3_loop_two_reads_offsets_ok"))
+        self.assertEqual(lm.generate(lines, lm.LOOP_CLASSES, "trusted"), [])
+        zero = (self.DATA / "e2c1l_inv_order_only_ok.vpr").read_text().split("\n")
+        self.assertEqual(lm.generate(zero, lm.LOOP_CLASSES, "contracts"), [])
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        hi = self.muts("loop-row-offset-dropped-hi")[0]
+        (n, text), = hi.edits.items()
+        self.assertEqual(text, self.lines("e2c3b3_loop_fill_ok")[n - 1].replace("((offset_of(p_p__0) + p_k__1) + p_n__2)", "(offset_of(p_p__0) + p_n__2)", 1))
+        lo = self.muts("loop-row-offset-dropped-lo")[0]
+        (n, text), = lo.edits.items()
+        self.assertEqual(text, self.lines("e2c3b3_loop_fill_ok")[n - 1].replace("((offset_of(p_p__0) + p_k__1) <= k)", "(offset_of(p_p__0) <= k)", 1))
+
+    def test_the_real_lint_refuses_every_loop_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in self.FILES:
+                for suffix in ("", ".map"):
+                    (corpus / f"{name}.vpr{suffix}").write_text((self.DATA / f"{name}.vpr{suffix}").read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+
+
+class TieClassTests(unittest.TestCase):
+    """Part C's tie classes (record 0065 items 10 and 25, P5; scripts/testdata/part_c holds REAL emitted text of refs/tmp/e2-il72: `e2c4_two_args_p1_p2` two classes over one root at
+    offsets 1 and 2, `e2c4_two_args_p_p1`, `fq_two_bases` the zero form with two roots): each class generates the mutants it says on the clauses with a tie and on nothing else, and
+    the real lint refuses every one (a twin of `quantifier_tie_problem`: weaken the rule and the last test fails; the unchanged lint of refs/tmp/e2-lint44 left every one clean)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    CLASSES = sorted(lm.TIE_CLASSES)
+    FILES = ("e2c4_two_args_p1_p2", "e2c4_two_args_p_p1", "e2c4_two_args_p1_p", "fq_two_bases")
+
+    def lines(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n")
+
+    def muts(self, cls, name):
+        return [m for m in lm.generate(self.lines(name), frozenset({cls}), "contracts") if m.cls == cls]
+
+    def test_the_classes_are_four_and_apart_from_the_loop_classes(self):
+        self.assertEqual(len(self.CLASSES), 4)
+        self.assertTrue(lm.TIE_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.TIE_CLASSES & (lm.OFFSET_CLASSES | lm.CALL_CLASSES | lm.LOOP_CLASSES))
+        self.assertEqual(len(lm.LOOP_CLASSES), 9)
+
+    def test_each_class_generates_its_mutants(self):
+        self.assertTrue(self.muts("tie-true", "e2c4_two_args_p1_p2"))
+        self.assertTrue(self.muts("tie-root-swapped", "fq_two_bases"))
+        self.assertEqual(len(self.muts("tie-first-offset-dropped", "e2c4_two_args_p1_p2")), 1)
+        self.assertEqual(len(self.muts("tie-index-constant-dropped", "e2c4_two_args_p1_p2")), 1)
+        # a clause whose first class has no constant has no such mutant; a file with no tie, none at all
+        self.assertEqual(self.muts("tie-first-offset-dropped", "e2c4_two_args_p_p1"), [])
+        self.assertEqual(self.muts("tie-true", "e2c3b3_loop_fill_ok"), [])
+        self.assertEqual(lm.generate(self.lines("e2c4_two_args_p1_p2"), lm.TIE_CLASSES, "trusted"), [])
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        m = self.muts("tie-true", "e2c4_two_args_p1_p2")[0]
+        (n, text), = m.edits.items()
+        tie = "(q1 == ((offset_of(p_p__0) + ((q0 - offset_of(p_p__0)) - 1)) + 2))"
+        self.assertEqual(text, self.lines("e2c4_two_args_p1_p2")[n - 1].replace(tie, "true", 1))
+        m = self.muts("tie-first-offset-dropped", "e2c4_two_args_p1_p2")[0]
+        (n, text), = m.edits.items()
+        self.assertEqual(text, self.lines("e2c4_two_args_p1_p2")[n - 1].replace(tie, "(q1 == ((offset_of(p_p__0) + (q0 - offset_of(p_p__0))) + 2))", 1))
+
+    def test_the_real_lint_refuses_every_tie_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in self.FILES:
+                for suffix in ("", ".map"):
+                    (corpus / f"{name}.vpr{suffix}").write_text((self.DATA / f"{name}.vpr{suffix}").read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+
+
+class KClassTests(unittest.TestCase):
+    """Question 540 item 1's classes (an offset K that is a compound expression: `scripts/testdata/part_c/k_*` are the REAL kept Viper of `ptr_spec_range_offset_bool.c` (K `(p_b__1 ? 1 : 0)`) and
+    `ptr_spec_range_offset_folded.c` (K `(2 - 1)`) and their must-fail twins): `k-binding-subterm` changes one sub-term of the call's binding of K, `k-bound-subterm` one sub-term of ONE
+    occurrence of K in a row, a shape line or a `0 <= K` line of a clause.  The older callee-side offset classes generate nothing on these files (their patterns read K as one name)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    CLASSES = sorted(lm.K_CLASSES)
+    FILES = ("k_bool_ok", "k_folded_ok", "k_bool_short_wrong", "k_folded_wrong")
+
+    def lines(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n")
+
+    def muts(self, cls, name):
+        return [m for m in lm.generate(self.lines(name), frozenset({cls}), "contracts") if m.cls == cls]
+
+    def test_the_classes_are_two_and_apart_from_the_others(self):
+        self.assertEqual(self.CLASSES, ["k-binding-subterm", "k-bound-subterm"])
+        self.assertFalse(lm.K_CLASSES & (lm.OFFSET_CLASSES | lm.CALL_CLASSES | lm.LOOP_CLASSES | lm.TIE_CLASSES))
+        self.assertEqual(len(lm.TIE_CLASSES), 4)
+
+    def test_each_class_generates_its_mutants_and_the_callee_side_classes_none(self):
+        for name in self.FILES:
+            self.assertTrue(self.muts("k-binding-subterm", name), name)
+            self.assertGreaterEqual(len(self.muts("k-bound-subterm", name)), 100, name)
+            self.assertEqual(lm.generate(self.lines(name), lm.OFFSET_CLASSES, "contracts"), [], name)  # the callee-side classes read K as one name
+        # a file whose K is a name or a literal has none; the trusted scope has none
+        self.assertEqual(self.muts("k-binding-subterm", "e2c3b2_call_owns_ok"), [])
+        self.assertEqual(lm.generate(self.lines("k_bool_ok"), lm.K_CLASSES, "trusted"), [])
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        lines = self.lines("k_bool_ok")
+        bind = {m.desc: m for m in self.muts("k-binding-subterm", "k_bool_ok")}
+        m, = [x for d, x in bind.items() if d.endswith("`false ? 1 : 0`") and "`true ? 1 : 0`" in d]
+        (n, text), = m.edits.items()
+        self.assertEqual(text, lines[n - 1].replace(" := true ? 1 : 0", " := false ? 1 : 0", 1))
+        m, = [x for x in self.muts("k-bound-subterm", "k_folded_ok") if x.desc.endswith("`(2 - 0)`") and x.line == 47]
+        (n, text), = m.edits.items()
+        self.assertEqual(text, lines_of(self.DATA, "k_folded_ok")[46].replace("((offset_of(p_p__0) + (2 - 1)) + p_n__1)", "((offset_of(p_p__0) + (2 - 0)) + p_n__1)", 1))
+
+    def test_the_real_lint_refuses_every_k_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in self.FILES:
+                for suffix in ("", ".map"):
+                    (corpus / f"{name}.vpr{suffix}").write_text((self.DATA / f"{name}.vpr{suffix}").read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+
+
+def lines_of(data: Path, name: str) -> list[str]:
+    return (data / f"{name}.vpr").read_text().split("\n")
+
+
 def write_text_lint(root: Path, name: str, text: str, source: str) -> Path:
     d = root / name
     d.mkdir()
     (d / "lint_viper.py").write_text(f"ORIGINAL = {text!r}\n" + source)
     return d
+
+
+class ScalarTieClassTests(unittest.TestCase):
+    """Record 0065 item 7 (B5 of session 3): the scalar tie of an `f__wf` method written `hvq_p_st(offset_of(p) - e)` (the slot below the pointer) or `+ e`.  The four classes change the
+    tie's slot one way each (another pointer, `*`, a tail that is no formal, a heap read); `scripts/testdata/part_c` holds REAL emitted text of refs/tmp/e2-il75
+    (`e2c4b_r3_below_overflow_fail`, `e2c4b_r3_above_ok`) and the kept Viper of `ptr_spec_wf_ties_wrong.c` (c23).  The real lint refuses every mutant at the tie's line; a lint that
+    reads no tie does not (a twin of the rule in `wf_fact_verdict`)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    CLASSES = sorted(lm.SCALAR_TIE_CLASSES)
+    FILES = ("e2c4b_r3_below_overflow_fail", "e2c4b_r3_above_ok", "b5_wf_ties_wrong_c23")
+
+    def lines(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n")
+
+    def test_the_classes_are_four_and_apart_from_the_others(self):
+        self.assertEqual(len(self.CLASSES), 4)
+        self.assertTrue(lm.SCALAR_TIE_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.SCALAR_TIE_CLASSES & (lm.OFFSET_CLASSES | lm.CALL_CLASSES | lm.LOOP_CLASSES | lm.TIE_CLASSES | lm.K_CLASSES))
+        self.assertEqual(sorted(lm.K_CLASSES), ["k-binding-subterm", "k-bound-subterm"])
+
+    def test_each_class_generates_its_mutants_on_the_tie_and_nothing_else(self):
+        for name in self.FILES:
+            ms = lm.generate(self.lines(name), lm.SCALAR_TIE_CLASSES, "contracts")
+            self.assertEqual({m.cls for m in ms}, lm.SCALAR_TIE_CLASSES, name)
+            self.assertTrue(all("hvq_" in self.lines(name)[m.line - 1] and "== hv_" in self.lines(name)[m.line - 1] for m in ms))
+            self.assertEqual(lm.generate(self.lines(name), lm.SCALAR_TIE_CLASSES, "trusted"), [])
+        self.assertEqual(lm.generate(self.lines("e2c4_two_args_p1_p2"), lm.SCALAR_TIE_CLASSES, "contracts"), [])
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        lines = self.lines("e2c4b_r3_below_overflow_fail")
+        tie = "hvq_f_f__0__p_p__0_pre(offset_of(p_p__0) - 1) == hv_e0_pre"
+        want = {"scalar-tie-operator": "hvq_f_f__0__p_p__0_pre(offset_of(p_p__0) * 1) == hv_e0_pre",
+                "scalar-tie-tail-nonformal": "hvq_f_f__0__p_p__0_pre(offset_of(p_p__0) - zz__9) == hv_e0_pre",
+                "scalar-tie-tail-heap": "hvq_f_f__0__p_p__0_pre(offset_of(p_p__0) - p_p__0.v_int) == hv_e0_pre"}
+        for m in lm.generate(lines, lm.SCALAR_TIE_CLASSES, "contracts"):
+            (n, text), = m.edits.items()
+            self.assertIn(tie, lines[n - 1])
+            if m.cls in want:
+                self.assertEqual(text, lines[n - 1].replace(tie, want[m.cls]))
+            else:
+                self.assertNotEqual(text, lines[n - 1])
+                self.assertIn(") - 1) == hv_e0_pre", text)
+                self.assertNotIn("offset_of(p_p__0) - 1", text)
+
+    def test_the_real_lint_refuses_every_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in self.FILES:
+                for suffix in ("", ".map"):
+                    (corpus / f"{name}.vpr{suffix}").write_text((self.DATA / f"{name}.vpr{suffix}").read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
 
 
 if __name__ == "__main__":

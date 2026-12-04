@@ -1,13 +1,13 @@
-// expect: rejected cerastes-unsupported_annotation @ L26
-// expect: rejected cerastes-unsupported_annotation @ L33
+// (the row of L26 left with Flips C: Part C lifts a range at an offset, record 0065 item 8)
+// (the row of L33 left with Flips C: Part C lifts an atom on one element, record 0065 item 9)
 // expect: rejected cerastes-unsupported_annotation @ L39
-// expect: rejected cerastes-unsupported_expression @ L45
+// (the row of L45 left with Flips C: the value form of &p[e] over a pointer to structures is built, question 530, record 0065 item 7)
 // expect: rejected cerastes-unsupported_annotation @ L58
 // expect: rejected cerastes-unsupported_annotation @ L67
 // expect: rejected cerastes-unsupported_annotation @ L74
 // mode: c23, c++20
 // twin: tests/memory/range_struct_owns.c
-// Pins: 0064 item 1's rows that stay rejected for structures: a range whose base is not a pointer parameter (owns_range(&p[1], n); M4.5e2), an atom on one element (owns(p[1]), owns(p[1].x); M4.5e2), &p[e] in a contract (M4.5e2; the tag is that of range_reject_address_in_contract.c), a range atom in a loop invariant (M4.5e2), a range over a result (M4.5e2), and a range whose element structure has an owning member (M4.8). One row per function, at the clause; the tags are those of the scalar pins of the same rules (array_reject_element_atom.c, range_reject_base_result.c, range_reject_range_in_invariant.c), to confirm at the first run
+// Pins: 0064 item 1's rows that stay rejected for structures: a range at an offset (owns_range(&p[1], n); lifted by M4.5e2's Part C, record 0065 item 8: its row, L26, leaves with Flips C), an atom on one element (owns(p[1]) lifted by Part C, item 9, row L33 leaves with Flips C; owns(p[1].x) stays rejected, M8: an atom on a member of an element, item 1), &p[e] in a contract (item 7: lifted for the value form over a pointer to structures only if question 530's lift is built, else refused with a text that names it, M8 (item 7's bullet on finding 6): row L45 leaves with Flips C, the lift of question 530 being built; the tag is that of range_reject_address_in_contract.c), a range atom in a loop invariant (Part D, record 0065 item 14), a range over a result (M8, item 1), and a range whose element structure has an owning member (M4.8). One row per function, at the clause; the tags are those of the scalar pins of the same rules (array_reject_element_atom.c, range_reject_base_result.c, range_reject_range_in_invariant.c), to confirm at the first run
 // Pre-registered from record 0064 item 1 (Part C1), before any run: rejected
 #include <cerastes.h>
 #include <stddef.h>
@@ -23,14 +23,14 @@ struct buf {
 };
 
 void base_part(struct P *p, int n)
-    CERASTES_REQUIRES(cerastes_owns_range(&p[1], n))  // <- here
+    CERASTES_REQUIRES(cerastes_owns_range(&p[1], n))
 {
   (void)p;
   (void)n;
 }
 
 void elem_atom(struct P *p)
-    CERASTES_REQUIRES(cerastes_owns(p[1]))  // <- here
+    CERASTES_REQUIRES(cerastes_owns(p[1]))
 {
   (void)p;
 }
@@ -42,7 +42,7 @@ void leaf_atom(struct P *p)
 }
 
 int address_in_contract(struct P *p, int n)
-    CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 1 && &p[1] != p)  // <- here
+    CERASTES_REQUIRES(cerastes_owns_range(p, n) && n > 1 && &p[1] != p)
     CERASTES_ENSURES(r, cerastes_owns_range(p, n))
 {
   (void)p;

@@ -1,0 +1,113 @@
+32	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+36	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+36	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+37	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+37	postcondition.violated	internal	t.c	63	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+42	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f`
+43	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f`
+44	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f`
+45	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f`
+46	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `f`
+47	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `f`
+48	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `f`
+49	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `f`
+50	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `f`
+51	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `f`
+52	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `f`
+53	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `f`
+54	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `f`
+55	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `f`
+56	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `f`
+57	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `f`
+58	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `f`
+59	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f`
+59	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `f`
+60	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `f`
+60	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `f`
+61	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `f`
+61	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `f`
+62	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `f`
+62	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `f`
+63	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `f`
+63	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `f`
+64	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `f`
+64	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `f`
+65	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `f`
+65	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `f`
+66	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `f`
+66	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `f`
+67	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `f`
+67	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `f`
+68	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `f`
+68	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `f`
+69	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `f`
+69	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `f`
+70	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `f`
+70	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `f`
+81	assert.failed	null-dereference	t.c	41	3	dereferences `p`, which may be null
+82	assert.failed	lifetime	t.c	41	3	uses `p` after the object it points to may have ended
+83	assert.failed	out-of-bounds	t.c	41	3	writes an element outside the object `p` points into
+85	assert.failed	permission	t.c	41	3	writes the object the pointer points to without owning it: the object it points to may have ended
+88	assert.failed	overflow	t.c	34	3	signed `int` addition may overflow
+89	assert.failed	overflow	t.c	36	3	signed `int` subtraction may overflow
+90	assert.failed	null-dereference	t.c	48	3	dereferences `p`, which may be null
+91	assert.failed	lifetime	t.c	48	3	uses `p` after the object it points to may have ended
+92	assert.failed	out-of-bounds	t.c	48	3	writes an element outside the object `p` points into
+93	assert.failed	null-dereference	t.c	45	3	dereferences `p`, which may be null
+94	assert.failed	lifetime	t.c	45	3	uses `p` after the object it points to may have ended
+95	assert.failed	out-of-bounds	t.c	45	3	reads an element outside the object `p` points into
+96	assert.failed	permission	t.c	45	3	reads the object the pointer points to without owning it: the object it points to may have ended
+97	assert.failed	uninitialized	t.c	45	3	the object the pointer points to may be read here before it is given a value
+99	assert.failed	permission	t.c	48	3	writes the object the pointer points to without owning it: the object it points to may have ended
+103	assert.failed[insufficient.permission]	permission	t.c	50	3	returns without owning `p[0..n)`, which its contract promises	t.c:31:this is the postcondition
+104	assert.failed[insufficient.permission]	permission	t.c	50	3	returns without owning `p[0..n)`, which its contract promises	t.c:31:this is the postcondition
+105	assert.failed	permission	t.c	50	3	returns without owning `p[0..n)`, which its contract promises	t.c:31:this is the postcondition
+106	assert.failed	permission	t.c	50	3	returns without owning `p[0..n)`, which its contract promises	t.c:31:this is the postcondition
+107	assert.failed	permission	t.c	50	3	returns without owning `p[0..n)`, which its contract promises	t.c:31:this is the postcondition
+108	assert.failed	permission	t.c	50	3	returns without owning `p[0..n)`, which its contract promises	t.c:31:this is the postcondition
+109	assert.failed	postcondition	t.c	50	3	the postcondition of `f` may not hold	t.c:31:this is the postcondition
+111	assert.failed	missing-return	t.c	52	3	control may reach the end of `f` without returning a value
+117	not.wellformed	internal	t.c	53	3	internal check: well-formedness of the contract of `c`
+118	not.wellformed	internal	t.c	62	3	internal check: well-formedness of the contract of `c`
+135	call.precondition	internal	t.c	63	3	internal check: Silicon's own check of the allocation of `a`
+136	assert.failed	out-of-bounds	t.c	69	3	writes `a[0]`, whose index may be outside `a`
+138	assert.failed	permission	t.c	69	3	writes `a[0]` without owning it: a callee may have kept its object
+141	assert.failed	out-of-bounds	t.c	74	3	writes `a[1]`, whose index may be outside `a`
+143	assert.failed	permission	t.c	74	3	writes `a[1]` without owning it: a callee may have kept its object
+146	assert.failed	out-of-bounds	t.c	79	3	writes `a[2]`, whose index may be outside `a`
+148	assert.failed	permission	t.c	79	3	writes `a[2]` without owning it: a callee may have kept its object
+151	assert.failed	out-of-bounds	t.c	84	3	writes `a[3]`, whose index may be outside `a`
+153	assert.failed	permission	t.c	84	3	writes `a[3]` without owning it: a callee may have kept its object
+156	assert.failed	out-of-bounds	t.c	89	3	writes `a[4]`, whose index may be outside `a`
+158	assert.failed	permission	t.c	89	3	writes `a[4]` without owning it: a callee may have kept its object
+161	assert.failed	out-of-bounds	t.c	94	3	writes `a[5]`, whose index may be outside `a`
+163	assert.failed	permission	t.c	94	3	writes `a[5]` without owning it: a callee may have kept its object
+166	assert.failed	out-of-bounds	t.c	97	3	forms `&a[0]` beyond one past the end of `a`
+170	assert.failed	permission	t.c	100	3	calls `f`, which needs to own the range the pointer points to, without owning it
+171	assert.failed	permission	t.c	100	3	calls `f`, which needs to own the range the pointer points to, without owning it
+173	assert.failed	permission	t.c	100	3	calls `f`, which needs to own the range the pointer points to, without owning it
+174	assert.failed	permission	t.c	100	3	calls `f`, which needs to own the range the pointer points to, without owning it
+175	assert.failed[insufficient.permission]	permission	t.c	100	3	calls `f`, which needs to own the range the pointer points to, without owning it
+176	assert.failed[insufficient.permission]	permission	t.c	100	3	calls `f`, which needs to own the range the pointer points to, without owning it
+177	assert.failed	uninitialized	t.c	100	3	passes `&a[0]` to `f`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+178	assert.failed	permission	t.c	100	3	calls `f`, which needs to own the range the pointer points to, without owning it
+179	assert.failed	permission	t.c	100	3	calls `f`, which needs to own the range the pointer points to, without owning it
+180	assert.failed	precondition	t.c	100	3	the precondition of `f` may not hold	t.c:20:this is the requirement of `f`
+181	call.precondition	internal	t.c	100	3	internal check: Silicon's own check of the precondition of `f`
+182	assert.failed[insufficient.permission]	lifetime	t.c	103	3	the address of an element of `a` may still be in use when its lifetime ends
+183	assert.failed[insufficient.permission]	lifetime	t.c	103	3	the address of an element of `a` may still be in use when its lifetime ends
+184	assert.failed	lifetime	t.c	103	3	the address of `a` may still be in use when its lifetime ends
+193	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+194	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+195	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+196	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+197	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+198	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+201	assert.failed	permission	t.c	27	3	the contract of `f` reads `p[k]` without owning it
+206	not.wellformed	internal	t.c	53	3	internal check: well-formedness of the contract of `c (well-formedness)`

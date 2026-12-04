@@ -1,0 +1,93 @@
+32	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f`
+33	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f`
+34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f`
+35	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f`
+36	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f`
+37	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+38	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+39	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+40	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+41	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+42	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+43	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+44	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+45	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+46	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+47	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+48	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+49	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+50	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+51	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+52	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+53	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+54	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+55	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+56	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+57	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+58	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+59	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `f`
+60	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f`
+60	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `f`
+61	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+61	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+62	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+62	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+63	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+63	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+64	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+64	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+65	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+65	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+66	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+66	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+67	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+67	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+68	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+68	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+69	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+69	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+70	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+70	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+71	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+71	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+72	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+72	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+73	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+73	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+74	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+74	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+75	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+75	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+76	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+76	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+77	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+77	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+78	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+78	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+89	assert.failed[insufficient.permission]	permission	t.c	61	3	returns without the permission to read `q[0..1)` it borrowed	t.c:59:this is the postcondition
+90	assert.failed[insufficient.permission]	permission	t.c	61	3	returns without the permission to read `q[0..1)` it borrowed	t.c:59:this is the postcondition
+91	assert.failed	permission	t.c	61	3	returns without the permission to read `q[0..1)` it borrowed	t.c:59:this is the postcondition
+92	assert.failed	permission	t.c	61	3	returns without the permission to read `q[0..1)` it borrowed	t.c:59:this is the postcondition
+93	assert.failed	permission	t.c	61	3	returns without the permission to read `q[0..1)` it borrowed	t.c:59:this is the postcondition
+94	assert.failed	permission	t.c	61	3	returns without the permission to read `q[0..1)` it borrowed	t.c:59:this is the postcondition
+95	assert.failed[insufficient.permission]	permission	t.c	61	3	returns without the permission to read `p[0..n)` it borrowed	t.c:59:this is the postcondition
+96	assert.failed[insufficient.permission]	permission	t.c	61	3	returns without the permission to read `p[0..n)` it borrowed	t.c:59:this is the postcondition
+97	assert.failed	permission	t.c	61	3	returns without the permission to read `p[0..n)` it borrowed	t.c:59:this is the postcondition
+98	assert.failed	permission	t.c	61	3	returns without the permission to read `p[0..n)` it borrowed	t.c:59:this is the postcondition
+99	assert.failed	permission	t.c	61	3	returns without the permission to read `p[0..n)` it borrowed	t.c:59:this is the postcondition
+100	assert.failed	permission	t.c	61	3	returns without the permission to read `p[0..n)` it borrowed	t.c:59:this is the postcondition
+102	assert.failed	missing-return	t.c	63	3	control may reach the end of `f` without returning a value
+113	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+114	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+115	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+116	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+117	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+118	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+119	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+120	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+121	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `f (well-formedness)`
+124	assert.failed	null-dereference	t.c	33	3	adds to `q`, which may be null
+125	assert.failed	out-of-bounds	t.c	33	3	forms `q + 1` before the start or beyond one past the end of the object `q` points into
+126	assert.failed	permission	t.c	20	3	in `lt100`: the contract of `f` reads `p[i]` without owning it	t.c:16:this is the operation in `lt100`
+127	assert.failed	permission	t.c	24	3	the contract of `f` reads `*(p - 1)` without owning it
+128	assert.failed	overflow	t.c	26	3	signed `int` addition may overflow

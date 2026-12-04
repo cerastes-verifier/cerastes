@@ -1,0 +1,95 @@
+32	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
+33	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
+34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
+35	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
+36	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
+37	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
+38	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
+39	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
+40	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
+41	postcondition.violated	postcondition	t.c	45	3	`sum_to` may return a value that its postcondition does not allow	t.c:25:this is the postcondition
+41	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to`
+42	termination.failed	termination	t.c	45	3	the measure of `sum_to` may not decrease at a recursive call, or may not be bounded below by zero
+45	termination.failed	termination	t.c	32	3	the measure of `sum_to` may not decrease at this call, or may not be bounded below by zero	t.c:27:this is the measure
+51	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep`
+52	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep`
+53	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep`
+54	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
+55	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
+56	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
+57	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
+58	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
+59	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
+60	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
+61	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
+62	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
+63	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
+64	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `keep`
+65	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep`
+65	postcondition.violated	internal	t.c	47	3	internal check: Silicon's own check of the postcondition of `keep`
+66	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
+66	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
+67	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
+67	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
+68	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
+68	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
+69	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
+69	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
+70	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
+70	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
+71	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
+71	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
+72	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
+72	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
+73	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
+73	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
+74	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
+74	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
+75	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `keep`
+75	postcondition.violated	internal	t.c	75	3	internal check: Silicon's own check of the postcondition of `keep`
+85	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to (well-formedness)`
+86	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to (well-formedness)`
+87	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to (well-formedness)`
+88	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to (well-formedness)`
+89	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to (well-formedness)`
+90	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `sum_to (well-formedness)`
+93	assert.failed	overflow	t.c	30	3	signed `int` subtraction may overflow
+94	assert.failed	permission	t.c	32	3	the body of `sum_to` calls `sum_to`, which reads memory, without owning it	t.c:9:this is the `reads` of `sum_to`
+95	assert.failed	internal	t.c	32	3	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+96	assert.failed	internal	t.c	32	3	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+97	assert.failed	precondition	t.c	32	3	the body of `sum_to` calls `sum_to`, whose `requires` may not hold	t.c:11:this is the `requires` of `sum_to`
+98	assert.failed	precondition	t.c	32	3	the body of `sum_to` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
+99	assert.failed	precondition	t.c	32	3	the body of `sum_to` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
+100	assert.failed	precondition	t.c	32	3	the body of `sum_to` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
+101	assert.failed	precondition	t.c	32	3	the body of `sum_to` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
+102	assert.failed	overflow	t.c	36	3	signed `int` subtraction may overflow
+103	assert.failed	permission	t.c	38	3	in `sum_to`: reads an element of a pointer, which its `requires` does not own
+104	assert.failed	overflow	t.c	44	3	signed `long` addition may overflow
+105	assert.failed	overflow	t.c	15	3	signed `long` multiplication may overflow
+106	assert.failed	overflow	t.c	22	3	signed `long` multiplication may overflow
+117	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
+118	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
+119	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
+120	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
+121	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
+122	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
+123	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
+124	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
+125	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `keep (well-formedness)`
+128	assert.failed	permission	t.c	59	3	the contract of `keep` calls `sum_to`, which reads memory, without owning it	t.c:9:this is the `reads` of `sum_to`
+129	assert.failed	internal	t.c	59	3	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+130	assert.failed	internal	t.c	59	3	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+131	assert.failed	precondition	t.c	59	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold	t.c:11:this is the `requires` of `sum_to`
+132	assert.failed	precondition	t.c	59	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
+133	assert.failed	precondition	t.c	59	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
+134	assert.failed	precondition	t.c	59	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
+135	assert.failed	precondition	t.c	59	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
+136	assert.failed	permission	t.c	66	3	the contract of `keep` calls `sum_to`, which reads memory, without owning it	t.c:9:this is the `reads` of `sum_to`
+137	assert.failed	internal	t.c	66	3	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+138	assert.failed	internal	t.c	66	3	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+139	assert.failed	precondition	t.c	66	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold	t.c:11:this is the `requires` of `sum_to`
+140	assert.failed	precondition	t.c	66	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
+141	assert.failed	precondition	t.c	66	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
+142	assert.failed	precondition	t.c	66	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
+143	assert.failed	precondition	t.c	66	3	the contract of `keep` calls `sum_to`, whose `requires` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	t.c:9:this is the `reads` of `sum_to`
+144	assert.failed	overflow	t.c	68	3	signed `long` addition may overflow

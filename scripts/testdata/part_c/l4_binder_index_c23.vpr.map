@@ -1,0 +1,318 @@
+30	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	15	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	15	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	15	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+32	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	15	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+32	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	15	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	15	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	15	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	15	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	15	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	15	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	15	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+40	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	13	5	internal check: well-formedness of the contract of `keep_below`
+40	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	13	5	internal check: Silicon's own check of the postcondition of `keep_below`
+51	call.precondition	internal	tests/memory/ptr_spec_loop_offset_forall.c	15	7	internal check: Silicon's own check of the allocation of `a`
+52	assert.failed	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	15	15	writes `a[0]`, whose index may be outside `a`
+53	assert.failed	overflow	tests/memory/ptr_spec_loop_offset_forall.c	15	15	negating the smallest value of `int` overflows
+55	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	15	15	writes `a[0]` without owning it: a callee may have kept its object
+58	assert.failed	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	15	19	writes `a[1]`, whose index may be outside `a`
+60	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	15	19	writes `a[1]` without owning it: a callee may have kept its object
+63	assert.failed	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	15	22	writes `a[2]`, whose index may be outside `a`
+65	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	15	22	writes `a[2]` without owning it: a callee may have kept its object
+68	assert.failed	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	15	25	writes `a[3]`, whose index may be outside `a`
+70	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	15	25	writes `a[3]` without owning it: a callee may have kept its object
+74	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	19	3	this loop begins without the permission to every element of `a`
+75	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	19	3	this loop begins without the permission to every element of `a`
+77	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	17	57	in `nonneg`: this loop invariant reads `a[i]`, which this loop does not hold	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+80	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	19	3	internal check: automatic range invariant of `i`
+80	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	19	3	internal check: automatic range invariant of `i`
+81	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+81	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+82	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+82	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+83	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+83	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+84	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+84	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+85	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+85	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+86	invariant.not.established	invariant-entry	tests/memory/ptr_spec_loop_offset_forall.c	17	3	this loop invariant may not hold on entry
+86	invariant.not.preserved	invariant-preserved	tests/memory/ptr_spec_loop_offset_forall.c	17	3	this loop invariant may not be preserved by an iteration
+87	invariant.not.established	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	17	68	this loop invariant forms `a + 1` before the start or beyond one past the end of `a`
+87	invariant.not.preserved	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	17	68	this loop invariant forms `a + 1` before the start or beyond one past the end of `a`
+88	invariant.not.established	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	17	57	in `nonneg`: this loop invariant reads `a[i]`, whose index may be outside `a`	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+88	invariant.not.preserved	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	17	57	in `nonneg`: this loop invariant reads `a[i]`, whose index may be outside `a`	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+89	invariant.not.established	uninitialized	tests/memory/ptr_spec_loop_offset_forall.c	17	57	in `nonneg`: this loop invariant reads `a[i]` before it is given a value	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+89	invariant.not.preserved	uninitialized	tests/memory/ptr_spec_loop_offset_forall.c	17	57	in `nonneg`: this loop invariant reads `a[i]` before it is given a value	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+90	invariant.not.established	invariant-entry	tests/memory/ptr_spec_loop_offset_forall.c	17	3	this loop invariant may not hold on entry
+90	invariant.not.preserved	invariant-preserved	tests/memory/ptr_spec_loop_offset_forall.c	17	3	this loop invariant may not be preserved by an iteration
+91	invariant.not.established	overflow	tests/memory/ptr_spec_loop_offset_forall.c	18	24	signed `int` subtraction may overflow
+91	invariant.not.preserved	overflow	tests/memory/ptr_spec_loop_offset_forall.c	18	24	signed `int` subtraction may overflow
+92	termination.failed	termination	tests/memory/ptr_spec_loop_offset_forall.c	18	3	the measure of this loop may not decrease, or may not be bounded below by zero
+94	assert.failed	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	20	10	writes `a[0]`, whose index may be outside `a`
+95	assert.failed	overflow	tests/memory/ptr_spec_loop_offset_forall.c	20	12	negating the smallest value of `int` overflows
+97	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	20	10	writes `a[0]` without owning it: a callee may have kept its object
+100	assert.failed	overflow	tests/memory/ptr_spec_loop_offset_forall.c	21	6	signed `int` addition may overflow
+102	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	22	3	an iteration of this loop ends without the permission to `a` that it began with
+103	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	22	3	an iteration of this loop ends without the permission to `a` that it began with
+104	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	22	3	an iteration of this loop ends without the permission to `a` that it began with
+105	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	17	57	in `nonneg`: this loop invariant reads `a[i]`, which this loop does not hold	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+107	assert.failed	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	23	11	reads `a[0]`, whose index may be outside `a`
+108	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	23	11	reads `a[0]` without owning it: a callee may have kept its object
+109	assert.failed	uninitialized	tests/memory/ptr_spec_loop_offset_forall.c	23	11	`a[0]` may be read here before it is given a value
+111	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_loop_offset_forall.c	23	3	the address of an element of `a` may still be in use when its lifetime ends
+112	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_loop_offset_forall.c	23	3	the address of an element of `a` may still be in use when its lifetime ends
+113	assert.failed	lifetime	tests/memory/ptr_spec_loop_offset_forall.c	23	3	the address of `a` may still be in use when its lifetime ends
+118	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_loop_offset_forall.c	24	1	the address of an element of `a` may still be in use when its lifetime ends
+119	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_loop_offset_forall.c	24	1	the address of an element of `a` may still be in use when its lifetime ends
+120	assert.failed	lifetime	tests/memory/ptr_spec_loop_offset_forall.c	24	1	the address of `a` may still be in use when its lifetime ends
+124	assert.failed	missing-return	tests/memory/ptr_spec_loop_offset_forall.c	24	1	control may reach the end of `keep_below` without returning a value
+130	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	26	5	internal check: well-formedness of the contract of `keep_addr`
+130	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	26	5	internal check: Silicon's own check of the postcondition of `keep_addr`
+140	call.precondition	internal	tests/memory/ptr_spec_loop_offset_forall.c	28	7	internal check: Silicon's own check of the allocation of `a`
+141	assert.failed	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	28	15	writes `a[0]`, whose index may be outside `a`
+142	assert.failed	overflow	tests/memory/ptr_spec_loop_offset_forall.c	28	15	negating the smallest value of `int` overflows
+144	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	28	15	writes `a[0]` without owning it: a callee may have kept its object
+147	assert.failed	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	28	19	writes `a[1]`, whose index may be outside `a`
+149	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	28	19	writes `a[1]` without owning it: a callee may have kept its object
+152	assert.failed	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	28	22	writes `a[2]`, whose index may be outside `a`
+154	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	28	22	writes `a[2]` without owning it: a callee may have kept its object
+157	assert.failed	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	28	25	writes `a[3]`, whose index may be outside `a`
+159	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	28	25	writes `a[3]` without owning it: a callee may have kept its object
+163	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	32	3	this loop begins without the permission to every element of `a`
+164	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	32	3	this loop begins without the permission to every element of `a`
+166	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	30	57	in `nonneg`: this loop invariant reads `a[i]`, which this loop does not hold	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+169	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	32	3	internal check: automatic range invariant of `i`
+169	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	32	3	internal check: automatic range invariant of `i`
+170	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	32	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+170	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	32	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+171	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	32	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+171	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	32	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+172	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	32	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+172	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	32	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	32	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	32	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+174	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	32	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+174	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	32	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+175	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	32	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+175	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	32	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+176	invariant.not.established	invariant-entry	tests/memory/ptr_spec_loop_offset_forall.c	30	3	this loop invariant may not hold on entry
+176	invariant.not.preserved	invariant-preserved	tests/memory/ptr_spec_loop_offset_forall.c	30	3	this loop invariant may not be preserved by an iteration
+177	invariant.not.established	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	30	68	forms `&a[1]` beyond one past the end of `a`
+177	invariant.not.preserved	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	30	68	forms `&a[1]` beyond one past the end of `a`
+178	invariant.not.established	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	30	57	in `nonneg`: this loop invariant reads `a[i]`, whose index may be outside `a`	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+178	invariant.not.preserved	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	30	57	in `nonneg`: this loop invariant reads `a[i]`, whose index may be outside `a`	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+179	invariant.not.established	uninitialized	tests/memory/ptr_spec_loop_offset_forall.c	30	57	in `nonneg`: this loop invariant reads `a[i]` before it is given a value	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+179	invariant.not.preserved	uninitialized	tests/memory/ptr_spec_loop_offset_forall.c	30	57	in `nonneg`: this loop invariant reads `a[i]` before it is given a value	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+180	invariant.not.established	invariant-entry	tests/memory/ptr_spec_loop_offset_forall.c	30	3	this loop invariant may not hold on entry
+180	invariant.not.preserved	invariant-preserved	tests/memory/ptr_spec_loop_offset_forall.c	30	3	this loop invariant may not be preserved by an iteration
+181	invariant.not.established	overflow	tests/memory/ptr_spec_loop_offset_forall.c	31	24	signed `int` subtraction may overflow
+181	invariant.not.preserved	overflow	tests/memory/ptr_spec_loop_offset_forall.c	31	24	signed `int` subtraction may overflow
+182	termination.failed	termination	tests/memory/ptr_spec_loop_offset_forall.c	31	3	the measure of this loop may not decrease, or may not be bounded below by zero
+184	assert.failed	overflow	tests/memory/ptr_spec_loop_offset_forall.c	33	6	signed `int` addition may overflow
+186	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	34	3	an iteration of this loop ends without the permission to `a` that it began with
+187	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	34	3	an iteration of this loop ends without the permission to `a` that it began with
+188	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	34	3	an iteration of this loop ends without the permission to `a` that it began with
+189	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	30	57	in `nonneg`: this loop invariant reads `a[i]`, which this loop does not hold	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+191	assert.failed	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	35	11	reads `a[0]`, whose index may be outside `a`
+192	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	35	11	reads `a[0]` without owning it: a callee may have kept its object
+193	assert.failed	uninitialized	tests/memory/ptr_spec_loop_offset_forall.c	35	11	`a[0]` may be read here before it is given a value
+195	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_loop_offset_forall.c	35	3	the address of an element of `a` may still be in use when its lifetime ends
+196	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_loop_offset_forall.c	35	3	the address of an element of `a` may still be in use when its lifetime ends
+197	assert.failed	lifetime	tests/memory/ptr_spec_loop_offset_forall.c	35	3	the address of `a` may still be in use when its lifetime ends
+202	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_loop_offset_forall.c	36	1	the address of an element of `a` may still be in use when its lifetime ends
+203	assert.failed[insufficient.permission]	lifetime	tests/memory/ptr_spec_loop_offset_forall.c	36	1	the address of an element of `a` may still be in use when its lifetime ends
+204	assert.failed	lifetime	tests/memory/ptr_spec_loop_offset_forall.c	36	1	the address of `a` may still be in use when its lifetime ends
+208	assert.failed	missing-return	tests/memory/ptr_spec_loop_offset_forall.c	36	1	control may reach the end of `keep_addr` without returning a value
+214	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	38	5	internal check: well-formedness of the contract of `keep_param`
+215	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	38	5	internal check: well-formedness of the contract of `keep_param`
+216	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	38	5	internal check: well-formedness of the contract of `keep_param`
+217	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	39	5	internal check: well-formedness of the contract of `keep_param`
+218	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	39	5	internal check: well-formedness of the contract of `keep_param`
+219	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	39	5	internal check: well-formedness of the contract of `keep_param`
+220	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	39	5	internal check: well-formedness of the contract of `keep_param`
+221	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	39	5	internal check: well-formedness of the contract of `keep_param`
+222	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	39	5	internal check: well-formedness of the contract of `keep_param`
+223	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	39	5	internal check: well-formedness of the contract of `keep_param`
+224	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	39	5	internal check: well-formedness of the contract of `keep_param`
+225	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	39	5	internal check: well-formedness of the contract of `keep_param`
+226	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	39	5	internal check: well-formedness of the contract of `keep_param`
+227	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	39	5	internal check: well-formedness of the contract of `keep_param`
+228	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	39	5	internal check: well-formedness of the contract of `keep_param`
+229	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	38	5	internal check: well-formedness of the contract of `keep_param`
+229	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	38	5	internal check: Silicon's own check of the postcondition of `keep_param`
+230	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: well-formedness of the contract of `keep_param`
+230	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: Silicon's own check of the postcondition of `keep_param`
+231	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: well-formedness of the contract of `keep_param`
+231	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: Silicon's own check of the postcondition of `keep_param`
+232	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: well-formedness of the contract of `keep_param`
+232	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: Silicon's own check of the postcondition of `keep_param`
+233	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: well-formedness of the contract of `keep_param`
+233	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: Silicon's own check of the postcondition of `keep_param`
+234	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: well-formedness of the contract of `keep_param`
+234	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: Silicon's own check of the postcondition of `keep_param`
+235	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: well-formedness of the contract of `keep_param`
+235	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: Silicon's own check of the postcondition of `keep_param`
+236	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: well-formedness of the contract of `keep_param`
+236	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: Silicon's own check of the postcondition of `keep_param`
+237	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: well-formedness of the contract of `keep_param`
+237	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: Silicon's own check of the postcondition of `keep_param`
+238	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: well-formedness of the contract of `keep_param`
+238	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	40	5	internal check: Silicon's own check of the postcondition of `keep_param`
+250	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	45	3	this loop begins without the permission to every element of `p[0..n)`
+251	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	45	3	this loop begins without the permission to every element of `p[0..n)`
+252	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	43	57	in `nonneg`: this loop invariant reads `a[i]`, which this loop does not hold	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+255	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	45	3	internal check: automatic range invariant of `i`
+255	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	45	3	internal check: automatic range invariant of `i`
+256	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	45	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+256	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	45	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+257	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	45	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+257	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	45	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+258	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	45	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+258	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	45	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+259	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	45	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+259	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	45	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+260	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	45	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+260	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	45	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+261	invariant.not.established	invariant-entry	tests/memory/ptr_spec_loop_offset_forall.c	43	3	this loop invariant may not hold on entry
+261	invariant.not.preserved	invariant-preserved	tests/memory/ptr_spec_loop_offset_forall.c	43	3	this loop invariant may not be preserved by an iteration
+262	invariant.not.established	null-dereference	tests/memory/ptr_spec_loop_offset_forall.c	43	68	this loop invariant adds to `p`, which may be null
+262	invariant.not.preserved	null-dereference	tests/memory/ptr_spec_loop_offset_forall.c	43	68	this loop invariant adds to `p`, which may be null
+263	invariant.not.established	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	43	68	this loop invariant forms `p + 1` before the start or beyond one past the end of the object `p` points into
+263	invariant.not.preserved	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	43	68	this loop invariant forms `p + 1` before the start or beyond one past the end of the object `p` points into
+264	invariant.not.established	overflow	tests/memory/ptr_spec_loop_offset_forall.c	43	75	signed `int` subtraction may overflow
+264	invariant.not.preserved	overflow	tests/memory/ptr_spec_loop_offset_forall.c	43	75	signed `int` subtraction may overflow
+265	invariant.not.established	uninitialized	tests/memory/ptr_spec_loop_offset_forall.c	43	57	in `nonneg`: this loop invariant reads `a[i]` before it is given a value	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+265	invariant.not.preserved	uninitialized	tests/memory/ptr_spec_loop_offset_forall.c	43	57	in `nonneg`: this loop invariant reads `a[i]` before it is given a value	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+266	invariant.not.established	invariant-entry	tests/memory/ptr_spec_loop_offset_forall.c	43	3	this loop invariant may not hold on entry
+266	invariant.not.preserved	invariant-preserved	tests/memory/ptr_spec_loop_offset_forall.c	43	3	this loop invariant may not be preserved by an iteration
+267	invariant.not.established	overflow	tests/memory/ptr_spec_loop_offset_forall.c	44	24	signed `int` subtraction may overflow
+267	invariant.not.preserved	overflow	tests/memory/ptr_spec_loop_offset_forall.c	44	24	signed `int` subtraction may overflow
+268	termination.failed	termination	tests/memory/ptr_spec_loop_offset_forall.c	44	3	the measure of this loop may not decrease, or may not be bounded below by zero
+270	assert.failed	null-dereference	tests/memory/ptr_spec_loop_offset_forall.c	46	10	dereferences `p`, which may be null
+271	assert.failed	lifetime	tests/memory/ptr_spec_loop_offset_forall.c	46	10	uses `p` after the object it points to may have ended
+272	assert.failed	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	46	10	writes `p[0]` outside the object `p` points into
+273	assert.failed	overflow	tests/memory/ptr_spec_loop_offset_forall.c	46	12	negating the smallest value of `int` overflows
+275	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	46	10	writes `p[0]` without owning it: the object it points to may have ended
+278	assert.failed	overflow	tests/memory/ptr_spec_loop_offset_forall.c	47	6	signed `int` addition may overflow
+280	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	48	3	an iteration of this loop ends without the permission to `p[0..n)` that it began with
+281	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	48	3	an iteration of this loop ends without the permission to `p[0..n)` that it began with
+282	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	48	3	an iteration of this loop ends without the permission to `p[0..n)` that it began with
+283	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	43	57	in `nonneg`: this loop invariant reads `a[i]`, which this loop does not hold	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+286	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	49	3	returns without owning `p[0..n)`, which its contract promises	tests/memory/ptr_spec_loop_offset_forall.c:40:this is the postcondition
+287	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	49	3	returns without owning `p[0..n)`, which its contract promises	tests/memory/ptr_spec_loop_offset_forall.c:40:this is the postcondition
+288	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	49	3	returns without owning `p[0..n)`, which its contract promises	tests/memory/ptr_spec_loop_offset_forall.c:40:this is the postcondition
+289	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	49	3	returns without owning `p[0..n)`, which its contract promises	tests/memory/ptr_spec_loop_offset_forall.c:40:this is the postcondition
+290	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	49	3	returns without owning `p[0..n)`, which its contract promises	tests/memory/ptr_spec_loop_offset_forall.c:40:this is the postcondition
+291	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	49	3	returns without owning `p[0..n)`, which its contract promises	tests/memory/ptr_spec_loop_offset_forall.c:40:this is the postcondition
+293	assert.failed	missing-return	tests/memory/ptr_spec_loop_offset_forall.c	50	1	control may reach the end of `keep_param` without returning a value
+299	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	52	5	internal check: well-formedness of the contract of `two_offsets`
+300	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	52	5	internal check: well-formedness of the contract of `two_offsets`
+301	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	52	5	internal check: well-formedness of the contract of `two_offsets`
+302	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	53	5	internal check: well-formedness of the contract of `two_offsets`
+303	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	53	5	internal check: well-formedness of the contract of `two_offsets`
+304	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	53	5	internal check: well-formedness of the contract of `two_offsets`
+305	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	53	5	internal check: well-formedness of the contract of `two_offsets`
+306	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	53	5	internal check: well-formedness of the contract of `two_offsets`
+307	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	53	5	internal check: well-formedness of the contract of `two_offsets`
+308	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	53	5	internal check: well-formedness of the contract of `two_offsets`
+309	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	53	5	internal check: well-formedness of the contract of `two_offsets`
+310	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	53	5	internal check: well-formedness of the contract of `two_offsets`
+311	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	53	5	internal check: well-formedness of the contract of `two_offsets`
+312	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	53	5	internal check: well-formedness of the contract of `two_offsets`
+313	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	53	5	internal check: well-formedness of the contract of `two_offsets`
+314	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	53	5	internal check: well-formedness of the contract of `two_offsets`
+315	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	52	5	internal check: well-formedness of the contract of `two_offsets`
+315	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	52	5	internal check: Silicon's own check of the postcondition of `two_offsets`
+316	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: well-formedness of the contract of `two_offsets`
+316	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: Silicon's own check of the postcondition of `two_offsets`
+317	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: well-formedness of the contract of `two_offsets`
+317	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: Silicon's own check of the postcondition of `two_offsets`
+318	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: well-formedness of the contract of `two_offsets`
+318	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: Silicon's own check of the postcondition of `two_offsets`
+319	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: well-formedness of the contract of `two_offsets`
+319	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: Silicon's own check of the postcondition of `two_offsets`
+320	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: well-formedness of the contract of `two_offsets`
+320	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: Silicon's own check of the postcondition of `two_offsets`
+321	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: well-formedness of the contract of `two_offsets`
+321	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: Silicon's own check of the postcondition of `two_offsets`
+322	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: well-formedness of the contract of `two_offsets`
+322	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: Silicon's own check of the postcondition of `two_offsets`
+323	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: well-formedness of the contract of `two_offsets`
+323	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: Silicon's own check of the postcondition of `two_offsets`
+324	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: well-formedness of the contract of `two_offsets`
+324	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: Silicon's own check of the postcondition of `two_offsets`
+325	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: well-formedness of the contract of `two_offsets`
+325	postcondition.violated	internal	tests/memory/ptr_spec_loop_offset_forall.c	54	5	internal check: Silicon's own check of the postcondition of `two_offsets`
+336	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	59	3	this loop begins without the permission to every element of `p[1..1 + n)`
+337	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	59	3	this loop begins without the permission to every element of `p[1..1 + n)`
+338	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	57	57	in `nonneg`: this loop invariant reads `a[i]`, which this loop does not hold	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+339	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	57	94	in `nonneg`: this loop invariant reads `a[i]`, which this loop does not hold	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+342	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	59	3	internal check: automatic range invariant of `i`
+342	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	59	3	internal check: automatic range invariant of `i`
+343	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	59	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+343	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	59	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+344	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	59	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+344	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	59	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+345	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	59	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+345	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	59	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+346	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	59	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+346	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	59	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+347	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	59	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+347	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	59	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+348	invariant.not.established	internal	tests/memory/ptr_spec_loop_offset_forall.c	59	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+348	invariant.not.preserved	internal	tests/memory/ptr_spec_loop_offset_forall.c	59	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+349	invariant.not.established	invariant-entry	tests/memory/ptr_spec_loop_offset_forall.c	57	3	this loop invariant may not hold on entry
+349	invariant.not.preserved	invariant-preserved	tests/memory/ptr_spec_loop_offset_forall.c	57	3	this loop invariant may not be preserved by an iteration
+350	invariant.not.established	null-dereference	tests/memory/ptr_spec_loop_offset_forall.c	57	68	this loop invariant adds to `p`, which may be null
+350	invariant.not.preserved	null-dereference	tests/memory/ptr_spec_loop_offset_forall.c	57	68	this loop invariant adds to `p`, which may be null
+351	invariant.not.established	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	57	68	this loop invariant forms `p + 1` before the start or beyond one past the end of the object `p` points into
+351	invariant.not.preserved	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	57	68	this loop invariant forms `p + 1` before the start or beyond one past the end of the object `p` points into
+352	invariant.not.established	uninitialized	tests/memory/ptr_spec_loop_offset_forall.c	57	57	in `nonneg`: this loop invariant reads `a[i]` before it is given a value	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+352	invariant.not.preserved	uninitialized	tests/memory/ptr_spec_loop_offset_forall.c	57	57	in `nonneg`: this loop invariant reads `a[i]` before it is given a value	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+353	invariant.not.established	invariant-entry	tests/memory/ptr_spec_loop_offset_forall.c	57	3	this loop invariant may not hold on entry
+353	invariant.not.preserved	invariant-preserved	tests/memory/ptr_spec_loop_offset_forall.c	57	3	this loop invariant may not be preserved by an iteration
+354	invariant.not.established	null-dereference	tests/memory/ptr_spec_loop_offset_forall.c	57	105	this loop invariant adds to `p`, which may be null
+354	invariant.not.preserved	null-dereference	tests/memory/ptr_spec_loop_offset_forall.c	57	105	this loop invariant adds to `p`, which may be null
+355	invariant.not.established	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	57	105	this loop invariant forms `p + 2` before the start or beyond one past the end of the object `p` points into
+355	invariant.not.preserved	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	57	105	this loop invariant forms `p + 2` before the start or beyond one past the end of the object `p` points into
+356	invariant.not.established	overflow	tests/memory/ptr_spec_loop_offset_forall.c	57	112	signed `int` subtraction may overflow
+356	invariant.not.preserved	overflow	tests/memory/ptr_spec_loop_offset_forall.c	57	112	signed `int` subtraction may overflow
+357	invariant.not.established	uninitialized	tests/memory/ptr_spec_loop_offset_forall.c	57	94	in `nonneg`: this loop invariant reads `a[i]` before it is given a value	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+357	invariant.not.preserved	uninitialized	tests/memory/ptr_spec_loop_offset_forall.c	57	94	in `nonneg`: this loop invariant reads `a[i]` before it is given a value	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+358	invariant.not.established	invariant-entry	tests/memory/ptr_spec_loop_offset_forall.c	57	3	this loop invariant may not hold on entry
+358	invariant.not.preserved	invariant-preserved	tests/memory/ptr_spec_loop_offset_forall.c	57	3	this loop invariant may not be preserved by an iteration
+359	invariant.not.established	overflow	tests/memory/ptr_spec_loop_offset_forall.c	58	24	signed `int` subtraction may overflow
+359	invariant.not.preserved	overflow	tests/memory/ptr_spec_loop_offset_forall.c	58	24	signed `int` subtraction may overflow
+360	termination.failed	termination	tests/memory/ptr_spec_loop_offset_forall.c	58	3	the measure of this loop may not decrease, or may not be bounded below by zero
+362	assert.failed	overflow	tests/memory/ptr_spec_loop_offset_forall.c	60	6	signed `int` addition may overflow
+364	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	61	3	an iteration of this loop ends without the permission to `p[1..1 + n)` that it began with
+365	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	61	3	an iteration of this loop ends without the permission to `p[1..1 + n)` that it began with
+366	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	61	3	an iteration of this loop ends without the permission to `p[1..1 + n)` that it began with
+367	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	57	57	in `nonneg`: this loop invariant reads `a[i]`, which this loop does not hold	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+368	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	57	94	in `nonneg`: this loop invariant reads `a[i]`, which this loop does not hold	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+370	assert.failed	lifetime	tests/memory/ptr_spec_loop_offset_forall.c	62	9	uses `p` after the object it points to may have ended
+372	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	63	3	returns without the permission to read `p[1..1 + n)` it borrowed	tests/memory/ptr_spec_loop_offset_forall.c:54:this is the postcondition
+373	assert.failed[insufficient.permission]	permission	tests/memory/ptr_spec_loop_offset_forall.c	63	3	returns without the permission to read `p[1..1 + n)` it borrowed	tests/memory/ptr_spec_loop_offset_forall.c:54:this is the postcondition
+374	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	63	3	returns without the permission to read `p[1..1 + n)` it borrowed	tests/memory/ptr_spec_loop_offset_forall.c:54:this is the postcondition
+375	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	63	3	returns without the permission to read `p[1..1 + n)` it borrowed	tests/memory/ptr_spec_loop_offset_forall.c:54:this is the postcondition
+376	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	63	3	returns without the permission to read `p[1..1 + n)` it borrowed	tests/memory/ptr_spec_loop_offset_forall.c:54:this is the postcondition
+377	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	63	3	returns without the permission to read `p[1..1 + n)` it borrowed	tests/memory/ptr_spec_loop_offset_forall.c:54:this is the postcondition
+379	assert.failed	missing-return	tests/memory/ptr_spec_loop_offset_forall.c	64	1	control may reach the end of `two_offsets` without returning a value
+390	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	38	5	internal check: well-formedness of the contract of `keep_param (well-formedness)`
+391	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	38	5	internal check: well-formedness of the contract of `keep_param (well-formedness)`
+392	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	38	5	internal check: well-formedness of the contract of `keep_param (well-formedness)`
+393	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	38	5	internal check: well-formedness of the contract of `keep_param (well-formedness)`
+394	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	38	5	internal check: well-formedness of the contract of `keep_param (well-formedness)`
+397	assert.failed	null-dereference	tests/memory/ptr_spec_loop_offset_forall.c	39	100	adds to `p`, which may be null
+398	assert.failed	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	39	100	forms `p + 1` before the start or beyond one past the end of the object `p` points into
+399	assert.failed	overflow	tests/memory/ptr_spec_loop_offset_forall.c	39	107	signed `int` subtraction may overflow
+400	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	39	89	in `nonneg`: the contract of `keep_param` reads `a[i]` without owning it	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`
+410	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	52	5	internal check: well-formedness of the contract of `two_offsets (well-formedness)`
+411	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	52	5	internal check: well-formedness of the contract of `two_offsets (well-formedness)`
+412	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	52	5	internal check: well-formedness of the contract of `two_offsets (well-formedness)`
+413	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	52	5	internal check: well-formedness of the contract of `two_offsets (well-formedness)`
+414	not.wellformed	internal	tests/memory/ptr_spec_loop_offset_forall.c	52	5	internal check: well-formedness of the contract of `two_offsets (well-formedness)`
+417	assert.failed	null-dereference	tests/memory/ptr_spec_loop_offset_forall.c	53	105	adds to `p`, which may be null
+418	assert.failed	out-of-bounds	tests/memory/ptr_spec_loop_offset_forall.c	53	105	forms `p + 1` before the start or beyond one past the end of the object `p` points into
+419	assert.failed	permission	tests/memory/ptr_spec_loop_offset_forall.c	53	94	in `nonneg`: the contract of `two_offsets` reads `a[i]` without owning it	tests/memory/ptr_spec_loop_offset_forall.c:10:this is the operation in `nonneg`

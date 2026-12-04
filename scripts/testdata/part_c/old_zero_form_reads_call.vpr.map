@@ -1,0 +1,92 @@
+31	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+31	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+32	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: well-formedness of the trusted contract of program_start for `g`
+32	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
+33	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: well-formedness of the trusted contract of program_start for `g`
+33	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
+34	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: well-formedness of the trusted contract of program_start for `g`
+34	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
+35	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	20	internal check: well-formedness of the trusted contract of program_start for `g`
+35	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	20	internal check: Silicon's own check of the trusted contract of program_start for `g`
+36	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	23	internal check: well-formedness of the trusted contract of program_start for `g`
+36	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for `g`
+37	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	26	internal check: well-formedness of the trusted contract of program_start for `g`
+37	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	26	internal check: Silicon's own check of the trusted contract of program_start for `g`
+38	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	29	internal check: well-formedness of the trusted contract of program_start for `g`
+38	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	29	internal check: Silicon's own check of the trusted contract of program_start for `g`
+39	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: well-formedness of the trusted contract of program_start for `g`
+39	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	9	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
+44	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek`
+45	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek`
+46	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek`
+47	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek`
+48	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
+49	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
+50	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
+51	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
+52	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
+53	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
+54	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
+55	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
+56	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
+57	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	12	5	internal check: well-formedness of the contract of `peek`
+58	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek`
+58	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: Silicon's own check of the postcondition of `peek`
+59	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
+59	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
+60	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
+60	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
+61	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
+61	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
+62	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
+62	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
+63	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
+63	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
+64	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
+64	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
+65	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
+65	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
+66	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
+66	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
+67	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
+67	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
+68	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: well-formedness of the contract of `peek`
+68	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
+77	assert.failed	null-dereference	tests/memory/negative/global_array_range_call_past.c	16	11	dereferences `p`, which may be null
+78	assert.failed	lifetime	tests/memory/negative/global_array_range_call_past.c	16	11	uses `p` after the object it points to may have ended
+79	assert.failed	out-of-bounds	tests/memory/negative/global_array_range_call_past.c	16	11	reads `p[0]` outside the object `p` points into
+80	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	16	11	reads `p[0]` without owning it: the object it points to may have ended
+81	assert.failed	uninitialized	tests/memory/negative/global_array_range_call_past.c	16	11	`p[0]` may be read here before it is given a value
+83	assert.failed[insufficient.permission]	permission	tests/memory/negative/global_array_range_call_past.c	16	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/global_array_range_call_past.c:13:this is the postcondition
+84	assert.failed[insufficient.permission]	permission	tests/memory/negative/global_array_range_call_past.c	16	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/global_array_range_call_past.c:13:this is the postcondition
+85	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	16	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/global_array_range_call_past.c:13:this is the postcondition
+86	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	16	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/global_array_range_call_past.c:13:this is the postcondition
+87	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	16	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/global_array_range_call_past.c:13:this is the postcondition
+88	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	16	3	returns without the permission to read `p[0..n)` it borrowed	tests/memory/negative/global_array_range_call_past.c:13:this is the postcondition
+89	assert.failed	postcondition	tests/memory/negative/global_array_range_call_past.c	16	3	the postcondition of `peek` may not hold	tests/memory/negative/global_array_range_call_past.c:13:this is the postcondition
+91	assert.failed	missing-return	tests/memory/negative/global_array_range_call_past.c	17	1	control may reach the end of `peek` without returning a value
+97	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	19	5	internal check: well-formedness of the contract of `main`
+97	postcondition.violated	internal	tests/memory/negative/global_array_range_call_past.c	19	5	internal check: Silicon's own check of the postcondition of `main`
+105	call.precondition	internal	tests/memory/negative/global_array_range_call_past.c	19	5	internal check: Silicon's own check of the call of program_start
+107	assert.failed	out-of-bounds	tests/memory/negative/global_array_range_call_past.c	21	15	forms `&g[0]` beyond one past the end of `g`
+110	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
+111	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
+112	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
+114	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
+115	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
+116	assert.failed[insufficient.permission]	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
+117	assert.failed[insufficient.permission]	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
+118	assert.failed	uninitialized	tests/memory/negative/global_array_range_call_past.c	21	14	passes `g` to `peek`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+119	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
+120	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	21	14	calls `peek`, which needs to read `g[0..5)`, without the permission to read it
+121	assert.failed	precondition	tests/memory/negative/global_array_range_call_past.c	21	14	the precondition of `peek` may not hold	tests/memory/negative/global_array_range_call_past.c:12:this is the requirement of `peek`
+122	call.precondition	internal	tests/memory/negative/global_array_range_call_past.c	21	14	internal check: Silicon's own check of the precondition of `peek`
+123	assert.failed	overflow	tests/memory/negative/global_array_range_call_past.c	21	21	signed `int` subtraction may overflow
+126	assert.failed	missing-return	tests/memory/negative/global_array_range_call_past.c	22	1	control may reach the end of `main` without returning a value
+132	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+133	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+134	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+135	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+136	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+137	not.wellformed	internal	tests/memory/negative/global_array_range_call_past.c	11	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+140	assert.failed	permission	tests/memory/negative/global_array_range_call_past.c	13	61	the contract of `peek` reads `p[0]` without owning it

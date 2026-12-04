@@ -29,7 +29,7 @@ void define_arrays_rejected_until_part_b()
            f->body = k.blk({k.es(k.b.elem_addr(k.pv(f, 0), N(k, "1"), k.at()))});
            k.done(f);
        });
-    rc("arr_rej_elem_addr_in_atom", "the address of an array element in a contract",
+    rc("arr_rej_elem_addr_in_atom", "a permission atom of something other than a pointer parameter",
        [=](Kit& k)
        {
            // requires(owns(p[1]))

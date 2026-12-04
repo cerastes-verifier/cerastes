@@ -1563,6 +1563,7 @@ void define_quantifier_loops();
 #include "selftest_cases40.inc"
 #include "selftest_cases41.inc"
 #include "selftest_cases42.inc"
+#include "selftest_cases43.inc"
 
 namespace {
 
@@ -1667,8 +1668,14 @@ bool run_lowering_case(const Case& c, const std::string& dir, std::string& probl
     }
     cerastes::viper::Emitted first {cerastes::viper::emit(lr.program)};
     const std::vector<MapRow> rows {parse_map(first.map)};
+    // mutation testing (record 0065 Part C): with CERASTES_SELFTEST_SKIP_TEXT the emitted text is not checked, so that the case is written and Silicon gives the verdict of a mutant
     for (const auto& check : k.text_checks)
     {
+        const char* skip {std::getenv("CERASTES_SELFTEST_SKIP_TEXT")};
+        if (skip != nullptr && *skip != '\0')
+        {
+            break;
+        }
         if (const std::string why {check(first.vpr)}; !why.empty())
         {
             problem = "the emitted Viper: " + why;
@@ -1953,6 +1960,19 @@ int main(int argc, char** argv)
     define_e2a_cases();
     define_e2b_cases();
     define_e2x_cases();
+    define_e2c0_check_cases();
+    define_e2c0b_cases();
+    define_e2c1_cases();
+    define_e2c3b1_cases();
+    define_e2c3r_cases();
+    define_e2c3b2_cases();
+    define_e2c3g1_cases();
+    define_e2c3b3_cases();
+    define_e2c3b4_cases();
+    define_e2c4_cases();
+    define_e2c4b_cases();
+    define_e2cb_cases();
+    define_e2cf_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {
@@ -2042,11 +2062,16 @@ int main(int argc, char** argv)
         const std::vector<Diag>& other {r.where == Reject::Where::Lower ? lr.errors : lr.rejections};
         if (!ok || !other.empty())
         {
+            // every message, so that a case that reaches a later site than it names shows which
+            std::string all {got.empty() ? "(none)" : ""};
+            for (const Diag& x : got)
+            {
+                all += (all.empty() ? "" : " || ") + x.reason;
+            }
             std::fprintf(stderr, "FAIL (%s) %s: expected a %s containing \"%s\", got %zu: %s%s\n",
                          r.where == Reject::Where::Lower ? "lowering rejection" : "lowering hook", r.name.c_str(),
                          r.where == Reject::Where::Lower ? "rejection" : "internal error", r.must_contain.c_str(),
-                         got.size(), got.empty() ? "(none)" : got[0U].reason.c_str(),
-                         other.empty() ? "" : " (and the other kind too)");
+                         got.size(), all.c_str(), other.empty() ? "" : " (and the other kind too)");
             ++bad;
         }
     }
@@ -2054,7 +2079,14 @@ int main(int argc, char** argv)
     bad += check_leaf_paths();
     bad += check_value_cells();
     bad += check_pointer_update_assigned_params();
-    std::printf("cerastes-vir-selftest: %zu lowering cases written to %s, %zu rejection cases checked, %d problems\n",
-                lowering_cases().size(), dir.c_str(), reject_cases().size(), bad);
-    return bad == 0 ? 0 : 1;
+    bad += check_range_offsets();
+    // audit round C-b, F3: a run with the emitted-text checks skipped is a mutation run, never a pass
+    const char* skipped {std::getenv("CERASTES_SELFTEST_SKIP_TEXT")};
+    const bool text_skipped {skipped != nullptr && *skipped != '\0'};
+    std::printf("cerastes-vir-selftest: %zu lowering cases written to %s, %zu rejection cases checked, %d problems%s\n",
+                lowering_cases().size(), dir.c_str(), reject_cases().size(), bad,
+                text_skipped
+                    ? "; THE TEXT CHECKS WERE SKIPPED (CERASTES_SELFTEST_SKIP_TEXT is set): this run is NOT a pass"
+                    : "");
+    return bad == 0 && !text_skipped ? 0 : 1;
 }

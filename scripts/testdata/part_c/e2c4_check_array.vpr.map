@@ -1,0 +1,29 @@
+32	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+36	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+36	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+37	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+37	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+49	call.precondition	internal	t.c	2	3	internal check: Silicon's own check of the allocation of `a`
+50	assert.failed	out-of-bounds	t.c	8	3	writes `a[0]`, whose index may be outside `a`
+52	assert.failed	permission	t.c	8	3	writes `a[0]` without owning it: a callee may have kept its object
+55	assert.failed	out-of-bounds	t.c	13	3	writes `a[1]`, whose index may be outside `a`
+57	assert.failed	permission	t.c	13	3	writes `a[1]` without owning it: a callee may have kept its object
+60	assert.failed	out-of-bounds	t.c	18	3	writes `a[2]`, whose index may be outside `a`
+62	assert.failed	permission	t.c	18	3	writes `a[2]` without owning it: a callee may have kept its object
+65	assert.failed	out-of-bounds	t.c	23	3	writes `a[3]`, whose index may be outside `a`
+67	assert.failed	permission	t.c	23	3	writes `a[3]` without owning it: a callee may have kept its object
+70	assert.failed	out-of-bounds	t.c	26	3	forms `a + 1` before the start or beyond one past the end of `a`
+71	assert.failed	out-of-bounds	t.c	41	3	in `nonneg`: reads `(a + 1)[i]`, whose index may be outside `a`	t.c:37:this is the operation in `nonneg`
+72	assert.failed[insufficient.permission]	permission	t.c	41	3	in `nonneg`: reads `(a + 1)[i]` without owning it: a callee may have kept its object	t.c:37:this is the operation in `nonneg`
+73	assert.failed[insufficient.permission]	permission	t.c	41	3	in `nonneg`: reads `(a + 1)[i]` without owning it: a callee may have kept its object	t.c:37:this is the operation in `nonneg`
+74	assert.failed	uninitialized	t.c	41	3	in `nonneg`: `(a + 1)[i]` may be read here before it is given a value	t.c:37:this is the operation in `nonneg`
+75	assert.failed	check	t.c	42	3	this `check` may not hold
+76	assert.failed[insufficient.permission]	lifetime	t.c	44	3	the address of an element of `a` may still be in use when its lifetime ends
+77	assert.failed[insufficient.permission]	lifetime	t.c	44	3	the address of an element of `a` may still be in use when its lifetime ends
+78	assert.failed	lifetime	t.c	44	3	the address of `a` may still be in use when its lifetime ends

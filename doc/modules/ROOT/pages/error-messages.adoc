@@ -218,6 +218,8 @@ Signed overflow is undefined behaviour in C and pass:[C++], so cerastes treats i
 
 In the body of a pure function that `cerastes verify` reads, an operation that may overflow is reported in the function, at the operation. Where a contract uses the result of a call of a pure function, it knows that result only through the callee's `ensures` and the range of the result's type: a tighter bound the contract needs belongs in the `ensures`.
 
+The difference of two pointers is checked the same way (the message says that the difference `q - p` may not fit in `long`). It fits whenever something bounds the two pointers, such as a range that holds both; an ordering alone (`+p <= q+`) does not bound it, because cerastes does not yet know how long an object can be (xref:memory.adoc#pointer-arithmetic-in-annotations[Memory and ownership]). In a contract, a loop invariant and a `check`, a difference compared directly with a signed integer (`q - p == k`) is not checked for this.
+
 [source,cpp]
 ----
 include::example$error-messages/overflow_error.cpp[tag=source]
@@ -761,7 +763,15 @@ the number of elements. It is reported at the subscript. Pointer arithmetic is
 checked the same way: `p + i` and `p - i` must stay inside the object `p` points
 into or one past its end ("forms `p + i` before the start or beyond one past the end of
 the object `p` points into"), and `*(p + i)` is `p[i]`
-(xref:memory.adoc#pointer-arithmetic[Pointer arithmetic]). `&a[n]` for an array
+(xref:memory.adoc#pointer-arithmetic[Pointer arithmetic]). A contract, a loop
+invariant or a `CERASTES_CHECK` that forms `p + i` owes the same where it is
+written and is reported at its own line: at the `requires` or `ensures` whose
+earlier clauses do not keep `p + i` inside the object ("forms `p + i` before the
+start or beyond one past the end of the object `p` points into"), or at the loop
+("this loop invariant forms `p + m` before the start or beyond one past the end
+of the object `p` points into")
+(xref:memory.adoc#pointer-arithmetic-in-annotations[In contracts, loop
+invariants and checks]). `&a[n]` for an array
 of `n` elements is a pointer one past the end: C lets a program form it and
 compare it, never read or write through it (reading through such a pointer is
 reported as `permission`: no element is there). The message names an element
@@ -814,7 +824,14 @@ include::example$error-messages/out_of_bounds_fixed.c[tag=source]
 them one past the end of its object; or `<`, `+<=+`, `>`, `>=` or `p - q` uses two
 pointers that may point into different objects. It is reported at the operator.
 (In a contract, `==` and `!=` of pointers mean "the same object and place", and
-are never reported.)
+are never reported.) In a contract, a loop invariant and a `CERASTES_CHECK`, an
+ordering (`p < q`) is a statement that includes "the same object", and is never
+reported either; a difference `q - p` there is reported, at the annotation,
+where the clauses before it do not say that the two point into one object
+("subtracts `p` from `q`, which may not point into one object": write the
+ordering first, `p <= q && q - p == k`;
+xref:memory.adoc#pointer-arithmetic-in-annotations[In contracts, loop
+invariants and checks]).
 
 C allows a pointer one past the end of an object, and leaves open whether it
 compares equal to a pointer to another object that happens to follow it in

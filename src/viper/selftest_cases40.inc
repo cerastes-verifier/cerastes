@@ -20,21 +20,15 @@ void define_e2a_form_cases()
         const Expr* i {N(k, idx_value)};
         return idx_text[0] != '\0' ? k.b.text(i, idx_text) : i;
     };
-    // void f(int *p, int *q) requires(<p form idx> == q) {}   the form in a contract
-    auto in_requires = [=](Kit& k, ElemForm fm, const char* idx_value, const char* idx_text)
+    // void f(int *p, int *q) requires(owns_range(p, (<p form idx> == q) ? 1 : 0)) {}   the form inside a contract's count (refused: record 0065 item 7, question 515)
+    auto in_count = [=](Kit& k, ElemForm fm, const char* idx_value, const char* idx_text)
     {
         Function* f {k.fn("f", k.vd, {{"p", PI(k)}, {"q", PI(k)}})};
         const Expr* p {k.b.text(k.F(f, 0), "p")};
-        k.req(f, k.eq(k.b.elem_addr(p, index_with(k, idx_value, idx_text), k.at(), fm), k.F(f, 1)));
+        const Expr* ea {k.b.elem_addr(p, index_with(k, idx_value, idx_text), k.at(), fm)};
+        const Expr* count {k.cond(k.eq(ea, k.F(f, 1)), N(k, "1"), N(k, "0"))};
+        k.req(f, k.b.range_atom(AtomKind::OwnsRange, k.F(f, 0), count, 0, k.at()));
         f->body = k.blk({});
-        k.done(f);
-    };
-    // void f(int *p, int *q) { check(<p form idx> == q); }   the form in a `check`
-    auto in_check = [=](Kit& k, ElemForm fm, const char* idx_value, const char* idx_text)
-    {
-        Function* f {k.fn("f", k.vd, {{"p", PI(k)}, {"q", PI(k)}})};
-        const Expr* ea {k.b.elem_addr(k.pn(f->param_var(0)), index_with(k, idx_value, idx_text), k.at(), fm)};
-        f->body = k.blk({k.chk(k.eq(ea, k.pn(f->param_var(1))))});
         k.done(f);
     };
     // `p - q` in a function body, with the pointer types and the result type as given
@@ -54,79 +48,16 @@ void define_e2a_form_cases()
         k.done(f);
     };
     // ---- annotations refuse the new forms (check_program), quoting the Builder's spelling; lowering would otherwise read them as a subscript ----
-    rc("e2a_a2_add_in_requires_refused", "the address `p + 1` of an array element in an annotation is not accepted yet",
+    // (the spelling pins of Part A, re-pointed by Part C: the forms are accepted in a `check` now, so the Builder's spelling is read from the refusal of the form inside a contract's count)
+    rc("e2a_a1_add_spelling_name", "the address `p + n` in the count",
        [=](Kit& k)
        {
-           in_requires(k, ElemForm::Add, "1", "");
+           in_count(k, ElemForm::Add, "1", "n");
        });
-    rc("e2a_a2_sub_in_check_refused", "the address `p - 2` of an array element in an annotation is not accepted yet",
+    rc("e2a_a1_sub_spelling_compound", "the address `p - (n - 1)` in the count",
        [=](Kit& k)
        {
-           in_check(k, ElemForm::Sub, "2", "");
-       });
-    rc("e2a_a1_add_spelling_name", "the address `p + n` of an array element",
-       [=](Kit& k)
-       {
-           in_check(k, ElemForm::Add, "1", "n");
-       });
-    rc("e2a_a1_sub_spelling_compound", "the address `p - (n - 1)` of an array element",
-       [=](Kit& k)
-       {
-           in_check(k, ElemForm::Sub, "1", "n - 1");
-       });
-    rc("e2a_a2_add_in_invariant_refused",
-       "the address `p + 1` of an array element in an annotation is not accepted yet",
-       [=](Kit& k)
-       {
-           Function* f {k.fn("f", k.vd, {{"p", PI(k)}, {"q", PI(k)}})};
-           Var* i {k.local(f, "i", k.i32)};
-           const Expr* ea {k.b.elem_addr(k.pn(f->param_var(0)), N(k, "1"), k.at(), ElemForm::Add)};
-           f->body = k.blk({k.decl(i, N(k, "0")),
-                            k.whl(k.lt(k.v(i), N(k, "2")), {k.cl(k.eq(ea, k.pn(f->param_var(1))))},
-                                  {k.cl(k.sub(N(k, "2"), k.v(i)))}, k.blk({k.asg(i, k.add(k.v(i), N(k, "1")))}))});
-           k.done(f);
-       });
-    rc("e2a_a2_diff_in_requires_refused", "a pointer difference `p - q` in an annotation is not accepted yet",
-       [=](Kit& k)
-       {
-           Function* f {k.fn("f", k.vd, {{"p", PI(k)}, {"q", PI(k)}})};
-           k.req(f, k.eq(k.b.ptr_diff(k.b.text(k.F(f, 0), "p"), k.b.text(k.F(f, 1), "q"), k.i64, k.at()),
-                         k.num(k.i64, "1")));
-           f->body = k.blk({});
-           k.done(f);
-       });
-    rc("e2a_a2_order_in_check_refused", "an ordering of pointers in an annotation is not accepted yet",
-       [=](Kit& k)
-       {
-           Function* f {k.fn("f", k.vd, {{"p", PI(k)}, {"q", PI(k)}})};
-           f->body = k.blk({k.chk(k.lt(k.pn(f->param_var(0)), k.pn(f->param_var(1))))});
-           k.done(f);
-       });
-    ru("e2a_a2_add_in_requires_reaches_lowering", "in an annotation reached lowering",
-       [=](Kit& k)
-       {
-           in_requires(k, ElemForm::Add, "1", "");
-       });
-    ru("e2a_a2_sub_in_requires_reaches_lowering", "in an annotation reached lowering",
-       [=](Kit& k)
-       {
-           in_requires(k, ElemForm::Sub, "1", "");
-       });
-    ru("e2a_a2_diff_in_requires_reaches_lowering", "pointer difference in an annotation reached lowering",
-       [=](Kit& k)
-       {
-           Function* f {k.fn("f", k.vd, {{"p", PI(k)}, {"q", PI(k)}})};
-           k.req(f, k.eq(k.b.ptr_diff(k.F(f, 0), k.F(f, 1), k.i64, k.at()), k.num(k.i64, "1")));
-           f->body = k.blk({});
-           k.done(f);
-       });
-    ru("e2a_a2_order_in_requires_reaches_lowering", "ordering of pointers in an annotation reached lowering",
-       [=](Kit& k)
-       {
-           Function* f {k.fn("f", k.vd, {{"p", PI(k)}, {"q", PI(k)}})};
-           k.req(f, k.lt(k.F(f, 0), k.F(f, 1)));
-           f->body = k.blk({});
-           k.done(f);
+           in_count(k, ElemForm::Sub, "1", "n - 1");
        });
     // ---- code accepts them: check_program takes the program and lowering says the rows are not built yet (sub-steps A3 and A4 replace these cases) ----
     // ---- the type rules (record 0065 items 2, 4 and 5) ----
@@ -208,7 +139,7 @@ void define_e2a_audit_cases()
     };
     const char* const refused {"in an annotation is not accepted yet"};
     // void f(int *p, int *q) requires(owns(*(p + 1)))     the form as the operand of an atom
-    rc("e2a_a2b_atom_on_sum_refused", refused,
+    rc("e2a_a2b_atom_on_sum_refused", "a permission atom of something other than a pointer parameter",
        [=](Kit& k)
        {
            Function* f {k.fn("f", k.vd, {{"p", PI(k)}, {"q", PI(k)}})};
@@ -217,7 +148,8 @@ void define_e2a_audit_cases()
            f->body = k.blk({});
            k.done(f);
        });
-    rc("e2a_a2b_range_atom_at_difference_refused", refused,
+    rc("e2a_a2b_range_atom_at_difference_refused",
+       "a range permission atom of something other than a pointer parameter",
        [=](Kit& k)
        {
            Function* f {k.fn("f", k.vd, {{"p", PI(k)}, {"n", k.i32}})};
@@ -226,21 +158,16 @@ void define_e2a_audit_cases()
            f->body = k.blk({});
            k.done(f);
        });
-    rc("e2a_a2b_ensures_refused", refused,
-       [=](Kit& k)
-       {
-           Function* f {k.fn("f", PI(k), {{"p", PI(k)}})};
-           k.ens(f, k.eq(k.R(f), k.b.elem_addr(k.b.text(k.F(f, 0), "p"), N(k, "1"), k.at(), ElemForm::Add)));
-           f->body = k.blk({k.ret(k.pn(f->param_var(0)))});
-           k.done(f);
-       });
-    // a read through the form in a contract: refused by check_program on the node, and lowering, handed the program, reports an internal error at the read
+    // a MEMBER of the element through the form in a contract (`(p + 1)->x`): the element read of a scalar `*(p + 1)` is built in a requires and an ensures (record 0065 items 3 and 7, Part C: the
+    // cases e2c3r_*), the read of a member of the element is not.  check_program refuses it on the node, and lowering, handed the program, reports an internal error at the read
     rc("e2a_a2b_read_through_sum_refused", refused,
        [=](Kit& k)
        {
-           Function* f {k.fn("f", k.vd, {{"p", PI(k)}})};
-           k.req(f, k.eq_c(k.deref(k.b.elem_addr(k.b.text(k.F(f, 0), "p"), N(k, "1"), k.at(), ElemForm::Add)), k.i32,
-                           "0"));
+           const Type st {k.st(k.strukt("P", {{"x", k.i32}, {"y", k.i32}}))};
+           Function* f {k.fn("f", k.vd, {{"p", k.ptr(st)}})};
+           k.req(f, k.eq_c(k.deref(k.b.member_addr(
+                               k.b.elem_addr(k.b.text(k.F(f, 0), "p"), N(k, "1"), k.at(), ElemForm::Add), 0, k.at())),
+                           k.i32, "0"));
            f->body = k.blk({});
            k.done(f);
        });
@@ -248,9 +175,11 @@ void define_e2a_audit_cases()
        "a read through `p + i` or `p - i` in an annotation reached lowering",
        [=](Kit& k)
        {
-           Function* f {k.fn("f", k.vd, {{"p", PI(k)}})};
-           k.req(f, k.eq_c(k.deref(k.b.elem_addr(k.b.text(k.F(f, 0), "p"), N(k, "1"), k.at(), ElemForm::Sub)), k.i32,
-                           "0"));
+           const Type st {k.st(k.strukt("P", {{"x", k.i32}, {"y", k.i32}}))};
+           Function* f {k.fn("f", k.vd, {{"p", k.ptr(st)}})};
+           k.req(f, k.eq_c(k.deref(k.b.member_addr(
+                               k.b.elem_addr(k.b.text(k.F(f, 0), "p"), N(k, "1"), k.at(), ElemForm::Sub), 0, k.at())),
+                           k.i32, "0"));
            f->body = k.blk({});
            k.done(f);
        });
@@ -971,7 +900,6 @@ void define_e2a_gap_cases()
     {
         return k.b.elem_addr(base, i, k.at());
     };
-    const char* const refused_text {"in an annotation is not accepted yet"};
     // ---- the Sequencer: `p - i` over a pointer base keeps no key; the lowering's path-precise row must report what the Sequencer would have refused ----
     // int a[3] = {0}; int *p = a + 1; int kk = <init_k>; int x = <read> + (*(p - 1) = 3);  returns the write, where the failure is reported
     using Read = std::function<const Expr*(Kit&, Var*, Var*)>;
@@ -1207,7 +1135,7 @@ void define_e2a_gap_cases()
        });
     // ---- a loop's derived base: the atoms of a contract name no difference (check_program refuses it), whatever the place under the atom ----
     // void f(int **pp) requires(owns(*(*pp - 1)))   the difference under a load
-    rc("e2a_a2c_atom_place_sub_under_load_refused", refused_text,
+    rc("e2a_a2c_atom_place_sub_under_load_refused", "over a base that is not a pointer parameter",
        [=](Kit& k)
        {
            Function* f {k.fn("f", k.vd, {{"pp", k.ptr(PI(k))}})};
@@ -1217,7 +1145,7 @@ void define_e2a_gap_cases()
            k.done(f);
        });
     // struct P { int x; int y; }; void f(struct P *p) requires(owns((p - 1)->y))   the difference under a member step
-    rc("e2a_a2c_atom_place_sub_under_member_refused", refused_text,
+    rc("e2a_a2c_atom_place_sub_under_member_refused", "in a contract other than the read of one of its members",
        [=](Kit& k)
        {
            StructType* S {k.strukt("P", {{"x", k.i32}, {"y", k.i32}})};

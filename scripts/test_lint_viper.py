@@ -19077,5 +19077,1635 @@ class PartXRowTests(unittest.TestCase):
         self.assertEqual(self.problems(swapped, mp_swapped), [], "the binding moved after its row")
 
 
+class PartCOffsetTests(unittest.TestCase):
+    """Record 0065 item 8 (Part C of M4.5e2: a range atom based at `p + k`), the lint's rules on the CALLEE's text (the callers', the loops' and the quantifiers' text does not exist yet).  The
+    fixtures are REAL output of the VIR self-test of refs/tmp/e2-il58 (scripts/testdata/part_c: `e2c3b1_owns_rw_ok` an `owns_range(p + k, n)` pair with a body; `e2c3b1_reads_ok` a `reads_range` pair
+    with its amount and its `f__wf`; `e2c3b1_element_atom_ok` an element atom (count 1); `e2c3b1_struct_rw_ok` a range over structures (leaf rows); `e2c3b1_return_guard_not_implied_fail` a guarded
+    requires; `e2c3b1_owns_partnerless_ok` a requires with no ensures).  The base lint (aeffe16c) refuses the 231 quantified rows of the 21 files of that output that hold an offset
+    (`range_atom_row_problem`: "the range does not start at `offset_of(X)`"); the three rules below admit them and nothing else.  P1, the second production in `range_atom_row_problem`: lower bound
+    `offset_of(X) + K`, upper bound `(offset_of(X) + K) + N`, K the very same text, an expression of parameters and constants that reads no heap, not zero (the Builder drops a zero offset: the zero
+    form's text has no `+ 0`), not a negative literal, not the bound variable; N a count that does not name it.  P2, the shape group: the same clause kind (and guard) holds `0 <= K`, `0 <= N`
+    and `((offset_of(X) + K) + N) <= len(block_of(X))`.  P3, the partners: where X has rows at an offset and both clause kinds hold rows of X, the (K, N) of one kind are the other's, and a permission
+    row's amount equals its partner's (guards are NOT compared: a requires under a guard against an unguarded ensures is the real text of `e2c3b1_return_guard_not_implied_fail`).  The zero form's
+    branch is untouched.  What the three rules do NOT read is pinned as `test_listed_admission_*` (S9 turns each into a refusal)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    FIXTURES = ("e2c3b1_owns_rw_ok", "e2c3b1_reads_ok", "e2c3b1_element_atom_ok", "e2c3b1_struct_rw_ok", "e2c3b1_return_guard_not_implied_fail", "e2c3b1_owns_partnerless_ok")
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def find(lines, kw, *needles, nth=0):
+        """The 1-based line of the `nth` clause or statement that starts with `kw ` and holds every needle."""
+        hits = [i + 1 for i, l in enumerate(lines) if l.strip().startswith(kw + " ") and all(n in l for n in needles)]
+        return hits[nth]
+
+    @staticmethod
+    def edited(lines, n, old, new):
+        out = list(lines)
+        assert old in out[n - 1], (n, old, out[n - 1])
+        out[n - 1] = out[n - 1].replace(old, new, 1)
+        return out
+
+    @staticmethod
+    def dropped(lines, mp, drop):
+        """The lines `drop` replaced by a comment with their map entries removed."""
+        out = list(lines)
+        for n in drop:
+            out[n - 1] = "  // dropped"
+        return out, "\n".join(l for l in mp.split("\n") if not (l.split("\t")[0].isdigit() and int(l.split("\t")[0]) in drop))
+
+    def refused_at(self, lines, mp, n, phrase=""):
+        found = [p for p in self.problems(lines, mp) if f":{n}: " in p]
+        self.assertTrue(found and phrase in found[0], (n, phrase, found, self.problems(lines, mp)[:3]))
+
+    def row(self, lines, kw="requires", field="v_int"):
+        """The first quantified row of `kw` at the offset (`field` `d_int`: the second)."""
+        return self.find(lines, kw, "forall k: Int", "(offset_of(p_p__0) + p_k__1) <= k", nth=0 if field == "v_int" else 1)
+
+    def test_the_real_fixtures_are_clean(self):
+        for name in self.FIXTURES:
+            with self.subTest(name=name):
+                lines, mp = self.pair(name)
+                self.assertEqual(self.problems(lines, mp), [], name)
+
+    def test_p1_the_bounds_of_a_row_at_an_offset(self):
+        lines, mp = self.pair("e2c3b1_owns_rw_ok")
+        for kw in ("requires", "ensures"):
+            n = self.row(lines, kw)
+            for what, old, new in (("the upper bound without its offset", "((offset_of(p_p__0) + p_k__1) + p_n__2)", "(offset_of(p_p__0) + p_n__2)"),
+                                   ("the lower bound without its offset", "((offset_of(p_p__0) + p_k__1) <= k)", "(offset_of(p_p__0) <= k)"),
+                                   ("the bounds at two offsets", "((offset_of(p_p__0) + p_k__1) + p_n__2)", "((offset_of(p_p__0) + (p_k__1 + 1)) + p_n__2)"),
+                                   ("the upper bound without its count", "((offset_of(p_p__0) + p_k__1) + p_n__2)", "(offset_of(p_p__0) + p_k__1)"),
+                                   ("a zero offset spelled out", "p_k__1", "0"),
+                                   ("a negative literal offset", "p_k__1", "(-1)"),
+                                   ("the bound variable as the offset", "p_k__1", "k")):
+                with self.subTest(kw=kw, what=what):
+                    text = lines[n - 1]
+                    new_line = text.replace(old, new) if what.startswith(("a zero", "a negative", "the bound")) else text.replace(old, new, 1)
+                    mutated = list(lines)
+                    mutated[n - 1] = new_line
+                    self.refused_at(mutated, mp, n)
+        # the count naming the bound variable
+        n = self.row(lines)
+        self.refused_at(self.edited(lines, n, "+ p_n__2)))", "+ k)))"), mp, n)
+        # the pure `assert` rows at a callee's return take the same bounds
+        a = self.find(lines, "assert", "forall k: Int", "==> loc(block_of(p_p__0), k).d_int", "(offset_of(p_p__0) + p_k__1) <= k")
+        self.refused_at(self.edited(lines, a, "((offset_of(p_p__0) + p_k__1) + p_n__2)", "(offset_of(p_p__0) + p_n__2)"), mp, a)
+
+    def test_p1_a_literal_offset_and_count_are_the_real_text(self):
+        lines, mp = self.pair("e2c3b1_element_atom_ok")
+        n = self.row(lines)
+        self.assertIn("+ 1)", lines[n - 1])
+        self.refused_at(self.edited(lines, n, "((offset_of(p_p__0) + p_k__1) + 1)", "((offset_of(p_p__0) + p_k__1) + 2)".replace("2", "k")), mp, n)
+
+    def test_p1_leaf_rows_over_structures(self):
+        lines, mp = self.pair("e2c3b1_struct_rw_ok")
+        n = self.find(lines, "requires", "forall k: Int", "loc(member(loc(block_of(p_p__0), k), 0), 0)", ".v_int)")
+        self.refused_at(self.edited(lines, n, "((offset_of(p_p__0) + p_k__1) + p_n__2)", "(offset_of(p_p__0) + p_n__2)"), mp, n)
+
+    def test_p3_a_leaf_row_of_a_range_over_structures_is_a_partner_too(self):
+        """P2 and P3 read the leaf rows (the receiver is the cell): ONE `ensures` leaf row at another offset, and a leaf row's amount, are refused at that row."""
+        lines, mp = self.pair("e2c3b1_struct_rw_ok")
+        leaf = self.find(lines, "ensures", "forall k: Int", "loc(member(loc(block_of(p_p__0), k), 0), 0)", ".v_int)", "(offset_of(p_p__0) + p_k__1) <= k")
+        moved = self.edited(lines, leaf, "offset_of(p_p__0) + p_k__1)", "offset_of(p_p__0) + (p_k__1 + 1))")
+        self.refused_at(moved, mp, leaf)
+        ql = self.find(lines, "requires", "forall k: Int", "loc(member(loc(block_of(p_p__0), k), 0), 0)", ".v_int)", "(offset_of(p_p__0) + p_k__1) <= k")
+        added = self.edited(lines, leaf, ".v_int)", ".v_int, amt_0)")
+        self.refused_at(added, mp, leaf, "amount")
+        self.assertIn("amt_0", "\n".join(lines[:ql]), "the method has the Perm formal the amount names")
+
+    def test_p1_the_offset_is_no_application_and_no_leading_minus(self):
+        lines, mp = self.pair("e2c3b1_owns_rw_ok")
+        n = self.row(lines)
+        for what, k in (("the length of the block", "len(block_of(p_p__0))"), ("the offset of the pointer", "offset_of(p_p__0)"), ("a leading minus", "-p_k__1"),
+                        ("a call", "f(p_k__1)")):
+            with self.subTest(what=what):
+                mutated = list(lines)
+                mutated[n - 1] = lines[n - 1].replace("p_k__1", k)
+                self.refused_at(mutated, mp, n)
+
+    def test_p1_admits_no_amount_that_is_not_a_perm_formal_and_no_guard_that_holds_a_permission(self):
+        """Question 505: P1 reads bounds only.  The amount and guard rules judge an offset row as they judge a zero-form row: an amount that is no `Perm` formal and a guard that holds a permission are refused."""
+        lines, mp = self.pair("e2c3b1_reads_ok")
+        r = self.row(lines)
+        self.assertIn(", amt_0)", lines[r - 1])
+        self.refused_at(self.edited(lines, r, ", amt_0)", ", write)"), mp, r, "amount")
+        self.refused_at(self.edited(lines, r, ", amt_0)", ", (1 / 2))"), mp, r, "amount")
+        lines, mp = self.pair("e2c3b1_return_guard_not_implied_fail")
+        g = self.row(lines)
+        self.refused_at(self.edited(lines, g, "(!(p_k__1 == 5)) ==>", "(perm(p_p__0.v_int) > none) ==>"), mp, g)
+
+    def test_p2_the_shape_group_of_the_requires_and_the_ensures(self):
+        for name in ("e2c3b1_owns_rw_ok", "e2c3b1_reads_ok", "e2c3b1_element_atom_ok", "e2c3b1_struct_rw_ok"):
+            lines, mp = self.pair(name)
+            for kw in ("requires", "ensures"):
+                shapes = [self.find(lines, kw, "0 <= p_k__1"), self.find(lines, kw, "len(block_of(p_p__0))", "(offset_of(p_p__0) + p_k__1)")]
+                shapes += [i + 1 for i, l in enumerate(lines) if l.strip().startswith(kw + " 0 <= ") and "p_n__2" in l or l.strip() == f"{kw} 0 <= 1"]
+                for s in sorted(set(shapes)):
+                    if "len(block_of(p_p__0))" in lines[s - 1] and "== null" in lines[s - 1]:
+                        continue
+                    with self.subTest(name=name, kw=kw, line=s):
+                        dropped, dmp = self.dropped(lines, mp, {s})
+                        rows = [i + 1 for i, l in enumerate(lines) if l.strip().startswith(kw + " forall k: Int") and "(offset_of(p_p__0) + p_k__1) <= k" in l]
+                        self.assertTrue(rows, (name, kw))
+                        for r in rows:  # EVERY row of the group, a leaf row of a range over structures included
+                            self.refused_at(dropped, dmp, r, "shape line")
+
+    def test_p2_the_third_shape_line_is_not_weakened_or_moved_to_another_offset(self):
+        lines, mp = self.pair("e2c3b1_owns_rw_ok")
+        for kw in ("requires", "ensures"):
+            s = self.find(lines, kw, "<= len(block_of(p_p__0))", "((offset_of(p_p__0) + p_k__1) + p_n__2)")
+            r = self.row(lines, kw)
+            self.refused_at(self.edited(lines, s, " <= len(", " < len("), mp, r, "shape line")
+            self.refused_at(self.edited(lines, s, "((offset_of(p_p__0) + p_k__1) + p_n__2)", "(offset_of(p_p__0) + p_n__2)"), mp, r, "shape line")
+            k0 = self.find(lines, kw, "0 <= p_k__1")
+            self.refused_at(self.edited(lines, k0, "0 <= p_k__1", "0 <= p_n__2"), mp, r, "shape line")
+            n0 = self.find(lines, kw, "0 <= p_n__2")
+            self.refused_at(self.edited(lines, n0, "0 <= p_n__2", "0 <= p_k__1"), mp, r, "shape line")
+
+    def test_p2_a_guarded_group_needs_its_shape_lines_under_the_same_guard(self):
+        lines, mp = self.pair("e2c3b1_return_guard_not_implied_fail")
+        k0 = self.find(lines, "requires", "(!(p_k__1 == 5)) ==> (0 <= p_k__1)")
+        r = self.row(lines)
+        self.assertIn("==>", lines[r - 1])
+        self.refused_at(self.edited(lines, k0, "(!(p_k__1 == 5)) ==> (0 <= p_k__1)", "0 <= p_k__1"), mp, r, "shape line")
+        self.refused_at(self.edited(lines, k0, "(!(p_k__1 == 5)) ==> (0 <= p_k__1)", "(p_k__1 == 5) ==> (0 <= p_k__1)"), mp, r, "shape line")
+
+    def ensures_edit(self, lines, fn):
+        out = list(lines)
+        for i, l in enumerate(out):
+            if l.strip().startswith("ensures "):
+                out[i] = fn(l)
+        return out
+
+    def test_p3_the_partner_offset_count_and_amount(self):
+        lines, mp = self.pair("e2c3b1_owns_rw_ok")
+        r = self.row(lines, "ensures")
+        # the whole ensures group moved to another offset: every ensures line (rows and shape lines) says `p_k__1 + 1`
+        moved = self.ensures_edit(lines, lambda l: re.sub(r"0 <= p_k__1\)?$", lambda m: m.group(0).replace("p_k__1", "(p_k__1 + 1)"), l.replace("offset_of(p_p__0) + p_k__1)", "offset_of(p_p__0) + (p_k__1 + 1))")))
+        self.refused_at(moved, mp, r, "partner")
+        recount = self.ensures_edit(lines, lambda l: re.sub(r"0 <= p_n__2\)?$", lambda m: m.group(0).replace("p_n__2", "(p_n__2 + p_n__2)"), l.replace(") + p_n__2)", ") + (p_n__2 + p_n__2))")))
+        self.refused_at(recount, mp, r, "partner")
+        # the zero form's ensures against a requires at an offset
+        zero = self.ensures_edit(lines, lambda l: l.replace("((offset_of(p_p__0) + p_k__1) <= k)", "(offset_of(p_p__0) <= k)").replace("((offset_of(p_p__0) + p_k__1) + p_n__2)", "(offset_of(p_p__0) + p_n__2)") if "forall k" in l else l)
+        self.refused_at(zero, mp, r, "partner")
+        # the same pair the other way round: the requires moved, the ensures as it was
+        rq = list(lines)
+        for i, l in enumerate(rq):
+            if l.strip().startswith("requires ") and "forall k" in l:
+                rq[i] = l.replace("offset_of(p_p__0) + p_k__1)", "offset_of(p_p__0) + (p_k__1 + 1))")
+            elif l.strip().startswith("requires 0 <= p_k__1"):
+                rq[i] = l.replace("p_k__1", "(p_k__1 + 1)")
+            elif l.strip().startswith("requires ((offset_of(p_p__0) + p_k__1) + p_n__2) <="):
+                rq[i] = l.replace("offset_of(p_p__0) + p_k__1)", "offset_of(p_p__0) + (p_k__1 + 1))")
+        self.refused_at(rq, mp, self.row(lines, "requires"), "partner")
+        lines, mp = self.pair("e2c3b1_reads_ok")
+        r = self.row(lines, "ensures")
+        self.assertIn("amt_0)", lines[r - 1])
+        self.refused_at(self.edited(lines, r, ", amt_0)", ")"), mp, r, "amount")
+        q = self.row(lines, "requires")
+        self.refused_at(self.edited(lines, q, ", amt_0)", ")"), mp, q, "amount")
+
+    def test_p3_a_requires_without_an_ensures_is_the_real_text(self):
+        lines, mp = self.pair("e2c3b1_owns_partnerless_ok")
+        self.assertEqual(self.problems(lines, mp), [])
+        self.assertFalse([l for l in lines if l.strip().startswith("ensures ") and "offset_of" in l])
+
+    def test_the_zero_form_is_untouched(self):
+        """A range at offset zero beside a range at an offset of ANOTHER parameter judges the zero form as before: the rules read the rows of the parameter that has an offset."""
+        lines, mp = self.pair("e2c3b1_owns_rw_ok")
+        r = self.row(lines)
+        # a zero-form row whose count names the binder is the zero form's refusal, unchanged
+        self.refused_at(self.edited(lines, r, "((offset_of(p_p__0) + p_k__1) <= k)", "(offset_of(p_p__0) <= k)"), mp, r)
+
+    def test_the_marked_assert_rows_bounds_are_read_in_the_body(self):
+        """The marked `acc` `assert` rows of a callee's body (its entry, back-edge and return rows) are read for their bounds as well, since `lint_offset_loops` (Part C, instance 4; they were a listed admission
+        of S9 before, as at offset zero, where they still are)."""
+        lines, mp = self.pair("e2c3b1_owns_rw_ok")
+        a = self.find(lines, "assert", "forall k: Int", "acc(loc(block_of(p_p__0), k).v_int)")
+        self.refused_at(self.edited(lines, a, "((offset_of(p_p__0) + p_k__1) <= k)", "(offset_of(p_p__0) <= k)"), mp, a, "does not run over")
+        self.refused_at(self.edited(lines, a, "((offset_of(p_p__0) + p_k__1) + p_n__2)", "((offset_of(p_p__0) + p_k__1) + (p_n__2 + 1))"), mp, a, "does not run over")
+
+    def test_listed_admission_the_zero_k_conjunct_of_a_return_shape_assert_is_not_read(self):
+        """The shape `assert` of a return row (the big conjunction `.. && 0 <= K && 0 <= N && (..) <= len(..)`): its `0 <= K` conjunct is read by no rule (the offset and the count of the last conjunct are:
+        `lint_offset_loops` L3; S9)."""
+        lines, mp = self.pair("e2c3b1_owns_rw_ok")
+        s = self.find(lines, "assert", "(0 <= p_k__1)", "(0 <= p_n__2)")
+        self.assertEqual(self.problems(self.edited(lines, s, "(0 <= p_k__1)", "true"), mp), [])
+
+    def test_the_inrange_guard_of_a_value_read_in_a_return_row_is_read(self):
+        """The INRANGE guard of a value read in a contract, stated again in the body's return row, names the range's offset: `lint_offset_loops` L2 reads it (a listed admission of S9 before)."""
+        lines, mp = self.pair("e2c3b1_owns_rw_ok")
+        g = self.find(lines, "assert", "? loc(block_of(p_p__0), offset_of(p_p__0) + p_k__1).v_int : 0")
+        self.refused_at(self.edited(lines, g, "offset_of(p_p__0) + p_k__1", "offset_of(p_p__0)"), mp, g, "stands bare")
+
+    def test_the_wf_methods_assert_with_the_offset_is_read(self):
+        """`f__wf`'s ASSERT rows (the prior `==>` the INRANGE of a value read) are read by `lint_offset_loops` at the offset of the function's own range: a changed offset is refused (S9's admission before)."""
+        lines, mp = self.pair("e2c3b1_owns_rw_ok")
+        w = self.find(lines, "assert", "==>", "(0 <= p_k__1)", "hv_") if any("hv_" in l and l.strip().startswith("assert") for l in lines) else [i + 1 for i, l in enumerate(lines) if "__wf" in l][0] + 9
+        head, tail = lines[w - 1].rsplit("==>", 1)
+        mutated = list(lines)
+        mutated[w - 1] = head + "==>" + tail.replace("offset_of(p_p__0) + p_k__1", "offset_of(p_p__0)")
+        self.refused_at(mutated, mp, w)
+
+    def test_listed_admission_the_wf_requires_facts_pass_with_the_offset_unread(self):
+        """`f__wf`'s `requires` facts (a `reads` fact `INRANGE ==> hv_post == hv_pre`) are read at offset zero's shape: an offset or a count changed in them is clean (S9; `lint_offset_loops` reads the `__wf` method's body, not its header)."""
+        lines, mp = self.pair("e2c3b1_reads_ok")
+        h = self.find(lines, "requires", "hv_e0_post == hv_e0_pre")
+        self.assertEqual(self.problems(self.edited(lines, h, "offset_of(p_p__0) + p_k__1", "offset_of(p_p__0)"), mp), [])
+        self.assertEqual(self.problems(self.edited(lines, h, "+ p_n__2)))", "+ (p_n__2 + 1))))"), mp), [])
+
+    def test_listed_admission_the_guards_of_a_pair_are_not_compared(self):
+        """Question 518 said P3 compares the partners' guards; the real text does not allow it: `e2c3b1_return_guard_not_implied_fail` (the lowering's output for `requires(k == 5 || owns_range(p + k, n))`
+        with `ensures(owns_range(p + k, n))`) has the requires under `!(k == 5) ==>` and the ensures unguarded, and is a must-fail program whose error is at the return.  A rule that refused unequal guards
+        would refuse a real file.  So the guards are read by the amount-and-guard rules of each row, not tied between the clauses (an orchestrator question; S9 or the lowering's own rule)."""
+        lines, mp = self.pair("e2c3b1_return_guard_not_implied_fail")
+        r = self.row(lines)
+        e = self.row(lines, "ensures")
+        self.assertIn("==>", lines[r - 1].split("{", 1)[0])
+        self.assertNotIn("==>", lines[e - 1].split("{", 1)[0])
+        self.assertEqual(self.problems(lines, mp), [])
+
+    def test_listed_admission_a_plain_requires_of_an_f_wf_method_is_not_read(self):
+        """Older than Part C and the same at offset zero (measured on the base lint over `e1e2e_gmat_contract_read_other_cell_fail`): a `requires` of an `f__wf` method that holds no ghost application and no
+        quantifier is read by no rule, so `requires false` there is clean.  The fact that the offset text passes with its offset unread (`INRANGE ==> hv_post == hv_pre` in `e2c3b1_reads_ok`) is this admission."""
+        lines, mp = self.pair("e2c3b1_reads_ok")
+        h = self.find(lines, "requires", "hv_e0_post == hv_e0_pre")
+        mutated = list(lines)
+        mutated[h - 1] = "  requires false"
+        self.assertEqual(self.problems(mutated, mp), [])
+
+    def test_listed_admission_an_ensures_range_with_no_requires_partner(self):
+        """Where only the `ensures` states a range at an offset (the requires group removed with its shape lines) the lint reads no partner: the lowering rejects the contract (record 0065 item 1, M8) and the lint
+        repeats nothing it does not state (item 8's partner rule is equality where both exist).  A trusted `ensures` that grants a range its `requires` never took is S9's, as at offset zero."""
+        lines, mp = self.pair("e2c3b1_owns_rw_ok")
+        first = self.find(lines, "requires", "0 <= p_k__1")
+        drop = set(range(first, first + 7))
+        self.assertTrue(all(lines[n - 1].strip().startswith("requires ") for n in drop))
+        dl, dm = self.dropped(lines, mp, drop)
+        self.assertEqual(self.problems(dl, dm), [])
+
+
+class PartCCallTests(unittest.TestCase):
+    """Record 0065 item 8 (Part C of M4.5e2), the CALLERS' text: `lint_offset_calls`.  The fixtures are REAL output of the VIR self-test of refs/tmp/e2-il64
+    (scripts/testdata/part_c: `e2c3b2_call_owns_ok` a call of `f(p, k, n)` with `owns_range(p + k, n)` and a literal offset; `e2c3b2_call_symbolic_k_ok` the offset a
+    variable of the caller; `e2c3b2_recursion_ok` the offset `k + 1` bound through a temporary; `e2c3b2_sep_ranges_two_offsets_ok` two ranges at offsets and their separation
+    row; `e2c3b2_struct_sep_ranges_ok` a range over structures beside a range at the zero form; `e2c3b2_reads_two_ranges_ok` two read ranges with their sum forms, which the AMOUNT
+    rule still refuses at the offset slot (a question to the orchestrator: `_range_amount_inner`), so that fixture is read by the line a twin names, never as clean).  The
+    rule: a call of a callee whose `requires` has a range at an offset must have its shape row, its bindings, `offset_of(A)` only as `offset_of(A) + T`, and rows over
+    the interval `(offset_of(A) + T) <= k && k < (offset_of(A) + T) + N`.  What it does NOT read is pinned as `test_listed_admission_*`."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    CLEAN = ("e2c3b2_call_owns_ok", "e2c3b2_call_symbolic_k_ok", "e2c3b2_recursion_ok", "e2c3b2_sep_ranges_two_offsets_ok", "e2c3b2_struct_sep_ranges_ok")
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def nth(lines, needle, nth=0, after=0):
+        hits = [i + 1 for i, l in enumerate(lines) if i + 1 > after and needle in l]
+        return hits[nth]
+
+    @staticmethod
+    def edited(lines, n, old, new):
+        out = list(lines)
+        assert old in out[n - 1], (n, old, out[n - 1])
+        out[n - 1] = out[n - 1].replace(old, new, 1)
+        return out
+
+    def refused_at(self, lines, mp, n, phrase=""):
+        found = [p for p in self.problems(lines, mp) if f":{n}: " in p]
+        self.assertTrue(found and any(phrase in f for f in found), (n, phrase, found, self.problems(lines, mp)[:3]))
+
+    def test_the_real_call_fixtures_are_clean(self):
+        for name in self.CLEAN:
+            with self.subTest(name=name):
+                lines, mp = self.pair(name)
+                self.assertEqual(self.problems(lines, mp), [], name)
+
+    def rows(self, lines, a="t__6"):
+        return [i + 1 for i, l in enumerate(lines) if l.lstrip().startswith("assert forall") and f"loc(block_of({a}), k)" in l.split("==>")[0] and f"offset_of({a}) + " in l]
+
+    def test_the_rows_of_the_call_run_over_the_offset_and_the_count(self):
+        lines, mp = self.pair("e2c3b2_call_owns_ok")
+        for r in self.rows(lines):
+            for what, old, new, phrase in (
+                    ("the lower bound without its offset", "((offset_of(t__6) + t__8) <= k)", "(offset_of(t__6) <= k)", "without the call's offset"),
+                    ("the upper bound without its offset", "((offset_of(t__6) + t__8) + t__7)", "(offset_of(t__6) + t__7)", "without the call's offset"),
+                    ("the upper bound without its count", "((offset_of(t__6) + t__8) + t__7)", "(offset_of(t__6) + t__8)", "does not run over"),
+                    ("the upper bound at another local", "((offset_of(t__6) + t__8) + t__7)", "((offset_of(t__6) + t__7) + t__7)", "without the call's offset"),
+                    ("a row at the zero form", "(((offset_of(t__6) + t__8) <= k) && (k < ((offset_of(t__6) + t__8) + t__7)))", "((offset_of(t__6) <= k) && (k < (offset_of(t__6) + t__7)))", "without the call's offset")):
+                with self.subTest(row=r, what=what):
+                    self.refused_at(self.edited(lines, r, old, new), mp, r, phrase)
+
+    def test_the_shape_row_of_the_call(self):
+        lines, mp = self.pair("e2c3b2_call_owns_ok")
+        shape = self.nth(lines, "(0 <= t__8)) && (0 <= t__7))")
+        call = self.nth(lines, ":= f_f__0(t__6")
+        dropped = list(lines)
+        dropped[shape - 1] = "  // dropped"
+        dm = "\n".join(l for l in mp.split("\n") if not (l.split("\t")[0].isdigit() and int(l.split("\t")[0]) == shape))
+        self.refused_at(dropped, dm, call, "no shape row")
+        self.refused_at(self.edited(lines, shape, "(((offset_of(t__6) + t__8) + t__7) <= len", "((offset_of(t__6) + t__7) <= len"), mp, call, "no shape row")
+        self.refused_at(self.edited(lines, shape, "(0 <= t__8)", "(0 <= t__7)"), mp, call, "no shape row")
+
+    def test_the_bindings_of_the_offset_and_the_count(self):
+        lines, mp = self.pair("e2c3b2_call_owns_ok")
+        shape = self.nth(lines, "(0 <= t__8)) && (0 <= t__7))")
+        t = self.nth(lines, "  t__8 := 2")
+        c = self.nth(lines, "  t__7 := 3")
+        self.refused_at(self.edited(lines, t, "t__8 := 2", "t__8 := 3"), mp, shape, "not assigned once")
+        # the count local `t__7` IS the call's actual (`f(t__6, 2, t__7, ..)`): no other value to compare; the sep fixture's count local is a copy of a temporary
+        l2, m2 = self.pair("e2c3b2_sep_ranges_two_offsets_ok")
+        s2 = self.nth(l2, "(0 <= t__2)) && (0 <= t__1))")
+        self.refused_at(self.edited(l2, self.nth(l2, "  t__1 := 2"), "t__1 := 2", "t__1 := 3"), m2, s2, "not assigned once")
+        gone = list(lines)
+        gone[t - 1] = "  // dropped"
+        gm = "\n".join(l for l in mp.split("\n") if not (l.split("\t")[0].isdigit() and int(l.split("\t")[0]) == t))
+        self.refused_at(gone, gm, shape, "never assigned")
+        twice = lines[:t] + [lines[t - 1]] + lines[t:]
+        tm = "\n".join(f"{int(x.split(chr(9))[0]) + (1 if int(x.split(chr(9))[0]) > t else 0)}\t" + x.split("\t", 1)[1] if x.split("\t")[0].isdigit() else x for x in mp.split("\n"))
+        self.assertTrue(any("not assigned once" in p for p in self.problems(twice, tm)), self.problems(twice, tm)[:3])
+
+    def test_the_offset_is_the_actual_of_the_callees_offset_formal(self):
+        """`f(p, k, n)`: `t := v_j` is the call's `v_j` (symbolic); another variable there is refused; so is `k + 1` bound through a temporary that is another expression."""
+        lines, mp = self.pair("e2c3b2_call_symbolic_k_ok")
+        shape = self.nth(lines, "(0 <= t__8)) && (0 <= t__7))")
+        t = self.nth(lines, "  t__8 := v_j__0")
+        self.refused_at(self.edited(lines, t, "t__8 := v_j__0", "t__8 := v_a__1"), mp, shape, "not assigned once")
+        lines, mp = self.pair("e2c3b2_recursion_ok")
+        shape = self.nth(lines, "(0 <= t__3)) && (0 <= t__2))")
+        t = self.nth(lines, "    t__3 := v_k__1 + 1")
+        self.refused_at(self.edited(lines, t, "v_k__1 + 1", "v_k__1 + 2"), mp, shape, "not assigned once")
+
+    def test_the_separation_rows_read_the_offset(self):
+        lines, mp = self.pair("e2c3b2_sep_ranges_two_offsets_ok")
+        n = self.nth(lines, "assert !(((((block_of(t__0) == block_of(t__3))")
+        self.refused_at(self.edited(lines, n, "((offset_of(t__0) + t__2) + t__1)", "offset_of(t__0)"), mp, n, "without the call's offset")
+        self.refused_at(self.edited(lines, n, "(offset_of(t__3) + t__5)", "offset_of(t__3)"), mp, n, "without the call's offset")
+
+    def test_a_range_over_structures_and_a_zero_form_range_in_one_call(self):
+        """The second range of `e2c3b2_struct_sep_ranges_ok` is at the zero form: its `offset_of(t__3)` stays; the range at an offset (the structure rows) is read as any other."""
+        lines, mp = self.pair("e2c3b2_struct_sep_ranges_ok")
+        row = self.nth(lines, "assert forall k: Int :: { loc(member(loc(block_of(t__0), k), 0), 0) }")
+        self.refused_at(self.edited(lines, row, "((offset_of(t__0) + t__2) <= k)", "(offset_of(t__0) <= k)"), mp, row, "without the call's offset")
+        shape = self.nth(lines, "(0 <= t__2)) && (0 <= t__1))")
+        call = self.nth(lines, ":= f_gs__0(")
+        self.refused_at(self.edited(lines, shape, "(0 <= t__2)", "(0 <= t__1)"), mp, call, "no shape row")
+
+    def test_the_sum_form_of_a_second_read_range(self):
+        lines, mp = self.pair("e2c3b2_reads_two_ranges_ok")
+        row = self.nth(lines, "? t__7 : none")
+        self.refused_at(self.edited(lines, row, "((offset_of(t__3) + t__5) <= k)) && (k < ((offset_of(t__3) + t__5) + t__4))", "(offset_of(t__3) <= k)) && (k < (offset_of(t__3) + t__4))"), mp, row, "without the call's offset")
+        self.refused_at(self.edited(lines, row, "((offset_of(t__3) + t__5) <= k)) && (k < ((offset_of(t__3) + t__5) + t__4))", "((offset_of(t__3) + t__5) <= k)) && (k < (offset_of(t__3) + t__5))"), mp, row, "sum form")
+
+    def test_the_sum_term_of_a_reads_cell_inside_a_range(self):
+        """The lowering's mutation X3a (a reads cell inside a read range: its place `<= offset_of(cell)` against `(offset_of(A) + T)` and the end): no Silicon verdict sees it
+        (61 of 63 cases pass), the lint refuses its text at both rows (the previous lint, e2-lint40, was clean on it)."""
+        lines, mp = self.pair("e2c3b2_reads_cell_inside_ok")
+        for n in [i + 1 for i, l in enumerate(lines) if "<= offset_of(loc(block_of(v_q__0)" in l and "(offset_of(t__0) + t__2)" in l]:
+            with self.subTest(line=n):
+                self.refused_at(self.edited(lines, n, "(offset_of(t__0) + t__2)", "offset_of(t__0)"), mp, n, "without the call's offset")
+
+    def test_the_reads_fixtures_are_clean_with_the_amount_rule_s_second_production(self):
+        """The five `reads_range` fixtures that the amount rule refused at the offset slot (question 532) are clean: the minimum's first slot is
+        `loc(block_of(B), offset_of(B) + T)` of the group of the call whose window holds the assignment."""
+        for name in ("e2c3b2_reads_two_ranges_ok", "e2c3b2_reads_cell_inside_ok"):
+            with self.subTest(name=name):
+                lines, mp = self.pair(name)
+                self.assertEqual(self.problems(lines, mp), [], name)
+
+    def amount_lines(self, lines):
+        return [i + 1 for i, l in enumerate(lines) if re.match(r"^\s*t__\d+ := .*perm\(lvloc\(block_of\(t__\d+\)\)\.lv\).*\) / \d+$", l)]
+
+    def test_the_twins_of_the_offset_slot(self):
+        """Each occurrence of the three `perm`s of the first slot and of the liveness term, one at a time: the offset dropped, another `Int` local for T (the count's,
+        or the other group's offset), the liveness term given up for `write`."""
+        lines, mp = self.pair("e2c3b2_reads_two_ranges_ok")
+        found = self.amount_lines(lines)
+        self.assertEqual(len(found), 2)
+        for n in found:
+            text = lines[n - 1]
+            slots = list(re.finditer(r"perm\(loc\(block_of\((t__\d+)\), offset_of\(\1\) \+ (t__\d+)\)\.([vd]_int)\)", text))
+            lives = list(re.finditer(r"perm\(lvloc\(block_of\(t__\d+\)\)\.lv\)", text))
+            self.assertGreaterEqual(len(slots), 4)
+            self.assertGreaterEqual(len(lives), 2)
+            for k, m in enumerate(slots):
+                b, tt, f = m.groups()
+                other = "t__5" if tt == "t__2" else "t__2"
+                for what, new in (("the offset dropped", f"perm(loc(block_of({b}), offset_of({b})).{f})"),
+                                  ("the count's local for T", f"perm(loc(block_of({b}), offset_of({b}) + t__1).{f})"),
+                                  ("the other group's T", f"perm(loc(block_of({b}), offset_of({b}) + {other}).{f})")):
+                    with self.subTest(line=n, occurrence=k, what=what):
+                        mutated = list(lines)
+                        mutated[n - 1] = text[:m.start()] + new + text[m.end():]
+                        self.refused_at(mutated, mp, n, "`Perm` local")
+            for k, m in enumerate(lives):
+                with self.subTest(line=n, occurrence=k, what="the liveness term given up"):
+                    mutated = list(lines)
+                    mutated[n - 1] = text[:m.start()] + "write" + text[m.end():]
+                    self.refused_at(mutated, mp, n, "`Perm` local")
+
+    def test_a_zero_form_amount_line_takes_no_offset(self):
+        """The hole the advisor named: `offset_of(B) + <any identifier>` on a ZERO-FORM call's amount line (real text of an old test: `old_zero_form_reads_call`, a call of
+        a `reads_range` at offset zero).  No group is handed in for it, so the zero form's slot is the only one."""
+        lines, mp = self.pair("old_zero_form_reads_call")
+        self.assertEqual(self.problems(lines, mp), [])
+        found = self.amount_lines(lines)
+        self.assertEqual(len(found), 1)
+        n = found[0]
+        text = lines[n - 1]
+        slots = list(re.finditer(r"perm\(loc\(block_of\((t__\d+)\), offset_of\(\1\)\)\.([vd]_int)\)", text))
+        self.assertGreaterEqual(len(slots), 4)
+        for k, m in enumerate(slots):
+            with self.subTest(occurrence=k, what="one occurrence"):
+                mutated = list(lines)
+                mutated[n - 1] = text[:m.start()] + f"perm(loc(block_of({m.group(1)}), offset_of({m.group(1)}) + t__1).{m.group(2)})" + text[m.end():]
+                self.refused_at(mutated, mp, n, "`Perm` local")
+        with self.subTest(what="every occurrence"):
+            mutated = list(lines)
+            mutated[n - 1] = re.sub(r"(perm\(loc\(block_of\((t__\d+)\), offset_of\(\2\))\)", r"\1 + t__1)", text)
+            self.refused_at(mutated, mp, n, "`Perm` local")
+
+    def test_the_offset_slot_of_a_call_is_not_taken_outside_its_window(self):
+        """The same text as the call's amount line, moved to the head of the method (before the group's shape row): refused."""
+        lines, mp = self.pair("e2c3b2_reads_two_ranges_ok")
+        n = self.amount_lines(lines)[0]
+        moved = list(lines)
+        text = moved.pop(n - 1)
+        first = next(i for i, l in enumerate(moved) if l.lstrip().startswith("var t__") and ": Perm" in l)
+        # the first statement of the body after the declarations
+        body = next(i for i, l in enumerate(moved) if i > first and not l.lstrip().startswith("var "))
+        moved.insert(body, text)
+        self.refused_at(moved, mp, body + 1, "`Perm` local")
+
+    def test_a_call_the_lint_cannot_read_is_refused(self):
+        lines, mp = self.pair("e2c3b2_call_owns_ok")
+        call = self.nth(lines, ":= f_f__0(t__6")
+        self.refused_at(self.edited(lines, call, "f_f__0(t__6, ", "f_f__0(null, "), mp, call, "passes `null`")
+        self.refused_at(self.edited(lines, call, "f_f__0(t__6, 2, t__7, t__9)", "f_f__0(t__6, 2, t__7)"), mp, call, "arguments for")
+
+    def test_the_zero_form_of_a_call_is_not_judged_here(self):
+        """A callee with no range at an offset (every old test): the rule is inert, so `lint_offset_calls` finds no gate."""
+        lines, mp = self.pair("e2c3b2_call_owns_ok")
+        src = lv.split_source("\n".join(lines))
+        decls = lv.declarations(src)
+        found = []
+        lv.lint_offset_calls(src, [d for d in decls if d.kind == "method" and d.name != "f_f__0" and d.name != "f_f__0__wf"], lambda n, w: found.append((n, w)))
+        self.assertEqual(found, [])
+
+    def test_listed_admission_a_dropped_marked_row_of_a_call(self):
+        """The rule reads the rows that are there, not that every row of a group is: one marked `acc` row of the four dropped is clean (Silicon's own check of the callee's
+        precondition is the backstop; S9 gives the lint a row count per group)."""
+        lines, mp = self.pair("e2c3b2_call_owns_ok")
+        r = self.rows(lines)[0]
+        gone = list(lines)
+        gone[r - 1] = "  // dropped"
+        gm = "\n".join(l for l in mp.split("\n") if not (l.split("\t")[0].isdigit() and int(l.split("\t")[0]) == r))
+        self.assertEqual(self.problems(gone, gm), [])
+
+    def test_listed_admission_the_count_of_a_separation_ends_is_not_read(self):
+        """`((offset_of(A) + T) + N)` as `(offset_of(A) + T)` in a separation row (the interval empty, so the rows believe the ranges never meet) is clean: the offset is
+        read there (a bare `offset_of(A)` is refused), the count is not."""
+        lines, mp = self.pair("e2c3b2_sep_ranges_two_offsets_ok")
+        n = self.nth(lines, "assert !(((((block_of(t__0) == block_of(t__3))")
+        self.assertEqual(self.problems(self.edited(lines, n, "((offset_of(t__0) + t__2) + t__1)", "(offset_of(t__0) + t__2)"), mp), [])
+
+    def test_listed_admission_the_length_facts_of_a_structure_shape_row_are_not_read(self):
+        """The structure type's length facts inside a call's shape row (`len(member(A, j)) == c`) are matched as a shape, not their constants: `== 1` as `== 2` is clean here (the
+        structure's own tables are read by the rules over the allocation and the callee's rows, not by this one)."""
+        lines, mp = self.pair("e2c3b2_struct_sep_ranges_ok")
+        shape = self.nth(lines, "(0 <= t__2)) && (0 <= t__1))")
+        self.assertEqual(self.problems(self.edited(lines, shape, "len(member(t__0, 1)) == 1", "len(member(t__0, 1)) == 2"), mp), [])
+
+    @staticmethod
+    def inserted(lines, mp, at, text):
+        """`text` stated as a new line before line `at`, the map's later lines shifted by one."""
+        out = lines[:at - 1] + [text] + lines[at - 1:]
+        shifted = [f"{int(x.split(chr(9))[0]) + (1 if int(x.split(chr(9))[0]) >= at else 0)}\t" + x.split("\t", 1)[1] if x.split("\t")[0].isdigit() else x for x in mp.split("\n")]
+        return out, "\n".join(shifted)
+
+    def test_listed_admission_the_count_local_that_is_the_calls_own_actual_is_not_checked_for_a_second_assignment(self):
+        """`t__7` is the call's actual AND the group's count local (`f(t__6, 2, t__7, ..)`): the binding rule skips it whole, so `t__7 := 99` between the shape row and the call
+        is clean.  Silicon's call check sees the changed value (the callee's precondition is on the actual); only the lint's rows are stale.  S9: at most one assignment of a bound local."""
+        lines, mp = self.pair("e2c3b2_call_owns_ok")
+        call = self.nth(lines, ":= f_f__0(t__6")
+        ml, mm = self.inserted(lines, mp, call, "  t__7 := 99")
+        self.assertEqual(self.problems(ml, mm), [])
+
+    def test_listed_admission_the_base_of_a_call_is_not_checked_for_a_second_assignment(self):
+        """`t__6 := null` between the shape row and the call is clean: the rows read the name `A`, not the value it holds at the call (S9: A assigned once, before the shape row)."""
+        lines, mp = self.pair("e2c3b2_call_owns_ok")
+        call = self.nth(lines, ":= f_f__0(t__6")
+        ml, mm = self.inserted(lines, mp, call, "  t__6 := null")
+        self.assertEqual(self.problems(ml, mm), [])
+
+    def test_listed_admission_where_the_base_of_a_call_comes_from(self):
+        """A is the call's argument: the lint reads that the shape row and every row read `A`, not what A is (`t__6 := null`, a pointer of another block): the callee's
+        precondition on the argument is Silicon's."""
+        lines, mp = self.pair("e2c3b2_call_owns_ok")
+        b = self.nth(lines, "t__6 := loc(block_of(v_a__0)")
+        mutated = self.edited(lines, b, "loc(block_of(v_a__0), offset_of(v_a__0) + 0)", "null")
+        self.assertEqual(self.problems(mutated, mp), [])
+
+
+class PartCLoopTests(unittest.TestCase):
+    """Record 0065 items 8 and 25 (Part C of M4.5e2), the BODY of a function whose `requires` holds a range atom at an offset: `lint_offset_loops`.  The fixtures are
+    REAL output of the VIR self-test of refs/tmp/e2-il68 (scripts/testdata/part_c: `e2c3b3_loop_fill_ok` a loop over `owns_range(p + k, n)` with its entry rows, invariant
+    conjuncts, back-edge rows and the rows of the return; `e2c3b3_loop_two_reads_offsets_ok` two read ranges at offsets 1 and 2 with their sum forms; `e2c3b3_loop_search_ok` the
+    interval frame of a read in an invariant and in the return rows; `e2c3b3_loop_cell_beside_owns_ok` the cell place's guard `not inside the range`; `e2c3b3_loop_struct_beside_ints_ok`
+    a range over structures (leaf rows) beside a zero-form range; `e2c3b3_marker_filler_ok` the marked rows of a filler; and, as the zero form's control, the older
+    `e2c1l_inv_order_only_ok`, a loop over `owns_range(p, n)`).  The unchanged lint (refs/tmp/e2-lint42) judged every one of the six clean and every mutant below clean too; the
+    rule: the formal X of a range at an offset is read as `offset_of(X) + K` ... `(offset_of(X) + K) + N` in every row, test, sum form and shape line of the body, and
+    `offset_of(X)` stands nowhere else but the well-formedness conjuncts.  What it does NOT read is pinned as `test_listed_admission_*`."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    CLEAN = ("e2c3b3_loop_fill_ok", "e2c3b3_loop_two_reads_offsets_ok", "e2c3b3_loop_search_ok", "e2c3b3_loop_cell_beside_owns_ok",
+             "e2c3b3_loop_struct_beside_ints_ok", "e2c3b3_marker_filler_ok")
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def edited(lines, n, old, new, count=1):
+        out = list(lines)
+        assert old in out[n - 1], (n, old, out[n - 1])
+        out[n - 1] = out[n - 1].replace(old, new, count)
+        return out
+
+    def refused_at(self, lines, mp, n, phrase=""):
+        found = [p for p in self.problems(lines, mp) if f":{n}: " in p]
+        self.assertTrue(found and any(phrase in f for f in found), (n, phrase, found, self.problems(lines, mp)[:3]))
+
+    @staticmethod
+    def body_rows(lines, x="p_p__0"):
+        """The `invariant` and `assert` rows over X after the method's `{`: (line, kind)."""
+        start = next(i for i, l in enumerate(lines) if l.startswith("{"))
+        return [(i + 1, l.lstrip().split(" ", 1)[0]) for i, l in enumerate(lines) if i > start and l.lstrip().startswith(("invariant forall", "assert forall"))
+                and f"loc(block_of({x}), k)" in l.split("==>")[0] and f"(offset_of({x}) + " in l]
+
+    def test_the_real_loop_fixtures_are_clean(self):
+        for name in self.CLEAN:
+            with self.subTest(name=name):
+                lines, mp = self.pair(name)
+                self.assertEqual(self.problems(lines, mp), [], name)
+
+    def test_the_bounds_of_every_row_of_the_body(self):
+        lines, mp = self.pair("e2c3b3_loop_fill_ok")
+        rows = self.body_rows(lines)
+        self.assertGreaterEqual(len(rows), 12)
+        low, hi = "((offset_of(p_p__0) + p_k__1) <= k)", "((offset_of(p_p__0) + p_k__1) + p_n__2)"
+        for r, kind in rows:
+            for what, old, new in (("the lower bound without its offset", low, "(offset_of(p_p__0) <= k)"),
+                                   ("the upper bound without its offset", hi, "(offset_of(p_p__0) + p_n__2)"),
+                                   ("the upper bound without its count", hi, "(offset_of(p_p__0) + p_k__1)"),
+                                   ("the upper bound at another offset", hi, "((offset_of(p_p__0) + (p_k__1 + 1)) + p_n__2)"),
+                                   ("the upper bound at another count", hi, "((offset_of(p_p__0) + p_k__1) + p_k__1)"),
+                                   ("both bounds at the zero form", low, "(offset_of(p_p__0) <= k)")):
+                with self.subTest(row=r, kind=kind, what=what):
+                    mutated = self.edited(lines, r, old, new)
+                    if what.startswith("both"):
+                        mutated = self.edited(mutated, r, hi, "(offset_of(p_p__0) + p_n__2)")
+                    self.refused_at(mutated, mp, r, "does not run over")
+
+    def test_an_entry_row_and_a_back_edge_row_that_differ(self):
+        lines, mp = self.pair("e2c3b3_loop_fill_ok")
+        asserts = [r for r, kind in self.body_rows(lines) if kind == "assert"]
+        self.assertGreaterEqual(len(asserts), 6)
+        for r in asserts:
+            with self.subTest(row=r):
+                self.refused_at(self.edited(lines, r, "(offset_of(p_p__0) + p_k__1)", "(offset_of(p_p__0) + (p_k__1 + 1))", 2), mp, r, "does not run over")
+
+    def test_the_interval_frame_of_a_read_and_the_cell_places_guard(self):
+        for name, x, k, c in (("e2c3b3_loop_search_ok", "p_p__0", "1", "p_n__1"), ("e2c3b3_loop_cell_beside_owns_ok", "p_p__0", "p_k__1", "p_n__2")):
+            lines, mp = self.pair(name)
+            frames = [i + 1 for i, l in enumerate(lines) if f"<= offset_of(" in l and f"(offset_of({x}) + {k}) <= offset_of(" in l and l.lstrip().startswith(("invariant", "assert", "if", "ensures", "requires"))]
+            self.assertGreaterEqual(len(frames), 2, name)
+            for r in frames:
+                for what, old, new in (("the lower bound without its offset", f"((offset_of({x}) + {k}) <= offset_of(", f"(offset_of({x}) <= offset_of("),
+                                       ("the upper bound without its count", f"((offset_of({x}) + {k}) + {c})", f"(offset_of({x}) + {k})"),
+                                       ("the upper bound without its offset", f"((offset_of({x}) + {k}) + {c})", f"(offset_of({x}) + {c})")):
+                    if old not in lines[r - 1]:
+                        continue
+                    with self.subTest(name=name, row=r, what=what):
+                        # the LAST occurrence: the frame stands after the shape lines that a clause of the contract also holds
+                        mutated = list(lines)
+                        head, _sep, tail = mutated[r - 1].rpartition(old)
+                        mutated[r - 1] = head + new + tail
+                        self.refused_at(mutated, mp, r, "lies in the range")
+
+    def test_the_sum_form_of_a_second_read_range(self):
+        lines, mp = self.pair("e2c3b3_loop_two_reads_offsets_ok")
+        sums = [i + 1 for i, l in enumerate(lines) if l.lstrip().startswith(("invariant", "assert")) and "block_of(p_q__2) == block_of(p_p__0)" in l]
+        self.assertGreaterEqual(len(sums), 4)
+        for r in sums:
+            for what, old, new in (("its offset dropped", "(((offset_of(p_q__2) + 2) <= k)) && (k < ((offset_of(p_q__2) + 2) + p_m__3))", "((offset_of(p_q__2) <= k)) && (k < (offset_of(p_q__2) + p_m__3))"),
+                                   ("its count dropped", "((offset_of(p_q__2) + 2) + p_m__3)", "(offset_of(p_q__2) + 2)"),
+                                   ("its offset at the other range's", "(((offset_of(p_q__2) + 2) <= k)) && (k < ((offset_of(p_q__2) + 2) + p_m__3))", "(((offset_of(p_q__2) + 1) <= k)) && (k < ((offset_of(p_q__2) + 1) + p_m__3))")):
+                if old not in lines[r - 1]:
+                    continue
+                with self.subTest(row=r, what=what):
+                    self.refused_at(self.edited(lines, r, old, new), mp, r, "sum form")
+
+    def test_the_shape_line_of_the_return(self):
+        lines, mp = self.pair("e2c3b3_loop_fill_ok")
+        shape = [i + 1 for i, l in enumerate(lines) if l.lstrip().startswith("assert") and "<= len(block_of(p_p__0))" in l and "0 <= p_k__1" in l]
+        self.assertEqual(len(shape), 1)
+        for what, old, new in (("its offset dropped", "(((offset_of(p_p__0) + p_k__1) + p_n__2) <= len(", "((offset_of(p_p__0) + p_n__2) <= len("),
+                               ("its count dropped", "(((offset_of(p_p__0) + p_k__1) + p_n__2) <= len(", "((offset_of(p_p__0) + p_k__1) <= len(")):
+            with self.subTest(what=what):
+                self.refused_at(self.edited(lines, shape[0], old, new), mp, shape[0], "shape line")
+
+    def test_a_bare_offset_in_the_body(self):
+        lines, mp = self.pair("e2c3b3_loop_fill_ok")
+        r = next(r for r, kind in self.body_rows(lines) if kind == "invariant")
+        self.refused_at(self.edited(lines, r, "((offset_of(p_p__0) + p_k__1) <= k)", "(offset_of(p_p__0) <= k)"), mp, r, "stands bare")
+
+    def test_a_leaf_row_of_a_range_over_structures(self):
+        lines, mp = self.pair("e2c3b3_loop_struct_beside_ints_ok")
+        rows = [i + 1 for i, l in enumerate(lines) if l.lstrip().startswith(("invariant forall", "assert forall")) and "(offset_of(p_p__0) + 1)" in l and "loc(member(" in l.split("==>")[0]]
+        self.assertGreaterEqual(len(rows), 2, "leaf rows")
+        for r in rows:
+            with self.subTest(row=r):
+                self.refused_at(self.edited(lines, r, "((offset_of(p_p__0) + 1) <= k)", "(offset_of(p_p__0) <= k)"), mp, r, "does not run over")
+
+    def test_the_marked_rows_of_a_filler(self):
+        lines, mp = self.pair("e2c3b3_marker_filler_ok")
+        rows = self.body_rows(lines)
+        self.assertGreaterEqual(len(rows), 2)
+        for r, _kind in rows:
+            with self.subTest(row=r):
+                self.refused_at(self.edited(lines, r, "(offset_of(p_p__0) + 1)", "offset_of(p_p__0)", 1), mp, r)
+
+    def test_a_function_at_the_zero_form_is_never_judged_here(self):
+        lines, mp = self.pair("e2c1l_inv_order_only_ok")
+        self.assertEqual(self.problems(lines, mp), [])
+        rows = [i + 1 for i, l in enumerate(lines) if l.lstrip().startswith(("invariant forall", "assert forall")) and "(offset_of(p_p__0) <= k)" in l]
+        self.assertGreaterEqual(len(rows), 6)
+        for r in rows:
+            with self.subTest(row=r):
+                mutated = self.edited(lines, r, "(k < (offset_of(p_p__0) + p_n__1))", "(k < (offset_of(p_p__0) + 3))")
+                self.assertFalse(any("lint_offset_loops" in p or "does not run over" in p for p in self.problems(mutated, mp)))
+
+    def test_listed_admission_a_function_whose_only_offset_range_is_in_its_ensures_is_not_judged(self):
+        """The gate is the `requires` (K and N come from it): a function whose range atom at an offset stands in its `ensures` alone has no gate, and its body is not read by `lint_offset_loops`.  No real
+        text has one (measured over vir-il64, vir-il68 and probe51k: no method with an offset row in the `ensures` and none in the `requires`), so the form is built from a real file by dropping its
+        `requires` rows over `p`; the same mutation of the same body row is refused with the `requires` rows in place (the control)."""
+        lines, mp = self.pair("e2c3b1_owns_rw_ok")
+        row = next(r for r, kind in self.body_rows(lines) if kind == "assert")
+        mutated = self.edited(lines, row, "((offset_of(p_p__0) + p_k__1) <= k)", "(offset_of(p_p__0) <= k)")
+
+        def found(text_lines):
+            src = lv.split_source("\n".join(text_lines))
+            out = []
+            lv.lint_offset_loops(src, lv.declarations(src), lambda n, w: out.append((n, w)))
+            return out
+
+        self.assertTrue(any(n == row for n, _w in found(mutated)))
+        ensures_only = [("  // dropped" if l.lstrip().startswith("requires forall") and "offset_of(p_p__0) + p_k__1" in l else l) for l in mutated]
+        self.assertNotEqual(ensures_only, mutated)
+        self.assertEqual(found(ensures_only), [])
+
+    def test_listed_admission_a_dropped_row_of_the_body(self):
+        # the rule reads the rows that are there, not that every row of the group is: a dropped back-edge row (Silicon's own invariant check stands behind it)
+        lines, mp = self.pair("e2c3b3_loop_fill_ok")
+        r = [r for r, kind in self.body_rows(lines) if kind == "assert"][2]
+        dropped = list(lines)
+        dropped[r - 1] = "  // dropped"
+        self.assertFalse([p for p in self.problems(dropped, mp) if "does not run over" in p or "stands bare" in p])
+
+
+class PartCKGrammarTests(unittest.TestCase):
+    """Question 540, item 1 (M4.5e2 session 3): the offset K of a callee's range row is any heap-free Int expression over the callee's formals and literals, not only a
+    literal or a formal.  The fixtures are the REAL kept Viper (c23) of `ptr_spec_range_offset_bool.c` (`owns_range(p + b, n)` with a `bool` parameter: K is
+    `(p_b__1 ? 1 : 0)`, the call's binding `t := true ? 1 : 0`), `ptr_spec_range_offset_folded.c` (`p + (2 - 1)`: K is `(2 - 1)`, the binding `t := 2 - 1`) and their must-fail twins
+    `_bool_short_wrong.c` and `_folded_wrong.c` (a verifier error, a clean lint).  Three sites read K: the callee's own rows (`_offset_range_bounds_problem`), the call's binding
+    (`lint_offset_calls`: the bound local's right side is K with the actuals put for the formals) and the body's shape lines and tests (`lint_offset_loops`: K as the row writes it,
+    parentheses and all).  What is NOT read is pinned as `test_listed_admission_*`."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    FILES = ("k_bool_ok", "k_folded_ok", "k_bool_short_wrong", "k_folded_wrong")
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def all(lines, needle):
+        return [i + 1 for i, l in enumerate(lines) if needle in l]
+
+    @staticmethod
+    def edited(lines, n, old, new):
+        out = list(lines)
+        assert old in out[n - 1], (n, old, out[n - 1])
+        out[n - 1] = out[n - 1].replace(old, new, 1)
+        return out
+
+    def refused_at(self, lines, mp, n, phrase=""):
+        found = [p for p in self.problems(lines, mp) if f":{n}: " in p]
+        self.assertTrue(found and any(phrase in f for f in found), (n, phrase, found, self.problems(lines, mp)[:3]))
+
+    def test_the_real_fixtures_are_clean(self):
+        for name in self.FILES:
+            with self.subTest(name=name):
+                lines, mp = self.pair(name)
+                self.assertEqual(self.problems(lines, mp), [], name)
+
+    def test_the_binding_of_the_offset_is_k_with_the_actuals_put_for_the_formals(self):
+        for name, old, news in (("k_bool_ok", "true ? 1 : 0", ("false ? 1 : 0", "true ? 0 : 1", "true ? 1 : 1", "true ? 2 : 0", "true", "1", "0")),
+                                ("k_folded_ok", "2 - 1", ("3 - 1", "2 - 0", "2 + 1", "1 - 1", "2", "1", "2 * 1"))):
+            lines, mp = self.pair(name)
+            n, = self.all(lines, f" := {old}")[:1]
+            shape = next(i + 1 for i, l in enumerate(lines) if i + 1 > n and "(0 <= t__" in l and l.lstrip().startswith("assert ("))
+            for new in news:
+                with self.subTest(name=name, new=new):
+                    self.refused_at(self.edited(lines, n, f" := {old}", f" := {new}"), mp, shape, "is not assigned once, before its shape row")
+
+    def test_one_bound_of_a_row_that_changes_a_sub_term_of_k_is_refused(self):
+        for name, k, news in (("k_bool_ok", "(p_b__1 ? 1 : 0)", ("(p_b__1 ? 0 : 1)", "(p_b__1 ? 1 : 1)", "(p_b__1 ? 2 : 0)", "(p_b__1 ? 0 : 0)")),
+                              ("k_folded_ok", "(2 - 1)", ("(2 - 0)", "(3 - 1)", "(2 + 1)", "(1 - 1)"))):
+            lines, mp = self.pair(name)
+            rows = [i + 1 for i, l in enumerate(lines) if l.lstrip().startswith(("requires forall", "ensures forall", "assert forall")) and f"offset_of(p_p__0) + {k}" in l]
+            self.assertGreaterEqual(len(rows), 8, name)
+            for n in rows:
+                text = lines[n - 1]
+                lower = f"(((offset_of(p_p__0) + {k}) <= k)"
+                upper = f"(k < ((offset_of(p_p__0) + {k}) + "
+                self.assertIn(lower, text)
+                self.assertIn(upper, text)
+                for new in news:
+                    with self.subTest(name=name, row=n, new=new):
+                        self.refused_at(self.edited(lines, n, lower, lower.replace(k, new)), mp, n)
+                        self.refused_at(self.edited(lines, n, upper, upper.replace(k, new)), mp, n)
+
+    def test_the_shape_lines_read_k_as_the_row_writes_it(self):
+        for name, k, new in (("k_bool_ok", "(p_b__1 ? 1 : 0)", "(p_b__1 ? 0 : 1)"), ("k_folded_ok", "(2 - 1)", "(2 - 0)")):
+            lines, mp = self.pair(name)
+            shapes = [i + 1 for i, l in enumerate(lines) if f"((offset_of(p_p__0) + {k}) + p_n__" in l and "<= len(block_of(p_p__0))" in l and "forall" not in l]
+            self.assertGreaterEqual(len(shapes), 3, name)
+            for n in shapes:
+                for tail in (new, "1", k[1:-1]):
+                    with self.subTest(name=name, row=n, new=tail):
+                        # a plain line is refused at the rows that need it (P2) or at itself (the loop rule's shape line): any refusal, the fixture being clean
+                        self.assertNotEqual(self.problems(self.edited(lines, n, f"((offset_of(p_p__0) + {k}) + p_n__", f"((offset_of(p_p__0) + {tail}) + p_n__"), mp), [])
+
+    def test_k_that_names_a_non_formal_reads_the_heap_or_calls_is_refused(self):
+        lines, mp = self.pair("k_bool_ok")
+        call = self.all(lines, ":= f_touch__0(t__4")[0]
+        k = "(p_b__1 ? 1 : 0)"
+        for what, new, phrase in (("a name that is no formal of the callee", "(zz__9 ? 1 : 0)", "is not a literal or a formal of the callee"),
+                                  ("a call", "(h__0(p_b__1) ? 1 : 0)", "is not an arithmetic expression"),
+                                  ("a heap read", "(perm(p_p__0.v_int) > none ? 1 : 0)", "outside the shapes of decision 0059"),
+                                  ("an implication", "(p_b__1 ==> true ? 1 : 0)", "is not an arithmetic expression"),
+                                  ("a quantifier", "(forall z: Int :: z == z ? 1 : 0)", "is not a literal or a formal of the callee")):
+            sites = [n for n in self.all(lines, k)]
+            edited = list(lines)
+            for n in sites:
+                edited[n - 1] = edited[n - 1].replace(k, new)
+            with self.subTest(what=what):
+                found = self.problems(edited, mp)
+                self.assertTrue(any(phrase in f for f in found), (what, found[:4]))
+                if what == "a name that is no formal of the callee":
+                    self.assertTrue(any(f":{call}: " in f and phrase in f for f in found), found[:4])
+
+    def test_a_k_of_the_second_grammar_stands_as_one_parenthesised_unit(self):
+        lines, mp = self.pair("k_bool_ok")
+        k, bare = "(p_b__1 ? 1 : 0)", "p_b__1 ? 1 : 0"
+        edited = list(lines)
+        for n in self.all(lines, k):
+            edited[n - 1] = edited[n - 1].replace(f"offset_of(p_p__0) + {k}", f"offset_of(p_p__0) + {bare}")
+        found = self.problems(edited, mp)
+        self.assertTrue(any("is not an arithmetic expression" in f for f in found), found[:3])
+
+    def test_listed_admission_a_k_whose_actual_is_a_temporary_is_not_read(self):
+        # the one-name K keeps the allowance of the temporary's own value (`t := 3`, passed as `t`); a compound K gets none: its actual must be the text the binding holds
+        lines, mp = self.pair("k_bool_ok")
+        call = self.all(lines, ":= f_touch__0(t__4")[0]
+        edited = self.edited(lines, call, "f_touch__0(t__4, true, ", "f_touch__0(t__4, t__5, ")
+        found = self.problems(edited, mp)
+        self.assertTrue(any("is not assigned once, before its shape row" in f for f in found), found[:3])
+
+    def test_listed_admission_the_non_negativity_conjunct_of_a_body_shape_row_is_not_read(self):
+        # `(0 <= K)` of the shape row in a BODY (the `assert (... && (0 <= K)) && (0 <= N)) && ... <= len(...)` of a return): no rule reads it, for a K of any grammar
+        # (a literal K: `e2c3b3_loop_fill_ok`'s `(0 <= p_k__1)` becomes `(0 <= 7)` and the lint stays silent; pinned for the second grammar here)
+        lines, mp = self.pair("k_bool_ok")
+        body = [i + 1 for i, l in enumerate(lines) if l.lstrip().startswith("assert (") and "(0 <= (p_b__1 ? 1 : 0))" in l and "<= len(block_of(p_p__0))" in l]
+        self.assertTrue(body)
+        for n in body:
+            self.assertEqual(self.problems(self.edited(lines, n, "(0 <= (p_b__1 ? 1 : 0))", "(0 <= (p_b__1 ? 0 : 0))"), mp), [])
+
+    def test_the_checks_have_teeth(self):
+        # weaken each reader and a refused mutant is clean: the call's binding rule (`lint_offset_calls`) alone for the binding mutants
+        lines, mp = self.pair("k_bool_ok")
+        n = self.all(lines, " := true ? 1 : 0")[0]
+        mutant = self.edited(lines, n, " := true ? 1 : 0", " := false ? 1 : 0")
+        self.assertNotEqual(self.problems(mutant, mp), [])
+        with mock.patch.object(lv, "lint_offset_calls", lambda *a: None):
+            self.assertEqual([p for p in self.problems(mutant, mp) if "is not assigned once" in p], [])
+        # and the loop rule alone for a shape line of the body
+        shape = [i + 1 for i, l in enumerate(lines) if l.lstrip().startswith("assert (") and "<= len(block_of(p_p__0))" in l and "forall" not in l and i + 1 > 90 and i + 1 < 100]
+        self.assertTrue(shape)
+        mutant = self.edited(lines, shape[0], "((offset_of(p_p__0) + (p_b__1 ? 1 : 0)) + p_n__2) <= len", "((offset_of(p_p__0) + (p_b__1 ? 0 : 1)) + p_n__2) <= len")
+        self.assertNotEqual(self.problems(mutant, mp), [])
+        with mock.patch.object(lv, "lint_offset_loops", lambda *a: None):
+            self.assertEqual([p for p in self.problems(mutant, mp) if "shape line" in p], [])
+        # and the callee's own bounds: with the second grammar read as the first, the unchanged fixture is refused again (the false alarm of e2-lint46)
+        with mock.patch.object(lv, "OFFSET_K_CHARS_RE", lv.OFFSET_TERM_CHARS_RE):
+            self.assertNotEqual(self.problems(lines, mp), [])
+
+
+class PartCApplicationRowTests(unittest.TestCase):
+    """Question 540, item 2 (M4.5e2 session 3): the loop rule's L3 and L4 read every `offset_of(X)` of the body of a function whose range atom of X is at an offset, and refused the
+    rows of a `pure` application over X at offset zero BELOW the atom (`e2c3b4_apply_*_below_fail`: `requires(reads_range(p + 1, n) && h(p, n) ...)`: REAL text of refs/tmp/e2-il72's
+    self-test).  `_application_rows_removed` recognises exactly three rows, each with the atom's own K and N: the frame row (the application's interval against the atom's), the
+    application's shape row when that frame row follows it, and the shape row as the conclusion of an `assert PRIOR ==> ...` whose PRIOR holds the atom's own shape row.  Any other bare
+    `offset_of(X)` stays refused.  (`e2c3b4_apply_ensures_below_fail` is also refused at its keep-fact line by the rule of decision 0062 item 8: the owner's, untouched; pinned below.)"""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def edited(lines, n, old, new, count=1):
+        out = list(lines)
+        assert old in out[n - 1], (n, old, out[n - 1][:200])
+        out[n - 1] = out[n - 1].replace(old, new, count)
+        return out
+
+    FRAME_GUARD = "((offset_of(p_p__0) + 1) <= offset_of(p_p__0))"
+    ATOM_SHAPE = "(((offset_of(p_p__0) + 1) + p_n__2) <= len(block_of(p_p__0)))"
+
+    def test_the_requires_fixture_is_clean_and_the_ensures_one_is_clean_with_the_keep_fact_rule_at_an_offset(self):
+        # with keepfact.patch (record 0065 item 8: B3) the keep fact of the ensures fixture, at K = 1, is read against the method's atom at K = 1: no refusal is left
+        lines, mp = self.pair("e2c3b4_apply_requires_below_fail")
+        self.assertEqual(self.problems(lines, mp), [])
+        lines, mp = self.pair("e2c3b4_apply_ensures_below_fail")
+        self.assertEqual(self.problems(lines, mp), [])
+
+    def test_a_changed_frame_row_is_not_recognised(self):
+        lines, mp = self.pair("e2c3b4_apply_requires_below_fail")
+        for n in (119,):
+            for what, old, new in (("the atom's K in the frame row", self.FRAME_GUARD, "((offset_of(p_p__0) + 2) <= offset_of(p_p__0))"),
+                                   ("the atom's N in the frame row", "<= ((offset_of(p_p__0) + 1) + p_n__2)))", "<= ((offset_of(p_p__0) + 1) + 3)))"),
+                                   ("the application's count not a name", "((offset_of(p_p__0) + p_n__2) <= ((offset_of(p_p__0) + 1)", "((offset_of(p_p__0) + (p_n__2 + 1)) <= ((offset_of(p_p__0) + 1)")):
+                with self.subTest(what=what):
+                    found = self.problems(self.edited(lines, n, old, new), mp)
+                    self.assertTrue(any(f":{n}: " in f for f in found), (what, found[:3]))
+
+    def test_the_conclusion_shape_row_needs_the_atoms_own_shape_row_in_its_prior(self):
+        lines, mp = self.pair("e2c3b4_apply_requires_below_fail")
+        n = 126
+        for what, new in (("K dropped from the prior's atom row", "((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))"),
+                          ("another K in the prior's atom row", "(((offset_of(p_p__0) + 2) + p_n__2) <= len(block_of(p_p__0)))"),
+                          ("another N in the prior's atom row", "(((offset_of(p_p__0) + 1) + 3) <= len(block_of(p_p__0)))"),
+                          ("the prior's atom row gone", "true")):
+            with self.subTest(what=what):
+                found = self.problems(self.edited(lines, n, self.ATOM_SHAPE, new), mp)
+                self.assertTrue(any(f":{n}: " in f for f in found), (what, found[:3]))
+        # the conclusion itself changed: the well-formedness shape `offset_of(p) <= len` (bare) or another count form
+        tail = "==> ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))"
+        self.assertTrue(lines[n - 1].endswith(tail), lines[n - 1][-120:])
+        for what, new in (("a bare offset", "==> (offset_of(p_p__0) <= len(block_of(p_p__0)))"),
+                          ("a count that is an expression", "==> ((offset_of(p_p__0) + (p_n__2 + 1)) <= len(block_of(p_p__0)))")):
+            with self.subTest(what=what):
+                found = self.problems(self.edited(lines, n, tail, new), mp)
+                self.assertTrue(any(f":{n}: " in f for f in found), (what, found[:3]))
+
+    def test_the_ensures_fixture_rows_of_the_shape_then_frame_form_and_of_two_atom_rows_are_twinned(self):
+        # `e2c3b4_apply_ensures_below_fail`: line 90 is the only real text of production S (the application's shape row followed by its frame row), line 129 has the atom's shape row
+        # TWICE in its prior (production C).  The keep-fact line 116 is the owner's rule (B3) and is left out of every verdict here.
+        lines, mp = self.pair("e2c3b4_apply_ensures_below_fail")
+        base = [f for f in self.problems(lines, mp) if ":116: " not in f]
+        self.assertEqual(base, [])
+
+        def refused(edited, n):
+            return [f for f in self.problems(edited, mp) if f":{n}: " in f]
+
+        shape_90 = "((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0))))"
+        self.assertIn(shape_90, lines[89])
+        for what, old, new in (("the frame's K", self.FRAME_GUARD, "((offset_of(p_p__0) + 2) <= offset_of(p_p__0))"),
+                               ("the frame's N", "<= ((offset_of(p_p__0) + 1) + p_n__2)))", "<= ((offset_of(p_p__0) + 1) + 3)))"),
+                               ("the shape row's M against the frame's", shape_90, "((offset_of(p_p__0) + 3) <= len(block_of(p_p__0))))")):
+            with self.subTest(what=what, line=90):
+                self.assertTrue(refused(self.edited(lines, 90, old, new), 90), what)
+        one_dropped = "((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))"
+        with self.subTest(what="K dropped from ONE of the two atom rows of the prior", line=129):
+            self.assertEqual(lines[128].count(self.ATOM_SHAPE), 2)
+            self.assertTrue(refused(self.edited(lines, 129, self.ATOM_SHAPE, one_dropped), 129))
+        with self.subTest(what="K dropped from both", line=129):
+            self.assertTrue(refused(self.edited(lines, 129, self.ATOM_SHAPE, one_dropped, 2), 129))
+
+    def test_listed_admission_the_count_of_the_frame_row_is_not_read(self):
+        # the application's count M in the frame row (F and S) is any name or literal, as in C: `(offset_of(p) + 3) <= ((offset_of(p) + 1) + p_n__2)` is read as an application
+        # of count 3 (the frame's own inclusion is then a statement about count 3; what the application reads is the callee's, not this rule's)
+        lines, mp = self.pair("e2c3b4_apply_requires_below_fail")
+        edited = self.edited(lines, 119, "((offset_of(p_p__0) + p_n__2) <= ((offset_of(p_p__0) + 1) + p_n__2))", "((offset_of(p_p__0) + 3) <= ((offset_of(p_p__0) + 1) + p_n__2))")
+        self.assertEqual(self.problems(edited, mp), [])
+
+    def test_listed_admission_a_frame_guard_whose_application_lower_end_is_another_pointer_is_no_bare_offset(self):
+        # the rule L4 only refuses a BARE `offset_of(X)`: a frame row about another pointer `q` holds none, before and after this rule (it is not read at all: the rows of an application
+        # over q are the keep fact's, decision 0062 item 8)
+        lines, mp = self.pair("e2c3b4_apply_requires_below_fail")
+        self.assertEqual(self.problems(self.edited(lines, 119, self.FRAME_GUARD, "((offset_of(p_p__0) + 1) <= offset_of(p_q__1))"), mp), [])
+
+    def test_listed_admission_a_conclusion_with_any_name_or_literal_count_is_taken_for_the_applications_shape_row(self):
+        # the count of the application's shape row is any name or literal: `(offset_of(p) + 3) <= len` under the atom's own shape row is read as an application of count 3 (it is true
+        # whenever the atom's row is and K is not negative: a weaker conclusion, never a stronger one)
+        lines, mp = self.pair("e2c3b4_apply_requires_below_fail")
+        n = 126
+        tail = "==> ((offset_of(p_p__0) + p_n__2) <= len(block_of(p_p__0)))"
+        self.assertEqual(self.problems(self.edited(lines, n, tail, "==> ((offset_of(p_p__0) + 3) <= len(block_of(p_p__0)))"), mp), [])
+
+    def test_a_bare_offset_elsewhere_in_the_row_is_still_refused(self):
+        lines, mp = self.pair("e2c3b4_apply_requires_below_fail")
+        found = self.problems(self.edited(lines, 119, self.FRAME_GUARD, "((offset_of(p_p__0) + 1) <= offset_of(p_p__0)) && (offset_of(p_p__0) >= 0)"), mp)
+        self.assertTrue(any(":119: " in f and "stands bare" in f for f in found), found[:3])
+
+    def test_the_check_has_teeth(self):
+        lines, mp = self.pair("e2c3b4_apply_requires_below_fail")
+        with mock.patch.object(lv, "_application_rows_removed", lambda line, rest, x, ranges: rest):
+            found = self.problems(lines, mp)
+        self.assertTrue(any("stands bare" in f for f in found) and any("shape line" in f for f in found), found[:3])
+
+
+class PartCScalarTieBelowTests(unittest.TestCase):
+    """Record 0065 item 7 (B5 of M4.5e2 session 3): the scalar tie of an `f__wf` method, `hvq_p_st(offset_of(p) + e) == hv_e0_st`, is also written `offset_of(p) - e` when the
+    element read is `*(p - i)` (a slot BELOW the pointer: the lowering never negates an index).  Fixtures: REAL output of the VIR self-test of refs/tmp/e2-il75
+    (`e2c4b_r3_below_overflow_fail` line 121: the minus form; `e2c4b_r3_above_ok`: the plus form) and the kept Viper of tests/negative/ptr_spec_wf_ties_wrong.c in c23
+    (`b5_wf_ties_wrong_c23`, line 481).  The rule still reads the rest of the branch: `e` heap-free over the method's formals, the ghost's state, `p` having an atom, and
+    the parameter whose offset it is."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    FIXTURES = {"e2c4b_r3_below_overflow_fail": 121, "b5_wf_ties_wrong_c23": 481}
+    TIE = "offset_of(p_p__0) - 1) == hv_e0_pre"
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    def mutated(self, name, new):
+        lines, mp = self.pair(name)
+        n = self.FIXTURES[name]
+        self.assertIn(self.TIE, lines[n - 1])
+        out = list(lines)
+        out[n - 1] = out[n - 1].replace(self.TIE, new)
+        return out, mp, n
+
+    def refused(self, name, new, phrase):
+        lines, mp, n = self.mutated(name, new)
+        found = [p for p in self.problems(lines, mp) if f":{n}: " in p]
+        self.assertTrue(found and any(phrase in f for f in found), (name, new, self.problems(lines, mp)[:3]))
+
+    def test_the_real_fixtures_are_clean(self):
+        for name in (*self.FIXTURES, "e2c4b_r3_above_ok"):
+            with self.subTest(name=name):
+                lines, mp = self.pair(name)
+                self.assertEqual(self.problems(lines, mp), [], name)
+
+    def test_listed_admission_the_slot_of_the_tie_is_not_tied_to_the_slot_the_element_is_read_at(self):
+        # the rule reads the SPELLING of the slot (`offset_of(p) +/- e`, `e` over the formals) and the ghost's state, not that the slot is the one the contract reads: the fixtures
+        # of `*(p - 1)` (a tie at `offset_of(p) - 1`) stay clean with the tie written at `offset_of(p) + 1` or `offset_of(p) + (-1)`, and the plus-spelled one of `p[1]` with `- 1`.
+        # No rule of the lint ties the tie's slot to the read's, before or after B5 (the plus spelling was admitted for every `e`, `+ (-1)` included).
+        for name in self.FIXTURES:
+            for new in ("offset_of(p_p__0) + 1) == hv_e0_pre", "offset_of(p_p__0) + (-1)) == hv_e0_pre"):
+                with self.subTest(name=name, new=new):
+                    lines, mp, _ = self.mutated(name, new)
+                    self.assertEqual(self.problems(lines, mp), [])
+
+    def test_another_parameters_offset_is_refused(self):
+        for name in self.FIXTURES:
+            for other in ("p_q__1", "p_n__2"):
+                for sign in ("-", "+"):
+                    with self.subTest(name=name, other=other, sign=sign):
+                        self.refused(name, f"offset_of({other}) {sign} 1) == hv_e0_pre", "scalar ghost's slot")
+
+    def test_another_operator_or_a_bare_offset_with_a_tail_is_refused(self):
+        for name in self.FIXTURES:
+            for new in ("offset_of(p_p__0) * 1) == hv_e0_pre", "offset_of(p_p__0) / 1) == hv_e0_pre", "1 - offset_of(p_p__0)) == hv_e0_pre",
+                        "(offset_of(p_p__0)) - 1) == hv_e0_pre"):
+                with self.subTest(name=name, new=new):
+                    self.refused(name, new, "scalar ghost's slot")
+
+    def test_the_minus_tail_is_read_like_the_plus_tail(self):
+        # e names a non-formal, another offset, a heap read, a permission, a quantifier: each refused, in the minus spelling as in the plus one
+        for name in self.FIXTURES:
+            for sign in ("-", "+"):
+                for e in ("zzz__9", "offset_of(p_q__1)", "len(block_of(p_p__0))", "pf_f__3(p_p__0)", "perm(p_p__0.val)", "p_p__0.val"):
+                    with self.subTest(name=name, sign=sign, e=e):
+                        self.refused(name, f"offset_of(p_p__0) {sign} {e}) == hv_e0_pre", "index of a scalar tie")
+
+    def test_listed_admission_a_tie_over_an_undeclared_ghost_function_is_not_judged(self):
+        # a line whose ghost function is not declared in the file is judged by no rule of the lint (the plus and the minus spellings alike; Silicon's type check refuses the program): the
+        # tie of ANOTHER formal's ghost name, which the fixture does not declare, stays clean.  Measured on the unchanged lint of refs/tmp/e2-lint48 with the plus spelling too.
+        for name, ghost in (("e2c4b_r3_below_overflow_fail", "hvq_f_f__0__p_p__0_pre"), ("b5_wf_ties_wrong_c23", "hvq_f_w_r3__2__p_p__0_pre")):
+            lines, mp = self.pair(name)
+            n = self.FIXTURES[name]
+            for new in ("hvq_f_f__0__p_q__1_pre(offset_of(p_q__1) - 1)", "hvq_f_f__0__zz_pre(offset_of(p_p__0) - 1)"):
+                with self.subTest(name=name, new=new):
+                    out = list(lines)
+                    out[n - 1] = out[n - 1].replace(f"{ghost}(offset_of(p_p__0) - 1)", new)
+                    self.assertNotEqual(out[n - 1], lines[n - 1])
+                    self.assertEqual([p for p in self.problems(out, mp) if f":{n}: " in p], [])
+
+    def test_the_ghost_and_its_state_are_still_read(self):
+        for name in self.FIXTURES:
+            with self.subTest(name=name, what="a ghost that is no formal"):
+                self.refused(name, "offset_of(p_p__0) - 1) == zzz__9", "scalar ghost of a tie")
+            with self.subTest(name=name, what="a ghost of another state than the scalar's"):
+                # the declared ghost function renamed `_pre` -> `_post` in the whole file: the tie joins a post-state ghost function and the pre-state scalar `hv_e0_pre`
+                lines, mp = self.pair(name)
+                ghost = "hvq_f_f__0__p_p__0_pre" if name.startswith("e2c4b") else "hvq_f_w_r3__2__p_p__0_pre"
+                out = [l.replace(ghost, ghost[:-3] + "post") for l in lines]
+                n = self.FIXTURES[name]
+                found = [p for p in self.problems(out, mp) if f":{n}: " in p]
+                self.assertTrue(any("ONE state" in f for f in found), (name, found[:2]))
+            with self.subTest(name=name, what="the other state's scalar ghost, a formal of no such method"):
+                # `hv_e0_post` is no formal of THIS method: the `not a formal` refusal (the state-crossing one is the subtest above)
+                self.refused(name, "offset_of(p_p__0) - 1) == hv_e0_post", "scalar ghost of a tie")
+
+
+class PartCTieTests(unittest.TestCase):
+    """Record 0065 items 10 and 25 (Part C of M4.5e2, P5): the index of a user quantifier and the TIE between the read classes of one clause, `quantifier_tie_problem`.  Fixtures
+    are REAL output of the VIR self-test of refs/tmp/e2-il72 (scripts/testdata/part_c): `e2c4_two_args_p_p1` (`forall gt_at(p, p + 1, n - 1)`: one root, class offsets 0 and 1),
+    `e2c4_two_args_p1_p` (offsets 1 and 0), `e2c4_two_args_p1_p2` (1 and 2), `e2c4_check_array` (one class, an index at an offset in the check rows), and the zero form's
+    `fq_two_bases` (two roots) and `fq_neighbours` (`a[i] <= a[i + 1]`, one root).  The unchanged lint (refs/tmp/e2-lint44) read NOTHING of the tie (`quantifier_problem` read the
+    shape and the type range): every mutant below of the first kind was clean.  The rule reads: one spelling of the first binder's index in the clause over the root of its
+    own trigger term; for each later binder exactly one tie `qj == offset_of(Xj) + <that index>[ + c]` over the root of ITS trigger term.  What no text can state is pinned as
+    `test_listed_admission_*`."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    TIES = {"e2c4_two_args_p_p1": "(q1 == ((offset_of(p_p__0) + (q0 - offset_of(p_p__0))) + 1))",
+            "e2c4_two_args_p1_p": "(q1 == (offset_of(p_p__0) + ((q0 - offset_of(p_p__0)) - 1)))",
+            "e2c4_two_args_p1_p2": "(q1 == ((offset_of(p_p__0) + ((q0 - offset_of(p_p__0)) - 1)) + 2))",
+            "fq_two_bases": "(q1 == (offset_of(p_q__1) + (q0 - offset_of(p_p__0))))",
+            "fq_neighbours": "(q1 == ((offset_of(p_a__0) + (q0 - offset_of(p_a__0))) + 1))"}
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    def lines_with(self, lines, text):
+        return [i + 1 for i, l in enumerate(lines) if text in l]
+
+    def mutated(self, name, old, new, count=0):
+        """The fixture with `old` replaced by `new` on every line (or the first `count`) that holds it; (lines, map, the lines changed)."""
+        lines, mp = self.pair(name)
+        at = self.lines_with(lines, old)
+        self.assertTrue(at, (name, old))
+        out = list(lines)
+        for n in at if not count else at[:count]:
+            out[n - 1] = out[n - 1].replace(old, new)
+        return out, mp, at
+
+    def refused(self, lines, mp, at, phrase):
+        found = [p for p in self.problems(lines, mp) if any(f":{n}: " in p for n in at)]
+        self.assertTrue(found and any(phrase in f for f in found), (at, phrase, self.problems(lines, mp)[:3]))
+
+    def test_the_real_fixtures_are_clean(self):
+        for name in (*self.TIES, "e2c4_check_array"):
+            with self.subTest(name=name):
+                lines, mp = self.pair(name)
+                self.assertEqual(self.problems(lines, mp), [], name)
+
+    def test_a_tie_replaced_by_true_or_missing_is_refused(self):
+        for name, tie in self.TIES.items():
+            for what, new in (("true", "true"), ("dropped beside another conjunct", "(-2147483648 <= 0)")):
+                with self.subTest(name=name, what=what):
+                    lines, mp, at = self.mutated(name, tie, new)
+                    self.refused(lines, mp, at, "has 0 ties")
+
+    def test_a_tie_twice_or_one_that_ties_the_first_class_is_refused(self):
+        for name, tie in self.TIES.items():
+            with self.subTest(name=name, what="twice"):
+                lines, mp, at = self.mutated(name, tie, f"{tie} && {tie}")
+                self.refused(lines, mp, at, "has 2 ties")
+            with self.subTest(name=name, what="q0"):
+                lines, mp, at = self.mutated(name, tie, tie.replace("(q1 ==", "(q0 ==", 1))
+                self.refused(lines, mp, at, "has 0 ties")
+
+    def test_a_tie_over_another_root_is_refused(self):
+        for name, tie in self.TIES.items():
+            other = "p_n__1" if name.startswith("e2c4") else "p_n__2"
+            root = re.search(r"offset_of\((\w+)\)", tie).group(1)
+            with self.subTest(name=name):
+                lines, mp, at = self.mutated(name, tie, tie.replace(f"(offset_of({root}) +", f"(offset_of({other}) +", 1))
+                self.refused(lines, mp, at, "the root of the trigger term")
+
+    def test_the_two_bases_swapped_in_the_tie_is_refused(self):
+        lines, mp, at = self.mutated("fq_two_bases", self.TIES["fq_two_bases"], "(q1 == (offset_of(p_p__0) + (q0 - offset_of(p_q__1))))")
+        self.refused(lines, mp, at, "")
+
+    def test_the_first_class_offset_dropped_from_the_tie_only_is_refused(self):
+        """The lowering's mutation C4-T0 (`fq_slot_from`: the first class's argument offset dropped from the tie only; the range and the body keep it)."""
+        for name in ("e2c4_two_args_p1_p", "e2c4_two_args_p1_p2"):
+            tie = self.TIES[name]
+            with self.subTest(name=name):
+                lines, mp, at = self.mutated(name, tie, tie.replace("((q0 - offset_of(p_p__0)) - 1)", "(q0 - offset_of(p_p__0))"))
+                self.refused(lines, mp, at, "another spelling")
+
+    def test_the_index_spelled_two_ways_in_one_clause_is_refused(self):
+        # the index's offset dropped from one bound of the type range, from the bounds, from the tie, the root swapped, a sign flipped
+        for name, old, new in (("e2c4_two_args_p1_p", "(((q0 - offset_of(p_p__0)) - 1) <= 2147483647)", "((q0 - offset_of(p_p__0)) <= 2147483647)"),
+                               ("e2c4_two_args_p1_p", "(((q0 - offset_of(p_p__0)) - 1) >= 0)", "((q0 - offset_of(p_p__0)) >= 0)"),
+                               ("e2c4_two_args_p1_p", "(((q0 - offset_of(p_p__0)) - 1) >= 0)", "(((q0 - offset_of(p_p__0)) + 1) >= 0)"),
+                               ("e2c4_two_args_p1_p", "(((q0 - offset_of(p_p__0)) - 1) < (p_n__1 - 1))", "(((q0 - offset_of(p_p__0)) - 2) < (p_n__1 - 1))")):
+            with self.subTest(name=name, old=old, new=new):
+                lines, mp, at = self.mutated(name, old, new, count=0)
+                self.assertTrue([p for p in self.problems(lines, mp)], (old, new))
+
+    def test_the_index_over_the_wrong_root_is_refused(self):
+        lines, mp, at = self.mutated("fq_two_bases", "(q0 - offset_of(p_p__0))", "(q0 - offset_of(p_q__1))")
+        self.refused(lines, mp, at, "")
+
+    def test_a_single_class_check_row_reads_its_index(self):
+        # e2c4_check_array: the index `((q0 - offset_of(a)) - 1)` stands in the type range and the bounds of three rows: one bound without its constant is refused at its line
+        lines, mp = self.pair("e2c4_check_array")
+        rows = [n for n in self.lines_with(lines, "forall q0") if "wildcard" not in lines[n - 1]]
+        self.assertEqual(len(rows), 3)
+        for n in rows:
+            with self.subTest(row=n):
+                out = list(lines)
+                self.assertIn("((q0 - offset_of(v_a__0)) - 1) >= 0", out[n - 1])
+                out[n - 1] = out[n - 1].replace("((q0 - offset_of(v_a__0)) - 1) >= 0", "(q0 - offset_of(v_a__0)) >= 0", 1)
+                self.refused(out, mp, [n], "another spelling")
+
+    def test_the_tie_of_a_quantifier_in_the_prior_of_an_f_wf_row_is_read_too(self):
+        """`fq_two_bases`' `f__wf` method: an obligation row whose PRIOR holds the contract's own quantifier over the ghost functions `hvq_<method>__<formal>_pre` (a hypothesis: a tie
+        that became `true` makes the prior stronger and the row easier to prove).  The root of a binder there is the formal its ghost function names."""
+        tie = self.TIES["fq_two_bases"]
+        wf_row = "forall q0: Int, q1: Int :: { hvq_f_eq_first__0__p_p__0_pre(q0), hvq_f_eq_first__0__p_q__1_pre(q1) }"
+        for what, new in (("true", "true"), ("another root", tie.replace("p_q__1", "p_p__0")), ("the index's offset dropped", "(q1 == (offset_of(p_q__1) + q0))")):
+            with self.subTest(what=what):
+                lines, mp, at = self.mutated("fq_two_bases", tie, new)
+                at = [n for n in at if wf_row in lines[n - 1]]
+                self.assertEqual(len(at), 1)
+                self.refused(lines, mp, at, "in an `f__wf` method")
+
+    def test_listed_admission_a_ties_own_constant_is_not_read(self):
+        """The lowering's mutation C4-T1 (`fq_slot_from`: class j's argument offset dropped from its slot in the tie): `+ 1` -> nothing, `+ 1` -> `+ 2`.  The constant of a class stands
+        in no other place of the clause (it is `c` of `a[i + c]` plus the argument's offset), so no text of the clause can refuse it: Silicon's own verdicts do (`e2c4_two_args_p_p1_false_fail`)."""
+        tie = self.TIES["e2c4_two_args_p_p1"]
+        for new in ("(q1 == (offset_of(p_p__0) + (q0 - offset_of(p_p__0))))", "(q1 == ((offset_of(p_p__0) + (q0 - offset_of(p_p__0))) + 2))",
+                    "(q1 == ((offset_of(p_p__0) + (q0 - offset_of(p_p__0))) + (-1)))"):
+            with self.subTest(new=new):
+                lines, mp, at = self.mutated("e2c4_two_args_p_p1", tie, new)
+                self.assertEqual(self.problems(lines, mp), [])
+
+    def test_listed_admission_the_index_changed_the_same_way_everywhere_is_not_read(self):
+        # the index's constant is the user's `a[i + c]`: changed in the type range, the bounds AND the tie together it is another clause that no text can tell from the first
+        lines, mp = self.pair("e2c4_two_args_p1_p")
+        out = [l.replace("((q0 - offset_of(p_p__0)) - 1)", "((q0 - offset_of(p_p__0)) - 2)") for l in lines]
+        self.assertNotEqual(out, lines)
+        self.assertEqual(self.problems(out, mp), [])
+
+
+
+class PartCStructShapeTests(unittest.TestCase):
+    """Record 0065 item 8, the shape row of a call of a callee whose range OVER STRUCTURES sits at an offset (`lint_offset_calls`).  Real text of refs/tmp/e2-il72
+    (`e2c3b5_x3b_range_below_ok`, `e2c3b5_x3b_cell_inside_ok`; a range over structures with nested members): the structure's length facts after the well-formedness conjunct hold
+    `len(member(loc(member(A, 0), 0), 0)) == 1` and the exclusion `A != loc(member(A, 0), 0)`, which the pattern of the shape row, written from hand text, did not take (the unchanged
+    lint of refs/tmp/e2-lint44 refused every call of these files with \"no shape row\").  The facts are judged by `lint_range_length_facts` and `lint_block_length_facts`, not here."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    FILES = ("e2c3b5_x3b_range_below_ok", "e2c3b5_x3b_cell_inside_ok")
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    def test_the_real_calls_have_their_shape_row_and_only_the_amount_line_is_refused(self):
+        for name in self.FILES:
+            with self.subTest(name=name):
+                lines, mp = self.pair(name)
+                problems = self.problems(lines, mp)
+                self.assertFalse([p for p in problems if "no shape row" in p], problems)
+                self.assertTrue(all("`Perm` local" in p for p in problems), problems)
+
+    def test_a_shape_row_that_is_gone_or_has_lost_its_offset_is_refused_at_the_call(self):
+        for name in self.FILES:
+            lines, mp = self.pair(name)
+            shape = next(i for i, l in enumerate(lines) if "<= len(block_of(t__0)))" in l and l.lstrip().startswith("assert ((((t__0 != null)"))
+            call = next(i for i, l in enumerate(lines) if l.lstrip().startswith("t__") and ":= f_k" in l)
+            for what, new in (("dropped", "  // dropped"), ("without its offset", lines[shape].replace("((offset_of(t__0) + t__2) + t__1) <=", "(offset_of(t__0) + t__1) <=", 1)),
+                              ("without its count", lines[shape].replace("((offset_of(t__0) + t__2) + t__1) <=", "(offset_of(t__0) + t__2) <=", 1))):
+                with self.subTest(name=name, what=what):
+                    mutated = list(lines)
+                    self.assertNotEqual(new, lines[shape])
+                    mutated[shape] = new
+                    found = [p for p in self.problems(mutated, mp) if f":{call + 1}: " in p and "no shape row" in p]
+                    self.assertTrue(found, (call + 1, self.problems(mutated, mp)[:3]))
+
+    def test_a_disjunction_or_an_implication_spliced_into_the_facts_is_no_shape_row(self):
+        """The facts are matched as the characters real facts use: a `||`, an `==>` or a `?:` spliced into them makes the row no shape row (the patch's window finds its T and N
+        through this row, so it must not take a row that is not the emitted shape)."""
+        for name in self.FILES:
+            lines, mp = self.pair(name)
+            shape = next(i for i, l in enumerate(lines) if "<= len(block_of(t__0)))" in l and l.lstrip().startswith("assert ((((t__0 != null)"))
+            call = next(i for i, l in enumerate(lines) if l.lstrip().startswith("t__") and ":= f_k" in l)
+            for what, old, new in (("a disjunction", "(t__0 != loc(member(t__0, 0), 0))", "((t__0 != loc(member(t__0, 0), 0)) || (1 == 1))"),
+                                   ("an implication", "(t__0 != loc(member(t__0, 0), 0))", "((t__0 != null) ==> (t__0 != loc(member(t__0, 0), 0)))"),
+                                   ("a conditional", "(len(member(t__0, 1)) == 1)", "((1 == 1) ? (len(member(t__0, 1)) == 1) : (2 == 2))")):
+                with self.subTest(name=name, what=what):
+                    self.assertIn(old, lines[shape])
+                    mutated = list(lines)
+                    mutated[shape] = lines[shape].replace(old, new, 1)
+                    found = [p for p in self.problems(mutated, mp) if f":{call + 1}: " in p and "no shape row" in p]
+                    self.assertTrue(found, (call + 1, self.problems(mutated, mp)[:3]))
+
+    def test_listed_admission_the_length_facts_of_a_structure_shape_row_are_not_read_by_this_rule(self):
+        # the facts are found by the pattern as anything between the well-formedness conjunct and the bounds: a length fact changed is the other rules' (it is refused by
+        # lint_range_length_facts there, or not at all: a call is a verified method's use, Silicon's own check of the callee's requires stands behind it)
+        lines, mp = self.pair("e2c3b5_x3b_range_below_ok")
+        shape = next(i for i, l in enumerate(lines) if "<= len(block_of(t__0)))" in l and l.lstrip().startswith("assert ((((t__0 != null)"))
+        mutated = list(lines)
+        mutated[shape] = lines[shape].replace("len(member(t__0, 1)) == 1", "len(member(t__0, 1)) == 2", 1)
+        self.assertNotEqual(mutated[shape], lines[shape])
+        self.assertFalse([p for p in self.problems(mutated, mp) if "no shape row" in p])
+
+
+class PartCBinderIndexTests(unittest.TestCase):
+    """Record 0065 item 8, loop rule L4 (M4.5e2 session 3, lint-owner 8): in the body of a function whose range atom is at an offset, `offset_of(X)` may also stand in
+    `(q<j> - offset_of(X))` when the line declares the binder `forall q<j>`: the element's index relative to X, which the lowering writes for the quantified clause of an
+    application over `X + c` (the assertion of the loop invariant at entry).  Fixture: REAL kept Viper of tests/memory/ptr_spec_loop_offset_forall.c in c23 (the function
+    `two_offsets`, line 419: four such indices).  Everything else bare stays refused."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    LINE = 419
+    INDEX = "(q0 - offset_of(p_p__0))"
+
+    def pair(self):
+        return (self.DATA / "l4_binder_index_c23.vpr").read_text().split("\n"), (self.DATA / "l4_binder_index_c23.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    def with_line(self, new_line):
+        lines, mp = self.pair()
+        out = list(lines)
+        out[self.LINE - 1] = new_line
+        return out, mp
+
+    def at_line(self, lines, mp):
+        return [p for p in self.problems(lines, mp) if f":{self.LINE}: " in p]
+
+    def test_the_real_fixture_is_clean(self):
+        lines, mp = self.pair()
+        self.assertIn(self.INDEX, lines[self.LINE - 1])
+        self.assertEqual(lines[self.LINE - 1].count(self.INDEX), 4)
+        self.assertEqual(self.problems(lines, mp), [])
+
+    def test_each_index_spelled_another_way_is_refused_as_bare(self):
+        lines, mp = self.pair()
+        line = lines[self.LINE - 1]
+        spellings = ("offset_of(p_p__0)", "(offset_of(p_p__0) - q0)", "(q1 - offset_of(p_p__0))", "(p_n__1 - offset_of(p_p__0))",
+                     "(q0 + offset_of(p_p__0))", "((q0) - offset_of(p_p__0))", "(q0 - offset_of(p_p__0)) - offset_of(p_p__0)")
+        for new in spellings:
+            for which in range(4):
+                with self.subTest(new=new, which=which):
+                    pos = -1
+                    for _ in range(which + 1):
+                        pos = line.index(self.INDEX, pos + 1)
+                    out, mp2 = self.with_line(line[:pos] + new + line[pos + len(self.INDEX):])
+                    found = self.at_line(out, mp2)
+                    self.assertTrue(any("stands bare" in f for f in found), (new, found[:2]))
+
+    def test_the_index_of_another_pointer_is_not_judged_by_this_rule(self):
+        # `q0 - offset_of(p_q__2)`: another pointer's offset is not X's: no bare offset of p, so no refusal here (the row's other rules read the line)
+        lines, mp = self.pair()
+        line = lines[self.LINE - 1]
+        out, mp2 = self.with_line(line.replace(self.INDEX, "(q0 - offset_of(p_n__1))", 1))
+        self.assertFalse([f for f in self.at_line(out, mp2) if "stands bare" in f])
+
+    def test_the_binder_must_be_declared_on_the_line(self):
+        lines, mp = self.pair()
+        line = lines[self.LINE - 1]
+        out, mp2 = self.with_line(line.replace("forall q0: Int", "forall q7: Int", 1))
+        self.assertTrue(any("stands bare" in f for f in self.at_line(out, mp2)), self.at_line(out, mp2)[:2])
+
+    def test_the_check_has_teeth(self):
+        # the rule that finds no declared binder (the removal's list is empty) refuses the real text
+        lines, mp = self.pair()
+        real = re.findall
+
+        def blind(pattern, string, *args, **kwargs):
+            return [] if "forall" in pattern and "(q[0-9]+)" in pattern else real(pattern, string, *args, **kwargs)
+
+        with mock.patch.object(lv.re, "findall", blind):
+            found = self.at_line(lines, mp)
+        self.assertTrue(any("stands bare" in f for f in found), found[:2])
+
+
+class PartCStructAmountTests(unittest.TestCase):
+    """The structure minimum at an offset (record 0065 item 8; `_range_amount_inner`'s second production for a read range OVER STRUCTURES): the amount line of a call of a callee with
+    a `reads_range` over structures at an offset, `perm(loc(member(... loc(block_of(A), offset_of(A) + T) ...))) ...`, every leaf of the first element at the group's T.  Real text of
+    refs/tmp/e2-il72 (`e2c3b5_x3b_range_below_ok`, `e2c3b5_x3b_cell_inside_ok`); reachable only inside the window of the group's call (the shape row to the call)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    FILES = ("e2c3b5_x3b_range_below_ok", "e2c3b5_x3b_cell_inside_ok")
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    def amount_lines(self, lines):
+        return [i for i, l in enumerate(lines) if re.match(r"^\s*t__\d+ := .*perm\(lvloc\(block_of\(t__0\)\)\.lv\).*\) / [0-9]+\s*$", l) and "offset_of(t__0) + t__2" in l]
+
+    def test_the_real_calls_are_clean(self):
+        for name in self.FILES:
+            with self.subTest(name=name):
+                lines, mp = self.pair(name)
+                self.assertEqual(self.problems(lines, mp), [], name)
+
+    def test_a_slot_without_its_offset_or_at_another_local_is_refused_at_its_line(self):
+        for name in self.FILES:
+            lines, mp = self.pair(name)
+            at = self.amount_lines(lines)
+            self.assertTrue(at, name)
+            for i in at:
+                line = lines[i]
+                occurrences = [m.start() for m in re.finditer(r"offset_of\(t__0\) \+ t__2\)", line)]
+                self.assertGreaterEqual(len(occurrences), 4, line)
+                for what, mutate in (("one slot at the zero form", lambda l, k: l[:k] + "offset_of(t__0))" + l[k + len("offset_of(t__0) + t__2)"):]),
+                                     ("one slot at another local", lambda l, k: l[:k] + "offset_of(t__0) + t__1)" + l[k + len("offset_of(t__0) + t__2)"):])):
+                    for k in occurrences:
+                        with self.subTest(name=name, line=i + 1, what=what, at=k):
+                            mutated = list(lines)
+                            mutated[i] = mutate(line, k)
+                            self.assertTrue([p for p in self.problems(mutated, mp) if f":{i + 1}: " in p])
+                with self.subTest(name=name, line=i + 1, what="every slot at the zero form (a group's base takes no zero slot)"):
+                    mutated = list(lines)
+                    mutated[i] = line.replace("offset_of(t__0) + t__2)", "offset_of(t__0))")
+                    self.assertTrue([p for p in self.problems(mutated, mp) if f":{i + 1}: " in p])
+                with self.subTest(name=name, line=i + 1, what="every slot at another local"):
+                    mutated = list(lines)
+                    mutated[i] = line.replace("offset_of(t__0) + t__2)", "offset_of(t__0) + t__1)")
+                    self.assertTrue([p for p in self.problems(mutated, mp) if f":{i + 1}: " in p])
+
+    def test_the_liveness_of_the_base_is_in_the_minimum(self):
+        for name in self.FILES:
+            lines, mp = self.pair(name)
+            for i in self.amount_lines(lines):
+                with self.subTest(name=name, line=i + 1):
+                    mutated = list(lines)
+                    mutated[i] = lines[i].replace("perm(lvloc(block_of(t__0)).lv)", "write", 1)
+                    self.assertTrue([p for p in self.problems(mutated, mp) if f":{i + 1}: " in p])
+
+
+
+class PartCSecondPointerTests(unittest.TestCase):
+    """Record 0065 item 10, the paragraph on question 543 (M4.5e2 session 3, lint-owner 8): an application's quantified clause whose element reads go through a SECOND
+    pointer q while the membership is the interval of the site's atom of p (`q == p + 1`, `firstnn(q, n - 1)`): in a method's `requires` (cross reads in a non-invariant
+    line) and in the `assert` row of a call whose callee holds the atom (the membership names the callee's atom at the call's actual argument expressions,
+    `loc(block_of(v_a__0), offset_of(v_a__0) + 0)` with count 4).  Fixtures: REAL kept Viper of tests/memory/ptr_spec_apply_quantified_callee_second_pointer.c and
+    negative/..._wrong.c in c23 (lines 74 and 163 of both)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    NAMES = ("second_pointer_ok_c23", "second_pointer_wrong_c23")
+    REQUIRES, CALL_ROW = 74, 163
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    def segment_edit(self, name, n, reader, old, new):
+        """Line `n` with `old` replaced by `new` inside the first read-gate of reader `reader` (from `block_of(loc(block_of(reader), q0)) == block_of(` to the read)."""
+        lines, mp = self.pair(name)
+        line = lines[n - 1]
+        start = line.index(f"block_of(loc(block_of({reader}), q0)) == block_of(")
+        end = line.index(f"? loc(block_of({reader}), q0).v_int", start)
+        seg = line[start:end]
+        self.assertIn(old, seg)
+        out = list(lines)
+        out[n - 1] = line[:start] + seg.replace(old, new) + line[end:]
+        return out, mp
+
+    def at(self, lines, mp, n):
+        return [p for p in self.problems(lines, mp) if f":{n}: " in p]
+
+    def test_the_real_fixtures_are_clean(self):
+        for name in self.NAMES:
+            with self.subTest(name=name):
+                lines, mp = self.pair(name)
+                self.assertEqual(self.problems(lines, mp), [])
+
+    def test_a_membership_count_that_is_no_atoms_is_refused(self):
+        for name in self.NAMES:
+            with self.subTest(name=name, line="requires"):
+                lines, mp = self.segment_edit(name, self.REQUIRES, "p_q__1", "(offset_of(p_p__0) + p_n__2)", "(offset_of(p_p__0) + (p_n__2 + 1))")
+                self.assertTrue(any("quantified clause of the `requires`" in f for f in self.at(lines, mp, self.REQUIRES)))
+            with self.subTest(name=name, line="call row"):
+                lines, mp = self.segment_edit(name, self.CALL_ROW, "t__7", "+ 4)", "+ 5)")
+                self.assertTrue(any("quantified clause of the `requires`" in f for f in self.at(lines, mp, self.CALL_ROW)))
+
+    def test_a_membership_pointer_that_holds_no_atom_is_refused(self):
+        for name in self.NAMES:
+            with self.subTest(name=name, line="requires"):
+                lines, mp = self.segment_edit(name, self.REQUIRES, "p_q__1", "p_p__0", "p_q__1")
+                self.assertTrue(any("quantified clause of the `requires`" in f for f in self.at(lines, mp, self.REQUIRES)))
+            with self.subTest(name=name, line="call row, the offset"):
+                for new in ("loc(block_of(v_a__0), offset_of(v_a__0) + 1)", "loc(block_of(v_a__0), offset_of(v_a__0) + 3)", "loc(block_of(v_q__1), offset_of(v_q__1) + 0)"):
+                    lines, mp = self.segment_edit(name, self.CALL_ROW, "t__7", "loc(block_of(v_a__0), offset_of(v_a__0) + 0)", new)
+                    self.assertTrue(any("quantified clause of the `requires`" in f for f in self.at(lines, mp, self.CALL_ROW)), new)
+            with self.subTest(name=name, line="call row, the pointer is the temporary"):
+                lines, mp = self.segment_edit(name, self.CALL_ROW, "t__7", "loc(block_of(v_a__0), offset_of(v_a__0) + 0)", "t__7")
+                self.assertTrue(any("quantified clause of the `requires`" in f for f in self.at(lines, mp, self.CALL_ROW)))
+
+    def test_the_check_has_teeth(self):
+        lines, mp = self.pair(self.NAMES[0])
+        with mock.patch.object(lv, "call_row_site_counts", lambda *a: {}):
+            self.assertTrue(self.at(lines, mp, self.CALL_ROW))
+        real = lv.app_guard_quantifier_problem
+
+        def no_cross(code, scope, pfs, site_counts, cross=False, exprs=False):
+            return real(code, scope, pfs, site_counts, False, exprs)
+
+        with mock.patch.object(lv, "app_guard_quantifier_problem", no_cross):
+            self.assertTrue(self.at(lines, mp, self.REQUIRES))
+
+    def test_listed_admission_a_second_pointer_read_in_the_interval_of_any_site_atom_is_taken(self):
+        # a read through q whose membership is the interval of ANY atom of the site (or of the callee at the call): the pointer q need not be tied to p (the real text ties them
+        # by `q == p + 1` elsewhere); the rule reads the membership, not the tie, as it has since the loop invariants' cross reads (decision 0062 item 12)
+        lines, mp = self.pair(self.NAMES[0])
+        self.assertEqual(self.at(lines, mp, self.REQUIRES), [])
+
+
+class PartCKeepFactOffsetTests(unittest.TestCase):
+    """Record 0065 item 8 (B3 and B4 of M4.5e2 session 3, question 532's keep-fact half): the keep fact of a `reads_range(p + K, n)` atom, both its forms.  B3 is
+    decision 0062 item 8 (iii)'s `G ==> hva_post(args) == hva_pre(args)` with G the inclusion of the callee's interval at the arguments in the atom's, B4 is decision 0061 item
+    7 (d)'s `forall s :: { post(s) } { pre(s) } (offset_of(p) + K) <= s && s < ((offset_of(p) + K) + n) ==> post(s) == pre(s)`.  Fixtures are REAL output of the VIR
+    self-test of refs/tmp/e2-il75 (scripts/testdata/part_c): `e2c3b4_keep_fact_ok` (B3, line 119, K = 1) and `e2c3b4_quant_keep_fact_ok` (B4, line 75, K = 1), and the zero
+    forms `ctr_keep_fact` (B3, line 121) and `fq_keep_fact` (B4, line 73).  The zero form's text is unchanged byte for byte: an atom with no offset is matched with no
+    offset, and an atom at K only by a fact at the same K (a fact with an offset added to a zero-form atom's interval is refused)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c"
+    B3 = "e2c3b4_keep_fact_ok"
+    B4 = "e2c3b4_quant_keep_fact_ok"
+    B3_LINE, B4_LINE = 119, 75
+    LO3 = "((offset_of(p_p__0) + 1) <= offset_of(p_q__1))"
+    HI3 = "((offset_of(p_q__1) + p_n__2) <= ((offset_of(p_p__0) + 1) + p_n__2))"
+    BLK3 = "(block_of(p_q__1) == block_of(p_p__0))"
+    LO4 = "((offset_of(p_a__0) + 1) <= s)"
+    HI4 = "(s < ((offset_of(p_a__0) + 1) + p_n__1))"
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    def edit(self, lines, spans, old, new, count=0):
+        """`lines` with `old` replaced by `new` on the lines of `spans` (1-based; None: every line that holds it), the first `count` of them if count."""
+        out = list(lines)
+        at = [n for n in (spans or range(1, len(lines) + 1)) if old in lines[n - 1]]
+        self.assertTrue(at, old)
+        for n in at[:count] if count else at:
+            out[n - 1] = out[n - 1].replace(old, new)
+        return out
+
+    def refused_at(self, lines, mp, n):
+        return any(f":{n}: " in p for p in self.problems(lines, mp))
+
+    def test_the_real_fixtures_are_clean(self):
+        for name in (self.B3, self.B4, "ctr_keep_fact", "fq_keep_fact"):
+            with self.subTest(name=name):
+                lines, mp = self.pair(name)
+                self.assertEqual(self.problems(lines, mp), [], name)
+
+    def test_the_keep_fact_at_an_offset_with_a_sub_term_changed_is_refused(self):
+        lines, mp = self.pair(self.B3)
+        n = self.B3_LINE
+        self.assertIn(self.LO3, lines[n - 1])
+        for what, old, new in (
+                ("the lower end's K", self.LO3, "((offset_of(p_p__0) + 2) <= offset_of(p_q__1))"),
+                ("the lower end's K dropped", self.LO3, "(offset_of(p_p__0) <= offset_of(p_q__1))"),
+                ("the lower end's K negated", self.LO3, "((offset_of(p_p__0) + (-1)) <= offset_of(p_q__1))"),
+                ("the lower end made strict", self.LO3, "((offset_of(p_p__0) + 1) < offset_of(p_q__1))"),
+                ("the lower end over another pointer", self.LO3, "((offset_of(p_q__1) + 1) <= offset_of(p_q__1))"),
+                ("the upper end's K", self.HI3, "((offset_of(p_q__1) + p_n__2) <= ((offset_of(p_p__0) + 2) + p_n__2))"),
+                ("the upper end's K dropped", self.HI3, "((offset_of(p_q__1) + p_n__2) <= (offset_of(p_p__0) + p_n__2))"),
+                ("the upper end's count", self.HI3, "((offset_of(p_q__1) + p_n__2) <= ((offset_of(p_p__0) + 1) + 3))"),
+                ("the argument's count", self.HI3, "((offset_of(p_q__1) + 1) <= ((offset_of(p_p__0) + 1) + p_n__2))"),
+                ("the argument's count made larger", self.HI3, "((offset_of(p_q__1) + (p_n__2 + 1)) <= ((offset_of(p_p__0) + 1) + p_n__2))"),
+                ("the block row dropped", self.BLK3 + " && ", ""),
+                ("the block row over another block", self.BLK3, "(block_of(p_q__1) == block_of(p_q__1))"),
+                ("post and pre swapped", "hva_f_f__1__pf_h__0_post(p_q__1, p_n__2) == hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2)",
+                 "hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2) == hva_f_f__1__pf_h__0_post(p_q__1, p_n__2)"),
+                ("the arguments changed", "hva_f_f__1__pf_h__0_post(p_q__1, p_n__2) == hva_f_f__1__pf_h__0_pre(p_q__1, p_n__2)",
+                 "hva_f_f__1__pf_h__0_post(p_q__1, p_n__2) == hva_f_f__1__pf_h__0_pre(p_q__1, 7)")):
+            with self.subTest(what=what):
+                self.assertTrue(self.refused_at(self.edit(lines, [n], old, new), mp, n), what)
+        with self.subTest(what="the guard dropped"):
+            line = lines[n - 1]
+            cut = line.index(" ==> ")
+            out = list(lines)
+            out[n - 1] = "  requires " + line[cut + len(" ==> "):].strip()
+            self.assertTrue(self.refused_at(out, mp, n))
+
+    def test_the_quantified_keep_fact_at_an_offset_with_a_sub_term_changed_is_refused(self):
+        lines, mp = self.pair(self.B4)
+        n = self.B4_LINE
+        self.assertIn(self.LO4, lines[n - 1])
+        for what, old, new in (
+                ("the lower end's K", self.LO4, "((offset_of(p_a__0) + 2) <= s)"),
+                ("the lower end's K dropped", self.LO4, "(offset_of(p_a__0) <= s)"),
+                ("the lower end made strict", self.LO4, "((offset_of(p_a__0) + 1) < s)"),
+                ("the lower end over another pointer", self.LO4, "((offset_of(p_n__1) + 1) <= s)"),
+                ("the upper end's K", self.HI4, "(s < ((offset_of(p_a__0) + 2) + p_n__1))"),
+                ("the upper end's K dropped", self.HI4, "(s < (offset_of(p_a__0) + p_n__1))"),
+                ("the upper end's count", self.HI4, "(s < ((offset_of(p_a__0) + 1) + 3))"),
+                ("the upper end's count made larger", self.HI4, "(s < ((offset_of(p_a__0) + 1) + (p_n__1 + 1)))"),
+                ("the upper end made inclusive", self.HI4, "(s <= ((offset_of(p_a__0) + 1) + p_n__1))"),
+                ("the conclusion's states swapped", "(hvq_f_kern__0__p_a__0_post(s) == hvq_f_kern__0__p_a__0_pre(s))", "(hvq_f_kern__0__p_a__0_post(s) == hvq_f_kern__0__p_a__0_post(s))")):
+            with self.subTest(what=what):
+                self.assertTrue(self.refused_at(self.edit(lines, [n], old, new), mp, n), what)
+
+    def test_a_keep_fact_whose_atom_stands_at_another_offset_or_count_is_refused(self):
+        # the atom's rows (requires or ensures) changed to another K or another count while the fact keeps its own: the fact is tied to ITS atom
+        for name, n, formal, count, rows in ((self.B3, self.B3_LINE, "p_p__0", "p_n__2", {"requires": range(58, 63), "ensures": range(71, 76)}),
+                                             (self.B4, self.B4_LINE, "p_a__0", "p_n__1", {"requires": range(40, 45), "ensures": range(52, 57)})):
+            lines, mp = self.pair(name)
+            for clause, span in rows.items():
+                for what, old, new in (("K", f"(offset_of({formal}) + 1)", f"(offset_of({formal}) + 2)"),
+                                       ("count", f"+ {count})", "+ 3)")):
+                    with self.subTest(name=name, clause=clause, what=what):
+                        self.assertTrue(self.refused_at(self.edit(lines, list(span), old, new), mp, n))
+            for clause, span in rows.items():
+                with self.subTest(name=name, clause=clause, what="the atom's rows removed from one clause"):
+                    out = list(lines)
+                    gone = [i for i in span if "forall k" in lines[i - 1] and f"(offset_of({formal}) + 1)" in lines[i - 1]]
+                    self.assertTrue(gone)
+                    for i in gone:
+                        out[i - 1] = f"  {clause} true"
+                    self.assertTrue(self.refused_at(out, mp, n))
+
+    def test_a_zero_form_keep_fact_with_an_offset_added_is_refused(self):
+        # THE GATING: ctr_keep_fact and fq_keep_fact hold atoms with NO offset; a fact whose interval has an offset added is no fact of theirs
+        lines, mp = self.pair("ctr_keep_fact")
+        n = 121
+        lo, hi = "(offset_of(p_a__0) <= offset_of(p_a__0))", "<= (offset_of(p_a__0) + p_n__1)))"
+        lo1, hi1 = "((offset_of(p_a__0) + 1) <= offset_of(p_a__0))", "<= ((offset_of(p_a__0) + 1) + p_n__1)))"
+        for what, edits in (("lower end", [(lo, lo1)]), ("upper end", [(hi, hi1)]), ("both", [(lo, lo1), (hi, hi1)])):
+            with self.subTest(name="ctr_keep_fact", what=what):
+                out = lines
+                for old, new in edits:
+                    out = self.edit(out, [n], old, new)
+                self.assertTrue(self.refused_at(out, mp, n))
+        lines, mp = self.pair("fq_keep_fact")
+        n = 73
+        lo, hi = "(offset_of(p_a__0) <= s)", "(s < (offset_of(p_a__0) + p_n__1))"
+        lo1, hi1 = "((offset_of(p_a__0) + 1) <= s)", "(s < ((offset_of(p_a__0) + 1) + p_n__1))"
+        for what, edits in (("lower end", [(lo, lo1)]), ("upper end", [(hi, hi1)]), ("both", [(lo, lo1), (hi, hi1)])):
+            with self.subTest(name="fq_keep_fact", what=what):
+                out = lines
+                for old, new in edits:
+                    out = self.edit(out, [n], old, new)
+                self.assertTrue(self.refused_at(out, mp, n))
+
+    def test_a_keep_fact_at_an_offset_of_an_atom_at_zero_is_refused(self):
+        # the other way round: the atom's rows at offset 0 (K dropped from every row of the atom) and the fact at K = 1
+        for name, n, formal, span in ((self.B3, self.B3_LINE, "p_p__0", list(range(55, 77))), (self.B4, self.B4_LINE, "p_a__0", list(range(38, 59)))):
+            lines, mp = self.pair(name)
+            out = self.edit(lines, span, f"(offset_of({formal}) + 1)", f"offset_of({formal})")
+            with self.subTest(name=name):
+                self.assertTrue(self.refused_at(out, mp, n))
+
+    def test_the_check_has_teeth(self):
+        # without the offset atoms of the method or without the offset interval of the fact the real fixtures are refused again (the false alarm returns)
+        for name, n in ((self.B3, self.B3_LINE), (self.B4, self.B4_LINE)):
+            lines, mp = self.pair(name)
+            with self.subTest(name=name, weakened="method_offset_atoms"), mock.patch.object(lv, "method_offset_atoms", lambda src, d: []):
+                self.assertTrue(self.refused_at(lines, mp, n))
+        lines, mp = self.pair(self.B4)
+        with mock.patch.object(lv, "_keep_offset_interval", lambda p, s, antecedent: None):
+            self.assertTrue(self.refused_at(lines, mp, self.B4_LINE))
+
+
 if __name__ == "__main__":
     unittest.main()

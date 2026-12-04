@@ -1007,15 +1007,6 @@ void define_ranges_lowering()
            f->body = k.blk({k.ret(k.pv(f, 0))});
            k.done(f);
        });
-    rc("range_rej_elem_address_value", "used as a value",
-       [=](Kit& k)
-       {
-           // requires(&p[1] == p): the address of an element as a value
-           Function* f {k.fn("f", k.vd, {{"p", PI(k)}})};
-           k.req(f, k.eq(k.b.elem_addr(fx(k, f, 0), N(k, "1"), k.at()), fx(k, f, 0)));
-           f->body = k.blk({});
-           k.done(f);
-       });
 }
 
 // ---- Part D: loops over the ranges of parameters (record 0060 item 11) ----

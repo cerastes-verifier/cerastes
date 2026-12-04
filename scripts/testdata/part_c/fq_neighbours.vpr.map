@@ -1,0 +1,63 @@
+32	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `second_ge`
+33	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `second_ge`
+34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `second_ge`
+35	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `second_ge`
+36	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `second_ge`
+37	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `second_ge`
+38	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `second_ge`
+39	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `second_ge`
+40	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `second_ge`
+41	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `second_ge`
+42	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `second_ge`
+43	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `second_ge`
+44	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `second_ge`
+45	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `second_ge`
+46	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `second_ge`
+46	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `second_ge`
+47	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `second_ge`
+47	postcondition.violated	internal	t.c	41	3	internal check: Silicon's own check of the postcondition of `second_ge`
+48	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `second_ge`
+48	postcondition.violated	internal	t.c	41	3	internal check: Silicon's own check of the postcondition of `second_ge`
+49	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `second_ge`
+49	postcondition.violated	internal	t.c	41	3	internal check: Silicon's own check of the postcondition of `second_ge`
+50	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `second_ge`
+50	postcondition.violated	internal	t.c	41	3	internal check: Silicon's own check of the postcondition of `second_ge`
+51	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `second_ge`
+51	postcondition.violated	internal	t.c	41	3	internal check: Silicon's own check of the postcondition of `second_ge`
+52	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `second_ge`
+52	postcondition.violated	internal	t.c	41	3	internal check: Silicon's own check of the postcondition of `second_ge`
+53	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `second_ge`
+53	postcondition.violated	internal	t.c	41	3	internal check: Silicon's own check of the postcondition of `second_ge`
+54	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `second_ge`
+54	postcondition.violated	internal	t.c	41	3	internal check: Silicon's own check of the postcondition of `second_ge`
+55	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `second_ge`
+55	postcondition.violated	internal	t.c	41	3	internal check: Silicon's own check of the postcondition of `second_ge`
+56	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `second_ge`
+56	postcondition.violated	internal	t.c	41	3	internal check: Silicon's own check of the postcondition of `second_ge`
+63	assert.failed	null-dereference	t.c	45	3	dereferences `a`, which may be null
+64	assert.failed	lifetime	t.c	45	3	uses `a` after the object it points to may have ended
+65	assert.failed	out-of-bounds	t.c	45	3	reads `a[1]` outside the object `a` points into
+66	assert.failed	permission	t.c	45	3	reads `a[1]` without owning it: the object it points to may have ended
+67	assert.failed	uninitialized	t.c	45	3	`a[1]` may be read here before it is given a value
+68	assert.failed	null-dereference	t.c	49	3	dereferences `a`, which may be null
+69	assert.failed	lifetime	t.c	49	3	uses `a` after the object it points to may have ended
+70	assert.failed	out-of-bounds	t.c	49	3	reads `a[0]` outside the object `a` points into
+71	assert.failed	permission	t.c	49	3	reads `a[0]` without owning it: the object it points to may have ended
+72	assert.failed	uninitialized	t.c	49	3	`a[0]` may be read here before it is given a value
+74	assert.failed[insufficient.permission]	permission	t.c	52	3	returns without the permission to read `a[0..n)` it borrowed	t.c:41:this is the postcondition
+75	assert.failed[insufficient.permission]	permission	t.c	52	3	returns without the permission to read `a[0..n)` it borrowed	t.c:41:this is the postcondition
+76	assert.failed	permission	t.c	52	3	returns without the permission to read `a[0..n)` it borrowed	t.c:41:this is the postcondition
+77	assert.failed	permission	t.c	52	3	returns without the permission to read `a[0..n)` it borrowed	t.c:41:this is the postcondition
+78	assert.failed	permission	t.c	52	3	returns without the permission to read `a[0..n)` it borrowed	t.c:41:this is the postcondition
+79	assert.failed	permission	t.c	52	3	returns without the permission to read `a[0..n)` it borrowed	t.c:41:this is the postcondition
+80	assert.failed	postcondition	t.c	52	3	the postcondition of `second_ge` may not hold	t.c:41:this is the postcondition
+82	assert.failed	missing-return	t.c	54	3	control may reach the end of `second_ge` without returning a value
+93	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `second_ge (well-formedness)`
+94	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `second_ge (well-formedness)`
+95	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `second_ge (well-formedness)`
+96	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `second_ge (well-formedness)`
+97	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `second_ge (well-formedness)`
+100	assert.failed	overflow	t.c	32	3	in `ordered`: signed `int` subtraction may overflow	t.c:20:this is the operation in `ordered`
+101	assert.failed	permission	t.c	32	3	in `ordered`: the contract of `second_ge` reads `a[i]` without owning it	t.c:25:this is the operation in `ordered`
+102	assert.failed	overflow	t.c	32	3	in `ordered`: signed `int` addition may overflow	t.c:27:this is the operation in `ordered`
+103	assert.failed	permission	t.c	32	3	in `ordered`: the contract of `second_ge` reads an element of a pointer without owning it	t.c:29:this is the operation in `ordered`

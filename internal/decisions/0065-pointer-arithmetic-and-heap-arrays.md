@@ -13,7 +13,10 @@
   encoder half's seven open edges, questions 508 to 513, settled with the advisor; each edge fail closed) and item
   11 amended (the owner's answer to question 499: the leaves of a by-value structure, "Flips X2", after Part C's
   commit). The owner's answer to question 501 (the four staging pins of session 1 are retired with Part C) is in
-  item 7.**
+  item 7.** **Session 4 (2026-12-04, Commit 1): accepted for items 7 to 10 as built (Part C; their "As built"
+  paragraphs; item 10 with the owner's option (3) for audit round C-f's F1, the cast form pinned and listed in M8)
+  and for item 25 as far as Part C goes (question 532's three lint patch pairs, the owner's "Admit", read by audit
+  A1L).**
   Written on 2026-12-02 by the orchestrator of M4.5e2's first execution session, before any code
   (invariant 6), from the rule text in section 7 of the approved plan
   `.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md` (the owner, question 444: "Plan carries it"). It is
@@ -80,6 +83,7 @@ known; every form this record builds is rejected with a diagnostic, except quest
 | pointer arithmetic, a pointer difference or an ordering comparison inside a `pure` function's body, or in a function a quantifier names other than as the read's index (such a function is a `pure` function); the same forms in a `pure` function's own `requires` or `ensures` (they become the precondition and postcondition of the one Viper function, so question 451's reason covers them: question 493, session 2) | **M4.5f1** (the owner, 2026-12-02, question 451: "Decide in M4.5f1") |
 | in a contract, `p ± i` or `&p[e]` as a value over a base that is not a pointer parameter (a global or `static` array, an array member, a row, the result: `g + 1`, `&s.a[1]`, `result + 1`; question 491); a range or an element atom based below its pointer (`owns_range(p - k, n)`, `owns(*(p - i))`, `reads(*(p - i))`; question 494); `live` of an element or of an offset pointer (`live(p + i)`, `live(&p[i])`, `live(p[i])`; question 496); a row-pointer parameter at an offset as the base of an atom or as a contract value (the row-pointer row below applies before the atom is read: question 492); a read at an offset over a base that is not a pointer parameter (`*(g + 1)` in a contract, though `g[1]` is accepted: question 502) | M8, theme (c), the rest (session 2, 2026-12-03) |
 | a member read through pointer arithmetic in a contract (`(p + i)->x`; write `p[i].x`: item 7) | M8, theme (c), the rest (session 3, 2026-12-04) |
+| an array or an element address under a written pointer cast (`mu(a, (const int *)b, 3)`, `(const int *)&b[1]`) passed, in a `check` or a loop invariant, for a parameter that no atom and no quantified clause of a `pure` callee with a `cerastes_forall` clause names: the base verified it (item 10, "Decided", option (3); audit round C-f's F1; a pointer variable works) | M8, theme (c), the rest (session 4, 2026-12-04) |
 | a range atom whose base is written `k + p` (`owns_range(k + p, n)`: item 8 names `p + k` and `&p[k]`; question 508); a CONSTANT NEGATIVE offset in the base of a range or element atom or in the pointer argument of a quantifier or of a `pure` application (`owns_range(&p[-1], n)`, `owns_range(p + -1, n)`, `owns(p[-1])`, `forall(f, &q[-1], n)`: refused at the C line as `p - k` is, question 512; the value form `result == p + -1` is item 7's and is not refused; a symbolic `k` is the shape line's `0 <= k`); `p - c` as the pointer argument of a quantifier or of a `pure` application (question 509; item 10 names `&a[c]`, `&p[c]`, `a + c`, `p + c`); C++'s `&*(p + c)` as such an argument (C23 folds it to `p + c` and accepts it: item 2's mode difference; question 509); an `ensures` atom spelled as a range of one against a `requires` element atom or the reverse (`owns(p[0])` against `owns_range(p, 1)`: the same range by item 9, refused with a text that says to write the pair with one spelling; question 511) | M8, theme (c), the rest (session 3, 2026-12-03) |
 | in a contract, `p ± i` as a value, a pointer difference or a pointer ordering INSIDE a count, an atom's offset, an index or a quantifier's trailing argument (`owns_range(p, q - p)`, `p[q - p]` in a `requires`, `owns_range(p + (q - p), n)`): refused by the encoder and by `check.cpp` (question 515; the count's rule of record 0060 item 3 names parameters and constants, and these forms carry an obligation of their own); the same forms inside an INDEX in a `check` or a loop invariant (`check(a[q - p] == 0)`: item 7) | M8, theme (c), the rest (session 3, 2026-12-03) |
 | arithmetic, a difference, an ordering or an update on a row pointer (`m + i`, `m - i`, `m++`, `m1 - m2`, `m1 < m2` of a parameter that takes rows), each rejected at its C line (question 479: no position takes `&m[1]` as a value today, so `m + i` would have no consumer and no positive test; question 473 reversed); arithmetic or ordering on `void *`, on a function pointer, on a pointer to an array other than a row parameter (item 2); a comparison of a pointer with an integer other than a null constant (P86 (a), R-a1: the front end accepts `void *` and function-pointer arithmetic with warning #1143-D only, in C23 and, for `(void *)p + 1` and a function pointer plus an integer, in C++ too (Task 6's measurement), so the IL reaches the encoder and the rejection is the encoder's; C++'s front end refuses only the difference of two `void *` pointers, #852) | M8 |
@@ -552,7 +556,10 @@ argument's offset; a first repair refused only the clause shapes found to stop t
 of the offset pointer), and the re-read found two more that still ended in an internal error (the offset
 pointer used as a value inside another pointer's index; another pointer's unindexed read in a `check`): two
 findings in one rule, so by the plan's section 13 the construct is rejected, not patched a third time. For a
-callee with a quantified clause Part C therefore changes nothing: an argument at an offset is rejected, as
+callee with a quantified clause Part C therefore changes nothing *(corrected in session 4 by the "Decided"
+paragraph below, option (3): nothing but one form, an array or an element address under a written pointer cast
+passed for a parameter that the callee's atoms and quantified clauses do not name, which the base verified and
+which is now rejected, M8)*: an argument at an offset is rejected, as
 before this milestone, and a bare argument takes the paths it took (the internal error of such a callee
 applied to a bare argument in a `check`, round C-c's note N1, is older than this milestone and is listed for
 M4.8). A callee WITHOUT a quantified clause is applied at an offset as the first paragraphs say. *Alternative
@@ -566,7 +573,10 @@ above says "for a callee with a quantified clause Part C therefore changes nothi
 built broke that in one form: it rejected EVERY element address among the arguments, and so a matrix row
 (`m[1]`) passed for a pointer parameter that neither an atom nor a quantified clause of the callee names,
 which the tree before this milestone verified (`mu(a, m[1], 3)`). The rule is therefore exactly "what the base
-did not accept": the application is rejected when (i) the argument for a parameter that an atom or a
+did not accept" *(not true of the code for one form; corrected in session 4 by the "Decided" paragraph below:
+condition (ii) as built rejects any element address that is not a matrix row's decay, and so also an array or an
+element address under a written pointer cast, which the base verified)*: the application is rejected when (i)
+the argument for a parameter that an atom or a
 quantified clause of the callee names is any element address (the base rejected that), or (ii) the argument
 for any other pointer parameter is one of Part C's forms (`p + c`, `&p[c]`, `a + c`, `&a[c]`, `c + p`; the
 base's encoder rejected those). A row of a matrix for a parameter the callee does not name is accepted as
@@ -575,7 +585,8 @@ before, and the lowering's guard is the same condition.
 commit):** condition (ii) as BUILT is "any element address that is not a matrix row's decay", which is not
 "what the base's encoder rejected": a pointer cast between types of one pointee leaves no node in VIR, so an
 array or an element address under a written cast (`mu(a, (const int *)b, 3)`, in a `check` or an invariant)
-is the same node as the bare decay and is rejected, while the tree before this milestone verified it (its
+is the same node as `&b[0]` (and `(const int *)&b[1]` as `&b[1]`; corrected in session 4, audit A1: a bare `b`
+as an argument is not that node, the encoder collapses it to the array and other rules reject it) and is rejected, while the tree before this milestone verified it (its
 encoder's refusal of `p ± c` and `&p[c]` was syntactic, on the argument's top node). So the sentences above
 that say "exactly what the base did not accept" and "Part C changes nothing" are NOT true of the code for
 that form. Not decided; the next session's first question to its advisor, before any code: **(2), the
@@ -604,6 +615,14 @@ about L29695), the checker's message and `internal/encoding.md` are corrected to
 address under a written pointer cast, passed for a parameter the callee's quantifier does not name, is rejected
 although the base verified it; the form is pinned (`mu(a, (const int *)b, 3)` in a `check` and in a loop invariant)
 and listed in M8. A pointer variable works.
+*Done in session 4 (Commit 1, 2026-12-04; audit A1):* the comments in vir.h, vir.cpp, check.cpp and lower.cpp and
+`internal/encoding.md` say what the code does; the checker's message now reads "the application of 'mu' passes an
+element address (`p + c`, `&p[c]`, `a + c`, `&a[c]`, or an array or an element under a pointer cast:
+`(const int *)b`), and the contract of 'mu' holds a `cerastes_forall` (line N): a function whose contract holds a
+quantified clause cannot be applied to an element address (record 0065 item 10; M8). Apply it to a pointer
+parameter or variable that holds the address instead (...)"; the pin is
+`tests/memory/negative/ptr_spec_apply_cast_reject.c` (both modes, `unsupported_expression` at the two
+applications). The rejection corpus and the regeneration show no other change.
 
 **11. Question 343: the explicit row** (the owner, 448; 0028 item 11). Before a call, for each argument of
 structure-pointer type, and before a `return` of a structure pointer: `permission`, "passes `&p[n]`, which
@@ -699,8 +718,10 @@ when the loop does not use the parameter): Flips D1, its own commit. The narrow 
 assigned parameter only in a function with a loop that reads or writes through that parameter's copy) is
 built instead if the uniform trial changes an existing test's outcome or takes one past 120 s.
 
-**13. A walking pointer.** *(Open with the owner: question 460 is re-asked in full with S51 (c)'s facts; the
-rule below is the planner's default and is not built before the answer, Part D.)* **S51 (c), the expected branch:**
+**13. A walking pointer.** *(Answered: the owner's answer to question 460 is "Follow recommendation", option 1:
+the automatic `WF(q)` conjunct only for a pointer that a loop assigns with the new forms, and no existing
+program's Viper changes. Narrowed by item 1's amendment of 2026-12-04 to one local copy of a range parameter
+stepped by `++`, after a probe of whether the counter form `q == a + i` needs any new rule; Part D, session 4.)* **S51 (c), the expected branch:**
 the user's invariant `p <= q && q <= p + n` in item 7's meaning (one block, ordered) with the loop's guard places
 `q` inside the range, but does not carry `*q`: Silicon also needs `q == loc(block_of(q), offset_of(q))`, which an
 automatic `WF(q)` conjunct for a pointer the loop assigns gives (about 8 s alone; a twin without it fails once at
@@ -893,6 +914,16 @@ counted view and its quantified lines; the length-generic free rows; the counted
 view; the alignment cell. The offset-zero rules and the loop-carry exemption are not loosened.
 **Superseded for what follows Part C by decision 0067** (2026-12-04): no new lint rule is written for Part D or H1
 if spike S55 says adopt; question 532's three patch pairs are applied with Part C.
+*As built (session 4, Commit 1; audit A1L, no blocking finding):* question 532's three pairs (the amount, the two
+kept-fact interval rules, the application guard) are in, with their twins; the session's lint audit found no G rule
+loosened. Two admissions are on record for the owner's review: (a) the application guard's call-site gate takes the
+next method call ANYWHERE later in the body, so an earlier `assert` that holds a quantifier and a `pf_` application
+gets that callee's atoms (an R backstop gap: a guarded application whose guard is made stronger can pass vacuously
+in a body row; never an assumed fact; Silicon checks the callee's `requires` at the call itself); (b) a G admission
+of an old class, from session 3's own Part C lint and not one of the 532 pairs: the scalar tie of an `f__wf` method
+may be `hvq_p_st(offset_of(p) - e) == hv_k_st` (item 7's `*(p - i)`); the lint reads neither the sign nor `e`
+against the C read, as it never read `+ e`; the slot's correctness rests on the encoder and the must-fail test
+`tests/memory/negative/ptr_spec_wf_ties_wrong.c`.
 
 **26. Categories:** none new. `pointer-comparison` gains the ordering and difference messages,
 `out-of-bounds` the arithmetic messages, `invalid-free` the array, size and alignment messages,
