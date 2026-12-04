@@ -64,7 +64,7 @@ xref:error-messages.adoc[Error messages]. The *note* points at the second place
 that matters, the clause of the contract that does not hold.
 
 cerastes does not tell you which inputs go wrong; you work that out from the
-line and the clause. That `return` is reached when `a <= b`, and then `a` may be
+line and the clause. That `return` is reached when `+a <= b+`, and then `a` may be
 smaller than `b`.
 
 == A precondition

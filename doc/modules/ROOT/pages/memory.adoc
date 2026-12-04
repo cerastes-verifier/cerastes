@@ -387,7 +387,7 @@ include::example$memory/struct_local.c[tag=source]
 ----
 
 `cerastes_owns(*p)` of a pointer to a structure owns every member, and
-`cerastes_old(+p->x+)` is the value a member had on entry. A function that swaps
+`+cerastes_old(p->x)+` is the value a member had on entry. A function that swaps
 two members passes their addresses on, which is VeriFast's `point_mirror`:
 
 [source,c]
@@ -395,8 +395,8 @@ two members passes their addresses on, which is VeriFast's `point_mirror`:
 include::example$memory/struct_parameter.c[tag=source]
 ----
 
-A contract may also name one member, `cerastes_owns(+p->count+)` or
-`cerastes_reads(+p->count+)`: the callee then may touch that member only, and
+A contract may also name one member, `+cerastes_owns(p->count)+` or
+`+cerastes_reads(p->count)+`: the callee then may touch that member only, and
 the caller keeps the others with their values:
 
 [source,c]
@@ -448,7 +448,7 @@ xref:error-messages.adoc#_uninitialized[`uninitialized`] at the call or the
 (`p == q` and `cerastes_old(p)` are rejected: C has no `==` on structures).
 
 A contract can follow a pointer member: `+cerastes_owns(p->q->x)+` names the
-member `x` of the object `p->q` points to (after an atom that holds `p->q`, such
+member `x` of the object `+p->q+` points to (after an atom that holds `+p->q+`, such
 as `cerastes_owns(*p)`), `+cerastes_owns(*s.q)+` and `+cerastes_live(s.q)+` the
 object a by-value parameter's pointer member points to, and in an `ensures`
 `+*r.q+` the object a returned structure's pointer member points to, after an
@@ -491,17 +491,17 @@ supported there.
 [#array-members]
 *Array members.* A member may be an array of scalars
 (`struct buffer { int data[8]; int len; };`). Its elements are reached as an
-array's are (`b.data[i]`, `p->data[i]`, `&b.data[i]`), with the same
+array's are (`b.data[i]`, `+p->data[i]+`, `&b.data[i]`), with the same
 xref:error-messages.adoc#_out_of_bounds[`out-of-bounds`],
 xref:error-messages.adoc#_permission[`permission`] and
-xref:error-messages.adoc#_uninitialized[`uninitialized`] checks, and `p->data[i]`
-checks that `p` is not null as `p->len` does. In a braced initializer the member
+xref:error-messages.adoc#_uninitialized[`uninitialized`] checks, and `+p->data[i]+`
+checks that `p` is not null as `+p->len+` does. In a braced initializer the member
 takes a list of its own (`{{1, 2}, 2}`); the elements it does not list are zero,
 as are those of a member the initializer does not name. Leaving out the inner
 braces (`{1, 2, 3}`) is rejected, as the compilers warn about it, except `{}`, C's
 `+{0}+`, and pass:[C++]'s `+{0}+` for a structure whose only member is the array. `cerastes_owns(*p)` and `cerastes_reads(*p)` give every element with
-the other members; `cerastes_owns(p->data)` and `cerastes_reads(p->data)` give the
-array member alone; after either a contract may read `p->data[i]`. The elements
+the other members; `+cerastes_owns(p->data)+` and `+cerastes_reads(p->data)+` give the
+array member alone; after either a contract may read `+p->data[i]+`. The elements
 are objects apart from every other member, so passing `&b` and `&b.data[1]` to a
 function that owns both is reported as `permission`. Loops carry array members as
 they carry a local array (<<loops>>), and a structure global or `static` local may
@@ -547,11 +547,11 @@ include::example$memory/struct_array_copy_error.c[tag=source]
 
 A member may also be an array of structures (`struct path { struct point v[2];
 int n; };`). Its elements' members are reached as those of any array of
-structures (`t.v[i].x`, `p->v[i].x`, <<arrays-of-structures>>), its initializer
+structures (`t.v[i].x`, `+p->v[i].x+`, <<arrays-of-structures>>), its initializer
 takes one list per element (`+{{{1, 2}, {3}}, 5}+`, with zero for what a list
 leaves out), `cerastes_owns(*p)` holds every member of every element with the
-other members, `cerastes_owns(p->v)` the array member alone, and a contract
-may then read `p->v[i].x`. Passing a pointer to the structure and a pointer to
+other members, `+cerastes_owns(p->v)+` the array member alone, and a contract
+may then read `+p->v[i].x+`. Passing a pointer to the structure and a pointer to
 one of its elements to a function that owns both (`f(&t, &t.v[1])`) is reported
 at the call, as for any object named twice. For a global structure `gt`,
 `cerastes_owns(gt.v)` and `cerastes_reads(gt.v)` likewise name the array
@@ -603,11 +603,11 @@ xref:error-messages.adoc#_postcondition[`postcondition`] at its closing brace),
 and a caller that reads an element nobody wrote is told
 xref:error-messages.adoc#_uninitialized[`uninitialized`]. A contract may reach
 it through a pointer read from memory (`+cerastes_owns(*p->q)+`, after which it
-may read `p->q->data[i]`), and may give it back with an `ensures` atom that has
+may read `+p->q->data[i]+`), and may give it back with an `ensures` atom that has
 no `requires` partner on the result (`+cerastes_owns(*r)+`). A loop carries the
 elements of an allocated structure as it carries a local array's
 (<<loops>>), and a loop invariant may name it with a written
-`+cerastes_owns(*p)+` or `cerastes_owns(p->data)`, `p` a pointer variable,
+`+cerastes_owns(*p)+` or `+cerastes_owns(p->data)+`, `p` a pointer variable,
 which asks for the whole structure or the whole array member when the loop
 starts (not supported yet, each rejected: a written `cerastes_reads` of such a
 structure, a pointer read from memory in the atom, and an atom whose condition
@@ -622,7 +622,7 @@ allocates another), a read of that block is reported as `uninitialized` until
 it is written again; a loop over the elements of a structure
 that a called function gave back with `+cerastes_owns(*r)+` reports
 `permission`, and so does a loop invariant that reads an element of an
-allocated structure (`p->data[0]` in the invariant).
+allocated structure (`+p->data[0]+` in the invariant).
 
 None of this paragraph's forms is supported yet for a structure whose array
 member holds structures (`struct path` above) or arrays (`int m[2][3]`): allocating it, an `owning` or
@@ -631,7 +631,7 @@ pointer to it, a place of it reached through a pointer read from memory, an
 `ensures` atom without a `requires` partner, and an atom in a loop invariant on
 the structure or on one of its array members are each rejected with a
 diagnostic. A contract cannot yet name part of an array
-member (`cerastes_owns_range(p->data, n)`) or pass it to a quantifier or a
+member (`+cerastes_owns_range(p->data, n)+`) or pass it to a quantifier or a
 `pure` function.
 
 Not supported yet, each rejected with a diagnostic: unions, bit-fields, arrays of
@@ -915,10 +915,10 @@ it carry it, and it is passed by name to a function that takes rows
 or as an arm of `?:`, it is rejected for now.
 
 A member (`struct board { int n; int m[2][3]; };`) is read and written as
-`b.m[i][j]`, and `p->m[i][j]` through a pointer, with the two index checks. An atom
+`b.m[i][j]`, and `+p->m[i][j]+` through a pointer, with the two index checks. An atom
 on the structure (`+cerastes_owns(*p)+`) holds every cell of the member, and
-`cerastes_owns(p->m)` holds the member alone; a contract may then read
-`p->m[i][j]`. These atoms are written unguarded: an atom on such a structure after
+`+cerastes_owns(p->m)+` holds the member alone; a contract may then read
+`+p->m[i][j]+`. These atoms are written unguarded: an atom on such a structure after
 a condition and `||`, or as an arm of `?:`, is rejected for now. A structure with
 such a member is passed, returned and copied as a whole value (`f(b)`, `return b;`,
 `c = b;`, `*p = *q;`) cell by cell, with every cell of the source needing a value, as
@@ -1040,7 +1040,7 @@ negative count ("… the range the pointer points to …"):
 include::example$memory/range_too_long_error.c[tag=source]
 ----
 
-An index the contract does not keep inside the range (`p[i]` with only `i <= n`) is
+An index the contract does not keep inside the range (`p[i]` with only `+i <= n+`) is
 reported twice at the access, as for `p[1]` under `cerastes_owns(*p)`:
 xref:error-messages.adoc#_out_of_bounds[`out-of-bounds`] (the object may end at `p +
 n`) and xref:error-messages.adoc#_permission[`permission`] (it may go on, and the
@@ -1260,7 +1260,7 @@ that holds structures or arrays; `cerastes::ref_to_uninit` or
 atom on a member of one element (`cerastes_owns(p[1].x)`); a member read
 through a pointer at an offset in a contract (`+(p + 1)->x+`: write `p[1].x`); a
 read through a pointer member of an element in a contract or a
-loop invariant (`*p[0].q`, `p[0].q->x`). A known limit: a function marked
+loop invariant (`*p[0].q`, `+p[0].q->x+`). A known limit: a function marked
 `cerastes::must_init` that gives the elements their values in a loop is
 reported as not keeping its promise, because a loop cannot say yet which
 members it has written. Nothing is reported as verified in that case. A
@@ -1339,7 +1339,7 @@ function can say which elements it leaves alone:
 include::example$memory/forall_old.c[tag=source]
 ----
 
-A fact may relate two elements of one array (`a[i] <= a[i + 1]`) or the elements of two
+A fact may relate two elements of one array (`+a[i] <= a[i + 1]+`) or the elements of two
 arrays at one index (`p[i] == q[i]`):
 
 [source,c]
@@ -1450,7 +1450,7 @@ include::example$memory/pointer_arithmetic.c[tag=source]
 ----
 
 `*(p + i)` is `p[i]`, checked to lie inside the object (`out-of-bounds`), and
-`(p + i)->x` is `p[i].x`. A plain `*p` is checked for permission only, so a
+`+(p + i)->x+` is `p[i].x`. A plain `*p` is checked for permission only, so a
 read or a write through a pointer one past the end is reported as
 xref:error-messages.adoc#_permission[`permission`].
 
@@ -1484,16 +1484,21 @@ comparison or difference of two addresses that the compiler computes to a
 constant (`&ga[1] < &ga[2]` of a global array) is rejected.
 
 `pass:[p++]`, `pass:[++p]`, `p--`, `--p`, `p += i` and `p -= i` move a pointer
-held in a local variable, a parameter or a memory cell (`pass:[*pp]`, `s->p`, a global
+held in a local variable, a parameter or a memory cell (`pass:[*pp]`, `pass:[s->p]`, a global
 pointer, an element of an array of pointers) with the checks of `p + i` on the
 new value; `pass:[*p++ = v]` writes through the old one. A loop that walks a pointer through an
-array says where the pointer is with an equality in its invariant
-(`q == &a[i]`):
+array, a local one or the range a parameter owns, says where the pointer is with an
+equality in its invariant (`q == &a[i]`, `q == a + i`; the tutorial's
+xref:tutorial/arrays.adoc#_pointer_arithmetic[Pointer arithmetic] walks a range):
 
 [source,c]
 ----
 include::example$memory/pointer_step.c[tag=source]
 ----
+
+An invariant that only places the pointer between the ends of the array
+(`+a <= q && q <= a + n+`), or states a difference (`q - a == i`), does not say which
+element the pointer reaches, and the access is reported although the program is correct.
 
 A pointer whose variable owns a block (`CERASTES_OWNING`) cannot be moved: it
 must point to the start of the block it owns, so stepping it is reported at the
@@ -1791,7 +1796,7 @@ include::example$memory/result_separating.c[tag=source]
 ----
 
 A place that lies inside or around one the `requires` takes cannot be promised
-again as a new one (`owns(*p)` taken, a new `owns(p->x)` promised, or `live(p)`
+again as a new one (`owns(*p)` taken, a new `+owns(p->x)+` promised, or `live(p)`
 beside a new `owns(*p)`): write one atom on the whole place. A reach through the
 result (`+owns(**r)+`) needs an atom on `*r` before it, as every contract read of
 an object does.
@@ -2038,7 +2043,7 @@ include::example$memory/heap_cell.c[tag=source]
 also be read from memory:
 
 * `cerastes_owns_block(*pp)` is the allocation `+*pp+` points to the start of;
-* `cerastes_owns_block(p->next)` is the one a member points to;
+* `+cerastes_owns_block(p->next)+` is the one a member points to;
 * `cerastes_owns_block(g)` is the one a global pointer points to.
 
 The pointer itself must be owned or read earlier in the same clause list
@@ -2328,9 +2333,9 @@ cerastes_owns_block(*pp))` in both lists it borrows the block too.
 A pointer member of a structure marked `cerastes::owning` owns the block it points
 to, for as long as the structure does: a structure that owns its buffer. Whoever
 owns the structure owns the buffer too, so a contract that says
-`cerastes_owns(*b)` of a `struct buf *b` gives and takes the block `b->data`
-points to whenever it is not null, as if it also said `b->data == NULL ||
-cerastes_owns_block(b->data)`. You do not write that clause; cerastes adds it
+`cerastes_owns(*b)` of a `struct buf *b` gives and takes the block `+b->data+`
+points to whenever it is not null, as if it also said `+b->data == NULL ||
+cerastes_owns_block(b->data)+`. You do not write that clause; cerastes adds it
 after every `owns` that covers the member (`cerastes_owns(*b)`, an `owns` of an
 enclosing member, of the member itself, or of a structure global), after an
 `owning` parameter's and result's block, and after `cerastes_owns_block(b)`. A
@@ -2348,7 +2353,7 @@ structure whose member is null or holds a whole block. `buf_put` borrows the
 structure and its block, and may replace the block. `buf_destroy` takes the
 structure's block and, through its member, the buffer: it must free both.
 `cerastes_reads(*b)` gives the member's value and nothing it owns; a function
-that reads the buffer writes `cerastes_reads(*b->data)` beside it. The attribute
+that reads the buffer writes `+cerastes_reads(*b->data)+` beside it. The attribute
 goes on a pointer to an object, in either position (`int *data
 CERASTES_OWNING;` or `[[cerastes::owning]] int *data;`), on each declarator that
 owns.
@@ -2438,7 +2443,7 @@ knows, and the invariant states it:
 * a loop that replaces the member's block through a second, non-owning pointer to
   a structure the function borrows (`v = p`). The invariant owns the structure
   through the parameter, `cerastes_owns(*p)`; owning it through the second pointer,
-  `cerastes_owns(*v)`, is reported (`v->data` may be `+p->data+`), and without the
+  `cerastes_owns(*v)`, is reported (`+v->data+` may be `+p->data+`), and without the
   invariant the loop's frees are reported:
 +
 [source,c]
@@ -2448,8 +2453,8 @@ include::example$memory/owning_field_loop_alias.c[tag=source]
 * a loop that frees an owning pointer and gives it a new structure on every
   iteration, but frees the member's block only in its first iteration. That is a
   fact of one iteration, which only a written invariant can state:
-  `CERASTES_INVARIANT(v == NULL || i != 0 || v->data == NULL ||
-  cerastes_owns_block(v->data))`. Where the owning pointer's address is taken
+  `+CERASTES_INVARIANT(v == NULL || i != 0 || v->data == NULL ||
+  cerastes_owns_block(v->data))+`. Where the owning pointer's address is taken
   (`pv = &v`), this invariant cannot be written yet, and the loop is reported
   although it is correct.
 
@@ -2680,7 +2685,8 @@ These are rejected with a diagnostic, never approximated
   planned with the concepts);
 * `cerastes_old` inside the path of a place (`+*cerastes_old(*pp)+`, the object
   `*pp` pointed to on entry, read on return; `+cerastes_old(p)->q->x+`), and
-  `cerastes_old` in a loop invariant (copy the value into a local before the
+  `cerastes_old` in a loop invariant other than the entry value of one element
+  `a[k]` in the function of a quantifier (copy the value into a local before the
   loop);
 * globals defined in another file, `volatile`, `_Atomic`, `const` structure,
   `const` array and thread-local globals, and `static const` locals;
@@ -2707,7 +2713,7 @@ These are rejected with a diagnostic, never approximated
   member of a structure by name (an element of an array member, or a member of the
   element's type, such as `t.n` beside `int a[4]`) cannot keep any array member of
   that element type unchanged; a function that reads an element of
-  `p->data` in its `requires` and its `ensures` (with `cerastes_reads(p->data)`)
+  `+p->data+` in its `requires` and its `ensures` (with `+cerastes_reads(p->data)+`)
   cannot use that the two reads are equal; a function that returns the address of
   an element of its `static` local structure's array member cannot promise
   `cerastes_owns(*r)`;

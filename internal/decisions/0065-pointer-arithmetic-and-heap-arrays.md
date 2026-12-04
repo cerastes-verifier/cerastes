@@ -17,6 +17,10 @@
   paragraphs; item 10 with the owner's option (3) for audit round C-f's F1, the cast form pinned and listed in M8)
   and for item 25 as far as Part C goes (question 532's three lint patch pairs, the owner's "Admit", read by audit
   A1L).**
+  **Session 4, Commit 2: accepted for item 11's Flips X2 as built (its "As built (session 4, Commit 2)" paragraph;
+  audit A2). Commit 5: accepted for item 13 as narrowed (D2: no rule built; the counter form needs none) and for item
+  14's `cerastes_old(a[k])` under a binder in a loop invariant as decided and amended (D3; audits A4 and A4r); the
+  rest of items 13 and 14 stays rejected with M8 as its home (item 1's amendment).**
   Written on 2026-12-02 by the orchestrator of M4.5e2's first execution session, before any code
   (invariant 6), from the rule text in section 7 of the approved plan
   `.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md` (the owner, question 444: "Plan carries it"). It is
@@ -780,6 +784,50 @@ conjunct of record 0047 item 10 already covers heap programs).
   `invariant-entry` only when the function requires `n >= 1` (the tutorial's twin states it); the obligation line
   for `old`'s framing is redundant where the loop's frame rows assert the same range (the program verifies without
   it, and with both the frame row reports first).
+- **Decided before the code (session 4, 2026-12-04; item 1's amendment; the il-analyst's study
+  `internal/pending/m4.5e2/s4/d3-design.md`, settled with the advisor):** accepted is exactly `cerastes_old(P[K])`
+  inside the `pure` function that a `cerastes_forall` in a LOOP INVARIANT names (not a `check`), P a pointer parameter
+  of that function and K exactly its bound variable (the read class `a[k]` of record 0061 item 7; not `a[k + c]`, not
+  an index from a trailing argument), where the argument bound to P at the invariant is a pointer parameter of the
+  verified function that the function never assigns and never takes the address of, and that has a `requires`
+  range atom. *Why the last condition:* in the loop the invariant names the parameter by its local, so the unlabeled
+  `old(...)` of a read through it is the entry value of `a[k]` only while that local still holds the entry pointer;
+  the test is made in `check.cpp` (the encoder meets the invariant before the body's assignments). **Lowering:** the
+  read's value is wrapped in Viper's unlabeled `old(...)`, as S52 (d) wrote it; without the wrap `a[k] ==
+  cerastes_old(a[k])` would be a tautology, so the lowering and the VIR check land together, with a self-test case
+  that shows the `old(` in the lowered text, before the encoder's gate opens (the order: lowering, check, encoder).
+  The framing obligation line (`permission`: "this loop invariant reads the entry value of `a[k]`, which the
+  function's `requires` does not own") is built; audit A4 decides whether it stays beside the loop's frame rows.
+  **Stays rejected:** `cerastes_old` written directly in a loop invariant (the three pins
+  `old_loop_invariant_reject_{cell,elem,scalar}.c` keep their two diagnostics and their `expect:` lines; only their
+  `Pins:` comments are re-pointed to M8, a fail-closed deviation from "a message naming M8"); under a binder in a
+  `check` (as today); under a binder in an invariant in any other shape (a by-value parameter, a cell `*p`,
+  `a[k + c]`, a trailing-argument index, a member or a structure element), with a new `unsupported_annotation`
+  text naming M8; over a pointer the function assigns or takes the address of, with a `check.cpp` text naming M8
+  (items 12 and 14); as a quantifier's argument (question 443 (b)); in a measure. Only the macro spelling is built
+  (`cerastes::old` in a `pure` body stays refused by the front end's own check). Expected regeneration differences:
+  none (the form was rejected).
+- **Amended before the fix (session 4, audit A4, issue 1; fail closed):** the first build reused the loop's own
+  framing row for the entry read, re-worded, on the premise that the loop's places are the `requires` range atoms of
+  unassigned parameters. That holds of range places only: the row and the value and flag chains range over every
+  place of the loop (cells, loaded places, heap places, written atoms), so a program whose loop holds the slot
+  through a place the entry state did not own ended in an internal failure (Silicon's own well-formedness check of
+  `old(...)`; probe f12b, a trusted callee handing over the cell), and one whose `requires` owns the slot through
+  another atom got a false sentence (probe f15). Neither verified a wrong program (Silicon checks permission in the
+  old state; every hit condition under `old` is heap-independent). **The entry read's value chain, flag chain and
+  framing row range over ENTRY PLACES only: the function's `requires` range atoms over its formals** (the formal never
+  moves). The framing row is then the obligation line, worded "this loop invariant reads the entry value of `a[k]`,
+  which no range of the function's `requires` owns" (re-read A4r: the wording above, "does not own", would be untrue
+  for the next case). An entry read owned at entry only through a cell atom or a loaded place is reported by that row
+  although the program is correct (fail closed; M8; pinned). The
+  current-state read in the same clause keeps the loop's framing. **The element types:** the encoder accepts an
+  element of any integer type (an enumeration, `long`, `unsigned`, `unsigned char` included) or `bool`, as an
+  `ensures` does (audit A4, note 3: no wrong result; write twins fail).
+- **D2 (item 13 as narrowed), session 4's probe:** a pointer walk over a range parameter whose loop invariant ties
+  the pointer to a counter (`q == a + i && 0 <= i && i <= n`) verifies with no new rule (the model's `loc_inv` gives
+  `q`'s well-formedness from the equality), and its off-by-one twin fails once at the access; so item 13's automatic
+  `WF(q)` conjunct is NOT built. An ordering alone (`a <= q && q <= a + n`) or a difference (`q - a == i`) as the
+  only tie still draws a false `permission` report at `*q` (fail closed; M8 with item 13's rule).
 
 **15. Global initializers with an offset.** *(P86 (h), the expected branch: a `ck_address` with a byte offset and a
 non-null subobject path for `&g[k]`, `g + k`, `&s.a[k]`, `&g[N]` and a member's decay, alike in both modes; `&g[-1]`

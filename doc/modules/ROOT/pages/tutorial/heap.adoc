@@ -192,7 +192,7 @@ too, and may free it and store a new one, but a pointer it stores into the membe
 must be null or a whole allocation it holds.
 
 That freedom has a price for the caller. A pointer taken into the buffer before the
-call, `int *t = b->data;`, may not be used after it, because the callee may have
+call, `+int *t = b->data;+`, may not be used after it, because the callee may have
 replaced the block. A function that promises not to replace it says so with
 `CERASTES_NOT_INVALIDATING` on the parameter: whatever the contract takes through the
 parameter comes back, and the pointer to the buffer is unchanged. `bump` below does,

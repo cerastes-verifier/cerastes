@@ -168,7 +168,7 @@ include::example$error-messages/check_fixed.cpp[tag=source]
 
 A loop invariant may not hold when the loop is first reached. It is reported at the invariant clause.
 
-The invariant must be true before the first evaluation of the loop condition. In the example `i` starts at 1, so when `n` is 0 the clause `i <= n` is false on entry.
+The invariant must be true before the first evaluation of the loop condition. In the example `i` starts at 1, so when `n` is 0 the clause `+i <= n+` is false on entry.
 
 [source,cpp]
 ----
@@ -417,7 +417,11 @@ such as `CERASTES_CHECK` or a loop invariant (there it is reported where the
 invariant is checked). A call to a function whose contract holds a range of elements
 needs every element to have a value: "passes `a` to `f`, whose parameter `p` needs
 every element of `p[0..n)` to have a value; it may not have one here"
-(xref:memory.adoc#ranges[Ranges in contracts]).
+(xref:memory.adoc#ranges[Ranges in contracts]). A loop invariant that reads an
+element's value on entry (`cerastes_old(a[k])`) of a range the function's
+`requires` does not give values to (a `CERASTES_MUST_INIT` parameter) is reported
+at the invariant: "this loop invariant reads the entry value of `a[k]`, which the
+function's `requires` does not initialize".
 
 [source,c]
 ----
@@ -596,7 +600,13 @@ right is missing:
 * at the closing brace of a loop's body, when an iteration ends without an
   object the loop started with (a function called in the loop kept it), and at
   a loop invariant or measure that reads an object the loop does not hold
-  (xref:memory.adoc#loops[Memory and ownership]);
+  (xref:memory.adoc#loops[Memory and ownership]); and at a loop invariant whose
+  quantifier reads an element's value on entry (`cerastes_old(a[k])`) that no
+  range of the function's `requires` owns ("this loop invariant reads the entry
+  value of `a[k]`, which no range of the function's `requires` owns"; an element
+  the `requires` owns only through `cerastes_owns` of one cell or through a
+  pointer it reads from memory is reported too, although the program is correct)
+  (xref:tutorial/arrays.adoc#_an_in_place_loop[An in-place loop]);
 * at the closing brace of a loop's body that carries a structure's owning
   members through the block of an owning pointer, when an iteration may end with
   that pointer, or a member of the block, changed although the loop does not
@@ -776,8 +786,8 @@ of `n` elements is a pointer one past the end: C lets a program form it and
 compare it, never read or write through it (reading through such a pointer is
 reported as `permission`: no element is there). The message names an element
 of a global array or of an array member the same way: reads `table[i]`, whose
-index may be outside `table`; writes `p->data[i]`, whose index may be outside
-`p->data`. For a member of an element of an array of structures the message
+index may be outside `table`; writes `+p->data[i]+`, whose index may be outside
+`+p->data+`. For a member of an element of an array of structures the message
 names the element: reads `v[i]`, whose index may be outside `v`; `&v[i].x`
 must lie inside the array, while `&v[n]` is the pointer one past the end. An
 array of arrays has one check per index, and the message says which index it is:
@@ -829,7 +839,7 @@ ordering (`p < q`) is a statement that includes "the same object", and is never
 reported either; a difference `q - p` there is reported, at the annotation,
 where the clauses before it do not say that the two point into one object
 ("subtracts `p` from `q`, which may not point into one object": write the
-ordering first, `p <= q && q - p == k`;
+ordering first, `+p <= q && q - p == k+`;
 xref:memory.adoc#pointer-arithmetic-in-annotations[In contracts, loop
 invariants and checks]).
 
@@ -931,7 +941,7 @@ function owns entirely. It is reported at the call of `free`:
 * an allocation already freed (a _double free_);
 * the address of a local or global variable, or of a structure's member (the
   member of an allocated structure is not the allocation, even when it is the
-  first member and has the same address; an array member `p->data` and its
+  first member and has the same address; an array member `+p->data+` and its
   elements are not either);
 * an allocated structure one of whose array elements a called function kept
   (the function no longer owns all of it);
@@ -1043,8 +1053,8 @@ block"). It is not reported when `main` returns while it holds its block
 reported like an owning variable: "assigning to owning field `s.data` still holds its
 block" at an assignment, and "owning field `s.data` still holds its block" where a
 local structure's lifetime ends (xref:memory.adoc#owning-fields[Owning fields]).
-A block dropped through a pointer (`b->data = NULL;`, or `free(b)` while
-`b->data` holds one) is reported at the function's closing brace, as above:
+A block dropped through a pointer (`+b->data = NULL;+`, or `free(b)` while
+`+b->data+` holds one) is reported at the function's closing brace, as above:
 
 [source,c]
 ----

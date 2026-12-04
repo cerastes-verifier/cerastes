@@ -38,7 +38,7 @@ include::example$tutorial/integers_average.c[tag=source]
 integers_average.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
 ----
 
-The precondition `0 <= a && a <= b` is what makes `b - a` safe. Another way is
+The precondition `+0 <= a && a <= b+` is what makes `b - a` safe. Another way is
 to widen: compute in `long long`, where the sum of two `int` values always fits,
 and convert back.
 

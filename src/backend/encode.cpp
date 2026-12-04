@@ -2554,7 +2554,7 @@ private:
         }
         if (measure_position())
         {
-            return form + " in a loop's `decreases` or a function's `decreases` (M4.5e2, Part D, decision 0065 item 7)";
+            return form + " in a loop's `decreases` or a function's `decreases` (M8, decision 0065 items 1 and 7)";
         }
         return "";
     }
@@ -6437,7 +6437,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, a->position,
                     marker(a) +
-                        " with an argument on a function (an owned range beyond a parameter: M4.5e2, decision 0060 item 13)");
+                        " with an argument on a function (an owned range beyond a parameter: M8, decisions 0060 item 13 and 0065 items 1 and 22)");
                 return;
             }
             if (!f->ret.is_ptr())
@@ -10739,7 +10739,7 @@ private:
                 reject(Diag::unsupported_declaration, pos,
                        "an address into the array `" + g->c_name + "` that is not exactly its decay `" + g->c_name +
                            "` (`&" + g->c_name + "[k]`, `" + g->c_name + " + k`, `&" + g->c_name +
-                           "`: M4.5e2, decision 0063 items 1 and 9)");
+                           "`: M8, decisions 0063 items 1 and 9 and 0065 items 1 and 15)");
                 return nullptr;
             }
             a_type_ptr at_ {skip_typerefs(var->type)};
@@ -10762,7 +10762,7 @@ private:
                 reject(
                     Diag::unsupported_expression, pos,
                     "the address of an array member of `" + g->c_name +
-                        "` or of one of its elements as an initializer (`int *gp = s.a;`, `&s.a[k]`: M4.5e2, decision 0063 items 1 and 9)");
+                        "` or of one of its elements as an initializer (`int *gp = s.a;`, `&s.a[k]`: M8, decisions 0063 items 1 and 9 and 0065 items 1 and 15)");
                 return nullptr;
             }
             reject(Diag::unsupported_expression, pos,
@@ -10773,7 +10773,8 @@ private:
         if (ad.offset != 0)
         {
             reject(Diag::unsupported_expression, pos,
-                   "an address that is not exactly `&" + g->c_name + "` (pointer arithmetic or a subobject: M4.5e2)");
+                   "an address that is not exactly `&" + g->c_name +
+                       "` (pointer arithmetic or a subobject: M8, decision 0065 items 1 and 15)");
             return nullptr;
         }
         if (check_pointee)
@@ -14884,7 +14885,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, e->position,
                     "\"" + name +
-                        "\" in a loop invariant (a range atom written in an invariant: M4.5e2, decision 0060 item 1; a loop carries the ranges of its function's parameters by itself)");
+                        "\" in a loop invariant (a range atom written in an invariant: M8, decision 0065 items 1 and 14; a loop carries the ranges of its function's parameters by itself)");
             }
             else if (cx_.loop_invariant)
             {
@@ -15526,6 +15527,79 @@ private:
             return nullptr; // decision 0042 item 6
         }
         return finish(ind, b_.old(b_.deref(pf, l), l)); // `old(*p)`, `old(**pp)`
+    }
+
+    // `cerastes_old(a[k])` in the function of a quantifier in a LOOP INVARIANT (record 0065 item 14, D3; `ind` is the dereference, `call` the call of `cerastes_old_`):
+    // exactly the entry value of one element `a[k]`, `a` a pointer parameter of the `pure` function (a trailing argument's slot) and `k` exactly the quantifier's bound
+    // variable, the read class `a[k]` of record 0061 item 7.  Built as an `ensures` builds `old(p[i])` (contract_element_address under `old`), as `Old(Deref(ElemAddr(ForallArg,
+    // Bound)))`, the one shape the VIR check accepts there (check.cpp, which also tests that the argument bound to `a` is a parameter the function never assigns or takes
+    // the address of: the encoder meets the invariant before the body's assignments).  Every other operand is rejected here with one text.
+    const Expr* old_element_in_quantifier(an_expr_node_ptr ind, an_expr_node_ptr call)
+    {
+        auto ops {operands_of(call)};
+        const a_source_position where {ops.size() == 2U ? peel_place(ops[1U])->position : cx_.stmt_pos};
+        auto other_shape = [&]()
+        {
+            reject(
+                Diag::unsupported_annotation, where,
+                "`cerastes_old` in the function of a quantifier in a loop invariant reads only the entry value of one element `a[k]` of a pointer parameter, `k` the quantifier's variable (a by-value parameter, a cell `*p`, `a[k + c]`, an index from another argument, a member, a structure element, a pointer's own entry value: record 0065 item 14; M8)");
+            return nullptr;
+        };
+        if (ops.size() != 2U)
+        {
+            return other_shape();
+        }
+        an_expr_node_ptr x {peel_place(ops[1U])};
+        an_expr_node_ptr in {nullptr}; // the operand of the `address_of` the macro wrote: `&(e)`
+        if (x != nullptr && x->kind == enk_operation && x->variant.operation.kind == eok_address_of &&
+            x->variant.operation.operands != nullptr && x->variant.operation.operands->next == nullptr)
+        {
+            in = peel_place(x->variant.operation.operands);
+        }
+        if (in == nullptr || !is_subscript_node(in))
+        {
+            return other_shape();
+        }
+        auto sops {operands_of(in)};
+        if (!operand_count(in, 2U, sops))
+        {
+            return nullptr;
+        }
+        // the pointer operand is a parameter of the quantifier's function (a trailing argument), not a global, a member, a row or a loaded pointer
+        an_expr_node_ptr base {nullptr};
+        if (sops[0U]->type != nullptr && has_type_kind(sops[0U]->type, tk_pointer))
+        {
+            base = sops[0U];
+        }
+        else if (sops[1U]->type != nullptr && has_type_kind(sops[1U]->type, tk_pointer))
+        {
+            base = sops[1U];
+        }
+        if (base == nullptr || base->kind != enk_variable || base->variant.variable.ptr == nullptr)
+        {
+            return other_shape();
+        }
+        if (const auto s {cx_.forall->slot.find(base->variant.variable.ptr)};
+            s == cx_.forall->slot.end() || s->second < 1)
+        {
+            return other_shape();
+        }
+        ++cx_.old_depth;
+        const Expr* a {contract_element_address(in, sops)};
+        --cx_.old_depth;
+        if (a == nullptr)
+        {
+            return nullptr;
+        }
+        const SrcLoc l {loc_of(where)};
+        if (a->kind != Expr::Kind::ElemAddr || a->elem_form != vir::ElemForm::Subscript || a->a == nullptr ||
+            a->a->kind != Expr::Kind::ForallArg || a->b == nullptr || a->b->kind != Expr::Kind::Bound ||
+            a->b->bound_id != cx_.forall->id || !a->type.is_ptr() || a->type.pointee == nullptr ||
+            !(a->type.pointee->is_int() || a->type.pointee->is_bool()))
+        {
+            return other_shape();
+        }
+        return finish(ind, b_.old(b_.deref(a, l), l));
     }
 
     // The `*p` of a contract (decision 0037 items 5 and 7): a read of a pointer parameter's cell, or (decision 0045) of any place reached through loads, in the state the clause reads (a `requires` and
@@ -18343,7 +18417,7 @@ private:
             {
                 reject(Diag::unsupported_annotation, at,
                        "\"cerastes::owning(n)\" on `" + name +
-                           "` (an owned range beyond a parameter: M4.5e2, decision 0060 item 13)");
+                           "` (an owned range beyond a parameter: M8, decisions 0060 item 13 and 0065 items 1 and 22)");
                 r.bad = true;
             }
             else if (pointee_qualified(v->type))
@@ -20238,11 +20312,15 @@ private:
         if (cx_.forall != nullptr && ops[0U]->kind == enk_operation && ops[0U]->variant.operation.kind == eok_cast &&
             ops[0U]->variant.operation.operands != nullptr && ops[0U]->variant.operation.operands->next == nullptr)
         {
-            // C's `cerastes_old(e)` under the binder in a loop invariant or a `check`: `old_outside_ensures` at the site (record 0061 item 8;
-            // M4.5e2 lifts it for an invariant: record 0061 item 12, cut 1)
+            // C's `cerastes_old(e)` under the binder: in a loop invariant exactly the entry value of one element `a[k]` (record 0065 item 14, D3), in a
+            // `check` `old_outside_ensures` at the site (record 0061 item 8)
             a_routine_ptr callee {direct_callee(ops[0U]->variant.operation.operands)};
             if (callee != nullptr && spec_fn(callee) == SpecFn::old_c)
             {
+                if (cx_.loop_invariant && !cx_.check_clause)
+                {
+                    return old_element_in_quantifier(e, ops[0U]->variant.operation.operands);
+                }
                 reject(Diag::old_outside_ensures, e->position, "");
                 return nullptr;
             }
@@ -22239,8 +22317,8 @@ private:
                     Diag::unsupported_expression, call->position,
                     "`" + name + "` of a structure with an array member whose zeroed block has " +
                         std::to_string(clauses) + " values (more than " + std::to_string(kCallocClauseCap) +
-                        "): the view of `calloc` states every value is zero one by one, and a longer one cannot be proved (a quantified zero line per array: M4.5e2, "
-                        "decision 0064 item 15); allocate with `malloc` and write each element before it is read (a read of an element that only a loop wrote is reported "
+                        "): the view of `calloc` states every value is zero one by one, and a longer one cannot be proved (a quantified zero line per array: M8, "
+                        "decisions 0064 item 15 and 0065 items 1 and 16); allocate with `malloc` and write each element before it is read (a read of an element that only a loop wrote is reported "
                         "as `uninitialized` today)");
                 return nullptr;
             }
@@ -30756,7 +30834,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
             {
                 refuse_owning(
                     own[0U]->position,
-                    "`owning(n)`, an owned range: M4.5e2 (an array member: M4.5e2; a member that points to structures: M4.5e2 too); decisions 0055 item 2, 0060 item 13");
+                    "`owning(n)`, an owned range: M8 (an array member: M8; a member that points to structures: M8 too); decisions 0055 item 2, 0060 item 13, 0065 items 1 and 22");
             }
             else if (u->kind == tk_array)
             {

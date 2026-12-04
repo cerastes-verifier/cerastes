@@ -250,12 +250,106 @@ a row ends where its type says it does. xref:memory.adoc#arrays-of-arrays[Arrays
 arrays] has the rules, how a function takes a matrix as a parameter, and what a third
 dimension adds (`int c[2][3][4]`, checked one index at a time in the same way).
 
+== Pointer arithmetic
+
+A loop may walk an array with a pointer instead of an index. Here `q` starts at `a` and
+moves one element at each step (`pass:[q++]`), and the invariant ties it to a counter `i` that
+moves with it:
+
+[source,c]
+----
+include::example$tutorial/arrays_walk.c[tag=source]
+----
+
+[source,console]
+----
+arrays_walk.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+`q == a + i` says that `q` points at element `i` of the range that `zero` owns, so `*q = 0`
+writes `a[i]`; `+0 <= i && i <= n+` and the loop's condition keep that element inside the
+range. The counter also gives the loop its measure, `n - i`, and the quantifier says which
+elements are already 0, as in <<_a_fact_about_every_element,A fact about every element>>.
+
+With `+i <= n+` as the loop's condition the loop runs once more, and `q` is then one past
+the last element:
+
+[source,c]
+----
+include::example$tutorial/arrays_walk_offbyone.c[tag=source]
+----
+
+[source,console]
+----
+arrays_walk_offbyone.c:22: error: permission: writes `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
+----
+
+A walk that only reads asks for `cerastes_reads_range`, and its invariant bounds the sum
+read so far:
+
+[source,c]
+----
+include::example$tutorial/arrays_walk_sum.c[tag=source]
+----
+
+[source,console]
+----
+arrays_walk_sum.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+Tie the pointer to a counter with an equality, as both loops do. An invariant that only
+compares `q` with the ends of the range (`+a <= q && q <= a + n+`), or that states the
+difference `q - a == i`, does not tell the verifier which element `q` reaches, and the
+access is reported although the program is correct. A pointer that walks the range may
+also be passed on: a quicksort that sorts the upper part of its range by recursion can pass
+`a + p + 1` and the length of that part, through a pointer local, to the call.
+xref:memory.adoc#pointer-arithmetic[Pointer arithmetic] has the rules.
+
+== An in-place loop
+
+A loop that changes every element in place has to say what each element held on entry to
+the function. Inside a pure function that a quantifier in a loop invariant names,
+`cerastes_old(a[k])` is the value `a[k]` had on entry:
+
+[source,c]
+----
+include::example$tutorial/arrays_inc_all.c[tag=source]
+----
+
+[source,console]
+----
+arrays_inc_all.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+`added_one` says that every element below `i` is one more than it was on entry, and
+`unchanged_from` that every element from `i` on still holds its entry value. Each iteration
+adds one to `a[i]`, which moves that element from the second group into the first; after the
+loop `i` is `n`, and the first invariant is the `ensures`. `small` keeps every element below
+100, so the addition cannot overflow.
+
+`cerastes_old` may stand in a loop invariant only in this form: on one element `a[k]`, `k` the
+quantifier's variable, read through a pointer parameter that the function never assigns or
+takes the address of and whose range its `requires` owns. Any other use in a loop invariant
+is rejected; to name a value on entry otherwise, copy it into a local before the loop.
+
+An invariant that claims one element too many fails before the loop starts:
+
+[source,c]
+----
+include::example$tutorial/arrays_inc_all_offbyone.c[tag=source]
+----
+
+[source,console]
+----
+arrays_inc_all_offbyone.c:26: error: invariant-entry: this loop invariant may not hold on entry
+----
+
+On entry no element has changed, and the invariant claims that `a[0]` is one more than its
+entry value. This version asks for `+n >= 1+`: with no element at all, the claim would hold.
+
 == What is next
 
-A loop that changes an array in place, such as adding one to every element, needs to speak
-of each element's value on entry to the function inside its invariant (`cerastes_old` in a
-loop invariant). That, pointer arithmetic (`p + i`), and a quantifier inside another are not
-supported yet; nor is a quantifier over a member of a structure or over the cells of a matrix. An
+A quantifier inside another is not supported yet; nor is a quantifier over a member of a structure or over the cells of a matrix. An
 array of structures may also be a global or a member of a structure
 (xref:memory.adoc#global-arrays[Global arrays], xref:memory.adoc#array-members[Array
 members]). Arrays of scalars in

@@ -1,7 +1,7 @@
 // expect: rejected cerastes-unsupported_annotation @ L14
 // mode: c23, c++20
 // twin: tests/memory/range_get_set.c
-// Pins: 0060 item 1 (M4.5e2, question 237; audit round 2, S2): a range atom written in a loop invariant is rejected, naming M4.5e2 (the loop's attributes and its while are on one line: a diagnostic on the attribute reads the same line in both modes)
+// Pins: 0060 item 1 (question 237; audit round 2, S2; sent to M8 by record 0065 item 1's amendment): a range atom written in a loop invariant is rejected, naming M8 (the loop's attributes and its while are on one line: a diagnostic on the attribute reads the same line in both modes)
 // Pre-registered from record 0060 items 1 and 3 (audit round 2), before the code
 #include <cerastes.h>
 #include <stddef.h>

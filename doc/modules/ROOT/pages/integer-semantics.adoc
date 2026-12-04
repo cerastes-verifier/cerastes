@@ -504,7 +504,7 @@ rejected there; C gives it the same verdict in `==` and `!=`, so
 include::example$integer-semantics/enum_compare_signed.c[tag=source]
 ----
 
-The order of two values of the same enumeration can be compared (`<`, `<=`,
+The order of two values of the same enumeration can be compared (`<`, `+<=+`,
 `>`, `>=`), and so can a value and one of its enumerators: both languages
 compare the same two integers. Comparing the order of an enumeration value with
 any other integer is rejected, even with a constant: C compares `c < -1` in

@@ -260,7 +260,7 @@ evaluated, and so is the arithmetic of the measure.
 include::example$verifying/loop.cpp[tag=source]
 ----
 
-Here the invariant `s == 2 * i` and the bound `i <= n` give `s == 2 * n` when
+Here the invariant `s == 2 * i` and the bound `+i <= n+` give `s == 2 * n` when
 the loop ends, and the measure `n - i` shows that it ends. A loop with no
 `CERASTES_INVARIANT` is verified with only the facts the verifier derives
 automatically (that each variable the loop assigns stays in the range of its
@@ -356,7 +356,7 @@ include::example$verifying/goto_exit.c[tag=source]
 
 After `done:`, the postcondition is proved for each way of getting there: from
 either `goto`, where `result` is still -1, and from the subtraction, which
-cannot overflow because `0 <= y <= x` holds there.
+cannot overflow because `+0 <= y <= x+` holds there.
 
 A `goto` may jump past a declaration without an initializer; the variable has
 no value at the label until it is assigned (<<uninitialized>>). cerastes rejects
@@ -640,7 +640,7 @@ rejects on its own.
 `ensures` holds `owns_block` of the result) must be one of:
 
 * the initializer of an owner, or the value assigned to one: an `owning` local, global
-  or `static` local, or an `owning` member (`p->data = make();`, and an owning
+  or `static` local, or an `owning` member (`+p->data = make();+`, and an owning
   member in an initializer list or a compound literal);
 * the operand of a `return` in a function that gives its result's block;
 * the argument of a parameter whose contract consumes its block (`free(make())`). A
@@ -655,8 +655,8 @@ include::example$verifying/strict_owner_unowned_result.c[tag=source]
 ----
 
 *p6*. The argument of a parameter that consumes its block (`free`, `vlibc_free`,
-a destructor of yours) must be an owner by name (`v`, `g`, `s.data`, `p->data`,
-`(*pp)->data`), a parameter of the enclosing function whose own contract consumes its
+a destructor of yours) must be an owner by name (`v`, `g`, `s.data`, `+p->data+`,
+`+(*pp)->data+`), a parameter of the enclosing function whose own contract consumes its
 block, or a call that p4 accepts. An `owning` parameter is a borrow and is not an owner
 for this rule. Anything else is `cerastes-owner_release_unowned`:
 

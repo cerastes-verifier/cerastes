@@ -856,7 +856,7 @@ void define_quantifier_loops()
        {
            in_loop(k, nonneg_of, LoopForm::DoOnce, false);
        });
-    rc("fql_rej_old_in_invariant", "`old` outside an `ensures`",
+    rc("fql_rej_old_in_invariant", "`cerastes_old` in a loop invariant reads the entry value through",
        [=](Kit& k)
        {
            in_loop(

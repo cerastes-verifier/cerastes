@@ -84,10 +84,10 @@ text says. The messages in the output blocks are copied from a run.
   structures as values.
 . xref:tutorial/heap.adoc[The heap]: `malloc`, `free`, leaks and owning locals.
 . xref:tutorial/arrays.adoc[Arrays and quantifiers]: local arrays, ranges in
-  contracts, facts about every element with `cerastes_forall`, and the exact sum of an
-  array with a recursive pure function.
+  contracts, facts about every element with `cerastes_forall`, the exact sum of an
+  array with a recursive pure function, and a pointer that walks an array.
 
-Pointer arithmetic, predicates over linked structures, and pass:[C++] templates are
+Predicates over linked structures and pass:[C++] templates are
 not supported yet; each gets its chapter in the version that supports it. Until
 then, cerastes rejects them with a diagnostic rather than verifying them
 partly (xref:verifying.adoc#not-supported[What is not supported yet]).

@@ -2570,10 +2570,10 @@ private:
         std::vector<std::string> var_names; // by Var::id
         std::vector<low::LVar> temps;
         int ntemp {0};
-        int nbind {
-            0}; // the locals `b__<n>` the rows of Part X bind a structure pointer to (they take no number of `ntemp`: no older function's temporaries are renamed)
-        int nbind_leaf {
-            0}; // the locals `bl__<n>` the rows of Flips X2 bind a structure pointer leaf of a by-value structure to (a counter of their own: no `b__<n>` of Part X is renumbered)
+        // the locals `b__<n>` the rows of Part X bind a structure pointer to (they take no number of `ntemp`: no older function's temporaries are renamed)
+        int nbind {0};
+        // the locals `bl__<n>` the rows of Flips X2 bind a structure pointer leaf of a by-value structure to (a counter of their own: no `b__<n>` of Part X is renumbered)
+        int nbind_leaf {0};
         // Decision 0019: the locals declared without an initializer (by Var::id) each get a ghost flag `d_<name>`, true exactly
         // when the object holds a value; a loop that assigns one declared outside it gets a snapshot `ds_<name>__<loop>`.
         std::set<int> flagged;
@@ -2781,6 +2781,10 @@ private:
         // range place or array place of the loop
         E ivl;
         const Function* app {nullptr};
+        // Record 0065 item 14 (D3): the read is the ENTRY value of an element of a pointer parameter (`cerastes_old(a[k])` under a binder in a loop invariant); its framing row says so
+        bool entry {false};
+        // the entry read's framing: the OR of the hits of the entry places (the `requires` range atoms over the formals), over `ptr`, heap-independent (`inv_entry_read`); null for every other read
+        E eframe;
     };
     struct Framing
     {
@@ -6183,6 +6187,9 @@ private:
     std::vector<const WAtom*> active_w_; // the written atoms of the loops being lowered, outermost first
     std::vector<InvRead> inv_reads_;
     std::string inv_what_ {"invariant"}; // "invariant" or "measure": the word of the messages
+    // Record 0065 item 14 (D3): the `Old` node being lowered in a loop invariant under a quantifier's binder asks `fq_loop_read` for the read's ENTRY value (set by the `Old` case, taken and cleared by
+    // `fq_loop_read`)
+    bool fq_old_ {false};
 
     static E inv_dummy(const Type& t)
     {
@@ -6816,6 +6823,11 @@ private:
     E inv_framing_any(const InvRead& r)
     {
         E any;
+        if (r.entry)
+        {
+            // record 0065 item 14 (amended, audit A4 issue 1): an entry read is framed by the ENTRY places only, never by the loop's
+            return r.eframe;
+        }
         if (r.ivl)
         {
             return inv_interval_frame(r);
@@ -6891,6 +6903,14 @@ private:
                         ? std::string("this loop ") + what + " reads `" + r.cell->name + "`, whose object a callee kept"
                         : std::string("this loop ") + what + " reads " + quoted(r.text, "an object") +
                               ", which this loop does not hold";
+        if (r.entry)
+        {
+            // record 0065 item 14 (amended): the framing row of an entry read is the obligation line "OLDFRAME": its places are the entry places (`entry_range_places`: the `requires` range atoms
+            // over the formals), so a slot none of them holds is a slot no range of the function's `requires` owns (it may still be owned at entry through a cell atom or a loaded place: a listed false
+            // alarm, fail closed), and the message says exactly that
+            m.message = std::string("this loop ") + what + " reads the entry value of " + quoted(r.text, "an element") +
+                        ", which no range of the function's `requires` owns";
+        }
         if (!r.in_fn.empty())
         {
             m.message = "in `" + r.in_fn + "`: " + m.message;
@@ -12207,9 +12227,131 @@ private:
     // An element read in the body of a quantifier in a loop invariant (Inv) or a `check` (None), record 0061 items 9 and 10.  A read the binder indexes is the cell at the absolute slot of its
     // class's binder; its obligations are tagged with the class and `forall_expr` quantifies them (an invariant: `inv_reads_` carries the framing; a check: `fq_check_rows`).  In an invariant a read the
     // binder does not index is the plain invariant read over the site's own expressions; in a check `check_program` refuses one.
+    // `cerastes_old(a[k])` under a binder in a loop invariant (record 0065 item 14, decided in session 4): the read's value in Viper's unlabeled `old(...)`, the method's entry state.  Only the shape
+    // `Deref(ElemAddr(ForallArg, Bound))` of the quantifier's body reaches here (check_program accepts nothing else); anything else is an internal error, never the plain read (that would make
+    // `a[k] == old(a[k])` a tautology)
+    LV old_in_invariant(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
+    {
+        const Expr* read {e.a};
+        const Expr* addr {read != nullptr && read->kind == Expr::Kind::Deref ? read->a : nullptr};
+        if (fq_ == nullptr || addr == nullptr || addr->kind != Expr::Kind::ElemAddr || addr->b == nullptr ||
+            addr->b->kind != Expr::Kind::Bound || fq_binder_class(*addr) < 0 || read->type.is_struct())
+        {
+            internal_error(
+                e.loc,
+                "`old` in a loop invariant other than the entry value of one element `a[k]` under a quantifier's binder reached lowering (record 0065 item 14)");
+            return {inv_dummy(e.type), {}};
+        }
+        const bool saved {fq_old_};
+        fq_old_ = true;
+        LV r {lower(*read, env, guard, gdep, full)};
+        const bool consumed {!fq_old_};
+        fq_old_ = saved;
+        if (!consumed)
+        {
+            // a backstop independent of the routing: the request was not taken by `fq_loop_read`, so the read was lowered as the plain read (`a[k] == old(a[k])` would be a tautology)
+            internal_error(
+                e.loc, "an entry read (`old`) in a loop invariant was lowered as the plain read (record 0065 item 14)");
+            return {inv_dummy(e.type), {}};
+        }
+        return r;
+    }
+
+    // The entry places (record 0065 item 14, amended after audit A4 issue 1): the function's `requires` range atoms over its formals, each a place of scalars of the field `sfx`, assigned
+    // formal or not (the formal never moves: Viper's parameter is the entry value).  Nothing of the loop is in them: their bases, counts, offsets and guards read no heap.  A range over
+    // structures, rows or matrices, an array part, a global's atom and a cell atom are no entry place (an entry read owned at entry only through one is a listed false alarm, fail closed)
+    std::vector<RangePlace> entry_range_places(const std::string& sfx)
+    {
+        std::vector<RangePlace> out;
+        const FnAtoms& fa {atoms_of(*fn_.f)};
+        const Env env {contract_env()};
+        for (int i {0}; i < fa.nreq; ++i)
+        {
+            const AtomSite& site {fa.sites[static_cast<size_t>(i)]};
+            const int key {site_key(site)};
+            if (!site_is_range(site) || site.in_ensures || !site.via.empty() || site_array(site) ||
+                site_has_arrays(site) || key < 0 || key >= kGlobalKeyBase)
+            {
+                continue;
+            }
+            const Type& el {site_pointee(site)};
+            if (el.is_struct() || el.is_array() || is_row(el) || is_matrix(el) || elem_cell_suffix(el) != sfx)
+            {
+                continue;
+            }
+            RangePlace rp;
+            rp.site = &site;
+            rp.base = site_root(site, true, env);
+            {
+                CtxSave save(*this);
+                cmode_ = CMode::Wf; // the count reads no heap: a value over the formals
+                Full scratch;
+                rp.count = lower(*site.atom->b, env, nullptr, Deps {}, scratch).e;
+                rp.off = range_offset_value(*site.atom, env, nullptr, Deps {}, scratch).e;
+            }
+            rp.lo = lo_raw(rp.base, rp.off);
+            rp.hi = low::bin(low::BinOp::Add, rp.lo, rp.count);
+            rp.guard = site_guard(site, env);
+            rp.owns = site.atom->atom == AtomKind::OwnsRange;
+            rp.text = site_text(site);
+            rp.element = el;
+            rp.sfx = use_cell_type(el);
+            rp.cmp = elem_cell_suffix(el);
+            out.push_back(std::move(rp));
+        }
+        return out;
+    }
+    // The entry read of `a[k]` under a quantifier's binder in a loop invariant (record 0065 item 14, amended): the value, the flag and the framing over the entry places only, the value and the flag
+    // in Viper's unlabeled `old(...)` (the method's entry state).  The hit tests read no heap, so `old(hit ? read : dummy)` is `hit ? old(read) : dummy`, and the framing is the same at the loop's
+    // entry and at every head.  The framing row (`permission`, the obligation line "OLDFRAME") is `inv_framing_any` of the read's `eframe`; the flag line is guarded by it, as `frame_flag_line` guards
+    // the plain read's
+    LV inv_entry_read(const Expr& e, const LV& p, const std::string& text, const E& guard, const Deps& gdep, Full& full)
+    {
+        const Type& t {e.type};
+        const E read {cell_value(p.e, t)};
+        const E flag_read {cell_flag(p.e, t)};
+        const std::vector<RangePlace> places {entry_range_places(cell_suffix(t))};
+        E v {inv_dummy(t)};
+        E f {low::bool_lit(false)};
+        E any;
+        for (size_t i {places.size()}; i-- > 0U;)
+        {
+            const E hit {range_place_hit(places[i], p.e)};
+            v = low::ite(hit, read, v);
+            f = low::ite(hit, flag_read, f);
+            any = any ? low::bin(low::BinOp::Or, hit, any) : hit;
+        }
+        InvRead r;
+        r.ptr = p.e;
+        r.type = t;
+        r.loc = e.loc;
+        r.text = text;
+        r.guard = guard;
+        r.fq_class = fq_ != nullptr ? fq_->cur_class : -1;
+        r.entry = true;
+        r.eframe = any ? any : low::bool_lit(false);
+        const E frame {r.eframe};
+        inv_reads_.push_back(std::move(r));
+        obl(full, low::and_(guard, frame), gdep, low::old_(f), p.dep,
+            meta("uninitialized", e.loc,
+                 "this loop invariant reads the entry value of " + quoted(text, "an element") +
+                     ", which the function's `requires` does not initialize"));
+        return {low::old_(v), p.dep};
+    }
     LV fq_loop_read(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
+        // an entry read: taken here, so that nothing the read lowers inside sees the request
+        const bool entry {fq_old_};
+        fq_old_ = false;
         const int cls {e.a != nullptr ? fq_binder_class(*e.a) : -1};
+        if (entry && (cls < 0 || cmode_ != CMode::Inv ||
+                      is_named_array(*fq_->roots[static_cast<size_t>(fq_->classes[static_cast<size_t>(cls)].arg)])))
+        {
+            internal_error(
+                e.loc,
+                "an entry read (`old`) in a loop invariant of an element the bound variable does not index, or of a named array, reached lowering (record 0065 item 14)");
+            return {inv_dummy(e.type), {}};
+        }
         if (cls < 0)
         {
             if (cmode_ == CMode::None)
@@ -12266,6 +12408,11 @@ private:
         }
         if (!named)
         {
+            if (entry)
+            {
+                // record 0065 item 14 (amended, audit A4 issue 1): the entry value over the ENTRY places, never over the loop's
+                return inv_entry_read(e, LV {slot, idx.dep}, text, guard, gdep, full);
+            }
             const size_t reads_before {inv_reads_.size()};
             const size_t obls_before {full.obls.size()};
             LV r {inv_read_at(e, LV {slot, idx.dep}, text, guard, gdep, full)};
@@ -14195,6 +14342,10 @@ private:
                 }
                 return {env.result, {}};
             case Expr::Kind::Old:
+                if (cmode_ == CMode::Inv)
+                {
+                    return old_in_invariant(e, env, guard, gdep, full);
+                }
                 if (cmode_ != CMode::None && reads_heap(*e.a))
                 { // old(*p): the cell's value on entry (decision 0037 item 5)
                     const bool saved {cold_};
@@ -16192,8 +16343,8 @@ private:
         }
     }
 
-    // The spelling of the i-th leaf of a by-value structure `a` in a row's message: a structure built from the reads of a variable's members (`h`: an `Aggregate` of `Deref`s of member addresses)
-    // spells each leaf as the member (`h.q`, `h.in.q`, `h.a[1]`); any other leaf (an address written in place, a call's result) is "a pointer".
+    // The spelling of the i-th leaf of a by-value structure `a` in a row's message: a leaf of an `Aggregate` whose value is a read from memory (a `Deref`: `h.q`, `h.in.q`, `h.a[1]`) is spelled by that
+    // read, whatever the aggregate (`(struct H){h.q, 0}` gives `h.q`); any other leaf (an address written in place, a plain variable, a call's result) is "a pointer".
     static std::string value_leaf_spelling(const Expr& a, size_t i)
     {
         if (a.kind != Expr::Kind::Aggregate || i >= a.args.size() || a.args[i]->kind != Expr::Kind::Deref)

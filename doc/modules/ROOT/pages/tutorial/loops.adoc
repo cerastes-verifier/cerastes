@@ -24,7 +24,7 @@ loops_sum.c: verified (1 function; one translation unit: assumes that functions 
 invariant is checked each time the loop condition is about to be tested: before
 the first turn, and after every turn. When the condition is false and the loop
 ends, the verifier knows the invariant and the negated condition, here
-`i <= n`, `!(i < n)` and `s == i * (i + 1) / 2`. Together they say `i == n`, so
+`+i <= n+`, `!(i < n)` and `s == i * (i + 1) / 2`. Together they say `i == n`, so
 `s == n * (n + 1) / 2`, which is the postcondition.
 
 To prove the invariant, cerastes proves two things:

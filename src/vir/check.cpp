@@ -4146,9 +4146,16 @@ private:
                 }
                 break;
             case Expr::Kind::Old:
-                if (ctx != Ctx::Ensures)
+            {
+                // record 0065 item 14 (D3, decided in session 4): `old(a[k])` is also accepted in the body of a quantifier of a loop INVARIANT, in exactly one shape (see `old_in_invariant`)
+                const bool in_loop_quantifier {ctx == Ctx::Annot && in_invariant_ && cur_forall_ != nullptr};
+                if (ctx != Ctx::Ensures && !in_loop_quantifier)
                 {
                     err(e.loc, "`old` outside an `ensures`");
+                    break;
+                }
+                if (in_loop_quantifier && !old_in_invariant(e))
+                {
                     break;
                 }
                 if (e.a != nullptr && mentions_result_or_local(*e.a))
@@ -4181,6 +4188,7 @@ private:
                 }
                 --old_depth_;
                 break;
+            }
             case Expr::Kind::Unary:
                 if (!sub(e.a))
                 {
@@ -6191,6 +6199,70 @@ private:
             }
         }
         return false;
+    }
+    // Whether `f`'s `requires` holds a range atom on its parameter number `param` (the pointer is the formal itself, at an offset or not)
+    static bool holds_range_on(const Function& f, int param)
+    {
+        for (const AtomSite& s : contract_atoms(f))
+        {
+            if (!s.in_ensures && s.atom != nullptr && is_range_atom(s.atom->atom) && s.atom->a != nullptr &&
+                s.atom->a->kind == Expr::Kind::Formal && s.atom->a->index == param)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Record 0065 item 14 (D3, decided in session 4): `old(e)` in the body of a quantifier of a loop invariant, where `e` is exactly the read `a[k]`, `Deref(ElemAddr(ForallArg, Bound))`, of a scalar,
+    // and the quantifier's argument for `a` is a pointer PARAMETER of the verified function that the function never assigns and never takes the address of, and whose `requires` holds a range
+    // atom.  Why: in the loop the invariant names the parameter by its local, so Viper's unlabeled `old(...)` of a read through it is the entry value of `a[k]` only while that local still holds
+    // the entry pointer (an ensures names the immutable formal, which is why record 0061 item 12 lets it take an assigned parameter); the encoder meets the invariant before the body's
+    // assignments, so the test is made here.  Another shape keeps the message of an `old` that is not in an `ensures`; the right shape through anything but such a parameter (a local pointer, a named array, a parameter the function assigns or takes the address of, one whose `requires` holds no range atom) has one text naming M8.  Returns whether the node may go on to be checked as an `old`.
+    bool old_in_invariant(const Expr& e)
+    {
+        const Expr* read {e.a};
+        const Expr* addr {read != nullptr && read->kind == Expr::Kind::Deref ? read->a : nullptr};
+        if (addr == nullptr || addr->kind != Expr::Kind::ElemAddr || addr->a == nullptr ||
+            addr->a->kind != Expr::Kind::ForallArg || addr->a->bound_id != cur_forall_->bound_id ||
+            addr->b == nullptr || addr->b->kind != Expr::Kind::Bound || addr->b->bound_id != cur_forall_->bound_id ||
+            read->type.is_struct() || read->type.is_array())
+        {
+            err(e.loc, "`old` outside an `ensures`");
+            return false;
+        }
+        const int index {addr->a->arg_index};
+        if (index < 0 || static_cast<size_t>(index) >= cur_forall_->args.size() ||
+            cur_forall_->args[static_cast<size_t>(index)] == nullptr)
+        {
+            err(e.loc, "`old` of an argument of a quantifier past its arguments");
+            return false;
+        }
+        const Expr& arg {*cur_forall_->args[static_cast<size_t>(index)]};
+        int param {-1};
+        if (arg.kind == Expr::Kind::Local && arg.var != nullptr && fn_ != nullptr)
+        {
+            for (size_t k {0U}; k < fn_->params.size(); ++k)
+            {
+                if (fn_->param_var(static_cast<int>(k)) == arg.var)
+                {
+                    param = static_cast<int>(k);
+                }
+            }
+        }
+        // the read has the accepted shape; the pointer it goes through must be a parameter the function never assigns or takes the address of, whose range its `requires` owns (one text for each way it is not)
+        if (param < 0 || arg.var->address_taken || assigned_params(*fn_).count(param) != 0U ||
+            !holds_range_on(*fn_, param))
+        {
+            const std::string spelled {!arg.c_text.empty() ? arg.c_text
+                                       : (arg.kind == Expr::Kind::Local && arg.var != nullptr)
+                                           ? arg.var->name
+                                           : std::string("the pointer")};
+            err(e.loc,
+                "`cerastes_old` in a loop invariant reads the entry value through `" + spelled +
+                    "`, which is not a pointer parameter that the function never assigns or takes the address of and whose range its `requires` owns (M8, record 0065 items 12 and 14)");
+            return false;
+        }
+        return true;
     }
     static bool holds_struct_range_on(const Function& f, int param)
     {

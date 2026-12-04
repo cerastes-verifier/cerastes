@@ -131,7 +131,7 @@ void define_e2x2_cases()
            pass(k, 1, 1, 3);
        });
     lc("e2x2_pass_array_leaf_past_range_fail",
-       "g((struct A){{p, &p[n]}}): the second element of an array member is a leaf of its own, one permission row at the call",
+       "g((struct A){{p, &p[n]}}): the second element of an array member is a leaf of its own: two permission rows at the call, one per element, of which the second element's fails",
        [=](Kit& k)
        {
            // two rows at the call, one per element of the array; only the second element's fails
@@ -170,7 +170,7 @@ void define_e2x2_cases()
            give(k, 1, 1, 3);
        });
     lc("e2x2_return_array_leaf_past_range_fail",
-       "return (struct A){{p, &p[n]}}: the second element of an array member is a leaf of its own, one permission row at the return",
+       "return (struct A){{p, &p[n]}}: the second element of an array member is a leaf of its own: two permission rows at the return, one per element, of which the second element's fails",
        [=](Kit& k)
        {
            // two rows at the return, one per element of the array; only the second element's fails
