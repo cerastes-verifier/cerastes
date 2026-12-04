@@ -1,6 +1,6 @@
 // expect: error invariant-preserved @ L24
 // mode: c23, c++20
-// twin: tests/memory/insertion_sort_array.c
+// twin: tests/long/memory/insertion_sort_array.c
 // Pins: question 462: the twin of insertion_sort_array.c with the inner loop's guard `j > 1` for `j > 0` (an off-by-one): the sinking stops with the key at index 1 and a[0] > a[1] possible, so the prefix of length i + 1 is not sorted at the end of the outer body: the OUTER invariant is not preserved (one error, at the outer invariant); the inner invariant still holds (the guard only stops earlier) and the loops still terminate
 // Pre-registered from question 462 and the twin's reading of the inner invariant, before any run in this file: one error, invariant-preserved at the outer loop's invariant; UNSURE: that the report names the outer invariant and not the ensures or the inner invariant
 #include <cerastes.h>
