@@ -446,6 +446,11 @@ room for it (`1 <= k` below, `offset_of(p) + k + n < len` past the end): the tes
   block and read no offset (audit round C-b's F1: three readers had been settled as unreachable by reading
   alone and stopped with an internal error).
 - **Loops and markers** are built as the first paragraph says; nothing of them stays refused at an offset.
+- **`owning(n)` on a parameter beside a range atom at an offset** on the same parameter is refused by the
+  encoder (audit round C-b's probes r46 and r47): `owning(n)` is `p == NULL || owns_range(p, n)`, which merges
+  only with an explicit `owns_range(p, n)` of the same count (record 0060), so a range at an offset beside it
+  is a second range on one parameter (item 1, M4.8); `check.cpp` refuses two range atoms on one parameter
+  behind it. So "`owning(n)`'s merge follows the bounds" above means: it never sees an offset.
 - **Messages** spell a range at an offset as `p[1..4)` (two numbers) or `p[k..k + n)`, with the caller's
   argument substituted at a call (`q[1..1 + m)`), and never the zero form's `[0..n)`.
 
