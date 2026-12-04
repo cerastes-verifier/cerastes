@@ -464,7 +464,10 @@ every example above and in every test written for this item. `p + k` with a vari
 memory" could be read to allow, is rejected at its C line (M8): a variable offset would make each read class's
 offset, the index `i = q0 − offset_of(base) − c` and the tie between two classes expressions over the state the
 quantifier is stated in, which no port needs. A function that needs it states the quantifier over a second
-pointer parameter placed by item 7's value form (`q == p + k && forall(f, q, n)`), which verifies today.
+pointer parameter placed by item 7's value form (`q == p + 1 && forall(f, q, n)` verifies: audit round C-b's
+probe x11; the form with a variable, `q == p + k`, is the same bare-parameter quantifier and gets a test with
+Part C's set). *This amendment followed the code by minutes (the lowering instance built the narrowing and
+asked): a deviation from "record before code", listed in the status entry.*
 
 **11. Question 343: the explicit row** (the owner, 448; 0028 item 11). Before a call, for each argument of
 structure-pointer type, and before a `return` of a structure pointer: `permission`, "passes `&p[n]`, which
