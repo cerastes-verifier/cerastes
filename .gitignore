@@ -12,3 +12,6 @@ __pycache__/
 .idea/
 .vscode/
 .DS_Store
+# macOS AppleDouble sidecars (resource forks a macOS tar or copy writes beside each file; `._.` is not a valid
+# Windows path, decision 0068)
+._*

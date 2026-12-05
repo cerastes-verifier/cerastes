@@ -44,7 +44,10 @@ narrowed, the merge sort, the row's close). Session 4's entry in `internal/statu
 1. **Review session 4's commits and push:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5e2-s3`,
    then `git -C /home/mborland/Documents/cerastes/cerastes push origin main` (nothing new in the EDG fork).
 2. **Answer §8 if you wish** (each question has a default that session 5 takes).
-3. **Start session 5** (check first that `git -C .claude/worktrees/m4.5e2-s3 rev-parse HEAD` equals `main` after step 1):
+3. **The Windows side branch (record 0068), independent of session 5:** PR #42 (branch `windows-mingw64`). Its
+   `check (windows-mingw64)` job runs on every event since `508ebb13` (the profile is at `every`; record 0068 item 4).
+   Merge the PR when its checks are green. Then fast-forward local `main` and `m4.5e2-s3` to it before step 4.
+4. **Start session 5** (check first that `git -C .claude/worktrees/m4.5e2-s3 rev-parse HEAD` equals `main` after step 1):
    `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3 && claude --agent orchestrator --model opus --effort xhigh`,
    first message `M4.5e2, session 5, from H1 (.claude/plans/m4-5e2-remaining.md)`.
 
@@ -118,6 +121,8 @@ default) keep every `requires` finding a refusal, as built: the freeze then cove
 of a method that has a caller in its file be warnings too: more of the lint's false alarms go away, at the cost of a
 gate where no caller checks the row.
 
+Follow default
+
 **Q2. Record 0067's premise, measured.** The record froze the row rules behind a Silicon mutation check. Session 4
 measured: about 85 % of mutants survive per test (most rows a test does not target); a full run over the corpus takes
 8 to 15 hours; the "new group" bookkeeping does not converge (shapes are per program, duplicate rows shadow each
@@ -125,6 +130,8 @@ other, twins bring new groups), so the session replaced it with "each row a part
 (record 0067 item 16). The freeze as built is narrower than approved (positions, G helpers, `exhale` and the lexical
 gate stay refusals). *Options:* (1, default) keep the freeze and the mutation check as now; S9 stays unplanned;
 (2) plan S9 as "retire the row rules the mutation check covers"; (3) return to the lint as a full gate (no freeze).
+
+Follow default
 
 **Q4. How the row freeze lands.** The freeze is built and parked (record 0067 item 14). Its four re-reads found no G
 finding made a warning by the freeze itself, but each found another lexical route by which a Viper file the encoder
@@ -135,9 +142,29 @@ program, not the text) before the freeze lands; planned by the next planning ses
 session 5 keeps the lint as a gate and a lint-owner lane for H1's shapes; (2) land the parked freeze now, with the
 six gates, and keep patching routes as they are found; (3) drop the freeze.
 
+Follow default
+
 **Q3. Spike S55's threshold rests on the mutation tool's JVM flags** (`-XX:TieredStopAtLevel=1 -XX:+UseSerialGC`;
 the same verdicts on 24 mutants): 54.6 minutes projected with them, 118 without (the sampled branch). *Default:*
 accept the reading (ADOPT); the sampled branch would change only how many mutants run per part.
+
+ADOPT
+
+**Q5. Windows beyond the checkout (record 0068 item 7; a side session of 2026-12-04, branch `windows-mingw64`).**
+Fail closed today: `bootstrap.sh` refuses Windows, so cerastes neither builds nor verifies there, and nothing can verify
+wrongly. No session is planned; M8's platform entry is the home. Stage 1 is built: clones work under MSYS2's MINGW64
+and Git Bash (the 16 AppleDouble `._*` files are gone, `.gitattributes` keeps LF), `scripts/check_paths.py` in
+`check.sh`'s lint refuses Windows-invalid and case-colliding paths on every platform, and CI's `check-windows` job checks
+a real Git for Windows checkout and parses the scripts with MSYS2's bash (at `every` from PR #42, see
+§2). *Options:* (1, default) stop at stage 1: Windows building stays an M8 entry, MinGW64 beside MSVC; (2) plan stage 2
+as its own side session: build cerastes under MINGW64 (an EDG MinGW configuration in the fork, a Windows process
+layer for the driver's `posix_spawn`/`waitpid` code in `src/driver/silicon.cpp`, a `MINGW64_NT` branch of
+`bootstrap.sh` with Windows pins of Z3, clang-format, sbt and JDK 17, MSYS2 path conversion); soundness is
+unchanged, it is rehearsed by cross-compiling in a container and proved only by a dispatch; (3) plan stages 2 and 3
+(the tests as well): stage 3 is a soundness question, since MinGW's target is LLP64 (32-bit `long`, 16-bit unsigned
+`wchar_t`) under mingw-w64's headers while the encoder's integer facts are LP64; it needs a record that either reads
+the target's sizes (an encoder change with its own audit) or refuses an LLP64 target (fail closed), and a third
+reference or exclusions for every expectation that depends on the system headers.
 
 **For review only (no decision waiting):** questions Q-s4-1 to Q-s4-13 settled in session 4
 (`internal/questions.md`, the block "M4.5e2 session 4"); the pinned false alarms that session 4 added for M8 (the cast

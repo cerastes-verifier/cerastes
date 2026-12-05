@@ -4,20 +4,24 @@
 # The toolchains CI runs (decision 0053), read by scripts/ci_profile.py, which validates every field.
 # One [[profile]] per toolchain:
 #   name          the job name's suffix, the artifact's, and CERASTES_CI_PROFILE
-#   platform      macos or linux (scripts/ci.sh or scripts/ci-linux.sh sets the runner up)
+#   platform      macos, linux or windows (scripts/ci.sh, scripts/ci-linux.sh or scripts/ci-mingw64.sh sets the
+#                 runner up)
 #   runner        a GitHub label; ci_profile.py knows each one's OS version
 #   cadence       every (pull requests, pushes to main, the nightly run, dispatches), nightly (the nightly run
 #                 and dispatches) or dispatch (only a dispatch that names it, or `all`)
-#   jobs          CERASTES_JOBS (3 on GitHub's macOS runners, 4 on its Linux ones)
+#   jobs          CERASTES_JOBS (3 on GitHub's macOS runners, 4 on its Linux and Windows ones)
 #   clang_major   Apple clang on macOS; clang-N and libc++ N on Linux (the scrape, the native-ok runs and, with
 #                 build = "clang", the build)
 #   gcc_major     the native-ok GCC (Homebrew's gcc@N or gcc on macOS, Ubuntu's gcc-N on Linux), at least 14
 #   build         clang, or gcc (Linux only): the compiler that builds EDG and cerastes (decision 0053 item 10)
 #   macOS only:   macos_major, clt_major (the Command Line Tools), sdk_major
 #   Linux only:   ubuntu_version, glibc (exact: one per Ubuntu release)
+#   Windows only: windows_build (the build `uname -s` names); no compiler fields and no exclusions (stage 1 of
+#                 decision 0068 builds nothing and runs no test)
 #   exclusions    [[profile.exclusions]] tables: test, optional mode (c23 or c++20), reason.  An excluded test
 #                 still runs and must fail; one that passes fails the run (decision 0053 item 7).  The `every`
-#                 profiles carry none.
+#                 profiles carry none.  The macOS and Linux `every` profiles are the two references; a Windows
+#                 profile is never one (it runs no test, decision 0068 item 4).
 # The jobs assert these majors and record the exact builds (decision 0053 item 1).  A new toolchain starts as
 # `dispatch` and becomes `nightly` once a full check on it is green.  The two references (`every`) are pinned
 # in the harness self-test too: changing one is a reviewed change of both files.
@@ -156,3 +160,16 @@ clang_major = 21
 sdk_major = 26
 gcc_major = 15
 build = "clang"
+
+# ---- Windows through MSYS2's MINGW64 (decision 0068) ---------------------------------------------------------
+# Stage 1: the checkout (Git for Windows refuses a path Windows cannot hold), scripts/check_paths.py --worktree and
+# every script parsed by MSYS2's bash.  Nothing is built and no test runs, so the profile names no compiler.  At
+# `every` from PR #42 (owner, 2026-12-04: "get the CI green for this new configuration"): a few minutes, and the only
+# run that guards the checkout the contributor's clone failed on.
+[[profile]]
+name = "windows-mingw64"
+platform = "windows"
+runner = "windows-2025"
+cadence = "every"
+jobs = 4
+windows_build = 26100
