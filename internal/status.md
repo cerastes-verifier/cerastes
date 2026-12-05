@@ -27,7 +27,7 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 owner asked, in a new worktree, to fix every path that would do this and to add a MinGW64 run to CI ("pseudo
 availability on windows platforms").
 
-**Done (six commits on `13720dfe`, branch `windows-mingw64`, PR #42; the owner pushed the first four):**
+**Done (seven commits on `13720dfe`, branch `windows-mingw64`, PR #42; the owner pushed the first four):**
 - `70897350`: the 16 AppleDouble `._*` files (five `._.`) removed; `.gitignore` gets `._*`; `.gitattributes`
   `* text=auto eol=lf`. A scan of all 129,238 tracked paths (submodules included) found nothing else Windows refuses.
 - `c4719809`: record 0068; `scripts/check_paths.py` in `check.sh`'s lint (Windows-invalid names, case collisions,
@@ -42,7 +42,12 @@ availability on windows platforms").
 - `508ebb13`, pushed to PR #42 with the owner's leave: `windows-mingw64` at `every`. The PR skipped the job while it
   was at `dispatch`. Its first run, 47473798244, was green in 2 min 23 s: `uname -s` `MINGW64_NT-10.0-26100`, Git for
   Windows 2.56.1, Python 3.14.10, 129,227 paths checked with `--worktree`, every script parsed.
-- This commit: status, handoff (owner step 3, question Q5), the M8 note.
+- `f92fd05a`: status, handoff (owner step 3, question Q5), the M8 note.
+- This commit: the PR's run 47474858725 at `f92fd05a` had `check (ubuntu-26.04)` and `check (windows-mingw64)`
+  green and `check (macos-27)` red in the path self-test: `Script.test_output_and_status` still wrote an `Ok` file
+  beside `ok`, which APFS folds into one (`6637c61d` missed it). That case twin is now an index entry too. Checked
+  locally on a case-insensitive file system (a casefold tmpfs in a container): the old test fails with the CI's
+  assertion, the new one passes (32 tests; the one that reads the real repository left out).
 
 **Not done:** stages 2 (the build) and 3 (the tests: LLP64, a soundness question) are question Q5.
 
@@ -50,7 +55,7 @@ availability on windows platforms").
 guards, which did not call the advisor; one advisor call before the design. The full check: `CERASTES_LONG=1 CERASTES_JOBS=64 scripts/check.sh` on the box (`ubuntu-26.04` container, the `base`
 lane at `870dc131`, 02:30 to 03:43 UTC, inside the no-cap window), exit 0. 19,690 passed, 0 failed, 12 skipped;
 VIR self-test 4,111 passed; walker oracle 0 failed; `check.sh: all green`, `long tier: ran`. Commits after `870dc131`
-changed only the path self-test's fixtures (33 tests green locally), the CI profile's cadence and its tests (the full
+changed only the path self-test's fixtures (33 tests green locally, and on a case-insensitive file system), the CI profile's cadence and its tests (the full
 harness self-test, 1,302 tests, green locally), documents and pages (the docs build green). Cleanup on the box: the
 container, the bundle, `refs/tmp/mingw64` and the logs removed; the lane back at `43a7754f`; 0 zombies before and
 after.

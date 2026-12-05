@@ -258,8 +258,9 @@ class Script(Fixture):
         run(root, "commit", "-q", "-m", "s")
         (root / "d").mkdir()
         (root / "d" / "._.").write_text("x")
-        (root / "Ok").write_text("y")
         run(root, "add", "-f", "-A")
+        # the case twin of "ok" goes into the index only: macOS's file system would fold an "Ok" file into "ok"
+        add_to_index(root, {"Ok": "y"})
         proc = subprocess.run([sys.executable, "-I", str(script)], stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, check=False, cwd=str(self.base))
         self.assertEqual(proc.returncode, 1)
