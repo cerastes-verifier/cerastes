@@ -400,7 +400,7 @@ void define_e2c0_check_cases()
            k.req(f, RA(k, f, AtomKind::ReadsRange, 0, N(k, "1")));
            k.done(f);
        });
-    rc("e2c0_pure_own_requires_ptr_add", "of the `pure` function 'g' is M4.5f1's",
+    rc("e2c0_pure_own_requires_ptr_add", "of the `pure` function 'g' is M8's",
        [=](Kit& k)
        {
            // pure int g(int *p, int *q) requires(p + 1 == q) { return 0; }
@@ -410,7 +410,7 @@ void define_e2c0_check_cases()
            k.req(f, k.eq(k.b.elem_addr(fx(k, f, 0), N(k, "1"), k.at(), ElemForm::Add), fx(k, f, 1)));
            k.done(f);
        });
-    rc("e2c0_pure_own_ensures_ordering", "of the `pure` function 'g' is M4.5f1's",
+    rc("e2c0_pure_own_ensures_ordering", "of the `pure` function 'g' is M8's",
        [=](Kit& k)
        {
            // pure int g(int *p, int *q) ensures(p < q) { return 0; }
@@ -420,7 +420,7 @@ void define_e2c0_check_cases()
            k.ens(f, k.lt(fx(k, f, 0), fx(k, f, 1)));
            k.done(f);
        });
-    rc("e2c0_pure_own_requires_ptr_diff", "of the `pure` function 'g' is M4.5f1's",
+    rc("e2c0_pure_own_requires_ptr_diff", "of the `pure` function 'g' is M8's",
        [=](Kit& k)
        {
            // pure int g(int *p, int *q) requires(q - p == 1) { return 0; }
@@ -430,7 +430,7 @@ void define_e2c0_check_cases()
            k.req(f, k.eq(k.b.ptr_diff(fx(k, f, 1), fx(k, f, 0), k.i64, k.at()), k.num(k.i64, "1")));
            k.done(f);
        });
-    rc("e2c0_pure_body_ptr_add", "of the `pure` function 'g' is M4.5f1's",
+    rc("e2c0_pure_body_ptr_add", "of the `pure` function 'g' is M8's",
        [=](Kit& k)
        {
            // pure int g(int *p, int *q) { return (p + 1 == q) ? 1 : 0; }
@@ -2199,7 +2199,7 @@ void define_e2cf_cases()
     const char* const count_text {
         "in the count, the offset, the index of an element or a trailing quantifier argument of a contract is not accepted"};
     const char* const measure_text {"in a measure (a `decreases`) is Part D's"};
-    const char* const pure_text {"of the `pure` function 'h' is M4.5f1's"};
+    const char* const pure_text {"of the `pure` function 'h' is M8's"};
     // `(&p[1] == q) ? 1 : 2` over parameters (0, 1) of `f`: an int that holds the address of an element as a value
     auto sub_cond = [=](Kit& k, Function* f)
     {
@@ -5984,8 +5984,8 @@ void define_e2c4b_cases()
            f->body = k.blk({});
            k.done(f);
        });
-    // a `pure` function's OWN requires keeps the M4.5f1 refusal
-    rc("e2c4b_rej_pure_own_requires", "M4.5f1's",
+    // a `pure` function's OWN requires keeps the M8 refusal
+    rc("e2c4b_rej_pure_own_requires", "of the `pure` function 'g' is M8's",
        [=](Kit& k)
        {
            Function* h {hz_fn(k, true)};

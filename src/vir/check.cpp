@@ -6077,7 +6077,7 @@ private:
         if (fn_ != nullptr && fn_->pure && (ctx == Ctx::Requires || ctx == Ctx::Ensures))
         {
             err(e.loc, what + " in the body, the `requires` or the `ensures` of the `pure` function '" + fn_->c_name +
-                           "' is M4.5f1's (record 0065 items 1 and 7, questions 451 and 493)");
+                           "' is M8's (record 0065 items 1 and 7, questions 451 and 493)");
         }
         if (in_count_)
         {
@@ -6710,12 +6710,12 @@ private:
             if (is_range_atom(a.atom) && !range_offset_is_zero(a))
             {
                 err(a.loc, "a range atom at an offset in the contract of the `pure` function '" + f.c_name +
-                               "' (record 0065 item 1: M4.5f1)");
+                               "' (record 0065 item 1: M8)");
             }
             if (s.in_ensures)
             {
                 err(a.loc, "a permission atom in the `ensures` of the `pure` function '" + f.c_name +
-                               "' (record 0062 item 3: M4.5f1)");
+                               "' (record 0062 item 3: M8)");
                 continue;
             }
             if ((a.atom != AtomKind::Reads && a.atom != AtomKind::ReadsRange) || !s.guards.empty() || !s.path.empty() ||
@@ -6724,7 +6724,7 @@ private:
             {
                 err(a.loc,
                     "an atom in the `requires` of the `pure` function '" + f.c_name +
-                        "' other than `reads(*p)` or `reads_range(p, n)` on a parameter as a top-level conjunct with a count that reads no memory (record 0062 item 3: M4.5f1)");
+                        "' other than `reads(*p)` or `reads_range(p, n)` on a parameter as a top-level conjunct with a count that reads no memory (record 0062 item 3: M8, and a place reached through a loaded pointer: M4.5f2)");
             }
         }
         for (const Clause& c : f.ensures_)
@@ -6740,7 +6740,7 @@ private:
             if (f.params[k].init != InitMarker::None || f.params[k].is_restrict || f.params[k].not_invalidating)
             {
                 err(f.params[k].loc, "parameter " + std::to_string(k + 1U) + " of the `pure` function '" + f.c_name +
-                                         "' is marked, `restrict` or owning (record 0062 item 3: M4.5f1)");
+                                         "' is marked, `restrict` or owning (record 0062 item 3: M8)");
             }
             if (any_row_param_type(f.params[k].type))
             {

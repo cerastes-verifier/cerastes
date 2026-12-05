@@ -1,7 +1,7 @@
 // expect: rejected cerastes-unsupported_annotation @ L7
 // mode: c++20
 // twin: tests/memory/init_cpp.cpp
-// Pins: 0042 item 4 (audit S5): a marker on a parameter of a pure function is never silently ignored (M4.5f1 decides markers in specification functions)
+// Pins: 0042 item 4 (audit S5): a marker on a parameter of a pure function is never silently ignored (markers on specification functions: M8)
 #include <cerastes.h>
 
 CERASTES_PURE int pick(int *p CERASTES_MUST_INIT) { return 0; }  // <- here

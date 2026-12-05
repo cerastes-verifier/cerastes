@@ -1,7 +1,7 @@
 // expect: rejected cerastes-unsupported_annotation @ L15
 // mode: c23, c++20
 // twin: tests/memory/forall_requires_read.c
-// Pins: 0061 item 3 (lifted by M4.5f1): f a predicate is unsupported_annotation
+// Pins: 0061 item 3 (home M8, record 0069 section 1 and the encoder's text: a predicate under `cerastes_forall`): f a predicate is unsupported_annotation
 // Pre-registered from record 0061 item 3 (Part B), before the code
 #include <cerastes.h>
 #include <stddef.h>

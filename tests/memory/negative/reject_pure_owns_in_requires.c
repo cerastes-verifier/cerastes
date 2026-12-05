@@ -1,7 +1,7 @@
 // expect: rejected cerastes-unsupported_annotation @ L9
 // mode: c23, c++20
 // twin: tests/scalar/pure_check_small.c
-// Pins: 0062 items 1 and 3: owns_range in a pure function's requires is rejected (M4.5f1), at the atom
+// Pins: 0062 items 1 and 3: owns_range in a pure function's requires is rejected (home M8), at the atom
 // Pre-registered from record 0062 (Part B), before the code: rejected
 #include <cerastes.h>
 

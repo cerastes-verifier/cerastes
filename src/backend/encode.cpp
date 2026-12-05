@@ -2478,7 +2478,7 @@ private:
     // ---- pointer arithmetic in code (record 0065 items 2 to 5, Part A) -------------------------------------------------------------------------
     // The gate.  Closed (false), `p + i`, `p - i`, `p - q` and the ordering of pointers are refused exactly as before this record; a snapshot that composes the
     // lowering and the checker's rules opens it.  Open, the forms are built only in `pointer_arithmetic_position()`: code, and not a contract, a `check`, a loop
-    // invariant or measure (Part C), a `pure` function's body or the function a quantifier names (M4.5f1: record 0065 item 1, question 451), nor an expression the
+    // invariant or measure (Part C), a `pure` function's body or the function a quantifier names (M8: record 0065 item 1, question 451), nor an expression the
     // front end folded to a constant: an address constant (`ga + 2`, `&g + 1`) is read from its original expression as `&ga[2]` is (`const_depth <= addr_const`,
     // record 0065 item 2, question 474), while a folded integer constant over addresses (`&ga[3] - ga`, `&ga[1] < &ga[2]`) keeps today's rejection.
     static constexpr bool kPointerArithmetic {true};
@@ -2534,7 +2534,7 @@ private:
                (offset_only ? cx_.const_depth <= cx_.addr_const : cx_.const_depth == 0);
     }
     // The text of a refusal that Part C's position test makes in an annotation (record 0065 item 7), empty where today's text stands: a `pure` function's body or the function
-    // of a quantifier and a `pure` function's own contract (M4.5f1: questions 451 and 493), a measure (Part D: question 490).  `form` names the construct.  Empty while the gate
+    // of a quantifier and a `pure` function's own contract (M8: questions 451 and 493), a measure (Part D: question 490).  `form` names the construct.  Empty while the gate
     // is closed, so that no text changes before it opens.
     std::string annotation_position_refusal(const std::string& form, bool offset_only = false) const
     {
@@ -2545,12 +2545,11 @@ private:
         }
         if (cx_.pure_body || cx_.forall != nullptr)
         {
-            return form +
-                   " in a `pure` function's body or in the function of a quantifier (M4.5f1, decision 0065 item 1)";
+            return form + " in a `pure` function's body or in the function of a quantifier (M8, decision 0065 item 1)";
         }
         if (cx_.pure_fn != nullptr)
         {
-            return form + " in a `pure` function's own `requires` or `ensures` (M4.5f1, decision 0065 item 1)";
+            return form + " in a `pure` function's own `requires` or `ensures` (M8, decision 0065 item 1)";
         }
         if (measure_position())
         {
@@ -2652,8 +2651,7 @@ private:
                                                      : "a difference of pointers, `p - q`"};
         if (cx_.pure_body || cx_.forall != nullptr)
         {
-            return form +
-                   " in a `pure` function's body or in the function of a quantifier (M4.5f1, decision 0065 item 1)";
+            return form + " in a `pure` function's body or in the function of a quantifier (M8, decision 0065 item 1)";
         }
         if (const std::string why {annotation_arithmetic_refusal(form, k != eok_pdiff)}; !why.empty())
         {
@@ -4806,7 +4804,7 @@ private:
         }
         else if (is_spec_routine(r))
         {
-            what = "a `predicate` or `pure` function (M4.5f1 decides the markers in specification functions)";
+            what = "a `predicate` or `pure` function (markers on specification functions: M8)";
         }
         if (what == nullptr)
         {
@@ -8001,7 +7999,7 @@ private:
             if (cx_.pure_fn != nullptr && vir::reads_heap(*x))
             {
                 reject(Diag::unsupported_annotation, g.expr->position,
-                       "a measure that reads memory in a `pure` function (M4.5f1, decision 0062 item 3)");
+                       "a measure that reads memory in a `pure` function (M8, decision 0062 item 3)");
                 ok = false;
                 continue;
             }
@@ -8141,7 +8139,7 @@ private:
         if (rt == nullptr || rt->kind != tk_integer)
         {
             // `bool`, the integer types and the enumerations are all `tk_integer` entries
-            return fail("it does not return `bool`, an integer or an enumeration (a pointer or a structure: M4.5f1)");
+            return fail("it does not return `bool`, an integer or an enumeration (a pointer or a structure: M8)");
         }
         std::vector<a_variable_ptr> pvars;
         if (a_scope_ptr bs {body_scope(r)})
@@ -8181,7 +8179,7 @@ private:
             if (!leaf->is_bool() && !leaf->is_int())
             {
                 return fail(
-                    "a parameter is not a `bool`, an integer, an enumeration or a pointer to one of those or to a pointer (a structure: M4.5f1)");
+                    "a parameter is not a `bool`, an integer, an enumeration or a pointer to one of those or to a pointer (a structure by value, or a pointer to one that is no instance's argument: M8)");
             }
         }
         if (pvars.size() != pk)
@@ -8204,7 +8202,7 @@ private:
         if (*ret != nullptr)
         {
             reject_args(Diag::pure_function, at,
-                        {name, "its body is not exactly one `return E;` (a statement after the `return`: M4.5f1)"});
+                        {name, "its body is not exactly one `return E;` (a statement after the `return`: M8)"});
             return false;
         }
         switch (s->kind)
@@ -8239,7 +8237,7 @@ private:
                     reject_args(
                         Diag::pure_function, at,
                         {name,
-                         "its body declares a local variable or a type (the body is exactly one `return E;`: M4.5f1)"});
+                         "its body declares a local variable or a type (the body is exactly one `return E;`: M8)"});
                     return false;
                 }
                 return true;
@@ -8255,7 +8253,7 @@ private:
                 reject_args(
                     Diag::pure_function, at,
                     {name,
-                     "its body is not exactly one `return E;` (an `if`, a loop, an assignment or another statement: M4.5f1)"});
+                     "its body is not exactly one `return E;` (an `if`, a loop, an assignment or another statement: M8)"});
                 return false;
         }
     }
@@ -8644,7 +8642,7 @@ private:
     }
 
     static constexpr const char* kLoadedReadMessage =
-        "a read through a pointer loaded from memory in a `pure` function (its atoms name only its parameters' cells: M4.5f1, decision 0062 item 3)";
+        "a read through a pointer loaded from memory in a `pure` function (its atoms name only its parameters' cells: M4.5f2, decision 0062 item 3)";
 
     // Item 3's rules on one clause of a read function's contract, at the clause `at`: a `requires` holds value clauses that read no memory (a quantifier excepted)
     // and, as top-level conjuncts with no guard, `reads` and `reads_range` of its own pointer parameters; an `ensures` holds no atom and no `old`.  False after a report.
@@ -8663,7 +8661,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, at,
                     "a permission atom in the `ensures` of the `pure` function \"" + name +
-                        "\" (it takes nothing and returns nothing: its `requires` atoms are what it reads; M4.5f1, decision 0062 item 3)");
+                        "\" (it takes nothing and returns nothing: its `requires` atoms are what it reads; M8, decision 0062 item 3)");
                 return false;
             }
             if (mentions_kind(c, Expr::Kind::Old))
@@ -8700,7 +8698,7 @@ private:
                         std::string(
                             "`owns`, `owns_range`, `owns_block`, `live` or a permission atom on anything but a pointer parameter in the `requires` of the `pure` function \"") +
                             name +
-                            "\" (a `pure` function reads: `reads(*p)` and `reads_range(p, n)`; M4.5f1, decision 0062 item 3)");
+                            "\" (a `pure` function reads: `reads(*p)` and `reads_range(p, n)`; M8, decision 0062 item 3)");
                     return false;
                 }
                 continue;
@@ -8710,7 +8708,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, at,
                     "a permission atom under a guard, `||`, `!` or `?:` in the `requires` of the `pure` function \"" +
-                        name + "\" (an atom is a top-level conjunct there; M4.5f1, decision 0062 item 3)");
+                        name + "\" (an atom is a top-level conjunct there; M8, decision 0062 item 3)");
                 return false;
             }
             if (value_reads_memory(x))
@@ -8718,7 +8716,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, at,
                     "a value clause that reads memory in the `requires` of the `pure` function \"" + name +
-                        "\" (it is lowered at every application over the arguments; the one clause that may read is a `cerastes_forall`; M4.5f1, decision 0062 item 3)");
+                        "\" (it is lowered at every application over the arguments; the one clause that may read is a `cerastes_forall`; M8, decision 0062 item 3)");
                 return false;
             }
         }
@@ -8747,7 +8745,7 @@ private:
         }
         if (cx_.annot == Annot::decreases || (cx_.loop_clause && !cx_.loop_invariant))
         {
-            return refuse("in a `decreases` (a measure applies no function: M4.5f1)");
+            return refuse("in a `decreases` (a measure applies no function: M4.5f2)");
         }
         if (cx_.no_read > 0 || cx_.owning_count)
         {
@@ -12763,7 +12761,7 @@ private:
                 {
                     spec_scan_self()->reject(
                         Diag::unsupported_annotation, a->position,
-                        "\"cerastes::uninit\" on a local variable of a pure or predicate function (decision 0042 item 3: M4.5f1 decides the markers in specification functions)");
+                        "\"cerastes::uninit\" on a local variable of a pure or predicate function (decision 0042 item 3: markers on specification functions: M8)");
                     break;
                 }
             }
@@ -12815,7 +12813,7 @@ private:
 
     // Decision 0042 item 4 ("never ignored"): a marker (`owning` too) on a parameter of a `pure` or `predicate` function, whose signature is never read (its body is not
     // encoded), is rejected rather than accepted without a word.
-    // A pure function or predicate that takes or returns a struct by value (decision 0044 items 3 and 4; record 0062 item 1: a read `pure` function takes and returns scalars, M4.5f1).
+    // A pure function or predicate that takes or returns a struct by value (decision 0044 items 3 and 4; record 0062 item 1: a read `pure` function takes and returns scalars, M8).
     void reject_struct_value_in_spec_signature(a_routine_ptr r)
     {
         bool by_value {false};
@@ -12837,7 +12835,7 @@ private:
         {
             reject(
                 Diag::unsupported_declaration, r->source_corresp.decl_position,
-                "a pure function or predicate that takes or returns a struct by value (a read `pure` function takes and returns scalars: M4.5f1, decisions 0044 item 4 and 0062 item 1)");
+                "a pure function or predicate that takes or returns a struct by value (a read `pure` function takes and returns scalars: M8, decisions 0044 item 4 and 0062 item 1)");
         }
     }
 
@@ -12880,9 +12878,9 @@ private:
             {
                 reject(Diag::unsupported_annotation, a->position,
                        std::string("\"cerastes::") + a->name +
-                           "\" on a parameter of a pure or predicate function (decision 0042 item 4: M4.5f1 decides " +
+                           "\" on a parameter of a pure or predicate function (decision 0042 item 4: " +
                            (classify(a) == Annot::owning ? "`owning`" : "the markers") +
-                           " in specification functions)");
+                           " on specification functions: M8)");
                 return;
             }
         }
@@ -13392,7 +13390,7 @@ private:
                     Diag::unsupported_expression, e->position,
                     !annotation_why.empty() ? annotation_why
                     : kPointerArithmetic
-                        ? "an ordering comparison of pointers in a `pure` function's body, in a function a quantifier names or in a `pure` function's own `requires` or `ensures` (M4.5f1, decision 0065 item 1), or in an expression the compiler folded to a constant (M8, decision 0065 items 2 and 7)"
+                        ? "an ordering comparison of pointers in a `pure` function's body, in a function a quantifier names or in a `pure` function's own `requires` or `ensures` (M8, decision 0065 item 1), or in an expression the compiler folded to a constant (M8, decision 0065 items 2 and 7)"
                         : "an ordering comparison of pointers (M8, decision 0065 items 1 and 7)");
                 return nullptr;
             }
@@ -16166,7 +16164,7 @@ private:
             reject(
                 Diag::unsupported_annotation, at,
                 quoted +
-                    " is a `predicate`: a quantifier reads a `pure` function (predicates: M4.5f1, decision 0061 item 3)");
+                    " is a `predicate`: a quantifier reads a `pure` function (predicates: M8, decision 0061 item 3)");
             return false;
         }
         if (!marked(r, Annot::pure))
@@ -17809,11 +17807,11 @@ private:
             const SpecFn qf {spec_fn(callee)};
             if (cx_.pure_body && qf != SpecFn::none && qf != SpecFn::old_c)
             {
-                // record 0062 item 3: the body of a read `pure` function holds a value, never an atom or a quantifier (a named quantified property: M4.5f1)
+                // record 0062 item 3: the body of a read `pure` function holds a value, never an atom or a quantifier (a named quantified property: M8)
                 reject(
                     Diag::unsupported_annotation, e->position,
                     "\"" + name +
-                        "\" in the body of a `pure` function (its body is a value computed from its parameters and the elements they point to: M4.5f1, decision 0062 item 3)");
+                        "\" in the body of a `pure` function (its body is a value computed from its parameters and the elements they point to: M8, decision 0062 item 3)");
                 return nullptr;
             }
             if (qf == SpecFn::forall)
