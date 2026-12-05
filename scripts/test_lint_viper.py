@@ -20954,7 +20954,8 @@ class ArrayViewTests(unittest.TestCase):
             if "p_n__0) && (p_n__0 <=" in line and line.lstrip().startswith("requires"):
                 out.append(line)
             else:
-                out.append(line.replace("_int", "_" + suffix).replace("-2147483648", str(lo)).replace("2147483647", str(hi)))
+                out.append(line.replace("_int", "_" + suffix).replace("-2147483648", str(lo)).replace("2147483647", str(hi))
+                           .replace("whole block of `int`", "whole block of `" + next(iter(sorted(lv.ARRAY_VIEW_TYPE_NAMES.get(suffix, {"int"})))) + "`"))
         return "\n".join(out)
 
     @staticmethod
@@ -20981,7 +20982,7 @@ class ArrayViewTests(unittest.TestCase):
         for name in ("malloc_counted_int", "free_array_int"):
             with self.subTest(name=name):
                 self.assertEqual(self.problems(self.text(name)), [])
-                self.assertIn("typed view: an array of ", self.text(name))
+                self.assertIn("typed view: an array of " if name == "malloc_counted_int" else "typed view: the whole block of ", self.text(name))
 
     def test_every_standard_integer_suffix_is_admitted_with_its_own_range(self):
         for suffix, (lo, hi) in lv.VIEW_INT_RANGES.items():
@@ -21227,6 +21228,66 @@ class ArrayViewTests(unittest.TestCase):
         self.assertEqual(self.problems(with_facts, True, ["len(GB_g__0())==1", "lvloc(GB_g__0())==loc(GB_g__0(),-2)"]), [])
         self.refused(with_facts.replace("(len(GB_g__0()) == 1) && ", ""), "global facts", has_globals=True, facts=["len(GB_g__0())==1", "lvloc(GB_g__0())==loc(GB_g__0(),-2)"])
 
+    # -- the whole-block free view's own reason text (audit H1, issue 4: the lowering sets it, lower.cpp; the lint requires it)
+    NEW_TAIL = "typed view: the whole block of `int` elements, every element owned (decision 0065 item 17)"
+
+    def test_free_the_fixture_carries_the_lowerings_exact_text(self):
+        text = self.text("free_array_int")
+        self.assertIn("; " + self.NEW_TAIL + "\n", text)
+        self.assertEqual(self.problems(text), [])
+
+    def test_free_the_one_object_text_on_a_whole_block_view_is_refused(self):
+        text = self.text("free_array_int")
+        for old in ("typed view: one int (4 bytes), decision 0047", "typed view: one int, decision 0047", "typed view: an array of `int`, length-generic, record 0065 item 17"):
+            with self.subTest(old=old):
+                self.refused(text.replace(self.NEW_TAIL, old), "the whole-block view's own text")
+
+    def test_free_the_text_must_be_exactly_the_lowerings(self):
+        text = self.text("free_array_int")
+        tail = "the whole block of `int` elements, every element owned (decision 0065 item 17)"
+        for new in ("the whole block of `int` elements, every element owned (decision 0065 item 16)",
+                    "the whole block of `int` elements, every element owned",
+                    "the whole block of `int` elements, one element owned (decision 0065 item 17)",
+                    "the whole block of int elements, every element owned (decision 0065 item 17)",
+                    "the whole block of `int` elements, every element owned (decision 0065 item 17) and more",
+                    "the whole block of `` elements, every element owned (decision 0065 item 17)",
+                    "a block of `int` elements, every element owned (decision 0065 item 17)",
+                    "the whole block of `int` elements, every element owned (decision 0065 item 17); typed view: one int, decision 0047",
+                    "one int, decision 0047; typed view: the whole block of `int` elements, every element owned (decision 0065 item 17)"):
+            with self.subTest(new=new):
+                self.refused(text.replace(tail, new))
+        # no `; typed view:` at all is not a view (the pin does not apply), the tag of a plain free is another refusal
+        probs = self.problems(text.replace("; typed view: " + tail, ""))
+        self.assertEqual(len(probs), 1, probs)
+        self.assertIn("tagged as vlibc's malloc, calloc or free but not as a typed view", probs[0])
+
+    def test_free_the_element_type_name_is_the_views_own(self):
+        text = self.text("free_array_int")
+        for name in ("long", "unsigned int", "char", "short", "bool", "struct S"):
+            with self.subTest(name=name):
+                self.refused(text.replace("whole block of `int`", "whole block of `" + name + "`"), "names the element type")
+        for suffix, names in lv.ARRAY_VIEW_TYPE_NAMES.items():
+            lo, hi = lv.VIEW_INT_RANGES[suffix]
+            typed = self.retype(text, suffix, lo, hi)
+            for name in sorted(names):
+                with self.subTest(suffix=suffix, name=name):
+                    self.assertEqual(self.problems(re.sub(r"whole block of `[^`]*`", "whole block of `" + name + "`", typed)), [])
+            wrong = re.sub(r"whole block of `[^`]*`", "whole block of `int`" if suffix != "int" else "whole block of `uint`", typed)
+            with self.subTest(suffix=suffix, what="another type's name"):
+                self.refused(wrong, "names the element type")
+
+    def test_free_the_whole_block_text_on_a_one_cell_view_is_refused(self):
+        for name in ("free_int", "free_struct_two", "vlibc_free_int"):
+            text = self.text(name)
+            m = re.search(r"typed view: one [^\n]*", text)
+            self.assertIsNotNone(m, name)
+            self.assertEqual(self.problems(text), [], name)
+            for new in (self.NEW_TAIL, "typed view: an array of `int`, length-generic, record 0065 item 17"):
+                with self.subTest(name=name, new=new):
+                    probs = self.problems(text.replace(m.group(0), new))
+                    self.assertEqual(len(probs), 1, probs)
+                    self.assertIn("the view owns one cell", probs[0])
+
 
 class WholeBlockRowTests(unittest.TestCase):
     """Record 0065 item 17 (Part H1): the rows `free` of an array-allocated block asserts over `[0, len(block_of(x)))`, `x` the call-row temporary bound from the
@@ -21409,7 +21470,8 @@ class LoopPlaceTests(unittest.TestCase):
         return next(l for l in text.split("\n") if l.strip().startswith(start))
 
     def test_the_emitted_loop_places_are_clean(self):
-        for name in ("loop_place_fill", "loop_place_read", "loop_place_range_param", "loop_place_owner_ad", "loop_place_two_blocks"):
+        for name in ("loop_place_fill", "loop_place_read", "loop_place_range_param", "loop_place_owner_ad", "loop_place_two_blocks",
+                     "loop_place_struct_part"):
             with self.subTest(name=name):
                 self.assertEqual(self.lint(self.text(name), name), [])
         text = self.text()
@@ -21459,7 +21521,7 @@ class LoopPlaceTests(unittest.TestCase):
     def test_the_guard_of_a_place_extends_the_token_guard_of_its_loop(self):
         text = self.text("loop_place_two_blocks")
         # the second loop's place of `q`: the token invariant's guard names the disjointness from `p`; a guard without it is weaker (two places could hold one block)
-        weak = "((((v_q__2 != null) && (block_of(v_q__2) != block_of(v_p__1))) && tk_h2__1) && (block_of(v_q__2) != block_of(v_p__1)))"
+        weak = "((((v_q__2 != null) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) && tk_h2__1) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1))))"
         lines = [l for l in text.split("\n") if l.strip().startswith("invariant " + weak)]
         self.assertEqual(len(lines), 5, lines)
         for l in lines[:1]:
@@ -21470,6 +21532,53 @@ class LoopPlaceTests(unittest.TestCase):
         # (every line that carries the guard: the five invariants and the two `if` blocks of the rows)
         self.assertEqual(self.problems(text.replace(weak, "(" + weak + " && (block_of(v_q__2) != block_of(v_p__1)))"), "loop_place_two_blocks"), [])
         self.refused(text.replace(weak, "(" + weak + " && (block_of(v_p__1) != block_of(v_i__3)))"), "neither", "loop_place_two_blocks")
+
+    def test_the_null_safe_disjointness_conjunct_tests_the_other_root(self):
+        # audit H1, issue 1: `(O != null) ==> block_of(X) != block_of(B)`, the lowering's text for a place over an array-allocated block (O the OTHER root: the
+        # place of O is off while O is null); the conjunct after the token ghost may not test the place's own pointer, a third pointer or the wrong sense
+        text = self.text("loop_place_two_blocks")
+        after = "tk_h2__1) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1))))"
+        self.assertGreaterEqual(text.count(after), 5)
+        self.assertEqual(self.problems(text, "loop_place_two_blocks"), [])
+        for new, fragment in (("tk_h2__1) && ((v_q__2 != null) ==> (block_of(v_q__2) != block_of(v_p__1))))", "tests `v_q__2` for null"),
+                              ("tk_h2__1) && ((v_n__0 != null) ==> (block_of(v_q__2) != block_of(v_p__1))))", "tests `v_n__0` for null"),
+                              ("tk_h2__1) && ((v_p__1 != null) ==> (block_of(v_p__1) != block_of(v_i__3))))", "neither"),
+                              ("tk_h2__1) && ((v_p__1 == null) ==> (block_of(v_q__2) != block_of(v_p__1))))", "neither"),
+                              ("tk_h2__1) && ((v_p__1 != null) ==> true))", "neither"),
+                              ("tk_h2__1) && ((v_p__1 != null) || (block_of(v_q__2) != block_of(v_p__1))))", "neither"),
+                              ("tk_h2__1) && ((v_p__1 == null) || (block_of(v_q__2) != block_of(v_p__1))))", "neither"),
+                              ("tk_h2__1) && ((v_p__1 != null) && (block_of(v_q__2) != block_of(v_p__1))))", "neither"),
+                              ("tk_h2__1) && ((v_p__1 != null) ==> (!(block_of(v_q__2) == block_of(v_p__1)))))", "neither")):
+            with self.subTest(new=new):
+                self.refused(text.replace(after, new), fragment, "loop_place_two_blocks")
+
+    def test_the_null_test_of_a_structure_part_is_its_root_and_its_bound_comes_from_it(self):
+        # audit H1r, issue 1: a range place beside the ARRAY PART of a structure: `(S != null) ==> block_of(q) != block_of(T)`, S the structure pointer, T the part's bound
+        # snapshot `T := loc(member(S, i), j)` taken before the loop (fixture: heap_array_loop_struct_member_ptr's shape, a structure that may be null)
+        name = "loop_place_struct_part"
+        text = self.text(name)
+        self.assertEqual(self.problems(text, name), [])
+        guard = "((v_s__1 != null) ==> (block_of(v_q__2) != block_of(t__5)))"
+        self.assertGreaterEqual(text.count(guard), 6)
+        for new, fragment in (("((v_zz__9 != null) ==> (block_of(v_q__2) != block_of(t__5)))", "tests `v_zz__9` for null"),
+                              ("((v_q__2 != null) ==> (block_of(v_q__2) != block_of(t__5)))", "tests `v_q__2` for null"),
+                              ("((t__5 != null) ==> (block_of(v_q__2) != block_of(t__5)))", "the bound snapshot of a structure's part"),
+                              ("((v_s__1 != null) ==> (block_of(v_q__2) != block_of(t__6)))", "tests `v_s__1` for null"),
+                              ("((v_s__1 != null) ==> (block_of(v_zz__9) != block_of(t__5)))", "neither"),
+                              ("((v_s__1 != null) ==> (block_of(t__5) != block_of(v_zz__9)))", "neither"),
+                              ("((v_s__1 == null) ==> (block_of(v_q__2) != block_of(t__5)))", "neither"),
+                              ("((v_s__1 != null) || (block_of(v_q__2) != block_of(t__5)))", "neither")):
+            with self.subTest(new=new):
+                self.refused(text.replace(guard, new), fragment, name)
+        # the bound is not derived from that root: another root, a block, a literal, a second assignment of another kind, an assignment after the loop's head
+        assign = "  t__5 := loc(member(v_s__1, 0), 0)\n"
+        self.assertEqual(text.count(assign), 1)
+        for new in ("  t__5 := loc(member(v_q__2, 0), 0)\n", "  t__5 := loc(block_of(v_q__2), 0)\n", "  t__5 := v_s__1\n", "  t__5 := loc(member(v_s__1, 0), 0)\n  t__5 := loc(member(v_q__2, 0), 0)\n",
+                    "  t__5 := loc(member(v_s__1, 0), 0)\n  t__5, kz__0 := f_x__1(v_s__1)\n"):
+            with self.subTest(new=new):
+                self.refused(text.replace(assign, new), "tests `v_s__1` for null", name)
+        # a bound that no assignment of the method gives
+        self.refused(text.replace(assign, ""), "tests `v_s__1` for null", name)
 
     def test_the_ghosts_of_another_pointers_place_are_not_this_ones(self):
         text = self.text("loop_place_two_blocks")

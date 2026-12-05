@@ -38,7 +38,7 @@ method f_malloc__0(p_n__0: Int) returns (res: Ref)
   decreases _
 
 // C/C++ function `free`
-// cerastes:trusted-contract vlibc: free ends the allocation ptr is the start of; free(NULL) does nothing (C23 7.24.3.3); typed view: an array of `int`, length-generic, record 0065 item 17
+// cerastes:trusted-contract vlibc: free ends the allocation ptr is the start of; free(NULL) does nothing (C23 7.24.3.3); typed view: the whole block of `int` elements, every element owned (decision 0065 item 17)
 method f_free__1(p_ptr__0: Ref)
   requires (p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))
   requires (!(p_ptr__0 == null)) ==> ((((((((((p_ptr__0 != null) && ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0)))))) && (offset_of(p_ptr__0) == 0)) && acc(loc(block_of(p_ptr__0), (-1)).tok)) && loc(block_of(p_ptr__0), (-1)).tok) && (lvloc(block_of(p_ptr__0)) == loc(block_of(p_ptr__0), (-2)))) && acc(lvloc(block_of(p_ptr__0)).lv)) && (forall k: Int :: { loc(block_of(p_ptr__0), k) } ((0 <= k) && (k < len(block_of(p_ptr__0)))) ==> acc(loc(block_of(p_ptr__0), k).v_int))) && (forall k: Int :: { loc(block_of(p_ptr__0), k) } ((0 <= k) && (k < len(block_of(p_ptr__0)))) ==> acc(loc(block_of(p_ptr__0), k).d_int))) && (forall k: Int :: { loc(block_of(p_ptr__0), k) } ((0 <= k) && (k < len(block_of(p_ptr__0)))) ==> (loc(block_of(p_ptr__0), k).d_int ==> (((-2147483648) <= loc(block_of(p_ptr__0), k).v_int) && (loc(block_of(p_ptr__0), k).v_int <= 2147483647)))))
@@ -184,7 +184,7 @@ method f_f__2(p_n__0: Int)
         assert forall k: Int :: { loc(block_of(v_p__1), k) } ((0 <= k) && (k < len(block_of(v_p__1)))) ==> acc(loc(block_of(v_p__1), k).v_int, kav_h1_0__1)
         assert forall k: Int :: { loc(block_of(v_p__1), k) } ((0 <= k) && (k < len(block_of(v_p__1)))) ==> acc(loc(block_of(v_p__1), k).d_int, kad_h1_0__1)
       }
-      if ((((v_q__2 != null) && (block_of(v_q__2) != block_of(v_p__1))) && tk_h2__1) && (block_of(v_q__2) != block_of(v_p__1))) {
+      if ((((v_q__2 != null) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) && tk_h2__1) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) {
         assert forall k: Int :: { loc(block_of(v_q__2), k) } ((0 <= k) && (k < len(block_of(v_q__2)))) ==> acc(loc(block_of(v_q__2), k).v_int, kav_h2_0__1)
         assert forall k: Int :: { loc(block_of(v_q__2), k) } ((0 <= k) && (k < len(block_of(v_q__2)))) ==> acc(loc(block_of(v_q__2), k).d_int, kad_h2_0__1)
       }
@@ -195,18 +195,18 @@ method f_f__2(p_n__0: Int)
         invariant (v_p__1 != null) ==> acc(loc(block_of(v_p__1), (-1)).tok, kt_h1__1)
         invariant ((v_p__1 != null) && (kt_h1__1 > none)) ==> loc(block_of(v_p__1), (-1)).tok
         invariant ((v_q__2 != null) && ((v_p__1 != null) ==> (lvloc(block_of(v_q__2)) != lvloc(block_of(v_p__1))))) ==> acc(lvloc(block_of(v_q__2)).lv, kl_h2__1)
-        invariant ((v_q__2 != null) && (block_of(v_q__2) != block_of(v_p__1))) ==> acc(loc(block_of(v_q__2), (-1)).tok, kt_h2__1)
-        invariant (((v_q__2 != null) && (block_of(v_q__2) != block_of(v_p__1))) && (kt_h2__1 > none)) ==> loc(block_of(v_q__2), (-1)).tok
+        invariant ((v_q__2 != null) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) ==> acc(loc(block_of(v_q__2), (-1)).tok, kt_h2__1)
+        invariant (((v_q__2 != null) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) && (kt_h2__1 > none)) ==> loc(block_of(v_q__2), (-1)).tok
         invariant ((v_p__1 != null) && tk_h1__1) ==> (forall k: Int :: { loc(block_of(v_p__1), k) } ((0 <= k) && (k < len(block_of(v_p__1)))) ==> acc(loc(block_of(v_p__1), k).v_int, kav_h1_0__1))
         invariant ((v_p__1 != null) && tk_h1__1) ==> (forall k: Int :: { loc(block_of(v_p__1), k) } ((0 <= k) && (k < len(block_of(v_p__1)))) ==> acc(loc(block_of(v_p__1), k).d_int, kad_h1_0__1))
         invariant ((v_p__1 != null) && tk_h1__1) ==> (forall k: Int :: { loc(block_of(v_p__1), k) } ((((0 <= k) && (k < len(block_of(v_p__1)))) && (kad_h1_0__1 > none)) && old[lh_1](loc(block_of(v_p__1), k).d_int)) ==> loc(block_of(v_p__1), k).d_int)
         invariant ((v_p__1 != null) && tk_h1__1) ==> (forall k: Int :: { loc(block_of(v_p__1), k) } (((((0 <= k) && (k < len(block_of(v_p__1)))) && (kav_h1_0__1 > none)) && (kad_h1_0__1 > none)) && loc(block_of(v_p__1), k).d_int) ==> (((-2147483648) <= loc(block_of(v_p__1), k).v_int) && (loc(block_of(v_p__1), k).v_int <= 2147483647)))
         invariant ((v_p__1 != null) && tk_h1__1) ==> (forall k: Int :: { loc(block_of(v_p__1), k) } (((0 <= k) && (k < len(block_of(v_p__1)))) && ((kav_h1_0__1 > none) && (kav_h1_0__1 < write))) ==> (loc(block_of(v_p__1), k).v_int == old[lh_1](loc(block_of(v_p__1), k).v_int)))
-        invariant ((((v_q__2 != null) && (block_of(v_q__2) != block_of(v_p__1))) && tk_h2__1) && (block_of(v_q__2) != block_of(v_p__1))) ==> (forall k: Int :: { loc(block_of(v_q__2), k) } ((0 <= k) && (k < len(block_of(v_q__2)))) ==> acc(loc(block_of(v_q__2), k).v_int, kav_h2_0__1))
-        invariant ((((v_q__2 != null) && (block_of(v_q__2) != block_of(v_p__1))) && tk_h2__1) && (block_of(v_q__2) != block_of(v_p__1))) ==> (forall k: Int :: { loc(block_of(v_q__2), k) } ((0 <= k) && (k < len(block_of(v_q__2)))) ==> acc(loc(block_of(v_q__2), k).d_int, kad_h2_0__1))
-        invariant ((((v_q__2 != null) && (block_of(v_q__2) != block_of(v_p__1))) && tk_h2__1) && (block_of(v_q__2) != block_of(v_p__1))) ==> (forall k: Int :: { loc(block_of(v_q__2), k) } ((((0 <= k) && (k < len(block_of(v_q__2)))) && (kad_h2_0__1 > none)) && old[lh_1](loc(block_of(v_q__2), k).d_int)) ==> loc(block_of(v_q__2), k).d_int)
-        invariant ((((v_q__2 != null) && (block_of(v_q__2) != block_of(v_p__1))) && tk_h2__1) && (block_of(v_q__2) != block_of(v_p__1))) ==> (forall k: Int :: { loc(block_of(v_q__2), k) } (((((0 <= k) && (k < len(block_of(v_q__2)))) && (kav_h2_0__1 > none)) && (kad_h2_0__1 > none)) && loc(block_of(v_q__2), k).d_int) ==> (((-2147483648) <= loc(block_of(v_q__2), k).v_int) && (loc(block_of(v_q__2), k).v_int <= 2147483647)))
-        invariant ((((v_q__2 != null) && (block_of(v_q__2) != block_of(v_p__1))) && tk_h2__1) && (block_of(v_q__2) != block_of(v_p__1))) ==> (forall k: Int :: { loc(block_of(v_q__2), k) } (((0 <= k) && (k < len(block_of(v_q__2)))) && ((kav_h2_0__1 > none) && (kav_h2_0__1 < write))) ==> (loc(block_of(v_q__2), k).v_int == old[lh_1](loc(block_of(v_q__2), k).v_int)))
+        invariant ((((v_q__2 != null) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) && tk_h2__1) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) ==> (forall k: Int :: { loc(block_of(v_q__2), k) } ((0 <= k) && (k < len(block_of(v_q__2)))) ==> acc(loc(block_of(v_q__2), k).v_int, kav_h2_0__1))
+        invariant ((((v_q__2 != null) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) && tk_h2__1) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) ==> (forall k: Int :: { loc(block_of(v_q__2), k) } ((0 <= k) && (k < len(block_of(v_q__2)))) ==> acc(loc(block_of(v_q__2), k).d_int, kad_h2_0__1))
+        invariant ((((v_q__2 != null) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) && tk_h2__1) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) ==> (forall k: Int :: { loc(block_of(v_q__2), k) } ((((0 <= k) && (k < len(block_of(v_q__2)))) && (kad_h2_0__1 > none)) && old[lh_1](loc(block_of(v_q__2), k).d_int)) ==> loc(block_of(v_q__2), k).d_int)
+        invariant ((((v_q__2 != null) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) && tk_h2__1) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) ==> (forall k: Int :: { loc(block_of(v_q__2), k) } (((((0 <= k) && (k < len(block_of(v_q__2)))) && (kav_h2_0__1 > none)) && (kad_h2_0__1 > none)) && loc(block_of(v_q__2), k).d_int) ==> (((-2147483648) <= loc(block_of(v_q__2), k).v_int) && (loc(block_of(v_q__2), k).v_int <= 2147483647)))
+        invariant ((((v_q__2 != null) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) && tk_h2__1) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) ==> (forall k: Int :: { loc(block_of(v_q__2), k) } (((0 <= k) && (k < len(block_of(v_q__2)))) && ((kav_h2_0__1 > none) && (kav_h2_0__1 < write))) ==> (loc(block_of(v_q__2), k).v_int == old[lh_1](loc(block_of(v_q__2), k).v_int)))
         invariant (v_j__4 >= 0) && (v_j__4 <= 100)
         invariant v_j__4 <= v_n__0
         invariant (((v_j__4 >= 0) && (v_j__4 <= 100)) && (v_j__4 <= v_n__0)) ==> (!(((v_n__0 - v_j__4) < (-2147483648)) || (2147483647 < (v_n__0 - v_j__4))))
@@ -230,7 +230,7 @@ method f_f__2(p_n__0: Int)
           assert forall k: Int :: { loc(block_of(v_p__1), k) } ((0 <= k) && (k < len(block_of(v_p__1)))) ==> acc(loc(block_of(v_p__1), k).v_int, kav_h1_0__1)
           assert forall k: Int :: { loc(block_of(v_p__1), k) } ((0 <= k) && (k < len(block_of(v_p__1)))) ==> acc(loc(block_of(v_p__1), k).d_int, kad_h1_0__1)
         }
-        if ((((v_q__2 != null) && (block_of(v_q__2) != block_of(v_p__1))) && tk_h2__1) && (block_of(v_q__2) != block_of(v_p__1))) {
+        if ((((v_q__2 != null) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) && tk_h2__1) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) {
           assert forall k: Int :: { loc(block_of(v_q__2), k) } ((0 <= k) && (k < len(block_of(v_q__2)))) ==> acc(loc(block_of(v_q__2), k).v_int, kav_h2_0__1)
           assert forall k: Int :: { loc(block_of(v_q__2), k) } ((0 <= k) && (k < len(block_of(v_q__2)))) ==> acc(loc(block_of(v_q__2), k).d_int, kad_h2_0__1)
         }
@@ -243,7 +243,7 @@ method f_f__2(p_n__0: Int)
         if (!(((v_q__2 != null) && ((v_p__1 != null) ==> (lvloc(block_of(v_q__2)) != lvloc(block_of(v_p__1))))) ==> (!(perm(lvloc(block_of(v_q__2)).lv) < kl_h2__1)))) {
           assert false
         }
-        if (!(((v_q__2 != null) && (block_of(v_q__2) != block_of(v_p__1))) ==> (!(perm(loc(block_of(v_q__2), (-1)).tok) < kt_h2__1)))) {
+        if (!(((v_q__2 != null) && ((v_p__1 != null) ==> (block_of(v_q__2) != block_of(v_p__1)))) ==> (!(perm(loc(block_of(v_q__2), (-1)).tok) < kt_h2__1)))) {
           assert false
         }
       }

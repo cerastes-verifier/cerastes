@@ -39,7 +39,7 @@ method f_malloc__0(p_n__0: Int) returns (res: Ref)
   decreases _
 
 // C/C++ function `free`
-// cerastes:trusted-contract vlibc: free ends the allocation ptr is the start of; free(NULL) does nothing (C23 7.24.3.3); typed view: an array of `int`, length-generic, record 0065 item 17
+// cerastes:trusted-contract vlibc: free ends the allocation ptr is the start of; free(NULL) does nothing (C23 7.24.3.3); typed view: the whole block of `int` elements, every element owned (decision 0065 item 17)
 method f_free__1(p_ptr__0: Ref)
   requires (p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))
   requires (!(p_ptr__0 == null)) ==> ((((((((((p_ptr__0 != null) && ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0)))))) && (offset_of(p_ptr__0) == 0)) && acc(loc(block_of(p_ptr__0), (-1)).tok)) && loc(block_of(p_ptr__0), (-1)).tok) && (lvloc(block_of(p_ptr__0)) == loc(block_of(p_ptr__0), (-2)))) && acc(lvloc(block_of(p_ptr__0)).lv)) && (forall k: Int :: { loc(block_of(p_ptr__0), k) } ((0 <= k) && (k < len(block_of(p_ptr__0)))) ==> acc(loc(block_of(p_ptr__0), k).v_int))) && (forall k: Int :: { loc(block_of(p_ptr__0), k) } ((0 <= k) && (k < len(block_of(p_ptr__0)))) ==> acc(loc(block_of(p_ptr__0), k).d_int))) && (forall k: Int :: { loc(block_of(p_ptr__0), k) } ((0 <= k) && (k < len(block_of(p_ptr__0)))) ==> (loc(block_of(p_ptr__0), k).d_int ==> (((-2147483648) <= loc(block_of(p_ptr__0), k).v_int) && (loc(block_of(p_ptr__0), k).v_int <= 2147483647)))))

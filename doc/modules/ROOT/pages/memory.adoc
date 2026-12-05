@@ -2024,7 +2024,11 @@ lent for a call whose contract takes a range (`cerastes_owns_range(q, n)`,
 <<ranges>>), as the recursive helpers of a merge sort do; they have no value
 until the program writes them, so write them before they are lent (a contract
 cannot read through a pointer marked `cerastes::ref_to_uninit`, <<initialization>>).
-`realloc`, owners of
+One limit is known: in a translation unit that allocates arrays of `int`, a loop over
+a pointer to an `int` that is not the start of an allocation the function holds
+(`int *r = &s->count;`, `s` a structure on the heap) does not keep the object `r`
+points to unless the loop also names the pointer to its structure (`s`): its accesses
+are reported as `permission`. `realloc`, owners of
 arrays (`owning(n)`) and `cerastes_owns_block(p, n)` are planned.
 
 *Freeing.* `free(p)` needs the whole allocation that `p` points to the start

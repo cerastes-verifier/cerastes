@@ -35,8 +35,8 @@ void define_h1c_cases()
         std::vector<const Expr*> x;
         for (size_t j {0U}; j < args.size(); ++j)
         {
-            x.push_back(k.b.forall_arg(id, static_cast<int>(j), ptypes[j], args[j]->c_text.empty() ? "x" : args[j]->c_text,
-                                       k.at()));
+            x.push_back(k.b.forall_arg(id, static_cast<int>(j), ptypes[j],
+                                       args[j]->c_text.empty() ? "x" : args[j]->c_text, k.at()));
         }
         const Expr* in {k.land(k.ge_c(i, k.i32, "0"), k.lt(i, x[1]))};
         const Expr* body {k.lor(k.lnot(in), k.eq(k.deref(k.b.elem_addr(x[0], i, k.at())), i))};
@@ -133,7 +133,8 @@ void define_h1c_cases()
         k.done(f);
         return mode == 5 ? f->end_loc : where;
     };
-    lc("h1c_fill_loop", "p = malloc_n(n); while (i < n) p[i] = i; free(p): the range place carries the block through the loop",
+    lc("h1c_fill_loop",
+       "p = malloc_n(n); while (i < n) p[i] = i; free(p): the range place carries the block through the loop",
        [=](Kit& k)
        {
            fillread(k, 0);
@@ -144,7 +145,8 @@ void define_h1c_cases()
        {
            fillread(k, 1);
        });
-    lc("h1c_fill_read_vacuity", "the same with check(false) before the free: it fails (the loops' facts are not inconsistent)",
+    lc("h1c_fill_read_vacuity",
+       "the same with check(false) before the free: it fails (the loops' facts are not inconsistent)",
        [=](Kit& k)
        {
            k.fail("check", fillread(k, 2));
@@ -164,12 +166,14 @@ void define_h1c_cases()
        {
            k.fail("leak", fillread(k, 5));
        });
-    lc("h1c_free_in_the_loop", "while (i < n) { free(p); i++; }: an iteration ends without the block it began with (permission)",
+    lc("h1c_free_in_the_loop",
+       "while (i < n) { free(p); i++; }: an iteration ends without the block it began with (permission)",
        [=](Kit& k)
        {
            // Silicon ends the path at the first failed marked row (the `v_` row); the exit of the loop with the block still held is the leak the loop's body would leave if it ran no more
            const SrcLoc back {fillread(k, 6)};
-           k.fail_only("permission", back, 3U, 0U, "an iteration of this loop ends without the permission to `*p` that it began with");
+           k.fail_only("permission", back, 3U, 0U,
+                       "an iteration of this loop ends without the permission to `*p` that it began with");
            k.fail("leak", k.prog.functions().back().end_loc);
        });
     lc("h1c_use_after_free_after_loop", "the fill loop, free(p), p[0] = 1 (lifetime)",
@@ -177,7 +181,8 @@ void define_h1c_cases()
        {
            k.fail("lifetime", fillread(k, 7));
        });
-    lc("h1c_invariant_reads_past", "the read loop's invariant is forall is_idx(p, n + 1): it reads p[n], which the loop does not hold (permission)",
+    lc("h1c_invariant_reads_past",
+       "the read loop's invariant is forall is_idx(p, n + 1): it reads p[n], which the loop does not hold (permission)",
        [=](Kit& k)
        {
            // the entry row and the back-edge row of the one invariant line: the entry row is the first, and ends its path
@@ -215,7 +220,8 @@ void define_h1c_cases()
         std::vector<const Stmt*> body;
         if (mode == 0 || mode == 1)
         {
-            const Expr* rd {k.deref(k.b.elem_addr(k.pn(f->param_var(0)), mode == 1 ? k.add(k.v(i), N(k, "1")) : k.v(i), k.at()))};
+            const Expr* rd {
+                k.deref(k.b.elem_addr(k.pn(f->param_var(0)), mode == 1 ? k.add(k.v(i), N(k, "1")) : k.v(i), k.at()))};
             body.push_back(k.store(elem(k, p, k.v(i)), rd));
             if (mode == 1)
             {
@@ -225,7 +231,8 @@ void define_h1c_cases()
         else
         {
             body.push_back(k.store(elem(k, p, k.v(i)), k.v(i)));
-            const Stmt* wq {k.store(elem(k, q, mode == 3 ? k.add(k.v(i), N(k, "1")) : k.v(i)), k.deref(elem(k, p, k.v(i))))};
+            const Stmt* wq {
+                k.store(elem(k, q, mode == 3 ? k.add(k.v(i), N(k, "1")) : k.v(i)), k.deref(elem(k, p, k.v(i))))};
             body.push_back(wq);
             if (mode == 3)
             {
@@ -249,34 +256,40 @@ void define_h1c_cases()
         k.done(f);
         return where;
     };
-    lc("h1c_copy_from_range_param", "p[i] = a[i] with a heap block p and the range parameter a in one loop: two places, side by side",
+    lc("h1c_copy_from_range_param",
+       "p[i] = a[i] with a heap block p and the range parameter a in one loop: two places, side by side",
        [=](Kit& k)
        {
            rangeparam(k, 0);
        });
-    lc("h1c_copy_from_range_param_vacuity", "the same with check(false) after the free: it fails (two places, no contradiction)",
+    lc("h1c_copy_from_range_param_vacuity",
+       "the same with check(false) after the free: it fails (two places, no contradiction)",
        [=](Kit& k)
        {
            k.fail("check", rangeparam(k, 0, true));
        });
-    lc("h1c_copy_from_range_param_past", "p[i] = a[i + 1]: the read at i == n - 1 is past the range of `a`: the block may end there (out-of-bounds) and the function does not own the slot (permission)",
+    lc("h1c_copy_from_range_param_past",
+       "p[i] = a[i + 1]: the read at i == n - 1 is past the range of `a`: the block may end there (out-of-bounds) and the function does not own the slot (permission)",
        [=](Kit& k)
        {
            const SrcLoc at {rangeparam(k, 1)};
            k.fail("out-of-bounds", at);
            k.fail("permission", at);
        });
-    lc("h1c_pointer_into_range_param", "int *q = a over a range parameter, beside a heap block: q's range place is off (no token), the range place of `a` carries the slots",
+    lc("h1c_pointer_into_range_param",
+       "int *q = a over a range parameter, beside a heap block: q's range place is off (no token), the range place of `a` carries the slots",
        [=](Kit& k)
        {
            rangeparam(k, 2);
        });
-    lc("h1c_pointer_into_range_param_vacuity", "the same with check(false) after the free: it fails (q's place is off, not a second hold of the slots of `a`)",
+    lc("h1c_pointer_into_range_param_vacuity",
+       "the same with check(false) after the free: it fails (q's place is off, not a second hold of the slots of `a`)",
        [=](Kit& k)
        {
            k.fail("check", rangeparam(k, 2, true));
        });
-    lc("h1c_pointer_into_range_param_past", "q[i + 1] = ... through q = a: past the range of `a`: the block may end there (out-of-bounds) and the function does not own the slot (permission)",
+    lc("h1c_pointer_into_range_param_past",
+       "q[i + 1] = ... through q = a: past the range of `a`: the block may end there (out-of-bounds) and the function does not own the slot (permission)",
        [=](Kit& k)
        {
            const SrcLoc at {rangeparam(k, 3)};
@@ -328,16 +341,17 @@ void define_h1c_cases()
             body.push_back(k.es(k.call(fr, {k.pn(q)})));
             body.push_back(k.es(k.call(fr, {k.pn(p)})));
             // p and q may each be null: the case's program is the one with both blocks, the others are the same program's other paths
-            f->body = k.blkc({k.decl(p, k.call(m, {n})), k.decl(q, k.call(m, {n})),
-                              k.iff(notnull(k, p, PI(k)),
-                                    k.blk({k.iff(notnull(k, q, PI(k)), k.blk(body),
-                                                 k.blk({k.es(k.call(fr, {k.pn(p)}))}))}),
-                                    k.iff(notnull(k, q, PI(k)), k.blk({k.es(k.call(fr, {k.pn(q)}))})))});
+            f->body =
+                k.blkc({k.decl(p, k.call(m, {n})), k.decl(q, k.call(m, {n})),
+                        k.iff(notnull(k, p, PI(k)),
+                              k.blk({k.iff(notnull(k, q, PI(k)), k.blk(body), k.blk({k.es(k.call(fr, {k.pn(p)}))}))}),
+                              k.iff(notnull(k, q, PI(k)), k.blk({k.es(k.call(fr, {k.pn(q)}))})))});
         }
         else
         {
             body.push_back(k.decl(i, N(k, "0")));
-            std::vector<const Stmt*> lb {mode == 5 ? k.store(elem(k, q, k.v(i)), k.v(i)) : k.store(elem(k, p, k.v(i)), k.v(i))};
+            std::vector<const Stmt*> lb {mode == 5 ? k.store(elem(k, q, k.v(i)), k.v(i))
+                                                   : k.store(elem(k, p, k.v(i)), k.v(i))};
             if (mode == 3 || mode == 4)
             {
                 lb.push_back(k.store(elem(k, q, k.v(i)), k.deref(elem(k, p, k.v(i)))));
@@ -375,7 +389,8 @@ void define_h1c_cases()
        {
            twoptr(k, 3);
        });
-    lc("h1c_alias_both_used_vacuity", "the same with check(false) before the free: it fails (the places' facts are not inconsistent)",
+    lc("h1c_alias_both_used_vacuity",
+       "the same with check(false) before the free: it fails (the places' facts are not inconsistent)",
        [=](Kit& k)
        {
            k.fail("check", twoptr(k, 4));
@@ -431,9 +446,8 @@ void define_h1c_cases()
             }
             // `*p` has a value before the loop: the written site `owns_block(p)` needs it at the entry, and the case is about the one row
             f->body = k.blkc({k.decl(p, mode == 0 ? k.call(m, {n}) : k.call(one, {})),
-                              k.iff(notnull(k, p, PI(k)),
-                                    k.blk({k.store(k.pn(p), N(k, "0")), k.decl(i, N(k, "0")), lp,
-                                           k.es(k.call(fr, {k.pn(p)}))}))});
+                              k.iff(notnull(k, p, PI(k)), k.blk({k.store(k.pn(p), N(k, "0")), k.decl(i, N(k, "0")), lp,
+                                                                 k.es(k.call(fr, {k.pn(p)}))}))});
         }
         else if (mode == 4)
         {
@@ -447,8 +461,9 @@ void define_h1c_cases()
             {
                 *back = lp->loc;
             }
-            f->body = k.blkc({dv, k.decl(i, N(k, "0")), k.iff(notnull(k, v, PI(k)), k.blk({lp})),
-                              k.iff(notnull(k, v, PI(k)), k.blk({k.es(k.call(fr, {k.pn(v)})), k.asg(v, k.nul(PI(k)))}))});
+            f->body =
+                k.blkc({dv, k.decl(i, N(k, "0")), k.iff(notnull(k, v, PI(k)), k.blk({lp})),
+                        k.iff(notnull(k, v, PI(k)), k.blk({k.es(k.call(fr, {k.pn(v)})), k.asg(v, k.nul(PI(k)))}))});
         }
         else
         {
@@ -459,16 +474,17 @@ void define_h1c_cases()
             lb.push_back(inc(k, i));
             const Stmt* lp {k.whl(k.lt(k.v(i), n), {k.cl(k.range(k.v(i), k.i32, "0", "100")), k.cl(k.le(k.v(i), n))},
                                   {k.cl(k.sub(n, k.v(i)))}, k.blkc(lb))};
-            f->body = k.blkc(
-                {k.decl(v, k.call(one, {})), k.decl(q, k.call(m, {n})), k.decl(i, N(k, "0")),
-                 k.iff(k.land(notnull(k, v, PI(k)), notnull(k, q, PI(k))), k.blk({lp})),
-                 k.iff(notnull(k, q, PI(k)), k.blk({k.es(k.call(fr, {k.pn(q)}))})),
-                 k.iff(notnull(k, v, PI(k)), k.blk({k.es(k.call(fr, {k.pn(v)})), k.asg(v, k.nul(PI(k)))}))});
+            f->body =
+                k.blkc({k.decl(v, k.call(one, {})), k.decl(q, k.call(m, {n})), k.decl(i, N(k, "0")),
+                        k.iff(k.land(notnull(k, v, PI(k)), notnull(k, q, PI(k))), k.blk({lp})),
+                        k.iff(notnull(k, q, PI(k)), k.blk({k.es(k.call(fr, {k.pn(q)}))})),
+                        k.iff(notnull(k, v, PI(k)), k.blk({k.es(k.call(fr, {k.pn(v)})), k.asg(v, k.nul(PI(k)))}))});
         }
         k.done(f);
         return where;
     };
-    lc("h1c_written_site_over_array", "invariant(owns_block(p)) over an n-slot p: the loop's invariant takes p as one object, but it may be an array (permission)",
+    lc("h1c_written_site_over_array",
+       "invariant(owns_block(p)) over an n-slot p: the loop's invariant takes p as one object, but it may be an array (permission)",
        [=](Kit& k)
        {
            // the entry row stands at the written site.  The back-edge row (at the end of the body) holds: the invariant that the iteration begins with already has `len(block_of(p)) == 1`
@@ -477,17 +493,20 @@ void define_h1c_cases()
            const SrcLoc entry {s6(k, 0, &back)};
            k.fail("permission", entry, 1U, "", "this loop's invariant takes");
        });
-    lc("h1c_written_site_one_object", "invariant(owns_block(p)) over p = malloc1() in a unit with a counted view of int: one object, accepted",
+    lc("h1c_written_site_one_object",
+       "invariant(owns_block(p)) over p = malloc1() in a unit with a counted view of int: one object, accepted",
        [=](Kit& k)
        {
            s6(k, 1);
        });
-    lc("h1c_owner_beside_range_place", "owning int *v = malloc1() and q = malloc_n(n): the loop writes *v and q[i]; the owner's clauses and q's range place are apart",
+    lc("h1c_owner_beside_range_place",
+       "owning int *v = malloc1() and q = malloc_n(n): the loop writes *v and q[i]; the owner's clauses and q's range place are apart",
        [=](Kit& k)
        {
            s6(k, 2);
        });
-    lc("h1c_owner_array_in_loop", "owning int *v = malloc_n(n) and a loop that carries v unmentioned: the declaration reports the array (S5) and its failing branch ends there, so S6's owner row in the loop is never reached with an n-slot block",
+    lc("h1c_owner_array_in_loop",
+       "owning int *v = malloc_n(n) and a loop that carries v unmentioned: the declaration reports the array (S5) and its failing branch ends there, so S6's owner row in the loop is never reached with an n-slot block",
        [=](Kit& k)
        {
            // The loop's owner row (`this loop's invariant takes v as one object`, `owner_rows`) is a backstop behind the value row: Silicon ends the branch of a failed `assert false`, and the rest of
@@ -496,7 +515,8 @@ void define_h1c_cases()
            k.fail("permission", decl, 1U, "", "receives the start of an array");
            k.require_map("permission", "this loop's invariant takes `v` as one object, but it may be an array");
        });
-    lc("h1c_owner_unmentioned_beside_range_place", "the same, the loop names only q: the owner is carried unmentioned (flag_follows turns off for the array-allocated type)",
+    lc("h1c_owner_unmentioned_beside_range_place",
+       "the same, the loop names only q: the owner is carried unmentioned (flag_follows turns off for the array-allocated type)",
        [=](Kit& k)
        {
            s6(k, 3);
@@ -505,7 +525,8 @@ void define_h1c_cases()
     // `void f(int *q, int n) requires(owns(*q) && 1 <= n && n <= 100) ensures(owns(*q))` in a unit with a counted view of int (so `int *` is array-allocated):
     // `int *r = q; i = 0; while (i < n) { *r = i; i++; }`.  The cell of the one-cell parameter place and `r`'s range place are one block: the function holds no token of it, so `r`'s range place is
     // off and the parameter's place stays on (a place that is off by the token must not turn the other off)
-    lc("h1c_pointer_alias_of_cell_param", "int *r = q over requires(owns(*q)), in a unit with a counted view of int: the loop writes *r through the parameter's one-cell place",
+    lc("h1c_pointer_alias_of_cell_param",
+       "int *r = q over requires(owns(*q)), in a unit with a counted view of int: the loop writes *r through the parameter's one-cell place",
        [=](Kit& k)
        {
            Function* m {heap_alloc_counted_view(k, "malloc", k.i32)};
@@ -522,6 +543,114 @@ void define_h1c_cases()
                                  {k.cl(k.sub(n, k.v(i)))}, k.blkc({k.store(k.pn(r), k.v(i)), inc(k, i)}))};
            f->body = k.blkc({k.decl(r, k.pn(f->param_var(0))), k.decl(i, N(k, "0")), lp});
            k.done(f);
+       });
+
+    // (audit H1, issue 1) a correct fill loop beside a root that may be null at the loop's entry.  `mode`:
+    //    0 `int *a = NULL;` before `q = malloc_n(n)`; the loop writes q[i] and, under `a != NULL`, *a                                 verifies
+    //    1 the same, then check(false) after the loop                                                                                fails (a vacuity twin)
+    //    2 owning global `int *gp`, `void f(int n) requires(owns(gp) && 1 <= n && n <= 100) ensures(owns(gp))` (the cell and the deep atom `gp == NULL || owns_block(gp)`: a block site through a LOAD,
+    //      the derived root `eb_1` with a token place that is off where `gp` is null), q = malloc_n(n); the loop writes q[i]                                        verifies
+    //    3 the same, then check(false) after the loop                                                                                                           fails (a vacuity twin)
+    const auto nullroot = [=](Kit& k, int mode) -> SrcLoc
+    {
+        Function* m {heap_alloc_counted_view(k, "malloc", k.i32)};
+        Function* fr {heap_free_array_view(k, k.i32)};
+        const bool param {mode >= 2};
+        Function* f {k.fn("f", k.vd, {{"n", k.i32}})};
+        const int ni {0};
+        const Expr* n {k.pv(f, ni)};
+        k.req(f, k.le(N(k, "1"), k.F(f, ni)));
+        k.req(f, k.le(k.F(f, ni), N(k, "100")));
+        if (param)
+        {
+            Global* gp {k.prog.add_global("gp", PI(k), k.at())};
+            gp->init_kind = Global::Init::Null;
+            gp->owning = true;
+            const auto gcell = [&]()
+            {
+                return k.b.atom(AtomKind::Owns, k.b.global_addr(gp, k.at()), 0, k.at());
+            };
+            const auto gblock = [&]()
+            {
+                return k.lor(k.eq(k.deref(k.b.global_addr(gp, k.at())), k.nul(PI(k))),
+                             k.b.atom(AtomKind::OwnsBlock, k.deref(k.b.global_addr(gp, k.at())), -1, k.at()));
+            };
+            k.req(f, k.land(gcell(), gblock()));
+            k.ens(f, k.land(gcell(), gblock()));
+        }
+        Var* a {param ? nullptr : k.local(f, "a", PI(k))};
+        Var* q {k.local(f, "q", PI(k))};
+        Var* i {k.local(f, "i", k.i32)};
+        std::vector<Clause> inv {k.cl(k.range(k.v(i), k.i32, "0", "100")), k.cl(k.le(k.v(i), n))};
+        std::vector<const Stmt*> lb;
+        if (!param)
+        {
+            inv.push_back(k.cl(k.eq(k.pn(a), k.nul(PI(k)))));
+            lb.push_back(k.iff(notnull(k, a, PI(k)), k.blk({k.store(k.pn(a), N(k, "1"))})));
+        }
+        lb.push_back(k.store(elem(k, q, k.v(i)), N(k, "1")));
+        lb.push_back(inc(k, i));
+        std::vector<const Stmt*> in {k.decl(i, N(k, "0")),
+                                     k.whl(k.lt(k.v(i), n), inv, {k.cl(k.sub(n, k.v(i)))}, k.blkc(lb))};
+        SrcLoc where;
+        if (mode == 1 || mode == 3)
+        {
+            const Stmt* vac {k.chk(k.no())};
+            where = vac->loc;
+            in.push_back(vac);
+        }
+        in.push_back(k.es(k.call(fr, {k.pn(q)})));
+        std::vector<const Stmt*> body;
+        if (!param)
+        {
+            body.push_back(k.decl(a, k.nul(PI(k))));
+        }
+        body.push_back(k.decl(q, k.call(m, {n})));
+        body.push_back(k.iff(notnull(k, q, PI(k)), k.blk(in)));
+        f->body = k.blkc(body);
+        k.done(f);
+        if (param)
+        {
+            // the range place of q is apart from the derived root `eb_1` (the global's block, a site through a load, whose token place is off where gp is null) only WHERE `eb_1` is not null:
+            // the null-tested conjunct `(eb_1 != null) ==> (block_of(q) != block_of(eb_1))` is in the place's guard (audit H1, issue 1), and the bare `q != null && block_of(q) != block_of(eb_1)` is not
+            k.text_checks.push_back(
+                [=](const std::string& t) -> std::string
+                {
+                    const std::string tested {"((eb_1 != null) ==> (block_of(v_q__1) != block_of(eb_1)))"};
+                    if (t.find("(v_q__1 != null) && " + tested + ") && tk_h1__0) ==> (forall k: Int") ==
+                        std::string::npos)
+                    {
+                        return "expected the null-tested conjunct " + tested + " in the guard of q's range place";
+                    }
+                    return t.find("(v_q__1 != null) && (block_of(v_q__1) != block_of(eb_1))") == std::string::npos
+                               ? std::string {}
+                               : "the guard of q's range place compares the blocks without the null test of eb_1";
+                });
+        }
+        return where;
+    };
+    lc("h1c_earlier_null_local",
+       "int *a = NULL; q = malloc_n(n); the loop writes q[i] (and *a under a != NULL): the place of q is not turned off by the null a",
+       [=](Kit& k)
+       {
+           nullroot(k, 0);
+       });
+    lc("h1c_earlier_null_local_vacuity",
+       "the same with check(false) after the loop: it fails (the place's facts are not inconsistent)",
+       [=](Kit& k)
+       {
+           k.fail("check", nullroot(k, 1));
+       });
+    lc("h1c_earlier_null_param",
+       "owning global gp in the contract (owns(gp): its block is a site through a load, a token place off where gp is null), q = malloc_n(n); the loop writes q[i]: the place of q beside a root that may be null",
+       [=](Kit& k)
+       {
+           nullroot(k, 2);
+       });
+    lc("h1c_earlier_null_param_vacuity", "the same with check(false) after the loop: it fails",
+       [=](Kit& k)
+       {
+           k.fail("check", nullroot(k, 3));
        });
 }
 

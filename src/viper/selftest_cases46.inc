@@ -296,10 +296,9 @@ void define_h1a_cases()
         {
             body.push_back(k.decl(q, k.call(m, {k.pv(f, 0)})));
             // every path frees what it holds: both blocks, `p` alone, `q` alone
-            body.push_back(k.iff(
-                notnull(k, p, PI(k)),
-                k.blk({k.iff(notnull(k, q, PI(k)), k.blk(in), k.blk({k.es(free_p())}))}),
-                k.iff(notnull(k, q, PI(k)), k.blk({k.es(k.call(fr, {k.pn(q)}))}))));
+            body.push_back(k.iff(notnull(k, p, PI(k)),
+                                 k.blk({k.iff(notnull(k, q, PI(k)), k.blk(in), k.blk({k.es(free_p())}))}),
+                                 k.iff(notnull(k, q, PI(k)), k.blk({k.es(k.call(fr, {k.pn(q)}))}))));
         }
         else
         {

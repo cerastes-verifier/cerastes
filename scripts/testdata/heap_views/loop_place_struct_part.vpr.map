@@ -1,0 +1,145 @@
+31	not.wellformed	internal	n5_struct_part_maybe_null.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct box`
+31	postcondition.violated	internal	n5_struct_part_maybe_null.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct box`
+32	not.wellformed	internal	n5_struct_part_maybe_null.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct box`
+32	postcondition.violated	internal	n5_struct_part_maybe_null.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct box`
+33	not.wellformed	internal	n5_struct_part_maybe_null.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct box`
+33	postcondition.violated	internal	n5_struct_part_maybe_null.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct box`
+34	not.wellformed	internal	n5_struct_part_maybe_null.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct box`
+34	postcondition.violated	internal	n5_struct_part_maybe_null.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct box`
+35	not.wellformed	internal	n5_struct_part_maybe_null.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct box`
+35	postcondition.violated	internal	n5_struct_part_maybe_null.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct box`
+36	not.wellformed	internal	n5_struct_part_maybe_null.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct box`
+36	postcondition.violated	internal	n5_struct_part_maybe_null.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct box`
+41	not.wellformed	internal	n5_struct_part_maybe_null.c	6	5	internal check: well-formedness of the contract of `f`
+42	not.wellformed	internal	n5_struct_part_maybe_null.c	7	5	internal check: well-formedness of the contract of `f`
+43	not.wellformed	internal	n5_struct_part_maybe_null.c	6	5	internal check: well-formedness of the contract of `f`
+43	postcondition.violated	internal	n5_struct_part_maybe_null.c	6	5	internal check: Silicon's own check of the postcondition of `f`
+44	not.wellformed	internal	n5_struct_part_maybe_null.c	8	5	internal check: well-formedness of the contract of `f`
+44	postcondition.violated	internal	n5_struct_part_maybe_null.c	8	5	internal check: Silicon's own check of the postcondition of `f`
+75	call.precondition	internal	n5_struct_part_maybe_null.c	10	39	internal check: Silicon's own check of the precondition of `malloc`
+76	assert.failed	lifetime	n5_struct_part_maybe_null.c	10	39	uses the pointer after the object it points to may have ended
+78	assert.failed	conversion	n5_struct_part_maybe_null.c	11	26	the value may not fit in `unsigned long` (a conversion must be exact)
+79	assert.failed	overflow	n5_struct_part_maybe_null.c	11	28	unsigned `unsigned long` multiplication may overflow (cerastes does not wrap)
+80	assert.failed	conversion	n5_struct_part_maybe_null.c	11	26	the value may not fit in `unsigned long` (a conversion must be exact)
+81	assert.failed	precondition	n5_struct_part_maybe_null.c	11	25	the precondition of `malloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h:45:this is the requirement of `malloc`
+82	call.precondition	internal	n5_struct_part_maybe_null.c	11	25	internal check: Silicon's own check of the precondition of `malloc`
+83	assert.failed	lifetime	n5_struct_part_maybe_null.c	11	25	uses the pointer after the object it points to may have ended
+85	assert.failed	lifetime	n5_struct_part_maybe_null.c	12	7	uses `q` after the object it points to may have ended
+87	assert.failed	permission	n5_struct_part_maybe_null.c	13	9	passes `s`, which may point outside the structures this function holds
+88	assert.failed	internal	n5_struct_part_maybe_null.c	13	9	frees `s`, which may not point to an allocation
+89	assert.failed	invalid-free	n5_struct_part_maybe_null.c	13	9	frees `s`, which may already be freed or may not be an allocation (a local, a global or a member)
+90	assert.failed	invalid-free	n5_struct_part_maybe_null.c	13	9	frees `s`, which may not be the start of an allocation
+91	assert.failed	internal	n5_struct_part_maybe_null.c	13	9	the liveness cell of a block is at slot -2
+92	assert.failed	invalid-free	n5_struct_part_maybe_null.c	13	9	frees `s` while a pointer to it may still be in use elsewhere
+93	assert.failed	internal	n5_struct_part_maybe_null.c	13	9	the lengths of a block
+98	assert.failed[insufficient.permission]	invalid-free	n5_struct_part_maybe_null.c	13	9	frees `s` without owning all of it: `s->a` is not owned here
+104	assert.failed[insufficient.permission]	invalid-free	n5_struct_part_maybe_null.c	13	9	frees `s` without owning all of it: `s->a` is not owned here
+109	assert.failed	internal	n5_struct_part_maybe_null.c	13	9	the range of the value under its flag
+110	call.precondition	internal	n5_struct_part_maybe_null.c	13	9	internal check: Silicon's own check of the precondition of `free`
+111	assert.failed	overflow	n5_struct_part_maybe_null.c	14	12	negating the smallest value of `int` overflows
+113	assert.failed	postcondition	n5_struct_part_maybe_null.c	14	5	the postcondition of `f` may not hold	n5_struct_part_maybe_null.c:8:this is the postcondition
+140	assert.failed[insufficient.permission]	permission	n5_struct_part_maybe_null.c	19	3	this loop begins without the permission to `s->a`
+141	assert.failed[insufficient.permission]	permission	n5_struct_part_maybe_null.c	19	3	this loop begins without the permission to `s->a`
+144	assert.failed[insufficient.permission]	permission	n5_struct_part_maybe_null.c	19	3	this loop begins without the permission to `*q`
+145	assert.failed[insufficient.permission]	permission	n5_struct_part_maybe_null.c	19	3	this loop begins without the permission to `*q`
+149	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: automatic range invariant of `i`
+149	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: automatic range invariant of `i`
+150	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.established	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.preserved	internal	n5_struct_part_maybe_null.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+166	invariant.not.established	invariant-entry	n5_struct_part_maybe_null.c	17	3	this loop invariant may not hold on entry
+166	invariant.not.preserved	invariant-preserved	n5_struct_part_maybe_null.c	17	3	this loop invariant may not be preserved by an iteration
+167	invariant.not.established	overflow	n5_struct_part_maybe_null.c	18	24	signed `int` subtraction may overflow
+167	invariant.not.preserved	overflow	n5_struct_part_maybe_null.c	18	24	signed `int` subtraction may overflow
+168	termination.failed	termination	n5_struct_part_maybe_null.c	18	3	the measure of this loop may not decrease, or may not be bounded below by zero
+170	assert.failed	lifetime	n5_struct_part_maybe_null.c	20	9	uses `s` after the object it points to may have ended
+172	assert.failed	null-dereference	n5_struct_part_maybe_null.c	21	15	dereferences `s`, which may be null
+173	assert.failed	out-of-bounds	n5_struct_part_maybe_null.c	21	15	writes `s->a[0]`, whose index may be outside `s->a`
+175	assert.failed	permission	n5_struct_part_maybe_null.c	21	15	writes `s->a[0]` without owning it: the object it points to may have ended
+179	assert.failed	null-dereference	n5_struct_part_maybe_null.c	23	10	dereferences `q`, which may be null
+180	assert.failed	lifetime	n5_struct_part_maybe_null.c	23	10	uses `q` after the object it points to may have ended
+181	assert.failed	out-of-bounds	n5_struct_part_maybe_null.c	23	10	writes `q[i]` outside the object `q` points into
+183	assert.failed	permission	n5_struct_part_maybe_null.c	23	10	writes `q[i]` without owning it: the object it points to may have ended
+186	assert.failed	overflow	n5_struct_part_maybe_null.c	24	6	signed `int` addition may overflow
+189	assert.failed[insufficient.permission]	permission	n5_struct_part_maybe_null.c	25	3	an iteration of this loop ends without the permission to `s->a` that it began with
+190	assert.failed[insufficient.permission]	permission	n5_struct_part_maybe_null.c	25	3	an iteration of this loop ends without the permission to `s->a` that it began with
+193	assert.failed[insufficient.permission]	permission	n5_struct_part_maybe_null.c	25	3	an iteration of this loop ends without the permission to `*q` that it began with
+194	assert.failed[insufficient.permission]	permission	n5_struct_part_maybe_null.c	25	3	an iteration of this loop ends without the permission to `*q` that it began with
+197	assert.failed	permission	n5_struct_part_maybe_null.c	25	3	an iteration of this loop ends without the permission to `*s` that it began with
+200	assert.failed	permission	n5_struct_part_maybe_null.c	25	3	an iteration of this loop ends without the allocation `*s` that it began with
+203	assert.failed	permission	n5_struct_part_maybe_null.c	25	3	an iteration of this loop ends without the permission to `*q` that it began with
+206	assert.failed	permission	n5_struct_part_maybe_null.c	25	3	an iteration of this loop ends without the allocation `*q` that it began with
+209	assert.failed	permission	n5_struct_part_maybe_null.c	26	7	passes `s`, which may point outside the structures this function holds
+210	assert.failed	internal	n5_struct_part_maybe_null.c	26	7	frees `s`, which may not point to an allocation
+211	assert.failed	invalid-free	n5_struct_part_maybe_null.c	26	7	frees `s`, which may already be freed or may not be an allocation (a local, a global or a member)
+212	assert.failed	invalid-free	n5_struct_part_maybe_null.c	26	7	frees `s`, which may not be the start of an allocation
+213	assert.failed	internal	n5_struct_part_maybe_null.c	26	7	the liveness cell of a block is at slot -2
+214	assert.failed	invalid-free	n5_struct_part_maybe_null.c	26	7	frees `s` while a pointer to it may still be in use elsewhere
+215	assert.failed	internal	n5_struct_part_maybe_null.c	26	7	the lengths of a block
+220	assert.failed[insufficient.permission]	invalid-free	n5_struct_part_maybe_null.c	26	7	frees `s` without owning all of it: `s->a` is not owned here
+226	assert.failed[insufficient.permission]	invalid-free	n5_struct_part_maybe_null.c	26	7	frees `s` without owning all of it: `s->a` is not owned here
+231	assert.failed	internal	n5_struct_part_maybe_null.c	26	7	the range of the value under its flag
+232	call.precondition	internal	n5_struct_part_maybe_null.c	26	7	internal check: Silicon's own check of the precondition of `free`
+233	assert.failed	internal	n5_struct_part_maybe_null.c	27	7	frees `q`, which may not point to an allocation
+234	assert.failed	invalid-free	n5_struct_part_maybe_null.c	27	7	frees `q`, which may already be freed or may not be an allocation (a local, a global or a member)
+235	assert.failed	invalid-free	n5_struct_part_maybe_null.c	27	7	frees `q`, which may not be the start of an allocation
+236	assert.failed	internal	n5_struct_part_maybe_null.c	27	7	the liveness cell of a block is at slot -2
+237	assert.failed	invalid-free	n5_struct_part_maybe_null.c	27	7	frees `q` while a pointer to it may still be in use elsewhere
+242	assert.failed[insufficient.permission]	invalid-free	n5_struct_part_maybe_null.c	27	7	frees `q` without owning all of it: `*q` is not owned here
+248	assert.failed[insufficient.permission]	invalid-free	n5_struct_part_maybe_null.c	27	7	frees `q` without owning all of it: `*q` is not owned here
+253	assert.failed	internal	n5_struct_part_maybe_null.c	27	7	the range of the value under its flag
+254	call.precondition	internal	n5_struct_part_maybe_null.c	27	7	internal check: Silicon's own check of the precondition of `free`
+256	assert.failed	postcondition	n5_struct_part_maybe_null.c	28	3	the postcondition of `f` may not hold	n5_struct_part_maybe_null.c:8:this is the postcondition
+258	assert.failed	missing-return	n5_struct_part_maybe_null.c	29	1	control may reach the end of `f` without returning a value
+260	assert.failed	leak	n5_struct_part_maybe_null.c	29	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+266	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+266	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+267	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+267	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+273	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+274	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+275	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+275	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+276	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+276	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+282	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+283	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+289	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+290	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+295	not.wellformed	internal	n5_struct_part_maybe_null.c	6	5	internal check: well-formedness of the contract of `f (well-formedness)`
+296	not.wellformed	internal	n5_struct_part_maybe_null.c	6	5	internal check: well-formedness of the contract of `f (well-formedness)`
+299	assert.failed	overflow	n5_struct_part_maybe_null.c	8	40	negating the smallest value of `int` overflows
+304	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+312	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+313	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+321	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+329	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

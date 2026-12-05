@@ -4556,11 +4556,11 @@ private:
                 break;
             case Expr::Kind::Atom:
             {
-                // Record 0060 item 3: a range atom stands in a function's `requires` and `ensures` and nowhere else (a loop invariant is M4.5e2's, question 237).
+                // Record 0060 item 3: a range atom stands in a function's `requires` and `ensures` and nowhere else (a loop invariant is M8's, record 0065 items 1 and 14, question 237).
                 if (is_range_atom(e.atom) && ctx != Ctx::Requires && ctx != Ctx::Ensures)
                 {
                     err(e.loc,
-                        "a range permission atom (`owns_range`, `reads_range`) outside the `requires` and `ensures` of a function (record 0060 item 3; in a loop invariant: M4.5e2's Part D, record 0065 item 1, question 237)");
+                        "a range permission atom (`owns_range`, `reads_range`) outside the `requires` and `ensures` of a function (record 0060 item 3; in a loop invariant: M8, record 0065 items 1 and 14, question 237)");
                     break;
                 }
                 // Decision 0037 item 5: owns(*p), reads(*p) and live(p) of a pointer parameter p, in a contract, outside `old`.  Where it may
@@ -5055,7 +5055,7 @@ private:
                 }
                 // Decision 0059 item 4: the address of element `b` of the array local whose address is `a`; a pointer base is part D's.
                 // Record 0060 item 5: in a contract the element is a READ (`p[e]`, the operand of a Deref) of a pointer parameter, with an index that reads no memory;
-                // its address as a value (`&p[e]`, `p + i`) is M4.5e2's (question 236).
+                // its address as a value (`&p[e]`, `p + i`) is M8's where the base is not a pointer parameter (record 0065 items 1 and 7, question 236).
                 if (ctx == Ctx::Requires || ctx == Ctx::Ensures)
                 {
                     // record 0065 item 7 (Part C2): the address as a VALUE (`&p[e]`, `p + i`, `p - i`) over a pointer parameter whose pointee is no array (the top of this case refused every other base

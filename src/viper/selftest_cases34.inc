@@ -76,7 +76,7 @@ void define_arrays_in_storage_rejections()
     rc("arr_store_rej_atom_on_part_of_a_global_array", "whose count is not the literal number of its elements",
        [=](Kit& k)
        {
-           // owns_range(g, 2) of int g[3]: a part of a global array is M4.5e2's
+           // owns_range(g, 2) of int g[3]: a part of a global array is M8's (record 0065 item 1)
            Global* g {k.prog.add_global("g", A3(k), k.at(), nullptr)};
            Function* f {k.fn("f", k.vd)};
            k.req(f, k.b.range_atom(AtomKind::OwnsRange, k.b.global_addr(g, k.at()), N(k, "2"), 0, k.at()));
@@ -1439,7 +1439,7 @@ void define_member_arrays()
     rc("marr_rej_owns_range_of_a_member_array", "a range permission atom of something other than a pointer parameter",
        [=](Kit& k)
        {
-           // requires(owns_range(p->a, 2)): a part of an array member is M4.5e2's
+           // requires(owns_range(p->a, 2)): a part of an array member is M8's (record 0065 item 1)
            StructType* S {SA(k)};
            Function* f {k.fn("f", k.vd, {{"p", PS(k, S)}})};
            k.req(f, k.b.range_atom(AtomKind::OwnsRange, k.mem(FPs(k, f, 0), 1), N(k, "2"), 0, k.at()));

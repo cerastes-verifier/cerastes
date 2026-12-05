@@ -230,7 +230,7 @@ void define_e2c0_check_cases()
        });
     // ---- the offset operand's own rules (record 0065 item 8; the count's test; a parameter base; a contract) ----
     rc("e2c0_offset_in_invariant_refused",
-       "outside the `requires` and `ensures` of a function (record 0060 item 3; in a loop invariant: M4.5e2's Part D, record 0065 item 1, question 237)",
+       "outside the `requires` and `ensures` of a function (record 0060 item 3; in a loop invariant: M8, record 0065 items 1 and 14, question 237)",
        [=](Kit& k)
        {
            // void f(int *p, int n) { int i = 0; while (i < 2) invariant(owns_range(p + 1, n)) { i = i + 1; } }

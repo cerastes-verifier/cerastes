@@ -22806,7 +22806,14 @@ private:
                         {
                             if (!o.kt.empty() && !same_expr(o.lroot, hb))
                             {
-                                pl.gt = low::and_(pl.gt, low::bin(low::BinOp::Ne, block_of(hb), block_of(o.lroot)));
+                                const E apart {low::bin(low::BinOp::Ne, block_of(hb), block_of(o.lroot))};
+                                // record 0065 item 19 (audit H1, issue 1): a null other root holds no block, and `block_of(null)` is unconstrained.  The place of a parameter or a derived key and a heap place
+                                // are off where their root is null (`add_place`'s `gv`, `add_token`'s `gt`, `gnull` above); a global's address is never null.  The range place of an
+                                // array-allocated block is therefore apart from the roots that are not null (the liveness rows' form: `lv != null ==> ...`)
+                                pl.gt = low::and_(
+                                    pl.gt, whole_place
+                                               ? low::implies(low::bin(low::BinOp::Ne, o.lroot, low::null_()), apart)
+                                               : apart);
                             }
                         }
                         if (pt.is_struct())
@@ -24445,8 +24452,13 @@ private:
             {
                 if (harrs[hj].cmp == h.cmp && !same_expr(harrs[hj].hb, h.hb))
                 {
-                    h.guard =
-                        low::and_(h.guard, low::bin(low::BinOp::Ne, block_of(h.bound), block_of(harrs[hj].bound)));
+                    const E apart {low::bin(low::BinOp::Ne, block_of(h.bound), block_of(harrs[hj].bound))};
+                    // (audit H1, issue 1) a place of an array-allocated block is apart from the other place only where that place's root is not null: a null root holds nothing (its guard
+                    // begins with `hb != null`)
+                    h.guard = low::and_(h.guard,
+                                        (h.whole || harrs[hj].whole)
+                                            ? low::implies(low::bin(low::BinOp::Ne, harrs[hj].hb, low::null_()), apart)
+                                            : apart);
                 }
             }
             for (Place& pl : places)
@@ -29528,6 +29540,20 @@ private:
         if (f.body == nullptr)
         {
             m.trusted_reason = f.trusted_reason;
+            // Record 0065 item 17 (audit H1, issue 4): the deallocation view of an array-allocated type assumes the cells over the whole block, `[0, len)`, every element owned; the encoder
+            // built it before it knew the unit, so its tag still says "one int", and the lowering, which knows, states what the view assumes (the lint's G2 rule pins this text)
+            if (f.deallocates && f.params.size() == 1U && f.params[0U].type.is_ptr() &&
+                f.params[0U].type.pointee != nullptr && array_allocated(*f.params[0U].type.pointee))
+            {
+                const std::string marker {"; typed view: "};
+                const size_t at {m.trusted_reason.find(marker)};
+                if (at != std::string::npos)
+                {
+                    m.trusted_reason.resize(at);
+                    m.trusted_reason += marker + "the whole block of `" + f.params[0U].type.pointee->str() +
+                                        "` elements, every element owned (decision 0065 item 17)";
+                }
+            }
             m.decreases_assumed = true; // 0013 item 5
             out_.methods.push_back(std::move(m));
             return;

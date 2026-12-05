@@ -19216,8 +19216,9 @@ private:
     // is evaluated: `Comma(StoreE(a[0], v0), ... Comma(StoreE(a[k], vk), &a[0]))`, the decay being its value.  The stores reach only the hidden object, which
     // no element expression can name, so the order of the stores against the elements' own evaluation is not observable; two dynamic elements with an effect
     // are rejected as C's initializer lists have it (`unsequenced_calls`, as array_initializer).
-    // The first assignment, increment or decrement among the elements of a compound literal's initializer (a call is no write; its arguments are looked into), or null.
-    static an_expr_node_ptr literal_element_write(a_dynamic_init_ptr d, int depth = 0)
+    // The first assignment, increment or decrement among the elements of a compound literal's initializer (a call is no write; its arguments are looked into), or null;
+    // with_calls: a call counts too (counted_size's test of the count).
+    static an_expr_node_ptr literal_element_write(a_dynamic_init_ptr d, int depth = 0, bool with_calls = false)
     {
         if (d == nullptr || depth > 16)
         {
@@ -19225,7 +19226,7 @@ private:
         }
         if (d->kind == dik_expression)
         {
-            return first_effect(d->variant.expression, false);
+            return first_effect(d->variant.expression, with_calls);
         }
         if (d->kind != dik_constant && d->kind != dik_nonconstant_aggregate)
         {
@@ -19247,7 +19248,7 @@ private:
                 }
                 else if (x->kind == ck_dynamic_init)
                 {
-                    if (an_expr_node_ptr w {literal_element_write(x->variant.dynamic_init.ptr, depth + 1)})
+                    if (an_expr_node_ptr w {literal_element_write(x->variant.dynamic_init.ptr, depth + 1, with_calls)})
                     {
                         return w;
                     }
@@ -19259,7 +19260,7 @@ private:
     // B1' (audit round 2b): the first compound literal under the expression `e` whose initializer writes (an element of a declaration's braced list is a full
     // expression of its own, so a writing literal there is exempt from the position rule, but the order among the list's elements is open: the list rules count
     // such an element as one with a side effect).  The operands of `sizeof` are not entered (first_effect's rule).
-    static an_expr_node_ptr literal_write_under(an_expr_node_ptr e, int depth = 0)
+    static an_expr_node_ptr literal_write_under(an_expr_node_ptr e, int depth = 0, bool with_calls = false)
     {
         if (e == nullptr || depth > 1000)
         {
@@ -19267,7 +19268,9 @@ private:
         }
         if (e->kind == enk_temp_init)
         {
-            return is_compound_temp(e) && literal_element_write(e->variant.init.dynamic_init) != nullptr ? e : nullptr;
+            return is_compound_temp(e) && literal_element_write(e->variant.init.dynamic_init, 0, with_calls) != nullptr
+                       ? e
+                       : nullptr;
         }
         if (e->kind != enk_operation)
         {
@@ -19275,7 +19278,7 @@ private:
         }
         for (an_expr_node_ptr o {e->variant.operation.operands}; o != nullptr; o = o->next)
         {
-            if (an_expr_node_ptr w {literal_write_under(o, depth + 1)})
+            if (an_expr_node_ptr w {literal_write_under(o, depth + 1, with_calls)})
             {
                 return w;
             }
@@ -22424,7 +22427,9 @@ private:
                 "a counted allocation of this element type (`bool`, an enumeration, a wide character type, a floating-point type, a union: M8, decision 0065 item 1); the element type is `short`, `int`, `long`, `long long` or an unsigned form");
         }
         // The count is read twice (the product's rows, the view's argument): both reads must give one value.
-        if (first_effect(mo[0U]) != nullptr)
+        // first_effect follows only operations; a compound literal in the count, `(int){n++}` or `(int){bump(&c)}`, is an enk_temp_init node whose initializer
+        // writes or calls: literal_write_under finds it (with_calls: a call in a literal element counts here, unlike in the lists' rule)
+        if (first_effect(mo[0U]) != nullptr || literal_write_under(mo[0U], 0, true) != nullptr)
         {
             return refuse(
                 "a count with a side effect or a call (it is read twice, once by the size and once by the block's length): assign it to a local first (decision 0065 item 1)");

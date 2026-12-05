@@ -21,6 +21,14 @@
   audit A2). Commit 5: accepted for item 13 as narrowed (D2: no rule built; the counter form needs none) and for item
   14's `cerastes_old(a[k])` under a binder in a loop invariant as decided and amended (D3; audits A4 and A4r); the
   rest of items 13 and 14 stays rejected with M8 as its home (item 1's amendment).**
+  **Session 5 (2026-12-05), the row's close: accepted for items 16 to 19 as narrowed by item 1's amendment (Part H1:
+  `(T *)malloc(n * sizeof(T))` for the eight standard integer types, `free` of the whole block, loops over it, in one
+  function; the "Decided before the code (session 5 ...)" paragraph and its two "As built (session 5 ...)" paragraphs;
+  audit round H1 and its re-read H1r) and for item 25 as far as H1 goes (the lint-owner lane's exact admissions). Item
+  18 is accepted as re-argued for n slots (the `len == 1` owner rows). Question 453 is moot (`calloc` is M8); question
+  454 was decided by spike S53 (per type). **Every item not accepted above is rejected with its home in item 1's table
+  and amendment (M8 unless the table names M4.5f1, M4.6 or M4.8); its text stays as the design for that home. The row
+  M4.5e2 is closed.**
   Written on 2026-12-02 by the orchestrator of M4.5e2's first execution session, before any code
   (invariant 6), from the rule text in section 7 of the approved plan
   `.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md` (the owner, question 444: "Plan carries it"). It is
@@ -1007,6 +1015,19 @@ Viper and map byte for byte (8,188 files against session 4's final regeneration)
 (`scripts/rejections.py`); the five size pins keep their category and line, with texts naming M8. Spike S53's
 programs, the design notes, the S53 report and audit round H1 (no blocking finding; four should-fix items, taken in the
 next commit) are in `internal/pending/m4.5e2/s5/`.
+
+**As built (session 5, the audit's fix batch; audit round H1).** (1) The loop place's disjointness from another root's
+places reads `root != null ==> block_of(B) != block_of(root)` (only where the range place exists): a null root holds no
+place (each of its places is guarded by `root != null`), so a correct loop beside a pointer that may be null at entry
+verifies (`tests/memory/heap_array_loop_earlier_null.c` and the owning-global pair). (2) **A limit, pinned with M8 as
+its home (fail closed):** a pointer local of an array-allocated element type whose block's token the function does not
+hold at the loop's entry, and that no other place covers (a pointer into a heap structure's `int` member while the
+loop does not name the structure pointer, in a unit that allocates `int` arrays), gets no place in the loop, so its
+access is reported (`tests/memory/negative/heap_array_loop_struct_member_ptr_unit.c`); the same function verifies in a
+unit without an `int` array, and naming the structure pointer in the loop is the workaround. (3) An effect inside a
+compound literal in the count is refused by the encoder with the effectful-count text. (4) The whole-block deallocation
+view carries its own reason text ("the whole block of `T` elements, every element owned"), set by the lowering, which
+knows the unit is array-allocated; the lint requires it.
 
 **20. Heap arrays of structures.** `malloc(n * sizeof(struct S))` and `calloc(n, sizeof(struct S))` for a
 structure whose leaves are scalars and pointers: the block part quantifies each leaf over the slots, with

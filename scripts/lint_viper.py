@@ -4596,6 +4596,16 @@ def view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str
 # record 0065 item 16 accepts (not a character type, `bool`, an enumeration or a pointer).
 ARRAY_VIEW_SUFFIXES = ("short", "ushort", "int", "uint", "long", "ulong")
 ARRAY_VIEW_COUNT = "p_n__0"
+# the reason tail of the whole-block `free` view (lower.cpp, audit H1 issue 4): the element type's own name (`Type::str()`, so a C spelling) between backticks
+WHOLE_BLOCK_FREE_TAIL_RE = re.compile(r"; typed view: the whole block of `(?P<t>[^`]+)` elements, every element owned \(decision 0065 item 17\)")
+ARRAY_VIEW_TYPE_NAMES = {
+    "short": {"short", "short int", "signed short", "signed short int"},
+    "ushort": {"unsigned short", "unsigned short int", "ushort"},
+    "int": {"int", "signed int"},
+    "uint": {"unsigned int", "unsigned", "uint"},
+    "long": {"long", "long int", "signed long", "signed long int", "long long", "long long int", "signed long long", "signed long long int"},
+    "ulong": {"unsigned long", "unsigned long int", "unsigned long long", "unsigned long long int", "ulong"},
+}
 # the count's own type range, the first `requires` of the counted view: `size_t`'s (what the encoder passes: the count of a `malloc(n * sizeof(T))`, a `calloc`'s
 # `nmemb` and its conversion to `size_t`), and `int`'s (the VIR self-test cases' view, whose count is a plain `int` formal)
 ARRAY_VIEW_COUNT_RANGES = ("(0 <= p_n__0) && (p_n__0 <= 18446744073709551615)", "((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)")
@@ -4684,6 +4694,17 @@ def array_view_problem(src: Source, d: Decl, routine: str, declared: dict[str, s
                 + (f"`len(block_of(res)) == {ARRAY_VIEW_COUNT}`" if counted else "no length fact")
                 + f", then the value permission, the flag permission and the type's range under the flag, each over `[0, {hi})` with the trigger "
                   f"`loc(block_of({root}), k)`, once, and nothing else")
+    if not counted:
+        # audit H1, issue 4: the whole-block free view says what it assumes, in the lowering's exact text (the one-object text "one int (4 bytes), decision 0047" is the
+        # one-cell view's and is wrong here: the view owns every element)
+        tag = trusted_tag(src, d.line)
+        reason = tag.group("reason") if tag is not None and tag.group("reason") else ""
+        tail = WHOLE_BLOCK_FREE_TAIL_RE.search(reason)
+        if reason.count("typed view:") != 1 or tail is None or tail.end() != len(reason):
+            return ("its tag does not end with the whole-block view's own text `; typed view: the whole block of `<T>` elements, every element owned "
+                    "(decision 0065 item 17)` (the one-object text of the one-cell view, and the length-generic text of the VIR helper, are not it)")
+        if tail.group("t") not in ARRAY_VIEW_TYPE_NAMES[suffix]:
+            return f"its tag names the element type `{tail.group('t')}`, not a C spelling of an array-allocated `{suffix}`"
     return None
 
 
@@ -4725,6 +4746,10 @@ def lint_views(src: Source, decls: list[Decl], add: Callable[[int, str], None], 
         if why is not None and base in ("malloc", "free") and array_view_candidate(src, d, base):
             # record 0065 items 16 and 17 (Part H1): the views of an array-allocated type; a refusal of this family is reported with its own reason
             why = array_view_problem(src, d, base, declared, has_globals, vlibc, global_facts)
+        elif why is None and base == "free":
+            # a one-cell view (the older rule accepted it) keeps its one-object text; the whole-block view's text on it is a lie about what it assumes
+            if re.search(r"whole block|item 17|length-generic", tag.group(0)) is not None:
+                why = "its tag is the whole-block view's text (decision 0065 item 17), but the view owns one cell (`len(block_of(p)) == 1`)"
         if why is not None:
             add(d.line, f"`method {d.name}` is not the trusted typed view of decision 0047 items 2 and 4: {why}")
         elif accepted is not None:
@@ -8752,7 +8777,7 @@ def block_row_problem(kw: str, guard: str | None, q: dict[str, str], gbs: set[st
         return ("a kept flag (`old(F.d_t) ==> F.d_t`) over a block reached through a heap read has no rule yet: it needs the tie of the loaded pointer "
                 "(decision 0058 item 4, audit B1), which `lint_marked_kept_rows` reads only in the cell form")
     if q["lo"] != "0":
-        return f"the range starts at {q['lo']}, not 0 (a part of an array is M4.5e2's)"
+        return f"the range starts at {q['lo']}, not 0 (a part of an array is M8's, record 0065 item 1)"
     n = int(q["hi"])
     if bt[0] == "gb":
         if bt[1] not in arrays:
@@ -10484,6 +10509,9 @@ LOOP_AMOUNT_RE = re.compile(r"^perm\(loc\(block_of\((?P<b>" + IDENT + r")\),0\)\
 LOOP_TOKEN_RE = re.compile(r"^perm\(loc\(block_of\((?P<b>" + IDENT + r")\),-1\)\.tok\)>none$")
 LOOP_TK_NAME_RE = re.compile(r"^tk_[\w$']+$")
 LOOP_DISJOINT_RE = re.compile(rf"^(?:block_of\((?P<a>{IDENT})\)!=block_of\((?P<b>{IDENT})\)|!\(block_of\((?P<c>{IDENT})\)==block_of\((?P<d>{IDENT})\)\))$")
+# the disjointness conjunct of a place over an array-allocated block, null-safe on the other root (audit H1, issue 1; lower.cpp `loop_places`):
+# `(O != null) ==> block_of(X) != block_of(B)`, O the other root (not the place's own variable B), one of the pair
+LOOP_DISJOINT_NULLSAFE_RE = re.compile(rf"^\((?P<o>{IDENT})!=null\)==>\((?P<body>block_of\({IDENT}\)!=block_of\({IDENT}\))\)$")
 LOOP_TOKEN_INVARIANT_RE = re.compile(r"^acc\(loc\(block_of\((?P<b>" + IDENT + r")\),-1\)\.tok,[\w$']+\)$")
 
 
@@ -10555,7 +10583,27 @@ def loop_place_ghosts(src: Source, d: Decl) -> dict[str, tuple[str, str, str | N
     return out
 
 
-def loop_place_guard_problem(guard: str, b: str, loop: ViperLoop, loops: list[ViperLoop], ghosts: dict[str, tuple[str, str, str | None, int]]) -> str | None:
+LOOP_PART_BOUND_RE = re.compile(rf"^loc\((?:member\()+(?P<root>{IDENT})(?:,[0-9]+\))+,[0-9]+\)$")
+
+
+def loop_part_bounds(src: Source, d: Decl) -> dict[str, list[tuple[int, str | None]]]:
+    """{local: [(line, root)]} of every assignment of a local of the method `d`: `root` is R when the assignment is exactly `loc(member(R, i), j)` (the bound
+    snapshot of the first element of a structure's array part, R the structure pointer: a chain of members is the same), else None."""
+    out: dict[str, list[tuple[int, str | None]]] = {}
+    for n in range(d.body_line, d.end_line + 1):
+        code = src.code[n - 1]
+        for m in ASSIGNMENT_RE.finditer(code):
+            pm = LOOP_PART_BOUND_RE.match(norm_viper(_statement_rhs(code, m.end())))
+            out.setdefault(m.group("n"), []).append((n, pm.group("root") if pm is not None else None))
+        mt = re.match(rf"^\s*(?P<ts>{IDENT}(?:\s*,\s*{IDENT})+)\s*:=", code)
+        if mt is not None:
+            for t in (x.strip() for x in mt.group("ts").split(",")):
+                out.setdefault(t, []).append((n, None))
+    return out
+
+
+def loop_place_guard_problem(guard: str, b: str, loop: ViperLoop, loops: list[ViperLoop], ghosts: dict[str, tuple[str, str, str | None, int]],
+                             bounds: dict[str, list[tuple[int, str | None]]] | None = None) -> str | None:
     """Why the guard of a loop place's invariant over the block of the variable `b` is not `GT && tk [&& D...]` (see the section's text), else None."""
     gt: list[str] | None = None
     for _n, rest in loop.invariants:
@@ -10583,7 +10631,20 @@ def loop_place_guard_problem(guard: str, b: str, loop: ViperLoop, loops: list[Vi
         return (f"`{tk}` is not a token ghost of `{b}`: a `Bool` local assigned exactly once, `{tk} := perm(loc(block_of({b}), (-1)).tok) > none`, "
                 "whether the function holds the block's token at the loop's entry")
     for e in have[len(gt) + 1:]:
-        dm = LOOP_DISJOINT_RE.match(e)
+        nm = LOOP_DISJOINT_NULLSAFE_RE.match(e)
+        dm = LOOP_DISJOINT_RE.match(nm.group("body") if nm is not None else e)
+        if dm is not None and nm is not None and nm.group("o") != b and nm.group("o") not in (dm.group("a"), dm.group("b")):
+            # the pairwise guard against the ARRAY PART of a structure: `(R != null) ==> block_of(X) != block_of(T)`, R the structure pointer (the root whose null test
+            # guards the part's places) and T the part's bound, assigned from R (`T := loc(member(R, i), j)`) and from nothing else, before the loop
+            other = dm.group("b") if dm.group("a") == b else dm.group("a")
+            assigned = (bounds or {}).get(other, [])
+            if dm.group("a") == b or dm.group("b") == b:
+                if assigned and all(root == nm.group("o") and line < loop.head for line, root in assigned):
+                    continue
+        if dm is not None and nm is not None and any(root is not None for _l, root in (bounds or {}).get(nm.group("o"), [])):
+            return f"the guard conjunct `{e}` tests `{nm.group('o')}`, the bound snapshot of a structure's part, for null: the test names the root of the part"
+        if dm is not None and nm is not None and (nm.group("o") == b or nm.group("o") not in (dm.group("a"), dm.group("b"))):
+            return f"the guard conjunct `{e}` tests `{nm.group('o')}` for null, which is neither the other root of `block_of(X) != block_of({b})` nor the root of the part whose bound is X"
         if dm is None or b not in (dm.group("a"), dm.group("b"), dm.group("c"), dm.group("d")):
             return f"the guard conjunct `{e}` after the token ghost is neither `block_of(X) != block_of({b})` nor its negated equality"
     if not _ghost_before_loops(info[3], tk, loop, loops):
@@ -10626,7 +10687,7 @@ def loop_place_conjunct_problem(src: Source, d: Decl, guard: str | None, q, line
     if guard is None:
         return (f"a loop place's invariant over the whole block of `{b}` stands under the guard `({b} != null) && tk_...` (the function may hold no token of the block)"), []
     ghosts = loop_place_ghosts(src, d)
-    why = loop_place_guard_problem(guard, b, loop, loops, ghosts)
+    why = loop_place_guard_problem(guard, b, loop, loops, ghosts, loop_part_bounds(src, d))
     if why:
         return why, []
     k, _blk, extra, cons = q[:4]
