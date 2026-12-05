@@ -1,0 +1,7 @@
+# Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# Text files are checked out with LF line endings on every platform, whatever core.autocrlf says (decision 0068):
+# on Windows (MSYS2's MINGW64) the shell scripts must run under bash, and the goldens and doc examples are compared
+# byte for byte.  Git detects binary files itself and leaves them alone.
+* text=auto eol=lf
