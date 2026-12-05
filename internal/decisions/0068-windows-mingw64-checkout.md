@@ -75,7 +75,10 @@ Facts checked (2026-12-04):
    - no own text file that is LF in the index has CR in the work tree;
    - every submodule is checked out at its gitlink (`git submodule status --recursive`: no `-`, `+` or `U`).
    `check.sh`'s lint step runs it without `--worktree` on every platform. A pull request built on macOS or Linux
-   therefore fails before a Windows checkout would. `scripts/test_check_paths.py`, in `check.sh`'s self-test step,
+   therefore fails before a Windows checkout would. The rules bind the submodules too, because a Windows clone
+   checks them out. If a pin move (an upstream merge into the EDG fork, a Silicon or vlibc update) brings a path
+   that is refused, the session that moves the pin does not loosen the rule. The fix goes where the path lives (the
+   fork, invariant 5). If that is not possible, the pin waits, and the owner is asked. `scripts/test_check_paths.py`, in `check.sh`'s self-test step,
    gives each rule a passing and a refusing case, in throwaway repositories.
 
 4. **The profile.** `scripts/ci_toolchains.toml` gets a third platform, `windows`, with one profile:

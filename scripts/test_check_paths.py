@@ -4,7 +4,9 @@
 """Self-test for scripts/check_paths.py (decision 0068, item 3).
 
 Every rule has a refusing case and a passing near-miss, each in a throwaway git repository
-(on Linux every bad name except NUL and `/` can be a real file).  The script also runs as a
+(on Linux every bad name except NUL and `/` can be a real file).  The case collisions are
+entries of the index only, never files: macOS's file system, where check.sh runs this test
+too, is case-insensitive and would fold them into one file.  The script also runs as a
 subprocess, for its exit status and output format, and the real repository must pass.
 
     python3 scripts/test_check_paths.py
@@ -35,12 +37,23 @@ def run(root: Path, *args: str) -> str:
     return proc.stdout.decode(errors="replace")
 
 
-def make_repo(root: Path, files: dict, symlinks: dict = None) -> Path:
+def add_to_index(root: Path, index_only: dict) -> None:
+    """Entries of the index with no file in the work tree (the names are read from the index)."""
+    for name, content in index_only.items():
+        proc = subprocess.run(["git", "-C", str(root), "hash-object", "-w", "--stdin"], input=content.encode(),
+                              stdout=subprocess.PIPE, check=True,
+                              env={k: v for k, v in os.environ.items() if k not in cp.GIT_REDIRECTS})
+        run(root, "update-index", "--add", "--cacheinfo", "100644,%s,%s" % (proc.stdout.decode().strip(), name))
+
+
+def make_repo(root: Path, files: dict, symlinks: dict = None, index_only: dict = None) -> Path:
     root.mkdir(parents=True, exist_ok=True)
     run(root, "init", "-q")
     run(root, "config", "user.name", "t")
     run(root, "config", "user.email", "t@example.com")
     run(root, "config", "core.autocrlf", "false")
+    # an index that keeps names apart by case on macOS too
+    run(root, "config", "core.ignorecase", "false")
     for name, content in files.items():
         p = root / name
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -49,6 +62,7 @@ def make_repo(root: Path, files: dict, symlinks: dict = None) -> Path:
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         os.symlink(target, root / name)
     run(root, "add", "-A", "-f")
+    add_to_index(root, index_only or {})
     run(root, "commit", "-q", "-m", "x", "--allow-empty")
     return root
 
@@ -59,8 +73,8 @@ class Fixture(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name)
 
-    def repo(self, files, symlinks=None, name="main") -> Path:
-        return make_repo(self.base / name, files, symlinks)
+    def repo(self, files, symlinks=None, name="main", index_only=None) -> Path:
+        return make_repo(self.base / name, files, symlinks, index_only)
 
     def refused(self, root, needle, worktree=False) -> None:
         found = cp.problems(root, worktree)
@@ -69,10 +83,12 @@ class Fixture(unittest.TestCase):
     def passes(self, root, worktree=False) -> None:
         self.assertEqual(cp.problems(root, worktree), [])
 
-    def with_submodule(self, own, sub_files, sub_symlinks=None, path="sub") -> Path:
-        sub = make_repo(self.base / "subsrc", sub_files, sub_symlinks)
+    def with_submodule(self, own, sub_files, sub_symlinks=None, path="sub", own_index_only=None,
+                       sub_index_only=None) -> Path:
+        sub = make_repo(self.base / "subsrc", sub_files, sub_symlinks, sub_index_only)
         root = self.repo(own)
         run(root, "submodule", "add", "-q", str(sub), path)
+        add_to_index(root, own_index_only or {})
         run(root, "commit", "-q", "-m", "sub")
         return root
 
@@ -111,23 +127,23 @@ class Rule3(Fixture):
 
 class Rule4(Fixture):
     def test_case_twins(self):
-        self.refused(self.repo({"A.txt": "1", "a.txt": "2"}), "but for case")
+        self.refused(self.repo({}, index_only={"A.txt": "1", "a.txt": "2"}), "but for case")
 
     def test_directory_collision(self):
-        self.refused(self.repo({"Doc/a": "1", "doc/b": "2"}), "but for case")
+        self.refused(self.repo({}, index_only={"Doc/a": "1", "doc/b": "2"}), "but for case")
 
     def test_path_vs_directory(self):
-        self.refused(self.repo({"doc": "1", "Doc/b": "2"}), "but for case")
+        self.refused(self.repo({}, index_only={"doc": "1", "Doc/b": "2"}), "but for case")
 
     def test_near_miss(self):
         self.passes(self.repo({"a.txt": "1", "b.txt": "2", "doc/a": "3", "doc/b": "4"}))
 
     def test_across_submodule_boundary(self):
-        root = self.with_submodule({"SUB/x": "1"}, {"f": "1"})
+        root = self.with_submodule({"o": "1"}, {"f": "1"}, own_index_only={"SUB/x": "1"})
         self.refused(root, "but for case")
 
     def test_submodule_content_vs_own(self):
-        root = self.with_submodule({"o": "1"}, {"A": "1", "a": "2"})
+        root = self.with_submodule({"o": "1"}, {}, sub_index_only={"A": "1", "a": "2"})
         self.refused(root, "sub/A")
 
 
