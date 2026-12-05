@@ -220,7 +220,7 @@ include. The code examples on these pages are test files, which
   On Windows, a clone is meant to work in MSYS2's MINGW64 shell and in Git
   Bash: no tracked path is one that Windows refuses, text files are checked
   out with LF, and the shell scripts parse under MSYS2's bash. A CI job checks
-  this when it is dispatched (the
+  this on every pull request (the
   https://github.com/cerastes-verifier/cerastes/blob/main/internal/decisions/0068-windows-mingw64-checkout.md[Windows record]).
   cerastes itself does not build there yet.
 * *Some SDK headers do not parse.* With the macOS SDK 27.0 that was checked,

@@ -11,9 +11,10 @@
 # set up by scripts/ci.sh) and `check-linux` (decision 0031, scripts/ci-linux.sh) run one
 # job per profile, as does `check-windows` (decision 0068, stage 1: the checkout, the path
 # check and the scripts under MSYS2's bash, nothing built) per `windows` profile.  Pull
-# requests and pushes run the two references (macos-27 on xcode-27, ubuntu-26.04), the
-# nightly run adds the `nightly` profiles, and a dispatch runs those or the profiles its
-# `profiles` input names (`all` for every one).  Each setup script asserts
+# requests and pushes run the `every` profiles: the two references (macos-27 on xcode-27,
+# ubuntu-26.04) and windows-mingw64.  The nightly run adds the `nightly` profiles, and a
+# dispatch runs those or the profiles its `profiles` input names (`all` for every one).
+# Each setup script asserts
 # the majors its profile declares and records the exact builds; every test must give the
 # same outcome on every toolchain, or carry a named exclusion of that profile.
 # Docs publishing stays in docs.yml.

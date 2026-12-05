@@ -86,9 +86,11 @@ Facts checked (2026-12-04):
    - `scripts/ci_profile.py` knows the runner and its build. A `windows` profile has no compiler fields (`clang_major`,
      `gcc_major`, `build`) and no exclusions, because stage 1 compiles nothing and runs no test.
    - `matrix` prints a third list, `windows=[…]`.
-   - The cadence follows the file's own rule: a new profile starts as `dispatch`. Once the owner's first dispatch
-     (`profiles: windows-mingw64`) is green, the owner's step is to move it to `every`. It costs a few minutes, and
-     only on every event does it guard what the reported error was about.
+   - The cadence was to follow the file's own rule: a new profile starts as `dispatch` and is promoted once a run
+     is green. The owner pushed the branch as PR #42, and a pull request runs only the `every` profiles, so the job
+     was skipped there. The owner then asked to "get the CI green for this new configuration", which allowed pushing
+     to that branch. So the profile is at `every` from PR #42, and the PR's own run is its first. It costs a few
+     minutes, and only a run on every event guards what the reported error was about.
    - The references stay the two `every` profiles of macOS and Linux. The self-test's reference rule (0053 item 8)
      now reads only those two platforms. A `windows` profile carries no expectations, so it may run on every event
      without being a reference.

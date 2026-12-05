@@ -20,7 +20,8 @@
 #                 decision 0068 builds nothing and runs no test)
 #   exclusions    [[profile.exclusions]] tables: test, optional mode (c23 or c++20), reason.  An excluded test
 #                 still runs and must fail; one that passes fails the run (decision 0053 item 7).  The `every`
-#                 profiles carry none.
+#                 profiles carry none.  The macOS and Linux `every` profiles are the two references; a Windows
+#                 profile is never one (it runs no test, decision 0068 item 4).
 # The jobs assert these majors and record the exact builds (decision 0053 item 1).  A new toolchain starts as
 # `dispatch` and becomes `nightly` once a full check on it is green.  The two references (`every`) are pinned
 # in the harness self-test too: changing one is a reviewed change of both files.
@@ -162,11 +163,13 @@ build = "clang"
 
 # ---- Windows through MSYS2's MINGW64 (decision 0068) ---------------------------------------------------------
 # Stage 1: the checkout (Git for Windows refuses a path Windows cannot hold), scripts/check_paths.py --worktree and
-# every script parsed by MSYS2's bash.  Nothing is built and no test runs, so the profile names no compiler.
+# every script parsed by MSYS2's bash.  Nothing is built and no test runs, so the profile names no compiler.  At
+# `every` from PR #42 (owner, 2026-12-04: "get the CI green for this new configuration"): a few minutes, and the only
+# run that guards the checkout the contributor's clone failed on.
 [[profile]]
 name = "windows-mingw64"
 platform = "windows"
 runner = "windows-2025"
-cadence = "dispatch"
+cadence = "every"
 jobs = 4
 windows_build = 26100

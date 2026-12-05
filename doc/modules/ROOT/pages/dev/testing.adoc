@@ -248,7 +248,8 @@ does not build on Windows yet. It checks out the repository with Git for Windows
 cannot hold, so the checkout is its first check. Then `scripts/ci-mingw64.sh <profile>` runs under MSYS2's MINGW64. It
 checks the runner, checks the work tree with `scripts/check_paths.py --worktree` (every file present, LF where the
 index has LF, every submodule at its pin), and parses every shell script with MSYS2's bash. Its one profile,
-`windows-mingw64`, has no compiler fields, and starts at `dispatch` like every new profile.
+`windows-mingw64`, has no compiler fields. It runs at `every`, on every pull request and push, beside the two
+references, but it is not a reference itself: it runs no test.
 
 `scripts/check_paths.py`, in the lint step of `check.sh`, makes sure every tracked path can be checked out on every
 platform. It refuses these, the submodules' paths included:
