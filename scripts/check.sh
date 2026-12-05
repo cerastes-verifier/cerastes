@@ -62,6 +62,8 @@ shellcheck scripts/*.sh
 # the tool code keeps the owner's Boost style (decision 0051), checked with the pinned clang-format
 scripts/format.sh --check
 python3 -m py_compile scripts/*.py
+# every tracked path, the submodules' too, can be checked out on Windows and on a case-insensitive file system (decision 0068 item 3)
+python3 scripts/check_paths.py
 python3 scripts/run_tests.py --check-headers
 python3 scripts/check_doc_examples.py
 # the contracts vlibc's headers trust are the committed list (decision 0046 item 8): a pin move that changes one
@@ -90,6 +92,7 @@ python3 scripts/test_viper_mutate.py
 python3 scripts/test_mutate.py
 python3 scripts/test_vlibc_contracts.py
 python3 scripts/test_object_identity.py
+python3 scripts/test_check_paths.py
 
 step "tests"
 python3 scripts/run_tests.py --pr-base="$pr_base" ${long_flag:+"$long_flag"}

@@ -217,6 +217,10 @@ include. The code examples on these pages are test files, which
 
 * *macOS on Apple silicon and x86-64 Linux only.* `scripts/bootstrap.sh`
   refuses to run elsewhere. Linux on arm64 and Windows are not supported yet.
+  On Windows, a clone works in MSYS2's MINGW64 shell and in Git Bash, and its
+  scripts run under their bash; CI checks both (the
+  https://github.com/cerastes-verifier/cerastes/blob/main/internal/decisions/0068-windows-mingw64-checkout.md[Windows record]).
+  cerastes itself does not build there yet.
 * *Some SDK headers do not parse.* With the macOS SDK 27.0 that was checked,
   the pass:[libc++] headers that were tried parse, among them `<algorithm>`, `<string>`,
   `<vector>`, `<iostream>`, `<map>`, `<format>`, `<ranges>` and `<filesystem>`.

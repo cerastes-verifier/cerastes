@@ -98,6 +98,8 @@ Commit conventions that matter to a contributor:
 * A golden file or a trusted-contract list that changes is a change of an expectation: give the reason in the commit
   message and review the diff line by line.
 * EDG source is never edited in `third_party/edg`; changes to EDG go through the fork (xref:dev/edg.adoc[The EDG fork]).
+* Every tracked path must check out on Windows and on a case-insensitive file system, and macOS's `._*` and `.DS_Store`
+  files are never committed: `scripts/check_paths.py` refuses them (xref:dev/testing.adoc#ci[CI]).
 * Pull requests run CI's PR tier (xref:dev/testing.adoc#ci[CI]); the nightly full check covers `main`.
 
 [#style]
