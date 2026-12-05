@@ -21,6 +21,66 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5e2, session 4 (2026-12-04): Part C committed; Flips X2, Part D narrowed (D2, D3), the sorts and the Silicon mutation check committed; the lint's new gates committed; the row freeze built and PARKED; the full check GREEN (on the box); 4 of 5 sessions used
+
+**Outcome.** Sixteen commits on `m4.5e2-s3` (not pushed, not yet in `main`): Part C `75d090af`, the sorts `577b0c06`,
+the mutation check `5d5cf9f2`, Flips X2 `dfe6b7e5` and its missed twin `644e2bbc`, Part D narrowed `65208781`, the
+mutation results `20be7e65`, four lint gates `f5ed560b` `fac40df5` `a62e9a36` `04d141dd`, documents `06d20b6f`
+`82e7f3ca` `844b4c65`, the long-tier move `43a7754f` and the close-out. **No wrong program that verifies was found** in ten audit reads (A1L, A1, A3, A2, A4,
+A4r, A5, A5r, A5r2, A5r3) and the re-proofs (every existing program's Viper byte for byte at each part, the rejection
+corpus, the VIR self-test). Plan `.claude/plans/m4-5e2-remaining.md`; detail in `internal/pending/m4.5e2/s4/`.
+**The full check: green** (`CERASTES_LONG=1 scripts/check.sh` on the box, 48 jobs, about one hour, at `43a7754f`):
+19,690 passed, 0 failed, 12 skipped (the long tier ran); the VIR self-test's 4,111 cases passed. Before it: a local run
+was invalid (my `TMPDIR` inside the worktree broke four harness self-tests); a second local run (8 jobs, about five
+hours projected) found the insertion sort past Silicon's 300 s at a load of 30 (moved to `tests/long/`, `43a7754f`)
+and was stopped once the box run of the final tree was under way (the owner's instructions in the session).
+
+**Done:**
+- **Part C** (record 0065 items 7 to 10) with question 532's lint patches (A1L: no G rule loosened) and F1 by option
+  (3) (the cast form pinned, M8; A1).
+- **Flips X2** (item 11; question 499): the row for each structure-pointer leaf of a structure passed or returned by
+  value; `takes((struct H){&p[n], 0})` is reported instead of an internal error; exact inverse proof (one existing
+  program gains one row per mode); A2: no blocking finding.
+- **D2** (item 13 narrowed): no rule needed (`q == a + i` suffices); **D3** (item 14 narrowed): `cerastes_old(a[k])`
+  in a loop invariant's quantifier; A4 found the entry read framed by the loop's places (fail closed: an exit 3 and a
+  false sentence), fixed to the `requires` ranges over the formals; A4r clean. Tutorial: "Pointer arithmetic", "An
+  in-place loop"; 69 code spans that rendered `<=`, `->` as arrows fixed.
+- **The sorts** (question 462): insertion sort (71 s alone; moved to `tests/long/` after the full check, below),
+  quicksort; sortedness only.
+- **Record 0067:** classification (A3: a per-function freeze is unsafe; position key); `scripts/viper_mutate.py`; spike
+  S55 ADOPT (54.6 min projected; every scope-exit `exhale` survives); the newness gate replaced by "each added row
+  exercised" (item 16); Part C's 108 groups: 46 closed by 27 twins, 37 by reason, 25 to M4.8.
+- **Lint gates** (item 15): the freeze's re-reads found six lexical routes past the committed lint (an inhale-exhale
+  `[A, B]`, a string or annotation, a block comment, a lone `\r`, a digit glued to `inhale`, a `define` macro); each is
+  now refused. The encoder writes none of them. The freeze itself is parked (`refs/tmp/e2-s4-frz4`): the lint reads
+  text, Silicon reads tokens; the class is not closed by patching (owner question Q4).
+
+**Not done:** the freeze (parked); H1 and the merge sort (session 5); 25 Part C survivor groups (M4.8). **Deviations:** A1 beside A1L; the D2 probe before Commit 1 on its source; comment-only fixes checked mechanically,
+no Fable re-read; commit order 1, 4, 3, 2, 5, Commit 3 the tool alone (advisor); Commit 2 composed from its snapshot
+and missing one twin (fix-up); D3's three pins keep their diagnostics (only `Pins:` re-pointed); the four lint-gate
+commits and the extra Fable rounds A5r to A5r3 were unplanned; record 0067 item 10's gate replaced (advisor);
+the orchestrator ran the S1 re-time, the final regeneration and the HEAD-lint check itself; the full check ran on the
+box, not this workstation (the owner: the fastest way; never a second run for timeouts alone).
+
+**Expectation corrections:** `internal/pending/m4.5e2/s4/expect-corrections.md`. **Settled without the owner:**
+Q-s4-1 to Q-s4-13 in `internal/questions.md`. **Surprises:** Part C's landing took 36
+minutes, not 3.5 hours; a per-test survivor rate near 85 %; the lint's text scan diverges from Silicon's lexer in
+ways each re-read found anew.
+
+**Cleanup:**
+- This workstation: no container created (two older exited ones are not the session's); every process stopped; zombies
+  1 before and after (speech-dispatcher's, not the session's); disk 266 GB to 236 GB used (session 3's lanes and
+  baseline worktree, the audit worktree, 206 snapshot refs, scratch); kept: worktree `m4.5e2-s3` with
+  `build/m4.5e2/s4/final/` (session 5's baseline) and the ref `refs/tmp/e2-s4-frz4` (the parked freeze).
+- The box: container `cerastes-s4-check` (`--init`), the bundle and session 3's lanes `audit`, `edg`, `il`, `lint`,
+  `work` removed; `~/cerastes-e1e2/base` kept for session 5; zombies 0 before and after; disk 379 GB to 304 GB used.
+
+**Sessions used for M4.5e2:** 4 of 5 (estimate 5, likely 6). **Start-up reading:** about 70 KB, as planned.
+**The exact first step of the next session:** the owner merges and pushes (`internal/handoff.md` §2); then
+`M4.5e2, session 5, from H1 (.claude/plans/m4-5e2-remaining.md)` in `.claude/worktrees/m4.5e2-s3`; its first act is
+spike S53 (§3 step 1), after reading `internal/notes/m4.5e2.md`'s session-4 block (the baselines; the parked freeze
+means H1's new Viper shapes may be refused by the lint and need a lint-owner lane, record 0067 item 5).
+
 ## The re-plan of 2026-12-04 (a planning session, documents only): the consumer rule, M4.5e3 and M4.5e4 to M8, record 0067 (the lint), the session and cleanup rules, the documents cut to budget; M4.5e2 session 4 is next
 
 **What a reader needs first.** After a post-mortem of M4.5e2 session 3 (17 h 11 min; Part C built and not committed),

@@ -1,70 +1,56 @@
-# Handoff after the re-plan of 2026-12-04 — M4.5e2 session 4 is next
+# Handoff after M4.5e2 session 4 (2026-12-04) — M4.5e2 session 5 is next
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
-Everything that used to be here is in `internal/notes/` (notes per consuming session, process know-how: its
-`README.md` lists the files), `internal/questions.md` (every settled question, and §8 as it stood) and in git
-(`git show 2bd31a32:internal/handoff.md`, the 2,579-line file before this re-plan; older states are named at the top
-of `internal/questions.md`). A session adds nothing here but its own state, steps and open questions.
+Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every
+settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**The next session is M4.5e2 session 4,** an execution session, from `.claude/plans/m4-5e2-remaining.md` (§0 has the
-command and what to read). It lands Part C, builds Flips X2, applies record 0067 (the lint) and the narrowed Part D,
-and writes the sorts. The re-plan that set this up is `.claude/plans/m4-replan-2-efficiency.md`.
+**The next session is M4.5e2 session 5,** an execution session, from `.claude/plans/m4-5e2-remaining.md` §3 (H1
+narrowed, the merge sort, the row's close). Session 4's entry in `internal/status.md` says what it did.
 
 ## 1. State
 
-- **Git.** `main` holds everything through this re-plan's commit; `origin/main` is at `b6ccecaf` (record 0066's
-  commit `2bd31a32` and this re-plan are not pushed). The branch `m4.5e2-s3` was fast-forwarded to `main` by the
-  re-plan, with its working tree untouched.
-- **Part C is built, proved and audited, NOT committed.** It is the working tree of `.claude/worktrees/m4.5e2-s3`
-  (179 changed paths under `src/`, `tests/`, `doc/`, `scripts/` and `internal/encoding.md`; the list:
-  `internal/pending/m4.5e2/replan-2/wt-dirty-before.txt`) and the local ref `refs/tmp/e2-wt09` (restore commands:
-  the plan's §0). Its commit waited on two things, both settled now:
-  - question 532: the owner answered "Admit"; the three lint patch pairs are applied first in session 4;
-  - round C-f's finding F1 (fail closed: a cast form the base verified is rejected): decided by the owner's decision 4
-    as option (3), keep the code, correct the texts and pin the form (record 0065 item 10, "Decided").
-- **Built and committed** (`plan.md`'s Done table): everything through M4.5e1e2; of M4.5e2, Parts A and B (session 1)
-  and X (session 2). **The full check** was last green on `315cbae4` (session 2: 19,050 passed, 0 failed, long tier).
-  Session 4's full check covers Part C, X2, the lint, record 0066's change and this re-plan.
-- **No wrong program that verifies is known** after sessions 1 to 3's audits (Part C: three rounds and three re-reads).
-- **The Viper lint** is decided by record 0067: trust-point rules stay a gate; the row rules freeze behind a Silicon
-  mutation check if spike S55 (session 4) says so.
-- **EDG** pins `f0ed5525af` of `cerastes-verifier/edg-compiler` (record 0066). Any checkout other than `m4.5e2-s3`
-  needs once, before its first `check.sh`: `git submodule sync third_party/edg && git -C third_party/edg fetch --prune origin`.
-  An EDG pin move is pushed first (`git -C ~/Documents/compiler push cerastes-verifier cerastes`), then cerastes.
-- **vlibc** `6e41fbe`, **vlibm** `1e6982e`, the website: unchanged. vlibc's text promising `realloc`'s contract in
-  M4.5e2 is stale (`internal/notes/side-sessions.md`).
-- **This workstation** (Ubuntu 26.04 x86-64, 16 threads; `/tmp` a 15 GB tmpfs). Worktrees kept: `m4.5e2-s3`,
-  `m4.5e2-s3-local` (session 3's baseline `build/e2s3-base/`, read by session 4's proofs), `m4.5e2-audit` (removed at
-  session 4's close). Ten older worktrees and four merged branches are listed in the cleanup script below. No docker
-  container of the project runs here; no stray verifier process.
-- **The box** (`matt@clang4.cpp.al`), checked read-only on 2026-12-04: no `cerastes` container, zero zombie
-  processes, 570 GB used of 874 GB. `~/cerastes-s8/run.sh`'s `setup` starts containers WITHOUT `--init` (PID 1 is
-  `bash -c "…; sleep infinity"`), the likely source of the thousands of zombies the owner removed: whichever session
-  next uses the box adds `--init` there first. The lanes' directories under `~/cerastes-e1e2/` were not inspected.
-  Box rule (the owner, through 2026-12-06, kept until told otherwise): at most 24 jobs in all outside 21:00 to 05:00
-  UTC.
-- **M4.5e2 sessions used: 3 of 5** (re-estimated by the re-plan: 5, likely 6).
+- **Git.** The branch `m4.5e2-s3` holds session 4's sixteen commits on top of `main` (`38c070b4`): NOT PUSHED and
+  not yet in `main` (owner step 1). The worktree `.claude/worktrees/m4.5e2-s3` is clean.
+- **Built and committed in M4.5e2:** Parts A and B (session 1), X (session 2), C (session 3, committed in session 4),
+  and in session 4: Flips X2, Part D narrowed (D2 needs no rule; D3 is `cerastes_old(a[k])` in a loop invariant's
+  quantifier), the insertion sort and the quicksort, the Silicon mutation check (`scripts/viper_mutate.py`, record
+  0067 items 2, 8 to 10, 16) and six new G gates of the Viper lint (record 0067 item 15).
+- **The row freeze of record 0067 is built and PARKED, not in effect** (item 14): `refs/tmp/e2-s4-frz4` holds it
+  whole (`scripts/lint_viper.py`, `scripts/test_lint_viper.py`, `scripts/testdata/freeze/`). `check.sh` still refuses
+  on every lint finding. **For session 5:** H1's new Viper shapes may be refused by the row rules; record 0067 item 5's
+  "do not freeze" branch applies (a lint-owner lane writes the admissions) unless the owner answers Q4 otherwise.
+- **The full check:** green on the box at `43a7754f` (`CERASTES_LONG=1`, 48 jobs, about one hour): 19,690 passed,
+  0 failed, 12 skipped; the VIR self-test's 4,111 cases passed.
+- **No wrong program that verifies is known** after session 4's ten audit reads.
+- **Left for session 5:** spike S53, then H1 (record 0065 items 16 to 19 as narrowed: `malloc(n * sizeof(int))`,
+  `free` of the n-slot block, loops over it, in one function), the merge sort, and the row's close (record 0065
+  accepted for the items built, M8 for the rest; `plan.md`'s row done).
+- **Baselines for session 5** (worktree `m4.5e2-s3`): `build/m4.5e2/s4/final/regen` (8,188 entries) and
+  `build/m4.5e2/s4/final/vir` (4,111 cases) are the tree at Commit 5 (`65208781`); the later commits change only the
+  lint, tests and documents, so they are session 5's baseline for `src/`.
+- **EDG** pins `f0ed5525af` of `cerastes-verifier/edg-compiler` (record 0066), unchanged; **vlibc** `6e41fbe`,
+  **vlibm** `1e6982e` unchanged.
+- **This workstation:** worktree `m4.5e2-s3` kept (session 5 continues there). Removed: `m4.5e2-s3-local` and
+  `m4.5e2-audit`. Two older worktrees with uncommitted changes are the owner's to inspect (`m4.5e1e2c-e`, `m4.5e1e2b`).
+  The box: the lane `~/cerastes-e1e2/base` is kept (built, at `43a7754f`) for session 5's full check; no container
+  runs; the other lanes were removed.
+- **M4.5e2 sessions used: 4 of 5** (estimate 5, likely 6).
 
 ## 2. Owner steps
 
-1. **Review the re-plan's commit** (documents only: `plan.md`, this file, `internal/notes/`, `internal/questions.md`,
-   record 0067, record 0065's amendments, `.claude/plans/m4-replan-2-efficiency.md` and `m4-5e2-remaining.md`,
-   `.claude/agents/orchestrator.md` and `test-mutator.md`, `internal/status.md`). Then push `main`:
-   `git -C /home/mborland/Documents/cerastes/cerastes push origin main` (nothing new in the EDG fork).
-2. **Run the cleanup script** (about 20 GB; ten worktrees of finished sessions whose commits are in `main`, and four
-   merged branches; it never touches a worktree with uncommitted changes):
-   `bash internal/pending/m4.5e2/replan-2/cleanup.sh` (a dry run), then the same with `--run`. Two worktrees hold
-   uncommitted changes and are left for you to inspect: `m4.5e1e2c-e` (2 paths) and `m4.5e1e2b` (6,845 paths).
-3. **Start session 4** (first check that `git -C .claude/worktrees/m4.5e2-s3 rev-parse HEAD` equals `git rev-parse main`):
+1. **Review session 4's commits and push:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5e2-s3`,
+   then `git -C /home/mborland/Documents/cerastes/cerastes push origin main` (nothing new in the EDG fork).
+2. **Answer §8 if you wish** (each question has a default that session 5 takes).
+3. **Start session 5** (check first that `git -C .claude/worktrees/m4.5e2-s3 rev-parse HEAD` equals `main` after step 1):
    `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3 && claude --agent orchestrator --model opus --effort xhigh`,
-   first message `M4.5e2, session 4, from Step 0 (.claude/plans/m4-5e2-remaining.md)`.
-4. **§8 has no open question** (R1 to R3 answered on 2026-12-04).
+   first message `M4.5e2, session 5, from H1 (.claude/plans/m4-5e2-remaining.md)`.
 
 ## 3. Notes for later sessions
 
-In `internal/notes/<session>.md` (`internal/notes/README.md` has the table). Session 4 reads only the blocks its plan
-cites.
+In `internal/notes/<session>.md` (`internal/notes/README.md` has the table). Session 5 reads
+`internal/notes/m4.5e2.md`'s block "From M4.5e2 session 4" (the baselines, the HEAD-lint method, the mutation check
+at a part's end, commits from snapshots, the encoder texts that still name M4.5e2).
 
 ## 4. Rules for every session
 
@@ -78,14 +64,17 @@ cites.
 - **The ensemble:** the orchestrator (Opus at `xhigh`), the soundness-auditor (Fable at `xhigh`, a fresh instance per
   round), Sonnet agents with disjoint files (edg-backend: `src/backend`, `src/driver`, build; il-analyst: `src/vir`,
   `src/viper`, probes, spikes, one holder of `lower.cpp` at a time; test-mutator: `tests/`, the harness, and the lint
-  again after record 0067's spike; a lint-owner until then). Only the orchestrator calls the advisor. Every agent
+  and the lint (with a lint-owner lane while the row rules stay a gate: record 0067 item 5)). Only the orchestrator calls the advisor. Every agent
   writes its reports to `build/<session>/<role>-report-<n>.md` too.
 - **Questions:** the advisor first; a question that blocks a commit or a part goes to the owner the moment it blocks
   (the question dialog, a push notification first when the owner may be away); the rest at the close, each in full:
   whether it is fail closed or unsound first, the facts, every option with its consequence, a recommended default.
   Settled questions are appended to `internal/questions.md`.
 - **Tests:** on this workstation or the box, whichever is faster; the plan lists every run; `check.sh` once, after the
-  last code change; a baseline (`scripts/regen_vpr.py` and the VIR self-test) before any change to `src/`, and
+  last code change, with the default `TMPDIR`; if its only failures are new timeouts and the fix only adjusts those
+  tests' limits, run just those tests and be done, never a second full check (owner, 2026-12-04); before it, choose the fastest way to
+  run the whole suite (the box at no job cap between 21:00 and 05:00 UTC beats this workstation's default 8 jobs, about
+  5 hours) and clean up wherever it ran (owner, 2026-12-04; the recipe is the memory note `fastest-full-check`); a baseline (`scripts/regen_vpr.py` and the VIR self-test) before any change to `src/`, and
   `scripts/vprdiff.py` against it after each item.
 - **Worktrees and builds:** each session works in its own worktree (`.claude/worktrees/<session>`, submodules cloned
   with `--reference` to the main checkout's stores, then `silver` inside Silicon, then `scripts/bootstrap.sh`), never
@@ -115,10 +104,42 @@ Each session's acceptance commands are in its plan (`.claude/plans/`); the resul
 
 ## 8. Questions for the owner
 
-None open. R1 to R3 of the re-plan were answered on 2026-12-04 ("Follow recommendation for R1, R2 and R3") and are in
-`internal/questions.md`: the narrowed D2, D3 and H1 stay; BRiCk is ideas only; `CLAUDE.md` no longer imports `plan.md`.
+None blocks session 5; each has a default that session 5 takes if you do not answer. All are fail closed: none can
+make a wrong program verify.
 
-**For review only (no decision waiting):** the questions settled with the advisor in session 3 (506 to 544) and the
-items of session 3's list that the re-plan routed (its 5: narrowings 536, 539, 541, 543; its 7: older internal errors,
-now in `internal/notes/m4.8.md`; its 8: the lint's zero-form amount rule, `internal/notes/s9.md` under record 0067,
-and the pages' arrows, fixed in session 4's pages step) — all in `internal/questions.md`.
+**Q1. The lint freeze: are the `requires` rows of a method with a body gates or warnings?** (Record 0067 item 12;
+audit A3's finding 7.) Under the freeze, a row rule's finding prints as a warning (it no longer fails `check.sh`) only
+in an `ensures` or a body statement of a method with a body. A3 found that a `requires` row is assumed inside the body
+and checked only where the same file holds a call, and in a sample over half of such methods have no caller in their
+file; so a dropped `requires` row would be caught neither by Silicon nor, once frozen, by the lint. *Options:* (1,
+default) keep every `requires` finding a refusal, as built: the freeze then covers fewer rows; (2) let `requires` rows
+of a method that has a caller in its file be warnings too: more of the lint's false alarms go away, at the cost of a
+gate where no caller checks the row.
+
+**Q2. Record 0067's premise, measured.** The record froze the row rules behind a Silicon mutation check. Session 4
+measured: about 85 % of mutants survive per test (most rows a test does not target); a full run over the corpus takes
+8 to 15 hours; the "new group" bookkeeping does not converge (shapes are per program, duplicate rows shadow each
+other, twins bring new groups), so the session replaced it with "each row a part adds is shown exercised"
+(record 0067 item 16). The freeze as built is narrower than approved (positions, G helpers, `exhale` and the lexical
+gate stay refusals). *Options:* (1, default) keep the freeze and the mutation check as now; S9 stays unplanned;
+(2) plan S9 as "retire the row rules the mutation check covers"; (3) return to the lint as a full gate (no freeze).
+
+**Q4. How the row freeze lands.** The freeze is built and parked (record 0067 item 14). Its four re-reads found no G
+finding made a warning by the freeze itself, but each found another lexical route by which a Viper file the encoder
+does not write passes the lint while Silicon reads an unchecked assumption (six routes, each now refused); in three of
+the four the unfrozen lint still refused the repro through a row rule while the frozen one only warned. The lint reads
+text, Silicon reads tokens. *Options:* (1, default) build a token-level check on Silicon's own parser (the parsed
+program, not the text) before the freeze lands; planned by the next planning session (S9 or its own short session);
+session 5 keeps the lint as a gate and a lint-owner lane for H1's shapes; (2) land the parked freeze now, with the
+six gates, and keep patching routes as they are found; (3) drop the freeze.
+
+**Q3. Spike S55's threshold rests on the mutation tool's JVM flags** (`-XX:TieredStopAtLevel=1 -XX:+UseSerialGC`;
+the same verdicts on 24 mutants): 54.6 minutes projected with them, 118 without (the sampled branch). *Default:*
+accept the reading (ADOPT); the sampled branch would change only how many mutants run per part.
+
+**For review only (no decision waiting):** questions Q-s4-1 to Q-s4-13 settled in session 4
+(`internal/questions.md`, the block "M4.5e2 session 4"); the pinned false alarms that session 4 added for M8 (the cast
+form of F1; D3's entry reads owned only through a cell or a loaded pointer; a walking pointer placed only by an
+ordering), in `internal/notes/m8.md`; the six lexical routes the freeze's re-reads found and the gates that now refuse them (record 0067 item 15: the class
+stays open, Q4); `scripts/lintcmp.py` and `scripts/lint_mutate.py` still read `.vpr` files with newline translation
+(not the gate; `internal/notes/s9.md`).
