@@ -142,6 +142,8 @@ step "build/env.sh"
 [[ "$CERASTES_BUILD_CXX" == /usr/bin/clang++ ]] || want "build/env.sh has CERASTES_BUILD_CXX=$CERASTES_BUILD_CXX, expected /usr/bin/clang++ (EDG's preset)"
 [[ "$EDG_CLANG_VER_SCRAPE" =~ ^[1-9][0-9]{4,}$ ]] || want "build/env.sh has EDG_CLANG_VER_SCRAPE=$EDG_CLANG_VER_SCRAPE, not a clang version"
 [[ "$((EDG_CLANG_VER_SCRAPE / 10000))" == "$CLANG_MAJOR" ]] || want "build/env.sh has EDG_CLANG_VER_SCRAPE=$EDG_CLANG_VER_SCRAPE, expected clang $CLANG_MAJOR (${CLANG_MAJOR}0000 to ${CLANG_MAJOR}9999)"
+[[ -x "$(dirname "$CERASTES_JAVA")/javac" && -x "$(dirname "$CERASTES_JAVA")/jar" ]] || want "no javac and jar beside $CERASTES_JAVA (the pinned JDK 17 is a JDK: record 0067 item 17 builds scripts/viper_tokens with them)"
+[[ -f build/tools/viper-tokens.jar ]] || want "bootstrap did not build build/tools/viper-tokens.jar"
 
 step "toolchain report"
 {
@@ -153,6 +155,7 @@ step "toolchain report"
   printf 'sdk:     %s %s (%s)\n' "$sdk_version" "$sdk_build" "$sdk_real"
   printf 'gcc:     %s %s (sysroot %s)\n' "$gxx" "$gcc_version" "$gcc_sysroot"
   printf 'java:    %s\n' "$("$CERASTES_JAVA" -version 2>&1 | sed -n 1p)"
+  printf 'javac:   %s\n' "$("$(dirname "$CERASTES_JAVA")/javac" -version 2>&1)"
   printf 'z3:      %s\n' "$("$Z3_EXE" --version)"
   ver python3 --version
   ver bash --version

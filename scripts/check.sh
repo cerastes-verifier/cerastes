@@ -86,6 +86,7 @@ export CERASTES_REQUIRE_E2E=1
 python3 scripts/test_run_tests.py
 python3 scripts/test_walker_oracle.py
 python3 scripts/test_lint_viper.py
+python3 scripts/test_viper_tokens.py
 python3 scripts/test_lint_mutate.py
 python3 scripts/test_lintcmp.py
 python3 scripts/test_viper_mutate.py
@@ -119,6 +120,13 @@ if [[ ! "$vir_cases" =~ ^[0-9]+$ ]] || (( vir_cases < VIR_CASES_MIN )); then
 fi
 python3 scripts/run_tests.py --pr-base="$pr_base" --expect-passed "$vir_cases" build/vir-selftest
 python3 scripts/lint_viper.py build/vir-selftest/*.vpr
+
+step "token table"
+# record 0067 item 17: the allow-list of the lint's token-level check is what the regeneration and the VIR self-test write: a token the table lacks
+# or an entry nothing uses fails.  The PR tier regenerates only part of build/vpr, so only the full check runs it.
+if [[ -z "$pr_base" ]]; then
+  CERASTES_TOKEN_CORPUS=build/vpr:build/vir-selftest python3 scripts/test_viper_tokens.py AllowListTests.test_the_corpus_of_the_table
+fi
 
 step "walker oracle"
 # every walker golden agrees with an independent print of the IL (--il_display)

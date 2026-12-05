@@ -3312,9 +3312,15 @@ CHECK_SH_LONG_PR_CONFLICT = (
     "exit 1",
     "fi",
 )
+# The token table step (record 0067 item 17) runs only in the full check, because the PR tier regenerates part of
+# build/vpr: its `if` line may stand only directly before its one command.
+CHECK_SH_TOKEN_TABLE_IF = 'if [[ -z "$pr_base" ]]; then'
+CHECK_SH_TOKEN_TABLE_RUN = ('CERASTES_TOKEN_CORPUS=build/vpr:build/vir-selftest python3 scripts/test_viper_tokens.py '
+                            'AllowListTests.test_the_corpus_of_the_table')
 CHECK_SH_PR_BASE_USES = (
     CHECK_SH_PR_BASE,
     'if [[ -n "$pr_base" ]]; then',
+    CHECK_SH_TOKEN_TABLE_IF,
     "printf 'check.sh: the PR tier, against %s (decision 0016 item 14)\\n' \"$pr_base\"",
     CHECK_SH_TESTS_RUN,
     'python3 scripts/run_tests.py --pr-base="$pr_base" --expect-passed "$vir_cases" build/vir-selftest',
@@ -3417,6 +3423,10 @@ def check_sh_problems(text):
             problems.append(f"pr_base and CERASTES_CHECK_BASE only in the pinned lines: {l.strip()}")
         if "CERASTES_CHECK_BASE" in l and l != CHECK_SH_PR_BASE:
             problems.append(f"CERASTES_CHECK_BASE only in the reading of it: {l.strip()}")
+    stripped_lines = [l.strip() for l in lines if l.strip()]
+    for i, l in enumerate(stripped_lines):
+        if l == CHECK_SH_TOKEN_TABLE_IF and stripped_lines[i + 1:i + 3] != [CHECK_SH_TOKEN_TABLE_RUN, "fi"]:
+            problems.append("`if [[ -z \"$pr_base\" ]]; then` may only guard the token table step, exactly as pinned")
     if sum(1 for l in lines if "all green" in l) != 1:
         problems.append("exactly one active line may print `all green`")
     body = [l.strip() for l in lines if l.strip()]
@@ -4441,6 +4451,8 @@ CI_SH_PINNED = (
     '[[ "$CERASTES_BUILD_CXX" == /usr/bin/clang++ ]] || want "build/env.sh has CERASTES_BUILD_CXX=$CERASTES_BUILD_CXX, expected /usr/bin/clang++ (EDG\'s preset)"',
     '[[ "$EDG_CLANG_VER_SCRAPE" =~ ^[1-9][0-9]{4,}$ ]] || want "build/env.sh has EDG_CLANG_VER_SCRAPE=$EDG_CLANG_VER_SCRAPE, not a clang version"',
     '[[ "$((EDG_CLANG_VER_SCRAPE / 10000))" == "$CLANG_MAJOR" ]] || want "build/env.sh has EDG_CLANG_VER_SCRAPE=$EDG_CLANG_VER_SCRAPE, expected clang $CLANG_MAJOR (${CLANG_MAJOR}0000 to ${CLANG_MAJOR}9999)"',
+    '[[ -x "$(dirname "$CERASTES_JAVA")/javac" && -x "$(dirname "$CERASTES_JAVA")/jar" ]] || want "no javac and jar beside $CERASTES_JAVA (the pinned JDK 17 is a JDK: record 0067 item 17 builds scripts/viper_tokens with them)"',
+    '[[ -f build/tools/viper-tokens.jar ]] || want "bootstrap did not build build/tools/viper-tokens.jar"',
     # the report
     '{',
     '} | tee build/ci-toolchain.txt',
@@ -4455,10 +4467,12 @@ CI_SH_CONSTANTS = ("CLT", "MIN_FREE_GB", "PROFILE", "PLATFORM", "MACOS_MAJOR", "
 CI_SH_FUNCTIONS = ("step", "want", "ver")
 # what a reporting line may run in a `$(...)`, and what `ver` may be asked about
 CI_SH_SUBSTITUTIONS = (r'"\$CERASTES_JAVA" -version 2>&1 \| sed -n [12]p', r'"\$Z3_EXE" --version')
+# the `javac:` report line of scripts/ci.sh only (lane L, record 0067 item 17); ci-linux.sh has none
+CI_SH_JAVAC_SUBSTITUTION = r'"\$\(dirname "\$CERASTES_JAVA"\)/javac" -version 2>&1'
 CI_SH_TOOLS = ("python3", "bash", "git", "cmake", "ninja", "node", "npm")
 CI_SH_SPEC = {"pinned": CI_SH_PINNED, "constants": CI_SH_CONSTANTS, "functions": CI_SH_FUNCTIONS,
               "want": CI_SH_WANT, "or_lines": (CI_SH_GCC_INSTALL,), "env_loop": CI_SH_ENV_LOOP,
-              "exact": ("uname -a", "sw_vers", 'df -h "$ROOT"'), "substitutions": CI_SH_SUBSTITUTIONS,
+              "exact": ("uname -a", "sw_vers", 'df -h "$ROOT"'), "substitutions": CI_SH_SUBSTITUTIONS + (CI_SH_JAVAC_SUBSTITUTION,),
               "tools": CI_SH_TOOLS}
 
 # scripts/ci-linux.sh (decision 0031), pinned the same way: Ubuntu on x86-64 (OS_ID, ARCH), the rest from the profile.

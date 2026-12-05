@@ -13423,8 +13423,12 @@ def lint_directory(directory: Path, expect_viper: Callable[[], bool] | None = No
                                 f"{run_id or '?'}): a stale file, or one from a partial run")
     if not files:
         problems.append(f"{directory}: no .vpr file to lint")
+    tokens, tokens_error = token_check_files(files)
+    if tokens_error is not None:
+        problems.append(f"{directory}: {tokens_error} (record 0067 item 17)")
     for f in files:
-        problems += lint_file(f)
+        # a tool that cannot run is reported once for the directory, not once per file
+        problems += lint_file(f, tokens, tokens_error, quiet_tool_error=True)
     return problems, len(files), None, run_id
 
 
@@ -13434,14 +13438,51 @@ def read_raw(path: Path) -> str:
         return f.read()
 
 
-def lint_file(path: Path) -> list[str]:
+# Record 0067 item 17: the token-level check on Silicon's own parser, a G rule of `lint_file` (never marked), on in both lint
+# commands of check.sh; scripts/test_lint_viper.py switches it off for its many text-only cases and scripts/test_viper_tokens.py tests it.
+TOKEN_CHECK = True
+
+
+def code_view(text: str) -> list[str]:
+    """The lines the lint's rules match on (comments taken out): what the token-level check compares with Silicon's leaves."""
+    return split_source(text).code
+
+
+def token_check_files(paths: list[Path]) -> tuple[dict[str, list[str]], str | None]:
+    """(the token-level problems of each file by `str(path)`, why the tool could not run or None): a tool that cannot run is a refusal."""
+    if not TOKEN_CHECK or not paths:
+        return {}, None
+    from viper_tokens import token_check as tc  # lazy: a lint copy without the tool still imports
+
+    try:
+        return tc.check_files(paths, code_view), None
+    except tc.TokenToolError as err:
+        return {}, str(err)
+
+
+def lint_file(path: Path, tokens: dict[str, list[str]] | None = None, tokens_error: str | None = None,
+              quiet_tool_error: bool = False) -> list[str]:
+    """The problems of one file.  `tokens` and `tokens_error` are `token_check_files`' answer for a batch of files
+    (one JVM for the batch); without them the token-level check runs on this file alone.  A batch's caller reports
+    the tool's error once and passes `quiet_tool_error`."""
     mapf = path.with_name(path.name + MAP_SUFFIX)
     try:
         text = read_raw(path)
     except (OSError, UnicodeDecodeError) as err:
         return [f"{path}: cannot read ({err})"]
     map_text = read_raw(mapf) if mapf.is_file() else None
-    return lint_vpr(text, map_text, str(path), str(mapf))
+    problems = lint_vpr(text, map_text, str(path), str(mapf))
+    if TOKEN_CHECK:
+        if tokens is None and tokens_error is None:
+            tokens, tokens_error = token_check_files([path])
+        if tokens_error is not None:
+            if not quiet_tool_error:
+                problems.append(f"{path}: {tokens_error} (record 0067 item 17)")
+        elif tokens is not None and str(path) in tokens:
+            problems += tokens[str(path)]
+        else:
+            problems.append(f"{path}: no token-level result for the file (record 0067 item 17)")
+    return problems
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -13453,6 +13494,10 @@ def main(argv: list[str] | None = None) -> int:
     linted = 0
     notes: list[str] = []
     runs: list[str] = []
+    # the files named on the command line go through one JVM of the token-level check
+    tokens, tokens_error = token_check_files([p for p in paths if p.is_file() and p.suffix == ".vpr"])
+    if tokens_error is not None:
+        problems.append(f"lint_viper: {tokens_error} (record 0067 item 17)")
     for p in paths:
         if p.is_dir() or (not p.exists() and not args.paths):
             try:
@@ -13467,7 +13512,7 @@ def main(argv: list[str] | None = None) -> int:
             if run_id:
                 runs.append(run_id)
         elif p.is_file() and p.suffix == ".vpr":
-            problems += lint_file(p)
+            problems += lint_file(p, tokens, tokens_error, quiet_tool_error=True)
             linted += 1
         else:
             print(f"lint_viper: {p}: not a directory or a .vpr file", file=sys.stderr)

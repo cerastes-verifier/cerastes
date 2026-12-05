@@ -189,6 +189,43 @@ the advisor; the lint-owner's reports and the table in `internal/pending/m4.5e2/
     46 closed by 27 twins, 37 by stated reasons, 25 not triaged and listed for M4.8
     (`internal/pending/m4.5e2/s4/partc-triage.md`).
 
+17. **The token-level check** (M4.5f1 session 1, lane L; audits AL1 and AL1r clean, AL1's five should-fix items taken,
+    its item 4 only in part: see (f); supersedes item 14's "proposed next step"). The lint reads text and Silicon
+    reads tokens, so the class of lexical routes (items 14 and 15) is closed by comparing the two instead of patching
+    them. `scripts/viper_tokens/ViperTokens.java` (built into `build/tools/viper-tokens.jar` by
+    `scripts/bootstrap.sh`, JDK 17's `javac` and `jar` against the pinned `silicon.jar`; a JDK, not a JRE, is now part
+    of the pin) runs Silicon's own `FastParser` with the default plugins of `SiliconFrontend` (their `beforeParse`
+    once per JVM; macros not expanded; the text read as Silicon reads it, with `-Dfile.encoding=UTF-8`) and prints
+    every leaf of the parse tree with its position and the start of every statement, clause and member. It checks
+    itself: every character lies in one leaf or in whitespace or a comment by the grammar's own rule, and a keyword,
+    symbol or identifier leaf is what it displays. (The parser keeps only the outermost pair of `((e))` and keeps an
+    expression's parentheses outside its children, so the tool takes them from `PExp.brackets` and from the gaps.)
+    `scripts/viper_tokens/token_check.py` is a G rule of `lint_file`, on by default in both lint commands of
+    `check.sh`, never marked, with no switch; a missing jar or `java`, a tool that fails, exits nonzero, is cut or
+    times out, or a record it does not know is a refusal. It requires: (a) the file parses without error or warning
+    and the tool's own check holds; (b) on every line the characters the leaves cover equal the non-blank characters
+    of `split_source`'s code view, and the code view holds no tab; (c) no two touching leaves are both made of word
+    characters, and on every line the code view cut into tokens (a run of word characters, else the longest allowed
+    symbol) equals the leaves of the line, so no symbol run can read differently to a rule's pattern; (d) identifiers
+    and keywords match `[A-Za-z_][A-Za-z0-9_]*`, numbers `[0-9]+`; (e) every keyword and symbol leaf is in
+    `scripts/viper_tokens/allowed.txt` (37 keywords and 29 symbols, exactly the leaves of the regeneration and the VIR
+    self-test: 12,484 files, 59,238,002 leaves, with a test, run by the full check (not the PR tier) after the
+    regeneration, that fails for a token the table lacks and for an entry nothing uses) and no leaf is a string or an
+    annotation; (f) at most one statement, clause (requires, ensures, invariant, decreases) or member starts on a code
+    line (the corpus has none with two: 1,605,130 starts). **(f) is not "one thing per line"** (audit AL1r): a line
+    may still hold a statement's tail and a whole second statement, or a brace glued to a statement, with one start;
+    such text is shown in the code view, not hidden, but a row rule that reads a line as one thing could misjudge it,
+    so before the freeze lands the check also requires every start to be the first leaf of its line and each simple
+    statement and clause to end on its start line (the freeze's commit, L2, or the freeze stays parked). Item 15's
+    gates stay as defence in depth; item 15 (a), the inhale-exhale pair, is syntax and stays that gate's. Every
+    lexical repro of A5r, A5r2 and A5r3 is refused by this check alone (`scripts/test_viper_tokens.py`). Charset: the
+    tool reads UTF-8 as the lint does; the Silicon command lines of the driver and of `run_tests.py` keep the JVM
+    default, which hides nothing: (b), (d) and (e) refuse any non-ASCII character in code, and a `//` comment ends at
+    byte 0x0A in every ASCII-compatible charset. **A stale jar** (one built from an older `ViperTokens.java`) is not
+    detected by the lint itself, only by `scripts/bootstrap.sh`'s time comparison and by `check.sh` running
+    `test_viper_tokens.py` first; the freeze's commit closes this (a version record, and a file with leaves and no
+    start record refused). Added time: about one minute per lint command at 8 jobs.
+
 ## Consequences
 
 - `check.sh`'s two lint commands gate on G only; R warnings appear in their output.

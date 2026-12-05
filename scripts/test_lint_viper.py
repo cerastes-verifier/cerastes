@@ -21788,5 +21788,18 @@ class LoopPlaceTests(unittest.TestCase):
         self.assertTrue(any("a marked row over the whole block of a pointer" in p and "no amount" in p for p in probs), probs)
 
 
+_TOKEN_CHECK_WAS = lv.TOKEN_CHECK
+
+
+def setUpModule():
+    """The token-level check (record 0067 item 17) runs Silicon's parser on real files; the cases here are text fixtures through `lint_file`, `lint_directory` and `main`, which
+    the check has its own test for (scripts/test_viper_tokens.py)."""
+    lv.TOKEN_CHECK = False
+
+
+def tearDownModule():
+    lv.TOKEN_CHECK = _TOKEN_CHECK_WAS
+
+
 if __name__ == "__main__":
     unittest.main()

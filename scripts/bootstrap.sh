@@ -353,6 +353,16 @@ else
   log "silicon.jar is current (${SILICON_JAR#"$ROOT"/})"
 fi
 
+# ---- 4b. viper-tokens.jar (record 0067 item 17) ----------------------------------
+# The lint's token-level check: scripts/viper_tokens/ViperTokens.java, built with the pinned JDK 17's javac against silicon.jar.
+VT_JAR="$TOOLS/viper-tokens.jar"
+if [[ ! -f "$VT_JAR" || "$ROOT/scripts/viper_tokens/ViperTokens.java" -nt "$VT_JAR" || "$SILICON_JAR" -nt "$VT_JAR" ]]; then
+  log "javac scripts/viper_tokens (JDK 17, against silicon.jar)"
+  "$ROOT/scripts/viper_tokens/build.sh" "$SILICON_JAR" "$JAVA_HOME/bin/java" || die "viper-tokens.jar build failed"
+else
+  log "viper-tokens.jar is current (${VT_JAR#"$ROOT"/})"
+fi
+
 # ---- 5. Z3 ----------------------------------------------------------------------
 Z3_DIR="$TOOLS/$Z3_ASSET"
 Z3_EXE="$Z3_DIR/bin/z3"
