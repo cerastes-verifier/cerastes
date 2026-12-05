@@ -15,8 +15,11 @@
 //                                              lines end at "\n" only, columns count
 //                                              code points; the end is exclusive
 //   X <message>                                the tool's own check failed
-//   S <line> <col> <kind>                      a statement, a clause (requires, ensures, invariant, decreases) or a member
-//                                              (kind stmt, clause, member) starts there; blocks and `else` do not count
+//   V <sha256>                                 first line of the output: the hash of ViperTokens.java that build.sh put into the jar
+//   S <line> <col> <kind> <endline> <endcol>   a statement, a clause (requires, ensures, invariant, decreases) or a member starts there
+//                                              (kind stmt, block (`if`, `while`, `package`), clause, member; a bare block and `else` do not
+//                                              count); the end is that of the last leaf of the node, exclusive
+//   R <first> <last>                           the lines strictly between the braces of the body of a function, a predicate or an axiom
 //   Z <leaves>                                 the file ends; <leaves> leaves were printed
 // kind: kw (a keyword), sym (a symbol), id (an identifier), int (an integer literal),
 // raw (the text of a string literal or an annotation key), or other:<class>.
@@ -51,6 +54,13 @@ import viper.silver.ast.utility.DiskLoader$;
 import viper.silver.parser.FastParser;
 import viper.silver.parser.PExp;
 import viper.silver.parser.PGrouped;
+import viper.silver.parser.PAxiom;
+import viper.silver.parser.PBracedExp;
+import viper.silver.parser.PFunction;
+import viper.silver.parser.PIf;
+import viper.silver.parser.PPredicate;
+import viper.silver.parser.PWhile;
+import viper.silver.parser.PPackageWand;
 import viper.silver.parser.PIdentifier;
 import viper.silver.parser.PIntLit;
 import viper.silver.parser.PKeyword;
@@ -88,6 +98,8 @@ public final class ViperTokens
     private final FastParser parser;
     // the starts of statements, clauses and members of the file being read: {offset, kind}
     private final List<Object[]> starts = new ArrayList<>();
+    // the braces of the bodies of functions, predicates and axioms of the file being read: {offset of `{`, offset of `}`}
+    private final List<int[]> bodies = new ArrayList<>();
 
     private ViperTokens(PrintStream out)
     {
@@ -106,6 +118,7 @@ public final class ViperTokens
     {
         PrintStream out = new PrintStream(new java.io.BufferedOutputStream(System.out, 1 << 16), false, StandardCharsets.UTF_8);
         ViperTokens tool = new ViperTokens(out);
+        out.print("V\t" + sourceHash() + "\n");
         int status = 0; // a nonzero status is a failure of the tool itself, never a refusal of a file
         List<String> files = new ArrayList<>();
         for (String arg : args)
@@ -126,6 +139,19 @@ public final class ViperTokens
         }
         out.flush();
         System.exit(status);
+    }
+
+    // the SHA-256 of ViperTokens.java that scripts/viper_tokens/build.sh put into the jar: the check refuses a jar that is not the one of the source in the tree
+    private static String sourceHash()
+    {
+        try (java.io.InputStream in = ViperTokens.class.getResourceAsStream("/viper-tokens.src.sha256"))
+        {
+            return in == null ? "unknown" : new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
+        }
+        catch (java.io.IOException e)
+        {
+            return "unknown";
+        }
     }
 
     private static String esc(String s)
@@ -261,11 +287,21 @@ public final class ViperTokens
             List<Leaf> leaves = new ArrayList<>();
             Set<String> seen = new HashSet<>();
             starts.clear();
+            bodies.clear();
             // the members of this file only: an import's members have the imported file's positions
             Iterator<PMember> members = program.members().iterator();
             while (members.hasNext())
             {
                 collect(members.next(), offs, raw, leaves, seen);
+            }
+            for (Object[] st : starts)
+            {
+                int end = -1;
+                for (int k = (Integer) st[2]; k < (Integer) st[3]; ++k)
+                {
+                    end = Math.max(end, leaves.get(k).end);
+                }
+                st[4] = end;
             }
             leaves.sort(Comparator.<Leaf>comparingInt(l -> l.start).thenComparingInt(l -> l.end));
             ok &= selfCheck(raw, leaves);
@@ -282,7 +318,17 @@ public final class ViperTokens
                 if (startSeen.add((Integer) st[0]))
                 {
                     int[] a = lines.at((Integer) st[0]);
-                    out.print("S\t" + a[0] + "\t" + a[1] + "\t" + st[1] + "\n");
+                    int[] b = (Integer) st[4] >= 0 ? lines.at((Integer) st[4]) : a;
+                    out.print("S\t" + a[0] + "\t" + a[1] + "\t" + st[1] + "\t" + b[0] + "\t" + b[1] + "\n");
+                }
+            }
+            for (int[] bd : bodies)
+            {
+                int first = lines.at(bd[0])[0] + 1;
+                int last = lines.at(bd[1])[0] - 1;
+                if (first <= last)
+                {
+                    out.print("R\t" + first + "\t" + last + "\n");
                 }
             }
             out.print("Z\t" + leaves.size() + "\n");
@@ -308,6 +354,51 @@ public final class ViperTokens
 
     private void collect(PNode node, scala.collection.Seq<Object> offs, String raw, List<Leaf> leaves, Set<String> seen)
     {
+        String start = start(node);
+        Object[] rec = null;
+        if (start != null)
+        {
+            int at = offsetOf(node.pos()._1(), offs);
+            if (at >= 0)
+            {
+                // {offset, kind, first leaf index, one past the last leaf index, end offset}
+                rec = new Object[] {at, start, leaves.size(), 0, 0};
+                starts.add(rec);
+            }
+        }
+        scala.Option<?> body = null;
+        if (node instanceof PFunction)
+        {
+            body = ((PFunction) node).body();
+        }
+        else if (node instanceof PPredicate)
+        {
+            body = ((PPredicate) node).body();
+        }
+        else if (node instanceof PAxiom)
+        {
+            body = scala.Some.apply(((PAxiom) node).exp());
+        }
+        if (body != null && body.isDefined())
+        {
+            PGrouped<?, ?> g = ((PBracedExp) body.get()).e();
+            int l = offsetOf(g.l().pos()._1(), offs);
+            int r = offsetOf(g.r().pos()._1(), offs);
+            if (l >= 0 && r >= 0)
+            {
+                bodies.add(new int[] {l, r});
+            }
+        }
+        collectInner(node, offs, raw, leaves, seen);
+        if (rec != null)
+        {
+            rec[3] = leaves.size();
+        }
+    }
+
+    // the kind of start a node is: stmt (a simple statement), block (an `if` or `while`, a package with its proof script), clause or member; null for any other node
+    private static String start(PNode node)
+    {
         String start = null;
         if (node instanceof PMember || node instanceof PDomainMember)
         {
@@ -320,16 +411,13 @@ public final class ViperTokens
         else if (node instanceof PStmt && !(node instanceof PSeqn) && !(node instanceof PMacroSeqn) && !(node instanceof PElse)
                  && !(node instanceof PAnnotatedStmt))
         {
-            start = "stmt";
+            start = node instanceof PIf || node instanceof PWhile || node instanceof PPackageWand ? "block" : "stmt";
         }
-        if (start != null)
-        {
-            int at = offsetOf(node.pos()._1(), offs);
-            if (at >= 0)
-            {
-                starts.add(new Object[] {at, start});
-            }
-        }
+        return start;
+    }
+
+    private void collectInner(PNode node, scala.collection.Seq<Object> offs, String raw, List<Leaf> leaves, Set<String> seen)
+    {
         if (node instanceof PLeaf)
         {
             scala.Tuple2<Position, Position> pos = node.pos();

@@ -1,0 +1,178 @@
+36	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	18	14	internal check: well-formedness of the contract of `create_cell`
+36	postcondition.violated	internal	tests/memory/pred_swap_two_instances.c	18	14	internal check: Silicon's own check of the postcondition of `create_cell`
+37	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	19	5	internal check: well-formedness of the contract of `create_cell`
+37	postcondition.violated	internal	tests/memory/pred_swap_two_instances.c	19	5	internal check: Silicon's own check of the postcondition of `create_cell`
+43	call.precondition	internal	tests/memory/pred_swap_two_instances.c	21	41	internal check: Silicon's own check of the precondition of `malloc`
+44	assert.failed	lifetime	tests/memory/pred_swap_two_instances.c	21	41	uses the pointer after the object it points to may have ended
+46	assert.failed	lifetime	tests/memory/pred_swap_two_instances.c	22	7	uses `c` after the object it points to may have ended
+48	call.precondition	internal	tests/memory/pred_swap_two_instances.c	23	10	internal check: Silicon's own check of the precondition of `abort`
+50	assert.failed	null-dereference	tests/memory/pred_swap_two_instances.c	25	8	dereferences `c`, which may be null
+52	assert.failed	permission	tests/memory/pred_swap_two_instances.c	25	8	writes `c->x` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+55	assert.failed	permission	tests/memory/pred_swap_two_instances.c	26	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+56	assert.failed	internal	tests/memory/pred_swap_two_instances.c	26	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+57	assert.failed	permission	tests/memory/pred_swap_two_instances.c	26	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+58	assert.failed	permission	tests/memory/pred_swap_two_instances.c	26	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+59	assert.failed	internal	tests/memory/pred_swap_two_instances.c	26	25	the liveness cell of a block is at slot -2
+60	assert.failed	internal	tests/memory/pred_swap_two_instances.c	26	25	the lengths of a block
+61	assert.failed	permission	tests/memory/pred_swap_two_instances.c	26	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+62	assert.failed	uninitialized	tests/memory/pred_swap_two_instances.c	26	25	folds `cell(c)`, which needs `c->x` to have a value; it may not have one here
+63	assert.failed	internal	tests/memory/pred_swap_two_instances.c	26	25	the range of the value under its flag
+64	fold.failed	internal	tests/memory/pred_swap_two_instances.c	26	25	internal check: Viper's own fold of `cell(c)`
+65	assert.failed	lifetime	tests/memory/pred_swap_two_instances.c	27	10	uses `c` after the object it points to may have ended
+67	assert.failed	permission	tests/memory/pred_swap_two_instances.c	27	3	returns `c`, which may point outside the structures this function holds
+68	assert.failed	permission	tests/memory/pred_swap_two_instances.c	27	3	promises `cell(r)` on return, but this function does not hold it	tests/memory/pred_swap_two_instances.c:19:this is the postcondition
+69	assert.failed	permission	tests/memory/pred_swap_two_instances.c	27	3	promises `cell(r)` on return, but the pointer may be null	tests/memory/pred_swap_two_instances.c:19:this is the postcondition
+70	assert.failed	permission	tests/memory/pred_swap_two_instances.c	27	3	promises `cell(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_swap_two_instances.c:19:this is the postcondition
+71	assert.failed	internal	tests/memory/pred_swap_two_instances.c	27	3	internal check: the pointer a function returns is well-formed
+73	assert.failed	missing-return	tests/memory/pred_swap_two_instances.c	28	1	control may reach the end of `create_cell` without returning a value
+75	assert.failed	leak	tests/memory/pred_swap_two_instances.c	28	1	`create_cell` may return while it still owns an allocation that its `ensures` does not hand back
+76	assert.failed	leak	tests/memory/pred_swap_two_instances.c	28	1	`create_cell` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+81	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	30	6	internal check: well-formedness of the contract of `cell_set`
+82	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	30	6	internal check: well-formedness of the contract of `cell_set`
+83	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	31	5	internal check: well-formedness of the contract of `cell_set`
+84	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	32	5	internal check: well-formedness of the contract of `cell_set`
+84	postcondition.violated	internal	tests/memory/pred_swap_two_instances.c	32	5	internal check: Silicon's own check of the postcondition of `cell_set`
+92	assert.failed	permission	tests/memory/pred_swap_two_instances.c	34	27	unfolds `cell(c)`, which this function does not hold
+93	unfold.failed	internal	tests/memory/pred_swap_two_instances.c	34	27	internal check: Viper's own unfold of `cell(c)`
+94	assert.failed	null-dereference	tests/memory/pred_swap_two_instances.c	35	8	dereferences `c`, which may be null
+96	assert.failed	permission	tests/memory/pred_swap_two_instances.c	35	8	writes `c->x` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+99	assert.failed	permission	tests/memory/pred_swap_two_instances.c	36	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+100	assert.failed	internal	tests/memory/pred_swap_two_instances.c	36	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+101	assert.failed	permission	tests/memory/pred_swap_two_instances.c	36	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+102	assert.failed	permission	tests/memory/pred_swap_two_instances.c	36	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+103	assert.failed	internal	tests/memory/pred_swap_two_instances.c	36	25	the liveness cell of a block is at slot -2
+104	assert.failed	internal	tests/memory/pred_swap_two_instances.c	36	25	the lengths of a block
+105	assert.failed	permission	tests/memory/pred_swap_two_instances.c	36	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+106	assert.failed	uninitialized	tests/memory/pred_swap_two_instances.c	36	25	folds `cell(c)`, which needs `c->x` to have a value; it may not have one here
+107	assert.failed	internal	tests/memory/pred_swap_two_instances.c	36	25	the range of the value under its flag
+108	fold.failed	internal	tests/memory/pred_swap_two_instances.c	36	25	internal check: Viper's own fold of `cell(c)`
+109	assert.failed	permission	tests/memory/pred_swap_two_instances.c	37	1	promises `cell(c)` on return, but this function does not hold it	tests/memory/pred_swap_two_instances.c:32:this is the postcondition
+110	assert.failed	permission	tests/memory/pred_swap_two_instances.c	37	1	promises `cell(c)` on return, but the pointer may be null	tests/memory/pred_swap_two_instances.c:32:this is the postcondition
+111	assert.failed	permission	tests/memory/pred_swap_two_instances.c	37	1	promises `cell(c)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_swap_two_instances.c:32:this is the postcondition
+113	assert.failed	leak	tests/memory/pred_swap_two_instances.c	37	1	`cell_set` may return while it still owns an allocation that its `ensures` does not hand back
+114	assert.failed	leak	tests/memory/pred_swap_two_instances.c	37	1	`cell_set` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+119	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	39	6	internal check: well-formedness of the contract of `cell_dispose`
+120	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	40	5	internal check: well-formedness of the contract of `cell_dispose`
+125	assert.failed	permission	tests/memory/pred_swap_two_instances.c	42	27	unfolds `cell(c)`, which this function does not hold
+126	unfold.failed	internal	tests/memory/pred_swap_two_instances.c	42	27	internal check: Viper's own unfold of `cell(c)`
+127	assert.failed	permission	tests/memory/pred_swap_two_instances.c	43	7	passes `c`, which may point outside the structures this function holds
+128	assert.failed	internal	tests/memory/pred_swap_two_instances.c	43	7	frees `c`, which may not point to an allocation
+129	assert.failed	invalid-free	tests/memory/pred_swap_two_instances.c	43	7	frees `c`, which may already be freed or may not be an allocation (a local, a global or a member)
+130	assert.failed	invalid-free	tests/memory/pred_swap_two_instances.c	43	7	frees `c`, which may not be the start of an allocation
+131	assert.failed	internal	tests/memory/pred_swap_two_instances.c	43	7	the liveness cell of a block is at slot -2
+132	assert.failed	invalid-free	tests/memory/pred_swap_two_instances.c	43	7	frees `c` while a pointer to it may still be in use elsewhere
+133	assert.failed	internal	tests/memory/pred_swap_two_instances.c	43	7	the lengths of a block
+134	assert.failed	invalid-free	tests/memory/pred_swap_two_instances.c	43	7	frees `c` without owning all of it: `c->x` is not owned here
+135	assert.failed	internal	tests/memory/pred_swap_two_instances.c	43	7	the range of the value under its flag
+136	call.precondition	internal	tests/memory/pred_swap_two_instances.c	43	7	internal check: Silicon's own check of the precondition of `free`
+138	assert.failed	leak	tests/memory/pred_swap_two_instances.c	44	1	`cell_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+139	assert.failed	leak	tests/memory/pred_swap_two_instances.c	44	1	`cell_dispose` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+144	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	46	6	internal check: well-formedness of the contract of `cell_swap`
+145	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	46	6	internal check: well-formedness of the contract of `cell_swap`
+146	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	47	5	internal check: well-formedness of the contract of `cell_swap`
+147	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	48	5	internal check: well-formedness of the contract of `cell_swap`
+147	postcondition.violated	internal	tests/memory/pred_swap_two_instances.c	48	5	internal check: Silicon's own check of the postcondition of `cell_swap`
+157	assert.failed	permission	tests/memory/pred_swap_two_instances.c	50	28	unfolds `cell(c1)`, which this function does not hold
+158	unfold.failed	internal	tests/memory/pred_swap_two_instances.c	50	28	internal check: Viper's own unfold of `cell(c1)`
+159	assert.failed	permission	tests/memory/pred_swap_two_instances.c	51	28	unfolds `cell(c2)`, which this function does not hold
+160	unfold.failed	internal	tests/memory/pred_swap_two_instances.c	51	28	internal check: Viper's own unfold of `cell(c2)`
+161	assert.failed	null-dereference	tests/memory/pred_swap_two_instances.c	52	15	dereferences `c1`, which may be null
+162	assert.failed	permission	tests/memory/pred_swap_two_instances.c	52	15	reads `c1->x` without owning it: the object it points to may have ended, or `c1` may be one past the end of its object
+163	assert.failed	uninitialized	tests/memory/pred_swap_two_instances.c	52	15	`c1->x` may be read here before it is given a value
+165	assert.failed	null-dereference	tests/memory/pred_swap_two_instances.c	53	9	dereferences `c1`, which may be null
+166	assert.failed	null-dereference	tests/memory/pred_swap_two_instances.c	53	13	dereferences `c2`, which may be null
+167	assert.failed	permission	tests/memory/pred_swap_two_instances.c	53	13	reads `c2->x` without owning it: the object it points to may have ended, or `c2` may be one past the end of its object
+168	assert.failed	uninitialized	tests/memory/pred_swap_two_instances.c	53	13	`c2->x` may be read here before it is given a value
+170	assert.failed	permission	tests/memory/pred_swap_two_instances.c	53	9	writes `c1->x` without owning it: the object it points to may have ended, or `c1` may be one past the end of its object
+173	assert.failed	null-dereference	tests/memory/pred_swap_two_instances.c	54	9	dereferences `c2`, which may be null
+175	assert.failed	permission	tests/memory/pred_swap_two_instances.c	54	9	writes `c2->x` without owning it: the object it points to may have ended, or `c2` may be one past the end of its object
+178	assert.failed	permission	tests/memory/pred_swap_two_instances.c	55	26	folds `cell(c1)`, which needs to own the whole allocation `c1` points to, without owning it
+179	assert.failed	internal	tests/memory/pred_swap_two_instances.c	55	26	folds `cell(c1)`, which needs to own the whole allocation `c1` points to, without owning it
+180	assert.failed	permission	tests/memory/pred_swap_two_instances.c	55	26	folds `cell(c1)`, which needs to own the whole allocation `c1` points to, without owning it
+181	assert.failed	permission	tests/memory/pred_swap_two_instances.c	55	26	folds `cell(c1)`, which needs to own the whole allocation `c1` points to, without owning it
+182	assert.failed	internal	tests/memory/pred_swap_two_instances.c	55	26	the liveness cell of a block is at slot -2
+183	assert.failed	internal	tests/memory/pred_swap_two_instances.c	55	26	the lengths of a block
+184	assert.failed	permission	tests/memory/pred_swap_two_instances.c	55	26	folds `cell(c1)`, which needs to own the whole allocation `c1` points to, without owning it
+185	assert.failed	uninitialized	tests/memory/pred_swap_two_instances.c	55	26	folds `cell(c1)`, which needs `c1->x` to have a value; it may not have one here
+186	assert.failed	internal	tests/memory/pred_swap_two_instances.c	55	26	the range of the value under its flag
+187	fold.failed	internal	tests/memory/pred_swap_two_instances.c	55	26	internal check: Viper's own fold of `cell(c1)`
+188	assert.failed	permission	tests/memory/pred_swap_two_instances.c	56	26	folds `cell(c2)`, which needs to own the whole allocation `c2` points to, without owning it
+189	assert.failed	internal	tests/memory/pred_swap_two_instances.c	56	26	folds `cell(c2)`, which needs to own the whole allocation `c2` points to, without owning it
+190	assert.failed	permission	tests/memory/pred_swap_two_instances.c	56	26	folds `cell(c2)`, which needs to own the whole allocation `c2` points to, without owning it
+191	assert.failed	permission	tests/memory/pred_swap_two_instances.c	56	26	folds `cell(c2)`, which needs to own the whole allocation `c2` points to, without owning it
+192	assert.failed	internal	tests/memory/pred_swap_two_instances.c	56	26	the liveness cell of a block is at slot -2
+193	assert.failed	internal	tests/memory/pred_swap_two_instances.c	56	26	the lengths of a block
+194	assert.failed	permission	tests/memory/pred_swap_two_instances.c	56	26	folds `cell(c2)`, which needs to own the whole allocation `c2` points to, without owning it
+195	assert.failed	uninitialized	tests/memory/pred_swap_two_instances.c	56	26	folds `cell(c2)`, which needs `c2->x` to have a value; it may not have one here
+196	assert.failed	internal	tests/memory/pred_swap_two_instances.c	56	26	the range of the value under its flag
+197	fold.failed	internal	tests/memory/pred_swap_two_instances.c	56	26	internal check: Viper's own fold of `cell(c2)`
+198	assert.failed	permission	tests/memory/pred_swap_two_instances.c	57	1	promises `cell(c1)` on return, but this function does not hold it	tests/memory/pred_swap_two_instances.c:48:this is the postcondition
+199	assert.failed	permission	tests/memory/pred_swap_two_instances.c	57	1	promises `cell(c1)` on return, but the pointer may be null	tests/memory/pred_swap_two_instances.c:48:this is the postcondition
+200	assert.failed	permission	tests/memory/pred_swap_two_instances.c	57	1	promises `cell(c1)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_swap_two_instances.c:48:this is the postcondition
+201	assert.failed	permission	tests/memory/pred_swap_two_instances.c	57	1	promises `cell(c2)` on return, but this function does not hold it	tests/memory/pred_swap_two_instances.c:48:this is the postcondition
+202	assert.failed	permission	tests/memory/pred_swap_two_instances.c	57	1	promises `cell(c2)` on return, but the pointer may be null	tests/memory/pred_swap_two_instances.c:48:this is the postcondition
+203	assert.failed	permission	tests/memory/pred_swap_two_instances.c	57	1	promises `cell(c2)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_swap_two_instances.c:48:this is the postcondition
+204	assert.failed	permission	tests/memory/pred_swap_two_instances.c	57	1	promises `cell(c1)` and `cell(c2)` on return, but they may be for the same object	tests/memory/pred_swap_two_instances.c:48:this is the postcondition
+206	assert.failed	leak	tests/memory/pred_swap_two_instances.c	57	1	`cell_swap` may return while it still owns an allocation that its `ensures` does not hand back
+207	assert.failed	leak	tests/memory/pred_swap_two_instances.c	57	1	`cell_swap` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+212	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	59	5	internal check: well-formedness of the contract of `main`
+212	postcondition.violated	internal	tests/memory/pred_swap_two_instances.c	59	5	internal check: Silicon's own check of the postcondition of `main`
+219	call.precondition	internal	tests/memory/pred_swap_two_instances.c	61	32	internal check: Silicon's own check of the precondition of `create_cell`
+220	assert.failed	lifetime	tests/memory/pred_swap_two_instances.c	61	32	uses the pointer after the object it points to may have ended
+222	call.precondition	internal	tests/memory/pred_swap_two_instances.c	62	32	internal check: Silicon's own check of the precondition of `create_cell`
+223	assert.failed	lifetime	tests/memory/pred_swap_two_instances.c	62	32	uses the pointer after the object it points to may have ended
+225	assert.failed	permission	tests/memory/pred_swap_two_instances.c	63	11	passes `c1`, which may point outside the structures this function holds
+226	assert.failed	permission	tests/memory/pred_swap_two_instances.c	63	11	calls `cell_set`, which needs `cell(c1)`, which this function does not hold
+227	assert.failed	permission	tests/memory/pred_swap_two_instances.c	63	11	calls `cell_set`, which needs `cell(c1)`, but the pointer may be null
+228	assert.failed	permission	tests/memory/pred_swap_two_instances.c	63	11	calls `cell_set`, which needs `cell(c1)`, but this function does not hold the whole liveness cell of its allocation
+229	assert.failed	lifetime	tests/memory/pred_swap_two_instances.c	63	12	uses `c1` after the object it points to may have ended
+230	call.precondition	internal	tests/memory/pred_swap_two_instances.c	63	11	internal check: Silicon's own check of the precondition of `cell_set`
+231	assert.failed	permission	tests/memory/pred_swap_two_instances.c	64	11	passes `c2`, which may point outside the structures this function holds
+232	assert.failed	permission	tests/memory/pred_swap_two_instances.c	64	11	calls `cell_set`, which needs `cell(c2)`, which this function does not hold
+233	assert.failed	permission	tests/memory/pred_swap_two_instances.c	64	11	calls `cell_set`, which needs `cell(c2)`, but the pointer may be null
+234	assert.failed	permission	tests/memory/pred_swap_two_instances.c	64	11	calls `cell_set`, which needs `cell(c2)`, but this function does not hold the whole liveness cell of its allocation
+235	assert.failed	lifetime	tests/memory/pred_swap_two_instances.c	64	12	uses `c2` after the object it points to may have ended
+236	call.precondition	internal	tests/memory/pred_swap_two_instances.c	64	11	internal check: Silicon's own check of the precondition of `cell_set`
+237	assert.failed	permission	tests/memory/pred_swap_two_instances.c	65	12	passes `c1`, which may point outside the structures this function holds
+238	assert.failed	permission	tests/memory/pred_swap_two_instances.c	65	12	passes `c2`, which may point outside the structures this function holds
+239	assert.failed	permission	tests/memory/pred_swap_two_instances.c	65	12	calls `cell_swap`, which needs `cell(c1)`, which this function does not hold
+240	assert.failed	permission	tests/memory/pred_swap_two_instances.c	65	12	calls `cell_swap`, which needs `cell(c1)`, but the pointer may be null
+241	assert.failed	permission	tests/memory/pred_swap_two_instances.c	65	12	calls `cell_swap`, which needs `cell(c1)`, but this function does not hold the whole liveness cell of its allocation
+242	assert.failed	permission	tests/memory/pred_swap_two_instances.c	65	12	calls `cell_swap`, which needs `cell(c2)`, which this function does not hold
+243	assert.failed	permission	tests/memory/pred_swap_two_instances.c	65	12	calls `cell_swap`, which needs `cell(c2)`, but the pointer may be null
+244	assert.failed	permission	tests/memory/pred_swap_two_instances.c	65	12	calls `cell_swap`, which needs `cell(c2)`, but this function does not hold the whole liveness cell of its allocation
+245	assert.failed	permission	tests/memory/pred_swap_two_instances.c	65	12	passes the same pointer for `cell(c1)` and `cell(c2)` to `cell_swap`, which needs both, but they may be the same object
+246	assert.failed	lifetime	tests/memory/pred_swap_two_instances.c	65	13	uses `c1` after the object it points to may have ended
+247	assert.failed	lifetime	tests/memory/pred_swap_two_instances.c	65	17	uses `c2` after the object it points to may have ended
+248	call.precondition	internal	tests/memory/pred_swap_two_instances.c	65	12	internal check: Silicon's own check of the precondition of `cell_swap`
+249	assert.failed	permission	tests/memory/pred_swap_two_instances.c	66	15	passes `c1`, which may point outside the structures this function holds
+250	assert.failed	permission	tests/memory/pred_swap_two_instances.c	66	15	calls `cell_dispose`, which needs `cell(c1)`, which this function does not hold
+251	assert.failed	permission	tests/memory/pred_swap_two_instances.c	66	15	calls `cell_dispose`, which needs `cell(c1)`, but the pointer may be null
+252	assert.failed	permission	tests/memory/pred_swap_two_instances.c	66	15	calls `cell_dispose`, which needs `cell(c1)`, but this function does not hold the whole liveness cell of its allocation
+253	assert.failed	lifetime	tests/memory/pred_swap_two_instances.c	66	16	uses `c1` after the object it points to may have ended
+254	call.precondition	internal	tests/memory/pred_swap_two_instances.c	66	15	internal check: Silicon's own check of the precondition of `cell_dispose`
+255	assert.failed	permission	tests/memory/pred_swap_two_instances.c	67	15	passes `c2`, which may point outside the structures this function holds
+256	assert.failed	permission	tests/memory/pred_swap_two_instances.c	67	15	calls `cell_dispose`, which needs `cell(c2)`, which this function does not hold
+257	assert.failed	permission	tests/memory/pred_swap_two_instances.c	67	15	calls `cell_dispose`, which needs `cell(c2)`, but the pointer may be null
+258	assert.failed	permission	tests/memory/pred_swap_two_instances.c	67	15	calls `cell_dispose`, which needs `cell(c2)`, but this function does not hold the whole liveness cell of its allocation
+259	assert.failed	lifetime	tests/memory/pred_swap_two_instances.c	67	16	uses `c2` after the object it points to may have ended
+260	call.precondition	internal	tests/memory/pred_swap_two_instances.c	67	15	internal check: Silicon's own check of the precondition of `cell_dispose`
+263	assert.failed	missing-return	tests/memory/pred_swap_two_instances.c	69	1	control may reach the end of `main` without returning a value
+265	assert.failed	leak	tests/memory/pred_swap_two_instances.c	69	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+266	assert.failed	leak	tests/memory/pred_swap_two_instances.c	69	1	`main` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+272	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/.claude/worktrees/m4.5f1-a1/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+272	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/.claude/worktrees/m4.5f1-a1/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+273	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/.claude/worktrees/m4.5f1-a1/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+273	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/.claude/worktrees/m4.5f1-a1/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+279	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/.claude/worktrees/m4.5f1-a1/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+279	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/.claude/worktrees/m4.5f1-a1/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+285	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/.claude/worktrees/m4.5f1-a1/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+286	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/.claude/worktrees/m4.5f1-a1/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+291	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	18	14	internal check: well-formedness of the contract of `create_cell (well-formedness)`
+299	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	30	6	internal check: well-formedness of the contract of `cell_set (well-formedness)`
+300	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	30	6	internal check: well-formedness of the contract of `cell_set (well-formedness)`
+308	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	39	6	internal check: well-formedness of the contract of `cell_dispose (well-formedness)`
+316	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	46	6	internal check: well-formedness of the contract of `cell_swap (well-formedness)`
+317	not.wellformed	internal	tests/memory/pred_swap_two_instances.c	46	6	internal check: well-formedness of the contract of `cell_swap (well-formedness)`
+325	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/.claude/worktrees/m4.5f1-a1/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+340	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/.claude/worktrees/m4.5f1-a1/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

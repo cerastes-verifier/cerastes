@@ -284,6 +284,22 @@ private:
         // the IL call nodes of a struct-returning function that a consumer takes (decision 0044 item 2): an argument, a
         // return, a copy source, a member operand, an expression statement
         std::set<an_expr_node_ptr> struct_call_ok;
+        // Record 0069 (M4.5f1): the calls that stand alone (item 4: the whole of an expression statement, of the initializer of a local whose address is not
+        // taken, of the right side of an assignment to such a local, of a `return`'s operand), the instances that are top-level conjuncts of the clause being
+        // encoded, the pointers the instances of each clause list name (`Formal` index; -1 the result), the first instance read in this contract, and in a
+        // function body the first `fold` or `unfold` and whether the body holds a loop.
+        std::set<an_expr_node_ptr> standalone_calls;
+        // ... the calls in a written form beyond item 4's letter (a comma operand, an arm of a `void` `?:`, under a `(void)` cast, a `for` step): refused, home M8
+        std::set<an_expr_node_ptr> extra_form_calls;
+        // the expression statement about to be encoded is a whole statement of its own (no comma, no `?:` arm, no `(void)` cast around it)
+        bool stmt_top {false};
+        std::set<an_expr_node_ptr> admitted_instances;
+        std::set<int> instance_args[2];
+        int instance_list {0};
+        bool instance_seen {false};
+        a_source_position first_instance {};
+        a_source_position first_fold {};
+        bool has_loop {false};
         // the hidden objects of compound literals met since the enclosing block's last statement began (decision 0044
         // item 7)
         std::vector<vir::Var*> literal_pending;
@@ -7940,6 +7956,20 @@ private:
             }
             truth_context(arg); // decision 0023 item 5: `requires(x | 4)`, a clause of `ensures`
             mark_forall_positions(arg, 0);
+            // Record 0069 item 4: an instance is a top-level `&&` conjunct of the clause (the nodes that are, and the clause list they stand in)
+            cx_.admitted_instances.clear();
+            cx_.instance_list = k == Annot::ensures ? 1 : 0;
+            {
+                std::vector<an_expr_node_ptr> conjuncts;
+                conjuncts_of(arg, conjuncts);
+                for (an_expr_node_ptr cj : conjuncts)
+                {
+                    if (is_predicate_call(cj, nullptr))
+                    {
+                        cx_.admitted_instances.insert(peel_value(cj));
+                    }
+                }
+            }
             const Expr* c {clause_bool(expr(arg), arg->position)};
             if (c == nullptr)
             {
@@ -7959,6 +7989,27 @@ private:
             }
             vir::Clause cl {c, loc_of(a->position)};
             (k == Annot::requires_ ? f->requires_ : f->ensures_).push_back(cl);
+        }
+        // Record 0069 item 4: in a contract that holds an instance every atom is an instance (an atom beside an instance on the same block gives the liveness cell
+        // twice: an infeasible state in which everything verifies, S56 (a))
+        if (cx_.instance_seen && !f->pure)
+        {
+            bool atom {false};
+            for (const vir::Clause& cl : f->requires_)
+            {
+                atom = atom || (cl.expr != nullptr && holds_atom(*cl.expr));
+            }
+            for (const vir::Clause& cl : f->ensures_)
+            {
+                atom = atom || (cl.expr != nullptr && holds_atom(*cl.expr));
+            }
+            if (atom)
+            {
+                reject(
+                    Diag::unsupported_annotation, cx_.first_instance,
+                    "an atom (`owns`, `reads`, `live`, a range or a block atom) beside an instance of a predicate in one contract (the liveness cell would be "
+                    "held twice: M4.5f2, decision 0069 item 4)");
+            }
         }
         apply_owning(r, f);
         apply_owning_globals(f);
@@ -8093,6 +8144,511 @@ private:
             }
         }
         return false;
+    }
+
+    // ---- predicates (record 0069 item 1) ------------------------------------------------------------------------------------------------------------
+    // The predicates `read_predicate` judged: whether each can be read as a resource.  Judged once, at the first position that admits an instance, a `fold` or an `unfold`.
+    std::map<a_routine_ptr, bool> predicate_read_;
+
+    // Item 1's rules on a predicate that an admitted position names: its declaration's own refusals first, unchanged (`spec_routine_clean`: markers, a structure by
+    // value, a global or `static` local in the body; reported by the run loop for every specification routine too), then each rule below once, at the predicate, with
+    // the tag `predicate`.  True when the predicate is a read predicate: one pointer parameter `p` and the body `return cerastes_owns_block(p);`.
+    bool read_predicate(a_routine_ptr r)
+    {
+        if (auto it {predicate_read_.find(r)}; it != predicate_read_.end())
+        {
+            return it->second;
+        }
+        predicate_read_[r] = false;
+        const bool ok {judge_predicate(r)};
+        predicate_read_[r] = ok;
+        return ok;
+    }
+
+    bool judge_predicate(a_routine_ptr r)
+    {
+        if (!spec_routine_clean(r))
+        {
+            return false; // today's refusals of the declaration stand, reported
+        }
+        const std::string name {rname(r)};
+        const a_source_position at {r->source_corresp.decl_position};
+        auto fail = [&](const std::string& rule)
+        {
+            reject_args(Diag::predicate, at, {name, rule});
+            return false;
+        };
+        a_statement_ptr body {verified_body(r)};
+        if (body == nullptr)
+        {
+            return fail(
+                "it has no body in a verified file of this unit (its definition is read from the unit; M6's contract manifest: M8)");
+        }
+        if (r->is_weak || r->is_weakref)
+        {
+            return fail("it is a weak function (another unit may replace its definition: M8)");
+        }
+        if (r->is_lambda_body || r->is_template_function || r->assoc_template != nullptr ||
+            r->is_prototype_instantiation)
+        {
+            return fail("it is a template, one of its instances or a lambda (M5)");
+        }
+        if (r->source_corresp.is_class_member)
+        {
+            return fail("it is a member function (M7)");
+        }
+        if (r->is_declared_constexpr || r->is_constexpr || r->is_consteval)
+        {
+            return fail(r->is_consteval ? "it is `consteval` (M7)" : "it is `constexpr` (M7)");
+        }
+        a_routine_type_supplement_ptr x {routine_supplement(r)};
+        if (x == nullptr || x->has_ellipsis || !x->prototyped)
+        {
+            return fail("it is variadic or declared without a prototype (M8)");
+        }
+        size_t params {0U};
+        a_param_type_ptr first {x->param_type_list};
+        for (a_param_type_ptr p {first}; p != nullptr; p = p->next)
+        {
+            ++params;
+        }
+        if (params != 1U)
+        {
+            return fail(
+                params == 0U
+                    ? "it has no parameter (a read predicate has exactly one pointer parameter: M8)"
+                    : "it has several parameters (a value parameter or a second pointer: M4.5f2, question 548)");
+        }
+        std::vector<a_variable_ptr> pvars;
+        if (a_scope_ptr bs {body_scope(r)})
+        {
+            for (a_variable_ptr v {bs->variant.routine.parameters}; v != nullptr; v = v->next)
+            {
+                pvars.push_back(v);
+            }
+        }
+        if (pvars.size() != 1U)
+        {
+            return fail("its parameter cannot be read (M8)");
+        }
+        VType pt;
+        {
+            // the type is judged here, so a type this version cannot hold is the predicate's refusal, not `unsupported_type`
+            Ctx saved {std::move(cx_)};
+            cx_ = Ctx();
+            cx_.suppress = true;
+            const a_type_qualifier_set quals {
+                first->qualifiers | (pvars[0]->type != nullptr ? f_get_type_qualifiers(pvars[0]->type, TRUE) : 0U)};
+            pt = signature_vtype(first->type, true, quals, true);
+            cx_ = std::move(saved);
+        }
+        if (!pt.ok)
+        {
+            return fail("its parameter has a type a contract cannot hold (M8)");
+        }
+        if (pt.restrict_q)
+        {
+            return fail("its parameter is `restrict` (cerastes does not model `restrict`: M8, decision 0064 item 19)");
+        }
+        if (!pt.t.is_ptr() || pt.t.pointee == nullptr)
+        {
+            return fail("its parameter is not a pointer (a value parameter: M4.5f2, question 548)");
+        }
+        const vir::Type& pointee {*pt.t.pointee};
+        if (pointee_qualified(first->type))
+        {
+            return fail(
+                "its parameter points to a `const` object (a read predicate owns the block, with write permission, so a fraction of an instance: M8)");
+        }
+        if (pointee.is_ptr())
+        {
+            return fail("its parameter is a pointer to a pointer (a list node or a nested object: M4.5f2)");
+        }
+        if (pointee.is_struct() && pointee.struct_type != nullptr)
+        {
+            // the forms of M8 first (an array, a structure or a marked member), then the pointer member of M4.5f2
+            for (const vir::StructMember& m : pointee.struct_type->members)
+            {
+                if (m.type.is_array() || m.type.is_struct())
+                {
+                    return fail("a block atom on a structure with " +
+                                std::string(m.type.is_array() ? "an array" : "a structure") + " member `" + m.name +
+                                "` (heap storage of such a structure: M8)");
+                }
+                if (m.owning || m.ref_to_uninit)
+                {
+                    return fail("a block atom on a structure with a marked member `" + m.name +
+                                "` (`owning` or `ref_to_uninit`: M8)");
+                }
+            }
+            for (const vir::StructMember& m : pointee.struct_type->members)
+            {
+                if (m.type.is_ptr())
+                {
+                    return fail("a block atom on a structure with a pointer member, as a list node's (member `" +
+                                m.name + "`: M4.5f2)");
+                }
+            }
+        }
+        else if (!pointee.is_bool() && !pointee.is_int())
+        {
+            return fail(
+                "its parameter points to a type that is not a `bool`, an integer, an enumeration or a structure of those (M8)");
+        }
+        // The body: exactly `return cerastes_owns_block(p);`
+        a_statement_ptr ret {nullptr};
+        for (a_statement_ptr s {body}; s != nullptr;)
+        {
+            if (s->kind == stmk_block)
+            {
+                a_statement_ptr only {s->variant.block.statements};
+                if (only != nullptr && only->next == nullptr)
+                {
+                    s = only;
+                    continue;
+                }
+                return fail(
+                    "its body is not exactly `return cerastes_owns_block(p);` (a value clause, a condition, a read of memory or another statement: M4.5f2)");
+            }
+            if (s->kind == stmk_return)
+            {
+                ret = s;
+            }
+            break;
+        }
+        if (ret == nullptr || ret->expr == nullptr || ret->variant.return_dynamic_init != nullptr)
+        {
+            return fail(
+                "its body is not exactly `return cerastes_owns_block(p);` (a value clause, a condition, a read of memory, a `static_assert` or another statement: M4.5f2)");
+        }
+        an_expr_node_ptr e {peel_value(ret->expr)};
+        if (e == nullptr || e->kind != enk_operation || e->variant.operation.kind != eok_call)
+        {
+            return fail(
+                "its body is not exactly `return cerastes_owns_block(p);` (a value clause or a condition: M4.5f2)");
+        }
+        auto ops {operands_of(e)};
+        a_routine_ptr callee {ops.empty() || ops[0U]->kind != enk_routine ? nullptr : ops[0U]->variant.routine.ptr};
+        const SpecFn sf {callee != nullptr ? spec_fn(callee) : SpecFn::none};
+        if (sf == SpecFn::owns || sf == SpecFn::reads || sf == SpecFn::live || sf == SpecFn::owns_range ||
+            sf == SpecFn::reads_range || sf == SpecFn::owns_vlibc_block || sf == SpecFn::zeroed)
+        {
+            return fail(
+                "its body is \"" + rname(callee) +
+                "\", not `cerastes_owns_block(p)` (`owns`, `reads`, `live`, a range and `cerastes_owns_vlibc_block` in a body: M8)");
+        }
+        if (callee != nullptr && marked(callee, Annot::predicate))
+        {
+            return fail("its body names the predicate \"" + rname(callee) +
+                        "\" (a nested or recursive instance: M4.5f2)");
+        }
+        if (sf != SpecFn::owns_block || ops.size() != 2U)
+        {
+            return fail(
+                "its body is not exactly `return cerastes_owns_block(p);` (a value clause, a condition or a read of memory: M4.5f2)");
+        }
+        if (place_variable(peel_place(ops[1U])) != pvars[0] || peel_place(ops[1U])->kind != enk_variable)
+        {
+            return fail("its block atom is not on its parameter (a block reached through a load or an offset: M4.5f2)");
+        }
+        return true;
+    }
+
+    // ---- instances of a read predicate (record 0069 items 2, 4 and 6) -----------------------------------------------------------------------------
+    // A call of a `predicate` in an annotation that no instance may stand in keeps today's refusal, its message naming the home of the form (item 1's precedence).
+    void reject_call_in_annotation(const a_source_position& at, const std::string& name, bool predicate = false)
+    {
+        std::string home;
+        if (predicate && cx_.forall == nullptr && !cx_.pure_body && cx_.pure_fn == nullptr)
+        {
+            if (cx_.loop_invariant)
+            {
+                home = " (an instance of the predicate in a loop invariant: M4.5f2, decision 0069 item 4)";
+            }
+            else if (cx_.loop_clause || cx_.annot == Annot::decreases)
+            {
+                home = " (a predicate in a `decreases`: M4.5f2, decision 0069 item 4)";
+            }
+            else if (cx_.check_clause)
+            {
+                home = " (an instance of the predicate in a `check`: M8, decision 0069 item 4)";
+            }
+        }
+        reject_args(Diag::call_in_annotation, at, {name, home});
+    }
+
+    // The call of a predicate that `e` is (after the front end's own wrappers), or false.
+    static bool is_predicate_call(an_expr_node_ptr e, a_routine_ptr* callee)
+    {
+        e = peel_value(e);
+        if (e == nullptr || e->kind != enk_operation || e->variant.operation.kind != eok_call)
+        {
+            return false;
+        }
+        an_expr_node_ptr c0 {e->variant.operation.operands};
+        if (c0 == nullptr || c0->kind != enk_routine || c0->variant.routine.ptr == nullptr ||
+            !marked(c0->variant.routine.ptr, Annot::predicate))
+        {
+            return false;
+        }
+        if (callee != nullptr)
+        {
+            *callee = c0->variant.routine.ptr;
+        }
+        return true;
+    }
+
+    // The operands of a top-level `&&` chain, left to right.
+    static void conjuncts_of(an_expr_node_ptr e, std::vector<an_expr_node_ptr>& out)
+    {
+        e = peel_value(e);
+        if (e != nullptr && e->kind == enk_operation && e->variant.operation.kind == eok_land)
+        {
+            const auto ops {operands_of(e)};
+            if (ops.size() == 2U)
+            {
+                conjuncts_of(ops[0U], out);
+                conjuncts_of(ops[1U], out);
+                return;
+            }
+        }
+        out.push_back(e);
+    }
+
+    // The VIR function of a read predicate (`Function::predicate`): one pointer parameter, and as its `requires` the block atom on it (record 0069 item 2).  Null when
+    // the predicate cannot be read (reported once, by read_predicate).
+    std::map<a_routine_ptr, vir::Function*> predicate_fns_;
+    vir::Function* predicate_function(a_routine_ptr r)
+    {
+        if (auto it {predicate_fns_.find(r)}; it != predicate_fns_.end())
+        {
+            return it->second;
+        }
+        predicate_fns_[r] = nullptr;
+        if (!read_predicate(r))
+        {
+            return nullptr;
+        }
+        a_routine_type_supplement_ptr x {routine_supplement(r)};
+        const a_source_position decl {r->source_corresp.decl_position};
+        const SrcLoc l {loc_of(decl)};
+        SrcLoc end {l};
+        if (a_scope_ptr sp {body_scope(r)}; sp != nullptr && sp->assoc_block != nullptr &&
+                                            sp->assoc_block->kind == stmk_block &&
+                                            sp->assoc_block->variant.block.extra_info != nullptr)
+        {
+            end = loc_of(sp->assoc_block->variant.block.extra_info->final_position);
+        }
+        vir::Function* f {prog_.add_function(rname(r), signature_vtype(return_type(r)).t, l, end)};
+        predicate_fns_[r] = f;
+        f->predicate = true;
+        a_param_type_ptr p {x->param_type_list};
+        const VType pt {signature_vtype(p->type, true, p->qualifiers, true)};
+        const int k {f->add_param(p->name != nullptr ? p->name : "", pt.t, l)};
+        f->params[static_cast<size_t>(k)].c_type_name = pt.name;
+        const_cast<vir::Var*>(f->param_var(k))->c_type_name = pt.name;
+        const Expr* formal {b_.formal(*f, k, l)};
+        b_.text(formal, f->params[static_cast<size_t>(k)].name);
+        const Expr* atom {b_.atom(vir::AtomKind::OwnsBlock, formal, -1, l)};
+        atom_pos_[atom] = decl;
+        f->requires_.push_back(vir::Clause {atom, l});
+        return f;
+    }
+
+    // Whether the contract of the function being encoded has a marked pointer: a parameter marked `owning`, `ref_to_uninit`, `must_init` or `not_invalidating`, a
+    // `restrict` parameter, or a marker on the function (its result), record 0069 item 4.
+    bool contract_has_marker(a_routine_ptr r, const vir::Function& f) const
+    {
+        for (const vir::Param& p : f.params)
+        {
+            if (p.init != vir::InitMarker::None || p.not_invalidating || p.is_restrict)
+            {
+                return true;
+            }
+        }
+        if (auto it {owning_.find(r)}; it != owning_.end() && !it->second.empty())
+        {
+            return true;
+        }
+        return has_function_marker(r);
+    }
+
+    // `P(a)` in a contract (record 0069 item 4): the instance, or null after a report.  `e` is the call node; the position rules come first, then the predicate
+    // is read (once, at the predicate), then the contract rules.
+    const Expr* predicate_use(an_expr_node_ptr e, a_routine_ptr callee, const std::vector<an_expr_node_ptr>& ops)
+    {
+        const std::string name {rname(callee)};
+        const bool ordinary {cx_.contract && !cx_.annotation && cx_.forall == nullptr && !cx_.pure_body &&
+                             cx_.pure_fn == nullptr && cx_.routine != nullptr && cx_.fn != nullptr &&
+                             cx_.annot != Annot::decreases};
+        if (!ordinary)
+        {
+            reject_call_in_annotation(e->position, name, true);
+            return nullptr;
+        }
+        auto refuse = [&](const std::string& what)
+        {
+            reject(Diag::unsupported_annotation, e->position,
+                   "an instance of the predicate \"" + name + "\" " + what + " (decision 0069 item 4)");
+            return static_cast<const Expr*>(nullptr);
+        };
+        if (cx_.admitted_instances.count(e) == 0U)
+        {
+            return refuse(
+                "under `!`, `||`, `?:`, a guard or inside another expression (an instance is a top-level `&&` conjunct of a clause: M8)");
+        }
+        if (verified_body(cx_.routine) == nullptr)
+        {
+            return refuse(
+                "in the contract of a function that has no body in a verified file of this unit (M8: M6's contract manifest)");
+        }
+        vir::Function* pf {predicate_function(callee)};
+        if (pf == nullptr)
+        {
+            return nullptr; // reported at the predicate
+        }
+        if (contract_has_marker(cx_.routine, *cx_.fn))
+        {
+            return refuse(
+                "in the contract of a function that has an `owning`, `ref_to_uninit`, `must_init`, `not_invalidating` or `restrict` pointer or result (M8)");
+        }
+        if (ops.size() != 2U)
+        {
+            return refuse("with other than one argument (M4.5f2)");
+        }
+        if (cx_.old_depth > 0)
+        {
+            return refuse("under `old` (an instance is held in the state its clause reads: M8)");
+        }
+        const Expr* arg {expr(peel_place(ops[1U]))};
+        if (arg == nullptr)
+        {
+            return nullptr;
+        }
+        int key {0};
+        if (arg->kind == Expr::Kind::Formal)
+        {
+            key = arg->index;
+        }
+        else if (arg->kind == Expr::Kind::Result && cx_.annot == Annot::ensures)
+        {
+            key = -1;
+        }
+        else
+        {
+            return refuse(
+                "over something that is not a pointer parameter or, in an `ensures`, the result (a loaded pointer or an offset: M4.5f2)");
+        }
+        if (!cx_.instance_args[cx_.instance_list].insert(key).second)
+        {
+            return refuse(
+                "over a pointer that another instance of the same list names (the liveness cell would be held twice: M8, a fraction of an instance)");
+        }
+        if (!cx_.instance_seen)
+        {
+            cx_.instance_seen = true;
+            cx_.first_instance = e->position;
+        }
+        std::string text {name + "("};
+        text += !arg->c_text.empty() ? arg->c_text : std::string("?");
+        text += ")";
+        return b_.instance(pf, arg, text, loc_of(e->position));
+    }
+
+    // The argument of a call of a function whose contract holds an instance (item 4): a constant, or a variable that no marker names and whose address is not taken.
+    bool instance_call_argument_ok(an_expr_node_ptr a)
+    {
+        a = peel_place(a);
+        if (a == nullptr)
+        {
+            return false;
+        }
+        if (a->kind == enk_constant)
+        {
+            return true;
+        }
+        if (a->kind != enk_variable || a->variant.variable.ptr == nullptr)
+        {
+            return false;
+        }
+        a_variable_ptr v {a->variant.variable.ptr};
+        if (v->address_taken)
+        {
+            return false;
+        }
+        auto it {cx_.vars.find(v)};
+        if (it == cx_.vars.end())
+        {
+            return false;
+        }
+        const vir::Var* x {it->second};
+        if (x->address_taken || x->owning || x->ref_to_uninit || cx_.uninit_marked.count(x) != 0U)
+        {
+            return false;
+        }
+        for (an_attribute_ptr at {v->source_corresp.attributes}; at != nullptr; at = at->next)
+        {
+            if (is_registered_cerastes(at) && (is_param_attribute(classify(at)) || classify(at) == Annot::uninit))
+            {
+                return false;
+            }
+        }
+        if (x->param_index >= 0 && cx_.fn != nullptr && static_cast<size_t>(x->param_index) < cx_.fn->params.size())
+        {
+            const vir::Param& p {cx_.fn->params[static_cast<size_t>(x->param_index)]};
+            if (p.init != vir::InitMarker::None || p.not_invalidating || p.is_restrict)
+            {
+                return false;
+            }
+            if (auto ow {owning_.find(cx_.routine)}; ow != owning_.end())
+            {
+                for (const OwningParam& o : ow->second)
+                {
+                    if (o.index == x->param_index)
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    // A call of a function whose contract holds an instance (item 4): the whole of an expression statement, of the initializer of a local whose address is not
+    // taken, of the right side of an assignment to such a local or of a `return`'s operand, with constants and unmarked variables as arguments.  False after a report.
+    bool instance_call_stands_alone(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops,
+                                    const std::string& name)
+    {
+        if (cx_.standalone_calls.count(e) == 0U && cx_.extra_form_calls.count(e) != 0U)
+        {
+            reject(
+                Diag::unsupported_expression, e->position,
+                "a call of \"" + name +
+                    "\", whose contract holds an instance of a predicate, as an operand of a comma, an arm of a `?:`, under a `(void)` cast or in a `for` step (record 0069 item 4 admits "
+                    "the whole of an expression statement only; no consumer needs these: M8)");
+            return false;
+        }
+        if (cx_.standalone_calls.count(e) == 0U)
+        {
+            reject(
+                Diag::unsupported_expression, e->position,
+                "a call of \"" + name +
+                    "\", whose contract holds an instance of a predicate, that is not a statement of its own (an expression statement, the initializer of a local whose "
+                    "address is not taken, the right side of an assignment to such a local or a returned value: M4.5f2, decision 0069 item 4)");
+            return false;
+        }
+        for (size_t i {1U}; i < ops.size(); ++i)
+        {
+            if (!instance_call_argument_ok(ops[i]))
+            {
+                reject(
+                    Diag::unsupported_expression, ops[i]->position.seq != 0U ? ops[i]->position : e->position,
+                    "an argument of \"" + name +
+                        "\", whose contract holds an instance of a predicate, that is not a constant or an unmarked variable whose address is not taken (M4.5f2, decision 0069 item 4)");
+                return false;
+            }
+        }
+        return true;
     }
 
     // Item 3's rules on the function, each `pure_function` at `at` with the rule it breaks.  True when the function can be read.
@@ -8736,7 +9292,7 @@ private:
         };
         if (cx_.forall != nullptr)
         {
-            reject(Diag::call_in_annotation, at, name);
+            reject_call_in_annotation(at, name);
             return nullptr;
         }
         if (cx_.old_depth > 0)
@@ -8754,7 +9310,7 @@ private:
         }
         if (!cx_.check_clause && !cx_.contract && !cx_.loop_invariant)
         {
-            reject(Diag::call_in_annotation, at, name);
+            reject_call_in_annotation(at, name);
             return nullptr;
         }
         vir::Function* f {read_pure(callee, at)};
@@ -16779,7 +17335,7 @@ private:
                 }
                 else
                 {
-                    reject(Diag::call_in_annotation, at, callee != nullptr ? rname(callee) : std::string("a function"));
+                    reject_call_in_annotation(at, callee != nullptr ? rname(callee) : std::string("a function"));
                 }
             }
             else
@@ -17876,7 +18432,11 @@ private:
             {
                 return application(e, callee, ops); // record 0062 item 4
             }
-            reject(Diag::call_in_annotation, e->position, name);
+            if (marked(callee, Annot::predicate))
+            {
+                return predicate_use(e, callee, ops); // record 0069 items 1 and 4
+            }
+            reject_call_in_annotation(e->position, name);
             return nullptr;
         }
         if (is_spec_routine(callee))
@@ -17892,6 +18452,10 @@ private:
         if (f == nullptr)
         {
             return nullptr;
+        }
+        if (vir::holds_instance(*f) && !instance_call_stands_alone(e, ops, name))
+        {
+            return nullptr; // record 0069 item 4
         }
         if (f->ret.is_struct() && cx_.struct_call_ok.count(e) == 0U)
         { // decision 0044 item 2: only a consumer that takes a struct value may call it
@@ -23258,9 +23822,85 @@ private:
         return function_of(callee, false, at);
     }
 
+    // `fold(P(p))` and `unfold(P(p))` (record 0069 item 6): the instance over a pointer variable that is no parameter's or local's marked pointer and whose address is
+    // not taken, as a `Fold` or an `Unfold`.  A function that holds a loop is refused at its first of them (encode_body).
+    void fold_statement(an_attribute_ptr a, a_statement_ptr s, Annot k, Out& out)
+    {
+        const std::string what {k == Annot::fold ? "fold" : "unfold"};
+        an_expr_node_ptr arg {nullptr};
+        int exprs {0};
+        for (const AnnotArg& g : arguments_of(a))
+        {
+            if (g.kind == AnnotArg::Kind::expression)
+            {
+                arg = g.expr;
+                ++exprs;
+            }
+        }
+        a_routine_ptr callee {nullptr};
+        if (exprs != 1 || arg == nullptr || !is_predicate_call(arg, &callee))
+        {
+            reject(Diag::unsupported_expression, a->position, "this form of \"cerastes::" + what + "\"");
+            return;
+        }
+        const std::string name {rname(callee)};
+        auto refuse = [&](const std::string& why)
+        {
+            reject(Diag::unsupported_statement, s->position,
+                   "\"cerastes::" + what + "\" of the predicate \"" + name + "\" " + why + " (decision 0069 item 6)");
+        };
+        if (cx_.fn == nullptr || cx_.fn->pure || cx_.routine == nullptr)
+        {
+            refuse("outside the body of an ordinary function");
+            return;
+        }
+        vir::Function* pf {predicate_function(callee)};
+        if (pf == nullptr)
+        {
+            return; // reported at the predicate
+        }
+        const auto ops {operands_of(peel_value(arg))};
+        if (ops.size() != 2U)
+        {
+            refuse("with other than one argument (M4.5f2)");
+            return;
+        }
+        an_expr_node_ptr av {peel_place(ops[1U])};
+        a_variable_ptr v {av != nullptr && av->kind == enk_variable ? av->variant.variable.ptr : nullptr};
+        if (v == nullptr || !instance_call_argument_ok(av))
+        {
+            refuse(
+                "over something that is not a pointer variable that no marker names and whose address is not taken (a marked or `owning` pointer: M8; a loaded pointer: M4.5f2)");
+            return;
+        }
+        const Expr* p {expr(av)};
+        if (p == nullptr)
+        {
+            return;
+        }
+        if (p->kind != Expr::Kind::Local || !p->type.is_ptr())
+        {
+            refuse("over something that is not a pointer variable (M4.5f2)");
+            return;
+        }
+        if (cx_.first_fold.seq == 0U)
+        {
+            cx_.first_fold = s->position;
+        }
+        std::string text {name + "(" + (!p->c_text.empty() ? p->c_text : std::string("?")) + ")"};
+        const Expr* inst {b_.instance(pf, p, text, loc_of(arg->position))};
+        out.push_back(k == Annot::fold ? b_.fold_stmt(inst, loc_of(s->position))
+                                       : b_.unfold_stmt(inst, loc_of(s->position)));
+    }
+
     void annotation_statement(an_attribute_ptr a, a_statement_ptr s, Out& out)
     {
         const Annot k {classify(a)};
+        if (k == Annot::fold || k == Annot::unfold)
+        {
+            fold_statement(a, s, k, out); // record 0069 item 6
+            return;
+        }
         if (k != Annot::check)
         {
             reject(Diag::unsupported_statement, s->position,
@@ -25574,6 +26214,11 @@ private:
         }
         if (d->kind == dik_expression)
         {
+            if (plain_local(v))
+            {
+                cx_.standalone_calls.insert(
+                    peel_place(d->variant.expression)); // record 0069 item 4: the initializer of a local
+            }
             initializer(v, it->second, d->variant.expression, nullptr, s->position.seq ? s->position : at, out);
         }
         else if (d->kind == dik_constant)
@@ -26038,6 +26683,33 @@ private:
     // An assignment, compound assignment or `++`/`--` whose value is used (decision 0020 item 1): an AssignE.  Its IL position is
     // kept for vir::sequence_problems (a write through a pointer is a StoreE, decision 0039 item 2).  P33: the node is directly the operand, with the left operand's type, and any conversion
     // the use needs is a generated cast around it.
+    // Record 0069 item 4: the right side of `=` that is a whole expression statement, to an automatic local (or a parameter) whose address is not taken, may be the
+    // call of a function whose contract holds an instance.  Called from the expression-statement path only: the right side of an assignment nested in an expression
+    // (`g(y = f(c), z = h(c))`, `r = (y = f(c)) + 1`), or of an assignment to a global or a `static` local, is not stand-alone.
+    // an automatic local or a parameter of the function being encoded: not `static`, not `extern`, its address not taken
+    bool plain_local(a_variable_ptr v) const
+    {
+        // a block-scope `extern int g;` re-lists the file-scope variable in the block's declarations (it enters cx_.vars), so the variable must also belong to the function
+        return v != nullptr && !v->address_taken && v->storage_class != sc_static && v->storage_class != sc_extern &&
+               v->source_corresp.enclosing_routine != nullptr && cx_.vars.count(v) != 0U;
+    }
+    // `top`: the assignment is a whole expression statement; otherwise (a comma operand, an arm, under `(void)`, a `for` step) its right side is a written form
+    // beyond item 4's letter.
+    void note_assigned_call(an_expr_operator_kind k, const std::vector<an_expr_node_ptr>& ops, bool top)
+    {
+        if (k != eok_assign || ops.size() != 2U)
+        {
+            return;
+        }
+        if (!top)
+        {
+            cx_.extra_form_calls.insert(peel_place(ops[1U]));
+        }
+        else if (ops[0U]->kind == enk_variable && plain_local(ops[0U]->variant.variable.ptr))
+        {
+            cx_.standalone_calls.insert(peel_place(ops[1U]));
+        }
+    }
     const Expr* assignment_value(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
     {
         if (cx_.contract || cx_.annotation || cx_.const_depth > 0)
@@ -26503,6 +27175,9 @@ private:
     };
     void expression_statement(an_expr_node_ptr e, const a_source_position& pos, Out& out, bool voided = false)
     {
+        bool top {
+            cx_.stmt_top}; // record 0069 item 4: set by `statement` for a whole expression statement, and by nothing else
+        cx_.stmt_top = false;
         // `(void)e;`
         while (e->kind == enk_operation && e->variant.operation.kind == eok_cast)
         {
@@ -26518,6 +27193,7 @@ private:
             }
             e = ops[0U];
             voided = true;
+            top = false; // under an explicit `(void)` cast
         }
         const RootGuard root_guard {cx_, e};
         if (an_expr_node_ptr cond = assert_condition(e))
@@ -26565,6 +27241,7 @@ private:
                 // An assignment, compound assignment or `++`/`--` at the top of an expression statement stays a VIR statement (decision
                 // 0020 item 6): code without nested effects builds the VIR it always did.
                 AssignParts a;
+                note_assigned_call(k, ops, top);
                 const AssignRes r {assignment_parts(e, ops, &a)};
                 if (r == AssignRes::rejected)
                 {
@@ -26637,6 +27314,8 @@ private:
         if (e->kind == enk_operation && e->variant.operation.kind == eok_call)
         {
             cx_.struct_call_ok.insert(e); // `f();`, `(void)f();` of a struct-returning function (decision 0044 item 5)
+            // record 0069 item 4: a statement of its own, or a written form beyond its letter (refused with the home M8)
+            (top ? cx_.standalone_calls : cx_.extra_form_calls).insert(e);
         }
         const Expr* x {expr(e)};
         if (x != nullptr)
@@ -26956,6 +27635,7 @@ private:
             allow_owner_result(
                 s->expr); // decision 0058 item 3, p4: a function that gives its result's block may return one
         }
+        cx_.standalone_calls.insert(peel_place(s->expr)); // record 0069 item 4: a returned value
         const Expr* x {expr(s->expr)};
         if (x == nullptr)
         {
@@ -28079,6 +28759,13 @@ private:
         {
             cx_.stmt_pos = s->position;
         }
+        if (s->kind == stmk_while || s->kind == stmk_for || s->kind == stmk_range_based_for ||
+            s->kind == stmk_for_each ||
+            (s->kind == stmk_end_test_while && !(s->expr != nullptr && is_zero_constant(s->expr) &&
+                                                 !names_object(s->expr)))) // `do ... while (0)` is no loop
+        {
+            cx_.has_loop = true; // record 0069 item 6: a function that folds or unfolds holds no loop
+        }
         check_attributes_statement(s, out);
         switch (s->kind)
         {
@@ -28189,6 +28876,7 @@ private:
                 init_statement(s, out);
                 return;
             case stmk_expr:
+                cx_.stmt_top = true;
                 expression_statement(s->expr, s->position, out);
                 return;
             case stmk_return:
@@ -28524,6 +29212,12 @@ private:
             verify_config().out.internal_inconsistency = true;
             reject(Diag::internal_inconsistency, r->source_corresp.decl_position,
                    "a compound literal's object that no block declared (decision 0044 item 7)");
+        }
+        if (cx_.first_fold.seq != 0U && cx_.has_loop)
+        {
+            reject(
+                Diag::unsupported_statement, cx_.first_fold,
+                "\"cerastes::fold\" or \"cerastes::unfold\" in a function that holds a loop (the loop's places would have to learn the cells an `unfold` gives: M4.5f2, decision 0069 item 6)");
         }
         f->body = b_.block(std::move(out), loc_of(r->source_corresp.decl_position), f->end_loc);
         // Only a complete function body can be judged: after a rejection a label or a declaration may be missing.

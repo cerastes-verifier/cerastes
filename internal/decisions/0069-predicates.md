@@ -211,6 +211,59 @@ the item it revised. An outcome outside its table stops the session and asks the
 | S56 (c) getters | `pg_` with `requires acc(P(c), wildcard)` and `unfolding … in` verified; `old(pg(c))`, unfold-write-fold changing the value, framing across a call on another instance, the guard form `(G ? pg(d) : 0)` and a caller of a function whose `requires` applies a getter verified; each twin one error at its row (a guard left out: Silicon's own `insufficient.permission` at the application, the backstop). **The axiomatisation warning appears** for a read under `unfolding` on a dead branch (inside or outside the unfolding), with the field read as its expression; none without a dead branch (`cell_value` prints nothing). The harness and the driver refuse it for a `pg_` name: exit 3, a false alarm | Expected; the warning recorded for audit B (0062 item 11's argument names "unfolding a predicate (e1d has none)": the trace must cover it) | 8 |
 | S56 (d) `cell_swap` | `cell_swap(c1, c2)` passes its rows from the two liveness cells; `cell_swap(c1, c1)` fails at the `a != b` row, the instance rows before it pass; without that row Silicon's own `call.precondition` (`insufficient.permission` to `P(c1)`) reports, the `internal` backstop | Expected | 4 |
 
+
+## As built (session 1, Part A: items 1 to 7 and 12)
+
+Commits 1a (A1, the plumbing) and 1 (A2 to A4, the encoder, item 12's lint rules). Audits: A1 (no blocking item,
+six should-fix items taken), A (one full round: 123 probes and the 56 pre-registered tests, no wrong program
+verified; six should-fix items taken), the scoped re-read Ar of that fix batch, and A12 on item 12's lint rules.
+- **Item 1.** The reader (`read_predicate`, `judge_predicate` in `encode.cpp`) follows the precedence paragraph; the
+  six pins of today keep their tag and line. Homes for forms §1 does not place (each fail closed): M4.5f2 a
+  pointer-to-pointer parameter, a block atom on anything but the parameter, an instance over a loaded pointer or an
+  offset; M8 a `const` pointee, no parameter, a weak or variadic predicate. `call_in_annotation`'s message gains the
+  home for a predicate (`reject_pure_predicate_call.c`'s text). `check_program` refuses a predicate `Function` that no
+  instance names, so "an unread predicate is as before" does not rest on the encoder alone (audit A1).
+- **Item 2.** `AtomCollector` skips an instance; the positions it may not take are refused by `check_program` before
+  lowering, and `instance_node` is an internal error outside a method's contract, `f__wf`, a call and a return.
+- **Item 4.** The rows stand in the order item 4 gives; an instance-only clause that lowers to `true` is skipped at
+  calls and returns, as an atom-only clause is (audit A). The stand-alone rule is the encoder's, with `check.cpp`'s
+  backstop: a call of an instance-holding function stands alone only as the whole of an expression statement (a flag
+  `statement()` sets for a whole expression statement), the initializer of, or the right side of an assignment to, an
+  automatic local or a parameter that is not `static` or `extern`, whose address is not taken, in an enclosing routine
+  (audits A and Ar), or a `return`'s operand. Admitted as the right side of an assignment, since it is one in C source
+  terms: the implicit conversion of the call's value to the local's type (`long y; y = cell_get(c);`: the value
+  conversion is checked as any call's; re-read Ar2), and the assignment that is a `for` loop's first clause (`for (y =
+  cell_get(c); …)`, evaluated once before the loop; Ar2: verifies, its twin fails). Refused with
+  `unsupported_expression` at the call, home M8 (no consumer; deviation of session 1): such a call as a comma operand,
+  as an arm of a `void` `?:`, in a `for` step, or under an explicit `(void)` cast (`(void)cell_get(c);` included; a
+  plain `cell_get(c);` discards the value). An implicit permission that is not a contract atom (a by-value structure
+  with an `owning` member, `main`'s `owning` globals) leaves the state feasible beside an instance (audit A's v5, v6),
+  and no instance can be folded over a block that has no free token.
+- **Item 6.** An `owning` parameter is refused as a `fold`/`unfold` argument and as an argument of an
+  instance-holding call (audit A1). `writes_in` of a `fold` or `unfold` is reachable only from a loop's places, which
+  the checker refuses beside them: a plain internal error, pinned by a self-test case. The loop beside a held instance
+  verifies (the first of item 6's two outcomes: `pred_loop_beside_instance.c`).
+- **Item 7.** The exemption of a one-instance leak row is printed without parentheses (`:: x == res`).
+  `held_updates` does meet an instance through an unmarked alias of an `owning` local; both outcomes are right (the
+  alias disposed: verified; not disposed: `leak`), since a stale-true owner ghost gives only a false alarm and a
+  stale-false one is caught by the two `forperm` rows (audit A).
+- **Item 12.** `lint_predicates` admits exactly the shapes above, by default deny, as G rules (audits A12, A12r): the
+  predicate's body is read as one block atom (each core line once, one block length, one length per member that holds
+  a leaf, each leaf's `acc` lines, flag and `d ==> range` exactly once, the range that of the leaf's type); a clause
+  holding an instance mixes no `==>`, `<==>`, `||` or `?:` with its `&&` chain; an instance stands in a bodied
+  method's contract only, once per contract; every name a rule captures is looked up, never trusted as text (an
+  instance's, a `perm` row's, a `fold`'s argument and a leak row's exemption term a formal, result or local of the
+  method head, never the row's bound `x`; each predicate declared in the file; no binder on a line that names `P_`;
+  numbers canonical); the head carries no `// cerastes:struct-types` witness, on either branch of the freeze (no rule
+  reads one: the body is checked as a whole; question 430's branch); `allowed.txt` gains `predicate`, `fold` and
+  `unfold` (`unfolding` with Part B).
+- **Listed limits (false alarms, fail closed):** a comparison of two pointers whose instances are held is a
+  `pointer-comparison` error (their bounds facts are inside the predicate); `cerastes_live(p)` of a folded block
+  fails; a loop body that uses an instance held outside the loop fails at its held row.
+- **Each S56-style twin fails once:** a failed row is assumed afterwards, and an assumed `perm(P(a)) >= write` with no
+  chunk held ends the path, so a twin that omits a `fold` reports the missing row, not also a `leak` (three
+  pre-registered expectations corrected after their first run, question 160).
+
 ## Consequences
 
 - A predicate that owns one allocation is a resource that moves between functions as a whole; `cell.c` ports with

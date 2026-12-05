@@ -216,6 +216,15 @@ public:
     {
         return out_;
     }
+    // an inconsistency found while printing (reported by `emit` in `Emitted::problems`)
+    void problem(std::string what)
+    {
+        problems_.push_back(std::move(what));
+    }
+    const std::vector<std::string>& problems() const
+    {
+        return problems_;
+    }
     const std::vector<MapEntry>& map() const
     {
         return map_;
@@ -225,6 +234,7 @@ private:
     std::string out_;
     int line_ {1};
     std::vector<MapEntry> map_;
+    std::vector<std::string> problems_;
 };
 
 const char* type_name(low::LType t)
@@ -323,11 +333,19 @@ void stmt(Printer& p, const low::LStmt& s, int indent)
             break;
         // record 0069 item 6: one line each, with the map entry of Silicon's own fold.failed / unfold.failed (`internal`)
         case K::Fold:
-            p.line(indent, "fold " + expr(s.expr, true), {s.check});
-            break;
         case K::Unfold:
-            p.line(indent, "unfold " + expr(s.expr, true), {s.check});
+        {
+            // the map entry of the line is Silicon's own `fold.failed` / `unfold.failed`, category `internal` (record 0069 item 6: every row of a fold is explicit, so Viper's own check
+            // is a backstop; audit A1, should-fix 4)
+            const char* id {s.kind == K::Fold ? "fold.failed" : "unfold.failed"};
+            if (s.check.viper_id != id || s.check.meta.category != "internal")
+            {
+                p.problem(std::string("the check of a `") + (s.kind == K::Fold ? "fold" : "unfold") +
+                          "` line is not `" + id + "` with category internal");
+            }
+            p.line(indent, std::string(s.kind == K::Fold ? "fold " : "unfold ") + expr(s.expr, true), {s.check});
             break;
+        }
         case K::CaseSplit:
             p.line(indent, "if (" + expr(s.expr, true) + ") { }");
             break;
@@ -595,6 +613,7 @@ Emitted emit(const low::LProgram& program, const EmitOptions& options)
     e.vpr = std::move(p.vpr());
     e.map = render_map(p.map(), &e.problems);
     e.problems.insert(e.problems.end(), function_problems.begin(), function_problems.end());
+    e.problems.insert(e.problems.end(), p.problems().begin(), p.problems().end());
     return e;
 }
 

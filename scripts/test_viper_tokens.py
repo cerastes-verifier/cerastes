@@ -238,7 +238,7 @@ class CheckTests(Case):
         self.assertTrue(any("differs from what Silicon tokenizes" in p for p in problems), problems)
 
     def test_blanks_are_not_compared(self) -> None:
-        records = ["L\t1\t1\t1\t7\tkw\tmethod", "L\t1\t12\t1\t13\tid\tm", "Z\t2"]
+        records = ["S\t1\t1\tmember\t1\t13", "L\t1\t1\t1\t7\tkw\tmethod", "L\t1\t12\t1\t13\tid\tm", "Z\t2"]
         self.assertEqual(tc.check_records("f", ["method     m"], records, tc.load_allowed()), [])
 
     def test_a_leaf_that_spans_lines_covers_each(self) -> None:
@@ -261,18 +261,18 @@ class CheckTests(Case):
         records = ["L\t1\t1\t1\t2\tsym\t:", "L\t1\t2\t1\t3\tsym\t:", "Z\t2"]
         problems = tc.check_records("f", ["::"], records, tc.load_allowed())
         self.assertTrue(any("are not Silicon's" in p for p in problems), problems)
-        apart = ["L\t1\t1\t1\t2\tsym\t:", "L\t1\t3\t1\t4\tsym\t:", "Z\t2"]
+        apart = ["S\t1\t1\tmember\t1\t4", "L\t1\t1\t1\t2\tsym\t:", "L\t1\t3\t1\t4\tsym\t:", "Z\t2"]
         self.assertEqual(tc.check_records("f", [": :"], apart, tc.load_allowed()), [])
         # `==>` that Silicon read as `==` and `>`
         records = ["L\t1\t1\t1\t3\tsym\t==", "L\t1\t3\t1\t4\tsym\t>", "Z\t2"]
         problems = tc.check_records("f", ["==>"], records, tc.load_allowed())
         self.assertTrue(any("are not Silicon's" in p for p in problems), problems)
         # the longest match: `==>` read as one token is fine
-        one = ["L\t1\t1\t1\t2\tid\ta", "L\t1\t3\t1\t6\tsym\t==>", "L\t1\t6\t1\t7\tid\tb", "Z\t3"]
+        one = ["S\t1\t1\tmember\t1\t7", "L\t1\t1\t1\t2\tid\ta", "L\t1\t3\t1\t6\tsym\t==>", "L\t1\t6\t1\t7\tid\tb", "Z\t3"]
         self.assertEqual(tc.check_records("f", ["a==>b"], one, tc.load_allowed()), [])
 
     def test_words_apart_are_fine(self) -> None:
-        records = ["L\t1\t1\t1\t2\tint\t0", "L\t1\t3\t1\t9\tkw\tassert", "Z\t2"]
+        records = ["S\t1\t1\tmember\t1\t9", "L\t1\t1\t1\t2\tint\t0", "L\t1\t3\t1\t9\tkw\tassert", "Z\t2"]
         self.assertEqual(tc.check_records("f", ["0 assert"], records, tc.load_allowed()), [])
 
     def test_a_word_beside_a_symbol_is_fine(self) -> None:
@@ -293,7 +293,7 @@ class CheckTests(Case):
     def test_the_number_rule_itself(self) -> None:
         records = ["L\t1\t1\t1\t4\tint\t\\u0661", "Z\t1"]
         problems = tc.check_records("f", ["١"], records, tc.load_allowed())
-        self.assertTrue(any("ASCII digits only" in p for p in problems), problems)
+        self.assertTrue(any("not a canonical integer" in p for p in problems), problems)
 
     # (e)
     def test_a_keyword_that_is_not_allowed_is_refused(self) -> None:
@@ -359,10 +359,10 @@ class FormTests(Case):
         self.assertClean(with_body("  assert true", "  var zz: Int", "  zz := 1"))
 
     def test_the_start_records_of_the_tool(self) -> None:
-        records = ["S\t3\t1\tstmt", "S\t3\t12\tstmt", "Z\t0"]
+        records = ["S\t3\t1\tstmt\t3\t5", "S\t3\t12\tstmt\t3\t20", "Z\t0"]
         problems = tc.check_records("f", ["", "", "x"], records, tc.load_allowed())
         self.assertTrue(any("2 statements, clauses or members start on this line" in p for p in problems), problems)
-        outside = ["S\t9\t1\tstmt", "Z\t0"]
+        outside = ["S\t9\t1\tstmt\t9\t5", "Z\t0"]
         self.assertTrue(any("starts outside the lines" in p for p in tc.check_records("f", [""], outside, tc.load_allowed())))
 
     def test_decreases_underscore_glued_to_if(self) -> None:
@@ -399,14 +399,14 @@ class FormTests(Case):
 
     def test_a_nonzero_exit_is_refused(self) -> None:
         path = self.write(GOOD)
-        script = f"import sys; print('F\\t{path}'); print('Z\\t0'); sys.exit(3)"
+        script = f"import sys; print('V\\t{tc.source_hash()}'); print('F\\t{path}'); print('Z\\t0'); sys.exit(3)"
         with mock.patch.object(tc, "tool_command", return_value=self.stub(script)), mock.patch.object(lv, "lint_vpr", return_value=[]):
             problems = lv.lint_file(path)
         self.assertTrue(any("exited with status 3" in p for p in problems), problems)
 
     def test_a_timeout_is_refused(self) -> None:
         path = self.write(GOOD)
-        with mock.patch.object(tc, "tool_command", return_value=self.stub("import time; time.sleep(60)")), \
+        with mock.patch.object(tc, "tool_command", return_value=self.stub(f"import time; print('V\\t{tc.source_hash()}', flush=True); time.sleep(60)")), \
                 mock.patch.object(tc, "TIMEOUT", 0.5), mock.patch.object(lv, "lint_vpr", return_value=[]):
             problems = lv.lint_file(path)
         self.assertTrue(any("timed out" in p for p in problems), problems)
@@ -421,12 +421,127 @@ class FormTests(Case):
             self.assertEqual(lv.lint_file(path), [])
 
 
+class OneThingPerLineTests(Case):
+    """AL1r's should-fix 1 and 2: every start is the first leaf of its line, a simple statement or clause ends its line, a line without a start is a bare brace or inside a body;
+    and a stale jar is refused."""
+
+    def test_a_brace_glued_to_a_statement(self) -> None:
+        for glued in ("if (true) {\n  r := x } r := x", "if (true) {\n  r := x\n} r := x", "{ r := x"):
+            self.assertRefused(with_body(*glued.split("\n")), "")
+
+    def test_a_statement_after_a_brace_on_the_line_of_an_if(self) -> None:
+        self.assertRefused(with_body("  if (true) { r := x", "  }"), "does not start its line")
+
+    def test_a_statement_after_a_closing_brace(self) -> None:
+        self.assertRefused(with_body("  if (true) {", "    r := x", "  } r := x"), "does not start its line")
+
+    def test_a_statement_with_a_tail(self) -> None:
+        self.assertRefused(with_body("  if (true) {", "    r := x }"), "does not end its line")
+
+    def test_the_tail_of_a_statement_on_the_next_line(self) -> None:
+        self.assertRefused(with_body("  assert true &&", "    true"), "does not end its line")
+
+    def test_a_continuation_line_in_a_method_is_refused(self) -> None:
+        self.assertRefused(with_body("  r := x +", "    1"), "does not end its line")
+        self.assertRefused(GOOD.replace("requires 0 <= x", "requires 0 <=\n    x"), "does not end its line")
+
+    def test_a_line_with_tokens_and_no_start(self) -> None:
+        records = ["L\t1\t1\t1\t2\tsym\t}", "L\t1\t3\t1\t4\tsym\t}", "Z\t2"]
+        problems = tc.check_records("f", ["} }"], records, tc.load_allowed())
+        self.assertTrue(any("starts no statement, clause or member" in p for p in problems), problems)
+
+    def test_the_bare_lines_are_fine(self) -> None:
+        text = with_body("  if (true) {", "    r := x", "  } else {", "    r := x", "  }")
+        self.assertClean(text)
+
+    def test_while_and_nested_blocks_are_fine(self) -> None:
+        self.assertClean(GOOD.replace("r := x", "var i: Int\n  i := 0\n  while (i < 3)\n    invariant 0 <= i\n  {\n    i := i + 1\n  }\n  r := x"))
+
+    def test_a_function_body_may_continue_over_lines(self) -> None:
+        text = GOOD + "\nfunction pf_a__1(n: Int): Int\n  decreases\n{\n  (n == 0) ?\n    1 :\n    2\n}\n"
+        self.assertClean(text)
+
+    def test_a_predicate_body_is_a_line_of_its_own(self) -> None:
+        text = GOOD + "\npredicate P_a__1(p: Ref) {\n  p != null\n}\n"
+        self.assertClean(text)
+
+    def test_a_continuation_line_after_a_predicate_row(self) -> None:
+        # audit A12, note 5: `|| true` on the next line of a predicate's row is no row: every simple statement and clause ends on its start line
+        text = (ROOT / "scripts" / "testdata" / "predicates" / "pred_cell.vpr").read_text(encoding="utf-8")
+        for row in ("  assert perm(P_cell__3(v_c__0)) >= write", "  assert forperm x: Ref [P_cell__3(x)] :: x == res", "  fold acc(P_cell__3(v_c__0), write)",
+                    "  requires ((p_c__0 != null) && acc(P_cell__3(p_c__0), write)) && acc(lvloc(block_of(p_c__0)).lv, write)", "  assert forperm t: Ref [t.tok] :: false"):
+            self.assertIn(row, text)
+            mutant = text.replace(row, row + "\n    || true", 1)
+            path = self.write(mutant)
+            with mock.patch.object(lv, "lint_vpr", return_value=[]):
+                problems = lv.lint_file(path)
+            self.assertTrue(any("does not end its line" in p or "starts no statement, clause or member" in p or "parser reports an error" in p for p in problems), (row, problems[:3]))
+        path = self.write(text)
+        with mock.patch.object(lv, "lint_vpr", return_value=[]):
+            self.assertEqual(lv.lint_file(path), [])
+
+    # audit A12r: one spelling per integer, and a binder only where the encoder writes one
+    def test_a_leading_zero_integer_is_refused(self) -> None:
+        for old, new in (("requires 0 <= x", "requires 00 <= x"), ("r := x", "r := x + 01"), ("ensures r == x", "ensures r == x + 007")):
+            self.assertRefused(GOOD.replace(old, new), "not a canonical integer")
+        self.assertClean(GOOD.replace("r := x", "r := x + 10 + 0"))
+
+    def test_a_leading_zero_in_the_record(self) -> None:
+        records = ["S\t1\t1\tmember\t1\t5", "L\t1\t1\t1\t3\tint\t00", "Z\t1"]
+        problems = tc.check_records("f", ["00"], records, tc.load_allowed())
+        self.assertTrue(any("not a canonical integer" in p for p in problems), problems)
+
+    def test_a_let_outside_a_function_body_is_refused(self) -> None:
+        self.assertRefused(GOOD.replace("ensures r == x", "ensures let y == (x) in r == y"), "a `let` outside the braces")
+        self.assertRefused(GOOD.replace("requires 0 <= x", "requires let y == (x) in 0 <= y"), "a `let` outside the braces")
+        self.assertRefused(with_body("  assert let y == (x) in y == x"), "a `let` outside the braces")
+        self.assertRefused(with_body("  var zz: Int", "  zz := let y == (x) in y"), "a `let` outside the braces")
+
+    def test_a_let_in_a_function_body_is_fine(self) -> None:
+        text = GOOD + "\nfunction pf_a__1(n: Int): Int\n  decreases\n{\n  let q == (n) in\n    q\n}\n"
+        self.assertClean(text)
+
+    def test_a_member_after_a_brace(self) -> None:
+        self.assertRefused("field f: Int } field g: Int\n" + GOOD)
+
+    def test_a_start_that_is_not_the_first_leaf_in_a_record(self) -> None:
+        records = ["S\t1\t5\tstmt\t1\t9", "L\t1\t1\t1\t2\tsym\t{", "L\t1\t5\t1\t9\tid\tabcd", "Z\t2"]
+        problems = tc.check_records("f", ["{ abcd"], records, tc.load_allowed())
+        self.assertTrue(any("does not start its line" in p for p in problems), problems)
+
+    def test_a_file_with_leaves_and_no_start_is_refused(self) -> None:
+        records = ["L\t1\t1\t1\t2\tsym\t{", "Z\t1"]
+        problems = tc.check_records("f", ["{"], records, tc.load_allowed())
+        self.assertTrue(any("not the one of the source" in p for p in problems), problems)
+
+    def test_a_stale_jar_is_refused(self) -> None:
+        path = self.write(GOOD)
+        for first in ("V\t" + "0" * 64, "F\t" + str(path)):
+            script = f"print('{first.split(chr(9))[0]}\\t{first.split(chr(9))[1]}')"
+            with mock.patch.object(tc, "tool_command", return_value=[sys.executable, "-c", script]), mock.patch.object(lv, "lint_vpr", return_value=[]):
+                problems = lv.lint_file(path)
+            self.assertTrue(any("rebuild" in p and ("not built from" in p or "no version record" in p) for p in problems), (first[:3], problems))
+
+    def test_the_jar_carries_the_hash_of_the_source(self) -> None:
+        import zipfile
+        with zipfile.ZipFile(tc.JAR) as z:
+            self.assertEqual(z.read("viper-tokens.src.sha256").decode().strip(), tc.source_hash())
+
+    def test_check_sh_pins_the_token_table_step(self) -> None:
+        check = (ROOT / "scripts" / "check.sh").read_text(encoding="utf-8")
+        self.assertRegex(check, r"CERASTES_TOKEN_CORPUS=build/vpr:build/vir-selftest python3 scripts/test_viper_tokens\.py AllowListTests\.test_the_corpus_of_the_table")
+        # the step runs after both directories are filled, and only in the full check
+        step = check.index("CERASTES_TOKEN_CORPUS=")
+        self.assertGreater(step, check.index("python3 scripts/lint_viper.py build/vir-selftest/*.vpr"))
+        self.assertGreater(step, check.index('python3 scripts/run_tests.py --pr-base="$pr_base" ${long_flag'))
+
+
 class AllowListTests(unittest.TestCase):
     """The table of (e): taken from the regeneration and the VIR self-test, pinned here."""
 
     def test_the_shape_and_the_counts(self) -> None:
         allowed = tc.load_allowed()
-        self.assertEqual((len(allowed["kw"]), len(allowed["sym"])), (37, 29))
+        self.assertEqual((len(allowed["kw"]), len(allowed["sym"])), (40, 29))
         lines = [l for l in tc.ALLOWED_FILE.read_text(encoding="utf-8").split("\n") if l and not l.startswith("#")]
         self.assertEqual(lines, sorted(lines))
         self.assertEqual(len(lines), len(set(lines)))
@@ -476,7 +591,8 @@ class ToolTests(Case):
         listing.write_text(f"{path}\n", encoding="utf-8")
         out = subprocess.run(tc.tool_command(listing), capture_output=True, check=True, cwd=ROOT).stdout.decode("utf-8")
         lines = out.split("\n")
-        self.assertEqual(lines[0], f"F\t{path}")
+        self.assertEqual(lines[0], f"V\t{tc.source_hash()}")
+        self.assertEqual(lines[1], f"F\t{path}")
         leaves = [l.split("\t") for l in lines if l.startswith("L\t")]
         self.assertEqual([t[6] for t in leaves][:4], ["method", "m", "(", "x"])
         self.assertEqual(lines[-2], f"Z\t{len(leaves)}")

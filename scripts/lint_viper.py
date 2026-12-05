@@ -267,6 +267,8 @@ INHALE_WORD_RE = re.compile(r"\b(inhale|assume)\b")
 # record 0067 item 15 (a), the G rule on `[A, B]`: an inhale-exhale assertion assumes `A` where the clause is assumed and exhales `B` where it is checked, so no `[` may stand in the code
 # but the two the encoder writes: the label of `old[<label>](e)` and the `[r.f]` of a `forperm`
 BRACKET_ALLOWED_RE = re.compile(r"\bold\[[A-Za-z_$][\w$']*\]|\bforperm\s+[\w$']+\s*:\s*Ref\s*\[[\w$']+\.[\w$']+\]")
+# record 0069 item 12 amends the gate: the one more bracket is the predicate leak row's `forperm x: Ref [P_<name>__<id>(x)]`, and only on a line that is exactly that row
+# (PRED_FORPERM_ROW_RE, below): nothing else on the line, an exemption of the shapes the row has
 # record 0067 item 15 (h), the lexical gate (audits A5r and A5r2): `split_source` knows neither Viper's string literals (`@a("...")`, which may span lines and hold `//` or `/*`) nor
 # Silicon's `/* */` pairing (`/*/`, `*/*`, a comment that spans lines) nor its newline (a line comment ends at `\n` only, a lone `\r` is no newline to it), so every divergence is a way
 # to hide an `inhale` or an inhale-exhale `[A, B]` from the rules that read the code.  The encoder writes none of the three, so the gate refuses them on the RAW text of the file
@@ -4870,13 +4872,319 @@ def forperm_exemption_problem(body: str, carried_ok: bool = False) -> str | None
 LOOP_LEAK_ROW_MESSAGE = "an iteration of this loop may end while it still owns an allocation"
 
 
-def lint_heap_token(src: Source, decls: list[Decl], add: Callable[[int, str], None], loop_rows: frozenset[int] = frozenset()) -> set[int]:
+# ---------------------------------------------------------------------------
+# Predicates (record 0069 item 12; record 0067 item 17's allow-list holds `predicate`, `fold`, `unfold`).  G rules only: a predicate's name and body, its
+# instances in a method's clauses, `perm` of an instance, `fold` and `unfold`, and the leak row through a predicate.  Every other line that names a predicate
+# is refused (default deny), so a new shape is a decision here, never silently admitted.
+# ---------------------------------------------------------------------------
+
+PRED_ID = r"P_[A-Za-z0-9_]+__[0-9]+"
+_IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
+PRED_WORD_RE = re.compile(rf"(?<![\w$'])P_[A-Za-z0-9_]*__[0-9]+(?![\w$'])", re.A)
+PRED_HEAD_RE = re.compile(rf"^predicate (?P<name>{PRED_ID})\(p: Ref\)(?P<brace> \{{)?$", re.A)
+PRED_FORPERM_ROW_RE = re.compile(
+    rf"^\s*assert forperm x: Ref \[(?P<pred>{PRED_ID})\(x\)\] :: (?P<ex>false|x == {_IDENT}|\(x == {_IDENT}\)(?: \|\| \(x == {_IDENT}\))+)\s*$", re.A)
+PRED_FORPERM_BRACKET_RE = re.compile(rf"\bforperm x: Ref \[{PRED_ID}\(x\)\]", re.A)
+PRED_CLAUSE_RE = re.compile(r"^\s*(?P<kw>requires|ensures)\s+(?P<body>\S.*)$")
+PRED_ACC_RE = re.compile(rf"^acc\((?P<pred>{PRED_ID})\((?P<x>{_IDENT})\), write\)$", re.A)
+PRED_PERM_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT}|null)\)\) >= write\s*$", re.A)
+PRED_FOLD_RE = re.compile(rf"^\s*(?P<kw>fold|unfold) acc\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\), write\)\s*$", re.A)
+# a binder on a line that names a predicate: a `let` or a quantifier scopes over the rest of the line and can make a name stand for anything (audit A12r: `let x == (a) in ... acc(P(x), write)`)
+PRED_BINDER_RE = re.compile(r"(?<![\w$'])(?:let|forall|exists)(?![\w$'])")
+# the conjuncts of a predicate's body: the lines of a block atom (record 0047 item 6, 0069 item 3) about `p`, without the liveness permission
+_PRED_CORE = ("p != null",
+              "(p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p))))",
+              "offset_of(p) == 0",
+              "acc(loc(block_of(p), (-1)).tok)",
+              "loc(block_of(p), (-1)).tok",
+              "lvloc(block_of(p)) == loc(block_of(p), (-2))")
+# every integer a predicate rule captures is CANONICAL (`0` or no leading zero): `member(p, 00)` and `member(p, 0)` are one location to Silicon and two keys to a rule that reads the text
+# (record 0069 item 12, audit A12r); the token check (record 0067 item 17 (d)) refuses a leading zero everywhere, this is the rule's own guard
+_NAT = r"(?:0|[1-9][0-9]*)"
+_PRED_LEAF = rf"(?P<leaf>loc\(member\(p, {_NAT}\), {_NAT}\)|p)"
+_PRED_LEN_BLOCK_RE = re.compile(rf"^len\(block_of\(p\)\) == (?P<n>{_NAT})$")
+_PRED_LEN_MEMBER_RE = re.compile(rf"^len\(member\(p, (?P<k>{_NAT})\)\) == (?P<n>{_NAT})$")
+_PRED_ACC_V_RE = re.compile(rf"^acc\({_PRED_LEAF}\.v_(?P<t>[A-Za-z0-9_]+)\)$")
+_PRED_ACC_D_RE = re.compile(rf"^acc\({_PRED_LEAF}\.d_(?P<t>[A-Za-z0-9_]+)\)$")
+_PRED_FLAG_RE = re.compile(rf"^{_PRED_LEAF}\.d_(?P<t>[A-Za-z0-9_]+)$")
+_PRED_RANGE_RE = re.compile(rf"^{_PRED_LEAF}\.d_(?P<t>[A-Za-z0-9_]+) ==> \(\(\(?(?P<lo>0|-?[1-9][0-9]*)\)? <= (?P=leaf)\.v_(?P=t)\) && \((?P=leaf)\.v_(?P=t) <= (?P<hi>{_NAT})\)\)$")
+_WEAK_OPS = ("==>", "||", "?")
+
+
+def _weak_at_top(text: str) -> bool:
+    """Whether `text` holds an operator that binds weaker than `&&` (`==>`, `<==>`, `||`, `?:`) outside every parenthesis."""
+    depth = 0
+    for i, c in enumerate(text):
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+        elif depth == 0 and (text.startswith("==>", i) or text.startswith("||", i) or c == "?"):
+            return True
+    return False
+
+
+def and_chain(text: str) -> list[str] | None:
+    """The conjuncts of a nested `&&` chain at any grouping, or None when some level mixes `&&` with an operator that binds weaker (`a ==> b && c` is `a ==> (b && c)`, `a || b && c` is
+    `a || (b && c)`: splitting at the `&&` would read a guard as a conjunct).  The emitter parenthesizes every binary node, so a clean chain has no such level."""
+    text = _strip_wrap(text.strip())
+    parts = _split_top(text, "&&")
+    if len(parts) == 1:
+        return [text]
+    out: list[str] = []
+    for part in parts:
+        if _weak_at_top(part):
+            return None
+        sub = and_chain(part)
+        if sub is None:
+            return None
+        out += sub
+    return out
+
+
+def pred_body_problem(body: str) -> str | None:
+    """Why `body` is not ONE block atom's lines about `p` without the liveness permission (record 0047 item 4, record 0069 item 3), or None: the six core lines each once, one
+    `len(block_of(p)) == 1`, one `len(member(p, k)) == 1` per member k that holds a leaf, and per scalar leaf (`p` itself or `loc(member(p, k), 0)`) of an integer field `t` the
+    permissions `acc(v_t)` and `acc(d_t)`, the flag `d_t` and `d_t ==> lo <= v_t <= hi` with the range of `t`, each exactly once; nothing else, no operator weaker than `&&`.  A body is
+    ASSUMED where it is unfolded, so a body no block atom has (two lengths, a repeated line, an empty range) would give an unfold a contradiction."""
+    leaves = and_chain(body)
+    if leaves is None:
+        return "the body mixes `&&` with an operator that binds weaker (`==>`, `||`, `?:`) at one level: its conjuncts cannot be read apart"
+    for c in _PRED_CORE:
+        if leaves.count(c) != 1:
+            return f"the body holds `{_clip_text(c)}` {leaves.count(c)} times: a block atom has each of its core lines once"
+    block_lens: list[int] = []
+    member_lens: dict[str, list[int]] = {}
+    seen: dict[str, dict[tuple[str, str], int]] = {"v": {}, "d": {}, "flag": {}, "range": {}}
+    for c in leaves:
+        if c in _PRED_CORE:
+            continue
+        if (m := _PRED_LEN_BLOCK_RE.match(c)) is not None:
+            block_lens.append(int(m.group("n")))
+        elif (m := _PRED_LEN_MEMBER_RE.match(c)) is not None:
+            member_lens.setdefault(m.group("k"), []).append(int(m.group("n")))
+        elif (m := _PRED_ACC_V_RE.match(c)) is not None:
+            seen["v"][(m.group("leaf"), m.group("t"))] = seen["v"].get((m.group("leaf"), m.group("t")), 0) + 1
+        elif (m := _PRED_ACC_D_RE.match(c)) is not None:
+            seen["d"][(m.group("leaf"), m.group("t"))] = seen["d"].get((m.group("leaf"), m.group("t")), 0) + 1
+        elif (m := _PRED_FLAG_RE.match(c)) is not None:
+            seen["flag"][(m.group("leaf"), m.group("t"))] = seen["flag"].get((m.group("leaf"), m.group("t")), 0) + 1
+        elif (m := _PRED_RANGE_RE.match(c)) is not None:
+            t = m.group("t")
+            if t not in VIEW_INT_RANGES or (int(m.group("lo")), int(m.group("hi"))) != VIEW_INT_RANGES[t]:
+                return f"the range of `{_clip_text(c)}` is not the range of the integer field `{t}` (an unfold would assume a range that its value does not have)"
+            seen["range"][(m.group("leaf"), t)] = seen["range"].get((m.group("leaf"), t), 0) + 1
+        else:
+            return f"the body holds `{_clip_text(c)}`, which is no line of a block atom about `p` (record 0069 item 3): a predicate body is assumed where it is unfolded"
+    if block_lens != [1]:
+        return f"the body's `len(block_of(p))` facts are {block_lens}: one `len(block_of(p)) == 1`"
+    cells = sorted(seen["v"])
+    if not cells:
+        return "the body holds no leaf of the block"
+    if len({leaf for leaf, _t in cells}) != len(cells):
+        return "a leaf with two field types"
+    for kind, table in seen.items():
+        if sorted(table) != cells or any(n != 1 for n in table.values()):
+            return f"the leaves with their `{kind}` line are not the leaves with their `v` permission, each once: a leaf has `acc(v)`, `acc(d)`, the flag and its range, exactly once each"
+    for leaf, t in cells:
+        if t not in VIEW_INT_RANGES:
+            return f"the leaf `{leaf}` has the field type `{t}`, which has no integer range (a predicate over it is not built)"
+    members = {re.fullmatch(rf"loc\(member\(p, ({_NAT})\), ({_NAT})\)", leaf) for leaf, _t in cells}
+    if {leaf for leaf, _t in cells} == {"p"}:
+        if member_lens:
+            return "an integer block holds no `len(member(p, k))` fact"
+    else:
+        if None in members or any(m.group(2) != "0" for m in members if m is not None):
+            return "the leaves of a structure are `loc(member(p, k), 0)`, one per member (an array member's elements are not built)"
+        ks = {m.group(1) for m in members if m is not None}
+        if set(member_lens) != ks or any(v != [1] for v in member_lens.values()):
+            return f"the `len(member(p, k)) == 1` facts are for the members {sorted(member_lens)}, the leaves are of the members {sorted(ks)}"
+    return None
+
+
+def _clip_text(s: str, n: int = 90) -> str:
+    return s if len(s) <= n else s[:n] + "..."
+
+
+def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> frozenset[int]:
+    """Record 0069 item 12.  Returns the lines of the predicate bodies and of the leak rows through a predicate, which the free-token rules (`lint_heap_token`) skip: this function reads them."""
+    owner: dict[int, Decl] = {}
+    for d in decls:
+        for ln in range(d.line, (d.end_line or d.line) + 1):
+            owner[ln] = d
+    by_line: dict[int, list[MapEntry]] = {}
+    for e in entries or []:
+        by_line.setdefault(e.vpr_line, []).append(e)
+    classified: set[int] = set()
+    forperm_lines: set[int] = set()
+    body_lines: set[int] = set()
+    declared = {d.name for d in decls if d.kind == "predicate"}
+    name_cache: dict[int, tuple[set[str], set[str]]] = {}
+
+    def names(d: Decl) -> tuple[set[str], set[str]]:
+        """(the formals and results of the method's head, those and its locals): the only names a predicate row may use for an instance, an argument or an exemption term.  The row's own bound
+        variable `x` is never one (record 0069 item 12, audit A12r): a name that is looked up, never one the line binds."""
+        if d.line not in name_cache:
+            head = set(_formal_names(src, d)) | {n for n, _t in method_results(src, d)}
+            local = set(head)
+            for ln in range(d.line, (d.end_line or d.line) + 1):
+                if (m := re.match(rf"^\s*var\s+({_IDENT})\s*:", src.code[ln - 1])) is not None:
+                    local.add(m.group(1))
+            name_cache[d.line] = (head - {"x"}, local - {"x"})
+        return name_cache[d.line]
+
+    ensures_instances: dict[str, set[tuple[str, str]]] = {}
+    clause_instances: dict[int, list[tuple[str, str]]] = {}
+    contract_instances: dict[tuple[int, str], list[tuple[str, str]]] = {}
+
+    # the predicate declarations
+    for d in decls:
+        if d.kind != "predicate":
+            continue
+        classified.add(d.line)
+        head = src.code[d.line - 1].strip()
+        hm = PRED_HEAD_RE.match(head)
+        if hm is None:
+            add(d.line, f"`predicate {d.name}`: the head is `predicate P_<name>__<id>(p: Ref)` (record 0069 item 12)")
+            continue
+        lines = [ln for ln in range(d.line, (d.end_line or d.line) + 1) if src.code[ln - 1].strip()]
+        # one form: `predicate P(p: Ref) {`, the body on a line of its own, `}`.  The type witness's form (a `// cerastes:struct-types` comment, the `{` on the next line) is
+        # not emitted today and `lint_struct_witness` refuses the comment on a predicate head: whoever emits it extends both rules (record 0069 item 12)
+        if not hm.group("brace") or src.comments[d.line - 1].strip():
+            add(d.line, "a predicate head is exactly `predicate P_<name>__<id>(p: Ref) {` with no comment (record 0069 item 12)")
+            continue
+        want = 3
+        if len(lines) != want or src.code[lines[-1] - 1].strip() != "}":
+            add(d.line, f"`predicate {d.name}`: its text is the head, the body on one line and a closing `}}` (record 0069 item 12)")
+            continue
+        classified.update(lines)
+        body_lines.add(lines[-2])
+        why = pred_body_problem(src.code[lines[-2] - 1].strip())
+        if why is not None:
+            add(lines[-2], f"`predicate {d.name}`: {why}")
+
+    # the clauses: instances beside their non-null and liveness lines
+    for lineno, code in enumerate(src.code, start=1):
+        if not PRED_WORD_RE.search(code):
+            continue
+        d = owner.get(lineno)
+        cm = PRED_CLAUSE_RE.match(code)
+        if PRED_BINDER_RE.search(code):
+            add(lineno, "a `let` or a quantifier on a line that names a predicate: a binder scopes over the rest of the line and can make a name stand for an instance it is not (record 0069 item 12)")
+            classified.add(lineno)
+            continue
+        if cm is not None and d is not None and d.kind == "method" and not d.name.endswith("__wf"):
+            leaves = and_chain(cm.group("body"))
+            problem = None
+            inst: list[tuple[str, str]] = []
+            if leaves is None:
+                problem = ("the clause mixes `&&` with an operator that binds weaker (`==>`, `||`, `?:`) at one level: an instance under a guard is no instance of the contract "
+                           "(`g ==> a && acc(P(a), write)` is `g ==> (a && ...)`)")
+            else:
+                for c in leaves:
+                    am = PRED_ACC_RE.match(c)
+                    if am is not None:
+                        inst.append((am.group("pred"), am.group("x")))
+                if not d.has_body:
+                    problem = "an instance in the contract of a method without a body (record 0069 item 4: an instance has a fold behind it, and a trusted or bodiless contract has none)"
+                if problem is None:
+                    key = (d.line, cm.group("kw"))
+                    again = [i for i in inst if i in contract_instances.get(key, [])]
+                    if len(set(inst)) != len(inst) or again:
+                        problem = "the same instance twice in one contract (a requires or an ensures)"
+                    contract_instances.setdefault(key, []).extend(inst)
+                if problem is None:
+                    for pred, x in inst:
+                        if pred not in declared:
+                            problem = f"`{pred}` is no predicate of this file"
+                            break
+                        if x not in names(d)[0]:
+                            problem = f"the instance `{pred}({x})` is of `{x}`, which is no formal or result of the method (an instance is of a parameter or a result, never of a name the clause binds)"
+                            break
+                if problem is None:
+                    for pred, x in inst:
+                        if f"{x} != null" not in leaves or f"acc(lvloc(block_of({x})).lv, write)" not in leaves:
+                            problem = f"`acc({pred}({x}), write)` stands without `{x} != null` and `acc(lvloc(block_of({x})).lv, write)` beside it"
+                            break
+                if problem is None and any(PRED_WORD_RE.search(c) and PRED_ACC_RE.match(c) is None for c in leaves):
+                    problem = "a predicate name that is no `acc(P(x), write)` conjunct"
+            if problem is None and inst:
+                classified.add(lineno)
+                clause_instances[lineno] = inst
+                if cm.group("kw") == "ensures":
+                    ensures_instances.setdefault(d.name, set()).update(inst)
+            elif problem is not None:
+                add(lineno, f"an instance of a predicate in a clause: {problem} (record 0069 item 12)")
+                classified.add(lineno)
+            continue
+        pm = PRED_PERM_ROW_RE.match(code)
+        if pm is not None and d is not None and d.kind == "method" and not d.name.endswith("__wf"):
+            classified.add(lineno)
+            if pm.group("pred") not in declared or (pm.group("a") != "null" and pm.group("a") not in names(d)[1]):
+                add(lineno, f"`perm({pm.group('pred')}({pm.group('a')}))`: a declared predicate of a formal, a result, a local or `null` (record 0069 item 12)")
+            continue
+        fm = PRED_FOLD_RE.match(code)
+        if fm is not None:
+            classified.add(lineno)
+            if d is not None and d.kind == "method" and (fm.group("pred") not in declared or fm.group("a") not in names(d)[1]):
+                add(lineno, f"`{fm.group('kw')} acc({fm.group('pred')}({fm.group('a')}), write)`: a declared predicate of a formal, a result or a local (record 0069 item 12)")
+            if d is None or d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+                add(lineno, f"`{fm.group('kw')}` only as a statement of a method with a body that is not a `__wf` method (record 0069 item 12)")
+            if entries is not None:
+                es = by_line.get(lineno, [])
+                if not es or any(e.error_id != f"{fm.group('kw')}.failed" or e.category != "internal" for e in es):
+                    add(lineno, f"the map entry of a `{fm.group('kw')}` line is `{fm.group('kw')}.failed` with the category `internal` (record 0069 item 12)")
+            continue
+        rm = PRED_FORPERM_ROW_RE.match(code)
+        if rm is not None and d is not None and d.kind == "method" and d.has_body and not d.name.endswith("__wf"):
+            classified.add(lineno)
+            forperm_lines.add(lineno)
+            if entries is not None:
+                es = by_line.get(lineno, [])
+                if not es or any(e.category != "leak" or e.error_id != "assert.failed" for e in es):
+                    add(lineno, "the map entry of the `forperm` row through a predicate is `assert.failed` with the category `leak` (record 0069 item 12)")
+            continue
+
+    # the leak rows' exemptions: `false`, or exactly the `ensures` instances of that predicate
+    for lineno in sorted(forperm_lines):
+        rm = PRED_FORPERM_ROW_RE.match(src.code[lineno - 1])
+        assert rm is not None
+        ex = rm.group("ex")
+        if rm.group("pred") not in declared:
+            add(lineno, f"the leak row through `{rm.group('pred')}`, which is no predicate of this file (record 0069 item 12)")
+            continue
+        if ex == "false":
+            continue
+        xs = set(re.findall(rf"x == ({_IDENT})", ex))
+        d = owner[lineno]
+        if not xs <= names(d)[0]:
+            add(lineno, f"the leak row through `{rm.group('pred')}` names {', '.join(sorted(xs - names(d)[0])) or rm.group('pred')}, which is no declared predicate or no formal or result of the method (an exemption names what the method hands back, never `x`)")
+            continue
+        want = {x for pred, x in ensures_instances.get(d.name, set()) if pred == rm.group("pred")}
+        if xs != want:
+            add(lineno, f"the exemption of a leak row through `{rm.group('pred')}` is `false` or `x == a` over exactly the `ensures` instances of that predicate "
+                        f"({', '.join(sorted(want)) or 'none'}), not {', '.join(sorted(xs))} (record 0069 item 12)")
+
+    for lineno, code in enumerate(src.code, start=1):
+        if PRED_WORD_RE.search(code) and lineno not in classified:
+            add(lineno, "a predicate name outside the shapes the encoder writes: its declaration, `acc(P(x), write)` beside `x != null` and the liveness permission in a method's `requires` or "
+                        "`ensures`, `assert perm(P(x)) >= write`, `fold`/`unfold acc(P(x), write)` in a method with a body, and the leak row `assert forperm x: Ref [P(x)] :: <exemption>` "
+                        "(record 0069 item 12)")
+    return frozenset(body_lines | forperm_lines)
+
+
+
+def lint_heap_token(src: Source, decls: list[Decl], add: Callable[[int, str], None], loop_rows: frozenset[int] = frozenset(),
+                    predicate_lines: frozenset[int] = frozenset()) -> set[int]:
     """The rules of the free token (see above).  Returns the lines of the `forperm` assertions, whose map entries the caller
     checks against the category `leak`."""
     forperm_lines: set[int] = set()
     decl_lines = {d.line for d in decls if d.kind == "field" and d.name == "tok"}
     used: list[int] = []
     for lineno, code in enumerate(src.code, start=1):
+        if lineno in predicate_lines:
+            used.append(lineno)  # a predicate's body and a leak row through a predicate: `lint_predicates` reads them (record 0069 item 12)
+            continue
         if lineno in decl_lines:
             if " ".join(code.split()) != TOK_FIELD_DECL:
                 add(lineno, f"`field tok` must be exactly `{TOK_FIELD_DECL}` (the free token of a heap block, decision 0047)")
@@ -12941,7 +13249,10 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     for lineno, code in enumerate(src.code, start=1):
         # record 0067 item 15 (a): a G rule, never marked and independent of the row rules: an inhale-exhale assertion `[A, B]` is `inhale A` where it is assumed
         # (invariant 4 by another spelling), so any `[` in the code that is not `old[<label>]` or a `forperm`'s `[r.f]` is refused
-        if "[" in BRACKET_ALLOWED_RE.sub("", code):
+        rest = BRACKET_ALLOWED_RE.sub("", code)
+        if PRED_FORPERM_ROW_RE.match(code):
+            rest = PRED_FORPERM_BRACKET_RE.sub("", rest)
+        if "[" in rest:
             add(lineno, "`[`: an inhale-exhale assertion `[A, B]` assumes `A` where its clause is assumed (invariant 4; record 0067 item 15); "
                         "only `old[<label>](e)` and a `forperm`'s `[r.f]` may bracket")
     for lineno, code in enumerate(src.code, start=1):
@@ -13055,7 +13366,9 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_ghost_refs(src, decls, add)
     loop_rows = frozenset(e.vpr_line for e in (parse_map(map_text, "")[0] if map_text is not None else [])
                           if e.message.startswith(LOOP_LEAK_ROW_MESSAGE))
-    forperm_lines = lint_heap_token(src, decls, add, loop_rows)
+    entries_for_predicates = parse_map(map_text, "")[0] if map_text is not None else None
+    predicate_lines = lint_predicates(src, decls, entries_for_predicates, add)
+    forperm_lines = lint_heap_token(src, decls, add, loop_rows, predicate_lines)
     view_lines: set[int] = set()
     lint_views(src, decls, add, has_globals, global_facts, view_lines)
     lint_marked_kept_rows(src, decls, add)

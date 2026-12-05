@@ -311,6 +311,15 @@ public:
             function(f);
         }
         application_graph();
+        for (const Function& f : prog_.functions())
+        {
+            if (f.predicate && named_predicates_.count(&f) == 0U)
+            {
+                err(f.loc,
+                    "the predicate '" + f.c_name +
+                        "' is not named by any instance, `fold` or `unfold` (record 0069 item 1: an unread predicate is not part of the program)");
+            }
+        }
         return std::move(diags_);
     }
 
@@ -1287,6 +1296,35 @@ private:
         }
     }
 
+    // Record 0069 items 4 and 6 (audit A1, should-fix 2 and 3): the one test of a pointer variable that a `fold`, an `unfold` or a call of an instance holder may name: not address-taken, not
+    // owning, not `ref_to_uninit`, not a compound literal, and, for a parameter's copy, a parameter that carries no marker, is not `restrict` or `not_invalidating`, and is no `owning`
+    // parameter (its trace is the implicit `owns` atom on its Formal: a parameter copy never has `Var::owning`)
+    bool pointer_var_unmarked(const Var& v) const
+    {
+        if (v.address_taken || v.owning || v.ref_to_uninit || v.compound_literal)
+        {
+            return false;
+        }
+        if (v.is_param_copy && fn_ != nullptr && v.param_index >= 0 &&
+            static_cast<size_t>(v.param_index) < fn_->params.size())
+        {
+            const Param& p {fn_->params[static_cast<size_t>(v.param_index)]};
+            if (p.init != InitMarker::None || p.not_invalidating || p.is_restrict)
+            {
+                return false;
+            }
+            for (const AtomSite& s : contract_atoms(*fn_))
+            {
+                if (s.atom->implicit_atom && s.atom->a != nullptr && s.atom->a->kind == Expr::Kind::Formal &&
+                    s.atom->a->index == v.param_index)
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     // The argument of an instance: a bare pointer parameter (its entry value in an `ensures`) or the result in a contract, a pointer variable in a fold or an unfold
     void instance_argument(const Expr& e, Ctx ctx, bool statement)
     {
@@ -1304,14 +1342,7 @@ private:
                 err(e.loc, "the argument of a `fold` or an `unfold` is not a pointer variable (record 0069 item 6)");
                 return;
             }
-            bool marked {v->address_taken || v->owning || v->ref_to_uninit || v->compound_literal};
-            if (v->is_param_copy && fn_ != nullptr && v->param_index >= 0 &&
-                static_cast<size_t>(v->param_index) < fn_->params.size())
-            {
-                const Param& p {fn_->params[static_cast<size_t>(v->param_index)]};
-                marked = marked || p.init != InitMarker::None || p.not_invalidating || p.is_restrict;
-            }
-            if (marked)
+            if (!pointer_var_unmarked(*v))
             {
                 err(e.loc,
                     "the argument '" + v->name +
@@ -1358,6 +1389,7 @@ private:
             err(e.loc, "an instance of something that is not a read predicate of the program (record 0069 item 2)");
             return;
         }
+        named_predicates_.insert(e.callee);
         if (!e.type.is_bool())
         {
             err(e.loc, "an instance is not a bool");
@@ -1422,9 +1454,9 @@ private:
             {
                 a = a->a;
             }
-            const bool ok {a != nullptr && (a->kind == Expr::Kind::Const || a->kind == Expr::Kind::Null ||
-                                            (a->kind == Expr::Kind::Local && a->var != nullptr &&
-                                             !a->var->address_taken && !a->var->owning && !a->var->ref_to_uninit))};
+            const bool ok {a != nullptr &&
+                           (a->kind == Expr::Kind::Const || a->kind == Expr::Kind::Null ||
+                            (a->kind == Expr::Kind::Local && a->var != nullptr && pointer_var_unmarked(*a->var)))};
             if (!ok)
             {
                 err(e.loc,
@@ -7235,6 +7267,9 @@ private:
     // Record 0069 item 4: the Instance nodes that stand where an instance may (the top-level `&&` conjuncts of the contract of a function with a body, and the `expr` of a
     // Fold or an Unfold in one); every other Instance that `expr` meets is refused
     std::set<const Expr*> instance_ok_;
+    // Record 0069 item 1 (audit A1, should-fix 1): the predicates some Instance names; a predicate Function that none names is refused (an unread predicate is as before: the encoder
+    // makes no Function for it)
+    std::set<const Function*> named_predicates_;
     // Record 0069 item 4 (its calls stand alone): the Call nodes that are the whole of a statement's value (see `mark_alone`)
     std::set<const Expr*> call_alone_ok_;
     // the GlobalAddr nodes that stand under a Deref or an Atom of a contract: where a `static` local's address may

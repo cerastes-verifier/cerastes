@@ -21788,6 +21788,450 @@ class LoopPlaceTests(unittest.TestCase):
         self.assertTrue(any("a marked row over the whole block of a pointer" in p and "no amount" in p for p in probs), probs)
 
 
+class ProbeTwinTests(unittest.TestCase):
+    """Every probe of audits A12 and A12r (scripts/testdata/predicates/probes/) must be refused by the lint with the token check on (record 0069 item 12), except the controls and the limits listed in CLEAN.
+    The probes are mutation specs over scripts/testdata/predicates/pred_cell.vpr (and the encoder's real output `swap.vpr`); see the README there."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    # (file, probe): clean on purpose.  The controls of the audits (the probe without its mutation) and the limits the audits name: rows are not guarded against deletion or moving (A12 note 5),
+    # a `requires ... && false` is the user's contract, `perm(P(null))` and a second member are the shapes the encoder writes
+    CLEAN = {
+        ("muts_a12", "base"), ("muts_a12", "F1_control"), ("muts_a12", "F2_control_sil"), ("muts_a12", "k_af"), ("muts_a12", "k_foldcont"),
+        ("muts_a12", "p_del"), ("muts_a12", "f_mapcat"), ("muts_a12", "l_del"), ("muts_a12", "l_tokdel"), ("muts_a12", "l_early"),
+        ("muts_a12r_2", "base"), ("muts_a12r_2", "F_control_af"), ("muts_a12r_2", "L1_control"), ("muts_a12r_2", "c_req_false"), ("muts_a12r_2", "e_exhale"), ("muts_a12r_2", "p_null"),
+        ("muts_a12r_3", "real_base"), ("muts_a12r_3", "real_L1_control"), ("muts_a12r_3", "real_F00_control"), ("muts_a12r_4", "b_two_members"),
+    }
+
+    @staticmethod
+    def build(fix, ops):
+        lines = Path(fix).read_text().split("\n")
+        maprows = [r.split("\t") for r in Path(str(fix) + ".map").read_text().split("\n") if r]
+        for op in sorted(ops, key=lambda o: -o[1]):
+            if op[0] == "sub":
+                _, ln, old, new = op
+                assert old in lines[ln - 1], (ln, old)
+                lines[ln - 1] = lines[ln - 1].replace(old, new)
+            elif op[0] == "set":
+                lines[op[1] - 1] = op[2]
+            elif op[0] == "ins":
+                _, after, new, rows = op
+                lines[after:after] = new
+                for r in maprows:
+                    if r[0].isdigit() and int(r[0]) > after:
+                        r[0] = str(int(r[0]) + len(new))
+                for off, eid, cat, msg in rows:
+                    maprows.append([str(after + off), eid, cat, "t.c", "1", "3", msg])
+            elif op[0] == "del":
+                _, ln = op
+                del lines[ln - 1]
+                maprows = [r for r in maprows if not (r[0].isdigit() and int(r[0]) == ln)]
+                for r in maprows:
+                    if r[0].isdigit() and int(r[0]) > ln:
+                        r[0] = str(int(r[0]) - 1)
+        maprows.sort(key=lambda r: int(r[0]) if r[0].isdigit() else -1)
+        return "\n".join(lines), "\n".join("\t".join(r) for r in maprows) + "\n"
+
+    def probes(self):
+        import importlib.util
+        out = []
+        for f in sorted((self.DATA / "probes").glob("muts_*.py")):
+            spec = importlib.util.spec_from_file_location(f.stem, f)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            fix = self.DATA / "probes" / mod.FIX if hasattr(mod, "FIX") else self.DATA / "pred_cell.vpr"
+            for name, ops in mod.M.items():
+                out.append((f.stem, name, *self.build(fix, ops)))
+        return out
+
+    def test_every_probe_is_refused_but_the_controls_and_the_limits(self):
+        probes = self.probes()
+        self.assertGreaterEqual(len(probes), 98)
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = []
+            for stem, name, text, map_text in probes:
+                p = Path(tmp) / f"{stem}__{name}.vpr"
+                p.write_text(text)
+                paths.append(p)
+            with mock.patch.object(lv, "TOKEN_CHECK", True):
+                tokens, error = lv.token_check_files(paths)
+            self.assertIsNone(error)
+            wrong = []
+            for (stem, name, text, map_text), p in zip(probes, paths):
+                problems = lv.lint_vpr(text, map_text, str(p), str(p) + ".map") + tokens.get(str(p), [])
+                refused = bool(problems)
+                if refused == ((stem, name) in self.CLEAN):
+                    wrong.append((stem, name, "refused" if refused else "clean"))
+            self.assertEqual(wrong, [])
+        self.assertEqual(len({(s, n) for s, n, *_ in probes}), len(probes))
+        self.assertEqual(self.CLEAN - {(s, n) for s, n, *_ in probes}, set(), "a clean probe that no longer exists")
+
+
+class PredicateRuleTests(unittest.TestCase):
+    """Record 0069 item 12, the lint's G rules for predicates (Part A).  scripts/testdata/predicates/pred_cell.vpr is the VIR self-test's `pred_cell` case (a cell
+    that `create` folds, `set` unfolds, writes and folds, `dispose` unfolds and frees, `swap` takes two instances of); each twin mutates one thing and must be refused."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    PRED = "P_cell__3"
+
+    def setUp(self):
+        self.text = (self.DATA / "pred_cell.vpr").read_text()
+        self.map = (self.DATA / "pred_cell.vpr.map").read_text()
+
+    def lint(self, text=None, map_text=None):
+        return lv.lint_vpr(self.text if text is None else text, self.map if map_text is None else map_text, "t.vpr", "t.vpr.map")
+
+    def mutate(self, old, new, count=1, text=None):
+        text = self.text if text is None else text
+        self.assertGreaterEqual(text.count(old), count, old)
+        return text.replace(old, new, count)
+
+    def refused(self, text=None, fragment="", map_text=None):
+        problems = self.lint(text, map_text)
+        self.assertTrue(any(fragment in p for p in problems), (fragment, problems[:5]))
+        return problems
+
+    def line_of(self, needle, nth=1):
+        hits = [i for i, l in enumerate(self.text.split("\n"), start=1) if needle in l]
+        return hits[nth - 1]
+
+    def map_without_line(self, vpr_line):
+        return "\n".join(l for l in self.map.split("\n") if not l.startswith(f"{vpr_line}\t"))
+
+    def map_with_field(self, vpr_line, column, value):
+        out = []
+        for l in self.map.split("\n"):
+            f = l.split("\t")
+            if f[0] == str(vpr_line):
+                f[column] = value
+            out.append("\t".join(f))
+        return "\n".join(out)
+
+    def test_the_self_test_case_is_clean(self):
+        self.assertEqual(self.lint(), [])
+
+    # the declaration
+    def test_a_predicate_with_another_name(self):
+        self.refused(self.mutate("predicate P_cell__3(p: Ref) {", "predicate cell__3(p: Ref) {"), "the head is `predicate P_<name>__<id>(p: Ref)`")
+        self.refused(self.mutate("predicate P_cell__3(p: Ref) {", "predicate P_cell(p: Ref) {"), "the head is")
+
+    def test_a_predicate_with_another_formal(self):
+        self.refused(self.mutate("predicate P_cell__3(p: Ref) {", "predicate P_cell__3(q: Ref) {"), "the head is")
+        self.refused(self.mutate("predicate P_cell__3(p: Ref) {", "predicate P_cell__3(p: Ref, n: Int) {"), "the head is")
+
+    def test_a_predicate_without_a_body(self):
+        lines = self.text.split("\n")
+        i = next(k for k, l in enumerate(lines) if l.startswith("predicate P_cell__3"))
+        text = "\n".join(lines[:i] + ["predicate P_cell__3(p: Ref)"] + lines[i + 3:])
+        self.refused(text, "a predicate head is exactly")
+
+    def test_a_predicate_body_on_two_lines(self):
+        lines = self.text.split("\n")
+        i = next(k for k, l in enumerate(lines) if l.startswith("predicate P_cell__3"))
+        text = "\n".join(lines[:i + 2] + ["  true"] + lines[i + 2:])
+        self.refused(text, "its text is the head, the body on one line")
+
+    def test_a_predicate_head_has_one_form(self):
+        # one blank line goes where a brace line would come, so that the map's line numbers stay right
+        base = "\n\n// C/C++ predicate `cell`\npredicate P_cell__3(p: Ref) {"
+        self.assertIn(base, self.text)
+
+        def head(h):
+            return self.text.replace(base, "\n// C/C++ predicate `cell`\n" + h, 1)
+        self.refused(head("predicate P_cell__3(p: Ref) // cerastes:struct-types p=struct_0_cell\n{"), "a predicate head is exactly")
+        self.refused(head("predicate P_cell__3(p: Ref)\n{"), "a predicate head is exactly")
+        self.refused(head("predicate P_cell__3(p: Ref) { // a comment"), "a predicate head is exactly")
+
+    def test_a_predicate_body_with_a_line_that_is_no_atom_line(self):
+        body = next(l for l in self.text.split("\n") if l.startswith("  ((((((((((p != null)"))
+        self.refused(self.mutate(body, f"  ({body.strip()}) && false"), "no line of a block atom about `p`")
+        self.refused(self.mutate(body, f"  ({body.strip()}) && (p.v_int == 0)"), "no line of a block atom about `p`")
+        self.refused(self.mutate(body, f"  ({body.strip()}) && acc(lvloc(block_of(p)).lv)"), "no line of a block atom about `p`")
+        self.refused(self.mutate(body, f"  ({body.strip()}) && acc({self.PRED}(p), write)"), "no line of a block atom about `p`")
+        self.refused(self.mutate(body, f"  ({body.strip()}) && (len(member(p, 0)) == q)"), "no line of a block atom about `p`")
+
+    def test_a_predicate_body_that_lacks_a_core_line(self):
+        for core in ("(offset_of(p) == 0)", "acc(loc(block_of(p), (-1)).tok)", "(lvloc(block_of(p)) == loc(block_of(p), (-2)))"):
+            self.refused(self.mutate(f" && {core}", "", 1), "0 times")
+
+    # the instances in a method's clauses
+    def test_an_instance_without_its_liveness_permission(self):
+        self.refused(self.mutate("ensures ((res != null) && acc(P_cell__3(res), write)) && acc(lvloc(block_of(res)).lv, write)", "ensures (res != null) && acc(P_cell__3(res), write)"),
+                     "stands without")
+
+    def test_an_instance_without_its_non_null_line(self):
+        self.refused(self.mutate("ensures ((res != null) && acc(P_cell__3(res), write)) && acc(lvloc(block_of(res)).lv, write)", "ensures acc(P_cell__3(res), write) && acc(lvloc(block_of(res)).lv, write)"),
+                     "stands without")
+
+    def test_an_instance_with_another_amount(self):
+        self.refused(self.mutate("acc(P_cell__3(res), write)", "acc(P_cell__3(res), wildcard)"), "a predicate name that is no `acc(P(x), write)` conjunct")
+        self.refused(self.mutate("acc(P_cell__3(res), write)", "acc(P_cell__3(res), 1 / 2)"), "a predicate name that is no")
+        self.refused(self.mutate("acc(P_cell__3(res), write)", "acc(P_cell__3(res))"), "a predicate name that is no")
+
+    def test_an_instance_under_an_implication_or_a_negation(self):
+        self.refused(self.mutate("ensures ((res != null) && acc(P_cell__3(res), write)) && acc(lvloc(block_of(res)).lv, write)",
+                                 "ensures (res == null) || (((res != null) && acc(P_cell__3(res), write)) && acc(lvloc(block_of(res)).lv, write))"), "a predicate name that is no")
+
+    def test_the_same_instance_twice(self):
+        old = "requires ((p_c__0 != null) && acc(P_cell__3(p_c__0), write)) && acc(lvloc(block_of(p_c__0)).lv, write)"
+        self.refused(self.mutate(old, old + " && acc(P_cell__3(p_c__0), write)", 1), "the same instance twice")
+
+    def test_an_instance_in_a_well_formedness_method(self):
+        text = self.mutate("method f_cell_dispose__6__wf(p_c__0: Ref) // cerastes:struct-types p_c__0=struct_0_cell\n",
+                           "method f_cell_dispose__6__wf(p_c__0: Ref) // cerastes:struct-types p_c__0=struct_0_cell\n  requires ((p_c__0 != null) && acc(P_cell__3(p_c__0), write)) && acc(lvloc(block_of(p_c__0)).lv, write)\n")
+        self.refused(text, "a predicate name outside the shapes")
+
+    def test_an_instance_in_a_statement_an_invariant_or_an_assertion(self):
+        for stmt in ("assert acc(P_cell__3(v_c__0), write)", "assert acc(P_cell__3(v_c__0), write) && true", "inhale acc(P_cell__3(v_c__0), write)", "exhale acc(P_cell__3(v_c__0), write)"):
+            self.refused(self.mutate("  v_c__0 := p_c__0\n  assert perm(P_cell__3(v_c__0)) >= write\n", f"  v_c__0 := p_c__0\n  {stmt}\n"), "a predicate name outside the shapes")
+        self.refused(self.mutate("  v_c__0 := p_c__0\n", "  v_c__0 := p_c__0\n  var zz: Perm := perm(P_cell__3(v_c__0))\n"), "a predicate name outside the shapes")
+
+    def test_an_instance_in_a_function_or_a_domain(self):
+        text = self.text + "\nfunction pf_x__9(a: Ref): Bool\n  requires acc(P_cell__3(a), wildcard)\n  decreases\n{\n  true\n}\n"
+        self.refused(text, "a predicate name outside the shapes")
+
+    # perm
+    def test_perm_of_an_instance_only_in_the_row(self):
+        row = "  assert perm(P_cell__3(v_c__0)) >= write"
+        self.refused(self.mutate(row, "  assert perm(P_cell__3(v_c__0)) > none"), "a predicate name outside the shapes")
+        self.refused(self.mutate(row, "  assert perm(P_cell__3(v_c__0)) >= write || true"), "a predicate name outside the shapes")
+        self.refused(self.mutate(row, "  assert (perm(P_cell__3(v_c__0)) >= write) ==> true"), "a predicate name outside the shapes")
+        self.refused(self.mutate("  v_c__0 := p_c__0\n", "  v_c__0 := p_c__0\n  var q: Perm := perm(P_cell__3(v_c__0))\n"), "a predicate name outside the shapes")
+
+    # fold and unfold
+    def test_fold_and_unfold_with_another_amount(self):
+        self.refused(self.mutate("  fold acc(P_cell__3(v_c__0), write)", "  fold acc(P_cell__3(v_c__0), wildcard)"), "a predicate name outside the shapes")
+        self.refused(self.mutate("  unfold acc(P_cell__3(v_c__0), write)", "  unfold acc(P_cell__3(v_c__0), 1 / 2)"), "a predicate name outside the shapes")
+        self.refused(self.mutate("  unfold acc(P_cell__3(v_c__0), write)", "  unfold acc(P_cell__3(v_c__0))"), "a predicate name outside the shapes")
+
+    def test_fold_and_unfold_only_in_a_method_with_a_body_that_is_no_wf_method(self):
+        wf = "method f_cell_dispose__6__wf(p_c__0: Ref) // cerastes:struct-types p_c__0=struct_0_cell\n"
+        body_start = self.text.index(wf) + len(wf)
+        brace = self.text.index("{\n", body_start) + 2
+        for stmt in ("  fold acc(P_cell__3(p_c__0), write)\n", "  unfold acc(P_cell__3(p_c__0), write)\n"):
+            text = self.text[:brace] + stmt + self.text[brace:]
+            self.refused(text, "only as a statement of a method with a body that is not a `__wf` method")
+        # a bodyless method
+        bodyless = "// cerastes:trusted-contract vlibc: x\nmethod f_extra__9(a: Ref)\n  requires a != null\n  decreases _\n"
+        text = self.text + "\n" + bodyless
+        self.assertFalse([p for p in self.lint(text) if "fold" in p])
+
+    def test_fold_outside_a_method(self):
+        text = self.text + "\nfunction pf_y__9(a: Ref): Bool\n  decreases\n{\n  true\n}\nfold acc(P_cell__3(a), write)\n"
+        self.assertTrue(self.lint(text))
+
+    def test_the_map_entry_of_fold_and_unfold(self):
+        fold, unfold = self.line_of("  fold acc(P_cell__3(v_c__0), write)"), self.line_of("  unfold acc(P_cell__3(v_c__0), write)")
+        self.refused(map_text=self.map_without_line(fold), fragment="the map entry of a `fold` line is `fold.failed` with the category `internal`")
+        self.refused(map_text=self.map_without_line(unfold), fragment="the map entry of a `unfold` line is")
+        self.refused(map_text=self.map_with_field(fold, 2, "permission"), fragment="the map entry of a `fold` line is")
+        self.refused(map_text=self.map_with_field(unfold, 1, "fold.failed"), fragment="the map entry of a `unfold` line is")
+
+    # the leak row
+    def test_the_leak_row_with_another_exemption(self):
+        for ex in ("true", "x != res", "(x == res)", "x == res || x == res", "x == res && true", "!(x == res)", "x == null"):
+            self.refused(self.mutate("assert forperm x: Ref [P_cell__3(x)] :: x == res", f"assert forperm x: Ref [P_cell__3(x)] :: {ex}"))
+
+    def test_the_leak_row_of_a_method_that_hands_back_nothing_exempts_nothing(self):
+        lines = self.text.split("\n")
+        dispose_row = self.line_of("assert forperm x: Ref [P_cell__3(x)] :: false", 1)
+        for ex in ("true", "x == x", "x != null", "(x == res) || (x == p_c__0)"):
+            lines[dispose_row - 1] = f"  assert forperm x: Ref [P_cell__3(x)] :: {ex}"
+            self.refused("\n".join(lines))
+
+    def test_perm_of_an_instance_in_a_wf_method(self):
+        wf = "method f_cell_dispose__6__wf(p_c__0: Ref) // cerastes:struct-types p_c__0=struct_0_cell\n"
+        start = self.text.index(wf)
+        brace = self.text.index("{\n", start) + 2
+        text = self.text[:brace] + "  assert perm(P_cell__3(p_c__0)) >= write\n" + self.text[brace:]
+        self.refused(text, "a predicate name outside the shapes")
+
+    def test_the_leak_row_exempts_only_what_the_ensures_hands_back(self):
+        # `dispose` hands back no instance: `false` only
+        dispose_row = self.line_of("assert forperm x: Ref [P_cell__3(x)] :: false", 1)
+        lines = self.text.split("\n")
+        lines[dispose_row - 1] = "  assert forperm x: Ref [P_cell__3(x)] :: x == p_c__0"
+        self.refused("\n".join(lines), "the exemption of a leak row through")
+        # `swap`'s two instances: dropping one is refused, and so is a third name
+        self.refused(self.mutate(":: (x == p_a__0) || (x == p_b__1)", ":: x == p_a__0"), "over exactly the `ensures` instances")
+        self.refused(self.mutate(":: (x == p_a__0) || (x == p_b__1)", ":: (x == p_a__0) || (x == p_c__9)"), "no formal or result of the method")
+        self.refused(self.mutate(":: x == res", ":: x == v_c__0"), "no formal or result of the method")
+        # `false` is always a sound exemption (nothing is exempt)
+        self.assertEqual(self.lint(self.mutate(":: (x == p_a__0) || (x == p_b__1)", ":: false")), [])
+
+    def test_the_leak_row_of_another_shape(self):
+        for row in ("assert forperm x: Ref [P_cell__3(x), true] :: false", "assert forperm x: Ref [P_cell__3(x)] :: false && true",
+                    "assert forperm y: Ref [P_cell__3(y)] :: false", "assert forperm x: Ref [P_cell__3(y)] :: false", "assert forperm x: Ref [P_cell__3(x)]  :: false // c",
+                    "assert (forperm x: Ref [P_cell__3(x)] :: false) ==> true", "inhale forperm x: Ref [P_cell__3(x)] :: false", "assert forperm x: Ref [x.v_int] :: false",
+                    "assert forperm x: Ref [P_cell__3(x)] :: false assert true"):
+            text = self.mutate("  assert forperm x: Ref [P_cell__3(x)] :: false", f"  {row}")
+            problems = self.lint(text)
+            self.assertTrue(problems, row)
+
+    def test_the_bracket_gate_admits_the_row_and_nothing_else(self):
+        # the amended gate of 0067 item 15 (a): an inhale-exhale pair next to, or instead of, the row is still refused
+        for stmt in ("assert [false, true]", "assert (true) && [false, true]", "assert forperm x: Ref [P_cell__3(x)] :: x == res && [false, true]"):
+            text = self.mutate("  assert forperm x: Ref [P_cell__3(x)] :: false", f"  {stmt}")
+            self.assertTrue(any("`[`" in p for p in self.lint(text)), stmt)
+        self.assertTrue(any("`[`" in p for p in self.lint(self.mutate("  v_c__0 := p_c__0\n", "  v_c__0 := p_c__0\n  assert forperm x: Ref [P_cell__3(x)] :: false && [false, true]\n"))))
+
+    def test_the_leak_row_map_entry(self):
+        row = self.line_of("assert forperm x: Ref [P_cell__3(x)] :: x == res")
+        self.refused(map_text=self.map_with_field(row, 2, "permission"), fragment="the map entry of the `forperm` row through a predicate")
+        self.refused(map_text=self.map_without_line(row), fragment="the map entry of the `forperm` row through a predicate")
+        self.refused(map_text=self.map_with_field(row, 1, "unfold.failed"), fragment="the map entry of the `forperm` row through a predicate")
+
+    def test_the_leak_row_in_a_wf_method_or_a_function(self):
+        text = self.mutate("method f_cell_dispose__6__wf(p_c__0: Ref) // cerastes:struct-types p_c__0=struct_0_cell\n",
+                           "method f_cell_dispose__6__wf(p_c__0: Ref) // cerastes:struct-types p_c__0=struct_0_cell\n  requires p_c__0 != null\n")
+        text = text.replace("  // the contract has nothing that can be undefined\n}", "  assert forperm x: Ref [P_cell__3(x)] :: false\n}", 1)
+        self.assertTrue(any("a predicate name outside the shapes" in p for p in self.lint(text)))
+
+    def test_a_name_that_looks_like_a_predicate_is_one(self):
+        # any identifier of the form P_<name>__<id> is a predicate name to the rules, so a stray use is refused
+        self.refused(self.mutate("  v_c__0 := p_c__0\n", "  v_c__0 := p_c__0\n  var zz: Bool := P_other__1\n"), "a predicate name outside the shapes")
+
+    # audit A12: a body no block atom has, and an instance under a guard
+    def body_line(self):
+        return next(l for l in self.text.split("\n") if l.startswith("  ((((((((((p != null)"))
+
+    def test_a_body_with_two_lengths_a_repeated_line_or_an_empty_range(self):
+        body = self.body_line()
+        rng = "(((-2147483648) <= loc(member(p, 0), 0).v_int) && (loc(member(p, 0), 0).v_int <= 2147483647))"
+        self.assertIn(rng, body)
+        for what, new, frag in (
+                ("two lengths of the block", f"({body.strip()}) && (len(block_of(p)) == 2)", "len(block_of(p))"),
+                ("the length twice", f"({body.strip()}) && (len(block_of(p)) == 1)", "len(block_of(p))"),
+                ("two lengths of a member", f"({body.strip()}) && (len(member(p, 0)) == 2)", "len(member(p, k))"),
+                ("a repeated permission", f"({body.strip()}) && acc(loc(member(p, 0), 0).v_int)", "exactly once each"),
+                ("a flag without its permission", f"({body.strip()}) && p.d_int", "exactly once each"),
+                ("a repeated flag", f"({body.strip()}) && loc(member(p, 0), 0).d_int", "exactly once each"),
+                ("a repeated range", f"({body.strip()}) && (loc(member(p, 0), 0).d_int ==> {rng})", "exactly once each"),
+                ("an empty range", body.strip().replace(rng, "((5 <= loc(member(p, 0), 0).v_int) && (loc(member(p, 0), 0).v_int <= 3))"), "is not the range of the integer field"),
+                ("the range of another type", body.strip().replace(rng, "((0 <= loc(member(p, 0), 0).v_int) && (loc(member(p, 0), 0).v_int <= 255))"), "is not the range of the integer field"),
+                ("a leaf element beyond the first", body.strip().replace("loc(member(p, 0), 0)", "loc(member(p, 0), 1)"), "one per member"),
+                ("a missing member length", body.strip().replace(" && (len(member(p, 0)) == 1)", ""), "len(member(p, k))"),
+                ("a block length of two", body.strip().replace("len(block_of(p)) == 1", "len(block_of(p)) == 2"), "len(block_of(p))"),
+                ("an unparenthesised guard", f"({body.strip()}) && p.d_int ==> true", "binds weaker"),
+                ("an unparenthesised disjunction", f"({body.strip()}) && true || false", "binds weaker"),
+                ("a conditional", f"({body.strip()}) && (true ? true : false)", "no line of a block atom")):
+            with self.subTest(what):
+                self.refused(self.mutate(body, f"  {new}" if not new.startswith("  ") else new), frag)
+
+    def test_a_core_line_twice_and_a_leaf_of_two_types(self):
+        body = self.body_line().strip()
+        for core in ("(offset_of(p) == 0)", "(p != null)", "acc(loc(block_of(p), (-1)).tok)", "loc(block_of(p), (-1)).tok"):
+            self.refused(self.mutate(self.body_line(), f"  ({body}) && {core}"), "2 times")
+        leaf = "loc(member(p, 0), 0)"
+        longs = (f"acc({leaf}.v_long) && acc({leaf}.d_long) && {leaf}.d_long && "
+                 f"({leaf}.d_long ==> (((-9223372036854775808) <= {leaf}.v_long) && ({leaf}.v_long <= 9223372036854775807)))")
+        self.refused(self.mutate(self.body_line(), f"  ({body}) && {longs}"), "a leaf with two field types")
+
+    # audit A12r: every name a predicate rule captures is looked up (a formal, a result, a local, never the row's `x`), every integer is canonical, no binder on a line that names a predicate
+    # (these twins run the lint's own rules only: the token check refuses `let` and `00` by itself, and the rules are the defence behind it)
+    def test_an_instance_of_a_name_that_is_no_formal_or_result(self):
+        old = "ensures ((res != null) && acc(P_cell__3(res), write)) && acc(lvloc(block_of(res)).lv, write)"
+        self.refused(self.mutate(old, "ensures ((q != null) && acc(P_cell__3(q), write)) && acc(lvloc(block_of(q)).lv, write)"), "which is no formal or result of the method")
+        local = "ensures ((v_c__0 != null) && acc(P_cell__3(v_c__0), write)) && acc(lvloc(block_of(v_c__0)).lv, write)"
+        self.refused(self.mutate(old, local), "which is no formal or result of the method")
+
+    def test_the_row_variable_is_no_instance_name(self):
+        lines = self.text.split("\n")
+        start = next(i for i, l in enumerate(lines) if l.startswith("method f_create_cell__4()"))
+        end = next(i for i in range(start, len(lines)) if lines[i] == "}")
+        renamed = [re.sub(r"(?<![\w$'])res(?![\w$'])", "x", l) for l in lines[start:end + 1]]
+        self.assertIn("returns (x: Ref)", renamed[0])
+        problems = self.lint("\n".join(lines[:start] + renamed + lines[end + 1:]))
+        self.assertTrue(any("which is no formal or result of the method" in p for p in problems), problems[:4])
+
+    def test_a_perm_row_or_a_fold_of_an_unknown_name_or_predicate(self):
+        self.refused(self.mutate("  assert perm(P_cell__3(v_c__0)) >= write", "  assert perm(P_cell__3(zz)) >= write"), "a declared predicate of a formal, a result, a local or `null`")
+        self.refused(self.mutate("  assert perm(P_cell__3(v_c__0)) >= write", "  assert perm(P_nope__9(v_c__0)) >= write"), "a declared predicate of a formal, a result, a local or `null`")
+        self.refused(self.mutate("  unfold acc(P_cell__3(v_c__0), write)", "  unfold acc(P_cell__3(zz), write)"), "a declared predicate of a formal, a result or a local")
+        self.refused(self.mutate("  fold acc(P_cell__3(v_c__0), write)", "  fold acc(P_nope__9(v_c__0), write)"), "a declared predicate of a formal, a result or a local")
+
+    def test_a_predicate_that_is_not_declared(self):
+        self.refused(self.mutate("acc(P_cell__3(res), write)", "acc(P_nope__9(res), write)"), "is no predicate of this file")
+        self.refused(self.mutate("assert forperm x: Ref [P_cell__3(x)] :: false", "assert forperm x: Ref [P_nope__9(x)] :: false"), "which is no predicate of this file")
+
+    def test_a_binder_on_a_line_that_names_a_predicate(self):
+        for what, line in (("let", "  ensures let a == (p_c__0) in a != null && acc(P_cell__3(a), write) && acc(lvloc(block_of(a)).lv, write)"),
+                           ("let x", "  ensures let x == (p_a__0) in true && x != null && acc(P_cell__3(x), write) && acc(lvloc(block_of(x)).lv, write)"),
+                           ("forall", "  ensures forall i: Int :: true && p_c__0 != null && acc(P_cell__3(p_c__0), write) && acc(lvloc(block_of(p_c__0)).lv, write)"),
+                           ("exists", "  ensures exists i: Int :: true && p_c__0 != null && acc(P_cell__3(p_c__0), write) && acc(lvloc(block_of(p_c__0)).lv, write)")):
+            with self.subTest(what):
+                old = next(l for l in self.text.split("\n") if l.startswith("  ensures ((p_c__0 != null) && acc(P_cell__3(p_c__0)"))
+                self.refused(self.mutate(old, line), "a `let` or a quantifier on a line that names a predicate")
+        row = "  assert forperm x: Ref [P_cell__3(x)] :: x == res"
+        self.refused(self.mutate(row, "  assert let y == (res) in forperm x: Ref [P_cell__3(x)] :: x == y"), "")
+
+    def test_a_second_spelling_of_a_number_in_the_body(self):
+        body = self.body_line().strip()
+        leaf = "loc(member(p, 00), 0)"
+        tail = (f" && (len(member(p, 00)) == 1) && acc({leaf}.v_int) && acc({leaf}.d_int) && ({leaf}.d_int ==> (((-2147483648) <= {leaf}.v_int) && ({leaf}.v_int <= 2147483647))) && {leaf}.d_int")
+        self.refused(self.mutate(self.body_line(), f"  ({body}){tail}"), "no line of a block atom about `p`")
+        for old, new in (("len(block_of(p)) == 1", "len(block_of(p)) == 01"), ("loc(member(p, 0), 0).v_int", "loc(member(p, 0), 00).v_int")):
+            self.refused(self.mutate(self.body_line(), "  " + body.replace(old, new, 1)))
+
+
+    def test_a_body_with_no_leaf(self):
+        body = self.body_line()
+        stripped = body.strip()
+        for drop, frag in ((" && acc(loc(member(p, 0), 0).v_int)", "holds no leaf"), (" && acc(loc(member(p, 0), 0).d_int)", "exactly once each"),
+                           (" && loc(member(p, 0), 0).d_int", "exactly once each")):
+            self.refused(self.mutate(body, "  " + stripped.replace(drop, "", 1)), frag)
+
+    GUARDED = "res != null) && acc(P_cell__3(res), write)"
+
+    def test_an_instance_under_a_guard_is_refused(self):
+        old_e = "ensures ((res != null) && acc(P_cell__3(res), write)) && acc(lvloc(block_of(res)).lv, write)"
+        chain = "res != null && acc(P_cell__3(res), write) && acc(lvloc(block_of(res)).lv, write) && res != null"
+        for what, new in (("false ==>", f"ensures false ==> {chain}"), ("a condition ==>", f"ensures (res == null) ==> {chain}"), ("<==>", f"ensures true <==> {chain}"),
+                          ("?:", f"ensures true ? {chain} : true"), ("||", f"ensures false || {chain}")):
+            with self.subTest("ensures " + what):
+                self.refused(self.mutate(old_e, new), "mixes `&&` with an operator that binds weaker")
+        old_r = "requires ((p_c__0 != null) && acc(P_cell__3(p_c__0), write)) && acc(lvloc(block_of(p_c__0)).lv, write)"
+        chain = "p_c__0 != null && acc(P_cell__3(p_c__0), write) && acc(lvloc(block_of(p_c__0)).lv, write) && p_c__0 != null"
+        for what, new in (("false ==>", f"requires false ==> {chain}"), ("?:", f"requires true ? {chain} : true")):
+            with self.subTest("requires " + what):
+                self.refused(self.mutate(old_r, new), "mixes `&&` with an operator that binds weaker")
+
+    def test_a_guarded_instance_is_no_leak_exemption(self):
+        # audit A12's probe F2: a guarded `ensures` instance of `dispose`, its perm row, unfold and free gone, the exemption `x == p_c__0`
+        text = self.mutate("  requires ((p_c__0 != null) && acc(P_cell__3(p_c__0), write)) && acc(lvloc(block_of(p_c__0)).lv, write)\n  decreases\n",
+                           "  requires ((p_c__0 != null) && acc(P_cell__3(p_c__0), write)) && acc(lvloc(block_of(p_c__0)).lv, write)\n"
+                           "  ensures false ==> p_c__0 != null && acc(P_cell__3(p_c__0), write) && acc(lvloc(block_of(p_c__0)).lv, write) && p_c__0 != null\n  decreases\n")
+        lines = text.split("\n")
+        i = next(k for k, l in enumerate(lines) if l == "  assert forperm x: Ref [P_cell__3(x)] :: false" and "dispose" in "\n".join(lines[max(0, k - 40):k]))
+        lines[i] = "  assert forperm x: Ref [P_cell__3(x)] :: x == p_c__0"
+        problems = self.lint("\n".join(lines))
+        self.assertTrue(any("mixes `&&` with an operator that binds weaker" in p for p in problems), problems[:4])
+        self.assertTrue(any("the exemption of a leak row" in p for p in problems), problems[:6])
+
+    def test_the_same_instance_in_two_lines_of_one_contract(self):
+        old = "  requires ((p_c__0 != null) && acc(P_cell__3(p_c__0), write)) && acc(lvloc(block_of(p_c__0)).lv, write)\n"
+        self.assertIn(old, self.text)
+        self.refused(self.mutate(old, old + old), "the same instance twice in one contract")
+        old_e = "  ensures ((p_c__0 != null) && acc(P_cell__3(p_c__0), write)) && acc(lvloc(block_of(p_c__0)).lv, write)\n"
+        self.refused(self.mutate(old_e, old_e + old_e), "the same instance twice in one contract")
+        # one requires and one ensures with the same instance are the contract of `set`: fine
+        self.assertEqual(self.lint(), [])
+
+    def test_an_instance_in_a_method_without_a_body(self):
+        for tag in ("// cerastes:trusted-contract probe", "// cerastes:trusted-contract vlibc: x"):
+            text = self.text + (f"\n{tag}\nmethod f_extra__9(p_c__0: Ref) // cerastes:struct-types p_c__0=struct_0_cell\n"
+                                "  ensures ((p_c__0 != null) && acc(P_cell__3(p_c__0), write)) && acc(lvloc(block_of(p_c__0)).lv, write)\n  decreases _\n")
+            self.refused(text, "a method without a body")
+        text = self.text + ("\nmethod f_extra__9(p_c__0: Ref)\n  requires ((p_c__0 != null) && acc(P_cell__3(p_c__0), write)) && acc(lvloc(block_of(p_c__0)).lv, write)\n  decreases _\n")
+        self.refused(text, "a method without a body")
+
+
+    def test_the_old_leak_row_is_unchanged(self):
+        # `t.tok` rows keep their rules next to the predicate rows
+        self.refused(self.mutate("assert forperm t: Ref [t.tok] :: false", "assert forperm t: Ref [t.tok] :: true", 1), "")
+        self.refused(self.mutate("assert forperm t: Ref [t.tok] :: false", "assert forperm t: Ref [t.tok, true] :: false", 1), "`[`")
+
+
+
 _TOKEN_CHECK_WAS = lv.TOKEN_CHECK
 
 

@@ -937,6 +937,13 @@ public:
         }
         for (const Function& f : prog_.functions())
         {
+            if (f.predicate)
+            {
+                predicate_decl(f); // record 0069 item 3
+            }
+        }
+        for (const Function& f : prog_.functions())
+        {
             function(f);
         }
         for (const Function& f : prog_.functions())
@@ -9000,7 +9007,7 @@ private:
     // Record 0065 items 16 and 17 (Part H1): `count` is the counted view's `n` (`len(block_of(p)) == n`, the cells quantified over `[0, n)`), `whole` the deallocation view of an array-allocated
     // type (no length fact, the cells quantified over `[0, len(block_of(p)))`).  Both are for a scalar pointee in `Uninit` mode (a view's result or parameter), and null/false give today's text
     E block_conj(const E& p, const Type& pt, const std::string& text, BlockMode mode, const E& kept_guard, bool vlibc,
-                 const E& count = nullptr, bool whole = false)
+                 const E& count = nullptr, bool whole = false, bool with_live = true)
     {
         E r {low::bin(low::BinOp::Ne, p, low::null_())};
         r = low::and_(r, wf_expr(p));
@@ -9008,7 +9015,11 @@ private:
         r = low::and_(r, low::acc(tok_slot(p), "tok"));
         r = low::and_(r, vlibc ? low::not_(low::field(tok_slot(p), "tok")) : low::field(tok_slot(p), "tok"));
         r = low::and_(r, low::bin(low::BinOp::Eq, live_cell(p), tok_loc_slot(p)));
-        r = low::and_(r, low::acc(live_cell(p), "lv"));
+        if (with_live)
+        {
+            // record 0069 item 3: a read predicate's body is these lines WITHOUT the liveness cell (item 5: it stays beside the instance)
+            r = low::and_(r, low::acc(live_cell(p), "lv"));
+        }
         if (count != nullptr || whole)
         {
             const Type& et {*pt.pointee};
@@ -9266,7 +9277,7 @@ private:
     void block_rows(const E& p, const Type& pt, const std::string& text, BlockMode mode, bool dealloc,
                     const std::function<void(const char*, E, const std::string&)>& add, const std::string& who_needs,
                     bool at_return, Allocator want = Allocator::Platform, const std::string& routine = std::string(),
-                    const ArrRowSink* adda = nullptr, bool loop_site = false)
+                    const ArrRowSink* adda = nullptr, bool loop_site = false, bool skip_live = false)
     {
         const Type& t {*pt.pointee};
         // Record 0065 item 17: for an array-allocated type, S2 (`free`: the range rows below, in place of `len == 1` and the cell rows, trap T1) and S3 (a call of an uncounted `owns_block`
@@ -9352,8 +9363,12 @@ private:
             dealloc ? "frees " + pl + ", which may not be the start of an allocation" : whole);
         add("internal", low::bin(low::BinOp::Eq, live_cell(p), tok_loc_slot(p)),
             "the liveness cell of a block is at slot -2");
-        add(cat, low::bin(low::BinOp::Eq, live_perm(p), low::write_perm()),
-            dealloc ? "frees " + pl + " while a pointer to it may still be in use elsewhere" : whole);
+        if (!skip_live)
+        {
+            // record 0069 item 6: a `fold` takes no liveness cell (it stays beside the instance), so it has no such row
+            add(cat, low::bin(low::BinOp::Eq, live_perm(p), low::write_perm()),
+                dealloc ? "frees " + pl + " while a pointer to it may still be in use elsewhere" : whole);
+        }
         if (arr && !dealloc)
         {
             // record 0065 item 17: an uncounted `owns_block` site is ONE object, so a block that may be an array is the user's mistake (`permission`), after the rows above that say the
@@ -9491,6 +9506,221 @@ private:
     // The rows of a call's `requires` block sites (item 6), before the call: first the separation of every block site from every other site of the callee's `requires`
     // (`lvloc` rows: two sites never name one block, S36 finding 6; a failed row ends its path, so Silicon's own check of the call never fails first), then each block site's
     // rows.  Obligations of the call with the exact set PRE(c), like call_atoms'.
+    // ---- read predicates and their instances (record 0069; M4.5f1 Part A, steps A2 and A3) ----
+
+    // The spelling of an instance for a message: `cell(c)`
+    static std::string instance_text(const Expr& i, const std::string& arg_text)
+    {
+        return i.callee->c_name + "(" + (arg_text.empty() ? std::string("a pointer") : arg_text) + ")";
+    }
+
+    // The Viper predicate of a read predicate (item 3): the block atom's lines as a method's `requires` writes them (unmarked, `Plain`), over the parameter `p`, WITHOUT the
+    // liveness cell
+    void predicate_decl(const Function& f)
+    {
+        low::LPredicate d;
+        d.name = method_name(f);
+        d.comment = "C/C++ predicate `" + f.c_name + "`";
+        const Type& pt {f.params[0U].type};
+        d.body = block_conj(low::var("p"), pt, "p", BlockMode::Plain, nullptr, false, nullptr, false, false);
+        out_.predicates.push_back(std::move(d));
+    }
+
+    // An instance in a contract (item 4): `a != null && acc(P(a), write) && acc(lvloc(block_of(a)).lv, write)` in a method's contract, `a != null` in `f__wf` (an instance adds no row
+    // there), `true` where the rows of a call or a return stand beside (`instance_call_rows`, `instance_returns`).
+    LV instance_node(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
+    {
+        if (cmode_ != CMode::Method && cmode_ != CMode::Wf && cmode_ != CMode::Call && cmode_ != CMode::Ret)
+        {
+            internal_error(
+                e.loc,
+                "an instance of a read predicate reached an expression lowering of a position that refuses it (record 0069 item 4)");
+            return {low::bool_lit(true), {}};
+        }
+        if (cmode_ == CMode::Call || cmode_ == CMode::Ret)
+        {
+            return {low::bool_lit(true), {}};
+        }
+        const LV a {lower(*e.a, env, guard, gdep, full)};
+        const E nn {low::bin(low::BinOp::Ne, a.e, low::null_())};
+        if (cmode_ == CMode::Wf)
+        {
+            return {nn, a.dep};
+        }
+        const E held {low::pred_acc(method_name(*e.callee), a.e, low::write_perm())};
+        return {low::and_(low::and_(nn, held), low::acc(live_cell(a.e), "lv", low::write_perm())), a.dep};
+    }
+
+    // The rows of the instances of one clause list at a call (`ptr` the argument values) or at a return, item 4, in clause order: the instance is held, the pointer is not null, the
+    // whole liveness cell is held; then `a != b` per pair.  `row(cond, message)` writes one `permission` row.
+    struct InstRow
+    {
+        const Function* pred;
+        E ptr;
+        std::string text;
+    };
+    void instance_rows(const std::vector<InstRow>& is, bool at_return, const std::string& callee_name,
+                       const std::function<void(const E&, const std::string&)>& row)
+    {
+        // each row's text reads as one sentence (audit A, should-fix 5); a return passes nothing, it hands back what its contract promises
+        for (const InstRow& i : is)
+        {
+            const std::string who {at_return ? "promises `" + i.text + "` on return"
+                                             : "calls `" + callee_name + "`, which needs `" + i.text + "`"};
+            row(low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(*i.pred), i.ptr), low::write_perm()),
+                at_return ? who + ", but this function does not hold it" : who + ", which this function does not hold");
+            row(low::bin(low::BinOp::Ne, i.ptr, low::null_()), who + ", but the pointer may be null");
+            row(low::bin(low::BinOp::Eq, live_perm(i.ptr), low::write_perm()),
+                who + ", but this function does not hold the whole liveness cell of its allocation");
+        }
+        for (size_t i {0U}; i < is.size(); ++i)
+        {
+            for (size_t j {i + 1U}; j < is.size(); ++j)
+            {
+                row(low::bin(low::BinOp::Ne, is[i].ptr, is[j].ptr),
+                    at_return ? "promises `" + is[i].text + "` and `" + is[j].text +
+                                    "` on return, but they may be for the same object"
+                              : "passes the same pointer for `" + is[i].text + "` and `" + is[j].text + "` to `" +
+                                    callee_name + "`, which needs both, but they may be the same object");
+            }
+        }
+    }
+
+    // At a call (item 4): after the arguments' own obligations and before 0028 item 3a's use rows.  Viper's own exhale is the `internal` backstop.
+    void instance_call_rows(const Expr& e, const Function& callee, const Env& cenv, const std::vector<LV>& args,
+                            const Deps& pre, Full& full)
+    {
+        std::vector<InstRow> is;
+        for (const InstanceSite& site : contract_instances(callee))
+        {
+            if (site.in_ensures || site.instance->a == nullptr || site.instance->a->kind != Expr::Kind::Formal)
+            {
+                continue;
+            }
+            const size_t k {static_cast<size_t>(site.instance->a->index)};
+            if (k >= cenv.formals.size() || cenv.formals[k] == nullptr || k >= e.args.size())
+            {
+                internal_error(e.loc,
+                               "the argument of an instance at a call is not a single value (record 0069 item 4)");
+                return;
+            }
+            std::string arg_text {e.args[k]->c_text};
+            if (arg_text.empty())
+            {
+                // a constant pointer has no spelling of its own: say what it is (audit A, should-fix 5)
+                const Expr* x {e.args[k]};
+                while (x != nullptr && (x->kind == Expr::Kind::Convert || x->kind == Expr::Kind::ReportAt))
+                {
+                    x = x->a;
+                }
+                arg_text = x != nullptr && x->kind == Expr::Kind::Null ? "NULL" : "the argument";
+            }
+            is.push_back(InstRow {site.instance->callee, cenv.formals[k], instance_text(*site.instance, arg_text)});
+        }
+        if (is.empty())
+        {
+            return;
+        }
+        Deps adep;
+        for (const LV& a : args)
+        {
+            adep = join(adep, a.dep);
+        }
+        instance_rows(is, false, callee.c_name,
+                      [&](const E& cond, const std::string& message)
+                      {
+                          obl(full, nullptr, adep, cond, {}, meta("permission", e.loc, message), &pre.ex);
+                      });
+    }
+
+    // At a return (item 4): the same rows for the `ensures`, at the `return` or the closing brace, with a note at the clause.
+    void instance_returns(const SrcLoc& at, std::vector<low::LStmt>& out, const Env& env)
+    {
+        const Function& f {*fn_.f};
+        std::vector<InstRow> is;
+        std::vector<int> clauses;
+        for (const InstanceSite& site : contract_instances(f))
+        {
+            if (!site.in_ensures || site.instance->a == nullptr)
+            {
+                continue;
+            }
+            E ptr;
+            if (site.instance->a->kind == Expr::Kind::Result)
+            {
+                ptr = env.result;
+            }
+            else if (site.instance->a->kind == Expr::Kind::Formal &&
+                     static_cast<size_t>(site.instance->a->index) < env.formals.size())
+            {
+                ptr = env.formals[static_cast<size_t>(site.instance->a->index)];
+            }
+            if (ptr == nullptr)
+            {
+                internal_error(at,
+                               "the argument of an instance at a return is not a single value (record 0069 item 4)");
+                return;
+            }
+            is.push_back(InstRow {site.instance->callee, ptr, instance_text(*site.instance, site.instance->a->c_text)});
+            clauses.push_back(site.clause);
+        }
+        if (is.empty())
+        {
+            return;
+        }
+        size_t row_no {0U};
+        instance_rows(is, true, f.c_name,
+                      [&](const E& cond, const std::string& message)
+                      {
+                          low::Meta m {meta("permission", at, message)};
+                          // the note names the clause of the instance the row belongs to (pair rows: the last one)
+                          const size_t k {std::min(row_no / 3U, clauses.size() - 1U)};
+                          ++row_no;
+                          const Clause& cl {f.ensures_[static_cast<size_t>(clauses[k])]};
+                          if (cl.loc.known())
+                          {
+                              m.has_note = true;
+                              m.note_loc = cl.loc;
+                              m.note_text = "this is the postcondition";
+                          }
+                          emit_assert(out, cond, std::move(m));
+                      });
+    }
+
+    // `unfold P(a)` / `fold P(a)` (item 6).  The unfold row: the instance is held; the fold rows: every row a call gives for a callee whose `requires` is `owns_block(a)`, in
+    // their categories, without the liveness row (a `fold` takes none of it), so that Viper's own `fold.failed` is never the only check.
+    void fold_stmt(const Stmt& s, std::vector<low::LStmt>& out)
+    {
+        const Expr& inst {*s.expr};
+        const bool fold {s.kind == Stmt::Kind::Fold};
+        const LV a {full_expr(*inst.a, out, false)};
+        const std::string text {instance_text(inst, inst.a->c_text)};
+        if (!fold)
+        {
+            emit_assert(out,
+                        low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(*inst.callee), a.e), low::write_perm()),
+                        meta("permission", s.loc, "unfolds `" + text + "`, which this function does not hold"));
+        }
+        else
+        {
+            block_rows(
+                a.e, inst.a->type, inst.a->c_text, BlockMode::Plain, false,
+                [&](const char* category, E cond, const std::string& message)
+                {
+                    emit_assert(out, std::move(cond), meta(category, s.loc, message));
+                },
+                "folds `" + text + "`, which needs", false, Allocator::Platform, std::string(), nullptr, false, true);
+        }
+        low::LStmt l;
+        l.kind = fold ? low::LStmt::Kind::Fold : low::LStmt::Kind::Unfold;
+        l.expr = low::pred_acc(method_name(*inst.callee), a.e, low::write_perm());
+        l.check.viper_id = fold ? "fold.failed" : "unfold.failed";
+        l.check.meta =
+            meta("internal", s.loc,
+                 std::string("internal check: Viper's own ") + (fold ? "fold" : "unfold") + " of `" + text + "`");
+        out.push_back(std::move(l));
+    }
+
     void block_call_rows(const Expr& e, const Function& callee, const Env& cenv, const std::vector<LV>& args,
                          const Deps& pre, Full& full)
     {
@@ -11516,8 +11746,10 @@ private:
             return false;
         }
         if (e->kind == low::LExpr::Kind::Field || e->kind == low::LExpr::Kind::PermOf ||
-            e->kind == low::LExpr::Kind::Acc)
+            e->kind == low::LExpr::Kind::Acc || e->kind == low::LExpr::Kind::PermOfPred ||
+            e->kind == low::LExpr::Kind::PredAcc || e->kind == low::LExpr::Kind::ForPermPred)
         {
+            // record 0069 (audit A1, should-fix 5): the resources of a read predicate name the heap as `perm` and `acc` do
             return true;
         }
         if (lreads_heap(e->a) || lreads_heap(e->b) || lreads_heap(e->c))
@@ -14726,10 +14958,7 @@ private:
                 return apply_node(e, env, guard, gdep, full);
             // record 0069 (M4.5f1 Part A, step A1): an instance has no meaning until step A2 (in a contract), A3 (a `fold`/`unfold`) gives it one; any path that lowers one before is an internal error
             case Expr::Kind::Instance:
-                internal_error(
-                    e.loc,
-                    "an instance of a read predicate reached an expression lowering that has no rule for it yet (record 0069 item 2: lowering step A1 is plumbing only)");
-                return {low::bool_lit(true), {}};
+                return instance_node(e, env, guard, gdep, full);
             case Expr::Kind::Atom:
                 // a written atom's rows are the loop's own (decision 0040 item 5); its own loads are reads of the
                 // invariant, framed like any (decision 0045 item 12)
@@ -16608,16 +16837,6 @@ private:
     LV call(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
         const Function& callee {*e.callee};
-        if (holds_instance(callee))
-        {
-            // record 0069 item 4 (traps, section 3): a callee whose contract holds only instances has no cell, range or block site, so `memory_fields` would call it a call that touches
-            // no memory and no row would stand; step A2 gives the call its rows, until then it is an internal error
-            internal_error(
-                e.loc,
-                "a call of '" + callee.c_name +
-                    "', whose contract holds an instance of a read predicate, reached a call lowering that has no rows for it yet (record 0069 item 4: lowering step A1 is plumbing only)");
-            return {low::int_lit("0"), {}};
-        }
         if (guard != nullptr)
         {
             internal_error(e.loc, "a call in a conditionally evaluated operand reached lowering");
@@ -16674,6 +16893,7 @@ private:
         std::vector<E> amounts {call_atoms(e, callee, args, cenv, pre, full, &bound_args)};
         // decision 0047 item 6: the free rows, or the rows of the `owns_block` sites the callee takes
         block_call_rows(e, callee, cenv, args, pre, full);
+        instance_call_rows(e, callee, cenv, args, pre, full); // record 0069 item 4
         for (size_t k {0U}; k < e.args.size(); ++k)
         {
             // A pointer argument is a use (decision 0032 item 6), except the pointer a `free` takes: its token and liveness rows check more, so a second free is `invalid-free`
@@ -16747,9 +16967,9 @@ private:
                 v = lower(*c.expr, cenv, nullptr, {}, scratch);
             }
             pure_full(scratch, *c.expr, "a precondition");
-            if (has_atom(*c.expr) && always_true(v.e))
+            if ((has_atom(*c.expr) || contains_instance(c.expr)) && always_true(v.e))
             {
-                continue; // nothing but atoms: asserted above
+                continue; // nothing but atoms and instances: asserted above (record 0069 item 4: an instance-only clause leaves no row to kill; audit A, should-fix 4)
             }
             low::Meta m {meta("precondition", e.loc, "the precondition of `" + callee.c_name + "` may not hold")};
             m.has_note = true;
@@ -18869,9 +19089,7 @@ private:
             // record 0069 (step A1): `fold` and `unfold` are lowered by step A3
             case Stmt::Kind::Fold:
             case Stmt::Kind::Unfold:
-                internal_error(
-                    s.loc,
-                    "a `fold` or an `unfold` reached lowering before its rows exist (record 0069 item 6: lowering step A1 is plumbing only)");
+                fold_stmt(s, out);
                 break;
         }
     }
@@ -20765,6 +20983,63 @@ private:
                     meta("leak", f.end_loc,
                          "`" + f.c_name +
                              "` may return while it still owns an allocation that its `ensures` does not hand back"));
+        predicate_leak_rows(f, f.end_loc, out, &env);
+    }
+
+    // Record 0069 item 7: `forperm t [t.tok]` sees only top-level tokens, so a token inside a folded instance is invisible to it.  For each read predicate a second row: no instance of
+    // it is held that the `ensures` does not hand back (the disjunction of `x == a` over the `ensures` instances of that predicate), or, with `env` null (a loop's back edge), none at all.
+    void predicate_leak_rows(const Function& f, const SrcLoc& at, std::vector<low::LStmt>& out, const Env* env)
+    {
+        for (const Function& pf : prog_.functions())
+        {
+            if (!pf.predicate)
+            {
+                continue;
+            }
+            E exemption {low::bool_lit(false)};
+            if (env != nullptr)
+            {
+                E any;
+                for (const InstanceSite& site : contract_instances(f))
+                {
+                    if (!site.in_ensures || site.instance->callee != &pf || site.instance->a == nullptr)
+                    {
+                        continue;
+                    }
+                    E ptr;
+                    if (site.instance->a->kind == Expr::Kind::Result)
+                    {
+                        ptr = env->result;
+                    }
+                    else if (site.instance->a->kind == Expr::Kind::Formal &&
+                             static_cast<size_t>(site.instance->a->index) < env->formals.size())
+                    {
+                        ptr = env->formals[static_cast<size_t>(site.instance->a->index)];
+                    }
+                    if (ptr == nullptr)
+                    {
+                        internal_error(
+                            at,
+                            "the argument of an instance at the end of a function is not a single value (record 0069 item 7)");
+                        return;
+                    }
+                    const E same {low::bin(low::BinOp::Eq, low::var("x"), ptr)};
+                    any = any == nullptr ? same : low::bin(low::BinOp::Or, any, same);
+                }
+                if (any != nullptr)
+                {
+                    exemption = any;
+                }
+            }
+            emit_assert(
+                out, low::for_perm_pred(method_name(pf), exemption),
+                meta("leak", at,
+                     env != nullptr
+                         ? "`" + f.c_name + "` may return while it still holds a `" + pf.c_name +
+                               "`, which owns an allocation that its `ensures` does not hand back"
+                         : "an iteration of this loop may end while it still holds a `" + pf.c_name +
+                               "`, which owns an allocation that the loop does not carry to the next iteration"));
+        }
     }
 
     // The method entry's distinctness of the blocks (item 4, an `internal` row: provable from the `requires`, as Silicon derives it when two full liveness cells are inhaled).
@@ -20987,7 +21262,8 @@ private:
         const Function& f {*fn_.f};
         const Env env {contract_env()};
         atom_returns(at, out, env);
-        block_returns(at, out, env); // decision 0047 item 4: the `owns_block` sites of the `ensures`
+        block_returns(at, out, env);    // decision 0047 item 4: the `owns_block` sites of the `ensures`
+        instance_returns(at, out, env); // record 0069 item 4: the instances of the `ensures`
         if (f.ret.is_ptr())
         {
             emit_assert(out, wf_expr(env.result, &f.ret),
@@ -21017,9 +21293,9 @@ private:
                 v = lower(*c.expr, env, nullptr, {}, scratch);
             }
             pure_full(scratch, *c.expr, "a postcondition");
-            if (has_atom(*c.expr) && always_true(v.e))
+            if ((has_atom(*c.expr) || contains_instance(c.expr)) && always_true(v.e))
             {
-                continue; // nothing but atoms: asserted above
+                continue; // nothing but atoms and instances: asserted above (record 0069 item 4: an instance-only clause leaves no row to kill; audit A, should-fix 4)
             }
             const bool kept_row {ret_kept_row_};
             if (kept_row && !has_forall(c.expr))
@@ -22013,12 +22289,13 @@ private:
             case Stmt::Kind::Goto:
             case Stmt::Kind::Label:
                 break;
-            // record 0069 item 6: the cells a `fold`/`unfold` moves are not counted yet; a function that folds holds no loop (check_program), so only `need_lb` over a whole body can reach this
+            // record 0069 item 6 (audit A, should-fix 6): `writes_in` is read for a loop's body and, through `need_lb`, for the whole body of a function that has a loop with a place reached through
+            // a load.  A function that folds or unfolds holds no loop (check_program refuses it), so no accepted program reaches this: an internal error, pinned by the case `pred_writes_in_unreachable`
             case Stmt::Kind::Fold:
             case Stmt::Kind::Unfold:
                 internal_error(
                     s->loc,
-                    "a `fold` or an `unfold` reached the writes of a loop or of a function body, which count no cell it moves (record 0069 item 6: lowering step A1 is plumbing only)");
+                    "a `fold` or an `unfold` reached the writes of a loop or of a function body, which check_program refuses (record 0069 item 6: a function that folds holds no loop)");
                 break;
             default:
                 writes_in_expr(s->expr, w);
@@ -25890,6 +26167,12 @@ private:
                     "leak", s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc,
                     "an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration"));
         }
+        if (heap_ && loop_may_allocate(s))
+        {
+            // record 0069 item 7: a body that calls a function whose `ensures` holds an instance may end an iteration holding one that nothing carries to the next
+            predicate_leak_rows(*fn_.f, s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc,
+                                w.then_body, nullptr);
+        }
         if (!wats.empty())
         {
             written_checks(wats, places, true, s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc,
@@ -27156,13 +27439,12 @@ private:
         calls_in_stmt(&s, cs, false);
         for (const Function* c : cs)
         {
-            if (holds_instance(*c))
+            for (const InstanceSite& site : contract_instances(*c))
             {
-                // record 0069 item 7 (traps, section 1): a callee whose `ensures` holds an instance may allocate a block no token row sees; step A4 gives the back edge its row
-                internal_error(
-                    s.loc,
-                    "a loop calls '" + c->c_name +
-                        "', whose contract holds an instance, which the loop's leak row does not count yet (record 0069 item 7: lowering step A1 is plumbing only)");
+                if (site.in_ensures)
+                {
+                    return true; // record 0069 item 7 (traps, section 1): a callee whose `ensures` holds an instance hands the caller a block no token row of the loop sees
+                }
             }
             for (const AtomSite& b : blocks_of(*c).sites)
             {

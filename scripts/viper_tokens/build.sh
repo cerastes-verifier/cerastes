@@ -21,5 +21,7 @@ classes="$(mktemp -d "$out.XXXXXX" 2>/dev/null || { mkdir -p "$out"; mktemp -d "
 trap 'rm -rf "$classes"' EXIT
 mkdir -p "$out"
 "$bin/javac" -Xlint:all -Werror --release 17 -cp "$silicon" -d "$classes" "$root/scripts/viper_tokens/ViperTokens.java"
+# the hash of the source goes into the jar: the lint's check refuses a jar that is not the one of the source (a stale jar prints no records it would need)
+python3 -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$root/scripts/viper_tokens/ViperTokens.java" > "$classes/viper-tokens.src.sha256"
 "$bin/jar" --create --file "$out/viper-tokens.jar" --main-class ViperTokens -C "$classes" .
 echo "viper_tokens: built $out/viper-tokens.jar"

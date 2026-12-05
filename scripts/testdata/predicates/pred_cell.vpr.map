@@ -1,0 +1,145 @@
+39	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `malloc`
+39	postcondition.violated	internal	t.c	3	3	internal check: Silicon's own check of the postcondition of `malloc`
+40	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `malloc`
+40	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the postcondition of `malloc`
+46	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `free`
+47	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `free`
+53	not.wellformed	internal	t.c	22	3	internal check: well-formedness of the contract of `abort`
+53	postcondition.violated	internal	t.c	22	3	internal check: Silicon's own check of the postcondition of `abort`
+58	not.wellformed	internal	t.c	29	3	internal check: well-formedness of the contract of `create_cell`
+58	postcondition.violated	internal	t.c	29	3	internal check: Silicon's own check of the postcondition of `create_cell`
+59	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `create_cell`
+59	postcondition.violated	internal	t.c	51	3	internal check: Silicon's own check of the postcondition of `create_cell`
+65	call.precondition	internal	t.c	31	3	internal check: Silicon's own check of the precondition of `malloc`
+66	assert.failed	lifetime	t.c	31	3	uses the pointer after the object it points to may have ended
+68	assert.failed	lifetime	t.c	33	3	uses `c` after the object it points to may have ended
+70	call.precondition	internal	t.c	36	3	internal check: Silicon's own check of the precondition of `abort`
+72	assert.failed	null-dereference	t.c	43	3	dereferences `c`, which may be null
+74	assert.failed	permission	t.c	43	3	writes `c->x` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+77	assert.failed	permission	t.c	46	3	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+78	assert.failed	internal	t.c	46	3	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+79	assert.failed	permission	t.c	46	3	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+80	assert.failed	permission	t.c	46	3	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+81	assert.failed	internal	t.c	46	3	the liveness cell of a block is at slot -2
+82	assert.failed	internal	t.c	46	3	the lengths of a block
+83	assert.failed	permission	t.c	46	3	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+84	assert.failed	uninitialized	t.c	46	3	folds `cell(c)`, which needs `c->x` to have a value; it may not have one here
+85	assert.failed	internal	t.c	46	3	the range of the value under its flag
+86	fold.failed	internal	t.c	46	3	internal check: Viper's own fold of `cell(c)`
+87	assert.failed	lifetime	t.c	47	3	uses `c` after the object it points to may have ended
+89	assert.failed	permission	t.c	48	3	returns `c`, which may point outside the structures this function holds
+90	assert.failed	permission	t.c	48	3	returns without `cell(a pointer)`, which this function does not hold	t.c:51:this is the postcondition
+91	assert.failed	permission	t.c	48	3	returns without `cell(a pointer)` of a pointer that may be null	t.c:51:this is the postcondition
+92	assert.failed	permission	t.c	48	3	returns without `cell(a pointer)` without the whole liveness cell of its allocation	t.c:51:this is the postcondition
+93	assert.failed	internal	t.c	48	3	internal check: the pointer a function returns is well-formed
+94	assert.failed	postcondition	t.c	48	3	the postcondition of `create_cell` may not hold	t.c:51:this is the postcondition
+96	assert.failed	missing-return	t.c	53	3	control may reach the end of `create_cell` without returning a value
+98	assert.failed	leak	t.c	53	3	`create_cell` may return while it still owns an allocation that its `ensures` does not hand back
+99	assert.failed	leak	t.c	53	3	`create_cell` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+104	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the contract of `cell_set`
+105	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the contract of `cell_set`
+106	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `cell_set`
+107	not.wellformed	internal	t.c	62	3	internal check: well-formedness of the contract of `cell_set`
+107	postcondition.violated	internal	t.c	62	3	internal check: Silicon's own check of the postcondition of `cell_set`
+115	assert.failed	permission	t.c	65	3	unfolds `cell(c)`, which this function does not hold
+116	unfold.failed	internal	t.c	65	3	internal check: Viper's own unfold of `cell(c)`
+117	assert.failed	null-dereference	t.c	69	3	dereferences `c`, which may be null
+119	assert.failed	permission	t.c	69	3	writes `c->x` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+122	assert.failed	permission	t.c	72	3	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+123	assert.failed	internal	t.c	72	3	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+124	assert.failed	permission	t.c	72	3	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+125	assert.failed	permission	t.c	72	3	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+126	assert.failed	internal	t.c	72	3	the liveness cell of a block is at slot -2
+127	assert.failed	internal	t.c	72	3	the lengths of a block
+128	assert.failed	permission	t.c	72	3	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+129	assert.failed	uninitialized	t.c	72	3	folds `cell(c)`, which needs `c->x` to have a value; it may not have one here
+130	assert.failed	internal	t.c	72	3	the range of the value under its flag
+131	fold.failed	internal	t.c	72	3	internal check: Viper's own fold of `cell(c)`
+132	assert.failed	permission	t.c	74	3	returns without `cell(a pointer)`, which this function does not hold	t.c:62:this is the postcondition
+133	assert.failed	permission	t.c	74	3	returns without `cell(a pointer)` of a pointer that may be null	t.c:62:this is the postcondition
+134	assert.failed	permission	t.c	74	3	returns without `cell(a pointer)` without the whole liveness cell of its allocation	t.c:62:this is the postcondition
+135	assert.failed	postcondition	t.c	74	3	the postcondition of `cell_set` may not hold	t.c:62:this is the postcondition
+137	assert.failed	leak	t.c	74	3	`cell_set` may return while it still owns an allocation that its `ensures` does not hand back
+138	assert.failed	leak	t.c	74	3	`cell_set` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+143	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `cell_dispose`
+144	not.wellformed	internal	t.c	79	3	internal check: well-formedness of the contract of `cell_dispose`
+149	assert.failed	permission	t.c	82	3	unfolds `cell(c)`, which this function does not hold
+150	unfold.failed	internal	t.c	82	3	internal check: Viper's own unfold of `cell(c)`
+151	assert.failed	permission	t.c	84	3	passes `c`, which may point outside the structures this function holds
+152	assert.failed	internal	t.c	84	3	frees `c`, which may not point to an allocation
+153	assert.failed	invalid-free	t.c	84	3	frees `c`, which may already be freed or may not be an allocation (a local, a global or a member)
+154	assert.failed	invalid-free	t.c	84	3	frees `c`, which may not be the start of an allocation
+155	assert.failed	internal	t.c	84	3	the liveness cell of a block is at slot -2
+156	assert.failed	invalid-free	t.c	84	3	frees `c` while a pointer to it may still be in use elsewhere
+157	assert.failed	internal	t.c	84	3	the lengths of a block
+158	assert.failed	invalid-free	t.c	84	3	frees `c` without owning all of it: `c->x` is not owned here
+159	assert.failed	internal	t.c	84	3	the range of the value under its flag
+160	call.precondition	internal	t.c	84	3	internal check: Silicon's own check of the precondition of `free`
+162	assert.failed	leak	t.c	87	3	`cell_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+163	assert.failed	leak	t.c	87	3	`cell_dispose` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+168	not.wellformed	internal	t.c	88	3	internal check: well-formedness of the contract of `cell_swap`
+169	not.wellformed	internal	t.c	88	3	internal check: well-formedness of the contract of `cell_swap`
+170	not.wellformed	internal	t.c	96	3	internal check: well-formedness of the contract of `cell_swap`
+171	not.wellformed	internal	t.c	102	3	internal check: well-formedness of the contract of `cell_swap`
+171	postcondition.violated	internal	t.c	102	3	internal check: Silicon's own check of the postcondition of `cell_swap`
+178	assert.failed	permission	t.c	104	3	returns without `cell(a pointer)`, which this function does not hold	t.c:102:this is the postcondition
+179	assert.failed	permission	t.c	104	3	returns without `cell(a pointer)` of a pointer that may be null	t.c:102:this is the postcondition
+180	assert.failed	permission	t.c	104	3	returns without `cell(a pointer)` without the whole liveness cell of its allocation	t.c:102:this is the postcondition
+181	assert.failed	permission	t.c	104	3	returns without `cell(a pointer)`, which this function does not hold	t.c:102:this is the postcondition
+182	assert.failed	permission	t.c	104	3	returns without `cell(a pointer)` of a pointer that may be null	t.c:102:this is the postcondition
+183	assert.failed	permission	t.c	104	3	returns without `cell(a pointer)` without the whole liveness cell of its allocation	t.c:102:this is the postcondition
+184	assert.failed	permission	t.c	104	3	passes the same pointer for `cell(a pointer)` and `cell(a pointer)` to `cell_swap`, which needs both, but they may be the same object	t.c:102:this is the postcondition
+185	assert.failed	postcondition	t.c	104	3	the postcondition of `cell_swap` may not hold	t.c:102:this is the postcondition
+187	assert.failed	leak	t.c	104	3	`cell_swap` may return while it still owns an allocation that its `ensures` does not hand back
+188	assert.failed	leak	t.c	104	3	`cell_swap` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+193	not.wellformed	internal	t.c	105	3	internal check: well-formedness of the contract of `main`
+193	postcondition.violated	internal	t.c	105	3	internal check: Silicon's own check of the postcondition of `main`
+200	call.precondition	internal	t.c	108	3	internal check: Silicon's own check of the precondition of `create_cell`
+201	assert.failed	lifetime	t.c	108	3	uses the pointer after the object it points to may have ended
+203	call.precondition	internal	t.c	110	3	internal check: Silicon's own check of the precondition of `create_cell`
+204	assert.failed	lifetime	t.c	110	3	uses the pointer after the object it points to may have ended
+206	assert.failed	permission	t.c	114	3	passes `c`, which may point outside the structures this function holds
+207	assert.failed	permission	t.c	114	3	passes `d`, which may point outside the structures this function holds
+208	assert.failed	permission	t.c	114	3	calls `cell_swap`, which needs `cell(c)`, which this function does not hold
+209	assert.failed	permission	t.c	114	3	calls `cell_swap`, which needs `cell(c)` of a pointer that may be null
+210	assert.failed	permission	t.c	114	3	calls `cell_swap`, which needs `cell(c)` without the whole liveness cell of its allocation
+211	assert.failed	permission	t.c	114	3	calls `cell_swap`, which needs `cell(d)`, which this function does not hold
+212	assert.failed	permission	t.c	114	3	calls `cell_swap`, which needs `cell(d)` of a pointer that may be null
+213	assert.failed	permission	t.c	114	3	calls `cell_swap`, which needs `cell(d)` without the whole liveness cell of its allocation
+214	assert.failed	permission	t.c	114	3	passes the same pointer for `cell(c)` and `cell(d)` to `cell_swap`, which needs both, but they may be the same object
+215	assert.failed	lifetime	t.c	112	3	uses `c` after the object it points to may have ended
+216	assert.failed	lifetime	t.c	113	3	uses `d` after the object it points to may have ended
+217	assert.failed	precondition	t.c	114	3	the precondition of `cell_swap` may not hold	t.c:96:this is the requirement of `cell_swap`
+218	call.precondition	internal	t.c	114	3	internal check: Silicon's own check of the precondition of `cell_swap`
+219	assert.failed	permission	t.c	118	3	passes `c`, which may point outside the structures this function holds
+220	assert.failed	permission	t.c	118	3	calls `cell_set`, which needs `cell(c)`, which this function does not hold
+221	assert.failed	permission	t.c	118	3	calls `cell_set`, which needs `cell(c)` of a pointer that may be null
+222	assert.failed	permission	t.c	118	3	calls `cell_set`, which needs `cell(c)` without the whole liveness cell of its allocation
+223	assert.failed	lifetime	t.c	116	3	uses `c` after the object it points to may have ended
+224	assert.failed	precondition	t.c	118	3	the precondition of `cell_set` may not hold	t.c:59:this is the requirement of `cell_set`
+225	call.precondition	internal	t.c	118	3	internal check: Silicon's own check of the precondition of `cell_set`
+226	assert.failed	permission	t.c	121	3	passes `c`, which may point outside the structures this function holds
+227	assert.failed	permission	t.c	121	3	calls `cell_dispose`, which needs `cell(c)`, which this function does not hold
+228	assert.failed	permission	t.c	121	3	calls `cell_dispose`, which needs `cell(c)` of a pointer that may be null
+229	assert.failed	permission	t.c	121	3	calls `cell_dispose`, which needs `cell(c)` without the whole liveness cell of its allocation
+230	assert.failed	lifetime	t.c	120	3	uses `c` after the object it points to may have ended
+231	assert.failed	precondition	t.c	121	3	the precondition of `cell_dispose` may not hold	t.c:79:this is the requirement of `cell_dispose`
+232	call.precondition	internal	t.c	121	3	internal check: Silicon's own check of the precondition of `cell_dispose`
+233	assert.failed	permission	t.c	124	3	passes `d`, which may point outside the structures this function holds
+234	assert.failed	permission	t.c	124	3	calls `cell_dispose`, which needs `cell(d)`, which this function does not hold
+235	assert.failed	permission	t.c	124	3	calls `cell_dispose`, which needs `cell(d)` of a pointer that may be null
+236	assert.failed	permission	t.c	124	3	calls `cell_dispose`, which needs `cell(d)` without the whole liveness cell of its allocation
+237	assert.failed	lifetime	t.c	123	3	uses `d` after the object it points to may have ended
+238	assert.failed	precondition	t.c	124	3	the precondition of `cell_dispose` may not hold	t.c:79:this is the requirement of `cell_dispose`
+239	call.precondition	internal	t.c	124	3	internal check: Silicon's own check of the precondition of `cell_dispose`
+242	assert.failed	missing-return	t.c	129	3	control may reach the end of `main` without returning a value
+244	assert.failed	leak	t.c	129	3	`main` may return while it still owns an allocation that its `ensures` does not hand back
+245	assert.failed	leak	t.c	129	3	`main` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+250	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+258	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `free (well-formedness)`
+266	not.wellformed	internal	t.c	29	3	internal check: well-formedness of the contract of `create_cell (well-formedness)`
+274	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the contract of `cell_set (well-formedness)`
+275	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the contract of `cell_set (well-formedness)`
+283	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `cell_dispose (well-formedness)`
+291	not.wellformed	internal	t.c	88	3	internal check: well-formedness of the contract of `cell_swap (well-formedness)`
+292	not.wellformed	internal	t.c	88	3	internal check: well-formedness of the contract of `cell_swap (well-formedness)`

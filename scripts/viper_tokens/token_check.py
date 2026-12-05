@@ -18,12 +18,19 @@ what Silicon tokenizes:
       so a symbol run the lint's patterns could read differently (`::` against `:` `:`) cannot
       pass;
   (d) every identifier and keyword leaf matches `[A-Za-z_][A-Za-z0-9_]*` and every
-      number `[0-9]+`;
+      number `0|[1-9][0-9]*` (a leading zero is a second spelling of the same integer: `00`
+      and `0` are one location to Silicon and two keys to a rule that reads text);
   (e) every keyword and symbol leaf is in the allow-list of what the encoder writes
       (scripts/viper_tokens/allowed.txt), and no leaf is a string or an annotation;
-  (f) one statement, clause (requires, ensures, invariant, decreases) or member starts on a
-      code line: the lint's rules read a line as one thing, and two on a line (`assert a assert
-      true`) are two things to Silicon that no rule over the stripped text can tell apart.
+  (g) a `let` stands only on a line inside the braces of the body of a function, a predicate or
+      an axiom (the corpus has no other: 30,144 `let` leaves, all in pure functions' bodies);
+  (f) one thing per line: every statement, clause (requires, ensures, invariant, decreases)
+      and member starts at the first leaf of its line, at most one starts on a line, a simple
+      statement or clause ends on its line and its last leaf is the line's last leaf, and a
+      line with leaves and no start is exactly `{`, `}` or `} else {` or lies inside the
+      braces of the body of a function, a predicate or an axiom: the lint's rules read a line
+      as one thing, and `assert a assert true` or `} x := 0` are two things to Silicon that no
+      rule over the stripped text can tell apart.
 
 A missing jar is a refusal.  This is a G rule: never marked, never a warning.
 """
@@ -44,6 +51,10 @@ ROOT = HERE.parent.parent
 JAR = ROOT / "build" / "tools" / "viper-tokens.jar"
 ALLOWED_FILE = HERE / "allowed.txt"
 MAIN_CLASS = "ViperTokens"
+SOURCE = HERE / "ViperTokens.java"
+# The lines without a start of a statement, a clause or a member that the encoder writes: a bare brace and the `else` of an `if` (the continuation lines of a function body
+# are the lines the tool's `R` records name).
+BARE_LINES = (["}"], ["{"], ["}", "else", "{"])
 
 # How many problems of one file are listed before "and N more".
 LISTED = 12
@@ -55,7 +66,7 @@ TIMEOUT = 1800.0
 SHARD_MIN = 200
 
 IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
-INT_RE = re.compile(r"[0-9]+\Z")
+INT_RE = re.compile(r"(?:0|[1-9][0-9]*)\Z")
 WORD_RE = re.compile(r"[A-Za-z0-9_$]+\Z")
 ESCAPE_RE = re.compile(r"\\(u[0-9a-f]{4}|.)")
 
@@ -111,6 +122,11 @@ def check_records(name: str, code_lines: Sequence[str], records: Iterable[str],
     nlines = len(code_lines)
     cover: list[list[str]] = [[] for _ in range(nlines + 1)]  # the leaf texts of lines 1..nlines
     starts: dict[int, int] = {}
+    start_at: list[tuple[int, int, str, int, int]] = []
+    first_col: dict[int, int] = {}
+    last_end: dict[int, tuple[int, int]] = {}
+    inside_body: set[int] = set()
+    let_lines: list[int] = []
     prev_end: tuple[int, int] | None = None
     prev_word = False
     ok_idents: set[str] = set()
@@ -138,9 +154,11 @@ def check_records(name: str, code_lines: Sequence[str], records: Iterable[str],
                             ok_idents.add(text)
                     if kind == "kw" and text not in kw_allowed:
                         add(line, f"the keyword `{text}` is not in the allow-list of what the encoder writes")
+                    if kind == "kw" and text == "let":
+                        let_lines.append(line)
                 elif kind == "int":
                     if not INT_RE.match(text):
-                        add(line, f"the number `{_clip(text)}` is not made of ASCII digits only")
+                        add(line, f"the number `{_clip(text)}` is not a canonical integer (ASCII digits, no leading zero: `00` is a second spelling of `0`)")
                 elif kind == "sym":
                     if text not in sym_allowed:
                         add(line, f"the symbol `{_clip(text)}` is not in the allow-list of what the encoder writes")
@@ -154,6 +172,9 @@ def check_records(name: str, code_lines: Sequence[str], records: Iterable[str],
                               "the lint's `\\b` is no token boundary there (`0inhale` is `0` then `inhale` to Silicon)")
                 prev_word = word
                 prev_end = (int(eline_s), int(ecol_s))
+                if line not in first_col:
+                    first_col[line] = col
+                last_end[line] = (int(eline_s), int(ecol_s))
                 pieces = text.split("\n") if "\n" in text else None
                 for k, piece in enumerate(pieces if pieces is not None else (text,)):
                     if 1 <= line + k <= nlines:
@@ -162,8 +183,12 @@ def check_records(name: str, code_lines: Sequence[str], records: Iterable[str],
                         add(line, "a token outside the lines of the file")
                         break
             elif tag == "S":
-                _, line_s, _col, _kind = rec.split("\t", 3)
+                _, line_s, col_s, kind, eline_s, ecol_s = rec.split("\t")
                 starts[int(line_s)] = starts.get(int(line_s), 0) + 1
+                start_at.append((int(line_s), int(col_s), kind, int(eline_s), int(ecol_s)))
+            elif tag == "R":
+                _, first_s, last_s = rec.split("\t")
+                inside_body.update(range(int(first_s), int(last_s) + 1))
             elif tag == "E" or tag == "W":
                 _, line_s, col_s, msg = rec.split("\t", 3)
                 add(int(line_s), f"Silicon's parser reports {'an error' if tag == 'E' else 'a warning'} (column {col_s}): {_clip(_unescape(msg), 120)}")
@@ -197,9 +222,22 @@ def check_records(name: str, code_lines: Sequence[str], records: Iterable[str],
         if starts.get(n, 0) > 1:
             add(n, f"{starts[n]} statements, clauses or members start on this line: the lint's rules read one thing per line "
                    "(`assert a assert true` is two statements to Silicon)")
-    for n in starts:
+        elif n not in starts and cover[n] and n not in inside_body and cover[n] not in BARE_LINES:
+            add(n, "a line that holds tokens but starts no statement, clause or member, and is no bare `{`, `}` or `} else {` and no line inside the braces of the body of a function, "
+                   "a predicate or an axiom: the lint's rules read one thing per line (a brace glued to a statement, a statement's tail)")
+    for n, col, kind, eline, ecol in start_at:
         if not 1 <= n <= nlines:
             add(n, "a statement, clause or member starts outside the lines of the file")
+        elif col != first_col.get(n):
+            add(n, f"a {kind} that does not start its line: the lint's rules read one thing per line (a brace or the tail of another statement before it)")
+        elif kind in ("stmt", "clause") and (eline != n or last_end.get(n) != (eline, ecol)):
+            add(n, f"a {kind} that does not end its line: something follows it or it runs over the next line (the lint's rules read one thing per line)")
+    for n in let_lines:
+        if n not in inside_body:
+            add(n, "a `let` outside the braces of the body of a function, a predicate or an axiom: the encoder binds only there, and a binder in a clause or a statement scopes over the rest of "
+                   "the line (record 0067 item 17 (g); audit A12r: `let x == (a) in ... acc(P(x), write)`)")
+    if leaf_count and not start_at:
+        add(0, "the token tool printed leaves and no statement, clause or member start: its jar is not the one of the source (rebuild: scripts/viper_tokens/build.sh)")
     if more:
         problems.append(f"{name}: and {more} more token-level problems (record 0067 item 17)")
     return problems
@@ -239,6 +277,15 @@ def tool_command(listing: Path) -> list[str]:
     return [java, "-Xss128m", "-XX:+UseSerialGC", "-Dfile.encoding=UTF-8", "-cp", f"{silicon}{os.pathsep}{JAR}", MAIN_CLASS, f"@{listing}"]
 
 
+def source_hash() -> str:
+    """The SHA-256 of ViperTokens.java: the jar prints the one that `build.sh` put into it (a stale jar is refused)."""
+    import hashlib
+    try:
+        return hashlib.sha256(SOURCE.read_bytes()).hexdigest()
+    except OSError as err:
+        raise TokenToolError(f"{SOURCE} cannot be read ({err})") from err
+
+
 def _read_raw(path: Path) -> str:
     with path.open(encoding="utf-8", newline="") as f:
         return f.read()
@@ -274,10 +321,19 @@ def _shard(paths: list[str], code_view: Callable[[str], list[str]],
                 current: list[str] = []
                 code: list[str] = []
                 unreadable = False
+                want_hash = source_hash()
+                seen_version = False
                 for raw in proc.stdout:
                     line = raw.decode("utf-8", "surrogateescape").rstrip("\n")
                     tag = line[:1]
-                    if tag == "F":
+                    if tag == "V":
+                        if line[2:] != want_hash:
+                            raise TokenToolError(f"{JAR} is not built from {SOURCE} (the jar's source hash is {line[2:][:12]}, the source's {want_hash[:12]}): "
+                                                 "rebuild it with scripts/viper_tokens/build.sh, so the lint refuses")
+                        seen_version = True
+                    elif not seen_version:
+                        raise TokenToolError("the token tool printed no version record first: its jar is older than the check (rebuild: scripts/viper_tokens/build.sh), so the lint refuses")
+                    elif tag == "F":
                         index += 1
                         unreadable = False
                         if index >= len(paths) or _unescape(line[2:]) != paths[index]:
@@ -302,6 +358,8 @@ def _shard(paths: list[str], code_view: Callable[[str], list[str]],
                 status = proc.wait()
             finally:
                 timer.cancel()
+                if proc.stdout is not None:
+                    proc.stdout.close()
                 if proc.poll() is None:
                     proc.kill()
                     proc.wait()
