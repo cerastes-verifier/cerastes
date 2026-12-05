@@ -1228,3 +1228,27 @@ a pointer value, so a folded cell could not even be passed on); getters get a na
 that the one accepted Silicon warning of 0062 item 11, whose argument excludes `unfolding`, is not accepted for them
 until an audit traces it; fact (ii) of 0062 item 8 is not written for a getter; the three merge-sort twins move
 with no default-tier twin (record 0057 item 4).
+
+## M4.5f1 session 1 (2026-12-05): settled without the owner, for review
+
+No question went to the owner; none was a soundness matter that the plan's rules did not settle. **With the advisor:**
+- **Before record 0069 was filed** (after P87 and S56): (1) item 1 gained a precedence paragraph, so that no pin of
+  today changes its tag or line (a predicate named where no instance may stand keeps today's refusal there; the
+  declaration refusals stand first); (2) item 4's call rows stand after the arguments' own obligations and before
+  0028 item 3a's liveness use rows, the order a block callee's rows have today (S56's fixture order; a use after
+  `cell_dispose` reports `permission` at the instance row); (3) the record does not adopt "Silicon ends a path at the
+  first failed row" (record 0062 measured two errors on one path).
+- **Before Commit 1** (after audits A12 and A12r found blocking routes on hand-written Viper through the new lint
+  rules, which the encoder never writes): fix the class, not the spellings (every captured name looked up in the
+  method head, canonical integers, no binder on a line naming `P_`), globally where the corpus allows (the token
+  check's rules (d) and (g)); a round-3 stop rule (a route blocks only through `P_` lines that old shapes do not
+  share; anything else to the lint's backlog, `internal/notes/s9.md`; a survivor would have gone to the owner as
+  neither a wrong C program nor a fail-closed finding); the freeze parked at once (it could not be audited before the
+  full check), its work kept as `refs/tmp/f1-s1-freeze`. Round 3 (A12r2) was clean under that rule.
+**By the orchestrator under the plan's rules** (each fail closed or audited; deviations D1 to D8 of the status entry):
+homes for forms the plan's §1 does not place (D1 to D3: M8, or M4.5f2 where §1's neighbours point); the merge sort's
+twins' timeout 900 s (2 x the leak twin's 431 s); item 4's contract refusals tagged `unsupported_annotation` at the
+instance (0047 item 4's tag); four written forms of an instance-holding call beyond item 4's letter refused, home M8
+(D7: a comma operand, a `void` `?:` arm, a `for` step, an explicit `(void)` cast); the `for` loop's first clause
+admitted (D8: audited sound, a test pair); the predicate's head without a `cerastes:struct-types` witness (no rule
+reads one); `scripts/ci-linux.sh` left without the `javac` asserts `ci.sh` gained (a missing JDK fails at bootstrap).

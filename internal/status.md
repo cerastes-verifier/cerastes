@@ -21,6 +21,66 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5f1, session 1 (2026-12-05): predicates as resources committed (record 0069 items 1 to 7 and 12); the lint's token-level check committed; the freeze PARKED again; the full check green; 1 of 2 sessions used (likely 3)
+
+**Outcome.** Branch `m4.5f1` (local, not pushed), five commits on the planning's `3a693769`: **0** `004a95e4` (the merge
+sort's twins to the long tier, the owner's Q2), **R** `3b0482f2` (record 0069 filed before code; probe P87 and spike
+S56, every row as expected; M4.5f1's rejection texts re-homed), **L1** `66370e11` (the lint's token-level check on
+Silicon's own parser, record 0067 item 17; a JDK, not a JRE, is now part of the pin), **1a** `9b1477e1` (the plumbing,
+behaviour-neutral) and **1** `fb95bd4f` (the rest of Part A). A read predicate, exactly `return cerastes_owns_block(p);`
+over one pointer parameter, is now a resource: an instance `P(a)` stands in a bodied function's `requires` and
+`ensures`, with rows at calls and returns; `fold` and `unfold` work in a function without a loop; a second leak row
+finds a leaked instance. Every other predicate form is refused at its C line with its home. Existing programs' Viper
+is unchanged (8,318 files byte-identical). Getters, the direct form and `cerastes_old_value` (Part B) and the
+`cell.c` port with the pages (Part C) are session 2's, as planned.
+
+**What you need to do:** push the branch `m4.5f1` when you wish (`main` is already on GitHub); answer nothing (no question
+is open). Start session 2 as the handoff says.
+
+**Audits** (Fable, fresh instances; reports summarised in record 0069's As built): AR, A1, A (123 probes and the 56
+pre-registered tests: no wrong program verified), Ar, Ar2 on Part A's fixes: clean. On the lint: AL1, AL1r clean;
+**A12 and its re-read A12r were BLOCKING** (hand-written Viper that the encoder never writes passed the new predicate
+rules and verified a false fact or a leak: a body with two lengths, a guarded instance, a `let`-renamed instance,
+`member(p, 00)`); fixed by class (every captured name looked up, canonical integers and `let` only in bodies
+everywhere, which also closes two routes older shapes shared); round 3 (A12r2) clean under the advisor's stop rule.
+
+**The freeze stays parked** (the plan: not committed when the full check starts). It was re-applied and classified,
+not audited: `refs/tmp/f1-s1-freeze`; `internal/notes/s9.md` has its state and the lint's open list (a statement
+after the final leak rows passes the lint, a case older shapes share).
+
+**Deviations** (details: `internal/pending/m4.5f1/s1/details.md`): D1-D3 homes for forms the plan's §1 does not place
+(fail closed); D4 two harness guard tests run for L1; D5 A2-A4 proved together; D6 two small extra test runs; D7 four
+written forms of an instance-holding call refused (M8); D8 the `for` loop's first clause admitted (audited sound, a
+test pair); an audit of the lint's item-12 rules the plan did not list (A12, two re-reads). **Expectation
+corrections** (question 160): three twins expected a second `leak` that a failed row's assumption hides (one error
+each); two pins gained a correct second refusal. **Settled without the owner:** the advisor's two checkpoints and the
+orchestrator's rule-based decisions, logged in `internal/questions.md` (the last block). The EDG pin did not move
+(upstream main is 20+ commits ahead; `plan.md`'s row M5b owns the move).
+
+**Surprises.** The agents were fast: Part A and lane L were committed by hour 4, so the lint audits' three rounds
+fit. A failed `perm(P(a)) >= write` row is assumed afterwards, and with no chunk held that makes the rest of the path vacuous, so each such twin reports one error. The lint's text rules keep
+admitting spellings: the class fix (look every captured text up) is the lesson for the freeze.
+
+**The full check:** green on `fb95bd4f` (`CERASTES_LONG=1 scripts/check.sh` on the box at 24 jobs in a `--init` container, 1 h 43 min, long tier
+included): 20,182 tests passed, 0 failed, 12 skipped; the harness self-test 1,302; the lint's tests 1,741, 109, 59 and 12;
+the viper lint 8,390 files clean; the VIR self-test 4,179 passed; the token table, the walker oracle and the docs clean.
+No code changed after it.
+
+**Cleanup:** this workstation: no process or container of the session's left (two old exited containers are not
+its own); zombies 1 before and 1 after (the desktop's `sd_espeak-ng`, not the session's); disk 236 GB used before, 238 GB
+after (the worktree's build, kept for session 2); audit worktrees, snapshot refs (but the freeze's) and the scratchpad
+(1.8 GB) deleted; `build/m4.5f1/s1/` (14 MB: reports and the P87/S56 evidence) kept. The box: the container
+`cerastes-f1-s1-fullcheck` removed, the bundle and logs deleted, the lane `~/cerastes-e1e2/base` (at `fb95bd4f`) kept for
+the next full check, two containers not the session's left alone; zombies 0 before and 0 after; disk 304 GB used at
+the start, 305 GB at the close.
+
+**Sessions:** 1 of the planned 2 (likely 3); on plan. The start-up reading was about 100 KB (the plan 40 KB, the
+handoff 12 KB, `traps.md` 15 KB, the record items about 35 KB). **The exact first step of the next session:** the owner starts
+`cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1 && claude --agent orchestrator --model opus --effort xhigh`
+with `M4.5f1, session 2, from Part B (.claude/plans/m4-5f1-predicates.md)`; it reads the plan, the handoff, record
+0069, record 0062 items 6 to 8 and 11, and `internal/notes/m4.5f1.md`, then takes a new baseline at the branch's tip
+(the close-out commit: documents only, so the code of `fb95bd4f`).
+
 ## The planning of M4.5f1 (2026-12-05; a planning session, documents only): the plan approved; questions 545 to 548; the handoff, `plan.md` and the notes cleaned to budget; M4.5f1 session 1 is next
 
 **Outcome.** `.claude/plans/m4-5f1-predicates.md` (40 KB), approved by the owner in plan mode. It plans M4.5f1 as two
