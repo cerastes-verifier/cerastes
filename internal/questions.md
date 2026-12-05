@@ -1154,3 +1154,77 @@ freeze: `requires` rows of a method with a body) "Follow default": every `requir
 0067's premise, measured) "Follow default": keep the freeze and the mutation check as built, S9 unplanned; Q4 (how the
 row freeze lands) "Follow default": a token-level check on Silicon's own parser before the freeze lands, planned by the
 next planning session; session 5 kept the lint a gate with a lint-owner lane; Q3 (spike S55's JVM flags) "ADOPT".
+
+## The planning of M4.5f1 (2026-12-05): the owner's answers to session 5's two questions, and questions 545 to 548
+
+**Session 5's questions, answered by the owner on 2026-12-05 (inline in the handoff, commit `7024e016`).** Both were
+fail closed (none could make a wrong program verify). As asked:
+
+- **Q1. A false alarm pinned in H1: a pointer into a heap structure's `int` member, in a unit that allocates `int`
+  arrays.** (Audit round H1, issue 2; record 0065's "As built (session 5, the audit's fix batch)".) In a translation
+  unit that allocates an array of `int` anywhere, a loop over a pointer to an `int` that is not the start of an
+  allocation the function holds (`int *r = &s->count;` with `s` a structure on the heap) loses the object `r` points
+  to unless the loop also names `s`, so a correct program is reported (`permission`). The same function verifies in a
+  unit without an `int` array. Pinned by `tests/memory/negative/heap_array_loop_struct_member_ptr_unit.c`; the
+  workaround is on the memory page. *Options:* (1, default) keep it pinned with M8 as its home; (2) fix it in a short
+  session before M4.8 (a second place for such pointers, today's one-cell place under the negated token guard: new
+  semantics, a full audit round). **The owner: "Fix this before M4.8."** It is the row **S11** of `plan.md`.
+- **Q2. Silicon's time on the merge sort's twins moved by a factor of five on whitespace alone** (the leak twin: 81 s
+  to 431 s in C23 on the same program with one blank line moved; `tests/memory/negative/merge_sort_array_{wrong,flip,leak}.c`
+  take 70 to 86 s alone in C23 and stayed in the regular tier, as session 4's insertion-sort twin does; all three
+  passed in both modes in session 5's full check). *Options:* (1, default) keep them in the regular tier; a full check
+  that times them out moves them to `tests/long/` under the timeout rule; (2) move all three to `tests/long/` now
+  (they then run only nightly and with `CERASTES_LONG=1`). **The owner: "Move them to long tests."** It is flip F3 of
+  M4.5f1's plan (session 1, Commit 0); no twin stays in the default tier, since their positive is itself a long test
+  (record 0057 item 4).
+
+**Asked at the planning of M4.5f1 (the question dialog, 2026-12-05).** None is a soundness matter: every option of
+every question was fail closed. The plan is `.claude/plans/m4-5f1-predicates.md`.
+
+- **545. How a contract names the value stored inside a predicate** (VeriFast's `cell(c, ?v)`; the binder has no
+  C++-grammar form, since a name cannot be declared inside an attribute, so it was not offered). *Options:* (1,
+  recommended) a getter: the predicate takes only the pointer, a `pure` function over the predicate reads the value
+  under a new `cerastes_unfolding(P, e)`, and an `ensures` names the entry value with a new `cerastes_old_value(e)`
+  (today's `cerastes_old` takes a place and cannot take a call); (2) the direct form: the contract itself writes
+  `cerastes_unfolding(cell(c), c->x)`, with today's `cerastes_old` over it; (3) both, the getter as the documented
+  idiom (about two more hours). **The owner: "Both forms."** *As planned and approved with the plan:* one
+  `cerastes_unfolding` that also takes values (the macro shape U2 of probe P87, which M4.5f2's list getters need) is
+  a comma expression, and a C comma is not a place, so the direct form's entry value is
+  `cerastes_old_value(cerastes_unfolding(P, e))`, not the previewed `cerastes_old(cerastes_unfolding(P, e))`; the
+  shape U1 would keep the previewed spelling but take places only.
+- **546. Where the lint's token-level check runs** (session 4's Q4: a check on Silicon's own parser before record
+  0067's row freeze lands; the lint is still a full allow-list gate, so every new Viper shape of predicates is
+  refused until a rule admits it). *Options:* (1, recommended) a lane of M4.5f1's session 1 (the lint-owner is idle
+  until the predicate code emits Viper); the check is its own commit and the freeze lands only if one audit re-read
+  is clean, else it stays parked and the lint-owner writes row rules for predicates; (2) its own short session S9
+  first; (3) after M4.5f1, which then keeps the full gate and a lint-owner lane (3 sessions, likely 4). **The owner:
+  option 1.** The sizing was stated in the question: M4.5f1 is 2 sessions, likely 3, against the row's 1 (2),
+  calibrated on M4.5e1d (+3,224 lines in the encoder, checker and lowering, +1,009 in the lint, 236 test files).
+- **547. Which optional parts go into M4.5f1** (each rejected at its C line today; `cell.c` needs none). *Options
+  (several could be chosen):* none (recommended); predicate bodies over borrowed memory (`owns(*p)`, `owns(p->m)`,
+  ranges: a liveness amount as a hidden parameter of every instance, about one more session); predicates in loops
+  now (M4.5f2's `popn.c` needs them; half a session); record 0062's leftovers "for M4.5f1" with question 451's
+  pointer arithmetic in a `pure` body (one more session). **The owner: "None of them."** So **question 451 is
+  settled: pointer arithmetic, a difference or an ordering in a `pure` function's body or its own contract stays
+  rejected, home M8** (no port needs it; `internal/notes/m4.6.md` has a line for M4.6's planning). The homes of
+  everything left out are in the plan's §1 and in `internal/notes/m4.5f.md` and `m8.md`.
+- **548. Value clauses in a predicate** (asked after an independent cold read of the plan's draft: I had told the
+  owner in 547 that bodies hold `owns_block(p)` atoms and value clauses over the parameters; no port, acceptance
+  item, later session or tutorial needs a value clause, and they forced a new error category `fold`, a definition
+  check for every predicate and several parameters per predicate). *Options:* (1, recommended) cut them: a read
+  predicate has exactly one pointer parameter and its body is exactly `cerastes_owns_block(p)`; a predicate over
+  values (`in_range`) is rejected naming M4.5f2, which decides value clauses together with conditions; (2) keep them
+  (about three more hours in session 1). **The owner: "Cut them."**
+
+**Narrowings found by the cold read and approved by the owner with the plan** (each fail closed; the first two close
+a way a wrong program could verify vacuously, since the liveness cell kept beside an instance would be held twice):
+an instance stands only in the contract of a function that has a body in the unit; in a contract that holds an
+instance every atom is an instance; a getter is not applied in a `check`; a call of a function whose contract holds
+an instance is a statement of its own. Their homes: M4.5f2, and M8 for the bodiless contract (M6's manifest).
+
+**Settled by the planner with the advisor** (for the owner's review): the liveness cell of a block stays beside the
+instance, not inside the predicate (record 0069 item 5 in the plan: 0028 item 3a checks liveness before every use of
+a pointer value, so a folded cell could not even be passed on); getters get a name family of their own (`pg_`), so
+that the one accepted Silicon warning of 0062 item 11, whose argument excludes `unfolding`, is not accepted for them
+until an audit traces it; fact (ii) of 0062 item 8 is not written for a getter; the three merge-sort twins move
+with no default-tier twin (record 0057 item 4).

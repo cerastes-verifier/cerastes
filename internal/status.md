@@ -21,6 +21,67 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## The planning of M4.5f1 (2026-12-05; a planning session, documents only): the plan approved; questions 545 to 548; the handoff, `plan.md` and the notes cleaned to budget; M4.5f1 session 1 is next
+
+**Outcome.** `.claude/plans/m4-5f1-predicates.md` (40 KB), approved by the owner in plan mode. It plans M4.5f1 as two
+sessions, likely three, against the row's 1 (2) (the owner was told in the dialog; sized on what M4.5e1d landed), with
+the rule text of record 0069 (Predicates; twelve items and the tables of probe P87 and spike S56), the lint's
+token-level check and the freeze's landing as lane L of session 1 (record 0067 gains item 17), and the owner's two
+answers of session 5 (the merge sort's twins to the long tier: flip F3; the heap-member false alarm: the new row S11
+of `plan.md`). Nothing in `src/`, `tests/` or `scripts/` changed; nothing was built or run.
+
+**Decided with the owner (the question dialog; `internal/questions.md`, the last block):** 545 the value inside a
+predicate is read by a getter function and by the direct form ("Both forms"); 546 the token-level check is a lane of
+session 1; 547 no optional part (so question 451 is settled: pointer arithmetic in a `pure` body, M8); 548 no value
+clause: a predicate is exactly `cerastes_owns_block(p)` over one pointer parameter, and no new error category.
+
+**The design in short** (the plan's §2): a predicate is a Viper predicate over the block atom's lines WITHOUT the
+liveness cell, which stays beside the instance (0028 item 3a checks liveness before every use of a pointer value);
+an instance is its own VIR node, not an atom kind; `fold` gets a call's rows; a second `forperm` row finds a leaked
+instance; a getter is a `pg_` function with `unfolding`; the direct form is a synthesized getter;
+`cerastes_old_value` is the entry-state value of a getter application.
+
+**How it was checked.** Four read-only surveys (the predicate and `pure` code paths; `cell.c`, the ports and the
+pages; silent traps for a new kind of resource; the pinned Silicon parser), three advisor reviews and one cold read
+of the draft by a fresh agent; the survey claims the design rests on were read in the source by the planner (the
+leak rows, `loop_may_allocate`, the liveness row, 0047 item 4's same-pointer rules, the protected-name lists,
+`split_source`, silver's `PLeaf`). **The cold read found three blocking items in the draft, all fixed before
+approval:** an instance beside an atom on the same block, twice, or in a bodiless contract made an infeasible state
+in which everything verifies (now refused: record 0069 item 4); the one accepted Silicon warning would have been
+accepted for getters although its argument excludes `unfolding` (now a name family `pg_` the readers do not match);
+a new category `fold` would have turned session 1's full check red (moot: question 548 cut value clauses).
+The reports are `internal/pending/m4.5f1/planning/` (five files, verbatim).
+
+**Documents.** `plan.md` (40 KB): M4.5f1's row and estimate 2 (3), M4.5f2's widened scope (it inherits about a
+dozen forms; its 1 (2) is re-sized at its planning), the row S11, S9's sentence. `internal/notes/`: `m4.5f.md`
+rewritten for M4.5f2 and M4.5f3; blocks added to `m8.md`, `m4.6.md`, `s9.md`; the index. `internal/questions.md`:
+session 5's Q1 and Q2 as asked and answered, 545 to 548, the narrowings, what the planner settled with the advisor.
+`internal/handoff.md` rewritten: 134 lines, the state corrected (session 5 is in `main` under new hashes after the
+owner's rebase over PR #42 and is pushed; the worktree `m4.5e2-s3` is gone; `main`'s tip has had no full check of
+its own since that rebase).
+
+**Budgets, measured (`wc -c`, `wc -l`):** the plan 40.1 KB; the handoff 134 lines; `plan.md` 40.1 KB; **the
+orchestrator's start-up reading 100 KB** (the plan, the handoff, `traps.md`, and the items the plan names of records
+0062, 0028, 0047 and 0067).
+
+**Deviations and surprises.** The owner's answer 547 was given on a description that included value clauses; the
+cold read showed they had no consumer and the owner was asked again (548). One spelling differs from the preview of
+545 (the direct form's entry value is `cerastes_old_value(…)`: the handoff's §8). The first two surveys were started
+without a model override (the later ones on Opus and Sonnet). A worktree `.claude/worktrees/test-style` (branch
+`test-style`) appeared during the session, made by someone else; it was not touched.
+
+**Not done:** record 0069 is not filed (session 1 files it from the plan's §2, after P87 and S56); no probe or spike
+ran (plan mode); the box was not reached.
+
+**Cleanup.** This workstation: no container, no process of the session; zombies 1 before and after (the desktop's
+own); the worktree `.claude/worktrees/m4.5f1` (branch `m4.5f1`, no build) made for session 1. Left as found: the two
+older worktrees, the snapshot refs under `refs/tmp/` (`refs/tmp/e2-s4-frz4` is the parked freeze), `test-style`.
+
+**The exact first step of the next session:** the owner pushes `main` when convenient, then starts
+`cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1 && claude --agent orchestrator --model opus --effort xhigh`
+with the first message `M4.5f1, session 1, from Step 0 (.claude/plans/m4-5f1-predicates.md)`. Its start-up reading
+is the plan's §0 list.
+
 ## Side session (2026-12-04): Windows through MSYS2's MINGW64, stage 1 (record 0068); branch `windows-mingw64`; the full check GREEN (on the box); the Windows job GREEN on PR #42
 
 **Why.** A contributor's MinGW64 clone failed: `invalid path 'internal/pending/m4.5e1e2f/audit-probes/LW/w/._.'`. The

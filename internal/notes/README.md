@@ -12,9 +12,9 @@ to the handoff.
 
 | File | For |
 |---|---|
-| `m4.5e2.md` | M4.5e2's remaining sessions (Part C's landing, Part D and what the consumer rule kept) |
+| `m4.5e2.md` | M4.5e2's sessions (the row closed on 2026-12-05; kept for its notes on Parts C and D) |
 | `m4.5e1f.md` | M4.5e1f Range call rows |
-| `m4.5f.md` | M4.5f1 to M4.5f3 (predicates, lemmas, ghost sequences) |
+| `m4.5f.md` | M4.5f2 and M4.5f3 (recursive predicates, lemmas, ghost sequences); M4.5f1 is planned: `.claude/plans/m4-5f1-predicates.md` |
 | `m4.6.md`, `m4.7.md` | M4.6 Chars and strings, M4.7 Function pointers |
 | `s10.md` | S10 Security evaluation |
 | `m4.8.md` | M4.8 C parity close-out: its full list of internal errors, false alarms and deferred forms |
