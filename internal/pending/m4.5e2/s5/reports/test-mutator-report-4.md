@@ -1,0 +1,70 @@
+# test-mutator-4 report (PHASE 2: the runs, the merge sort's rewrite, the mutation check)
+
+Worktree m4.5e2-s3, build/cerastes = H1 complete. Nothing in src/ or scripts/; no `expect:` line of an existing test touched; no git state change. No process of mine is left running (a java seen at the end belongs to another agent's run).
+
+## STOP rule: NOT triggered
+No must-fail test and no rejection pin verified or was accepted. Every failure of the first run was a wrong expectation or program of a NEW test (class a), never a verified wrong program. No false alarm of H1 (class b) among the 82 files, except the two facts under "For the orchestrator" (the loop must restate facts about `a`; the leak twin's c23 time).
+
+## Task 1: the first run (82 files, one run, `CERASTES_JOBS=8`, under the lock)
+Before the run I did the addendum's rewrites and the seven header corrections (all in the generators build/m4.5e2/s5/tm3/gen1.py, gen2.py, then `python3 mklist.py`; originals kept as tm4/gen*.py.orig). Then:
+`flock ... env CERASTES_JOBS=8 python3 scripts/run_tests.py $(cat tm3/files.txt)` -> log build/m4.5e2/s5/tm4/run1.log: **166 passed, 38 failed, 0 skipped** (native-ok clang 20, GCC 20), real 5m24s (user 61m46s). uptime before: load 2.60/4.81/8.60 (23:48); other agents' lint runs were on the machine during the later runs (load 4 to 8).
+The 38 failures were 19 tests x 2 modes (borrow: 4 native-ok lines). Classified and handled (run 2: the 18 changed files, build/m4.5e2/s5/tm4/run2.log, 7m, 46 passed, 2 failed; then interior_into_owner alone and loop_owns_block: passed; **the last state of every file: pass**, except the leak twin's c23 mode, below).
+
+### The addendum's rewrites (before any verdict)
+- merge_sort_array.c and its three twins: `tmp` is a plain `cerastes_owns_range(tmp, n)` parameter of both helpers; `merge` mallocs, fills `tmp` with a zero-fill loop whose invariant is `cerastes_forall(zero_at, tmp, z)` (new pure `zero_at`), then calls the helpers, copies back and frees.
+  **A finding of the first run:** with only that invariant the call `merge_rec(...)` failed `precondition` (line 69): the loop does not keep the quantified facts about `a` (`cerastes_forall(sorted_at, a, m)`, `cerastes_forall(sorted_from, a, m, n)`) across it. Bisected with a reduced file (build/m4.5e2/s5/tm4/probe/p1.c, v1..v5, w1.c): the fix is to RESTATE the two foralls in the fill loop's invariant (w1.c verifies). Fail closed (a false alarm of the loop's framing of quantified facts about a range the loop does not touch, not new to H1: a loop invariant must say what it keeps); the tutorial text on the merge sort has to show it.
+- heap_array_borrow.c: the block is filled first by a loop (`zero_at` invariant), `bump(int *q, int n)` is a plain parameter. First run: native-ok failed (`unused parameter n`, clang and GCC). Fixed: `bump` stores and ensures `q[n - 1]`, the caller reads `p[n - 1]`. Passed in run 2 (both modes, native-ok 4/4).
+- The seven header mismatches (made BEFORE the first run, all program/header changes of new tests, each one point-keeping): heap_array_count_assign.c (`return n;` at the end, so `n` is read: no `set_but_not_used`); heap_array_count_volatile_param.c (now `mode: c23` with a `c-only:` reason: the C++20 warning `volatile_func_param_deprecated`; the global and the local forms of volatile cover C++); heap_array_float.c (the `float *` is used on no other line: the refusal is `unsupported_type @` the declaration's line only); heap_array_not_converted.c (see below).
+
+### Every first-run failure and what I did
+| test | outcome | class | action |
+|---|---|---|---|
+| heap_array_borrow.c | native-ok: unused parameter `n` | a (program) | `bump` uses `n` (above) |
+| merge_sort_array.c, _wrong, _flip, _leak | `precondition` of `merge_rec` @ L69/L70 (also an unexpected error in the three twins) | a (program) | restated the two foralls in the fill loop's invariant (above) |
+| heap_array_alias_global_return, alias_global_to_callee, alias_member_return, alias_member_to_callee, block_to_one_object | unexpected `uninitialized` at the same line as the expected `permission` | a (expectation) | **expect line added** (one each): `error uninitialized @ L<same line>`: the n-slot block's slots have no value, so the callee's / the return's contract (which needs the whole allocation with its contents) also fails. Both errors pinned at that line: if the `len == 1` row were dropped the `permission` line is missing and the test fails (confirmed by the mutation check, below) |
+| heap_array_store_owning_global, _member | unexpected `uninitialized` at the function's closing brace | a (expectation) | **expect line added** (one each): `error uninitialized @ L<closing brace>` (the owner's `ensures cerastes_owns(g)` needs a value); the `permission` at the store stays |
+| heap_array_index_n.c, heap_array_zero_count_store.c | missing `permission` (only `out-of-bounds` reported) | a (expectation) | **expect line removed** (one each): the first run shows one `out-of-bounds` error, no `permission` beside it |
+| heap_array_read_after_free.c, heap_array_store_after_free.c | wrong reason: `lifetime` for `permission` | a (expectation) | **corrected** `permission` -> `lifetime` (one each; as ptr_arith_add_after_free.c: an indexed use of a freed pointer is a lifetime error) |
+| heap_array_interior_into_owner.c | warning #177 (`q` never referenced), then #550 (`q` set but never used, C++20 only) | a (program) | first `(void)q;` (still #550 in C++20), then `if (q == NULL) { return -2; }` with `ensures r == 0 || r == -1 || r == -2`; passes both modes |
+| heap_array_not_converted.c | `malloc`/`free` undeclared (my generator body lacked `<stdlib.h>`), and the expected lines were wrong | a (program + expectation) | include added; **expectations** are two lines: `rejected cerastes-unsupported_type @ L<the malloc line>` (the `void *` local is refused where declared) and `rejected cerastes-unsupported_expression @ L<the free line>` (the `free` of `void *`): from edg-backend-3's report; passes |
+| merge_sort_array_leak.c [c23] (run 2) | `Silicon did not finish within 300 seconds` | c (timing, see below) | none yet |
+List of every NEW-test expectation correction: alias_global_return, alias_global_to_callee, alias_member_return, alias_member_to_callee, block_to_one_object (+ `uninitialized`), store_owning_global, store_owning_member (+ `uninitialized` at the closing brace), index_n, zero_count_store (- `permission`), read_after_free, store_after_free (`permission` -> `lifetime`), not_converted (two lines). Each once, after its first run. The other fixes are program changes.
+
+## Task 4: the merge sort's times (`build/cerastes verify --std=<mode>`, one at a time under the lock, wall seconds, load 3 to 6.5 from other agents; tm4/timems.log)
+| file | c23 | c++20 |
+|---|---|---|
+| merge_sort_array.c (verified) | 74 s | 32 s |
+| merge_sort_array_wrong.c (1 error, copy_rec postcondition) | 79 s | 34 s |
+| merge_sort_array_flip.c (2 errors, the two recursive calls) | 80 s | 34 s |
+| merge_sort_array_leak.c (leak at `merge`'s `}`) | **timed out at 300 s (twice: in run 2 and alone)** | 47 s |
+All four under the 120 s line except the leak twin in c23. Reduced file for the leak: `merge` alone with bodiless helpers (tm4/probe/leak_small.c): leak found in 86 s (c23), 33 s (c++20). Orchestrator decides: cut the leak twin down to the reduced file (a small `merge` leak twin keeps the point), or the long tier. The positive file passes the full harness (both modes, native-ok 4/4).
+
+## Task 5: the doc examples
+- heap_array_fill_sum.c and tutorial/heap_array.c: verified (ran `build/cerastes verify`).
+- tutorial/heap_array_leak_error.c, the leak line (identical in both modes; the closing brace is L31):
+`doc/modules/ROOT/examples/tutorial/heap_array_leak_error.c:31: error: leak: `last_slot` may return while it still owns an allocation that its `ensures` does not hand back`
+(the harness passes both: `error leak @ L31`.)
+
+## A new test written for the mutation check
+tests/memory/negative/heap_array_loop_owns_block.c (twin heap_array_fill_read.c; `error permission @ L19`, both modes, passes): a loop invariant `cerastes_owns_block(p)` over a pointer that holds an n-slot block: "this loop's invariant takes `p` as one object, but it may be an array" (the loop-entry `len == 1` row, S6, had no twin). Added to tm3/gen2.py (end of file) and tm3/files.txt; LIST.md regenerated (83 rows); `--check-headers` over tests/memory and the memory/tutorial examples: **3921 of 3921 headers ok**.
+
+## Task 6: the mutation check
+Run: `python3 scripts/viper_mutate.py --vpr-dir build/m4.5e2/s5/tm4/vpr --max-per-class 0 --jobs 8` over the 35 must-fail files of H1 with a kept Viper (the merge sort twins left out: 30 to 300 s a mutant and none of H1's rows is theirs); 567 results in tm4/mut.jsonl (log mut.log; assert-dropped 262: 227 survive; exhale-dropped 11/11; clause 4/2; conjunct 6/3 (3 invalid); bound-widened 139/103; guard-true 110/83). A second run `--rows all` over the two tests that have loops (fill_read_wrong_value, heap_array_leak_error): 303 mutants, tm4/mut-loop.jsonl; a third over loop_owns_block.c: tm4/mut-loopown.jsonl. Hand runs: tm4/rows.py (drops chosen rows and runs Silicon). "Killed" is the tool's word for a mutant that would fail the test; a survivor is a row no twin exercises.
+
+| row kind H1 adds | exercised by | result |
+|---|---|---|
+| `len == 1` user row at a CALL (`assert len(block_of(T)) == 1`) | heap_array_alias_global_to_callee (vpr L99), alias_member_to_callee (L122), block_to_one_object (L66) | assert-dropped KILLED in all three (lost `permission` at the call) |
+| `len == 1` user row at a RETURN (`res == null ==> ... len(block_of(res)) == 1`) | alias_global_return (L104), alias_member_return (L135), return_one_object (L80) | assert-dropped KILLED in all three |
+| `len == 1` user row at an OWNER store (S5's `if (!(t != null ==> len(block_of(t)) == 1)) { assert false }`) | store_owning_global (L109), store_owning_member (L93), store_owning_local (L62) | assert-dropped KILLED in all three (lost `permission` at the store / the mutant verifies). The same row at the owner's EXIT (`... ==> len(block_of(g_value)) == 1`, store_owning_global L128) survives: the path ended at the store's failed row, the exit row only runs where `len == 1` held (backstop, il-analyst F4) |
+| `len == 1` user row at a LOOP ENTRY (S6, `loop_site`) | NEW heap_array_loop_owns_block.c (L79) | assert-dropped KILLED (lost `permission` @ L19). Before the new test this row had no twin |
+| the free's marked range rows (S2: `forall k ... acc(loc(block_of(t__a), k).v_int / .d_int)` asserts, `invalid-free`) | free_in_expression_left/right, double_free, free_interior, consume_then_free, alias_*_free_interior... | assert-dropped: **all 14 survive** (7 `v_int`, 7 `d_int`): MASKED by the liveness/token rows, the known F3 (il-analyst-report-6): no must-fail program can fail the marked rows first. Weakened forms are KILLED: bound-widened and guard-true on the marked rows of heap_array_free_in_expression_left (vpr L85) lose `unsequenced @ L20` (6 bound-widened and 2 guard-true kills in the run). So the rows' text is exercised and not redundant, but the plain drop is a known unkillable survivor |
+| the range sequencing row (S3, `unsequenced`: `!((block_of(loc(.., offset + 1)) == block_of(p)) && ...)`) | heap_array_free_in_expression_left / _right (vpr L103) | assert-dropped SURVIVES, shadowed by the one-cell `lvloc(block_of(p)) != lvloc(block_of(p))` row (L98), both `unsequenced @ L20`. **By hand (tm4/rows.py run ... LINES:98,103): dropping both rows verifies**; dropping either one alone still reports the error (the survivor results), so each of the two rows fires alone and the pair is the whole source of the error. Shadowed pair, dropped by hand |
+| the loop place's ENTRY rows (S7: `assert forall k ... acc(loc(block_of(p), k).v_int, kav_h1_N)` / `.d_int`, vpr L83/L84, L140/L141 of fill_read_wrong_value) and BACK-EDGE rows (L116/L117, L175/L176) | heap_array_fill_read_wrong_value (`--rows all`) | plain drop SURVIVES (8 rows); widening of the bound or the guard replaced by `true` KILLED on every one of them (lost `invariant-preserved @ L24` or new `permission` at the loop's body line). These rows hold whenever the block is held whole and cannot be the first failing row of a user program: a block held in part has no place (probe tm4/probe/partial.c: the loop reports the body's own `permission` and the leak, no entry-row error). **Owed, no cheap twin**: a drop-survivor by construction (as il-analyst F4 says of S6's owner row); the weakened forms are killed |
+| the S6 owner row at a loop entry (`owner_rows`: "takes `p` as one object" for an owner) | none | not reachable: an owner that holds an n-slot block already failed S5's row (F4); no twin |
+Other survivors of the run belong to rows H1 does not add (the conversion and overflow asserts of the count, the existing token rows, the exit/entry rows of the user invariants shadowed by the expected error): not chased (record 0067 item 16).
+
+## For the orchestrator
+1. FAIL CLOSED, no change needed unless you want one: a loop that fills a block must restate quantified facts about OTHER ranges in its invariant (merge sort); the tutorial/page for the merge sort should show `cerastes_forall(sorted_at, a, m)` in the fill loop.
+2. merge_sort_array_leak.c, c23: over 300 s (twice); everything else of the merge sort is 32 to 80 s. Options: shorten the leak twin to the reduced `merge`-only file (86 s c23, 33 s c++20) or move it to the long tier.
+3. Not written (as in report 3): the `--strict-init` contexts beyond the one, the message check G. Not run: scripts/check.sh, check_doc_examples.py.
+4. Files I hold and changed: the 83 files of tm3/files.txt (tests/memory, tests/memory/negative, the three doc examples), tm3/gen1.py, gen2.py, LIST.md; state build/m4.5e2/s5/test-mutator-4-state.md; scratch build/m4.5e2/s5/tm4/ (logs, probes, mut*.jsonl, vpr/, vpr2/).

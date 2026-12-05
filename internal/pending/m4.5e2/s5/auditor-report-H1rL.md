@@ -1,5 +1,7 @@
 # AUDIT H1rL (M4.5e2 session 5): scoped re-read of the lint fix batch (saved by the orchestrator from the hand-back)
 
+*(Note at the close: the probe directories this report names under `build/m4.5e2/s5/` (`audit-H1/`, `audit-H1r/`) and the snapshots `refs/tmp/e2-s5-*` were deleted at the session's cleanup; the probes that became tests are under `tests/memory/`.)*
+
 Scope: `git diff 6c2790b9 refs/tmp/e2-s5-B2L -- scripts/lint_viper.py` (+65/-4) with its twins; about 15 minutes.
 **Verdict: no blocking finding.** No change loosens a G rule or lets Silicon assume more than before: change 1 (G2's
 exact tail) only adds refusals (lint_viper.py:4697-4707, :4749-4752); changes 2 and 3 only add conjuncts after the token

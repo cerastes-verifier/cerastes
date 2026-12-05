@@ -60,6 +60,70 @@ harness self-test, 1,302 tests, green locally), documents and pages (the docs bu
 container, the bundle, `refs/tmp/mingw64` and the logs removed; the lane back at `43a7754f`; 0 zombies before and
 after.
 
+## M4.5e2, session 5 (2026-12-05): Part H1 (heap arrays of integers) and the merge sort committed; the audit's fixes committed; the row M4.5e2 CLOSED; the full check GREEN (on the box); 5 of 5 sessions used
+
+**Outcome.** Four commits on `m4.5e2-s3` (H1 `6c2790b9`, the merge sort `fc238077`, the audit's fixes `cd1f5221`, the
+close-out), not pushed, not yet in `main`. **No wrong program that verifies was found** in audit round H1 (91 probe
+files, no blocking finding) and its re-reads H1r (the fixes' `src` diff) and H1rL (their lint diff), nor in the
+proofs: every existing program's Viper and map byte for byte at each commit (8,188 files against session 4's final
+regeneration), no rejection lost or changed, the VIR self-test (4,166 cases). Plan `.claude/plans/m4-5e2-remaining.md`
+§3; detail in `internal/pending/m4.5e2/s5/` (design notes, the S53 report, the three audit reports, agents' reports).
+**The full check: GREEN** on the x86-64 box at `cd1f5221` (`CERASTES_LONG=1`, 24 jobs, 07:33 to 09:56 UTC): 19,951
+tests passed, 0 failed, 12 skipped; the VIR self-test 4,166; the long tier ran (the merge sort passed in both modes).
+The close-out commit adds documents and two tests (a pointer stepped over a heap block, and its off-by-one twin), which
+ran alone (12 runs passed, the lint clean on their Viper) and are not in that run; the header check passed over all
+7,341 test files.
+
+**Done:**
+- **Spike S53** (question 454, "decide by measurement"): per-type `free` rows, 212.9 Silicon CPU-s on 22 existing heap
+  programs against 237 to 256 for three uniform variants (and three false alarms); the counted view, the whole-block
+  free, sequencing and loops verified on hand-written Viper; vacuity 24 of 24 reported. Record 0065 "Taken".
+- **Part H1 narrowed** (record 0065 items 16 to 19; `6c2790b9`): `(T *)malloc(n * sizeof(T))` for the eight standard
+  integer types; every neighbouring spelling refused at its C line (M8; characters M4.6; pointers M4.8); `free` of the
+  whole block; the `len == 1` user rows (an array never reaches a one-object contract or an owner); sequencing over the
+  block's range; a loop place over [0, len) guarded by the block's token. Built in four lowering steps (loud first) and
+  an encoder patch applied last. The lint admits each new shape exactly (lint-owner lane, record 0067 item 5).
+- **The audit's fixes** (`cd1f5221`; re-reads H1r and H1rL: no blocking finding): a loop beside a pointer that may be
+  null (issue 1, fixed); effects inside a compound literal in the count (issue 3); the whole-block `free` view's own
+  reason text (issue 4); issue 2 PINNED with M8 as its home (a pointer into a heap structure's `int` member loses its
+  loop place in a unit that allocates `int` arrays; workaround on the page).
+- **S3, the merge sort** (question 462; `fc238077`): sortedness only; the merge and the copy-back are recursive helpers
+  that borrow the heap temporary (every loop form was over 120 s); the positive in `tests/long/` (78 s alone).
+- **Pages:** memory.adoc "Arrays on the heap" (with the known limit), error messages, the tutorial's "An array on the
+  heap" (in the arrays chapter: deviation below). **The row's close:** record 0065 accepted for the items built, M8 for
+  the rest; `plan.md`'s row moved to Done; the encoder and checker texts that named M4.5e2 re-pointed.
+
+**Not done:** nothing of the plan's §3. **Not run:** `scripts/viper_mutate.py` on the merge sort's twins and on the
+fix batch's twins; C++ variants of most audit probes; step C's unrun loop shapes (a reassigned pointer local, nested
+loops over one block, a global pointer) except the stepped pointer (run at the close). **Deviations:** the merge
+sort's fill and copy-back are recursive helpers that borrow the temporary, not code in the merging function as §3
+words it (every loop form was over 120 s); lending the block to a callee that takes a range is built as "no new rule"
+(the plan listed "passing the block to a callee" as not built: the advisor read that as the whole-block hand-off);
+the design notes, the merge sort's probes and the test drafts ran beside spike S53, not after it; the session's run
+list was mine (the plan's §5 is session 4's); a third read H1rL was added; session 4's baseline was deleted at the
+close; the tutorial section is in the arrays chapter, not the heap chapter (quantifiers come after it); the encoder
+change written as a patch beside the lowering steps and applied last (one writer in `src/` at a time); H1 committed
+before the audit's fixes (advisor) and the fixes as their own commit with a 30-minute re-read; one self-test case fixed
+between the audit and the commit (its source line); edg-backend-5 re-pointed texts in `src/vir/check.cpp` and two
+self-test files (il-analyst's files; my brief named `src/`); a test that reports a loop's entry row on different lines
+in C and C++ was laid out on one line (pre-existing, `internal/notes/m8.md`); the orchestrator rebuilt the docs after
+a prose edit; my cleanup deleted one IL probe (a `long long` count) before it was copied, so `internal/il-inventory.md`
+R13 rests on edg-backend's report and two tests. **Expectation corrections:** NEW tests only, once each, listed in
+`internal/pending/m4.5e2/s5/expect-corrections.md`. **Settled without the owner:** Q-s5-1 to Q-s5-10 in
+`internal/questions.md`. **Surprises:** H1's lowering took under four hours; Silicon's time on the merge sort's leak
+twin moved fivefold on whitespace alone; the T1 and T2 rows never fail first (the liveness rows do).
+
+**Cleanup.** This workstation: no container; no process of the session left; zombies 1 before and after
+(speech-dispatcher's, not the session's); disk 243 G to 241 G used; the audit worktree, the snapshot refs
+`refs/tmp/e2-s5-*` and the scratch removed; kept the worktree (`build/m4.5e2/s5/`, 2.5 MB: the state log, the reports,
+the full check's log) and `refs/tmp/e2-s4-frz4`. The box `clang4.cpp.al`: container `cerastes-s5-check` (`--init`)
+and two bundles removed; no process left; zombies 0 before and after; disk 304 G of 874 G before and after; kept the
+lane `~/cerastes-e1e2/base` (at `cd1f5221`) for the next full check.
+
+**Sessions used for M4.5e2:** 5 of 5 (estimate 5, likely 6). **Start-up reading:** 70 KB measured (`wc -c`).
+**The exact first step of the next session:** the owner merges and pushes (`internal/handoff.md` §2); then the
+planning session of M4.5f1 (`plan.md`, M4, the order of what is left, row 1).
+
 ## M4.5e2, session 4 (2026-12-04): Part C committed; Flips X2, Part D narrowed (D2, D3), the sorts and the Silicon mutation check committed; the lint's new gates committed; the row freeze built and PARKED; the full check GREEN (on the box); 4 of 5 sessions used
 
 **Outcome.** Seventeen commits on `m4.5e2-s3` (not pushed, not yet in `main`): Part C `75d090af`, the sorts `577b0c06`,

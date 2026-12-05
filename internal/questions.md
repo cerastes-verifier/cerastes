@@ -1118,3 +1118,39 @@ None reached the owner; none was unsound. Each is fail closed unless said.
   three of four the unfrozen lint still refused the repro through a row rule; kept as `refs/tmp/e2-s4-frz4`.
 - **Q-s4-15. The last round of gates ((i), (j)) was committed without a further re-read** (advisor): both rules only
   add refusals (fail closed).
+
+## M4.5e2 session 5 (2026-12-05): questions settled in the session (with the advisor, or by the orchestrator where the plan allows), for the owner's review
+
+None reached the owner; none was unsound. Each is fail closed unless said. The owner's answers to session 4's Q1 to Q4
+(the handoff's §8, 2026-12-04: Q1, Q2 and Q4 "Follow default", Q3 "ADOPT") stood throughout.
+
+- **Q-s5-1. Question 454, the form of `free`'s rows** (the owner: decide by measurement). Spike S53 under a rule written
+  before any number (the uniform form only if at least 15 % faster in total and no program 1.25 times slower): per
+  type, 212.9 CPU-s against 237.1 to 255.6; the uniform loop place gave three false alarms. Per type built. (Advisor.)
+- **Q-s5-2. The VIR shape of the counted view.** The two design notes differed (a new `Function` field, or a counted
+  `OwnsBlock` atom whose `Expr::b` is the count); the counted atom with an explicit `requires 0 <= n` was taken, so the
+  checker validates it and the lowering reads atoms. (Orchestrator; advisor: a table of every reader of the atom first.)
+- **Q-s5-3. The element types of H1:** the eight standard integer types (not characters, `bool`, enumerations,
+  floating types, wide characters (M8's text), pointers, structures). (Advisor.)
+- **Q-s5-4. A count that is a product** (`n * m * sizeof(int)`): refused (record 0065 item 16, "a count of more than one
+  factor"); `vlibc_malloc` of a count refused (M8); a `volatile` count is refused where it is declared. (Orchestrator.)
+- **Q-s5-5. Owners never hold an array; a borrow of the block needs no new rule.** `owning(n)` is M8, so an n-slot block
+  stored in an owner is reported; lending the elements to a callee that takes a range is record 0060's rows. (Advisor.)
+- **Q-s5-6. `flag_follows` off for an array-allocated pointee** (trap T7): it can only drop a conjunct. (Orchestrator.)
+- **Q-s5-7. The texts of the new `permission` rows** (a return under a one-object contract; an owner receiving an
+  array names M8, not `owning(n)`). (Orchestrator.)
+- **Q-s5-8. The merge sort's form:** recursive helpers that borrow the temporary (every loop form over 120 s), the
+  temporary zero-filled first (record 0042's `ref_to_uninit` read rule refuses a contract that reads through a marked
+  range); the positive in `tests/long/` (78 s alone), its three twins in the regular tier (session 4's precedent).
+  (Orchestrator; question 285.)
+- **Q-s5-9. Audit H1: commit H1 as audited, then the fixes with a 30-minute re-read; issue 2 pinned, not fixed** (a
+  second place kind for pointers without a token is new semantics; M8). (Advisor.) The owner is asked in the handoff
+  (§8, default: pinned).
+- **Q-s5-10. A loop's entry owner rows are reported at the statement's first line** (in C++ the first attribute): one
+  new test laid out on one line instead of moving the rows (which could move existing tests' lines). (Orchestrator.)
+
+**Session 4's questions, answered by the owner on 2026-12-04 (inline in the handoff, commit `13720dfe`):** Q1 (the lint
+freeze: `requires` rows of a method with a body) "Follow default": every `requires` finding stays a refusal; Q2 (record
+0067's premise, measured) "Follow default": keep the freeze and the mutation check as built, S9 unplanned; Q4 (how the
+row freeze lands) "Follow default": a token-level check on Silicon's own parser before the freeze lands, planned by the
+next planning session; session 5 kept the lint a gate with a lint-owner lane; Q3 (spike S55's JVM flags) "ADOPT".

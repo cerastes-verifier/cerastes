@@ -156,6 +156,7 @@ The finished milestones in short; the full table with each result is `internal/n
 | M4.5e1d Pure functions and the exact sum | 2026-11-24/25 | 0062 (0006, 0010, 0011, 0012, 0013, 0024, 0025, 0037, 0041, 0042, 0044, 0061 amended) |
 | M4.5e1e1 Arrays of scalars in structures and static storage | 2026-11-25 | 0063 (0012, 0024, 0028, 0041, 0043, 0044, 0059, 0060, 0061, 0062 amended) |
 | M4.5e1e2 Arrays of structures and arrays of arrays | 2026-11-25/12-02 | 0064 (0012, 0024, 0028, 0037, 0040, 0043, 0044, 0045, 0047, 0052, 0054, 0055, 0058, 0059, 0060, 0061, 0062, 0063 amended) |
+| M4.5e2 Pointer arithmetic and heap arrays (five sessions) | 2026-12-02/05 | 0065, 0067 (0028, 0039, 0047, 0059, 0060 amended) |
 
 ## M4 — The rest of C
 
@@ -181,14 +182,13 @@ row also needs a planning session first.
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 1 | **M4.5e2 Pointer arithmetic and heap arrays**, session 5: `.claude/plans/m4-5e2-remaining.md` §3 | nothing | 5 (6): 4 used; session 5 left (H1, the merge sort, the row's close) |
-| 2 | **M4.5f1 Predicates** | done sessions only | 1 (2) |
-| 3 | **M4.5f2 Recursive predicates** | M4.5f1 | 1 (2) |
-| 4 | **M4.5f3 Lemmas and ghost sequences** | M4.5f2 | 1 (2) |
-| 5 | **M4.6 Chars and strings** | M4.5e2, M4.5f3 | 1 (2) |
-| 6 | **M4.7 Function pointers** | done sessions only | 1 |
-| 7 | **S10 Security evaluation** | rows 1 to 6 | 1 |
-| 8 | **M4.8 C parity close-out** | rows 1 to 7, M4.5e1f | 1 (2) |
+| 1 | **M4.5f1 Predicates** | done sessions only | 1 (2) |
+| 2 | **M4.5f2 Recursive predicates** | M4.5f1 | 1 (2) |
+| 3 | **M4.5f3 Lemmas and ghost sequences** | M4.5f2 | 1 (2) |
+| 4 | **M4.6 Chars and strings** | M4.5f3 | 1 (2) |
+| 5 | **M4.7 Function pointers** | done sessions only | 1 |
+| 6 | **S10 Security evaluation** | rows 1 to 5 | 1 |
+| 7 | **M4.8 C parity close-out** | rows 1 to 6, M4.5e1f | 1 (2) |
 
 Any time, blocking nothing: **M4.5e1f** (before M4.6 if a port meets question 238), the vlibc shim session, the EDG
 box session and the claims audit (`internal/notes/side-sessions.md`). **Moved to M8** by decision 2 of the re-plan
@@ -198,7 +198,7 @@ narrowed adds no array shape). **S9** is re-scoped by record 0067 (its list: `in
 
 | Session | Scope (the full lists: `internal/notes/<session>.md`) |
 |---|---|
-| **M4.5e2** (record 0065; record 0067 for the lint) | built: A, B (session 1), X (session 2), C (session 3, committed in session 4 with question 532's lint patches and F1 pinned by decision 4), and in session 4: Flips X2 (question 499), Part D narrowed (D2: a walking local needs no rule; D3: `cerastes_old(a[k])` in a loop invariant's quantifier, the tutorial's `inc_all`), the array insertion sort and a sortedness-only quicksort (question 462), the Silicon mutation check (`scripts/viper_mutate.py`; spike S55 adopted) and the lint's lexical and inhale-exhale gates; **the row freeze built and parked** (record 0067 item 14, `refs/tmp/e2-s4-frz4`: a token-level check on Silicon's parser is proposed first); left (`.claude/plans/m4-5e2-remaining.md` §3): H1 narrowed to `malloc(n * sizeof(int))`, `free` and loops in one function, the merge sort, the row's close. To M8 by the consumer rule: record 0065 items 12, 14's written range atom, 15, 20 to 24, the measure form, `calloc`'s zero line (item 1 as amended) |
+| **M4.5e2** (record 0065; record 0067 for the lint) | **done (2026-12-05, five sessions; record 0065 accepted for the items built, M8 for the rest)**: pointer arithmetic, differences, orderings and updates in code and in annotations (Parts A to C), question 343's explicit row (X, X2), a walking local and `cerastes_old(a[k])` in a loop invariant's quantifier (D narrowed), heap arrays of integers (H1 narrowed: `(T *)malloc(n * sizeof(T))`, `free` of the whole block, loops over it, in one function), three sortedness-only sorts (question 462), the Silicon mutation check; the row freeze built and parked (record 0067 item 14: a token-level check on Silicon's parser first, the owner's Q4). To M8 by the consumer rule: record 0065 items 12, 14's written range atom, 15, 20 to 24, the measure form, `calloc`'s zero line (item 1 as amended); one false alarm pinned (a pointer into a heap structure's `int` member in a unit that allocates `int` arrays) |
 | **M4.5f1 Predicates** | predicate bodies encoded (0011 item 4 lifted), `fold`/`unfold`, non-recursive predicates, `pure` functions over predicates; port `cell.c`; whether pointer arithmetic may stand in a `pure` body (question 451) |
 | **M4.5f2 Recursive predicates** | recursive predicates; a linked list (push, pop, length; M4's acceptance); recursive owning fields; ports `stack.c`, `sum.c`, `popn.c` |
 | **M4.5f3 Lemmas and ghost sequences** | lemma functions and ghost sequences for content specifications (M4.6's string contracts); ports `reverse.c`, `sum_full.c`, `push_all.c`; its record decides how much is in M4 (a lemma's statement kept separable from its proof: `internal/notes/references.md`) |

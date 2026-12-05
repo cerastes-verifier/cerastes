@@ -1,5 +1,7 @@
 # AUDIT H1 (M4.5e2 session 5) — soundness-auditor report (saved by the orchestrator from the auditor's hand-back, 05:51 UTC)
 
+*(Note at the close: the probe directories this report names under `build/m4.5e2/s5/` (`audit-H1/`, `audit-H1r/`) and the snapshots `refs/tmp/e2-s5-*` were deleted at the session's cleanup; the probes that became tests are under `tests/memory/`.)*
+
 **Verdict: no blocking finding.** No wrong program verified in 91 probe files. Four should-fix items (two false alarms on
 correct programs, one incomplete encoder guard, one misleading trusted-contract text) and six notes. Time used: about 62
 of 90 minutes; no extension. The advisor was not called.

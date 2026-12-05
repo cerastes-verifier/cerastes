@@ -1,5 +1,7 @@
 # AUDIT H1r (M4.5e2 session 5) — scoped re-read of the fix batch (saved by the orchestrator from the hand-back)
 
+*(Note at the close: the probe directories this report names under `build/m4.5e2/s5/` (`audit-H1/`, `audit-H1r/`) and the snapshots `refs/tmp/e2-s5-*` were deleted at the session's cleanup; the probes that became tests are under `tests/memory/`.)*
+
 **Verdict: no blocking finding.** No wrong program verified in 18 probes (build/m4.5e2/s5/audit-H1r/). Issue 1's
 argument holds as read and as probed. Two should-fix items, five notes. About 31 of 30 minutes. Snapshot dedaff4f.
 

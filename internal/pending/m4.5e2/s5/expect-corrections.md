@@ -4,7 +4,7 @@ No `expect:` line of an existing test was changed. Seven older pins changed thei
 pins `reject_malloc_size_{variable,wrong_constant,zero,array}.c` and `reject_calloc_size_count.c`, and
 `range_struct_reject_later.c`, `global_array_struct_reject_range.c`: the row closed, their forms are M8's).
 
-## Tests (`expect:` lines and programs; test-mutator reports 4, 5 and 7 in `build/m4.5e2/s5/`)
+## Tests (`expect:` lines and programs; test-mutator reports 4, 5 and 7 in `internal/pending/m4.5e2/s5/reports/`)
 - Added `error uninitialized` beside the `permission` row (the n-slot block's elements have no value):
   `heap_array_alias_global_return.c`, `heap_array_alias_global_to_callee.c`, `heap_array_alias_member_return.c`,
   `heap_array_alias_member_to_callee.c`, `heap_array_block_to_one_object.c`; at the closing brace:
@@ -22,7 +22,7 @@ pins `reject_malloc_size_{variable,wrong_constant,zero,array}.c` and `reject_cal
   `ref_to_uninit` read rule refused the first form), the four owning-global tests of the audit batch
   (`(void)(g == NULL);`: C++ warns on `(void)g;`).
 
-## VIR self-test cases (`src/viper/selftest_cases46.inc`, `47.inc`; il-analyst reports 6 and 7)
+## VIR self-test cases (`src/viper/selftest_cases46.inc`, `47.inc`; il-analyst reports 6 to 9: report 6 in `internal/pending/m4.5e2/s5/reports/`)
 - Step B's 24 cases, first Silicon run: 12 corrected (programs: an object written before an `owns_block` contract;
   every path frees; the block written before a range call; a null test; a held global; `2 <= n` so the failing row is
   the only error; expectations: `h1_free_then_write` `permission` -> `lifetime`, `h1_free_partial_range` the liveness

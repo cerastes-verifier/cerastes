@@ -1,61 +1,66 @@
-# Handoff after M4.5e2 session 4 (2026-12-04) — M4.5e2 session 5 is next
+# Handoff after M4.5e2 session 5 (2026-12-05) — the row M4.5e2 is closed; the next session is the planning session of M4.5f1
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
 Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every
 settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**The next session is M4.5e2 session 5,** an execution session, from `.claude/plans/m4-5e2-remaining.md` §3 (H1
-narrowed, the merge sort, the row's close). Session 4's entry in `internal/status.md` says what it did.
+**The next session is a planning session for M4.5f1 Predicates** (`plan.md`, M4, "The order of what is left", row 1
+now), which also plans the token-level check of the Viper lint that the owner chose in session 4's Q4 (default
+option 1: a check on Silicon's own parser before record 0067's row freeze lands; S9 or a short session of its own).
+Session 5's entry in `internal/status.md` says what it did.
 
 ## 1. State
 
-- **Git.** The branch `m4.5e2-s3` holds session 4's seventeen commits on top of `main` (`38c070b4`): NOT PUSHED and
-  not yet in `main` (owner step 1). The worktree `.claude/worktrees/m4.5e2-s3` is clean.
-- **Built and committed in M4.5e2:** Parts A and B (session 1), X (session 2), C (session 3, committed in session 4),
-  and in session 4: Flips X2, Part D narrowed (D2 needs no rule; D3 is `cerastes_old(a[k])` in a loop invariant's
-  quantifier), the insertion sort and the quicksort, the Silicon mutation check (`scripts/viper_mutate.py`, record
-  0067 items 2, 8 to 10, 16) and six new G gates of the Viper lint (record 0067 item 15).
-- **The row freeze of record 0067 is built and PARKED, not in effect** (item 14): `refs/tmp/e2-s4-frz4` holds it
-  (`scripts/lint_viper.py`, `scripts/test_lint_viper.py`, `scripts/testdata/freeze/`), BASED ON `a62e9a36`: it lacks
-  the two gates of `04d141dd`, so it lands by re-applying its diff (`git diff a62e9a36 refs/tmp/e2-s4-frz4`) onto HEAD,
-  never by checking its files out. `check.sh` still refuses
-  on every lint finding. **For session 5:** H1's new Viper shapes may be refused by the row rules; record 0067 item 5's
-  "do not freeze" branch applies (a lint-owner lane writes the admissions) unless the owner answers Q4 otherwise.
-- **The full check:** green on the box at `43a7754f` (`CERASTES_LONG=1`, 48 jobs, about one hour): 19,690 passed,
-  0 failed, 12 skipped; the VIR self-test's 4,111 cases passed.
-- **No wrong program that verifies is known** after session 4's ten audit reads.
-- **Left for session 5:** spike S53, then H1 (record 0065 items 16 to 19 as narrowed: `malloc(n * sizeof(int))`,
-  `free` of the n-slot block, loops over it, in one function), the merge sort, and the row's close (record 0065
-  accepted for the items built, M8 for the rest; `plan.md`'s row done).
-- **Baselines for session 5** (worktree `m4.5e2-s3`): `build/m4.5e2/s4/final/regen` (8,188 entries) and
-  `build/m4.5e2/s4/final/vir` (4,111 cases) are the tree at `d607559b`, session 4's last commit (regenerated after the
-  insertion sort's move to `tests/long/`).
+- **Git.** The branch `m4.5e2-s3` holds session 5's commits on top of `main` (`13720dfe`): H1 `6c2790b9`, the merge
+  sort `fc238077`, the audit's fixes `cd1f5221` and the close-out commit. NOT PUSHED and not yet in `main` (owner step
+  1). The worktree `.claude/worktrees/m4.5e2-s3` is clean.
+- **M4.5e2 is closed** (record 0065 accepted for the items built; M8 for the rest, item 1 as amended). Built over five
+  sessions: Parts A and B (pointer arithmetic, differences, orderings and updates in code), X and X2 (question 343's
+  explicit row), C (pointer arithmetic in annotations), D narrowed (a walking local, `cerastes_old(a[k])` in a loop
+  invariant's quantifier), H1 narrowed (session 5: `(T *)malloc(n * sizeof(T))` for the eight standard integer
+  types, `free` of the whole block, loops over it, in one function), and three sortedness-only sorts (insertion sort,
+  quicksort, merge sort with a heap temporary; question 462). Record 0067's Silicon mutation check
+  (`scripts/viper_mutate.py`) and the lint's lexical gates are in; the lint stays a full gate.
+- **The row freeze of record 0067 is built and PARKED, not in effect** (item 14): `refs/tmp/e2-s4-frz4`, BASED ON
+  `a62e9a36` (it lacks the two gates of `04d141dd` and session 5's admissions): it lands, if ever, by re-applying its
+  diff (`git diff a62e9a36 refs/tmp/e2-s4-frz4`) onto HEAD, never by checking its files out. The owner's Q4 answer
+  (session 4, "Follow default") puts a token-level check first.
+- **The full check: GREEN** on the x86-64 box at `cd1f5221` (`CERASTES_LONG=1 scripts/check.sh`, 24 jobs, 2026-12-05
+  07:33 to 09:56 UTC): 19,951 tests passed, 0 failed, 12 skipped; the VIR self-test 4,166; the long tier ran. The
+  close-out commit changes documents only, plus two new tests (`tests/memory/heap_array_walk_pointer.c` and its twin
+  `tests/memory/negative/heap_array_walk_pointer_past_end.c`), which ran alone and passed, with the lint clean on their
+  Viper; they are not in that run.
+- **No wrong program that verifies is known** after session 5's audit round H1 (91 probe files) and its re-read.
+- **Pinned false alarms added for M8** (fail closed; `internal/notes/m8.md`, "Added by M4.5e2 session 5"): a pointer
+  into a heap structure's `int` member loses its loop place in a unit that allocates `int` arrays (audit H1 issue 2;
+  workaround: name the structure pointer in the loop); the T1 and T2 rows of a heap array stand behind the liveness
+  rows (never the first error).
 - **EDG** pins `f0ed5525af` of `cerastes-verifier/edg-compiler` (record 0066), unchanged; **vlibc** `6e41fbe`,
   **vlibm** `1e6982e` unchanged.
-- **This workstation:** worktree `m4.5e2-s3` kept (session 5 continues there). Removed: `m4.5e2-s3-local` and
-  `m4.5e2-audit`. Two older worktrees with uncommitted changes are the owner's to inspect (`m4.5e1e2c-e`, `m4.5e1e2b`).
-  The box: the lane `~/cerastes-e1e2/base` is kept (built, at `43a7754f`) for session 5's full check; no container
-  runs; the other lanes were removed.
-- **M4.5e2 sessions used: 4 of 5** (estimate 5, likely 6).
+- **Machines.** This workstation: no container or process of the session left; kept the worktree (its
+  `build/m4.5e2/s5/` holds the state log, the agents' reports and the full check's log, 2.5 MB; its `build/m4.5e2/`
+  also holds sessions 1 to 4's scratch, about 1.3 GB, which goes with the worktree) and `refs/tmp/e2-s4-frz4` (the
+  parked freeze). The box `clang4.cpp.al`: no container or process of the session left, no zombies; kept the lane
+  `~/cerastes-e1e2/base` (detached at `cd1f5221`, 12 GB with its build) so that the next execution session's full
+  check can start from it (move it with a bundle of the new commits).
+- **M4.5e2 sessions used: 5 of 5** (estimate 5, likely 6).
 
 ## 2. Owner steps
 
-1. **Review session 4's commits and push:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5e2-s3`,
+1. **Review session 5's commits and push:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5e2-s3`,
    then `git -C /home/mborland/Documents/cerastes/cerastes push origin main` (nothing new in the EDG fork).
-2. **Answer §8 if you wish** (each question has a default that session 5 takes).
-3. **The Windows side branch (record 0068), independent of session 5:** PR #42 (branch `windows-mingw64`). Its
-   `check (windows-mingw64)` job runs on every event since `508ebb13` (the profile is at `every`; record 0068 item 4).
-   Merge the PR when its checks are green. Then fast-forward local `main` and `m4.5e2-s3` to it before step 4.
-4. **Start session 5** (check first that `git -C .claude/worktrees/m4.5e2-s3 rev-parse HEAD` equals `main` after step 1):
-   `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3 && claude --agent orchestrator --model opus --effort xhigh`,
-   first message `M4.5e2, session 5, from H1 (.claude/plans/m4-5e2-remaining.md)`.
+2. **The worktree `.claude/worktrees/m4.5e2-s3`** (sessions 3 to 5) is no longer needed once step 1 is done; it holds
+   only build outputs. Remove it when you wish (`git worktree remove --force .claude/worktrees/m4.5e2-s3` from the main
+   checkout); the parked freeze stays in `refs/tmp/e2-s4-frz4`.
+3. **Answer §8 if you wish** (each question has a default that the next session takes).
+4. **Start the planning session of M4.5f1** (`plan.md`, "Session protocol": planning).
 
 ## 3. Notes for later sessions
 
-In `internal/notes/<session>.md` (`internal/notes/README.md` has the table). Session 5 reads
-`internal/notes/m4.5e2.md`'s block "From M4.5e2 session 4" (the baselines, the HEAD-lint method, the mutation check
-at a part's end, commits from snapshots, the encoder texts that still name M4.5e2).
+In `internal/notes/<session>.md` (`internal/notes/README.md` has the table). M4.5e2's notes are closed
+(`internal/notes/m4.5e2.md`); what later rows need from them is in `internal/notes/m8.md` (the forms sent to M8 and
+the pinned false alarms), `internal/notes/m4.8.md` and `internal/notes/s9.md` (the lint).
 
 ## 4. Rules for every session
 
@@ -84,7 +89,7 @@ at a part's end, commits from snapshots, the encoder texts that still name M4.5e
 - **Worktrees and builds:** each session works in its own worktree (`.claude/worktrees/<session>`, submodules cloned
   with `--reference` to the main checkout's stores, then `silver` inside Silicon, then `scripts/bootstrap.sh`), never
   builds in the main checkout, and serializes builds with `flock build/<session>/build.lock cmake --build build/cmake`
-  (`lockf` does not exist on this workstation; session 5 continues in the worktree `m4.5e2-s3`).
+  (`lockf` does not exist on this workstation).
   Operational know-how (snapshots with a temporary index, the box's lanes, doc pitfalls, tool pitfalls):
   `internal/notes/process.md`.
 - **Containers** are started with `docker run --init`, named for what they are, and removed at the close unless this
@@ -109,66 +114,27 @@ Each session's acceptance commands are in its plan (`.claude/plans/`); the resul
 
 ## 8. Questions for the owner
 
-None blocks session 5; each has a default that session 5 takes if you do not answer. All are fail closed: none can
-make a wrong program verify.
+None blocks the next session; each has a default that the next session takes if you do not answer. **Both are fail
+closed: none can make a wrong program verify.**
 
-**Q1. The lint freeze: are the `requires` rows of a method with a body gates or warnings?** (Record 0067 item 12;
-audit A3's finding 7.) Under the freeze, a row rule's finding prints as a warning (it no longer fails `check.sh`) only
-in an `ensures` or a body statement of a method with a body. A3 found that a `requires` row is assumed inside the body
-and checked only where the same file holds a call, and in a sample over half of such methods have no caller in their
-file; so a dropped `requires` row would be caught neither by Silicon nor, once frozen, by the lint. *Options:* (1,
-default) keep every `requires` finding a refusal, as built: the freeze then covers fewer rows; (2) let `requires` rows
-of a method that has a caller in its file be warnings too: more of the lint's false alarms go away, at the cost of a
-gate where no caller checks the row.
+**Q1. A false alarm pinned in H1: a pointer into a heap structure's `int` member, in a unit that allocates `int`
+arrays.** (Audit round H1, issue 2; record 0065's "As built (session 5, the audit's fix batch)".) In a translation unit
+that allocates an array of `int` anywhere, a loop over a pointer to an `int` that is not the start of an allocation the
+function holds (`int *r = &s->count;` with `s` a structure on the heap) loses the object `r` points to unless the loop
+also names `s`, so a correct program is reported (`permission`). The same function verifies in a unit without an `int`
+array. Pinned by `tests/memory/negative/heap_array_loop_struct_member_ptr_unit.c`; the workaround is on the memory page.
+*Options:* (1, default) keep it pinned with M8 as its home; (2) fix it in a short session before M4.8 (a second place
+for such pointers, today's one-cell place under the negated token guard: new semantics, a full audit round).
 
-Follow default
+**Q2. Silicon's time on the merge sort's twins moved by a factor of five on whitespace alone** (the leak twin: 81 s to
+431 s in C23 on the same program with one blank line moved; `tests/memory/negative/merge_sort_array_{wrong,flip,leak}.c`
+take 70 to 86 s alone in C23 and stay in the regular tier, as session 4's insertion-sort twin does; all three passed
+in both modes in session 5's full check). *Options:* (1,
+default) keep them in the regular tier; a full check that times them out moves them to `tests/long/` under your
+timeout rule; (2) move all three to `tests/long/` now (they then run only nightly and with `CERASTES_LONG=1`).
 
-**Q2. Record 0067's premise, measured.** The record froze the row rules behind a Silicon mutation check. Session 4
-measured: about 85 % of mutants survive per test (most rows a test does not target); a full run over the corpus takes
-8 to 15 hours; the "new group" bookkeeping does not converge (shapes are per program, duplicate rows shadow each
-other, twins bring new groups), so the session replaced it with "each row a part adds is shown exercised"
-(record 0067 item 16). The freeze as built is narrower than approved (positions, G helpers, `exhale` and the lexical
-gate stay refusals). *Options:* (1, default) keep the freeze and the mutation check as now; S9 stays unplanned;
-(2) plan S9 as "retire the row rules the mutation check covers"; (3) return to the lint as a full gate (no freeze).
-
-Follow default
-
-**Q4. How the row freeze lands.** The freeze is built and parked (record 0067 item 14). Its four re-reads found no G
-finding made a warning by the freeze itself, but each found another lexical route by which a Viper file the encoder
-does not write passes the lint while Silicon reads an unchecked assumption (six routes, each now refused); in three of
-the four the unfrozen lint still refused the repro through a row rule while the frozen one only warned. The lint reads
-text, Silicon reads tokens. *Options:* (1, default) build a token-level check on Silicon's own parser (the parsed
-program, not the text) before the freeze lands; planned by the next planning session (S9 or its own short session);
-session 5 keeps the lint as a gate and a lint-owner lane for H1's shapes; (2) land the parked freeze now, with the
-six gates, and keep patching routes as they are found; (3) drop the freeze.
-
-Follow default
-
-**Q3. Spike S55's threshold rests on the mutation tool's JVM flags** (`-XX:TieredStopAtLevel=1 -XX:+UseSerialGC`;
-the same verdicts on 24 mutants): 54.6 minutes projected with them, 118 without (the sampled branch). *Default:*
-accept the reading (ADOPT); the sampled branch would change only how many mutants run per part.
-
-ADOPT
-
-**Q5. Windows beyond the checkout (record 0068 item 7; a side session of 2026-12-04, branch `windows-mingw64`).**
-Fail closed today: `bootstrap.sh` refuses Windows, so cerastes neither builds nor verifies there, and nothing can verify
-wrongly. No session is planned; M8's platform entry is the home. Stage 1 is built: clones work under MSYS2's MINGW64
-and Git Bash (the 16 AppleDouble `._*` files are gone, `.gitattributes` keeps LF), `scripts/check_paths.py` in
-`check.sh`'s lint refuses Windows-invalid and case-colliding paths on every platform, and CI's `check-windows` job checks
-a real Git for Windows checkout and parses the scripts with MSYS2's bash (at `every` from PR #42, see
-§2). *Options:* (1, default) stop at stage 1: Windows building stays an M8 entry, MinGW64 beside MSVC; (2) plan stage 2
-as its own side session: build cerastes under MINGW64 (an EDG MinGW configuration in the fork, a Windows process
-layer for the driver's `posix_spawn`/`waitpid` code in `src/driver/silicon.cpp`, a `MINGW64_NT` branch of
-`bootstrap.sh` with Windows pins of Z3, clang-format, sbt and JDK 17, MSYS2 path conversion); soundness is
-unchanged, it is rehearsed by cross-compiling in a container and proved only by a dispatch; (3) plan stages 2 and 3
-(the tests as well): stage 3 is a soundness question, since MinGW's target is LLP64 (32-bit `long`, 16-bit unsigned
-`wchar_t`) under mingw-w64's headers while the encoder's integer facts are LP64; it needs a record that either reads
-the target's sizes (an encoder change with its own audit) or refuses an LLP64 target (fail closed), and a third
-reference or exclusions for every expectation that depends on the system headers.
-
-**For review only (no decision waiting):** questions Q-s4-1 to Q-s4-13 settled in session 4
-(`internal/questions.md`, the block "M4.5e2 session 4"); the pinned false alarms that session 4 added for M8 (the cast
-form of F1; D3's entry reads owned only through a cell or a loaded pointer; a walking pointer placed only by an
-ordering), in `internal/notes/m8.md`; the six lexical routes the freeze's re-reads found and the gates that now refuse them (record 0067 item 15: the class
-stays open, Q4); `scripts/lintcmp.py` and `scripts/lint_mutate.py` still read `.vpr` files with newline translation
-(not the gate; `internal/notes/s9.md`).
+**For review only (no decision waiting):** questions Q-s5-1 to Q-s5-10 settled in session 5 (`internal/questions.md`,
+the block "M4.5e2 session 5"); the expectation corrections of new tests (`internal/pending/m4.5e2/s5/expect-corrections.md`;
+one self-test case's expected rejection fragment, `src/viper/selftest_cases43.inc:233`, changed with its message when the
+text's home moved from M4.5e2 to M8); the pinned false alarms and limits added for M8 (`internal/notes/m8.md`, "Added by
+M4.5e2 session 5"); the lint notes not taken (`internal/notes/s9.md`, the session-5 block).

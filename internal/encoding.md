@@ -595,7 +595,8 @@ of `ref_to_uninit` and `zeroed`, (D) one `void*` parameter marked `ref_to_uninit
 owns_block(P))`. The encoder diverts such routines before `check_signature` and turns each call into a cached **view**:
 an (A) call converted at once to `T*` (a cast, or C's implicit conversion) whose constant size equals `sizeof(T)` becomes a
 bodiless, parameterless `Function` with result `Ptr(T)` and `ensures r == NULL || owns_block(r)` (calloc: one zero value
-clause per leaf; malloc: `result_init = RefToUninit`); a (D) call over a `T*` argument becomes a `(Ptr(T)) -> void` view
+clause per leaf; malloc: `result_init = RefToUninit`; an array's counted view, `(T *)malloc(n * sizeof(T))`, is the paragraph
+"Heap arrays of integers" below); a (D) call over a `T*` argument becomes a `(Ptr(T)) -> void` view
 with `deallocates`. The arguments are still encoded for their checks (a `Comma` before the call); VIR never holds
 `void*`. `owns_block` is `AtomKind::OwnsBlock`, listed apart (`contract_block_atoms`), with no ghost amount: the block
 part (offset 0, the token `loc(b, -1).tok`, `lvloc(b) == loc(b, -2)`, full `lv`, `len` and member lengths) plus, per
@@ -627,6 +628,66 @@ user's `owns_block` keeps `tok`; in a program whose VIR holds any `vlibc_` view 
 then the guarded value naming the heap) and each loop token place carries its value (`ktv`), the internal invariant
 `tok == ktv` replacing `tok`; a program that calls no `vlibc_` routine has none of this (its Viper is 0047's, with
 the ending and mirror rows above in its loops).
+
+**Heap arrays of integers (M4.5e2 Part H1, record 0065 items 16 to 19 as item 1's amendment of 2026-12-04 narrows them;
+session 5).** One spelling is accepted: `(T *)malloc(n * sizeof(T))` for `T` one of the eight integer types `short`, `int`,
+`long`, `long long` and their unsigned forms; every neighbour (a bare `n`, `sizeof(T) * n`, `n * sizeof *p`, a literal
+count, a count that is itself a product, an effect or call in the count, `calloc` or `vlibc_malloc` of a count, a character,
+`bool`, enumeration, floating, pointer or structure element) is `unsupported_expression` at the call's C line with a text
+naming its home (M4.6, M4.8, M8). *The encoder* (`counted_size`, `counted_allocation`, in `allocation_view`): the size is
+the IL product `multiply(count, sizeof(T))` (a count wider than `size_t` wraps it in a generated cast, peeled, and the
+folded `sizeof` in a second generated constant, peeled by `folded_sizeof`; `internal/il-inventory.md` P86 R13); it is
+encoded through `expr()` as written, so record 0022's rows (`conversion` for a negative `int` count, `overflow` for an
+unbounded `size_t` count) come first, and the call is `comma(product, call(view, {count}))` with the count the SAME node
+as the product's left operand (it is read twice, hence no effect, call or `volatile` read in it; trap T9). The counted view
+(`heap_view(..., count_type)`; the cache key is (routine, pointee, `counted`), trap T3) is a bodiless trusted platform
+`Function` with one `Int` parameter `n`, `requires 0 <= n`, `result_init = RefToUninit` and `ensures r == NULL ||
+owns_block(r, n)`: the count is the `OwnsBlock` atom's `Expr::b` (`Builder::counted_block_atom`; a counted and an uncounted
+site never partner), and its reason text says "an array of `T` (N bytes each), a count n of them". `check_program`'s
+`counted_block_rule` accepts a counted atom only on the result of such a view (exactly one parameter, one `ensures` clause,
+no other permission atom, an integer pointee, not `vlibc_`) and nowhere else (items 21 and 22: M8); the table of every
+reader of `OwnsBlock` that the rule lets stand is `internal/pending/m4.5e2/s5/ownsblock-readers.md`. *The lowering*:
+the counted atom's block part is `len(block_of(res)) == n` and, over `0 <= k < n` (`range_perm`, `block_forall`), the
+`v_`/`d_` permissions and the range under the flag (`d ==> range of v`), in `Uninit` mode (no flags conjunct); `n = 0` gives
+a block of length zero with a token. **Array-allocated** (item 17's test) is computed once per unit before any function is
+lowered (`Lowerer::run`, `counted_alloc_ints_`): the pointee types of the unit's counted atoms, keyed by the VIR integer
+type (record 0032: `long` and `long long` share one); with none, every branch below is dead and the unit's Viper is byte for
+byte as before (8,188 files identical at the commit). For an array-allocated type, per type (question 454, S53's timings:
+22 existing heap programs 212.9 Silicon CPU-seconds per type against 237.1 to 255.6 for a uniform length-generic form),
+`free` has its own rows: the token, offset and liveness rows stay, in that order (an offset row stands before every row
+that reads a token, trap T6), then one marked range row per field (`v_`, `d_`, `invalid-free`, "frees `p` without owning
+all of it") over `[0, len(block_of(p)))` and the pure range row (`internal`), in place of `len == 1` and the per-cell rows
+(trap T1); the deallocation view's `requires` states the same quantified cells over `len(block_of(p))` and carries its own
+reason text ("the whole block of `T` elements, every element owned", set by the lowering, which knows the unit; the lint
+requires it); sequencing registers ONE range access (`Acc::Atom`, count `len(block_of(place))`) for such a `free` besides the
+unchanged liveness access (trap T2; in lowered programs the liveness row's unsequenced check fails first). **`len == 1`
+becomes a user row** (`permission`, after the liveness rows and before the cell rows) wherever it is stated for an
+array-allocated type, because no n-slot block may be taken for one object: a call to an uncounted `owns_block` callee
+("passes `p`, which may be an array of objects, where one object is owned"), a return under an uncounted block `ensures`
+("returns `p`, which may be an array of objects, where its contract promises one object"), the three owner value rows
+(`owner_one_object_row`, after the offset-and-token conjunct: "owning `v` receives the start of an array: an owner holds one
+object (an owner of an array: M8)"), and a written `owns_block` site's and an owner's loop entry and back edge ("this
+loop's invariant takes `p` as one object, but it may be an array"); an owner therefore never holds an n-slot block, and
+`flag_follows` returns no conjunct for the type (trap T7). Each consumer of an owner that an `int **` alias store can
+reach has its own n-slot must-fail test (item 18 re-argued). **The loop place** (item 19, `loop_places`, a `HeapArr` with
+`whole`): a pointer local (not owning, not address-taken, used by the loop) of an array-allocated element type takes one
+range place over `[0, len(block_of(bound)))` of the block at its entry value, beside the token-and-liveness place every heap
+place has. Its guard is the token place's guard (`bound != null` and disjoint BY BLOCK from every other token place, array
+part, owner entry snapshot and range place, null-tested: `o.lroot != null ==> block_of(hb) != block_of(o.lroot)`, so a
+correct loop beside a pointer that may be null verifies) and a token ghost `tk_<tag> := perm(loc(block_of(hb), -1).tok) >
+none` taken in `heap_entry_` before any other snapshot (a pointer into a local array, a global or a range parameter holds no
+token and keeps today's places; a pointer into a heap structure's integer member that the loop does not reach through the
+structure pointer gets none: a fail-closed limit, M8). The place carries the AMOUNTS held at entry (`kav_`/`kad_` from
+`loc(block_of(bound), 0)`, not full permission: S53's F1), so the entry rows, the invariants (permissions at the entry
+amounts, flags kept, the range under the flag, values kept where `kav < write`) and the back-edge rows are the array part's
+over `[0, len)`; every other value place of the field (a parameter's one-cell place, a loaded place) gets `gv &&= guard ==>
+block_of(recv) != block_of(bound)`; a user invariant that reads the block (`cerastes_forall(f, p, i)`) is framed through the
+place (`inv_harrs_`); a scalar holder needs no entry of its own (its cells already split on the block). The elements of a
+block from `malloc` hold no value, so a program writes them before it lends them to a callee that takes a range (record
+0042's `ref_to_uninit` read rule). A borrow of the block by `owns_range(q, n)` is record 0060's rows, the token staying with
+the caller. Evidence: the VIR self-test cases `h1_*` (`src/viper/selftest_cases46.inc`) and `h1c_*`
+(`selftest_cases47.inc`), tests `tests/memory/heap_array_*.c`; the design notes, spike S53 and the audit rounds are in
+`internal/pending/m4.5e2/s5/`.
 
 **Results that give a place, owning locals and marked locals (M4.5d2b1, decision 0052).** The exact Viper is in
 `build/m4.5d2b/shapes.md` (the VIR self-test cases `po_*`, `ol_*`, `bg_*`, `vs_*`, `fu_*`, `er_*`).
