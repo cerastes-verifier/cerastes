@@ -126,12 +126,16 @@ array. Pinned by `tests/memory/negative/heap_array_loop_struct_member_ptr_unit.c
 *Options:* (1, default) keep it pinned with M8 as its home; (2) fix it in a short session before M4.8 (a second place
 for such pointers, today's one-cell place under the negated token guard: new semantics, a full audit round).
 
+Fix this before M4.8.
+
 **Q2. Silicon's time on the merge sort's twins moved by a factor of five on whitespace alone** (the leak twin: 81 s to
 431 s in C23 on the same program with one blank line moved; `tests/memory/negative/merge_sort_array_{wrong,flip,leak}.c`
 take 70 to 86 s alone in C23 and stay in the regular tier, as session 4's insertion-sort twin does; all three passed
 in both modes in session 5's full check). *Options:* (1,
 default) keep them in the regular tier; a full check that times them out moves them to `tests/long/` under your
 timeout rule; (2) move all three to `tests/long/` now (they then run only nightly and with `CERASTES_LONG=1`).
+
+Move them to long tests
 
 **For review only (no decision waiting):** questions Q-s5-1 to Q-s5-10 settled in session 5 (`internal/questions.md`,
 the block "M4.5e2 session 5"); the expectation corrections of new tests (`internal/pending/m4.5e2/s5/expect-corrections.md`;
