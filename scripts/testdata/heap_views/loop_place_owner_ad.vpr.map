@@ -1,0 +1,111 @@
+34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `malloc`
+35	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `malloc`
+36	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `malloc`
+36	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `malloc`
+37	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `malloc`
+37	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `malloc`
+43	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `free`
+44	not.wellformed	internal	t.c	24	3	internal check: well-formedness of the contract of `free`
+50	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `malloc`
+50	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `malloc`
+51	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `malloc`
+51	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `malloc`
+61	not.wellformed	internal	t.c	37	3	internal check: well-formedness of the contract of `f`
+62	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+63	not.wellformed	internal	t.c	46	3	internal check: well-formedness of the contract of `f`
+93	call.precondition	internal	t.c	81	3	internal check: Silicon's own check of the precondition of `malloc`
+95	assert.failed	lifetime	t.c	81	3	uses the pointer after the object it points to may have ended
+98	assert.failed	permission	t.c	82	3	owning `v` receives a pointer that is not the start of a block the function holds
+101	assert.failed	permission	t.c	82	3	owning `v` receives the start of an array: an owner holds one object (an owner of an array: M8)
+106	assert.failed	precondition	t.c	83	3	the precondition of `malloc` may not hold	t.c:6:this is the requirement of `malloc`
+107	call.precondition	internal	t.c	83	3	internal check: Silicon's own check of the precondition of `malloc`
+109	assert.failed	lifetime	t.c	83	3	uses the pointer after the object it points to may have ended
+112	assert.failed	lifetime	t.c	87	3	uses `v` after the object it points to may have ended
+113	assert.failed	lifetime	t.c	90	3	uses `q` after the object it points to may have ended
+117	assert.failed	permission	t.c	80	3	owning `v` does not hold the whole allocation it points to at the entry of this loop
+120	assert.failed	permission	t.c	80	3	this loop's invariant takes `v` as one object, but it may be an array
+139	assert.failed[insufficient.permission]	permission	t.c	80	3	this loop begins without the permission to `*q`
+140	assert.failed[insufficient.permission]	permission	t.c	80	3	this loop begins without the permission to `*q`
+144	invariant.not.established	internal	t.c	80	3	internal check: automatic range invariant of `i`
+144	invariant.not.preserved	internal	t.c	80	3	internal check: automatic range invariant of `i`
+145	invariant.not.established	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.preserved	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.established	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.preserved	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.established	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.preserved	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.established	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.preserved	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.established	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.preserved	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.established	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.preserved	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.established	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.preserved	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.established	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.preserved	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.established	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.preserved	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.established	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.preserved	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.established	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.preserved	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.established	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.preserved	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.established	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.preserved	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.established	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.preserved	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.established	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.preserved	internal	t.c	80	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.established	invariant-entry	t.c	71	3	this loop invariant may not hold on entry
+160	invariant.not.preserved	invariant-preserved	t.c	71	3	this loop invariant may not be preserved by an iteration
+161	invariant.not.established	invariant-entry	t.c	74	3	this loop invariant may not hold on entry
+161	invariant.not.preserved	invariant-preserved	t.c	74	3	this loop invariant may not be preserved by an iteration
+162	invariant.not.established	overflow	t.c	76	3	signed `int` subtraction may overflow
+162	invariant.not.preserved	overflow	t.c	76	3	signed `int` subtraction may overflow
+163	termination.failed	termination	t.c	77	3	the measure of this loop may not decrease, or may not be bounded below by zero
+165	call.precondition	internal	t.c	52	3	internal check: Silicon's own check of the precondition of `noop`
+167	assert.failed	null-dereference	t.c	58	3	dereferences `q`, which may be null
+168	assert.failed	lifetime	t.c	58	3	uses `q` after the object it points to may have ended
+169	assert.failed	out-of-bounds	t.c	58	3	writes an element outside the object `q` points into
+171	assert.failed	permission	t.c	58	3	writes the object the pointer points to without owning it: the object it points to may have ended
+174	assert.failed	overflow	t.c	61	3	signed `int` addition may overflow
+177	assert.failed[insufficient.permission]	permission	t.c	79	3	an iteration of this loop ends without the permission to `*q` that it began with
+178	assert.failed[insufficient.permission]	permission	t.c	79	3	an iteration of this loop ends without the permission to `*q` that it began with
+181	assert.failed	permission	t.c	79	3	owning `v` holds no block at the end of an iteration of this loop but held one at the entry of this loop: set it to `NULL` after freeing it or handing it on
+184	assert.failed	permission	t.c	79	3	owning `v` does not hold the whole allocation it points to at the end of an iteration of this loop
+187	assert.failed	permission	t.c	79	3	this loop's invariant takes `v` as one object, but it may be an array
+190	assert.failed	permission	t.c	79	3	owning `v` takes a block this loop already carries through `q`
+193	assert.failed	permission	t.c	79	3	an iteration of this loop ends without the permission to `*q` that it began with
+196	assert.failed	permission	t.c	79	3	an iteration of this loop ends without the allocation `*q` that it began with
+200	assert.failed	lifetime	t.c	96	3	uses `q` after the object it points to may have ended
+202	assert.failed	internal	t.c	100	3	frees `q`, which may not point to an allocation
+203	assert.failed	invalid-free	t.c	100	3	frees `q`, which may already be freed or may not be an allocation (a local, a global or a member)
+204	assert.failed	invalid-free	t.c	100	3	frees `q`, which may not be the start of an allocation
+205	assert.failed	internal	t.c	100	3	the liveness cell of a block is at slot -2
+206	assert.failed	invalid-free	t.c	100	3	frees `q` while a pointer to it may still be in use elsewhere
+211	assert.failed[insufficient.permission]	invalid-free	t.c	100	3	frees `q` without owning all of it: `*q` is not owned here
+217	assert.failed[insufficient.permission]	invalid-free	t.c	100	3	frees `q` without owning all of it: `*q` is not owned here
+222	assert.failed	internal	t.c	100	3	the range of the value under its flag
+223	call.precondition	internal	t.c	100	3	internal check: Silicon's own check of the precondition of `free`
+226	assert.failed	lifetime	t.c	104	3	uses `v` after the object it points to may have ended
+228	assert.failed	internal	t.c	108	3	frees `v`, which may not point to an allocation
+229	assert.failed	invalid-free	t.c	108	3	frees `v`, which may already be freed or may not be an allocation (a local, a global or a member)
+230	assert.failed	invalid-free	t.c	108	3	frees `v`, which may not be the start of an allocation
+231	assert.failed	internal	t.c	108	3	the liveness cell of a block is at slot -2
+232	assert.failed	invalid-free	t.c	108	3	frees `v` while a pointer to it may still be in use elsewhere
+237	assert.failed[insufficient.permission]	invalid-free	t.c	108	3	frees `v` without owning all of it: `*v` is not owned here
+243	assert.failed[insufficient.permission]	invalid-free	t.c	108	3	frees `v` without owning all of it: `*v` is not owned here
+248	assert.failed	internal	t.c	108	3	the range of the value under its flag
+249	call.precondition	internal	t.c	108	3	internal check: Silicon's own check of the precondition of `free`
+253	assert.failed	leak	t.c	111	3	assigning to owning `v` still holds its block
+256	assert.failed	permission	t.c	111	3	owning `v` receives a pointer that is not the start of a block the function holds
+259	assert.failed	permission	t.c	111	3	owning `v` receives the start of an array: an owner holds one object (an owner of an array: M8)
+266	assert.failed	leak	t.c	115	3	owning `v` still holds its block
+269	assert.failed	leak	t.c	116	3	`f` may return while it still owns an allocation that its `ensures` does not hand back
+274	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+275	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+283	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `free (well-formedness)`
+291	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+299	not.wellformed	internal	t.c	37	3	internal check: well-formedness of the contract of `f (well-formedness)`

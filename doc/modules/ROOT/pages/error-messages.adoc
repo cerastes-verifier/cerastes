@@ -555,6 +555,13 @@ right is missing:
   its contract promises", "the contract of `f` reads `p[i]` without owning it", and
   "the contract of `f` returns `p[0..n)` on a path where its `requires` did not take
   it" (xref:memory.adoc#ranges[Ranges in contracts]);
+* at a call, a `return`, a store into an owner or a loop's invariant that treats an
+  array on the heap as one object: "passes `p`, which may be an array of objects,
+  where one object is owned" (to a function whose contract owns one object with
+  `cerastes_owns_block`), "returns `p`, which may be an array of objects, where its
+  contract promises one object", "owning `v` receives the start of an array: an owner
+  holds one object (an owner of an array: M8)" and "this loop's invariant takes `p` as
+  one object, but it may be an array" (xref:memory.adoc#heap-arrays[Arrays on the heap]);
 * at a call or a `return` that hands on a pointer to a structure which may not
   point at a structure the function holds, such as `&p[n]` one past a range of
   structures: "passes `&p[n]`, which may point outside the structures this
@@ -948,7 +955,9 @@ function owns entirely. It is reported at the call of `free`:
 * an object the function only borrows (its contract `owns` it, or `owns_block`
   it in both its `requires` and its `ensures`, so it must give it back);
 * an allocation that a function it called may still hold a pointer to, or part
-  of which it gave away (xref:memory.adoc#heap[Allocated memory]).
+  of which it gave away, such as elements of
+  xref:memory.adoc#heap-arrays[an array on the heap] that a called function kept
+  (xref:memory.adoc#heap[Allocated memory]).
 * a block of the other allocator: a block of `vlibc_malloc` or `vlibc_calloc`
   given to `free`, or one of `malloc` or `calloc` given to `vlibc_free`
   (xref:memory.adoc#vlibc-allocator[vlibc's allocator]); the message names the

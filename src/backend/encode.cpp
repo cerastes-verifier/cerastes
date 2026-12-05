@@ -175,11 +175,11 @@ std::string describe_operation(an_expr_operator_kind k)
         case eok_subscript:
             return "a subscript this version cannot read";
         case eok_padd:
-            return "pointer arithmetic, `p + i` (M4.5e2, decision 0059 item 1)";
+            return "pointer arithmetic, `p + i`, inside an expression the front end folded to a constant (M8, decision 0065 items 1 and 2)";
         case eok_psubtract:
-            return "pointer arithmetic, `p - i` (M4.5e2, decision 0059 item 1)";
+            return "pointer arithmetic, `p - i`, inside an expression the front end folded to a constant (M8, decision 0065 items 1 and 2)";
         case eok_pdiff:
-            return "a difference of pointers, `p - q` (M4.5e2, decision 0059 item 1)";
+            return "a difference of pointers, `p - q`, inside an expression the front end folded to a constant (M8, decision 0065 items 1 and 2)";
         case eok_array_to_pointer:
             return "an array used as a pointer that is not a named array (a string literal: M4.6; a row of an array of arrays used as a pointer, `m[i]`: M4.5e1e2, decision 0064 item 5)";
         case eok_dot_field:
@@ -2668,8 +2668,7 @@ private:
                 return form +
                        " in the count of `owning(n)` or in an expression the front end folded to an integer constant (`g + 1 != NULL`, `&g[1] < &g[2]`, `&g[3] - g`: item 1, question 478; M8, decision 0065 items 1 and 7)";
             }
-            return form +
-                   " in a contract, a loop invariant, a measure or a `check` (M4.5e2, Part C, decision 0065 item 7)";
+            return form + " in a contract, a loop invariant, a measure or a `check` (M8, decision 0065 item 7)";
         }
         // an integer constant the front end folded (`&ga[3] - ga`): today's text, as question 474 keeps it
         return describe_operation(k);
@@ -5652,7 +5651,7 @@ private:
                     }
                     else if (kind != Annot::not_invalidating && edg_type_has_aggregate_array(pe))
                     {
-                        // decision 0064 item 15 (question 348): a pointee with an array member of scalars takes the marker (Part D); an array member of structures or arrays is M4.5e2's
+                        // decision 0064 item 15 (question 348): a pointee with an array member of scalars takes the marker (Part D); an array member of structures or arrays is M8's (decision 0064 item 15)
                         reject(
                             Diag::unsupported_annotation, ns[0U]->position,
                             "\"" + an + "\" on parameter " + pname +
@@ -8727,7 +8726,7 @@ private:
     }
 
     // `g(e_1, ..., e_m)`, a call of a `pure` function in an annotation (record 0062 item 4).  Where an application may not stand it is the rejection that
-    // names where it is lifted; a call under a quantifier's binder stays `call_in_annotation` (M4.5e2).
+    // names where it is lifted; a call under a quantifier's binder stays `call_in_annotation` (M4.5f1, record 0065 item 1: a function a quantifier names is a `pure` function).
     const Expr* application(an_expr_node_ptr e, a_routine_ptr callee, const std::vector<an_expr_node_ptr>& ops)
     {
         const std::string name {rname(callee)};
@@ -8822,7 +8821,7 @@ private:
                     "a pointer argument of \"" + name +
                         (kPointerArithmeticAnnotations
                              ? "\", which reads through it, that is the address of a cell (`&x`: a cell is no element, M8, decisions 0062 item 4 and 0065 item 10)"
-                             : "\", which reads through it, that is not a bare pointer parameter, a pointer variable or a named local array (`&a[1]`, `&x`: M4.5e2, decision 0062 item 4)"));
+                             : "\", which reads through it, that is not a bare pointer parameter, a pointer variable or a named local array (`&a[1]`, `&x`: M8, decision 0062 item 4)"));
                 return nullptr;
             }
             if (kPointerArithmetic && pty.is_ptr() && form_node->kind == enk_operation)
@@ -8844,7 +8843,7 @@ private:
                             ? "a pointer argument of \"" + name +
                                   "\" that is `p - c` (item 10 names `&a[c]`, `&p[c]`, `a + c` and `p + c`: M8, decision 0065 item 10)"
                             : "a pointer argument of \"" + name +
-                                  "\" that is `p + c`, `p - c` or `&p[c]` (an element's address as the pointer argument of a `pure` function: M4.5e2, Part C, decision 0065 item 10)");
+                                  "\" that is `p + c`, `p - c` or `&p[c]` (an element's address as the pointer argument of a `pure` function: M8, decision 0065 item 10)");
                     return nullptr;
                 }
             }
@@ -8958,9 +8957,9 @@ private:
                                   "\", which reads through it, that is none of: a bare pointer parameter (a contract), a pointer variable that is not address-taken or a named array (code), or `p + c`, `&p[c]` over one of those (a conditional, a loaded pointer, the result: M8, decisions 0062 item 4 and 0065 item 10)"
                         : cx_.contract
                             ? "a pointer argument of \"" + name +
-                                  "\", which reads through it, that is not a bare pointer parameter of the contract (`&a[1]`, `p + 1`, a loaded pointer, the result: M4.5e2, decision 0062 item 4)"
+                                  "\", which reads through it, that is not a bare pointer parameter of the contract (`&a[1]`, `p + 1`, a loaded pointer, the result: M8, decision 0062 item 4)"
                             : "a pointer argument of \"" + name +
-                                  "\", which reads through it, that is not a pointer variable (not address-taken) or a named array (`&a[1]`, `p + 1`, a loaded pointer: M4.5e2, decision 0062 item 4)");
+                                  "\", which reads through it, that is not a pointer variable (not address-taken) or a named array (`&a[1]`, `p + 1`, a loaded pointer: M8, decision 0062 item 4)");
                     return nullptr;
                 }
             }
@@ -11080,7 +11079,7 @@ private:
     }
     // Decision 0064 item 15's last clause (question 348): the predicate of Part D's six positions.  An array whose ELEMENT is a structure or an array is an aggregate
     // array; a structure has one when a member, at any depth of its by-value nest, is one.  An array of scalars (cells, pointers) is not: the six positions take it
-    // (Part D) and keep rejecting an aggregate one (the general form is M4.5e2's).  vir_struct_has_array above keeps meaning "any array member" for every other site.
+    // (Part D) and keep rejecting an aggregate one (the general form is M8's, decision 0064 item 15).  vir_struct_has_array above keeps meaning "any array member" for every other site.
     static bool vir_type_is_aggregate_array(const vir::Type& t)
     {
         return t.is_array() && t.element != nullptr && (t.element->is_struct() || t.element->is_array());
@@ -13393,8 +13392,8 @@ private:
                     Diag::unsupported_expression, e->position,
                     !annotation_why.empty() ? annotation_why
                     : kPointerArithmetic
-                        ? "an ordering comparison of pointers in a contract, a loop invariant, a measure, a `check`, a `pure` function's body or an expression the compiler folded to a constant (M4.5e2, Part C, decision 0065 item 7)"
-                        : "an ordering comparison of pointers (M4.5e2, decision 0059 item 1)");
+                        ? "an ordering comparison of pointers in a `pure` function's body, in a function a quantifier names or in a `pure` function's own `requires` or `ensures` (M4.5f1, decision 0065 item 1), or in an expression the compiler folded to a constant (M8, decision 0065 items 2 and 7)"
+                        : "an ordering comparison of pointers (M8, decision 0065 items 1 and 7)");
                 return nullptr;
             }
             if (!(a->type.is_ptr() && c->type.is_ptr()) ||
@@ -13717,7 +13716,7 @@ private:
         if (root->kind == Expr::Kind::ForallArg)
         {
             // record 0061 item 4: `*p` of a quantifier's pointer argument (a read of its first element, a read class of its own); a place reached through
-            // another load of it is M4.5e2's
+            // another load of it is M8's (record 0065 item 1, theme (c))
             if (x == root && forall_base_ok(*root, at))
             {
                 return x;
@@ -13861,8 +13860,8 @@ private:
         if (k == eok_subscript)
         {
             // `p[e]` as the base of a member step (`p[e].x`, `p[e].t.y`; decision 0064 item 7, Part C1): the element's address of a pointer parameter to verified
-            // structures, a contract place that a range atom's leaf frames.  An element as a place of its own (depth 0: `owns(p[i])`) stays M4.5e2's, reported
-            // by the caller's own text.
+            // structures, a contract place that a range atom's leaf frames.  An element as a place of its own (depth 0: `owns(p[i])`) is not this function's: the
+            // caller's own text reports it (record 0065 items 1 and 9).
             if (depth == 0 || ops.size() != 2U)
             {
                 return no_place();
@@ -15177,7 +15176,7 @@ private:
             reject(
                 Diag::unsupported_annotation, e->position,
                 "\"" + name +
-                    "\" of something other than a pointer variable or a place reached from one (a local or an element: M4.5e2; a global: it is held in every loop's invariant already, decision 0041 item 10)");
+                    "\" of something other than a pointer variable or a place reached from one (a local or an element: M8, record 0065 item 1; a global: it is held in every loop's invariant already, decision 0041 item 10)");
             return nullptr;
         }
         spell_loaded_place(x);
@@ -15883,7 +15882,7 @@ private:
 
     // A pointer argument the body of `f` reads through must be, in a contract, a bare pointer parameter; in a loop invariant or a `check`, a pointer variable
     // that is not address-taken (`Local`) or a named local array (its decay collapsed to the array: `AddrOf` of the array local, the base the encoder gives
-    // `a[i]` of a named array) (item 3): `&a[1]`, `p + 1`, a loaded pointer and the result are M4.5e2's.  A named global or `static` local array outside a contract
+    // `a[i]` of a named array) (item 3): `&a[1]`, `p + 1`, a loaded pointer and the result are M8's (record 0065 item 1, theme (c)).  A named global or `static` local array outside a contract
     // is the array's own address (`GlobalAddr`), as a local's is (decision 0063 item 1).  Reports and returns false otherwise.
     bool forall_base_ok(const Expr& fa, const a_source_position& at)
     {
@@ -16014,7 +16013,7 @@ private:
         return false;
     }
     // The shape of an element read's index with respect to the bound variable `id`: 0 it does not name it, 1 it is `i`, `i + c` or `i - c` (a read class), 2 any
-    // other form, a conversion around the bound variable included (M4.5e2).
+    // other form, a conversion around the bound variable included (M8, record 0065 item 1, theme (c)).
     static int bound_index_form(const Expr* ix, int id)
     {
         if (!mentions_bound(ix, id))
@@ -16050,7 +16049,7 @@ private:
         }
     }
     // A quantifier with several read classes: the rows of `f__wf` are one per class over that class's own binder, so a guard may not read memory and no
-    // computation may combine the reads of two classes (check.cpp's forall_multi_class, mirrored; record 0061 item 7, M4.5e2).  The first offence, or null.
+    // computation may combine the reads of two classes (check.cpp's forall_multi_class, mirrored; record 0061 item 7, M8).  The first offence, or null.
     static const char* forall_multi_class_why(const Expr* e, int id)
     {
         if (e == nullptr)
@@ -16372,7 +16371,7 @@ private:
         return nullptr;
     }
 
-    // The shapes of a quantifier's body that check.cpp refuses in a loop invariant and a `check` (record 0061 items 4 and 10, question 259: listed limits, M4.5e2),
+    // The shapes of a quantifier's body that check.cpp refuses in a loop invariant and a `check` (record 0061 items 4 and 10, question 259: listed limits, M8),
     // mirrored so that the user meets this diagnostic at the quantifier: the address of an element used as a value, a pointer argument used as a value (`p != q`,
     // `p == NULL`); in a `check` also an element of pointer type and a read the bound variable does not index (`a[r]`, `*p`).  Reports once and returns false.
     bool forall_loop_body_ok(const Expr& x, int id, bool in_check, const a_source_position& at)
@@ -16466,7 +16465,7 @@ private:
         }
     }
     // In a loop invariant or a `check`, arithmetic (a binary operator that is no comparison or logical connective, a unary operator or a conversion) over a read of a class other than
-    // the first (question 261: the obligation of the arithmetic is a row of the first class's view, which would read the other class's slot before its own rows; M4.5e2).
+    // the first (question 261: the obligation of the arithmetic is a row of the first class's view, which would read the other class's slot before its own rows; M8).
     // Comparisons of plain reads and arithmetic on the first class's reads alone are accepted.  True when `e` holds such arithmetic.
     static bool forall_later_class_arithmetic(const Expr* e, int id, const std::pair<int, long long>& first)
     {
@@ -16674,8 +16673,8 @@ private:
                                ? "a pointer argument of a quantifier that is `p - c` (item 10 names `&a[c]`, `&p[c]`, `a + c` and `p + c`: M8, decision 0065 item 10)"
                                : "a pointer argument of a quantifier that is the address of a cell, `&x` (a cell is no element: M8, decisions 0061 item 1 and 0065 item 10)")
                     : kPointerArithmetic
-                        ? "a pointer argument of a quantifier that is not a bare pointer parameter of the contract (`&a[1]`, `p + 1`: M4.5e2, Part C, decision 0065 item 10)"
-                        : "a pointer argument of a quantifier that is not a bare pointer parameter of the contract (`&a[1]`: M4.5e2, decision 0061 item 1)");
+                        ? "a pointer argument of a quantifier that is not a bare pointer parameter of the contract (`&a[1]`, `p + 1`: M8, decision 0065 item 10)"
+                        : "a pointer argument of a quantifier that is not a bare pointer parameter of the contract (`&a[1]`: M8, decision 0061 item 1)");
                 return nullptr;
             }
             const Expr* x {nullptr};
@@ -17828,7 +17827,7 @@ private:
             if (cx_.forall != nullptr && qf != SpecFn::none)
             {
                 // record 0061 items 4 and 8: the body of a quantifier's function holds values and reads, never an atom; `cerastes_old` under the binder is read
-                // where `old` is read (an `ensures`, through contract_read), and is `old_outside_ensures` here, in a loop invariant (M4.5e2 lifts it: record 0061 item 12, cut 1) and in a check
+                // where `old` is read (an `ensures`, through contract_read), and is `old_outside_ensures` here, in a loop invariant (record 0065 item 14's `inc_all` form lifts it; every other use is M8's) and in a check
                 if (qf == SpecFn::old_c)
                 {
                     reject(Diag::old_outside_ensures, e->position, "");
@@ -18301,7 +18300,7 @@ private:
     }
 
     // Reads and checks `owning` and `ref_to_uninit` on a variable (decision 0052 items 3 and 4; 0054 items 5, 6 and 10).  Rejects
-    // (unsupported_annotation) a non-pointer, a pointer to a function, a `void *`, twice, `owning(n)` on a variable (M4.5e2) and `owning` on a pointer to a `const` or
+    // (unsupported_annotation) a non-pointer, a pointer to a function, a `void *`, twice, `owning(n)` on a variable (M8, record 0065 item 22) and `owning` on a pointer to a `const` or
     // `volatile` object; on a global or `static` local also a `const` object, a declaration without the attribute beside one with it
     // (annotation_mismatch) and an initializer that is not a null pointer constant (P75 (d)).  A marker that was rejected is not set.
     LocalMarks read_variable_markers(a_variable_ptr v, MarkSite site)
@@ -20198,7 +20197,7 @@ private:
             }
             reject(
                 Diag::unsupported_expression, e->position,
-                "the address of an element, `&p[e]`, in a contract (an element's address and `p + i`: M4.5e2, decision 0060 item 1, owner question 236)");
+                "the address of an element, `&p[e]`, in a contract (an element's address and `p + i`: M8, decisions 0060 item 1 and 0065 item 10, owner question 236)");
             return nullptr;
         }
         if (cx_.contract || (cx_.annotation && !cx_.check_clause && !cx_.loop_clause) ||
@@ -22070,10 +22069,12 @@ private:
         return !reject_redirected_call(r, at);
     }
 
+    // The view cache's key is (routine, pointee, counted): a one-object call and a counted call (record 0065 item 16, trap T3) of one `T` have two views.
     struct HeapView
     {
         a_routine_ptr routine;
         vir::Type pointee;
+        bool counted;
         vir::Function* fn;
     };
     std::vector<HeapView> heap_views_;
@@ -22103,8 +22104,20 @@ private:
 
     // The view of the allocation routine `r` (shape `sh`) for one object of VIR type `pointee` (`edg_pointee` its front-end type, for the size), or of the
     // deallocation routine for a pointer to `pointee`: bodiless, trusted from vlibc's tag, one per (routine, type).
-    vir::Function* heap_view(a_routine_ptr r, const HeapShape& sh, const vir::Type& pointee, a_type_ptr edg_pointee)
+    // `count_type` non-null: the COUNTED view of record 0065 item 16, the allocation of an array of `pointee` (an integer type), whose one parameter `n` has
+    // that type (the count after its conversion to `size_t`, never narrower than the call's argument); `requires 0 <= n` and `ensures r == NULL ||
+    // owns_block(r, n)` (the atom carries `n` in `Expr::b`, built by Builder::counted_block_atom).  One per (routine, type, counted) (trap T3); a counted view
+    // cannot be built without its count (trap T4).
+    vir::Function* heap_view(a_routine_ptr r, const HeapShape& sh, const vir::Type& pointee, a_type_ptr edg_pointee,
+                             const vir::Type* count_type = nullptr)
     {
+        const bool counted {count_type != nullptr};
+        if (counted && (!sh.allocation || sh.zeroed || sh.size_params.size() != 1U || !pointee.is_int() ||
+                        !count_type->is_int() || sh.allocator != vir::Allocator::Platform))
+        {
+            internal_error(
+                "heap_view: a counted view is the platform malloc's, of an integer type, with an integer count (record 0065 item 16)");
+        }
         if (vir_type_has_aggregate_array(pointee))
         {
             internal_error(
@@ -22112,8 +22125,12 @@ private:
         }
         for (const HeapView& v : heap_views_)
         {
-            if (v.routine == r && v.pointee == pointee)
+            if (v.routine == r && v.pointee == pointee && v.counted == counted)
             {
+                if (counted && (v.fn->params.size() != 1U || v.fn->params[0].type != *count_type))
+                {
+                    internal_error("heap_view: a counted view called with a count of two types");
+                }
                 return v.fn;
             }
         }
@@ -22121,16 +22138,36 @@ private:
         const vir::Type pty {prog_.pointer_to(pointee)};
         vir::Function* f {prog_.add_function(rname(r), sh.allocation ? pty : vir::Type::void_type(), l, l)};
         f->allocator = sh.allocator;
-        f->trusted_reason = sh.reason + "; typed view: one " + pointee.str() + " (" +
-                            std::to_string(static_cast<unsigned long long>(size_of_type(skip_typerefs(edg_pointee)))) +
-                            " bytes), decision 0047";
+        const std::string element_bytes {
+            std::to_string(static_cast<unsigned long long>(size_of_type(skip_typerefs(edg_pointee))))};
+        f->trusted_reason = counted ? sh.reason + "; typed view: an array of " + pointee.str() + " (" + element_bytes +
+                                          " bytes each), a count n of them, decisions 0047 and 0065 item 16"
+                                    : sh.reason + "; typed view: one " + pointee.str() + " (" + element_bytes +
+                                          " bytes), decision 0047";
         if (sh.allocation)
         {
             // ensures r == NULL || owns_block(r) [&& every leaf is zero]
             const Expr* res {b_.result(*f, l)};
             b_.text(res, "r");
             const Expr* isnull {b_.binary(vir::BinaryOp::Eq, res, b_.null_const(pty, l), l)};
-            const Expr* rhs {b_.atom(vir::AtomKind::OwnsBlock, b_.result(*f, l), -1, l)};
+            const Expr* rhs {nullptr};
+            if (counted)
+            {
+                // requires 0 <= n; the atom's count is the formal `n` (record 0065 item 16, trap T4)
+                const int k {f->add_param("n", *count_type, l)};
+                f->params[static_cast<size_t>(k)].c_type_name = count_type->str();
+                const Expr* n0 {b_.formal(*f, k, l)};
+                b_.text(n0, "n");
+                f->requires_.push_back(
+                    vir::Clause {b_.binary(vir::BinaryOp::Le, b_.int_const(*count_type, "0", l), n0, l), l});
+                const Expr* n1 {b_.formal(*f, k, l)};
+                b_.text(n1, "n");
+                rhs = b_.counted_block_atom(b_.result(*f, l), n1, l);
+            }
+            else
+            {
+                rhs = b_.atom(vir::AtomKind::OwnsBlock, b_.result(*f, l), -1, l);
+            }
             if (sh.zeroed)
             {
                 if (pointee.is_struct())
@@ -22180,7 +22217,7 @@ private:
                 b_.binary(vir::BinaryOp::LOr, isnull, b_.atom(vir::AtomKind::OwnsBlock, p1, -1, l), l), l});
             f->deallocates = true;
         }
-        heap_views_.push_back(HeapView {r, pointee, f});
+        heap_views_.push_back(HeapView {r, pointee, counted, f});
         return f;
     }
 
@@ -22194,8 +22231,268 @@ private:
         return (f_get_type_qualifiers(t->variant.pointer.type, TRUE) & (TQ_CONST | TQ_VOLATILE)) != 0U;
     }
 
-    // The conversion `cast` (to `T *`) of the direct call `call` of the allocation routine `r`: the call of the view for `T`.  The size arguments must be
-    // integer constants whose product is `sizeof(T)`.
+    // ---- the counted allocation, `(T *)malloc(n * sizeof(T))` (record 0065 item 1 as amended 2026-12-04, item 16; Part H1) ----
+    // The one spelling of an array block: the size is the IL product `multiply(count, sizeof(T))` (the sizeof on the right, folded by the front end to a
+    // constant whose original expression is `sizeof(T)` of a type identical to the cast's pointee), `T` one of `short`, `int`, `long`, `long long` and their unsigned forms, the count an
+    // integer expression with no call, no assignment, no increment and no `volatile` read (it is read twice: by the product and as the view's argument).  Every other
+    // non-constant size is refused here, at the allocation's C line, with a text of its own that names the home of the form; a constant size is the one-object path's (NotCounted).
+    enum class CountedSize
+    {
+        NotCounted, // a constant size (or a call that does not match the declaration): allocation_view goes on as before
+        Counted,    // the spelling above
+        Refused     // diagnosed
+    };
+
+    // `n` is a constant the front end folded from a `sizeof` (its original expression is the `enk_sizeof` node): that node, else null.
+    static an_expr_node_ptr folded_sizeof(an_expr_node_ptr n, int depth = 0)
+    {
+        if (n == nullptr || n->kind != enk_constant || n->variant.constant.ptr == nullptr ||
+            n->variant.constant.ptr->kind != ck_integer)
+        {
+            return nullptr;
+        }
+        a_constant_ptr c {n->variant.constant.ptr};
+        an_expr_node_ptr o {(c->expr != nullptr || c->local_expr_ref) ? expr_node_from_constant(c) : nullptr};
+        // the product `n * sizeof(T)` with a wider `n` (`unsigned long long`, `long long`) converts the constant: its original is then the front end's
+        // own cast (compiler_generated, never a written cast; the value is the same) of the constant `sizeof(T)` of type `size_t`, whose original is the node
+        o = peel_generated_conversions(o);
+        if (o != nullptr && o->kind == enk_constant && depth < 4)
+        {
+            return folded_sizeof(o, depth + 1);
+        }
+        return o != nullptr && o->kind == enk_sizeof ? o : nullptr;
+    }
+
+    // Whether an operand of the count reads a `volatile` or `_Atomic` object, anywhere in the tree (a read the verifier could not repeat: the count is read twice).
+    // Every value of such a type is already rejected where its object is declared (decision 0010 item 2), so this is a backstop against a path that reaches the
+    // count with one.
+    static bool reads_volatile(an_expr_node_ptr e, int depth = 0)
+    {
+        if (e == nullptr || depth > 1000)
+        {
+            return false;
+        }
+        if (e->type != nullptr && (f_get_type_qualifiers(e->type, TRUE) & (TQ_VOLATILE | TQ_C11_ATOMIC)) != 0U)
+        {
+            return true;
+        }
+        if (e->kind != enk_operation)
+        {
+            return false;
+        }
+        for (an_expr_node_ptr o {e->variant.operation.operands}; o != nullptr; o = o->next)
+        {
+            if (reads_volatile(o, depth + 1))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    CountedSize counted_size(an_expr_node_ptr call, const std::vector<an_expr_node_ptr>& ops, const std::string& name,
+                             a_type_ptr pt, const HeapShape& sh)
+    {
+        const auto refuse = [&](const std::string& text)
+        {
+            reject(Diag::unsupported_expression, call->position, text);
+            return CountedSize::Refused;
+        };
+        const auto constant_integer = [&](size_t at)
+        {
+            return at < ops.size() && ops[at]->kind == enk_constant && ops[at]->variant.constant.ptr != nullptr &&
+                   ops[at]->variant.constant.ptr->kind == ck_integer;
+        };
+        if (sh.zeroed || sh.size_params.size() != 1U)
+        {
+            // `calloc(n, sizeof(T))`: the zero line of a counted block is M8's.  Constant arguments keep the one-object path (`calloc(1, sizeof(T))`).
+            for (int k : sh.size_params)
+            {
+                if (!constant_integer(static_cast<size_t>(k) + 1U))
+                {
+                    return refuse(
+                        "`" + name +
+                        "` of a count (the zero line of a counted block: M8, decision 0065 item 1); the counted spelling is `(T *)malloc(n * sizeof(T))`, "
+                        "whose block holds indeterminate values");
+                }
+            }
+            return CountedSize::NotCounted;
+        }
+        const size_t at {static_cast<size_t>(sh.size_params[0]) + 1U};
+        if (at >= ops.size() || constant_integer(at))
+        {
+            // a constant size, or a call that does not match the declaration: the one-object path
+            return CountedSize::NotCounted;
+        }
+        if (sh.allocator == vir::Allocator::Vlibc)
+        {
+            return refuse(
+                "`" + name +
+                "` of a count: a counted allocation through vlibc's allocator is M8 (decision 0065 item 1); the counted spelling is `(T *)malloc(n * sizeof(T))`");
+        }
+        const std::string spelling {"`n * sizeof(T)` for the pointer's type `T`"};
+        const std::string home {" (decision 0065 item 1; the other spellings of an allocation size: M8)"};
+        an_expr_node_ptr m {peel_generated_conversions(ops[at])};
+        if (m->kind != enk_operation || m->variant.operation.kind != eok_multiply || operands_of(m).size() != 2U)
+        {
+            if (m->kind == enk_variable || (m->kind == enk_operation && is_call_kind(m->variant.operation.kind)))
+            {
+                return refuse("an allocation whose size is a bare variable or a call: write " + spelling + home);
+            }
+            return refuse(
+                "an allocation size that is not `count * sizeof(T)` for the pointer's type (a sum, a product with another factor, a constant factor)" +
+                home);
+        }
+        const std::vector<an_expr_node_ptr> mo {operands_of(m)};
+        an_expr_node_ptr right {folded_sizeof(mo[1U])};
+        an_expr_node_ptr left {folded_sizeof(mo[0U])};
+        if (right == nullptr)
+        {
+            if (left != nullptr)
+            {
+                return refuse("a count written after `sizeof(T)`: write " + spelling + home);
+            }
+            return refuse(
+                "an allocation size that is not `count * sizeof(T)` for the pointer's type (a product with another factor, a constant factor, no `sizeof`)" +
+                home);
+        }
+        const auto& si {right->variant.sizeof_info};
+        if (!si.is_type)
+        {
+            return refuse(
+                "`sizeof` of an expression as the element size (`n * sizeof *p`): write `sizeof(T)` with `T` the pointer's type" +
+                home);
+        }
+        a_type_ptr unit {si.variant.type != nullptr ? skip_typerefs(si.variant.type) : nullptr};
+        if (unit == nullptr || f_identical_types(unit, pt, ITF_IGNORE_TOP_LEVEL_QUALIFIERS) == 0)
+        {
+            return refuse("the element size `sizeof(" + (unit != nullptr ? render_type(unit) : std::string {"?"}) +
+                          ")` is not that of the pointer's type `" + render_type(pt) + "`: write " + spelling + home);
+        }
+        if (peel_generated_conversions(mo[0U])->kind == enk_constant)
+        {
+            return refuse(
+                "an allocation of a constant number of elements that the front end did not fold (a literal count: M8, decision 0065 item 1)");
+        }
+        {
+            // a count of more than one factor (`n * m * sizeof(T)`, `(n * m) * sizeof(T)`, `(size_t)(n * m) * sizeof(T)`) is rejected (record 0065 item 16): look through every cast
+            an_expr_node_ptr c {mo[0U]};
+            for (int guard {0};
+                 c != nullptr && guard < 16 && c->kind == enk_operation &&
+                 (c->variant.operation.kind == eok_cast || c->variant.operation.kind == eok_bool_cast) &&
+                 c->variant.operation.operands != nullptr && c->variant.operation.operands->next == nullptr;
+                 ++guard)
+            {
+                c = c->variant.operation.operands;
+            }
+            if (c != nullptr && c->kind == enk_operation && c->variant.operation.kind == eok_multiply)
+            {
+                return refuse(
+                    "a count that is itself a product (`n * m * sizeof(T)`): a count of more than one factor is M8 (decision 0065 item 16); assign the count to a local first");
+            }
+        }
+        // the element type (record 0065 item 1: one of the eight integer types)
+        if (pt->kind == tk_integer && !is_bool_type(pt) && !pt->variant.integer.enum_type &&
+            !pt->variant.integer.wchar_t_type && !pt->variant.integer.char8_t_type &&
+            !pt->variant.integer.char16_t_type && !pt->variant.integer.char32_t_type)
+        {
+            const an_integer_kind ik {pt->variant.integer.int_kind};
+            if (ik == ik_char || ik == ik_signed_char || ik == ik_unsigned_char)
+            {
+                return refuse("a counted allocation of a character type (`" + name +
+                              "(n * sizeof(char))`: M4.6, decision 0065 item 1)");
+            }
+            if (!(ik >= ik_short && ik <= ik_unsigned_long_long))
+            {
+                return refuse(
+                    "a counted allocation of this integer type (`__int128`, `_BitInt`: M8, decision 0065 item 1); the element type is `short`, `int`, `long`, `long long` or an unsigned form");
+            }
+        }
+        else if (pt->kind == tk_pointer)
+        {
+            return refuse(
+                "a counted allocation of pointers (a heap array of owning pointers: M4.8, decision 0065 item 1)");
+        }
+        else if (is_struct_kind(pt))
+        {
+            return refuse(
+                "a counted allocation of structures (M8, decision 0065 items 1 and 20; one with an array member, an `owning` member or a marked member: M4.8)");
+        }
+        else
+        {
+            return refuse(
+                "a counted allocation of this element type (`bool`, an enumeration, a wide character type, a floating-point type, a union: M8, decision 0065 item 1); the element type is `short`, `int`, `long`, `long long` or an unsigned form");
+        }
+        // The count is read twice (the product's rows, the view's argument): both reads must give one value.
+        if (first_effect(mo[0U]) != nullptr)
+        {
+            return refuse(
+                "a count with a side effect or a call (it is read twice, once by the size and once by the block's length): assign it to a local first (decision 0065 item 1)");
+        }
+        if (reads_volatile(mo[0U]))
+        {
+            return refuse(
+                "a `volatile` count (it is read twice, once by the size and once by the block's length, and a `volatile` read may give two values): read it into a local first (decision 0065 item 1)");
+        }
+        return CountedSize::Counted;
+    }
+
+    // The counted call (trap T9, T4): `(product, view(count))`.  The argument `size_arg` is encoded as written, through expr(), so every row of record 0022 stays and
+    // stands BEFORE the view's call (a negative `int` count draws `conversion`, an unbounded product draws `overflow`); the count is the product's left operand, the
+    // very node the product uses, so the view's argument is the value the size was computed from.
+    const Expr* counted_allocation(an_expr_node_ptr cast, an_expr_node_ptr call, a_routine_ptr r, const HeapShape& sh,
+                                   a_type_ptr pt, const vir::Type& pointee, an_expr_node_ptr size_arg)
+    {
+        const Expr* prod {expr(size_arg)};
+        if (prod == nullptr)
+        {
+            return nullptr;
+        }
+        // the product under the front end's conversion to `size_t` (a generated cast, or none) and a macro's position node
+        const Expr* core {prod};
+        while (core != nullptr && (core->kind == Expr::Kind::ReportAt || core->kind == Expr::Kind::Convert))
+        {
+            core = core->a;
+        }
+        if (core == nullptr || core->kind != Expr::Kind::Binary || core->bop != vir::BinaryOp::Mul ||
+            core->a == nullptr || !core->a->type.is_int() || core->a->type != core->type || prod->type != core->type)
+        {
+            reject(
+                Diag::unsupported_expression, call->position,
+                "an allocation size whose product `count * sizeof(T)` this version cannot read in one type (decision 0065 item 1)");
+            return nullptr;
+        }
+        const Expr* count {core->a};
+        vir::Function* v {heap_view(r, sh, pointee, pt, &count->type)};
+        if (!allocation_context_ok(v, cast, call, rname(r)))
+        {
+            return nullptr;
+        }
+        const SrcLoc l {loc_of(call->position)};
+        return b_.comma(prod, b_.call(v, {count}, l), l);
+    }
+
+    // decision 0047 item 8 (audit S6), 0052 item 4, 0058 item 3: where the result of an allocation may stand under --strict-init and --strict-owner.  False after a rejection.
+    bool allocation_context_ok(const vir::Function* v, an_expr_node_ptr cast, an_expr_node_ptr call,
+                               const std::string& name)
+    {
+        if (verify_config().strict_init && v->result_init == vir::InitMarker::RefToUninit &&
+            !strict_result_allowed(call) && !strict_result_allowed(cast))
+        {
+            reject_strict_uninit_result(v, call->position);
+            return false;
+        }
+        if (verify_config().strict_owner && !owner_result_allowed(call) && !owner_result_allowed(cast))
+        {
+            reject_owner_result(name, call->position); // decision 0058 item 3, p4
+            return false;
+        }
+        return true;
+    }
+
+    // The conversion `cast` (to `T *`) of the direct call `call` of the allocation routine `r`: the call of the view for `T`.  The size arguments are either
+    // integer constants whose product is `sizeof(T)` (one object), or, for `malloc`, the product `n * sizeof(T)` of an integer type `T` (counted_size: a block of
+    // `n` objects, record 0065 item 16); every other size is refused.
     const Expr* allocation_view(an_expr_node_ptr cast, an_expr_node_ptr call, a_routine_ptr r, const HeapShape& sh)
     {
         const std::string name {rname(r)};
@@ -22248,6 +22545,19 @@ private:
         // also encoded through its original expression (as any folded constant is), so its own checks stay (0022's no-wrap check, 0020 item 5, 0024); its value
         // is discarded (audit S1).
         const std::vector<an_expr_node_ptr> ops {operands_of(call)};
+        // Record 0065 item 1 (Part H1): a size that is not a constant is the counted spelling `n * sizeof(T)` or refused with its own text, before anything is encoded.
+        {
+            const CountedSize cs {counted_size(call, ops, name, pt, sh)};
+            if (cs == CountedSize::Refused)
+            {
+                return nullptr;
+            }
+            if (cs == CountedSize::Counted)
+            {
+                return counted_allocation(cast, call, r, sh, pt, *to.t.pointee,
+                                          ops[static_cast<size_t>(sh.size_params[0]) + 1U]);
+            }
+        }
         std::vector<const Expr*> checked;
         for (size_t i {1U}; i < ops.size(); ++i)
         {
@@ -22265,9 +22575,11 @@ private:
             if (at >= ops.size() || ops[at]->kind != enk_constant || ops[at]->variant.constant.ptr == nullptr ||
                 ops[at]->variant.constant.ptr->kind != ck_integer)
             {
-                reject(Diag::unsupported_expression, call->position,
-                       "an allocation whose size is not a constant (`n * sizeof(T)`, a variable): `" + name +
-                           "` is supported for one object, `sizeof(T)` bytes, until M4.5e2 (decision 0047 item 2)");
+                // counted_size has refused every size that is not a constant: this is a call that does not match the declaration
+                reject(
+                    Diag::unsupported_expression, call->position,
+                    "an allocation whose size is not a constant or `n * sizeof(T)`: `" + name +
+                        "` is supported for one object, `sizeof(T)` bytes, or `n` of them (decision 0065 item 1; other sizes: M8)");
                 return nullptr;
             }
             const std::string d {decimal_value(ops[at]->variant.constant.ptr)};
@@ -22291,10 +22603,14 @@ private:
         const unsigned long long want {static_cast<unsigned long long>(size_of_type(pt))};
         if (product != want)
         {
+            // `malloc(8)`, `malloc(0)`, `malloc(2 * sizeof(int))` (folded): a literal count is M8's (decision 0065 item 1); `calloc(2, sizeof(int))`: calloc of a count
+            const std::string what {
+                sh.zeroed
+                    ? "`" + name + "` of a count (the zero line of a counted block: M8, decision 0065 item 1): "
+                    : "a constant allocation size other than `sizeof(T)` (a literal count: M8, decision 0065 item 1; a count in a variable: write `n * sizeof(T)`): "};
             reject(Diag::unsupported_expression, call->position,
-                   "an allocation of " + std::to_string(product) + " bytes converted to a pointer to `" +
-                       render_type(pt) + "` (" + std::to_string(want) +
-                       " bytes): only `sizeof(T)` bytes for a `T *` is supported until M4.5e2 (decision 0047 item 2)");
+                   what + std::to_string(product) + " bytes converted to a pointer to `" + render_type(pt) + "` (" +
+                       std::to_string(want) + " bytes)");
             return nullptr;
         }
         if (vir_type_has_aggregate_array(*to.t.pointee))
@@ -22324,16 +22640,9 @@ private:
             }
         }
         vir::Function* v {heap_view(r, sh, *to.t.pointee, pt)};
-        // decision 0047 item 8 (audit S6), 0052 item 4
-        if (verify_config().strict_init && v->result_init == vir::InitMarker::RefToUninit &&
-            !strict_result_allowed(call) && !strict_result_allowed(cast))
+        // decision 0047 item 8 (audit S6), 0052 item 4, 0058 item 3
+        if (!allocation_context_ok(v, cast, call, name))
         {
-            reject_strict_uninit_result(v, call->position);
-            return nullptr;
-        }
-        if (verify_config().strict_owner && !owner_result_allowed(call) && !owner_result_allowed(cast))
-        {
-            reject_owner_result(name, call->position); // decision 0058 item 3, p4
             return nullptr;
         }
         const Expr* c {b_.call(v, {}, loc_of(call->position))};
@@ -22379,7 +22688,11 @@ private:
                        "` is not converted directly to a pointer to the object it allocates (`void *m = " + name +
                        "(4)`, a discarded or tested result, an argument "
                        "to a `void *` parameter): write `(T *)" +
-                       name + "(sizeof(T))` (decision 0047 item 11; `void *` objects: M4.7, M8)");
+                       name + "(sizeof(T))`" +
+                       (sh.zeroed || sh.allocator != vir::Allocator::Platform
+                            ? std::string {}
+                            : ", or `(T *)" + name + "(n * sizeof(T))` for an array") +
+                       " (decisions 0047 item 11 and 0065 item 1; `void *` objects: M4.7, M8)");
             return nullptr;
         }
         if (ops.size() != 2U)
@@ -22460,6 +22773,29 @@ private:
         }
         vir::Function* v {heap_view(callee, sh, *from.t.pointee, pt)};
         return b_.call(v, {a}, loc_of(e->position));
+    }
+
+    // Record 0065 item 18 (Part H1): the refusal text of an `owns_block` whose pointer is rooted where no allocation starts, read from the place's root and
+    // steps: an element's address (`&p[i]`, `p + i`: an element is never the start of an allocation), an element's value (`owns_block(pp[i])`: M4.8, item 1's
+    // table), the address of a local object (a local array's decay, `&s.q` of a local structure's member: no allocation starts there; question 471, no session).
+    // Empty: no special text (the caller's own).
+    static std::string block_atom_place_text(const Expr* root, const std::vector<int>& steps)
+    {
+        if (root == nullptr)
+        {
+            return {};
+        }
+        if (root->kind == Expr::Kind::ElemAddr)
+        {
+            return steps.empty()
+                       ? "of an element's address: an element is never the start of an allocation (`&p[i]`, `p + i`; decision 0065 item 18)"
+                       : "of an element's value (`owns_block(pp[i])`: M4.8, decisions 0065 items 1 and 18)";
+        }
+        if (root->kind == Expr::Kind::AddrOf)
+        {
+            return "of the address of a local object (a local array's decay, `&s.q` of a local structure's member): no allocation starts there (decision 0065 item 18)";
+        }
+        return {};
     }
 
     // `cerastes_owns_block(E)` / `cerastes::owns_block(E)` / `cerastes_owns_vlibc_block(E)` in a contract (decision 0047 item 4, 0052 item 7, 0054 item 2):
@@ -22558,11 +22894,18 @@ private:
         if (root->kind != Expr::Kind::Formal && root->kind != Expr::Kind::GlobalAddr &&
             root->kind != Expr::Kind::Result)
         {
-            reject(Diag::unsupported_annotation, e->position,
-                   "\"" + name +
-                       "\" of something that is not a pointer parameter, a global or, in an `ensures`, the result, "
-                       "reached through loads and members (`p`, `*pp`, `p->q`, `g`, `*gp`; a local or an element: "
-                       "M4.5e2, decision 0054 item 2)");
+            std::vector<int> steps;
+            vir::place_root(p, &steps);
+            const std::string place {block_atom_place_text(root, steps)};
+            reject(
+                Diag::unsupported_annotation, e->position,
+                "\"" + name + "\" " +
+                    (!place.empty()
+                         ? place
+                         : std::string {
+                               "of something that is not a pointer parameter, a global or, in an `ensures`, the result, "
+                               "reached through loads and members (`p`, `*pp`, `p->q`, `g`, `*gp`; a local: "
+                               "M8, decisions 0054 item 2 and 0065 item 1)"}));
             return nullptr;
         }
         if (pointee_qualified(a->type))
@@ -22647,11 +22990,14 @@ private:
                         vir::steps_have_load(steps))};
         if (!ok)
         {
+            const std::string place {block_atom_place_text(root, steps)};
             reject(Diag::unsupported_annotation, e->position,
-                   "\"" + name +
-                       "\" in a loop invariant of something other than a pointer variable, a place reached from one "
-                       "through loads (`*pp`, `s->q`) or a global's pointer value (`g`; a local or an element: M4.5e2, "
-                       "record 0054 item 4)");
+                   "\"" + name + "\" in a loop invariant " +
+                       (!place.empty()
+                            ? place
+                            : std::string {"of something other than a pointer variable, a place reached from one "
+                                           "through loads (`*pp`, `s->q`) or a global's pointer value (`g`; "
+                                           "M8, decisions 0054 item 4 and 0065 item 1)"}));
             return nullptr;
         }
         if (pointee_qualified(a->type))

@@ -347,6 +347,44 @@ arrays_inc_all_offbyone.c:26: error: invariant-entry: this loop invariant may no
 On entry no element has changed, and the invariant claims that `a[0]` is one more than its
 entry value. This version asks for `+n >= 1+`: with no element at all, the claim would hold.
 
+== An array on the heap
+
+`malloc` can also give a function room for several integers at once: `malloc(n * sizeof(int))`
+allocates `n` of them, one after another, and `p[i]` reaches the one at index `i`. The
+function owns all of them, tests the result against `NULL` and frees the block once, as with
+one object (xref:tutorial/heap.adoc[The heap]). The loop that fills the block says which
+elements it has written with a quantified invariant, as the loops above do for a local array:
+
+[source,c]
+----
+include::example$tutorial/heap_array.c[tag=source]
+----
+
+[source,console]
+----
+heap_array.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+The elements have no value until the loop writes them, so the read of `p[n - 1]` after the
+loop needs the invariant: without `cerastes_forall(filled, p, i)` the verifier does not know
+that the loop wrote that element. Forgetting the `free` is a leak, reported where the
+function ends:
+
+[source,c]
+----
+include::example$tutorial/heap_array_leak_error.c[tag=source]
+----
+
+[source,console]
+----
+heap_array_leak_error.c:31: error: leak: `last_slot` may return while it still owns an allocation that its `ensures` does not hand back
+----
+
+The size must be written as the count times `sizeof` of the element's type, and the block
+stays in the function that allocated it: it may be lent to a function that takes a range
+(`cerastes_owns_range`), but not handed over whole.
+xref:memory.adoc#heap-arrays[Arrays on the heap] has the rules.
+
 == What is next
 
 A quantifier inside another is not supported yet; nor is a quantifier over a member of a structure or over the cells of a matrix. An

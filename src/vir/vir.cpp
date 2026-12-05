@@ -997,6 +997,18 @@ const Expr* Builder::atom(AtomKind kind, const Expr* ptr, int amount, SrcLoc loc
     return e;
 }
 
+const Expr* Builder::counted_block_atom(const Expr* ptr, const Expr* count, SrcLoc loc)
+{
+    const Expr* atom_node {atom(AtomKind::OwnsBlock, ptr, -1, std::move(loc))};
+    Expr* e {const_cast<Expr*>(atom_node)};
+    e->b = count; // record 0065 item 16: the count is the block's length
+    if (ptr != nullptr && count != nullptr && !ptr->c_text.empty() && !count->c_text.empty())
+    {
+        e->c_text = "owns_block(" + ptr->c_text + ", " + count->c_text + ")";
+    }
+    return e;
+}
+
 const Expr* Builder::range_atom(AtomKind kind, const Expr* ptr, const Expr* count, int amount, SrcLoc loc,
                                 const Expr* offset)
 {
@@ -2159,6 +2171,11 @@ bool atom_partners(const Expr& a, const Expr& b)
     if (!pa.valid() || !pb.valid() || pa != pb)
     {
         return false;
+    }
+    if (a.atom == AtomKind::OwnsBlock)
+    {
+        // record 0065 item 21: a counted site and an uncounted one never partner; two counted ones partner on equal counts
+        return (a.b == nullptr) == (b.b == nullptr) && (a.b == nullptr || same_pure_expr(*a.b, *b.b));
     }
     return !is_range_atom(a.atom) ||
            (a.b != nullptr && b.b != nullptr && same_pure_expr(*a.b, *b.b) && same_range_offset(a, b));

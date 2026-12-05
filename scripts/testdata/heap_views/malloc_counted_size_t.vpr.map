@@ -1,0 +1,50 @@
+31	not.wellformed	internal	tests/memory/heap_array_first_slot.c	10	5	internal check: well-formedness of the contract of `first_slot`
+32	not.wellformed	internal	tests/memory/heap_array_first_slot.c	11	5	internal check: well-formedness of the contract of `first_slot`
+33	not.wellformed	internal	tests/memory/heap_array_first_slot.c	10	5	internal check: well-formedness of the contract of `first_slot`
+33	postcondition.violated	internal	tests/memory/heap_array_first_slot.c	10	5	internal check: Silicon's own check of the postcondition of `first_slot`
+34	not.wellformed	internal	tests/memory/heap_array_first_slot.c	12	5	internal check: well-formedness of the contract of `first_slot`
+34	postcondition.violated	internal	tests/memory/heap_array_first_slot.c	12	5	internal check: Silicon's own check of the postcondition of `first_slot`
+46	assert.failed	conversion	tests/memory/heap_array_first_slot.c	14	26	the value may not fit in `unsigned long` (a conversion must be exact)
+47	assert.failed	overflow	tests/memory/heap_array_first_slot.c	14	28	unsigned `unsigned long` multiplication may overflow (cerastes does not wrap)
+48	assert.failed	conversion	tests/memory/heap_array_first_slot.c	14	26	the value may not fit in `unsigned long` (a conversion must be exact)
+49	assert.failed	precondition	tests/memory/heap_array_first_slot.c	14	25	the precondition of `malloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h:45:this is the requirement of `malloc`
+50	call.precondition	internal	tests/memory/heap_array_first_slot.c	14	25	internal check: Silicon's own check of the precondition of `malloc`
+51	assert.failed	lifetime	tests/memory/heap_array_first_slot.c	14	25	uses the pointer after the object it points to may have ended
+53	assert.failed	lifetime	tests/memory/heap_array_first_slot.c	15	7	uses `p` after the object it points to may have ended
+55	assert.failed	overflow	tests/memory/heap_array_first_slot.c	16	12	negating the smallest value of `int` overflows
+57	assert.failed	postcondition	tests/memory/heap_array_first_slot.c	16	5	the postcondition of `first_slot` may not hold	tests/memory/heap_array_first_slot.c:12:this is the postcondition
+60	assert.failed	null-dereference	tests/memory/heap_array_first_slot.c	18	8	dereferences `p`, which may be null
+61	assert.failed	lifetime	tests/memory/heap_array_first_slot.c	18	8	uses `p` after the object it points to may have ended
+62	assert.failed	out-of-bounds	tests/memory/heap_array_first_slot.c	18	8	writes `p[0]` outside the object `p` points into
+64	assert.failed	permission	tests/memory/heap_array_first_slot.c	18	8	writes `p[0]` without owning it: the object it points to may have ended
+67	assert.failed	null-dereference	tests/memory/heap_array_first_slot.c	19	12	dereferences `p`, which may be null
+68	assert.failed	lifetime	tests/memory/heap_array_first_slot.c	19	12	uses `p` after the object it points to may have ended
+69	assert.failed	out-of-bounds	tests/memory/heap_array_first_slot.c	19	12	reads `p[0]` outside the object `p` points into
+70	assert.failed	permission	tests/memory/heap_array_first_slot.c	19	12	reads `p[0]` without owning it: the object it points to may have ended
+71	assert.failed	uninitialized	tests/memory/heap_array_first_slot.c	19	12	`p[0]` may be read here before it is given a value
+73	assert.failed	internal	tests/memory/heap_array_first_slot.c	20	7	frees `p`, which may not point to an allocation
+74	assert.failed	invalid-free	tests/memory/heap_array_first_slot.c	20	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+75	assert.failed	invalid-free	tests/memory/heap_array_first_slot.c	20	7	frees `p`, which may not be the start of an allocation
+76	assert.failed	internal	tests/memory/heap_array_first_slot.c	20	7	the liveness cell of a block is at slot -2
+77	assert.failed	invalid-free	tests/memory/heap_array_first_slot.c	20	7	frees `p` while a pointer to it may still be in use elsewhere
+82	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_array_first_slot.c	20	7	frees `p` without owning all of it: `*p` is not owned here
+88	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_array_first_slot.c	20	7	frees `p` without owning all of it: `*p` is not owned here
+93	assert.failed	internal	tests/memory/heap_array_first_slot.c	20	7	the range of the value under its flag
+94	call.precondition	internal	tests/memory/heap_array_first_slot.c	20	7	internal check: Silicon's own check of the precondition of `free`
+96	assert.failed	postcondition	tests/memory/heap_array_first_slot.c	21	3	the postcondition of `first_slot` may not hold	tests/memory/heap_array_first_slot.c:12:this is the postcondition
+98	assert.failed	missing-return	tests/memory/heap_array_first_slot.c	22	1	control may reach the end of `first_slot` without returning a value
+100	assert.failed	leak	tests/memory/heap_array_first_slot.c	22	1	`first_slot` may return while it still owns an allocation that its `ensures` does not hand back
+106	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+107	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+108	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+108	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+109	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+109	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+115	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+116	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+121	not.wellformed	internal	tests/memory/heap_array_first_slot.c	10	5	internal check: well-formedness of the contract of `first_slot (well-formedness)`
+122	not.wellformed	internal	tests/memory/heap_array_first_slot.c	10	5	internal check: well-formedness of the contract of `first_slot (well-formedness)`
+125	assert.failed	overflow	tests/memory/heap_array_first_slot.c	12	30	negating the smallest value of `int` overflows
+130	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+131	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+139	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5e2-s3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

@@ -405,6 +405,8 @@ enum class BinaryOp
 // for the whole heap block `p` starts, with write permission: offset 0, the free token, the liveness cell, the length and every leaf cell.  It has no
 // ghost amount (`amount` stays -1, requires_atom_count and contract_atoms skip it) and no partner rule: in a `requires` alone the function takes
 // the block, in an `ensures` alone (on the `Result`) it hands the block to the caller, in both on one `Formal` it borrows and returns it.
+// Record 0065 item 16 (M4.5e2 Part H1): an `OwnsBlock` atom whose `b` is set is COUNTED: the block has `len == b` slots (`b` an `Int` `Formal` of the view that
+// allocates it).  check_program accepts it on the `Result` of a counted allocation view and nowhere else; a counted and an uncounted site never partner.
 //
 // Record 0060 item 3 (M4.5e1b): `OwnsRange` and `ReadsRange` take the pointer `p` in `a` (a pointer `Formal`, in an `ensures` its entry value) and the count `n`
 // in `b` (an integer expression that reads no memory), and stand for the permission on the elements `p[0..n)`: write permission for `OwnsRange`, the atom's
@@ -1493,6 +1495,10 @@ public:
     // An atom of a contract (decision 0037 item 5): `ptr` is a `Formal` of pointer type (c_text "p" when the encoder set it), `amount` the
     // number of the ghost amount (see Expr::Kind::Atom).  Type Bool.  c_text: "owns(*p)", "reads(*p)" or "live(p)" when `ptr` has a spelling.
     const Expr* atom(AtomKind kind, const Expr* ptr, int amount, SrcLoc loc);
+    // A COUNTED block atom (record 0065 items 16 and 21, M4.5e2 Part H1): `owns_block(ptr, count)`, an `OwnsBlock` atom whose `b` is the count (an `Int` `Formal` of the view).
+    // check_program accepts it only on the `Result` of a bodiless, trusted, platform allocation view with `result_init` `RefToUninit` (counted_block_rule in check.cpp).
+    // c_text: "owns_block(p, n)" when both operands have a spelling (the plain atom's text otherwise).
+    const Expr* counted_block_atom(const Expr* ptr, const Expr* count, SrcLoc loc);
     // An atom on a global (decision 0041): `ptr` is a GlobalAddr; c_text "owns(g)" / "reads(g)".  `implicit` marks the Owns the encoder adds for a `static`
     // local (item 12).  Same as atom() otherwise (the atom's `a` is the GlobalAddr).
     const Expr* global_atom(AtomKind kind, const Expr* global_addr, int amount, SrcLoc loc, bool implicit = false);

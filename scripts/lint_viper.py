@@ -4577,6 +4577,116 @@ def view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str
     return None
 
 
+# Record 0065 items 16 and 17, Part H1 (M4.5e2 session 5): the two views of an ARRAY-ALLOCATED integer type, pinned as exactly as the older views
+# (`view_problem` is not loosened: a view that is not one of the older texts is tried against these two, and refused with these reasons when its
+# header or its block part is of the array family).  The COUNTED allocation view of `malloc(n * sizeof(T))`
+#     method f_malloc__<id>(p_n__0: Int) returns (res: Ref)
+#       requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)
+#       requires 0 <= p_n__0
+#       ensures WF(res)
+#       ensures !(res == null) ==> (res != null && WF(res) && offset_of(res) == 0 && acc(tok) && tok && <liveness> && acc(lv)
+#                                   && len(block_of(res)) == p_n__0
+#                                   && forall k :: { loc(block_of(res), k) } 0 <= k && k < p_n__0 ==> acc(loc(block_of(res), k).v_T)
+#                                   && ... the flag permission ... && ... F.d_T ==> the range of T under the flag ...)
+#       decreases _
+# and the DEALLOCATION view of such a type, `free` of the whole block it is given: the older text with `len(block_of(p)) == 1` deleted and the three
+# rows over `[0, len(block_of(p_ptr__0)))`.  Both are assumptions (a trusted contract, invariant 4), so the whole text is rebuilt and compared: a count
+# `>=` or missing, a range wider or narrower than the count, a changed trigger, another binder, a dropped or added conjunct, a clause beyond the pinned
+# ones, a vlibc form (M8) and a program with globals (not built) are all refused.  The element type is one of the six standard integer suffixes that
+# record 0065 item 16 accepts (not a character type, `bool`, an enumeration or a pointer).
+ARRAY_VIEW_SUFFIXES = ("short", "ushort", "int", "uint", "long", "ulong")
+ARRAY_VIEW_COUNT = "p_n__0"
+# the count's own type range, the first `requires` of the counted view: `size_t`'s (what the encoder passes: the count of a `malloc(n * sizeof(T))`, a `calloc`'s
+# `nmemb` and its conversion to `size_t`), and `int`'s (the VIR self-test cases' view, whose count is a plain `int` formal)
+ARRAY_VIEW_COUNT_RANGES = ("(0 <= p_n__0) && (p_n__0 <= 18446744073709551615)", "((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)")
+
+
+def _array_view_rows(root: str, hi: str, suffix: str) -> list[str]:
+    """The three quantified rows of an array-allocated block `block_of(root)` over `[0, hi)` for the field suffix `suffix`."""
+    lo_t, hi_t = VIEW_INT_RANGES[suffix]
+    cell = f"loc(block_of({root}), k)"
+    head = f"forall k: Int :: {{ {cell} }} (0 <= k) && (k < {hi}) ==> "
+    return [head + f"acc({cell}.v_{suffix})", head + f"acc({cell}.d_{suffix})",
+            head + f"({cell}.d_{suffix} ==> (({lo_t}) <= {cell}.v_{suffix}) && ({cell}.v_{suffix} <= {hi_t}))"]
+
+
+def array_view_candidate(src: Source, d: Decl, routine: str) -> bool:
+    """Whether the view `d` is of the array family (so that its refusal is `array_view_problem`'s): a `malloc` with the formal `p_n__0`, or a `free`
+    whose block part is quantified over `[0, len(block_of(p_ptr__0)))`."""
+    text = " ".join(src.code[n - 1] for n in range(d.line, d.end_line + 1))
+    if routine == "malloc":
+        return f"({ARRAY_VIEW_COUNT}:" in text.replace(" ", "")
+    return routine == "free" and re.search(r"forallk:Int::\{loc\(block_of\(p_ptr__0\),k\)\}\(*0<=k\)*&&\(*k<len\(block_of\(p_ptr__0\)\)", text.replace(" ", "")) is not None
+
+
+def array_view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str]], has_globals: bool = False, vlibc: bool = False,
+                       global_facts: list[str] | None = None) -> str | None:
+    """The reason why the view method `d` is not the text record 0065 items 16 and 17 give the view of an array-allocated type, or None."""
+    if d.has_body:
+        return "it has a body"
+    if vlibc:
+        return "a vlibc view of an array-allocated type is not built (record 0065 item 16: the counted view is the platform's; vlibc's is M8)"
+    name_m = VIEW_NAME_RE.match(d.name)
+    if name_m is None or name_m.group("routine") != routine:
+        return f"its name is not `f_{routine}__<n>`"
+    lines = [" ".join(src.code[n - 1].split()) for n in range(d.line, d.end_line + 1) if src.code[n - 1].strip()]
+    if has_globals:
+        # decision 0041 item 4, as for the older views: exactly one leading `requires`, the global facts of the program, and nothing else new
+        if len(lines) < 2 or not lines[1].startswith("requires "):
+            return "a view in a program with globals takes exactly one leading `requires`, the global facts of the program (decision 0041 item 4)"
+        if global_facts is not None and sorted(norm_viper(lines[1][len("requires "):]).split("&&")) != global_facts:
+            return "its leading `requires` is not the global facts of the program (`len(GB_x()) == 1 && lvloc(GB_x()) == loc(GB_x(), -2)` for each global, as every method takes them)"
+        lines = lines[:1] + lines[2:]
+    counted = routine == "malloc"
+    root = "res" if counted else "p_ptr__0"
+    header = f"method {d.name}({ARRAY_VIEW_COUNT}: Int) returns (res: Ref)" if counted else f"method {d.name}(p_ptr__0: Ref)"
+    keyword = "ensures" if counted else "requires"
+    # the counted view's `requires`: the range of the formal's own type (every method states it, here `int`'s: the count's type), then the encoder's `0 <= n`
+    pre = ["requires " + ARRAY_VIEW_COUNT_RANGES[0], "requires 0 <= " + ARRAY_VIEW_COUNT] if counted else []
+    pre_norms = [[norm_viper(x) for x in pre]] + ([[norm_viper("requires " + ARRAY_VIEW_COUNT_RANGES[1]), norm_viper(pre[1])]] if counted else [])
+    if len(lines) != 4 + len(pre) or lines[0] != header or lines[-1] != "decreases _" or [norm_viper(x) for x in lines[1:1 + len(pre)]] not in pre_norms:
+        return ("its header, its clauses and `decreases _` are not the emitter's: " + (f"`{header}`, `requires {ARRAY_VIEW_COUNT_RANGES[0]}` (`size_t`'s range; the VIR cases' `int` formal has `requires {ARRAY_VIEW_COUNT_RANGES[1]}`), `requires 0 <= {ARRAY_VIEW_COUNT}`, two `ensures` clauses"
+                if counted else f"`{header}`, two `requires` clauses") + " and `decreases _`")
+    first_line, second_line = lines[1 + len(pre)], lines[2 + len(pre)]
+    if not (first_line.startswith(keyword + " ") and second_line.startswith(keyword + " ")):
+        return f"its two block clauses are not both `{keyword}`"
+    first, second = first_line[len(keyword) + 1:], second_line[len(keyword) + 1:]
+    if norm_viper(first) != norm_viper(_view_wf(root)):
+        return "its first clause is not the pointer's well-formedness"
+    try:
+        implies = _split_top(_strip_wrap(second), "==>")
+        if len(implies) != 2 or norm_viper(implies[0]) != norm_viper(f"!({root} == null)"):
+            return f"its second clause is not `!({root} == null) ==> <the block>`"
+        atoms = [norm_viper(a) for a in _flatten_and(implies[1])]
+    except ValueError as e:
+        return str(e)
+    prefix = [f"{root} != null", _view_wf(root), f"offset_of({root}) == 0", f"acc(loc(block_of({root}), (-1)).tok)", f"loc(block_of({root}), (-1)).tok",
+              f"lvloc(block_of({root})) == loc(block_of({root}), (-2))", f"acc(lvloc(block_of({root})).lv)"]
+    if counted:
+        prefix.append(f"len(block_of({root})) == {ARRAY_VIEW_COUNT}")
+    m = re.fullmatch(r"forallk:Int::\{loc\(block_of\(" + re.escape(root) + r"\),k\)\}0<=k&&k<[^=]+==>acc\(loc\(block_of\(" + re.escape(root)
+                     + r"\),k\)\.v_(?P<t>[A-Za-z0-9_$']+)\)", atoms[len(prefix)] if len(atoms) > len(prefix) else "")
+    if m is None:
+        return ("the block part does not begin with the pointer, its well-formedness, offset 0, the token and its value, the liveness equation and cell"
+                + (f", `len(block_of(res)) == {ARRAY_VIEW_COUNT}`" if counted else " (and no `len == 1`)")
+                + f" and then the three rows `forall k: Int :: {{ loc(block_of({root}), k) }} 0 <= k && k < "
+                + (ARRAY_VIEW_COUNT if counted else f"len(block_of({root}))") + " ==> ...`")
+    suffix = m.group("t")
+    if suffix not in ARRAY_VIEW_SUFFIXES:
+        return f"the element suffix `{suffix}` is not one of the standard integer types of record 0065 item 16 ({', '.join(ARRAY_VIEW_SUFFIXES)})"
+    if suffix not in declared["v"] or suffix not in declared["d"]:
+        return f"the field suffix `{suffix}` is not declared (`field v_{suffix}` and `field d_{suffix}`)"
+    hi = ARRAY_VIEW_COUNT if counted else f"len(block_of({root}))"
+    want = [norm_viper(a) for a in [*prefix, *_array_view_rows(root, hi, suffix)]]
+    if atoms != want:
+        return (f"the block part is not exactly what an array-allocated `{suffix}` gives: the pointer, its well-formedness, offset 0, the token and its value, "
+                "the liveness equation and cell, "
+                + (f"`len(block_of(res)) == {ARRAY_VIEW_COUNT}`" if counted else "no length fact")
+                + f", then the value permission, the flag permission and the type's range under the flag, each over `[0, {hi})` with the trigger "
+                  f"`loc(block_of({root}), k)`, once, and nothing else")
+    return None
+
+
 TYPED_VIEW_WORD_RE = re.compile(r";\s*typed view:")
 VIEW_ROUTINE_TAG_RE = re.compile(r"vlibc:\s+(?:vlibc_)?(?:malloc|calloc|free)\b")
 
@@ -4610,7 +4720,11 @@ def lint_views(src: Source, decls: list[Decl], add: Callable[[int, str], None], 
             continue
         routine = vt.group("routine")
         vlibc = routine.startswith("vlibc_")
-        why = view_problem(src, d, routine[len("vlibc_"):] if vlibc else routine, declared, has_globals, global_facts, vlibc)
+        base = routine[len("vlibc_"):] if vlibc else routine
+        why = view_problem(src, d, base, declared, has_globals, global_facts, vlibc)
+        if why is not None and base in ("malloc", "free") and array_view_candidate(src, d, base):
+            # record 0065 items 16 and 17 (Part H1): the views of an array-allocated type; a refusal of this family is reported with its own reason
+            why = array_view_problem(src, d, base, declared, has_globals, vlibc, global_facts)
         if why is not None:
             add(d.line, f"`method {d.name}` is not the trusted typed view of decision 0047 items 2 and 4: {why}")
         elif accepted is not None:
@@ -10225,6 +10339,114 @@ def enclosing_conditions(src: Source, d: Decl, lineno: int) -> list[str | None]:
     return stack
 
 
+def array_view_suffixes(src: Source, decls: list[Decl]) -> set[str]:
+    """The element suffixes of the array views of the unit that `array_view_problem` accepts (`f_free__<n>` of the array family, `f_malloc__<n>` counted)."""
+    declared = {"v": set(), "d": set()}
+    for line in src.code:
+        m = FIELD_ANY_RE.match(line)
+        if m:
+            declared[m.group("kind")].add(m.group("suffix"))
+    out: set[str] = set()
+    has_globals = any(e.kind == "method" and e.name == PROGRAM_START for e in decls)
+    for d in decls:
+        if d.kind != "method" or d.has_body or (vm := VIEW_NAME_RE.match(d.name)) is None or vm.group("routine") not in ("malloc", "free"):
+            continue
+        if array_view_candidate(src, d, vm.group("routine")) and array_view_problem(src, d, vm.group("routine"), declared, has_globals) is None:
+            sm = re.search(r"\.v_(" + "|".join(ARRAY_VIEW_SUFFIXES) + r")\)", "".join(src.code[d.line - 1:d.end_line]).replace(" ", ""))
+            if sm:
+                out.add(sm.group(1))
+    return out
+
+
+def null_guarded_source(src: Source, d: Decl, x: str) -> str | None:
+    """`E` when the local `x` is assigned exactly once, `x := E`, with `E` heap-free, under an `if (!(E == null))` (the lowering's binding of a `free`'s argument
+    before the rows over its block: the argument is any pointer expression, `p`, `&p[1]`, a call's result), else None."""
+    sites = [n for n in range(d.body_line, d.end_line + 1) for m in ASSIGNMENT_RE.finditer(src.code[n - 1]) if m.group("n") == x]
+    if len(sites) != 1:
+        return None
+    am = re.match(rf"^\s*{re.escape(x)}\s*:=\s*(?P<e>.+?)\s*$", src.code[sites[0] - 1])
+    if am is None or not _heap_free(am.group("e")):
+        return None
+    needed = [c for c in enclosing_conditions(src, d, sites[0]) if c is not None]
+    if not needed or needed[-1] != _sq(f"!({am.group('e')} == null)"):
+        return None
+    return am.group("e")
+
+
+def whole_block_row_x(q) -> str | None:
+    """`x` when the quantifier `q` (`parse_range_quantifier_full`) runs over the whole block of the variable `x`, `0 <= k < len(block_of(x))` (record 0065 item 17's
+    rows of a `free` of an array-allocated type), else None."""
+    bm = BLOCK_BASE_RE.match(_squash(q[1]))
+    if bm is None:
+        return None
+    x = bm.group(1)
+    if _squash(_strip_wrap(q[4])) == "0" and _squash(_strip_wrap(q[5])) == f"len(block_of({x}))":
+        return x
+    return None
+
+
+def whole_block_row_problem(src: Source, d: Decl, kw: str, guard: str | None, q, lineno: int, marked: bool, suffixes: set[str]) -> str | None:
+    """Record 0065 item 17 (Part H1): the rows `free` of an array-allocated block asserts over the whole block, `0 <= k < len(block_of(x))`, where the local `x`
+    is a call-row temporary the method assigns exactly once, `x := Y`, from the variable `Y` the `free` is given, under an `if (!(Y == null))` (a `free(NULL)` does
+    nothing), and every row stands under that same test.  Exactly two shapes, both of one field suffix `T` of the array views of the unit
+    (`ARRAY_VIEW_SUFFIXES`, `array_view_suffixes`): the MARKED row `if (!(Y == null)) { assert forall k: Int :: { loc(block_of(x), k) } 0 <= k && k < len(block_of(x))
+    ==> acc(loc(block_of(x), k).v_T) }` (and `.d_T`; no amount: the whole of the permission), whose map entry carries `insufficient.permission`, and the pure row
+    `assert !(Y == null) ==> (forall ... ==> (loc(block_of(x), k).d_T ==> (lo <= loc(block_of(x), k).v_T && loc(block_of(x), k).v_T <= hi)))` with `T`'s own range."""
+    bm = BLOCK_BASE_RE.match(_squash(q[1]))
+    if bm is None:
+        return "the block of the row is not `block_of(x)` for a variable `x`"
+    x = bm.group(1)
+    if whole_block_row_x(q) is None:
+        return (f"the range of a row over `block_of({x})`, a copy of a pointer variable, is `0 <= k < len(block_of({x}))`: a call's rows of an array-allocated block "
+                "run over the whole block")
+    if kw != "assert":
+        return f"a row over the whole block `block_of({x})` is an `assert` (a call's row), never a `{kw}`"
+    k, _b, extra, cons, _lo, _hi = q[:6]
+    if len(q) > 6:
+        return "a row over the whole block of an array-allocated type has no leaf receiver"
+    if extra:
+        return "an antecedent beyond the range `0 <= k < len(block_of(x))`"
+    sites = [n for n in range(d.body_line, d.end_line + 1) for m in ASSIGNMENT_RE.finditer(src.code[n - 1]) if m.group("n") == x]
+    if len(sites) != 1:
+        return f"`{x}` is not a local assigned exactly once"
+    am = re.match(rf"^\s*{re.escape(x)}\s*:=\s*(?P<e>.+?)\s*$", src.code[sites[0] - 1])
+    if am is None or not _heap_free(am.group("e")):
+        return f"`{x}` is not assigned a heap-free pointer expression (`{x} := E`): the rows over the whole block name the block of the pointer `free` is given"
+    y = am.group("e")
+    test = _sq(f"!({y} == null)")
+    needed = [c for c in enclosing_conditions(src, d, sites[0]) if c is not None]
+    if not needed or needed[-1] != test:
+        return f"`{x} := {y}` does not stand under `if (!({y} == null))`: a `free(NULL)` does nothing, and no row may read the block of a null pointer"
+    cell = f"loc(block_of({x}),{k})"
+    acc = _row_acc(q)
+    if marked:
+        if guard is not None:
+            return "a marked row over the whole block is not guarded by `g ==>` (the `if` that binds the local holds the test)"
+        if acc is None or acc[1] is not None or re.fullmatch(rf"[vd]_(?:{'|'.join(ARRAY_VIEW_SUFFIXES)})", acc[0]) is None:
+            return (f"a marked row over the whole block is `acc(loc(block_of({x}), k).v_T)` or `.d_T` with no amount and `T` one of "
+                    f"{', '.join(ARRAY_VIEW_SUFFIXES)}")
+        field = acc[0]
+        if field[2:] not in suffixes:
+            return f"the field `{field}` of a row over the whole block has no array view in the unit (a counted `malloc` or a `free` over `[0, len(block_of(p)))` of the suffix `{field[2:]}`)"
+        if f"acc({cell}.{field})" != _squash(_strip_wrap(cons)):
+            return f"the consequent of a marked row over the whole block is `acc(loc(block_of({x}), {k}).{field})` alone"
+        return None  # the row stands under the `if` that binds `x`: `bound_row_guard_problem`, called by the marked-row rule
+    if guard is None or _sq(guard) != test:
+        return f"a pure row over the whole block is guarded by exactly `!({y} == null)`, the test `{x}` is bound under"
+    cs = _squash(_strip_wrap(cons))
+    tm = re.fullmatch(re.escape(cell) + r"\.d_(" + "|".join(ARRAY_VIEW_SUFFIXES) + r")==>(?P<r>.*)", cs)
+    if tm is None:
+        return f"the pure row over the whole block is `loc(block_of({x}), {k}).d_T ==> the range of T`"
+    t = tm.group(1)
+    if t not in suffixes:
+        return f"the suffix `{t}` of a row over the whole block has no array view in the unit"
+    lo_t, hi_t = VIEW_INT_RANGES[t]
+    want = _squash(f"{lo_t} <= {cell}.v_{t} && {cell}.v_{t} <= {hi_t}")
+    if _squash(norm_viper(tm.group("r"))) != norm_viper(want):
+        return f"the range under the flag of a row over the whole block is `{lo_t} <= loc(block_of({x}), {k}).v_{t} && ... <= {hi_t}`, the range of `{t}`"
+    return None
+
+
 def bound_row_guard_problem(src: Source, d: Decl, local: str, lineno: int) -> str | None:
     """A marked row over the bound local `local` (a slot `local := loc(B, 0)` that the method assigns once) stands under the `if (G) {` that encloses that
     assignment, when the assignment stands under one: the local holds no block where G fails, so a row outside G reads a block nobody bound (decision 0064
@@ -10239,6 +10461,278 @@ def bound_row_guard_problem(src: Source, d: Decl, local: str, lineno: int) -> st
     if needed[-1] not in have:
         return f"the row over `{local}` stands outside the `if ({needed[-1]})` under which `{local}` is bound"
     return None
+
+
+# ---------------------------------------------------------------------------
+# Record 0065 item 19 (Part H1, step C): the loop place of a pointer local over the whole block
+# ---------------------------------------------------------------------------
+# A pointer local `B` (a variable) of an array-allocated element type, used by a loop, takes ONE place over `[0, len(block_of(B)))` of the block it holds at
+# the loop's entry.  The method states, before the loop, two kinds of ghost locals (each assigned exactly ONCE, before the `while` of every loop that names it, and
+# never inside the body of a loop that names it: the loop head would havoc it):
+#   `tk_<tag>` (`Bool`): `tk := perm(loc(block_of(B), (-1)).tok) > none`, whether the function holds the block's token at the entry (a pointer into a local array,
+#       a global or a range parameter holds none, and its place is off);
+#   the amounts `kav_<tag>`, `kad_<tag>` (`Perm`): `K := perm(loc(block_of(B), 0).v_T)` (and `.d_T`), the permission the function holds on the FIRST slot.
+# The loop's four conjunct kinds (ASSUMED at every iteration's start: a G rule) are, over `forall k: Int :: { loc(block_of(B), k) } 0 <= k && k < len(block_of(B)) ==>`
+# and under the guard `GT && tk [&& D...] ==>`, with GT the very guard of the token invariant `GT ==> acc(loc(block_of(B), (-1)).tok, ...)` of the same loop and
+# each D a disjointness term over `B` (`block_of(X) != block_of(B)`, `!(block_of(X) == block_of(B))`; only strengthening the guard):
+#   `acc(loc(block_of(B), k).v_T, kav)` and `acc(loc(block_of(B), k).d_T, kad)` (permission at the entry amount, never `write`);
+#   `kad > none && old[L](cell.d_T) ==> cell.d_T` (the flags kept); `kav > none && kad > none && cell.d_T ==> the range of T` (the range under the flag);
+#   `kav > none && kav < write ==> cell.v_T == old[L](cell.v_T)` (the values kept where no write reaches);
+# `L` the label of the loop (`label L` directly before its `while`), `T` an element suffix of an array view of the unit.  The entry rows and the back-edge rows
+# (a MARKED `assert` of the first conjunct kind, R rows) stand under `if (G) {`, G exactly the guard of the loop's invariant of the same field and amount.
+LOOP_AMOUNT_RE = re.compile(r"^perm\(loc\(block_of\((?P<b>" + IDENT + r")\),0\)\.(?P<f>[vd]_[A-Za-z]+)\)$")
+LOOP_TOKEN_RE = re.compile(r"^perm\(loc\(block_of\((?P<b>" + IDENT + r")\),-1\)\.tok\)>none$")
+LOOP_TK_NAME_RE = re.compile(r"^tk_[\w$']+$")
+LOOP_DISJOINT_RE = re.compile(rf"^(?:block_of\((?P<a>{IDENT})\)!=block_of\((?P<b>{IDENT})\)|!\(block_of\((?P<c>{IDENT})\)==block_of\((?P<d>{IDENT})\)\))$")
+LOOP_TOKEN_INVARIANT_RE = re.compile(r"^acc\(loc\(block_of\((?P<b>" + IDENT + r")\),-1\)\.tok,[\w$']+\)$")
+
+
+@dataclasses.dataclass
+class ViperLoop:
+    head: int  # line of `while`
+    label: str | None  # the `label L` on the line before it
+    invariants: list[tuple[int, str]]  # (line, the text after `invariant`)
+    open: int  # line of the `{` that opens the body
+    close: int  # line of the `}` that closes it
+
+
+def viper_loops(src: Source, d: Decl) -> list[ViperLoop]:
+    """The `while` loops of the method `d` in the order of their heads, read by lines (the emitter writes the `while`, one `invariant` or `decreases` per line, a `{` of
+    its own, and the closing `}` alone)."""
+    out: list[ViperLoop] = []
+    if not d.has_body:
+        return out
+    for n in range(d.body_line + 1, d.end_line + 1):
+        code = src.code[n - 1].strip()
+        if not re.match(r"^while\s*\(", code):
+            continue
+        invs: list[tuple[int, str]] = []
+        m = n + 1
+        while m <= d.end_line and re.match(r"^\s*(?:invariant|decreases)\b", src.code[m - 1]):
+            im = INV_LINE_RE.match(src.code[m - 1])
+            if im is not None:
+                invs.append((m, im.group("rest")))
+            m += 1
+        if m > d.end_line or src.code[m - 1].strip() != "{":
+            continue
+        depth = 1
+        close = m
+        for j in range(m + 1, d.end_line + 1):
+            c = src.code[j - 1].strip()
+            if c.startswith("}"):
+                depth -= 1
+            if c.endswith("{") and not c.endswith("{ }"):
+                depth += 1
+            if depth == 0:
+                close = j
+                break
+        lm = re.match(r"^label\s+([\w$']+)\s*$", src.code[n - 2].strip()) if n >= 2 else None
+        out.append(ViperLoop(n, lm.group(1) if lm else None, invs, m, close))
+    return out
+
+
+def loop_place_ghosts(src: Source, d: Decl) -> dict[str, tuple[str, str, str | None, int]]:
+    """{local: (`tk` | `amount`, B, field or None, line of its assignment)} of the locals of the method `d` that are assigned exactly ONCE, to exactly
+    `perm(loc(block_of(B), (-1)).tok) > none` (`tk`) or `perm(loc(block_of(B), 0).v_T)` / `.d_T` (`amount`), B a variable."""
+    sites: dict[str, list[tuple[int, str]]] = {}
+    for n in range(d.body_line, d.end_line + 1):
+        code = src.code[n - 1]
+        for m in ASSIGNMENT_RE.finditer(code):
+            sites.setdefault(m.group("n"), []).append((n, norm_viper(_statement_rhs(code, m.end()))))
+        mt = re.match(rf"^\s*(?P<ts>{IDENT}(?:\s*,\s*{IDENT})+)\s*:=", code)  # a multi-target call assigns every target: a second site
+        if mt is not None:
+            for t in (x.strip() for x in mt.group("ts").split(",")):
+                sites.setdefault(t, []).append((n, "<call>"))
+    out: dict[str, tuple[str, str, str | None, int]] = {}
+    for name, lst in sites.items():
+        if len(lst) != 1:
+            continue
+        n, rhs = lst[0]
+        if (m := LOOP_TOKEN_RE.match(rhs)) is not None and LOOP_TK_NAME_RE.match(name):
+            out[name] = ("tk", m.group("b"), None, n)
+        elif (m := LOOP_AMOUNT_RE.match(rhs)) is not None:
+            out[name] = ("amount", m.group("b"), m.group("f"), n)
+    return out
+
+
+def loop_place_guard_problem(guard: str, b: str, loop: ViperLoop, loops: list[ViperLoop], ghosts: dict[str, tuple[str, str, str | None, int]]) -> str | None:
+    """Why the guard of a loop place's invariant over the block of the variable `b` is not `GT && tk [&& D...]` (see the section's text), else None."""
+    gt: list[str] | None = None
+    for _n, rest in loop.invariants:
+        parts = _split_top(rest.strip(), "==>")
+        if len(parts) == 2 and (tm := LOOP_TOKEN_INVARIANT_RE.match(norm_viper(parts[1]))) is not None and tm.group("b") == b:
+            try:
+                gt = [_sq(x) for x in _flatten_and(parts[0])]
+            except ValueError:
+                return "the guard of a loop place is a plain `&&` chain"
+            break
+    if gt is None:
+        return f"the loop of the place has no token invariant `G ==> acc(loc(block_of({b}), (-1)).tok, ...)` whose guard G the place's guard extends"
+    try:
+        have = [_sq(x) for x in _flatten_and(guard)]
+    except ValueError:
+        return "the guard of a loop place is a plain `&&` chain"
+    if not gt or gt[0] != f"{b}!=null":
+        return f"the token invariant's guard of `{b}` starts with `{b} != null`"
+    if have[:len(gt)] != gt or len(have) <= len(gt):
+        return (f"the guard of a loop place over the block of `{b}` is the token invariant's guard `{' && '.join(gt)}` followed by the token ghost `tk_...` "
+                "and no other prefix")
+    tk = have[len(gt)]
+    info = ghosts.get(tk)
+    if info is None or info[0] != "tk" or info[1] != b:
+        return (f"`{tk}` is not a token ghost of `{b}`: a `Bool` local assigned exactly once, `{tk} := perm(loc(block_of({b}), (-1)).tok) > none`, "
+                "whether the function holds the block's token at the loop's entry")
+    for e in have[len(gt) + 1:]:
+        dm = LOOP_DISJOINT_RE.match(e)
+        if dm is None or b not in (dm.group("a"), dm.group("b"), dm.group("c"), dm.group("d")):
+            return f"the guard conjunct `{e}` after the token ghost is neither `block_of(X) != block_of({b})` nor its negated equality"
+    if not _ghost_before_loops(info[3], tk, loop, loops):
+        return (f"`{tk}` is assigned at or after the `while` of the loop that names it, or inside a loop whose invariant names it: the loop head would havoc it "
+                "(record 0065 item 19)")
+    return None
+
+
+def _ghost_before_loops(line: int, name: str, loop: ViperLoop, loops: list[ViperLoop]) -> bool:
+    """The ghost `name` assigned at `line` is assigned before `loop`'s `while`, and not inside the body of any loop whose invariants name it."""
+    if line >= loop.head:
+        return False
+    word = re.compile(r"(?<![\w$'.])" + re.escape(name) + r"(?![\w$'])")
+    for other in loops:
+        if any(word.search(rest) for _n, rest in other.invariants) and other.open < line < other.close:
+            return False
+    return True
+
+
+def _loop_of_invariant(loops: list[ViperLoop], lineno: int) -> ViperLoop | None:
+    for lp in loops:
+        if any(n == lineno for n, _r in lp.invariants):
+            return lp
+    return None
+
+
+def loop_place_conjunct_problem(src: Source, d: Decl, guard: str | None, q, lineno: int, suffixes: set[str]) -> tuple[str | None, list[str]]:
+    """Record 0065 item 19 (a G rule): the invariant `guard ==> forall k ... ` of a loop place over the whole block of a variable, one of the four conjunct kinds of the
+    section's text.  (the reason or None, the labels its `old[...]` reads)."""
+    bm = BLOCK_BASE_RE.match(_squash(q[1]))
+    b = bm.group(1) if bm is not None else None
+    if b is None or len(q) > 6:
+        return "the quantifier is not over `0 <= k < len(block_of(B))` of a variable", []
+    if whole_block_row_x(q) != b:
+        return f"a conjunct of a loop place runs over exactly `0 <= k < len(block_of({b}))`, the whole block of `{b}`", []
+    loops = viper_loops(src, d)
+    loop = _loop_of_invariant(loops, lineno)
+    if loop is None:
+        return "an invariant line outside a loop", []
+    if guard is None:
+        return (f"a loop place's invariant over the whole block of `{b}` stands under the guard `({b} != null) && tk_...` (the function may hold no token of the block)"), []
+    ghosts = loop_place_ghosts(src, d)
+    why = loop_place_guard_problem(guard, b, loop, loops, ghosts)
+    if why:
+        return why, []
+    k, _blk, extra, cons = q[:4]
+    cell = f"loc(block_of({b}),{k})"
+    cs = _squash(_strip_wrap(cons))
+
+    def amount(name: str, field: str) -> str | None:
+        info = ghosts.get(name)
+        if info is None or info[0] != "amount" or info[1] != b or info[2] != field:
+            return (f"`{name}` is not the entry amount of `{field}` of the first slot: a `Perm` local assigned exactly once, `{name} := perm(loc(block_of({b}), 0).{field})`")
+        if not _ghost_before_loops(info[3], name, loop, loops):
+            return f"`{name}` is assigned at or after the `while` of the loop that names it (the entry amount is taken before the loop)"
+        return None
+
+    def suffix_ok(t: str) -> str | None:
+        if t not in suffixes:
+            return f"the field suffix `{t}` has no array view in the unit"
+        return None
+
+    acc = _row_acc(q)
+    if not extra:
+        if acc is not None:
+            field, amt = acc
+            if amt is None or re.fullmatch(IDENT, amt) is None:
+                return (f"the permission conjunct of a loop place is at the entry amount `kav_...` or `kad_...` (record 0065 item 19), never the whole of the permission or an "
+                        "expression"), []
+            if re.fullmatch(r"[vd]_[A-Za-z]+", field) is None:
+                return f"the field `{field}` of a loop place is `v_T` or `d_T`", []
+            why = suffix_ok(field[2:]) or amount(amt, field)
+            return why, []
+        return "the invariant is none of the four conjunct kinds of a loop place", []
+    if len(extra) in (1, 2) and (m := re.fullmatch(r"([\w$']+)>none", extra[0])) is not None and \
+            (len(extra) == 1 or ((w := re.fullmatch(r"([\w$']+)<write", extra[1])) is not None and w.group(1) == m.group(1))):
+        # the values kept: `kav > none ==> cell.v_T == old[L](cell.v_T)` (no write reaches the field) or `kav > none && kav < write ==> ...` (a write may reach it)
+        vm = re.fullmatch(rf"{re.escape(cell)}\.v_([A-Za-z]+)==old\[([\w$']+)\]\({re.escape(cell)}\.v_\1\)", cs)
+        if vm is None:
+            return "the values kept of a loop place are `kav > none [&& kav < write] ==> cell.v_T == old[L](cell.v_T)`", []
+        why = suffix_ok(vm.group(1)) or amount(m.group(1), f"v_{vm.group(1)}")
+        if why:
+            return why, []
+        if vm.group(2) != loop.label:
+            return f"`old[{vm.group(2)}]` names a label other than the loop's own (the `label` directly before its `while`)", []
+        return None, [vm.group(2)]
+    if len(extra) == 2 and (m := re.fullmatch(r"([\w$']+)>none", extra[0])) is not None and \
+            (om := re.fullmatch(rf"old\[([\w$']+)\]\(({re.escape(cell)}\.d_([A-Za-z]+))\)", extra[1])) is not None:
+        # the flags kept: `kad > none && old[L](cell.d_T) ==> cell.d_T`
+        if cs != om.group(2):
+            return "the flags kept of a loop place are `kad > none && old[L](cell.d_T) ==> cell.d_T`", []
+        why = suffix_ok(om.group(3)) or amount(m.group(1), f"d_{om.group(3)}")
+        if why:
+            return why, []
+        if om.group(1) != loop.label:
+            return f"`old[{om.group(1)}]` names a label other than the loop's own (the `label` directly before its `while`)", []
+        return None, [om.group(1)]
+    if len(extra) == 3 and (m1 := re.fullmatch(r"([\w$']+)>none", extra[0])) is not None and (m2 := re.fullmatch(r"([\w$']+)>none", extra[1])) is not None \
+            and (fm := re.fullmatch(rf"{re.escape(cell)}\.d_([A-Za-z]+)", extra[2])) is not None:
+        # the range under the flag: `kav > none && kad > none && cell.d_T ==> lo <= cell.v_T && cell.v_T <= hi`
+        t = fm.group(1)
+        why = suffix_ok(t) or amount(m1.group(1), f"v_{t}") or amount(m2.group(1), f"d_{t}")
+        if why:
+            return why, []
+        lo_t, hi_t = VIEW_INT_RANGES[t]
+        want = _squash(f"{lo_t} <= {cell}.v_{t} && {cell}.v_{t} <= {hi_t}")
+        if _squash(norm_viper(cons)) != norm_viper(want):
+            return f"the range under the flag of a loop place is `{lo_t} <= {cell}.v_{t} && ... <= {hi_t}`, the range of `{t}`", []
+        return None, []
+    return "the invariant is none of the four conjunct kinds of a loop place", []
+
+
+def loop_place_row_problem(src: Source, d: Decl, kw: str, guard: str | None, q, lineno: int, suffixes: set[str]) -> str | None:
+    """Record 0065 item 19 (an R row): a marked row `assert forall k ... acc(loc(block_of(B), k).f, K)` over the whole block of a variable at an amount, the entry row of a loop
+    place (before the `while`) or its back-edge row (in the body), under `if (G) {` with G exactly the guard of an invariant of that loop with the same field and amount."""
+    bm = BLOCK_BASE_RE.match(_squash(q[1]))
+    b = bm.group(1) if bm is not None else None
+    acc = _row_acc(q)
+    if b is None or acc is None or acc[1] is None:
+        return "not a row of a loop place"
+    if whole_block_row_x(q) != b:
+        return f"a row of a loop place runs over exactly `0 <= k < len(block_of({b}))`, the whole block of `{b}`"
+    if kw != "assert" or guard is not None or len(q) > 6 or q[2]:
+        return "a row of a loop place is an unguarded `assert` with no antecedent beyond the range"
+    field, amt = acc
+    if re.fullmatch(r"[vd]_[A-Za-z]+", field) is None or field[2:] not in suffixes:
+        return f"the field `{field}` of a loop place's row has no array view in the unit"
+    info = loop_place_ghosts(src, d).get(amt)
+    if info is None or info[0] != "amount" or info[1] != b or info[2] != field:
+        return f"`{amt}` is not the entry amount of `{field}` of the first slot of `{b}` (`{amt} := perm(loc(block_of({b}), 0).{field})`, assigned once)"
+    conds = enclosing_conditions(src, d, lineno)
+    if not conds or conds[-1] is None:
+        return "the row stands outside an `if (G) {` block: a loop place's rows stand under the guard of its invariants"
+    loops = viper_loops(src, d)
+    enclosing = [lp for lp in loops if lp.open < lineno < lp.close]
+    following = [lp for lp in loops if lp.head > lineno]
+    candidates = ([max(enclosing, key=lambda lp: lp.open)] if enclosing else []) + ([min(following, key=lambda lp: lp.head)] if following else [])
+    for lp in candidates:
+        for _n, rest in lp.invariants:
+            g2, body2 = split_guard(rest)
+            if g2 is None or body2 is None:
+                continue
+            q2 = parse_range_quantifier_full(body2)
+            if q2 is None or len(q2) > 6 or q2[2] or whole_block_row_x(q2) != b or _row_acc(q2) != acc:
+                continue
+            if _sq(g2) == conds[-1]:
+                return None
+    return (f"no invariant of the loop that this row enters or ends has the guard `{conds[-1]}` over `{b}` with `acc(..., {field}, {amt})`: the rows of a loop place stand "
+            "under exactly the guard of its invariants")
 
 
 def _block_equality(conjunct: str) -> bool:
@@ -10458,6 +10952,7 @@ def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry]
             if lm:
                 seen.add(lm.group(1))
     marked_lines: set[int] = set()
+    wb_suffixes: list[set[str] | None] = [None]  # the element suffixes of the unit's array views, read on first use (`array_view_suffixes`)
     method_of: dict[int, Decl] = {}
     for d in decls:
         if d.kind == "method":
@@ -10555,6 +11050,19 @@ def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry]
         if md.line not in index_group_cache:
             index_group_cache[md.line] = index_groups(src, md)
         return index_group_cache[md.line]
+
+    lp_ghosts: dict[int, dict[str, tuple[str, str, str | None, int]]] = {}
+
+    def loop_place_bound(q, lineno: int) -> bool:
+        """Whether the row `q` is over the block of a variable that a loop place of the method names (a token ghost `tk_...` or an entry amount of its first slot, `loop_place_ghosts`):
+        the rows and conjuncts of such a variable's whole-block place are the loop place's rules, whatever their bounds (a wrong bound is refused there)."""
+        md = method_of.get(lineno)
+        bm = BLOCK_BASE_RE.match(_squash(q[1]))
+        if md is None or bm is None:
+            return False
+        if md.line not in lp_ghosts:
+            lp_ghosts[md.line] = loop_place_ghosts(src, md)
+        return any(info[1] == bm.group(1) for info in lp_ghosts[md.line].values())
 
     carrier_ctx: dict[int, tuple[set[str], dict[str, set[int]]]] = {}
     wp_ctx: dict[int, tuple[set[str], dict[str, set[int]], dict[str, tuple[str, int]], set]] = {}
@@ -10708,11 +11216,37 @@ def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry]
                 if x_own is None or amounts_at(lineno)[acc[1]] != (x_own, acc[0]):
                     add(lineno, f"a marked range row at the amount `{acc[1]}`, a snapshot `perm(...)` of another place or another field than the first slot of the "
                                 f"row's own range (decision 0064 item 15): the amount of `{acc[0]}` over `{_squash(q[1])}` is the one `perm(X.{acc[0]})` of that range's base X")
+            if shaped and q is not None and lineno in method_of and acc is not None and acc[1] is not None and loop_place_bound(q, lineno):
+                # record 0065 item 19 (Part H1, step C): the entry or back-edge row of a loop place over the whole block, at the entry amount
+                if wb_suffixes[0] is None:
+                    wb_suffixes[0] = array_view_suffixes(src, decls)
+                why_l = loop_place_row_problem(src, method_of[lineno], kind, guard, q, lineno, wb_suffixes[0])
+                if why_l:
+                    add(lineno, f"a marked row over the whole block of a loop place (record 0065 item 19): {why_l}")
+            elif shaped and q is not None and lineno in method_of and (whole_block_row_x(q) is not None or (
+                    (xb := BLOCK_BASE_RE.match(_squash(q[1]))) is not None and null_guarded_source(src, method_of[lineno], xb.group(1)) is not None
+                    and not _squash(_strip_wrap(q[4])).startswith(f"offset_of({xb.group(1)})"))):
+                # (a row over a copy of a pointer whose range does not start at the pointer's own offset is read as a whole-block row: the older rows over a copy
+                # `t := p` are the range atoms' call rows, `offset_of(t) + K <= k`; a lower limit of `0`, `1` or `-1` over a copy is this rule's)
+                # record 0065 item 17 (Part H1): the marked rows of a `free` of an array-allocated block, over `0 <= k < len(block_of(x))`: tied to the bound pointer and the unit's views
+                if wb_suffixes[0] is None:
+                    wb_suffixes[0] = array_view_suffixes(src, decls)
+                why_w = whole_block_row_problem(src, method_of[lineno], kind, guard, q, lineno, True, wb_suffixes[0])
+                if why_w:
+                    add(lineno, f"a marked row over the whole block of a pointer (record 0065 item 17): {why_w}")
             if not shaped:
                 add(lineno, f"a quantified `{kind}` that is not a marked range row of decision 0059 item 7: "
                             f"`{kind} forall k: Int :: {{ loc(block_of(X), k) }} lo <= k && k < hi ==> acc(loc(block_of(X), k).f)` "
                             "with one field (an `assert` row may carry an amount) and X a variable, B, lo, hi and the amount reading no heap")
             ok = True  # reported above
+        elif q is not None and kind == "invariant" and not leaf_row and lineno in method_of and loop_place_bound(q, lineno):
+            # record 0065 item 19 (Part H1, step C): a conjunct of a loop place over the whole block of a pointer local (`loop_place_conjunct_problem`)
+            if wb_suffixes[0] is None:
+                wb_suffixes[0] = array_view_suffixes(src, decls)
+            why, old_labels = loop_place_conjunct_problem(src, method_of[lineno], guard, q, lineno, wb_suffixes[0])
+            ok = not why
+            if not ok:
+                old_labels = []
         elif q is not None and kind == "invariant":
             c = _loop_conjunct(q, perm_formals(lineno), amounts_at(lineno), guard is not None)
             ok = c is not None and (guard is None or not GUARD_BAD_RE.search(guard))
@@ -10724,6 +11258,12 @@ def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry]
                 old_labels = []
             else:
                 old_labels = c[1]
+        elif q is not None and not leaf_row and kind == "assert" and m is not None and lineno in method_of and whole_block_row_x(q) is not None:
+            # record 0065 item 17 (Part H1): the pure row of a `free` of an array-allocated block, the type's range under the flag over `0 <= k < len(block_of(x))`
+            if wb_suffixes[0] is None:
+                wb_suffixes[0] = array_view_suffixes(src, decls)
+            why = whole_block_row_problem(src, method_of[lineno], kind, guard, q, lineno, False, wb_suffixes[0]) or ""
+            ok = not why
         elif leaf_row and not (kind in ("requires", "ensures", "assert") and m is not None and lineno in method_of):
             # a leaf row other than a marked row, a range `exhale` or a loop conjunct, outside a method's clauses and a method's pure rows
             why = "a row over a leaf of an array of structures is a marked `assert`, a range `exhale` or a loop conjunct here"

@@ -910,6 +910,14 @@ public:
                 {
                     vlibc_heap_ = true;
                 }
+                // record 0065 item 17 (M4.5e2 Part H1): the element types of the unit's counted atoms are the array-allocated ones, keyed by the VIR integer type (record 0032: `long` and
+                // `long long` share one); never by `cell_suffix`, which numbers an enumeration on first use.  check_program has allowed a counted atom only on an integer pointee
+                if (b.atom->b != nullptr && b.atom->a != nullptr && b.atom->a->type.is_ptr() &&
+                    b.atom->a->type.pointee != nullptr && b.atom->a->type.pointee->is_int() &&
+                    b.atom->a->type.pointee->int_type != nullptr)
+                {
+                    counted_alloc_ints_.insert(b.atom->a->type.pointee->int_type);
+                }
             }
         }
         if (heap_)
@@ -2795,6 +2803,31 @@ private:
     void internal_error(const SrcLoc& loc, std::string what)
     {
         errors_.push_back(Diag {loc, std::move(what)});
+    }
+
+    // Record 0065 item 17 (M4.5e2 Part H1): whether `pointee` (the element type of a pointer) is array-allocated in this unit: the unit has a counted allocation view of that
+    // integer type.  False for every unit without a counted atom, so every new branch is dead there and the unit's Viper is byte for byte as before.
+    bool array_allocated(const Type& pointee) const
+    {
+        return !counted_alloc_ints_.empty() && pointee.is_int() && pointee.int_type != nullptr &&
+               counted_alloc_ints_.count(pointee.int_type) != 0U;
+    }
+    // The pointee of a pointer type (null for anything else)
+    static const Type* pointee_of(const Type& ptr)
+    {
+        return ptr.is_ptr() ? ptr.pointee : nullptr;
+    }
+    // Step A of Part H1 makes every site that would read a block of an array-allocated type as one object LOUD: an internal error naming the record, the trap and the site, until
+    // the same part replaces it by its rows.  Reachable only from a VIR self-test case (the encoder still refuses every counted size).  Returns whether it raised.
+    bool array_allocated_loud(const Type* pointee, const SrcLoc& loc, const char* site, const char* trap)
+    {
+        if (pointee == nullptr || !array_allocated(*pointee))
+        {
+            return false;
+        }
+        internal_error(loc, std::string("a block of an array-allocated type reached ") + site +
+                                ", whose rows are not built (record 0065 item 17, " + trap + ")");
+        return true;
     }
 
     // The count of a range atom, read for the consumer named by `site` (record 0065 item 8, Part C's first sub-step): every count read of a range atom in the lowering goes
@@ -5288,6 +5321,22 @@ private:
             }
         }
     }
+    // Record 0065 items 17 and 18 (Part H1, trap T5): an owner holds ONE object, so for an array-allocated pointee the start of a block that may be an array is reported (`permission`), after the
+    // offset-and-token conjunct of the value rows; `who` is "owning `v`" or "owning field `x`" as that row spells it.  An owner of an array is M8 (items 21, 22)
+    void owner_one_object_row(const Type* pointee, const E& nv, const SrcLoc& loc, const std::string& who,
+                              std::vector<low::LStmt>& out)
+    {
+        if (pointee == nullptr || !array_allocated(*pointee))
+        {
+            return;
+        }
+        emit_ending_assert(
+            out,
+            low::implies(low::bin(low::BinOp::Ne, nv, low::null_()),
+                         low::bin(low::BinOp::Eq, low::dom("len", {block_of(nv)}), low::int_lit("1"))),
+            meta("permission", loc,
+                 who + " receives the start of an array: an owner holds one object (an owner of an array: M8)"));
+    }
     // The rows before a store of `value` into owning global (or `static` local) `g` (item 5, Stores): the old block must still have an owner (`leak`), the
     // new value is the start of a block the function holds whole (`permission`).  Returns the temp that holds the value; `global_owner_after` follows the write.
     E global_owner_rows(const OwnerRef& g, const SrcLoc& loc, const E& value, std::vector<low::LStmt>& out)
@@ -5321,6 +5370,8 @@ private:
             meta("permission", loc,
                  std::string(leaf ? "owning field `" : "owning `") + text +
                      "` receives a pointer that is not the start of a block the function holds"));
+        owner_one_object_row(pointee_of(owner_type(g)), nv, loc,
+                             std::string(leaf ? "owning field `" : "owning `") + text + "`", out);
         return nv;
     }
     void global_owner_after(const OwnerRef& g, const E& nv, std::vector<low::LStmt>& out)
@@ -5402,7 +5453,8 @@ private:
     }
     // The value rule of a store into an owning field (decision 0055 item 4): a pointer that is not null is the start of a block the function holds whole,
     // before the write (`permission`); a null pointer constant needs no row, and the row reads no old value.  Returns the temp that holds the value.
-    E leaf_value_rule(const std::string& place, const SrcLoc& loc, const E& value, std::vector<low::LStmt>& out)
+    E leaf_value_rule(const std::string& place, const Type& ptr_type, const SrcLoc& loc, const E& value,
+                      std::vector<low::LStmt>& out)
     {
         if (value->kind == low::LExpr::Kind::Null)
         {
@@ -5423,6 +5475,8 @@ private:
             meta("permission", loc,
                  "owning field `" + place +
                      "` receives a pointer that is not the start of a block the function holds"));
+        // record 0065 item 17 (S5): `ptr_type` is the owning field's pointer type
+        owner_one_object_row(pointee_of(ptr_type), nv, loc, "owning field `" + place + "`", out);
         return nv;
     }
     // The owners that remain when the function returns: the entry value of every formal with an `ensures` block site (a
@@ -5604,6 +5658,7 @@ private:
                                    low::bin(low::BinOp::Eq, low::perm_of(tok_slot(nv), "tok"), low::write_perm()))),
             meta("permission", loc,
                  "owning `" + v.name + "` receives a pointer that is not the start of a block the function holds"));
+        owner_one_object_row(pointee_of(v.type), nv, loc, "owning `" + v.name + "`", out);
         return nv;
     }
     // After the write: `held_v` and `tv_v` follow the value, the flag is set.
@@ -6176,6 +6231,9 @@ private:
     // and its array places (decision 0059 item 8): a read through a pointer into an array local that the loop carries is framed by the array's interval
     struct ArrayPlace;
     const std::vector<ArrayPlace>* inv_arrays_ {nullptr};
+    // and its heap array places (decision 0064 item 15, record 0065 item 19): only a WHOLE one (the range place of a block of an array-allocated type) frames a read of an invariant
+    struct HeapArr;
+    const std::vector<HeapArr>* inv_harrs_ {nullptr};
     // The loop-entry snapshots of the loops being lowered (decision 0045 item 10): a `requires` site and the Ref of its place through `lb`; the body's loads are split
     // against them like against every automatic place.
     struct LbPlace
@@ -6668,6 +6726,34 @@ private:
                                    low::bin(low::BinOp::Le, low::int_lit("0"), off)),
                          low::bin(low::BinOp::Lt, off, low::int_lit(std::to_string(ap.count))));
     }
+    // Record 0065 item 19 (Part H1): the cell `q` is a slot of the whole-block heap place `h` of the loop, and the place's guard holds (the amount held is the caller's business)
+    E inv_harr_hit(const HeapArr& h, const E& q)
+    {
+        const E off {low::dom("offset_of", {q})};
+        return low::and_(low::and_(h.guard, low::bin(low::BinOp::Eq, block_of(q), block_of(h.bound))),
+                         low::and_(low::bin(low::BinOp::Le, low::int_lit("0"), off),
+                                   low::bin(low::BinOp::Lt, off, low::dom("len", {block_of(q)}))));
+    }
+    // The value (`flag` false) or the flag of the cell `q` through the loop's whole-block heap places: `ite(hit && amount > none, read, rest)` per place
+    E inv_harr_chain(const E& q, const Type& t, const E& read, E rest, bool flag)
+    {
+        if (inv_harrs_ == nullptr || t.is_struct())
+        {
+            return rest;
+        }
+        const std::string sfx {cell_suffix(t)};
+        for (size_t i {inv_harrs_->size()}; i-- > 0U;)
+        {
+            const HeapArr& h {(*inv_harrs_)[i]};
+            if (h.whole && h.cmp == sfx)
+            {
+                rest = low::ite(low::and_(inv_harr_hit(h, q),
+                                          low::bin(low::BinOp::Gt, low::var(flag ? h.kd : h.kv), low::no_perm())),
+                                read, rest);
+            }
+        }
+        return rest;
+    }
     // `binder`: the read is under a quantifier's binder (record 0061 item 6), so `q` is a slot term over it.  A leaf of an array or range of structures would test it by a computed `loc` term
     // over that binder (item 11 forbids it): such a place frames no read under a binder (a read only it would frame is a `permission` error; a place of scalars still frames its own)
     E inv_range_chain(const E& q, const Type& t, const E& read, E rest, bool binder = false)
@@ -6719,6 +6805,7 @@ private:
         if (inv_places_ != nullptr)
         {
             v = inv_range_chain(p.e, t, read, v, r.fq_class >= 0);
+            v = inv_harr_chain(p.e, t, read, v, false);
             std::vector<const Place*> ps;
             for (const Place& pl : *inv_places_)
             {
@@ -6733,6 +6820,7 @@ private:
             }
             // The flag, chain-guarded the same way (see inv_cell): an `uninitialized` obligation clause.
             E f {inv_range_chain(p.e, t, cell_flag(p.e, t), low::bool_lit(false), r.fq_class >= 0)};
+            f = inv_harr_chain(p.e, t, cell_flag(p.e, t), f, true);
             for (size_t i {ps.size()}; i-- > 0U;)
             {
                 f = low::ite(low::and_(ps[i]->wg,
@@ -6817,6 +6905,19 @@ private:
                 }
             }
         }
+        if (inv_harrs_ != nullptr)
+        {
+            for (const HeapArr& h : *inv_harrs_)
+            {
+                if (h.whole && h.cmp == sfx)
+                {
+                    add(low::and_(low::and_(low::and_(h.guard, low::bin(BinOp::Gt, low::var(h.kv), low::no_perm())),
+                                            low::bin(BinOp::Eq, block_of(r.ptr), block_of(h.bound))),
+                                  low::and_(low::bin(BinOp::Le, low::int_lit("0"), off),
+                                            low::bin(BinOp::Le, end, low::dom("len", {block_of(r.ptr)})))));
+                }
+            }
+        }
         return any ? any : low::bool_lit(false);
     }
     // The disjunction of the loop's places that frame the read `r`: what the framing assert requires
@@ -6876,6 +6977,18 @@ private:
                     if (rp.cmp == sfx && !(r.fq_class >= 0 && !rp.leaf.empty()))
                     {
                         const E d {range_place_hit(rp, r.ptr)};
+                        any = any ? low::bin(low::BinOp::Or, any, d) : d;
+                    }
+                }
+            }
+            if (inv_harrs_ != nullptr && !r.type.is_struct())
+            {
+                for (const HeapArr& h : *inv_harrs_)
+                {
+                    if (h.whole && h.cmp == sfx)
+                    {
+                        const E d {low::and_(inv_harr_hit(h, r.ptr),
+                                             low::bin(low::BinOp::Gt, low::var(h.kv), low::no_perm()))};
                         any = any ? low::bin(low::BinOp::Or, any, d) : d;
                     }
                 }
@@ -7396,7 +7509,7 @@ private:
                 lo = tracked_owner_at(s.addr, plain[i].path);
                 values[i] = lo.var != nullptr || lo.global != nullptr
                                 ? global_owner_rows(lo, s.loc, values[i], out)
-                                : leaf_value_rule(named[i].text, s.loc, values[i], out);
+                                : leaf_value_rule(named[i].text, plain[i].type, s.loc, values[i], out);
             }
             write_fields(out, t, plain[i].type, values[i]);
             if (lo.var != nullptr || lo.global != nullptr)
@@ -7805,7 +7918,7 @@ private:
         if (t.is_ptr() && owning_leaf_of(s.addr) != nullptr)
         {
             // decision 0055 item 4: the value rule of an owning field
-            value = leaf_value_rule(place, s.loc, value, out);
+            value = leaf_value_rule(place, t, s.loc, value, out);
         }
         if (t.is_ptr() && s.addr->kind != Expr::Kind::GlobalAddr)
         {
@@ -8804,14 +8917,33 @@ private:
         return r;
     }
     // The block part of `owns_block(p)` (item 4), pure facts only: `p != null`, WF, offset 0, the liveness cell at `loc(b, -2)`, the lengths.
-    E block_pure(const E& p, const Type& pt)
+    // Record 0065 items 16 and 17 (Part H1): `count` (a counted view's result, `len(block_of(p)) == n`) and `whole` (the deallocation view of an array-allocated type: the block has
+    // any length, so no length fact) replace the one-object `len == 1`; both default to the text of every other block
+    E block_pure(const E& p, const Type& pt, const E& count = nullptr, bool whole = false)
     {
         E r {low::bin(low::BinOp::Ne, p, low::null_())};
         r = low::and_(r, wf_expr(p));
         r = low::and_(r, low::bin(low::BinOp::Eq, low::dom("offset_of", {p}), low::int_lit("0")));
         r = low::and_(r, low::bin(low::BinOp::Eq, live_cell(p), tok_loc_slot(p)));
-        r = low::and_(r, block_lens(p, *pt.pointee));
+        if (count != nullptr)
+        {
+            r = low::and_(r, low::bin(low::BinOp::Eq, low::dom("len", {block_of(p)}), count));
+        }
+        else if (!whole)
+        {
+            r = low::and_(r, block_lens(p, *pt.pointee));
+        }
         return r;
+    }
+    // `forall k: Int :: { loc(block_of(p), k) } 0 <= k && k < hi ==> BODY(loc(block_of(p), k))`: the quantified line of a block of an array-allocated type over its whole extent, the shape
+    // `range_perm` writes (`hi` reads no heap and does not mention `k`; `p` is a variable)
+    E block_forall(const E& p, const E& hi, const std::function<E(const E&)>& body)
+    {
+        const E k {low::var("k")};
+        const E slot {low::dom("loc", {block_of(p), k})};
+        const E in {
+            low::bin(low::BinOp::And, low::bin(low::BinOp::Le, low::int_lit("0"), k), low::bin(low::BinOp::Lt, k, hi))};
+        return low::forall_("k", {slot}, low::bin(low::BinOp::Implies, in, body(slot)));
     }
     // The range (or WF, for a pointer) of a leaf's value; null for a bool.
     E leaf_range(const Cell& c)
@@ -8859,7 +8991,10 @@ private:
     // set by block_atom when it returned such a row in a clause being lowered for the return
     bool ret_kept_row_ {false};
     // `vlibc`: a view of vlibc's allocator (decision 0050 item 3): its token's value is `false`; every other `owns_block` states `true`, the platform's allocator.
-    E block_conj(const E& p, const Type& pt, const std::string& text, BlockMode mode, const E& kept_guard, bool vlibc)
+    // Record 0065 items 16 and 17 (Part H1): `count` is the counted view's `n` (`len(block_of(p)) == n`, the cells quantified over `[0, n)`), `whole` the deallocation view of an array-allocated
+    // type (no length fact, the cells quantified over `[0, len(block_of(p)))`).  Both are for a scalar pointee in `Uninit` mode (a view's result or parameter), and null/false give today's text
+    E block_conj(const E& p, const Type& pt, const std::string& text, BlockMode mode, const E& kept_guard, bool vlibc,
+                 const E& count = nullptr, bool whole = false)
     {
         E r {low::bin(low::BinOp::Ne, p, low::null_())};
         r = low::and_(r, wf_expr(p));
@@ -8868,6 +9003,25 @@ private:
         r = low::and_(r, vlibc ? low::not_(low::field(tok_slot(p), "tok")) : low::field(tok_slot(p), "tok"));
         r = low::and_(r, low::bin(low::BinOp::Eq, live_cell(p), tok_loc_slot(p)));
         r = low::and_(r, low::acc(live_cell(p), "lv"));
+        if (count != nullptr || whole)
+        {
+            const Type& et {*pt.pointee};
+            const E hi {count != nullptr ? count : low::dom("len", {block_of(p)})};
+            const std::string sfx {use_cell_type(et)};
+            if (count != nullptr)
+            {
+                r = low::and_(r, low::bin(low::BinOp::Eq, low::dom("len", {block_of(p)}), count));
+            }
+            r = low::and_(r, range_perm(p, low::int_lit("0"), hi, "v_" + sfx));
+            r = low::and_(r, range_perm(p, low::int_lit("0"), hi, "d_" + sfx));
+            r = low::and_(r, block_forall(p, hi,
+                                          [&](const E& slot)
+                                          {
+                                              return low::implies(cell_flag(slot, et),
+                                                                  range_check(cell_value(slot, et), *et.int_type));
+                                          }));
+            return r;
+        }
         r = low::and_(r, block_lens(p, *pt.pointee));
         const std::vector<Cell> cells {block_cells(p, pt, text, true)};
         for (const Cell& c : cells)
@@ -8983,6 +9137,15 @@ private:
             return {low::bool_lit(true), {}};
         }
         cbseen_ = std::max(cbseen_, it->second + 1U);
+        if (e.b != nullptr && (cmode_ == CMode::Call || cmode_ == CMode::Ret))
+        {
+            // record 0065 item 16: a counted atom stands only in the `ensures` of a bodiless view (check_program), and a call or a return reads a callee's `requires` sites and the
+            // function's own `ensures` sites of a body: neither reaches a counted atom
+            internal_error(
+                e.loc,
+                "a counted owns_block reached the rows of a call or a return (record 0065 item 16: only a bodiless view states one)");
+            return {low::bool_lit(true), {}};
+        }
         if (cmode_ == CMode::Call || cmode_ == CMode::Ret)
         {
             if (cmode_ == CMode::Ret)
@@ -9014,6 +9177,22 @@ private:
             return {low::bool_lit(true), {}};
         }
         const AtomSite& site {fb.sites[it->second]};
+        // Record 0065 item 16 (S1): a counted view's contract states `len(block_of(res)) == n` and the cells over `[0, n)`; item 17 (S1, trap T1): the deallocation view of an array-allocated
+        // type states the cells over `[0, len(block_of(p)))` and no `len == 1`, so that `free(p)` takes every slot of the block it is given.  Both are `Uninit` blocks of a scalar
+        LV count;
+        if (e.b != nullptr)
+        {
+            Full scratch;
+            count = lower(*e.b, env, guard, gdep, full != nullptr ? *full : scratch);
+        }
+        const bool whole {cf_->deallocates && e.b == nullptr && array_allocated(block_pointee(site))};
+        if ((e.b != nullptr || whole) && block_mode(*cf_, site) != BlockMode::Uninit)
+        {
+            internal_error(
+                e.loc,
+                "the block of an array-allocated type is not in `Uninit` mode in a counted view or a deallocation view (record 0065 items 16, 17: the views are marked `ref_to_uninit`)");
+            return {low::bool_lit(true), {}};
+        }
         const E p {block_ptr(site, env, guard, gdep, full)};
         if (cmode_ == CMode::Wf)
         {
@@ -9038,7 +9217,7 @@ private:
                     }
                 }
             }
-            return {block_pure(p, block_ptr_type(site)), {}};
+            return {block_pure(p, block_ptr_type(site), count.e, whole), count.dep};
         }
         E kept;
         if (const AtomSite* partner = block_partner(*cf_, site))
@@ -9046,13 +9225,13 @@ private:
             kept = site_guard(*partner, env);
         }
         E conj {block_conj(p, block_ptr_type(site), e.a->c_text, block_mode(*cf_, site), kept,
-                           cf_->allocator == Allocator::Vlibc || e.vlibc_block)};
+                           cf_->allocator == Allocator::Vlibc || e.vlibc_block, count.e, whole)};
         if (closure_cover(atoms_of(*cf_), site, env))
         {
             // decision 0055 item 3 (audit S6, S3): the closure of an output atom that an implicit atom can cover is the implicit atom's own closure, and is not given again
             conj = low::bool_lit(true);
         }
-        return {conj, {}};
+        return {conj, count.dep};
     }
 
     // `perm(loc(b, -1).tok) == write && loc(b, -1).tok` as ONE atomic assertion (Silicon reports each conjunct of an asserted `&&` as its own error).
@@ -9081,9 +9260,20 @@ private:
     void block_rows(const E& p, const Type& pt, const std::string& text, BlockMode mode, bool dealloc,
                     const std::function<void(const char*, E, const std::string&)>& add, const std::string& who_needs,
                     bool at_return, Allocator want = Allocator::Platform, const std::string& routine = std::string(),
-                    const ArrRowSink* adda = nullptr)
+                    const ArrRowSink* adda = nullptr, bool loop_site = false)
     {
         const Type& t {*pt.pointee};
+        // Record 0065 item 17: for an array-allocated type, S2 (`free`: the range rows below, in place of `len == 1` and the cell rows, trap T1) and S3 (a call of an uncounted `owns_block`
+        // callee, a return under an uncounted `ensures`, a written site of a loop: `len == 1` is a user row, `permission`, trap 8).  `loop_site`: the rows of a written `owns_block` site
+        // of a loop's entry or back edge
+        const bool arr {array_allocated(t)};
+        if (arr && dealloc && (adda == nullptr || mode != BlockMode::Uninit))
+        {
+            internal_error(
+                SrcLoc {},
+                "the rows of a free of an array-allocated type reached a site that has no sink for them or a block that is not `Uninit` (record 0065 item 17, trap T1)");
+            return;
+        }
         const std::string pl {text.empty() ? std::string("the pointer") : "`" + text + "`"};
         const char* cat {dealloc ? "invalid-free" : "permission"};
         const std::string whole {
@@ -9158,7 +9348,56 @@ private:
             "the liveness cell of a block is at slot -2");
         add(cat, low::bin(low::BinOp::Eq, live_perm(p), low::write_perm()),
             dealloc ? "frees " + pl + " while a pointer to it may still be in use elsewhere" : whole);
-        add("internal", block_lens(p, t), "the lengths of a block");
+        if (arr && !dealloc)
+        {
+            // record 0065 item 17: an uncounted `owns_block` site is ONE object, so a block that may be an array is the user's mistake (`permission`), after the rows above that say the
+            // function holds the block and before the cell rows, so that slot 0's row never speaks first
+            add("permission", block_lens(p, t),
+                loop_site ? "this loop's invariant takes " + pl + " as one object, but it may be an array"
+                : at_return
+                    ? "returns " + pl + ", which may be an array of objects, where its contract promises one object"
+                    : "passes " + pl + ", which may be an array of objects, where one object is owned");
+        }
+        else if (!arr)
+        {
+            add("internal", block_lens(p, t), "the lengths of a block");
+        }
+        if (arr && dealloc)
+        {
+            // record 0065 item 17, traps T1 and T6: the token, offset and liveness rows above stay in their order; then one marked range row per field over every slot of the block
+            // (`invalid-free`: the function does not own all of it), and the range under the flag.  An interior pointer has failed the offset row; the rows bind the pointer to a local
+            // first (the sink), so that the quantifier's trigger is over a variable
+            const std::string sfx {use_cell_type(t)};
+            const std::string part {text.empty() ? pl : "`*" + text + "`"};
+            const std::string owned {"frees " + pl + " without owning all of it: " + part + " is not owned here"};
+            const auto whole_len = [&](const E& q)
+            {
+                return low::dom("len", {block_of(q)});
+            };
+            for (const char* field : {"v_", "d_"})
+            {
+                (*adda)(
+                    cat, p,
+                    [&, field](const E& q)
+                    {
+                        return range_perm(q, low::int_lit("0"), whole_len(q), std::string(field) + sfx);
+                    },
+                    true, owned);
+            }
+            (*adda)(
+                "internal", p,
+                [&](const E& q)
+                {
+                    return block_forall(q, whole_len(q),
+                                        [&](const E& slot)
+                                        {
+                                            return low::implies(cell_flag(slot, t),
+                                                                range_check(cell_value(slot, t), *t.int_type));
+                                        });
+                },
+                false, "the range of the value under its flag");
+            return;
+        }
         for (const Cell& c : block_cells(p, pt, text, true))
         {
             const std::string part {c.text.empty() ? pl : "`" + c.text + "`"};
@@ -14036,7 +14275,7 @@ private:
                 lo = tracked_owner_at(e.c, plain[i].path);
                 values[i] = lo.var != nullptr || lo.global != nullptr
                                 ? global_owner_rows(lo, e.loc, values[i], fx.stmts)
-                                : leaf_value_rule(named[i].text, e.loc, values[i], fx.stmts);
+                                : leaf_value_rule(named[i].text, plain[i].type, e.loc, values[i], fx.stmts);
             }
             write_fields(fx.stmts, t, plain[i].type, values[i]);
             if (lo.var != nullptr || lo.global != nullptr)
@@ -14225,7 +14464,7 @@ private:
             // decision 0054 item 6: a store through a pointer that may be an address-taken owner's cell
             const E recv {low::var(recv_name)};
             // decision 0055 item 4: the value rule of an owning field
-            const E value {owning_leaf_of(e.c) != nullptr ? leaf_value_rule(text, e.loc, stored.e, fx.stmts)
+            const E value {owning_leaf_of(e.c) != nullptr ? leaf_value_rule(text, t, e.loc, stored.e, fx.stmts)
                                                           : stored.e};
             const auto aliases {owner_alias_rows(recv, t, e.loc, value, fx.stmts)};
             write_fields(fx.stmts, recv_name, t, value);
@@ -16864,19 +17103,37 @@ private:
                         ca.dep = join(ca.dep, pre);
                         return E {low::var(snap)};
                     };
-                    for (const Cell& c : block_cells(site, ptr, true))
+                    if (callee.deallocates && array_allocated(block_pointee(site)))
                     {
+                        // Record 0065 item 17 (S4, trap T2): a `free` of an array-allocated type takes every slot of its block, so it is ONE range access, `[offset_of(p), offset_of(p) +
+                        // len(block_of(p)))` (the shape of an array part's atom below), not the one cell at `p`: a read of `p[1]` beside `free(p)` is then unsequenced
                         Acc::Atom k;
                         k.loads = site_through_load;
-                        k.place = place_now(c.recv);
+                        k.place = place_now(ptr);
+                        k.count = low::dom("len", {block_of(k.place)});
                         k.guard = guard_of_site;
                         k.owns = true;
-                        k.field = fkey(c.type);
-                        k.text = c.rel.empty() || base_text.empty()
-                                     ? (base_text.empty() ? std::string() : "*" + base_text)
-                                     : base_text + "->" + c.rel;
+                        k.field = elem_fkey(block_pointee(site));
+                        k.text = base_text.empty() ? std::string() : "*" + base_text;
                         fx.tags.push_back(MemTag {0, k.field, true, true, path_, {}});
                         ca.atoms.push_back(std::move(k));
+                    }
+                    else
+                    {
+                        for (const Cell& c : block_cells(site, ptr, true))
+                        {
+                            Acc::Atom k;
+                            k.loads = site_through_load;
+                            k.place = place_now(c.recv);
+                            k.guard = guard_of_site;
+                            k.owns = true;
+                            k.field = fkey(c.type);
+                            k.text = c.rel.empty() || base_text.empty()
+                                         ? (base_text.empty() ? std::string() : "*" + base_text)
+                                         : base_text + "->" + c.rel;
+                            fx.tags.push_back(MemTag {0, k.field, true, true, path_, {}});
+                            ca.atoms.push_back(std::move(k));
+                        }
                     }
                     // decision 0064 items 11 and 15: an array part of the block is an access to the slots of its range too (its place the first slot, its count the literal N)
                     for (const ArrLeaf& al : block_arrays(ptr, block_ptr_type(site), site.atom->a->c_text))
@@ -22392,6 +22649,8 @@ private:
                 // invariant (decision 0052 item 3)
                 // (audit round 3, S4: a heap place is its object's CELLS; the object view leaves an array member to its structure's own array places: heap storage of a structure
                 // with an array member is rejected (question 292), so a pointer to one points into a local or a global, whose array leaves are their own places)
+                // S7, record 0065 items 17 and 19: a pointer local of an array-allocated type takes the range place over its block (below; an unused one, or one that an owner or a
+                // written site names, is a holder, and its cells' case splits against the place are the holders' own)
                 if (used.count(v.id) == 0U || loop_owner_ids_.count(v.id) != 0U || wsite_vars_.count(v.id) != 0U)
                 {
                     const Type& ht {*v.type.pointee};
@@ -22462,7 +22721,10 @@ private:
                         }
                     }
                 }
-                const bool cell_less {cells.empty() && !harr_leaves.empty()};
+                // record 0065 item 19: the block of an array-allocated type is one range place, [0, len), and not the one cell the pointer designates: the place that is left is the token's
+                // and the liveness cell's (no value)
+                const bool whole_place {!pt.is_struct() && array_allocated(pt)};
+                const bool cell_less {whole_place || (cells.empty() && !harr_leaves.empty())};
                 const Cell cell_less_cell {hb, pt, "*" + v.name, {}, ""};
                 for (size_t ci {0U}; ci < (cell_less ? 1U : cells.size()); ++ci)
                 {
@@ -22555,6 +22817,35 @@ private:
                     places.push_back(std::move(pl));
                 }
                 (void)first_of_var;
+                // Record 0065 item 19 (Part H1): the range place of the block of a pointer local of an array-allocated type.  It is on only where the function holds the block's token at
+                // entry (the token place's snapshot is positive), and apart BY BLOCK from the token place's own guard (every other token place and every carrying owner), so that a pointer into
+                // a stack array, a global or a range parameter keeps today's places and no slot is held twice (S53's F3: a guard by pointer is not enough)
+                if (whole_place)
+                {
+                    const Place& tp {places.back()};
+                    HeapArr ha;
+                    ha.hb = hb;
+                    ha.bound = hb;
+                    ha.ptee = pt;
+                    ha.element = pt;
+                    ha.whole = true;
+                    ha.text = "*" + v.name;
+                    ha.sfx = use_cell_type(pt);
+                    ha.cmp = elem_cell_suffix(pt);
+                    ha.kv = "kav_" + tag + "_0" + suffix_of_loop;
+                    ha.kd = "kad_" + tag + "_0" + suffix_of_loop;
+                    fn_.snapshots.push_back(low::LVar {ha.kv, low::LType::Perm});
+                    fn_.snapshots.push_back(low::LVar {ha.kd, low::LType::Perm});
+                    // (the token place's guard keeps the block apart from every carrying owner's, `owner_bg`, and from every other token place's.)  The token is held where its permission at the
+                    // entry is positive: a ghost taken in `heap_entry_`, before every snapshot, because the guards of the other places name it (below) and they are read at the snapshots
+                    const std::string held {"tk_" + tag + suffix_of_loop};
+                    fn_.snapshots.push_back(low::LVar {held, low::LType::Bool});
+                    assign(heap_entry_, held,
+                           low::bin(low::BinOp::Gt, low::perm_of(tok_slot(hb), "tok"), low::no_perm()));
+                    ha.guard = low::and_(tp.gt, low::var(held));
+                    ha.reach = writes.fields.count(ha.cmp) != 0U;
+                    heap_arrs_.push_back(std::move(ha));
+                }
                 // decision 0064 item 15 (Part D): each array member of scalars of the block is a place of the loop beside its cells
                 if (pt.is_struct())
                 {
@@ -24147,7 +24438,7 @@ private:
             {
                 if (rp.cmp == h.cmp)
                 {
-                    h.guard = low::and_(h.guard, low::not_(range_place_hit(rp, h.bound)));
+                    h.guard = low::and_(h.guard, low::not_(heap_arr_range_hit(h, rp)));
                 }
             }
             for (size_t hj {0U}; hj < hi; ++hj)
@@ -24162,7 +24453,9 @@ private:
             {
                 if (!pl.cell && pl.value && pl.suffix == h.cmp && !(pl.heap && pl.ptee == h.ptee))
                 {
-                    pl.gv = low::and_(pl.gv, low::bin(low::BinOp::Ne, block_of(pl.recv), block_of(h.bound)));
+                    // a whole-block place that is off (no token held) holds nothing, so it must not turn off the place that does hold the cell (a parameter's `owns(*q)` that `r = q` aliases)
+                    const E apart {low::bin(low::BinOp::Ne, block_of(pl.recv), block_of(h.bound))};
+                    pl.gv = low::and_(pl.gv, h.whole ? low::implies(h.guard, apart) : apart);
                 }
             }
         }
@@ -24386,7 +24679,7 @@ private:
             {
                 if (rp.cmp == h.cmp)
                 {
-                    case_split_once(entry, range_place_hit(rp, h.bound));
+                    case_split_once(entry, heap_arr_range_hit(h, rp));
                 }
             }
             for (size_t hj {0U}; hj < hi; ++hj)
@@ -24808,9 +25101,9 @@ private:
         // decision 0064 item 15 (Part D): the permissions of the first slot of each heap array part (S48 (k)'s ghost amounts), each followed by the branch Silicon needs on a symbolic amount
         for (const HeapArr& h : harrs)
         {
-            assign(entry, h.kv, low::perm_of(h.bound, "v_" + h.sfx));
+            assign(entry, h.kv, low::perm_of(heap_arr_first(h), "v_" + h.sfx));
             case_split(entry, low::bin(low::BinOp::Gt, low::var(h.kv), low::no_perm()));
-            assign(entry, h.kd, low::perm_of(h.bound, "d_" + h.sfx));
+            assign(entry, h.kd, low::perm_of(heap_arr_first(h), "d_" + h.sfx));
             case_split(entry, low::bin(low::BinOp::Gt, low::var(h.kd), low::no_perm()));
         }
         // Decision 0059 item 8: the arrays' entry rows, after the scalar snapshots: a marked row per field (an element a callee kept: `permission`), then the liveness snapshot;
@@ -24843,8 +25136,8 @@ private:
         // `permission` at the loop, not a failure of the automatic invariant)
         for (const HeapArr& h : harrs)
         {
-            const E lo {low::dom("offset_of", {h.bound})};
-            const E hi {low::bin(low::BinOp::Add, lo, low::int_lit(std::to_string(h.count)))};
+            const E lo {heap_arr_lo(h)};
+            const E hi {heap_arr_hi(h)};
             low::LStmt ifs;
             ifs.kind = low::LStmt::Kind::If;
             ifs.expr = h.guard;
@@ -24966,8 +25259,8 @@ private:
             using low::BinOp;
             const E kv {low::var(h.kv)};
             const E kd {low::var(h.kd)};
-            const E lo {low::dom("offset_of", {h.bound})};
-            const E hi {low::bin(BinOp::Add, lo, low::int_lit(std::to_string(h.count)))};
+            const E lo {heap_arr_lo(h)};
+            const E hi {heap_arr_hi(h)};
             auto guarded = [&](E e)
             {
                 return low::implies(h.guard, std::move(e));
@@ -25142,9 +25435,11 @@ private:
         const std::vector<Place>* saved_places {inv_places_};
         const std::vector<RangePlace>* saved_ranges {inv_ranges_};
         const std::vector<ArrayPlace>* saved_arrays {inv_arrays_};
+        const std::vector<HeapArr>* saved_harrs {inv_harrs_};
         inv_places_ = &inv_all;
         inv_ranges_ = &ranges;
         inv_arrays_ = &arrays;
+        inv_harrs_ = &harrs;
         // record 0061 item 9: a clause that holds a quantifier is written as one invariant line per top-level conjunct (as `push_clauses` splits a contract clause), so each user
         // quantifier is a line of its own and the quantifiers of a later line's prior are earlier lines; a clause with none is as written
         std::vector<Clause> user_invariants;
@@ -25220,6 +25515,7 @@ private:
         inv_places_ = saved_places;
         inv_ranges_ = saved_ranges;
         inv_arrays_ = saved_arrays;
+        inv_harrs_ = saved_harrs;
         if (!s.measure.empty())
         {
             low::Meta m;
@@ -25367,8 +25663,8 @@ private:
         for (const HeapArr& h : harrs)
         {
             const SrcLoc at {s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : loop_at};
-            const E lo {low::dom("offset_of", {h.bound})};
-            const E hi {low::bin(low::BinOp::Add, lo, low::int_lit(std::to_string(h.count)))};
+            const E lo {heap_arr_lo(h)};
+            const E hi {heap_arr_hi(h)};
             const std::string msg {"an iteration of this loop ends without the permission to `" + h.text +
                                    "` that it began with"};
             low::LStmt ifs;
@@ -25692,7 +25988,33 @@ private:
         std::string kd;
         E guard;
         bool reach {false};
+        // Record 0065 item 19 (Part H1): the range place of a pointer local of an array-allocated type: every slot of the block of `bound`, `[0, len(block_of(bound)))`, in place of the
+        // `count` slots from `bound` (`count` is then unused; `bound` is the pointer variable or its entry value `hb_`)
+        bool whole {false};
     };
+    // The slots a heap array place holds, `[lo, hi)`: from the slot `bound` designates for `count` slots (a part of a structure), or the whole block (item 19)
+    E heap_arr_lo(const HeapArr& h)
+    {
+        return h.whole ? low::int_lit("0") : low::dom("offset_of", {h.bound});
+    }
+    E heap_arr_hi(const HeapArr& h)
+    {
+        return h.whole
+                   ? low::dom("len", {block_of(h.bound)})
+                   : low::bin(low::BinOp::Add, low::dom("offset_of", {h.bound}), low::int_lit(std::to_string(h.count)));
+    }
+    // The cell whose permission is the place's amount at entry (all slots of a held block hold one amount, S48 (k); S53's F1): the first slot
+    E heap_arr_first(const HeapArr& h)
+    {
+        return h.whole ? low::dom("loc", {block_of(h.bound), low::int_lit("0")}) : h.bound;
+    }
+    // Whether the place and the range place `rp` of its field may hold one slot: a part's slot `bound` is one of the range's; a whole block meets the range wherever the range's block is
+    // the place's (the range may cover any slot of it)
+    E heap_arr_range_hit(const HeapArr& h, const RangePlace& rp)
+    {
+        return h.whole ? low::and_(rp.guard, low::bin(low::BinOp::Eq, block_of(rp.base), block_of(h.bound)))
+                       : range_place_hit(rp, h.bound);
+    }
     std::vector<HeapArr> heap_arrs_; // loop_places fills it for the loop being lowered
     // Whether the structure type `st` is, or is held by value at any depth by, the pointee of something that carries a heap block in this program: an `owns_block` site (a typed view of
     // `malloc`/`calloc`, a block site of `free` or of any function's contract), an implicit atom of an `owning` parameter, an `owning` local, global or member.  Before decision 0064 item 15
@@ -27503,7 +27825,7 @@ private:
             block_rows(b.p, b.pt, b.text, b.unflagged ? BlockMode::Uninit : BlockMode::Plain, false, add,
                        back ? "the invariant of this loop needs, at the end of an iteration,"
                             : "the invariant of this loop needs",
-                       false, b.vlibc ? Allocator::Vlibc : Allocator::Platform, std::string(), &adda);
+                       false, b.vlibc ? Allocator::Vlibc : Allocator::Platform, std::string(), &adda, true);
             if (back && !b.epg.empty())
             {
                 // decision 0056 item 6: the site stands where it stood at the entry with the pointer it began with, and the cells the loop does not write hold what they held
@@ -28045,6 +28367,13 @@ private:
     E flag_follows(const LoopOwner& lo, const E& g, const std::vector<Cell>& cells, const Place& pl,
                    const std::vector<Place>& places)
     {
+        // S8, record 0065 item 17 (trap T7): no n-slot block reaches an owner (the value rows and the loop rows report one), so there is no slot to match: for an array-allocated pointee
+        // the conjunct is dropped, which can only add a false alarm
+        if (lo.owner.var->type.is_ptr() && lo.owner.var->type.pointee != nullptr &&
+            array_allocated(*lo.owner.var->type.pointee))
+        {
+            return nullptr;
+        }
         if (!pl.heap || !pl.value || pl.kd.empty())
         {
             return nullptr;
@@ -28156,6 +28485,17 @@ private:
                 out, low::implies(g, whole),
                 meta("permission", at,
                      "owning `" + v.name + "` does not hold the whole allocation it points to " + where));
+            if (lo.full && pointee_of(v.type) != nullptr && array_allocated(*pointee_of(v.type)))
+            {
+                // record 0065 item 17 (S6): the owner's carrier states `len == 1` (`owner_invariants`); an owner reaches an n-slot block only through the alias gap of item 18, and the
+                // loop takes it as one object (`permission`), after the rows above that say the owner holds the block
+                emit_ending_assert(
+                    out,
+                    low::implies(lo.unmentioned ? low::var(held_name(v)) : low::bin(BinOp::Ne, p, low::null_()),
+                                 low::bin(BinOp::Eq, low::dom("len", {block_of(p)}), low::int_lit("1"))),
+                    meta("permission", at,
+                         "this loop's invariant takes `" + v.name + "` as one object, but it may be an array"));
+            }
             if (lo.full)
             {
                 // decision 0064 item 15 (Part D): the array parts of the owner's block, a marked row per field, over the first slot bound to a local, under the owner's guard
@@ -31687,6 +32027,8 @@ private:
     // a vlibc heap program (decision 0050 item 4): some view of vlibc's allocator, an allocation or a deallocation, is
     // in the program
     bool vlibc_heap_ {false};
+    // record 0065 item 17 (M4.5e2 Part H1): the integer types a counted allocation view of the unit allocates in arrays (see `array_allocated`)
+    std::set<const IntType*> counted_alloc_ints_;
     bool heap_ {false};           // a heap program (decision 0047 item 7): a view call or an owns_block site anywhere
     std::deque<Derived> derived_; // decision 0045: the derived keys (a deque: references to entries stay valid)
     std::map<std::tuple<const Function*, int, std::vector<int>>, int> derived_index_;

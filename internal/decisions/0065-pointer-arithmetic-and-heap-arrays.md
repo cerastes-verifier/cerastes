@@ -837,8 +837,9 @@ leaf may be initialized with `&g[k]`, `g + k`, `&s.a[k]` or the decay of a membe
 block for a member array). The byte offset is converted by the element size the front end reports, and an
 offset that is not a multiple of it is rejected.
 
-**16. Heap arrays: the size and the view** (amends 0047 items 2 and 11). *(The `calloc` sentence on structures of at
-most 24 values is open with the owner: question 453 is re-asked in full; Part H1.)*
+**16. Heap arrays: the size and the view** (amends 0047 items 2 and 11). *(Question 453 is moot: the re-plan of 2026-12-04 sent
+`calloc(n, sizeof(T))` with its zero line to M8 (item 1's amendment), so this item's `calloc` sentences are M8's
+design. Built in session 5 only as item 1's amendment narrows it: see "As built (session 5)" at the item's end.)*
 - **Accepted sizes** for a `T *` target (`T` not a character type): a product of exactly two factors, one of
   them the element size (`sizeof(T)`, `sizeof *p`, or a constant equal to it) and the other the count, in
   either order, each encoded through its original expression with every existing check kept; `calloc(n,
@@ -862,9 +863,9 @@ most 24 values is open with the owner: question 453 is re-asked in full; Part H1
 - **Sound because** the model of 0028 item 2 interprets a fresh block of `len` n; the count is the
   mathematical value of the count expression, and a wrapped product was an error before the view was called.
 
-**17. `free` of an array block, and the rows that become reachable** (amends 0047 items 4 and 6). *("Array-allocated
- per type" against one length-generic form for every heap program is open with the owner: question 454 is
- re-asked in full; Part H1.)*
+**17. `free` of an array block, and the rows that become reachable** (amends 0047 items 4 and 6). *(Answered: the owner's answer to
+ question 454 is "Follow recommendation", option 3: decide by measurement. Spike S53 (session 5) timed both forms
+ and the faster is built: see "As built (session 5)" at the item's end.)*
 - **A pointee type is array-allocated in a unit** when the unit holds a counted view call, a `realloc` or
   an aligned form for it, or a counted block site of it, called or not; the test is on the VIR type that
   names the value fields (record 0032: `long` and `long long` share one). For such a type, in that unit, the
@@ -914,6 +915,98 @@ with record 0059 item 8's rows (the marked entry rows, the conjuncts, the back-e
 and liveness carriers of 0047 item 10. **Whether a holder holds one object or an array is not known
 statically, so in a unit where the type is array-allocated every holder of that type takes the
 length-generic place** (item 17's test); elsewhere the one-cell place stays as it is. S53 (e) is its row.
+
+**Decided before the code (session 5, 2026-12-05; Part H1 as item 1's amendment narrows items 16 to 19).** From the
+design notes `internal/pending/m4.5e2/s5/h1-design-il.md` and `h1-design-edg.md`, spike S53 (the "Taken" table) and
+the advisor (the element types; the owner and borrow lines).
+- **The one accepted spelling.** `(T *)malloc(n * sizeof(T))`: the size is the IL product `multiply(count, sizeof(T))`
+  with the `sizeof` on the right, of a type identical to the cast's pointee (typedefs skipped); `T` one of
+  the eight standard integer types `short`, `int`, `long`, `long long` and their unsigned forms (not a
+  character type, `bool`, an enumeration, a floating type, a pointer or a structure); the count any integer
+  expression that is not itself a product (item 16: a count of more than one factor stays rejected) and has no call,
+  assignment, increment or `volatile` read (it is read twice: once by the product's rows and once as the view's
+  argument, so the two reads must give one value; a `volatile` object is refused today where it is declared), an
+  explicit `(size_t)n` included. The product and the count's conversion to `size_t` are encoded through `expr()` with record 0022's rows (a negative `int` count draws
+  `conversion`, an unbounded `size_t` count draws `overflow`), and the call is `(product, view(count))`, so both rows
+  come before the view (trap T9). Every neighbouring spelling is refused at the call's C line with its own text naming
+  its home: a bare variable, `sizeof(T) * n`, `n * sizeof *p`, `n * 4` and other products, `sizeof` of another type, a
+  constant size other than `sizeof(T)` (a literal count: `malloc(2 * sizeof(int))`), a count that is a product, an
+  effect in the count, `calloc`
+  of a count, `vlibc_malloc` of a count (M8); a character element type (M4.6); a pointer element type (M4.8); a
+  structure (M8; M4.8 for the three kinds of item 1's table); any other element type (M8).
+- **The counted view** (item 16, traps T3, T4). VIR: the view's `ensures` is `r == NULL || owns_block(r, n)` where the
+  `OwnsBlock` atom carries the count in `Expr::b` (the VIR printer shows it), an `Int` formal `n` of the view, with
+  `requires 0 <= n` (provable at
+  every call: the argument is the count after its conversion row). `check_program` accepts a counted `OwnsBlock` atom
+  only on the result of a bodiless, trusted, platform (not vlibc) allocation view with `result_init` ref-to-uninit, of a
+  pointer to an element type above, and nowhere else (items 21 and 22 stay M8). The encoder's view cache is keyed by
+  (routine, pointee, counted) and the counted view's reason text says "an array of `T`" (T3); a counted view without
+  its count cannot be built (T4). The lowering writes `len(block_of(res)) == n` and, over `0 <= k < n`, each cell's
+  permissions and the range line under the flag; `Uninit` mode (no flags conjunct). A count of zero gives a block of
+  length zero with a token: freed or leaked like any other.
+- **Array-allocated** (item 17's test) is computed once per unit before any function is lowered: the element types of
+  the unit's counted atoms, keyed by the VIR integer type (record 0032: `long` and `long long` share one). With none,
+  every new branch is dead and the unit's Viper is byte for byte as before.
+- **Form of `free`** (question 454, S53): **per type** (item 17's first form). On 22 existing scalar heap programs,
+  Silicon CPU-seconds (min of 3) were 212.9 per type against 237.1 to 255.6 for three uniform variants (11 to 20 %
+  more; up to 2.2 times on one program), and the uniform loop place as item 19 words it turned three of them into false
+  alarms. The rule fixed before the numbers (uniform only if at least 15 % faster) gives per type.
+- **The rows of an array-allocated type** (item 17 as built): `free`'s token, offset and liveness rows stay, in that
+  order, then one marked range row per field over `[0, len(block_of(p)))` (`invalid-free`, "frees `p` without owning
+  all of it"), in place of `len == 1` and the per-cell rows (trap T1); the deallocation view's `requires` states the
+  cells over the same range. Sequencing registers one range access for such a `free` (trap T2). An offset row stands
+  before every new row that reads a token (trap T6).
+- **`len == 1` becomes a user row everywhere it is stated for an array-allocated type** (item 17, extended: the code
+  states it at more places than item 17 names): a call to an uncounted `owns_block` callee ("passes `p`, which may be
+  an array of objects, where one object is owned", `permission`); a return under an uncounted block `ensures`
+  ("returns `p`, which may be an array of objects, where its contract promises one object", `permission`); the three
+  owner value rows (an owning local, global or `static` local, member: "owning `v` receives the start of an array: an
+  owner holds one object (an owner of an array: M8)", `permission`, after the existing offset-and-token conjunct); a
+  written `owns_block` site's and an owner's loop entry and back edge ("this loop's invariant takes `p` as one object,
+  but it may be an array", `permission`). So an owner never holds an n-slot block, and the `internal` rows of trap 8
+  are unreachable.
+- **Item 18 re-argued for n slots.** The owner value rows refuse an interior pointer (`offset_of == 0`) and now an
+  n-slot block (`len == 1`) on every write path the record lists; the `int **` alias store into an owning member or
+  global still reaches no value row (as built after session 1), and its consumers report it: free's offset row, the
+  uncounted callee's and the return's `len == 1` rows, the loop entry rows, the token-based leak rows. Each consumer
+  has a must-fail test with an n-slot block; one that verifies is a stop. `loop_token_exemption`'s terms stay without
+  an offset conjunct (trap T5). `flag_follows` returns no conjunct for an array-allocated pointee (trap T7: no n-slot
+  block reaches an owner, so "match the slot" has nothing to match; dropping the conjunct can only add a false alarm).
+- **Loops** (item 19): a pointer local (not owning, not address-taken) of an array-allocated element type takes one
+  range place over `[0, len(block_of(bound)))` of the block at its loop-entry value. The place is on only where the
+  function holds that block's token (a pointer into a local array, a global or a range parameter keeps today's places),
+  no slot is ever held by two places (it is disjoint, BY BLOCK, from every other place of the type: one-cell places,
+  range places, array parts and owners; S53's F3: a guard by pointer is not enough), and it carries the AMOUNTS held at
+  entry, not full permission (S53's F1: a holder without the cells' permission must not fail a full-permission entry
+  row). Its rows are those of the array part of a heap place today: entry rows, the invariant's permissions at the
+  entry amounts, flags kept, the range under the flag, values kept where no write reaches, and the back-edge rows.
+- **Owners never hold an array.** `owning(n)` is M8 (items 21, 22), so storing an n-slot block in an owning local,
+  global or member is reported (the `len == 1` user row above); a program that keeps an array in an owner is M8's.
+- **A borrow of the block is no new rule.** Passing `p` to a callee that requires `owns_range(q, n)` is the range rows
+  of record 0060 as for any range: the elements are lent and given back, the token stays with the caller (a callee
+  that keeps them leaves `free` to report "frees `p` without owning all of it"). The plan's "passing the block to a
+  callee" (not built) is the hand-off of the whole block with its token, which the `len == 1` user row reports. A
+  pair pins it: a borrow that verifies and a consume followed by `free` that fails.
+- **Loud first.** Before the size check opens, each site above raises an internal error for an array-allocated type
+  (reachable only from a VIR self-test case); each is replaced by its rows in the same part.
+
+**As built (session 5, H1's first commit).** Built in four steps, each with VIR self-test cases (51 new lowering cases,
+4,162 in all): the counted atom and the checker (its rule is narrower than the paragraph above: the view has exactly
+one parameter, one `ensures` clause and no other permission atom, on which the readers table
+`internal/pending/m4.5e2/s5/ownsblock-readers.md` rests), then every site made loud, then the rows, then the loop place,
+and last the encoder. The loop place's guard is the token place's guard and a token ghost `perm(tok) > none` taken
+at the loop's entry, before any other snapshot; user invariants that read the block (`cerastes_forall(f, p, i)`) frame
+their reads through the place. The encoder peels the generated conversions around a folded `sizeof` (a `long long`
+count wraps it in a second constant), never a written cast. **What the runs showed:** a use of the block after
+`free` is `lifetime` (the liveness row fails first, as for one object); the marked range rows of `free` (trap T1) and
+the range row of sequencing (trap T2) stand behind the liveness rows, so in every C program tried they are the second
+row to fail, not the first, and the self-test's text checks pin their shape; the elements of a block from `malloc`
+have no value, so they are written before they are lent to a callee that takes a range (record 0042's
+`ref_to_uninit` read rule refuses a contract that reads through a marked range). **Proofs:** every existing program's
+Viper and map byte for byte (8,188 files against session 4's final regeneration); no rejection lost or changed
+(`scripts/rejections.py`); the five size pins keep their category and line, with texts naming M8. Spike S53's
+programs, the design notes, the S53 report and audit round H1 (no blocking finding; four should-fix items, taken in the
+next commit) are in `internal/pending/m4.5e2/s5/`.
 
 **20. Heap arrays of structures.** `malloc(n * sizeof(struct S))` and `calloc(n, sizeof(struct S))` for a
 structure whose leaves are scalars and pointers: the block part quantifies each leaf over the slots, with
@@ -1068,7 +1161,7 @@ table goes to the orchestrator and is not built on). The column "Taken" is fille
 | S52 (e) | Expected: the trigger over the root; two arguments over one root need the tie with both offsets (two mutants verify false claims without it; they are kept outside the tree, `internal/pending/m4.5e2/s2/s52/mutants/`) | `s52_e_*.vpr`; `internal/pending/m4.5e2/s2/s52/cx/` |
 | S52 (c) | Expected: a written range atom in an invariant verifies at entry, at the back edge, for an empty range and for a stepped base; five twins fail at marked rows, never at Silicon's own invariant check (with the two rules item 14 now states) | `s52_c_*.vpr`; il-inventory "M4.5e2", "S52 rows (c) and (d)" |
 | S52 (d) | Expected: `inc_all` with `old(…)` under the quantifier in its invariants verifies; the off-by-one twin fails once at `invariant-entry` when the function requires `n >= 1` (two errors without it: the frame row before the loop, then `invariant-entry`) | `s52_d_*.vpr` |
-| S53 (a) to (f) | before H1 | |
+| S53 (a), (b), (d), (e) and question 454 | Expected (session 5): per type is the faster (212.9 CPU-s against 237.1 to 255.6 on 22 existing programs; the uniform place as item 19 words it gives three false alarms); the counted view and the length-generic free verify, each twin fails at one row (double free and `free(p + 1)` at the token and offset rows, a partly owned block at the marked range row, use after free at the permission row); vacuity: 24 of 24 `assert false` reported; sequencing keeps its `unsequenced` row only with the range registration (T2 shown: the first-slot registration verifies a wrong program); a loop through a local and through an owner verifies in about 5 s, the leak and kept twins fail at marked rows. (c) and (f) not run (M8) | `internal/pending/m4.5e2/s5/s53-report.md`; the programs in `build/m4.5e2/s5/s53/hand/` until H1's commit |
 | S54 (a), (b) | before H4 | |
 
 ## Consequences

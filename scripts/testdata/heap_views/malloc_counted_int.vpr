@@ -1,0 +1,14 @@
+// Emitted by cerastes-vir-selftest (M4.5e2 session 5, Part H1, case h1_counted_view_roundtrip) for scripts/test_lint_viper.py: the views of an array-allocated `int`, with the fields of its program.
+field v_int: Int
+field d_int: Bool
+field tok: Bool
+field lv: Bool
+
+// C/C++ function `malloc`
+// cerastes:trusted-contract vlibc: malloc returns NULL or the start of a new allocation of size bytes, its contents indeterminate (C23 7.24.3.6); typed view: an array of `int` of n elements, record 0065 item 16
+method f_malloc__0(p_n__0: Int) returns (res: Ref)
+  requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)
+  requires 0 <= p_n__0
+  ensures (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
+  ensures (!(res == null)) ==> (((((((((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) == 0)) && acc(loc(block_of(res), (-1)).tok)) && loc(block_of(res), (-1)).tok) && (lvloc(block_of(res)) == loc(block_of(res), (-2)))) && acc(lvloc(block_of(res)).lv)) && (len(block_of(res)) == p_n__0)) && (forall k: Int :: { loc(block_of(res), k) } ((0 <= k) && (k < p_n__0)) ==> acc(loc(block_of(res), k).v_int))) && (forall k: Int :: { loc(block_of(res), k) } ((0 <= k) && (k < p_n__0)) ==> acc(loc(block_of(res), k).d_int))) && (forall k: Int :: { loc(block_of(res), k) } ((0 <= k) && (k < p_n__0)) ==> (loc(block_of(res), k).d_int ==> (((-2147483648) <= loc(block_of(res), k).v_int) && (loc(block_of(res), k).v_int <= 2147483647)))))
+  decreases _

@@ -20928,5 +20928,756 @@ class DigitGluedAndDefineTests(unittest.TestCase):
         self.assertIn("record 0067 item 15", out.getvalue())
 
 
+class ArrayViewTests(unittest.TestCase):
+    """Record 0065 items 16 and 17 (Part H1): the two views of an array-allocated integer type, the COUNTED `malloc` view and the whole-block `free` view,
+    are trusted bodyless methods (an assumption: invariant 4) pinned as exactly as the older views.  The fixtures in scripts/testdata/heap_views are the
+    text the lowering emits for an `int`; each mutation changes one thing (a count weakened or dropped, a range widened, a trigger or binder changed, a
+    conjunct dropped, doubled or added, a clause beyond the pinned ones) and must be refused once."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "heap_views"
+    REASON = "is not the trusted typed view of decision 0047"
+    CELL = "loc(block_of(res), k)"
+    FCELL = "loc(block_of(p_ptr__0), k)"
+
+    @staticmethod
+    def under_flag(cell):
+        return f"({cell}.d_int ==> (((-2147483648) <= {cell}.v_int) && ({cell}.v_int <= 2147483647)))"
+
+    def text(self, name):
+        return (self.DATA / f"{name}.vpr").read_text()
+
+    @staticmethod
+    def retype(text, suffix, lo, hi):
+        """The view of the element suffix `suffix` with its range: the range of the count (`p_n__0` is an `int`) stays."""
+        out = []
+        for line in text.split("\n"):
+            if "p_n__0) && (p_n__0 <=" in line and line.lstrip().startswith("requires"):
+                out.append(line)
+            else:
+                out.append(line.replace("_int", "_" + suffix).replace("-2147483648", str(lo)).replace("2147483647", str(hi)))
+        return "\n".join(out)
+
+    @staticmethod
+    def problems(text, has_globals=False, facts=None):
+        src = lv.split_source(text)
+        decls = lv.declarations(src)
+        out = []
+        lv.lint_views(src, decls, lambda n, why: out.append(why), has_globals, facts if facts is not None else [])
+        return out
+
+    def edit(self, name, old, new, count=1):
+        text = self.text(name)
+        self.assertEqual(text.count(old), count, (name, old, text.count(old)))
+        return text.replace(old, new)
+
+    def refused(self, text, fragment=None, **kw):
+        probs = self.problems(text, **kw)
+        self.assertEqual(len(probs), 1, probs)
+        self.assertIn(self.REASON, probs[0])
+        if fragment:
+            self.assertIn(fragment, probs[0])
+
+    def test_the_fixtures_are_clean_and_are_array_views(self):
+        for name in ("malloc_counted_int", "free_array_int"):
+            with self.subTest(name=name):
+                self.assertEqual(self.problems(self.text(name)), [])
+                self.assertIn("typed view: an array of ", self.text(name))
+
+    def test_every_standard_integer_suffix_is_admitted_with_its_own_range(self):
+        for suffix, (lo, hi) in lv.VIEW_INT_RANGES.items():
+            for name in ("malloc_counted_int", "free_array_int"):
+                text = self.retype(self.text(name), suffix, lo, hi)
+                with self.subTest(suffix=suffix, name=name):
+                    if suffix in lv.ARRAY_VIEW_SUFFIXES:
+                        self.assertEqual(self.problems(text), [])
+                    else:
+                        # a character type is M4.6's (record 0065 item 16)
+                        self.refused(text, "is not one of the standard integer types")
+
+    def test_another_element_type_is_refused(self):
+        for suffix in ("bool", "enum_color", "ptr_int"):
+            for name in ("malloc_counted_int", "free_array_int"):
+                text = self.text(name).replace("_int", "_" + suffix)
+                with self.subTest(suffix=suffix, name=name):
+                    self.refused(text)
+
+    def test_the_range_of_another_type_is_refused(self):
+        for name in ("malloc_counted_int", "free_array_int"):
+            for old, new in (("2147483647", "2147483646"), ("-2147483648", "-2147483647"), ("2147483647", "4294967295")):
+                with self.subTest(name=name, old=old, new=new):
+                    lines = self.text(name).split("\n")
+                    cell_lines = [i for i, l in enumerate(lines) if old in l and "loc(" in l]
+                    self.assertEqual(len(cell_lines), 1)
+                    lines[cell_lines[0]] = lines[cell_lines[0]].replace(old, new)
+                    self.refused("\n".join(lines))
+
+    # -- the counted allocation view
+    def test_counted_the_count_is_exactly_len_equals_n(self):
+        eq = "(len(block_of(res)) == p_n__0)"
+        for new in ("(len(block_of(res)) >= p_n__0)", "(len(block_of(res)) <= p_n__0)", "(len(block_of(res)) == 1)", "(len(block_of(res)) == (p_n__0 + 1))",
+                    "(len(block_of(res)) == (p_n__0 - 1))", "(len(block_of(res)) == 0)", "true", "(len(block_of(res)) == len(block_of(res)))"):
+            with self.subTest(new=new):
+                self.refused(self.edit("malloc_counted_int", eq, new), "the block part is not exactly what an array-allocated")
+        self.refused(self.edit("malloc_counted_int", " && " + eq, ""), "the block part")
+
+    def test_counted_the_requires_pins_a_nonnegative_count(self):
+        req = "  requires 0 <= p_n__0\n"
+        for new in ("", "  requires -1 <= p_n__0\n", "  requires 0 < p_n__0\n", "  requires true\n", "  requires 0 <= p_n__0\n  requires 0 <= p_n__0\n"):
+            with self.subTest(new=new):
+                self.refused(self.edit("malloc_counted_int", req, new), "its header, its clauses and `decreases _` are not the emitter's")
+
+    def test_counted_the_count_has_its_own_types_range_before_the_nonnegative_requires(self):
+        rng = "  requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)\n"
+        for new in ("", "  requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483646)\n", "  requires ((-2147483647) <= p_n__0) && (p_n__0 <= 2147483647)\n",
+                    "  requires ((-9223372036854775808) <= p_n__0) && (p_n__0 <= 9223372036854775807)\n", "  requires true\n", rng + rng):
+            with self.subTest(new=new):
+                self.refused(self.edit("malloc_counted_int", rng, new), "its header, its clauses and `decreases _` are not the emitter's")
+        swapped = self.edit("malloc_counted_int", rng + "  requires 0 <= p_n__0\n", "  requires 0 <= p_n__0\n" + rng)
+        self.refused(swapped, "its header, its clauses and `decreases _` are not the emitter's")
+
+    SIZE_T = "  requires (0 <= p_n__0) && (p_n__0 <= 18446744073709551615)\n"
+
+    def test_counted_the_count_may_be_a_size_t(self):
+        # the encoder passes the count as `size_t` (the conversion row before the call): its own range, `0 .. 2^64 - 1`, is the first `requires`; the `int` one stays the VIR cases'
+        rng = "  requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)\n"
+        self.assertEqual([p for p in lv.lint_vpr(self.edit("malloc_counted_int", rng, self.SIZE_T), None, "m.vpr") if "no position map" not in p], [])
+        # the real file (`heap_array_first_slot.c`), with its map
+        real = (self.DATA / "malloc_counted_size_t.vpr").read_text()
+        self.assertIn(self.SIZE_T, real)
+        self.assertEqual(lv.lint_vpr(real, (self.DATA / "malloc_counted_size_t.vpr.map").read_text(), "malloc_counted_size_t.vpr", "malloc_counted_size_t.vpr.map"), [])
+
+    def test_counted_the_size_t_range_is_exact(self):
+        rng = "  requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)\n"
+        for new in ("  requires (0 <= p_n__0) && (p_n__0 <= 18446744073709551614)\n", "  requires (0 <= p_n__0) && (p_n__0 <= 18446744073709551616)\n",
+                    "  requires (1 <= p_n__0) && (p_n__0 <= 18446744073709551615)\n", "  requires ((-1) <= p_n__0) && (p_n__0 <= 18446744073709551615)\n",
+                    "  requires (0 <= p_n__0) && (p_n__0 <= 4294967295)\n", "  requires (0 <= p_n__0) && (p_n__0 <= 9223372036854775807)\n",
+                    "  requires ((-2147483648) <= p_n__0) && (p_n__0 <= 18446744073709551615)\n", "  requires (0 <= p_n__0) && (p_n__0 <= 2147483647)\n",
+                    self.SIZE_T + self.SIZE_T, self.SIZE_T + rng, "  requires (0 <= p_n__0)\n"):
+            with self.subTest(new=new):
+                self.refused(self.edit("malloc_counted_int", rng, new), "its header, its clauses and `decreases _` are not the emitter's")
+        swapped = self.edit("malloc_counted_int", rng + "  requires 0 <= p_n__0\n", "  requires 0 <= p_n__0\n" + self.SIZE_T)
+        self.refused(swapped, "its header, its clauses and `decreases _` are not the emitter's")
+        # the size_t range of a real file with its nonnegative `requires` dropped
+        real = (self.DATA / "malloc_counted_size_t.vpr").read_text()
+        self.assertEqual(real.count("  requires 0 <= p_n__0\n"), 1)
+        self.refused(real.replace("  requires 0 <= p_n__0\n", ""), "its header, its clauses and `decreases _` are not the emitter's")
+
+    def test_counted_the_rows_run_over_exactly_zero_to_n(self):
+        row = lambda f: f"(forall k: Int :: {{ {self.CELL} }} ((0 <= k) && (k < p_n__0)) ==> acc({self.CELL}.{f}))"
+        for f in ("v_int", "d_int"):
+            for old, new in (("(k < p_n__0)", "(k <= p_n__0)"), ("(k < p_n__0)", "(k < (p_n__0 + 1))"), ("(k < p_n__0)", "(k < 1)"), ("(k < p_n__0)", "(k < len(block_of(res)))"),
+                             ("(0 <= k)", "((-1) <= k)"), ("(0 <= k)", "(1 <= k)"), ("(0 <= k)", "(offset_of(res) <= k)"),
+                             (f"{{ {self.CELL} }}", "{ loc(block_of(res), (k + 1)) }"), (f"{{ {self.CELL} }}", "{ loc(block_of(res), 0) }"),
+                             ("forall k: Int", "forall j: Int")):
+                text = self.text("malloc_counted_int").replace(row(f), row(f).replace(old, new))
+                with self.subTest(field=f, old=old, new=new):
+                    self.assertNotEqual(text, self.text("malloc_counted_int"))
+                    self.refused(text)
+
+    def test_counted_a_range_under_the_flag_wider_or_other_is_refused(self):
+        old = "(" + self.under_flag(self.CELL) + ")"
+        text = self.text("malloc_counted_int")
+        self.assertIn(old[1:-1], text)
+        for new in (f"({self.CELL}.d_int ==> ({self.CELL}.v_int <= 2147483647))", f"({self.CELL}.d_int ==> true)", f"(true ==> (((-2147483648) <= {self.CELL}.v_int) && ({self.CELL}.v_int <= 2147483647)))",
+                    f"({self.CELL}.d_int ==> (((-2147483648) <= {self.CELL}.v_int) && ({self.CELL}.v_int <= 2147483647)))  && true"):
+            with self.subTest(new=new):
+                self.refused(text.replace(old[1:-1], new))
+
+    def test_counted_a_conjunct_dropped_doubled_or_added_is_refused(self):
+        text = self.text("malloc_counted_int")
+        terms = ("(offset_of(res) == 0)", "acc(loc(block_of(res), (-1)).tok)", "(lvloc(block_of(res)) == loc(block_of(res), (-2)))", "acc(lvloc(block_of(res)).lv)")
+        for c in terms:
+            with self.subTest(dropped=c):
+                self.assertEqual(text.count(c), 1)
+                self.refused(text.replace(c, "true"))
+            with self.subTest(doubled=c):
+                self.refused(text.replace(c, f"({c} && {c})"))
+        # the token's value `tok` (the conjunct that is not inside the `acc`)
+        value = re.compile(r"(?<=\) && )loc\(block_of\(res\), \(-1\)\)\.tok")
+        self.assertEqual(len(value.findall(text)), 1)
+        self.refused(value.sub("true", text))
+        self.refused(value.sub("false", text))
+        for extra in (" && (res != null)", " && false", " && acc(res.v_int)", " && (len(block_of(res)) == p_n__0)"):
+            with self.subTest(added=extra):
+                self.refused(text.replace(") && (forall k: Int :: { " + self.CELL + " } ((0 <= k) && (k < p_n__0)) ==> acc(" + self.CELL + ".v_int))",
+                                          ")" + extra + " && (forall k: Int :: { " + self.CELL + " } ((0 <= k) && (k < p_n__0)) ==> acc(" + self.CELL + ".v_int))", 1))
+            with self.subTest(appended=extra):
+                self.refused(text.replace("2147483647)))))\n", "2147483647)))" + extra + ")\n", 1))
+
+    def test_counted_a_row_dropped_doubled_reordered_or_given_an_amount_is_refused(self):
+        text = self.text("malloc_counted_int")
+        rows = [f"(forall k: Int :: {{ {self.CELL} }} ((0 <= k) && (k < p_n__0)) ==> {c})" for c in
+                (f"acc({self.CELL}.v_int)", f"acc({self.CELL}.d_int)",
+                 self.under_flag(self.CELL))]
+        for i, r in enumerate(rows):
+            self.assertIn(r, text)
+            with self.subTest(row=i, what="dropped"):
+                self.refused(text.replace(r, "true"))
+            with self.subTest(row=i, what="doubled"):
+                self.refused(text.replace(r, r + " && " + r))
+        swapped = text.replace(rows[0], "@@").replace(rows[1], rows[0]).replace("@@", rows[1])
+        self.assertNotEqual(swapped, text)
+        self.refused(swapped)
+        self.refused(text.replace(f"acc({self.CELL}.v_int))", f"acc({self.CELL}.v_int, 1/2))", 1))
+        self.refused(text.replace(f"acc({self.CELL}.d_int))", f"acc({self.CELL}.d_int, wildcard))", 1))
+
+    def test_counted_the_flag_is_not_granted(self):
+        # a `malloc` view states no flag (the cells are uninitialized: `Uninit` mode); a flag `true` would let a read of an unwritten slot verify
+        text = self.text("malloc_counted_int")
+        row = f"(forall k: Int :: {{ {self.CELL} }} ((0 <= k) && (k < p_n__0)) ==> acc({self.CELL}.d_int))"
+        self.refused(text.replace(row, row + f" && (forall k: Int :: {{ {self.CELL} }} ((0 <= k) && (k < p_n__0)) ==> {self.CELL}.d_int)"))
+
+    def test_counted_the_clauses_around_the_block_part(self):
+        text = self.text("malloc_counted_int")
+        self.refused(text.replace("  decreases _", "  ensures false\n  decreases _"))
+        self.refused(text.replace("  decreases _", "  decreases *"))
+        self.refused(text.replace("  decreases _\n", ""))
+        self.refused(text.replace("ensures (!(res == null)) ==>", "ensures (res == null) ==>"))
+        self.refused(text.replace("ensures (!(res == null)) ==>", "ensures ((!(res == null)) || true) ==>"))
+        self.refused(text.replace("ensures (res == null) || (((res == loc", "ensures true || (((res == loc", 1))
+        self.refused(text.replace("method f_malloc__0(p_n__0: Int) returns (res: Ref)", "method f_malloc__0(p_n__0: Int, q: Int) returns (res: Ref)"))
+        self.refused(text.replace("method f_malloc__0(p_n__0: Int)", "method f_malloc__0(p_m__0: Int)"))
+        self.refused(text.replace("method f_malloc__0(p_n__0: Int)", "method f_malloc__0(p_n__0: Ref)"))
+        self.refused(text.replace("method f_malloc__0(p_n__0: Int) returns (res: Ref)", "method f_malloc__0(p_n__0: Int) returns (res: Ref, r2: Ref)"))
+        self.refused(text.replace("f_malloc__0", "f_malloc_n"), "its name is not `f_malloc__<n>`")
+
+    def test_counted_a_view_with_a_body_or_an_inhale_is_refused(self):
+        text = self.text("malloc_counted_int")
+        self.refused(text.replace("  decreases _", "  decreases _\n{\n  inhale false\n}"), "it has a body")
+        self.refused(text.replace("  decreases _", "  decreases\n{\n}"), "it has a body")
+
+    def test_counted_a_vlibc_view_and_a_program_with_globals_are_refused(self):
+        text = self.text("malloc_counted_int")
+        vtext = text.replace("vlibc: malloc returns", "vlibc: vlibc_malloc returns").replace("f_malloc__0", "f_vlibc_malloc__4")
+        self.refused(vtext, "not built")
+        self.refused(text, "global facts", has_globals=True)
+        # the leading `requires` of a program with globals is the one the older views take: the facts of the program, once
+        facts = "  requires (len(GB_g__0()) == 1) && (lvloc(GB_g__0()) == loc(GB_g__0(), (-2)))\n"
+        with_facts = text.replace("method f_malloc__0(p_n__0: Int) returns (res: Ref)\n", "method f_malloc__0(p_n__0: Int) returns (res: Ref)\n" + facts)
+        self.assertEqual(self.problems(with_facts, True, ["len(GB_g__0())==1", "lvloc(GB_g__0())==loc(GB_g__0(),-2)"]), [])
+        self.refused(with_facts.replace(facts, facts + facts), "", has_globals=True, facts=["len(GB_g__0())==1", "lvloc(GB_g__0())==loc(GB_g__0(),-2)"])
+        self.refused(with_facts.replace("(len(GB_g__0()) == 1) && ", ""), "global facts", has_globals=True, facts=["len(GB_g__0())==1", "lvloc(GB_g__0())==loc(GB_g__0(),-2)"])
+
+    def test_counted_the_tag_decides_which_text_is_pinned(self):
+        # without the `typed view:` tag the same text is a trusted method that the older rule for tagged malloc refuses
+        text = self.text("malloc_counted_int").replace("; typed view: an array of `int` of n elements, record 0065 item 16", "")
+        probs = self.problems(text)
+        self.assertEqual(len(probs), 1, probs)
+        self.assertIn("tagged as vlibc's malloc, calloc or free but not as a typed view", probs[0])
+
+    def test_the_older_one_object_view_is_still_the_older_text(self):
+        # the array family is tried only when the older rule refuses a view of its own family: a one-object view with `len == 1` is read by the older rule
+        text = self.text("malloc_counted_int")
+        self.refused(text.replace("(len(block_of(res)) == p_n__0)", "(len(block_of(res)) == 1)"))
+
+    # -- the whole-block deallocation view
+    def test_free_the_text_has_no_len_and_three_rows_over_the_whole_block(self):
+        text = self.text("free_array_int")
+        row = lambda c: f"(forall k: Int :: {{ {self.FCELL} }} ((0 <= k) && (k < len(block_of(p_ptr__0)))) ==> {c})"
+        rows = [row(f"acc({self.FCELL}.v_int)"), row(f"acc({self.FCELL}.d_int)"),
+                row(self.under_flag(self.FCELL))]
+        for i, r in enumerate(rows):
+            self.assertIn(r, text)
+            with self.subTest(row=i, what="dropped"):
+                self.refused(text.replace(r, "true"))
+            with self.subTest(row=i, what="doubled"):
+                self.refused(text.replace(r, r + " && " + r))
+        swapped = text.replace(rows[0], "@@").replace(rows[1], rows[0]).replace("@@", rows[1])
+        self.assertNotEqual(swapped, text)
+        self.refused(swapped)
+
+    def test_free_a_length_fact_or_a_narrower_or_wider_range_is_refused(self):
+        text = self.text("free_array_int")
+        lens_at = " && acc(lvloc(block_of(p_ptr__0)).lv)"
+        self.assertEqual(text.count(lens_at), 1)
+        for extra in (" && (len(block_of(p_ptr__0)) == 1)", " && (len(block_of(p_ptr__0)) >= 1)", " && (len(block_of(p_ptr__0)) == 2)"):
+            with self.subTest(extra=extra):
+                self.refused(text.replace(lens_at, lens_at + extra))
+        for f in ("v_int", "d_int"):
+            row = f"(forall k: Int :: {{ {self.FCELL} }} ((0 <= k) && (k < len(block_of(p_ptr__0)))) ==> acc({self.FCELL}.{f}))"
+            for old, new in (("(k < len(block_of(p_ptr__0)))", "(k < (len(block_of(p_ptr__0)) - 1))"), ("(k < len(block_of(p_ptr__0)))", "(k < 1)"),
+                             ("(k < len(block_of(p_ptr__0)))", "(k <= len(block_of(p_ptr__0)))"), ("(k < len(block_of(p_ptr__0)))", "(k < (offset_of(p_ptr__0) + 1))"),
+                             ("(0 <= k)", "(1 <= k)"), ("(0 <= k)", "((-1) <= k)"), ("(0 <= k)", "(offset_of(p_ptr__0) <= k)"),
+                             (f"{{ {self.FCELL} }}", "{ loc(block_of(p_ptr__0), (k + 1)) }"), ("forall k: Int", "forall j: Int")):
+                mutated = text.replace(row, row.replace(old, new))
+                with self.subTest(field=f, old=old, new=new):
+                    self.assertNotEqual(mutated, text)
+                    self.refused(mutated)
+
+    def test_free_the_amount_the_guard_and_the_clauses_around(self):
+        text = self.text("free_array_int")
+        self.refused(text.replace(f"acc({self.FCELL}.v_int))", f"acc({self.FCELL}.v_int, 1/2))", 1))
+        self.refused(text.replace("requires (!(p_ptr__0 == null)) ==>", "requires (p_ptr__0 == null) ==>"))
+        self.refused(text.replace("requires (!(p_ptr__0 == null)) ==>", "requires true ==>"))
+        self.refused(text.replace("  decreases _", "  ensures acc(p_ptr__0.v_int)\n  decreases _"))
+        self.refused(text.replace("  decreases _", "  requires true\n  decreases _"))
+        self.refused(text.replace("  decreases _", "  decreases *"))
+        self.refused(text.replace("  decreases _", "  decreases _\n{\n  inhale false\n}"), "it has a body")
+        # the offset conjunct and the token stay
+        for c in (" && (offset_of(p_ptr__0) == 0)", " && acc(loc(block_of(p_ptr__0), (-1)).tok)", " && loc(block_of(p_ptr__0), (-1)).tok"):
+            with self.subTest(dropped=c):
+                self.refused(text.replace(c, ""))
+
+    def test_free_a_vlibc_view_and_a_program_with_globals_are_refused(self):
+        text = self.text("free_array_int")
+        self.refused(text.replace("vlibc: free ends", "vlibc: vlibc_free ends").replace("f_free__1", "f_vlibc_free__5"), "not built")
+        self.refused(text, "global facts", has_globals=True)
+        facts = "  requires (len(GB_g__0()) == 1) && (lvloc(GB_g__0()) == loc(GB_g__0(), (-2)))\n"
+        with_facts = text.replace("method f_free__1(p_ptr__0: Ref)\n", "method f_free__1(p_ptr__0: Ref)\n" + facts)
+        self.assertEqual(self.problems(with_facts, True, ["len(GB_g__0())==1", "lvloc(GB_g__0())==loc(GB_g__0(),-2)"]), [])
+        self.refused(with_facts.replace("(len(GB_g__0()) == 1) && ", ""), "global facts", has_globals=True, facts=["len(GB_g__0())==1", "lvloc(GB_g__0())==loc(GB_g__0(),-2)"])
+
+
+class WholeBlockRowTests(unittest.TestCase):
+    """Record 0065 item 17 (Part H1): the rows `free` of an array-allocated block asserts over `[0, len(block_of(x)))`, `x` the call-row temporary bound from the
+    variable `free` is given, in the lowering's text: `if (!(Y == null)) { x := Y }`, two marked rows (`acc(.v_T)`, `acc(.d_T)`: an assertion of permission whose
+    map entry carries `insufficient.permission`) and the pure row for the type's range under the flag.  The fixture `array_rows.vpr` is the lowering's text for
+    `p = malloc(n * sizeof(int)); ...; free(p)`; each twin changes one thing and the row must be refused (the lint has no position map for the fixture, which
+    is the only problem a clean one has)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "heap_views"
+    NOMAP = "no position map"
+    ROWS = "forall k: Int :: { loc(block_of(t__3), k) } ((0 <= k) && (k < len(block_of(t__3)))) ==> "
+
+    def text(self):
+        return (self.DATA / "array_rows.vpr").read_text()
+
+    def problems(self, text):
+        return [p for p in lv.lint_vpr(text, None, "array_rows.vpr") if self.NOMAP not in p]
+
+    def first_free_rows(self, text):
+        lines = text.split("\n")
+        start = next(i for i, l in enumerate(lines) if l.strip() == "t__3 := v_p__1") - 1
+        return lines, start
+
+    def test_the_emitted_text_is_clean(self):
+        self.assertEqual(self.problems(self.text()), [])
+        # with its position map (the marked rows' entries carry `insufficient.permission`)
+        self.assertEqual(lv.lint_vpr(self.text(), (self.DATA / "array_rows.vpr.map").read_text(), "array_rows.vpr", "array_rows.vpr.map"), [])
+        self.assertIn(self.ROWS, self.text())
+
+    def refused_once(self, text, fragment):
+        probs = self.problems(text)
+        self.assertEqual(len(probs), 1, probs)
+        self.assertIn(fragment, probs[0])
+
+    def test_the_marked_row_runs_over_exactly_the_whole_block(self):
+        text = self.text()
+        # the first marked row of the first free (t__3): the bound and the lower limit
+        row0 = "assert " + self.ROWS + "acc(loc(block_of(t__3), k).v_int)"
+        self.assertEqual(text.count(row0), 1)
+        for old, new in (("(k < len(block_of(t__3)))", "(k < (len(block_of(t__3)) - 1))"), ("(k < len(block_of(t__3)))", "(k < 1)"),
+                         ("(k < len(block_of(t__3)))", "(k <= len(block_of(t__3)))"), ("(0 <= k)", "(1 <= k)"), ("(0 <= k)", "((-1) <= k)")):
+            # (a lower limit `offset_of(t__3)` is the older range rows' own start: a `free` of a pointer at offset 0, which its offset row demands, is the same row)
+            with self.subTest(old=old, new=new):
+                self.refused_once(text.replace(row0, row0.replace(old, new)), "a marked row over the whole block of a pointer")
+
+    def test_the_marked_row_has_no_amount_and_one_field(self):
+        text = self.text()
+        row0 = "assert " + self.ROWS + "acc(loc(block_of(t__3), k).v_int)"
+        for new in (row0[:-1] + ", 1/2)", row0[:-1] + ", wildcard)", row0.replace("v_int", "v_long"), row0.replace(".v_int)", ".v_int) && acc(loc(block_of(t__3), k).d_int)")):
+            with self.subTest(new=new):
+                probs = self.problems(text.replace(row0, new))
+                self.assertTrue(probs, new)
+                self.assertTrue(any("over the whole block" in p or "a quantified `assert`" in p for p in probs), probs)
+
+    def test_the_temporary_is_a_copy_of_the_pointer_under_its_own_test(self):
+        text = self.text()
+        bind = "      t__3 := v_p__1\n"
+        self.assertEqual(text.count(bind), 1)
+        for new in ("      t__3 := loc(block_of(v_p__1), 0)\n", "      t__3 := v_p__1\n      t__3 := v_p__1\n", "      t__3 := (v_p__1)\n"):
+            with self.subTest(new=new):
+                probs = self.problems(text.replace(bind, new))
+                self.assertTrue(probs, new)
+        # the binding without the test: a row over the block of a possibly null pointer
+        lines = text.split("\n")
+        i = lines.index(bind.rstrip("\n"))
+        self.assertTrue(lines[i - 1].strip().startswith("if (!(v_p__1 == null))"))
+        for new_if in ("  if (true) {", "  if (v_p__1 == null) {", "  if (!(v_p__1 != null)) {"):
+            mutated = lines[:i - 1] + [new_if] + lines[i:]
+            with self.subTest(guard=new_if):
+                probs = self.problems("\n".join(mutated))
+                self.assertTrue(any("does not stand under `if (!(v_p__1 == null))`" in p for p in probs), probs)
+
+    def test_the_marked_row_stands_under_the_test_that_binds_the_temporary(self):
+        text = self.text()
+        lines = text.split("\n")
+        i = next(n for n, l in enumerate(lines) if l.strip().startswith("assert " + self.ROWS + "acc(loc(block_of(t__3), k).v_int)"))
+        self.assertTrue(lines[i - 1].strip().startswith("if (!(v_p__1 == null))"))
+        mutated = lines[:i - 1] + ["  if (true) {"] + lines[i:]
+        probs = self.problems("\n".join(mutated))
+        self.assertTrue(any("stands outside the `if" in p for p in probs), probs)
+
+    def test_the_pure_row_is_guarded_and_states_the_range_of_its_type(self):
+        text = self.text()
+        pure = next(l for l in text.split("\n") if "d_int ==> " in l and "t__5" in l and l.strip().startswith("assert (!(v_p__1 == null)) ==> (forall"))
+        self.assertEqual(self.problems(text), [])
+        for old, new, fragment in (("(!(v_p__1 == null)) ==>", "(!(v_p__2 == null)) ==>", "guarded by exactly"), ("(!(v_p__1 == null)) ==>", "true ==>", "guarded by exactly"),
+                                   ("2147483647", "2147483646", "the range under the flag"), ("-2147483648", "-2147483647", "the range under the flag"),
+                                   ("(0 <= k)", "((-1) <= k)", "the range of a row over"), ("(k < len(block_of(t__5)))", "(k < len(block_of(t__5)) - 1)", "the range of a row over"),
+                                   (".d_int ==>", ".d_long ==>", "has no array view")):
+            mutated = pure.replace(old, new, 1)
+            if old == "(0 <= k)" or old.startswith("(k <"):
+                mutated = pure.replace(old, new)
+            with self.subTest(old=old, new=new):
+                self.assertNotEqual(mutated, pure)
+                probs = self.problems(text.replace(pure, mutated))
+                self.assertTrue(probs, (old, new))
+
+    def test_a_row_over_the_whole_block_is_an_assert_only(self):
+        text = self.text()
+        row0 = "      assert " + self.ROWS + "acc(loc(block_of(t__3), k).v_int)"
+        # (a loop's `invariant` over a whole block is item 8's conjunct, whose rule is the loop place's: step C)
+        for kw in ("exhale", "requires", "ensures"):
+            with self.subTest(kw=kw):
+                probs = self.problems(text.replace(row0, row0.replace("assert", kw)))
+                self.assertTrue(probs, kw)
+
+    def test_a_whole_block_row_needs_an_array_view_of_its_type(self):
+        text = self.text()
+        # remove both array views (the counted `malloc` and the `free`): no view states the suffix, so no row over a whole block may name it
+        a = text.index("// C/C++ function `malloc`")
+        b = text.index("// C/C++ function `f`")
+        mutated = text[:a] + text[b:]
+        probs = [p for p in self.problems(mutated) if "has no array view in the unit" in p]
+        self.assertTrue(probs)
+
+    def test_the_range_rows_of_a_borrow_stay_as_they_were(self):
+        # `take(p)` of record 0060 (`owns_range(p, 2)`) over a copy of a pointer: its rows start at `offset_of(t)`, and a `free` rule must not read them
+        text = (self.DATA / "array_borrow.vpr").read_text()
+        self.assertIn("t__1 := v_p__1", text)
+        self.assertEqual(lv.lint_vpr(text, (self.DATA / "array_borrow.vpr.map").read_text(), "array_borrow.vpr", "array_borrow.vpr.map"), [])
+
+    def test_the_argument_of_free_is_any_pointer_expression(self):
+        # `free(&p[1])`: the temporaries are bound to the argument expression, under `if (!(<it> == null))`; the call fails at the offset row (the file's expect)
+        text = (self.DATA / "array_rows_expr.vpr").read_text()
+        self.assertIn("t__1 := loc(block_of(v_p__1), offset_of(v_p__1) + 1)", text)
+        self.assertEqual(lv.lint_vpr(text, (self.DATA / "array_rows_expr.vpr.map").read_text(), "array_rows_expr.vpr", "array_rows_expr.vpr.map"), [])
+        # the binding under another test than the argument's own null test
+        old = "if (!(loc(block_of(v_p__1), offset_of(v_p__1) + 1) == null)) {\n      t__1 :="
+        self.assertEqual(text.count(old), 1)
+        probs = self.problems(text.replace(old, "if (!(v_p__1 == null)) {\n      t__1 :="))
+        self.assertTrue(any("does not stand under `if (!(loc(block_of(v_p__1), offset_of(v_p__1) + 1) == null))`" in p for p in probs), probs)
+        # an argument that reads the heap is not an expression the rows may name
+        probs = self.problems(text.replace("t__1 := loc(block_of(v_p__1), offset_of(v_p__1) + 1)", "t__1 := v_p__1.v_ptr_int"))
+        self.assertTrue(probs)
+
+    def test_an_inhale_beside_the_rows_is_the_lexical_gate_not_this_rule(self):
+        text = self.text()
+        mutated = text.replace("      t__3 := v_p__1\n", "      t__3 := v_p__1\n      inhale acc(loc(block_of(t__3), 0).v_int)\n", 1)
+        probs = self.problems(mutated)
+        self.assertTrue(any("inhale" in p for p in probs), probs)
+
+
+class LoopPlaceTests(unittest.TestCase):
+    """Record 0065 item 19 (Part H1, step C): the loop place of a pointer local over the whole block `[0, len(block_of(B)))`.  The fixtures are the lowering's text (self-test
+    cases `h1c_fill_loop`, `h1c_fill_read_quantified`, `h1c_copy_from_range_param_past`, `h1c_owner_unmentioned_beside_range_place`, `h1c_two_blocks`, each with its map).
+    Each twin changes ONE thing in a clean fixture and the lint must refuse it.  The invariants are the G rules (assumed at every iteration's start: the guard
+    `GT && tk`, the entry amounts, the four conjunct kinds, the loop's own label), the entry and back-edge rows are the R rows."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "heap_views"
+    P = "v_p__1"
+    GUARD = "((v_p__1 != null) && tk_h1__0)"
+    CELL = "loc(block_of(v_p__1), k)"
+    RANGE = "((0 <= k) && (k < len(block_of(v_p__1))))"
+    ACC_V = "forall k: Int :: { loc(block_of(v_p__1), k) } " + RANGE + " ==> acc(loc(block_of(v_p__1), k).v_int, kav_h1_0__0)"
+    ACC_D = "forall k: Int :: { loc(block_of(v_p__1), k) } " + RANGE + " ==> acc(loc(block_of(v_p__1), k).d_int, kad_h1_0__0)"
+    INV_V = "      invariant " + GUARD + " ==> (" + ACC_V + ")"
+    ENTRY_V = "assert " + ACC_V
+    NOMAP = "no position map"
+
+    def text(self, name="loop_place_fill"):
+        return (self.DATA / f"{name}.vpr").read_text()
+
+    def lint(self, text, name="loop_place_fill", with_map=True):
+        return lv.lint_vpr(text, (self.DATA / f"{name}.vpr.map").read_text() if with_map else None, f"{name}.vpr", f"{name}.vpr.map")
+
+    def problems(self, text, name="loop_place_fill"):
+        return [p for p in self.lint(text, name, with_map=False) if self.NOMAP not in p]
+
+    def swap(self, text, old, new, count=1):
+        self.assertEqual(text.count(old), count, old)
+        return text.replace(old, new)
+
+    def refused(self, text, fragment=None, name="loop_place_fill"):
+        probs = self.problems(text, name)
+        self.assertTrue(probs, "the lint accepted the mutated loop place")
+        if fragment is not None:
+            self.assertTrue(any(fragment in p for p in probs), probs)
+
+    def line_of(self, text, start):
+        return next(l for l in text.split("\n") if l.strip().startswith(start))
+
+    def test_the_emitted_loop_places_are_clean(self):
+        for name in ("loop_place_fill", "loop_place_read", "loop_place_range_param", "loop_place_owner_ad", "loop_place_two_blocks"):
+            with self.subTest(name=name):
+                self.assertEqual(self.lint(self.text(name), name), [])
+        text = self.text()
+        self.assertIn(self.INV_V, text)
+        self.assertIn(self.ENTRY_V, text)
+
+    # --- G: the bounds of each conjunct ---
+    def test_a_conjunct_runs_over_exactly_the_whole_block(self):
+        text = self.text()
+        inv = self.INV_V
+        for old, new in ((RANGE_HI := "(k < len(block_of(v_p__1)))", "(k <= len(block_of(v_p__1)))"), (RANGE_HI, "(k < (len(block_of(v_p__1)) + 1))"),
+                         (RANGE_HI, "(k < (len(block_of(v_p__1)) - 1))"), (RANGE_HI, "(k < 1)"), (RANGE_HI, "(k < offset_of(v_p__1))"),
+                         ("(0 <= k)", "(1 <= k)"), ("(0 <= k)", "((-1) <= k)"), ("(0 <= k)", "(offset_of(v_p__1) <= k)")):
+            with self.subTest(old=old, new=new):
+                self.refused(text.replace(inv, inv.replace(old, new)))
+
+    def test_every_kind_of_conjunct_is_pinned_to_the_whole_block(self):
+        text = self.text()
+        for start in ("invariant ((v_p__1 != null) && tk_h1__0) ==> (forall k: Int :: { loc(block_of(v_p__1), k) } ((((0 <= k) && (k < len(block_of(v_p__1)))) && (kad_h1_0__0 > none)) && old[",
+                      "invariant ((v_p__1 != null) && tk_h1__0) ==> (forall k: Int :: { loc(block_of(v_p__1), k) } (((((0 <= k)",
+                      "invariant ((v_p__1 != null) && tk_h1__0) ==> (forall k: Int :: { loc(block_of(v_p__1), k) } (((0 <= k) && (k < len(block_of(v_p__1)))) && ((kav_h1_0__0 > none) && (kav_h1_0__0 < write)))"):
+            line = self.line_of(text, start)
+            for old, new in (("(k < len(block_of(v_p__1)))", "(k <= len(block_of(v_p__1)))"), ("(k < len(block_of(v_p__1)))", "(k < 1)"), ("(0 <= k)", "(1 <= k)")):
+                with self.subTest(start=start[-40:], new=new):
+                    self.assertIn(old, line)
+                    self.refused(text.replace(line, line.replace(old, new)))
+
+    # --- G: the guard `GT && tk` ---
+    def test_the_guard_is_the_token_guard_and_the_token_ghost(self):
+        text = self.text()
+        inv = self.INV_V
+        g = self.GUARD
+        for new, fragment in (("(v_p__1 != null)", "guard of a loop place"), ("tk_h1__0", "guard of a loop place"), ("((v_p__1 != null) || tk_h1__0)", "guard"),
+                              ("((v_p__1 != null) && tk_h1__1)", "token ghost"), ("((v_p__1 != null) && kl_h1__0)", "token ghost"),
+                              ("(((v_p__1 != null) && tk_h1__0) && (v_n__0 > 0))", "neither `block_of(X) != block_of"),
+                              ("(((v_p__1 != null) && tk_h1__0) && (block_of(v_n__0) != block_of(v_i__2)))", "neither `block_of(X) != block_of"),
+                              ("((tk_h1__0 && (v_p__1 != null)))", "guard of a loop place"), ("true", "guard"), ("(v_p__1 == null)", "guard")):
+            with self.subTest(new=new):
+                self.refused(text.replace(inv, inv.replace(g, new, 1)), fragment)
+
+    def test_a_loop_place_invariant_has_a_guard(self):
+        text = self.text()
+        inv = self.INV_V
+        self.refused(text.replace(inv, "      invariant " + self.ACC_V))
+        self.refused(text.replace(inv, "      invariant (" + self.ACC_V + ")"))
+
+    def test_the_guard_of_a_place_extends_the_token_guard_of_its_loop(self):
+        text = self.text("loop_place_two_blocks")
+        # the second loop's place of `q`: the token invariant's guard names the disjointness from `p`; a guard without it is weaker (two places could hold one block)
+        weak = "((((v_q__2 != null) && (block_of(v_q__2) != block_of(v_p__1))) && tk_h2__1) && (block_of(v_q__2) != block_of(v_p__1)))"
+        lines = [l for l in text.split("\n") if l.strip().startswith("invariant " + weak)]
+        self.assertEqual(len(lines), 5, lines)
+        for l in lines[:1]:
+            for new in ("((v_q__2 != null) && tk_h2__1)", "(((v_q__2 != null) && tk_h2__1) && (block_of(v_q__2) != block_of(v_p__1)))"):
+                with self.subTest(new=new):
+                    self.refused(text.replace(l, l.replace(weak, new)), "guard of a loop place", "loop_place_two_blocks")
+        # a strengthening disjointness term over the place's own pointer is accepted (the emitted text repeats one); one over other pointers is not
+        # (every line that carries the guard: the five invariants and the two `if` blocks of the rows)
+        self.assertEqual(self.problems(text.replace(weak, "(" + weak + " && (block_of(v_q__2) != block_of(v_p__1)))"), "loop_place_two_blocks"), [])
+        self.refused(text.replace(weak, "(" + weak + " && (block_of(v_p__1) != block_of(v_i__3)))"), "neither", "loop_place_two_blocks")
+
+    def test_the_ghosts_of_another_pointers_place_are_not_this_ones(self):
+        text = self.text("loop_place_two_blocks")
+        line = next(l for l in text.split("\n") if l.strip().startswith("invariant") and "tk_h2__1" in l and "acc(loc(block_of(v_q__2), k).v_int, kav_h2_0__1)" in l)
+        # `q`'s place under `p`'s token ghost, `q`'s value permission at `p`'s entry amount, its flag permission at the amount of its own value
+        for old, new in (("tk_h2__1", "tk_h1__1"), ("kav_h2_0__1", "kav_h1_0__1"), ("kav_h2_0__1", "kad_h2_0__1")):
+            with self.subTest(old=old, new=new):
+                self.refused(text.replace(line, line.replace(old, new)), None, "loop_place_two_blocks")
+
+    def test_the_guard_may_add_only_disjointness_of_the_place(self):
+        text = self.text("loop_place_range_param")
+        line = next(l for l in text.split("\n") if l.strip().startswith("invariant (((v_p__2 != null) && tk_h2__0) && (!(block_of(p_a__0) == block_of(v_p__2)))) ==> (forall k: Int :: { loc(block_of(v_p__2), k) } ((0 <= k)"))
+        self.assertEqual(self.problems(text, "loop_place_range_param"), [])
+        for new in ("(!(block_of(p_a__0) == block_of(v_n__1)))", "(block_of(p_a__0) == block_of(v_p__2))", "(!(block_of(p_a__0) != block_of(v_p__2)))"):
+            with self.subTest(new=new):
+                self.refused(text.replace(line, line.replace("(!(block_of(p_a__0) == block_of(v_p__2)))", new, 1)), name="loop_place_range_param")
+
+    def test_the_owner_ad_ghost_stays_in_the_token_guard_only(self):
+        text = self.text("loop_place_owner_ad")
+        self.assertEqual(self.problems(text, "loop_place_owner_ad"), [])
+        line = next(l for l in text.split("\n") if l.strip().startswith("invariant (((v_q__3 != null) && (!ad_h3_v_v__2__0)) && tk_h3__0) ==> (forall k: Int :: { loc(block_of(v_q__3), k) } ((0 <= k)"))
+        # dropping the ad conjunct from the place's guard: weaker than the token invariant's guard
+        self.refused(text.replace(line, line.replace("(((v_q__3 != null) && (!ad_h3_v_v__2__0)) && tk_h3__0)", "((v_q__3 != null) && tk_h3__0)")), "guard of a loop place", "loop_place_owner_ad")
+        self.refused(text.replace(line, line.replace("(!ad_h3_v_v__2__0)", "ad_h3_v_v__2__0")), "guard of a loop place", "loop_place_owner_ad")
+
+    # --- G: the amounts ---
+    def test_the_permission_is_at_the_entry_amount_never_the_whole(self):
+        text = self.text()
+        inv = self.INV_V
+        for new in ("acc(loc(block_of(v_p__1), k).v_int)", "acc(loc(block_of(v_p__1), k).v_int, write)", "acc(loc(block_of(v_p__1), k).v_int, 1/2)",
+                    "acc(loc(block_of(v_p__1), k).v_int, wildcard)", "acc(loc(block_of(v_p__1), k).v_int, kad_h1_0__0)", "acc(loc(block_of(v_p__1), k).v_int, kl_h1__0)",
+                    "acc(loc(block_of(v_p__1), k).v_int, kav_h1_0__0 + kav_h1_0__0)", "acc(loc(block_of(v_p__1), k).d_int, kav_h1_0__0)",
+                    "acc(loc(block_of(v_p__1), k).v_int, kav_h1_0__0) && acc(loc(block_of(v_p__1), k).d_int, kad_h1_0__0)"):
+            with self.subTest(new=new):
+                self.refused(text.replace(inv, inv.replace("acc(loc(block_of(v_p__1), k).v_int, kav_h1_0__0)", new)))
+
+    def test_the_amount_is_the_snapshot_of_the_first_slot_at_the_entry(self):
+        text = self.text()
+        snap = "      kav_h1_0__0 := perm(loc(block_of(v_p__1), 0).v_int)"
+        text = text.replace("    kav_h1_0__0 := perm(", "      kav_h1_0__0 := perm(") if snap not in text else text
+        snap = "    kav_h1_0__0 := perm(loc(block_of(v_p__1), 0).v_int)"
+        self.assertEqual(text.count(snap), 1)
+        for new, fragment in (("    kav_h1_0__0 := perm(loc(block_of(v_p__1), 1).v_int)", "not the entry amount"),
+                              ("    kav_h1_0__0 := perm(loc(block_of(v_p__1), 0).d_int)", "not the entry amount"),
+                              ("    kav_h1_0__0 := perm(loc(block_of(v_p__1), (-1)).tok)", "not the entry amount"),
+                              ("    kav_h1_0__0 := perm(loc(block_of(v_q__9), 0).v_int)", "not the entry amount"),
+                              ("    kav_h1_0__0 := perm(loc(block_of(v_p__1), k).v_int)", "not the entry amount"),
+                              ("    kav_h1_0__0 := write", "not the entry amount"),
+                              ("    kav_h1_0__0 := perm(lvloc(block_of(v_p__1)).lv)", "not the entry amount"),
+                              (snap + "\n" + snap, "not the entry amount")):
+            with self.subTest(new=new):
+                self.refused(text.replace(snap, new), fragment)
+
+    def test_the_amount_is_taken_before_the_loop(self):
+        text = self.text()
+        snap = "    kav_h1_0__0 := perm(loc(block_of(v_p__1), 0).v_int)\n"
+        self.assertEqual(text.count(snap), 1)
+        moved = text.replace(snap, "").replace("    label lh_0\n", "    label lh_0\n", 1)
+        # after the `while`'s body: the amount of the loop is assigned at or after it (and inside the loop's body it is a havoc'd local)
+        body_end = moved.index("      if (!((v_p__1 != null) ==> (!(perm(lvloc(block_of(v_p__1)).lv) < kl_h1__0)))) {")
+        self.refused(moved[:body_end] + "      " + snap.strip() + "\n" + moved[body_end:], "at or after the `while`")
+        after = moved.replace("    assert (!(v_p__1 == null)) ==> ((v_p__1 == null)", snap + "    assert (!(v_p__1 == null)) ==> ((v_p__1 == null)", 1)
+        self.assertNotEqual(after, moved)
+        self.refused(after, "at or after the `while`")
+
+    def test_the_token_ghost_is_one_snapshot_of_the_token_before_the_loop(self):
+        text = self.text()
+        snap = "    tk_h1__0 := perm(loc(block_of(v_p__1), (-1)).tok) > none"
+        self.assertEqual(text.count(snap), 1)
+        for new in ("    tk_h1__0 := perm(loc(block_of(v_p__1), (-1)).tok) >= none", "    tk_h1__0 := perm(loc(block_of(v_p__1), (-1)).tok) > write",
+                    "    tk_h1__0 := true", "    tk_h1__0 := perm(loc(block_of(v_p__1), 0).v_int) > none", "    tk_h1__0 := perm(lvloc(block_of(v_p__1)).lv) > none",
+                    "    tk_h1__0 := perm(loc(block_of(v_q__9), (-1)).tok) > none", "    tk_h1__0 := perm(loc(block_of(v_p__1), (-1)).tok) > none\n" + snap,
+                    "    tk_h1__0 := perm(loc(block_of(v_p__1), (-1)).tok) > none\n    tk_h1__0 := true"):
+            with self.subTest(new=new):
+                self.refused(text.replace(snap, new), "not a token ghost")
+        # a variable that is never assigned is a free `Bool` in Viper: the invariant would then say something about no snapshot
+        self.refused(text.replace(snap + "\n", ""), "not a token ghost")
+        # assigned inside the loop whose invariant names it: the loop head havocs it
+        end = "      if (!((v_p__1 != null) ==> (!(perm(lvloc(block_of(v_p__1)).lv) < kl_h1__0)))) {"
+        self.assertEqual(text.count(end), 1)
+        self.refused(text.replace(snap + "\n", "").replace(end, snap.replace("    tk", "      tk") + "\n" + end), "at or after the `while`")
+
+    # --- G: the four kinds, the labels ---
+    def test_the_flags_the_range_and_the_values_have_one_shape_each(self):
+        text = self.text()
+        flags = self.line_of(text, "invariant ((v_p__1 != null) && tk_h1__0) ==> (forall k: Int :: { loc(block_of(v_p__1), k) } ((((0 <= k) && (k < len(block_of(v_p__1)))) && (kad_h1_0__0 > none)) && old[")
+        rng = self.line_of(text, "invariant ((v_p__1 != null) && tk_h1__0) ==> (forall k: Int :: { loc(block_of(v_p__1), k) } (((((0 <= k)")
+        vals = self.line_of(text, "invariant ((v_p__1 != null) && tk_h1__0) ==> (forall k: Int :: { loc(block_of(v_p__1), k) } (((0 <= k) && (k < len(block_of(v_p__1)))) && ((kav_h1_0__0 > none) && (kav_h1_0__0 < write)))")
+        for line, old, new in (
+                (flags, "(kad_h1_0__0 > none)", "(kav_h1_0__0 > none)"), (flags, "(kad_h1_0__0 > none)", "(kad_h1_0__0 >= none)"), (flags, "(kad_h1_0__0 > none)", "true"),
+                (flags, ") ==> loc(block_of(v_p__1), k).d_int)", ") ==> true)"), (flags, "old[lh_0](loc(block_of(v_p__1), k).d_int)", "loc(block_of(v_p__1), k).d_int"),
+                (flags, "old[lh_0](loc(block_of(v_p__1), k).d_int)", "old[lh_0](loc(block_of(v_p__1), (k + 1)).d_int)"),
+                (flags, "old[lh_0]", "old[lh_7]"), (flags, "old[lh_0]", "old[l_end]"),
+                (rng, "(kav_h1_0__0 > none)", "(kad_h1_0__0 > none)"), (rng, "(kav_h1_0__0 > none)", "true"), (rng, "&& loc(block_of(v_p__1), k).d_int)", "&& true)"),
+                (rng, "2147483647", "2147483646"), (rng, "(-2147483648)", "(-2147483647)"), (rng, "(-2147483648) <= ", "(-2147483648) < "),
+                (vals, "(kav_h1_0__0 > none)", "(kad_h1_0__0 > none)"), (vals, "(kav_h1_0__0 < write)", "(kav_h1_0__0 <= write)"), (vals, "(kav_h1_0__0 < write)", "(kav_h1_0__0 < none)"),
+                (vals, "(kav_h1_0__0 > none)", "(kav_h1_0__0 >= none)"), (vals, "old[lh_0]", "old[lh_7]"), (vals, "old[lh_0]", "old[l_end]"),
+                (vals, "== old[lh_0](loc(block_of(v_p__1), k).v_int)", "== loc(block_of(v_p__1), k).v_int"), (vals, "== old[lh_0](loc(block_of(v_p__1), k).v_int)", "== 0"),
+                (vals, "== old[lh_0](loc(block_of(v_p__1), k).v_int)", "== old[lh_0](loc(block_of(v_p__1), (k + 1)).v_int)")):
+            with self.subTest(old=old, new=new):
+                self.assertIn(old, line)
+                self.refused(text.replace(line, line.replace(old, new, 1)))
+
+    def test_the_trigger_and_the_binder_of_a_conjunct_are_the_block_cell(self):
+        text = self.text()
+        inv = self.INV_V
+        for old, new in (("{ loc(block_of(v_p__1), k) }", "{ loc(block_of(v_p__1), (k + 1)) }"), ("{ loc(block_of(v_p__1), k) }", "{ loc(block_of(v_p__1), 0) }"),
+                         ("forall k: Int", "forall j: Int")):
+            with self.subTest(old=old):
+                self.refused(text.replace(inv, inv.replace(old, new)))
+
+    def test_the_label_of_a_conjunct_is_its_own_loops(self):
+        text = self.text("loop_place_two_blocks")
+        flags = [l for l in text.split("\n") if "old[lh_1](loc(block_of(v_p__1), k).d_int)" in l]
+        self.assertEqual(len(flags), 1, flags)
+        # the second loop's conjunct reading the first loop's label: an earlier state, not this loop's entry
+        self.refused(text.replace(flags[0], flags[0].replace("old[lh_1]", "old[lh_0]")), "label other than the loop's own", "loop_place_two_blocks")
+        # a label that no `label` defines
+        self.refused(text.replace(flags[0], flags[0].replace("old[lh_1]", "old[lh_9]")), "old[lh_9]", "loop_place_two_blocks")
+
+    def test_a_fifth_conjunct_is_refused(self):
+        text = self.text()
+        inv = self.INV_V
+        for body in ("(" + self.RANGE + " ==> loc(block_of(v_p__1), k).v_int == 0)", "(" + self.RANGE + " ==> loc(block_of(v_p__1), k).d_int)",
+                     "(" + self.RANGE + " ==> true)", "((" + self.RANGE + " && (kav_h1_0__0 > none)) ==> loc(block_of(v_p__1), k).v_int == 0)",
+                     "((" + self.RANGE + " && (k > 0)) ==> acc(loc(block_of(v_p__1), k).v_int, kav_h1_0__0))",
+                     "(" + self.RANGE + " ==> acc(loc(block_of(v_p__1), k).v_int, kav_h1_0__0) && acc(loc(block_of(v_p__1), k).d_int, kad_h1_0__0))"):
+            with self.subTest(body=body):
+                added = inv + "\n      invariant " + self.GUARD + " ==> (forall k: Int :: { loc(block_of(v_p__1), k) } " + body
+                self.refused(text.replace(inv, added))
+
+    def test_an_inhale_beside_the_place_is_refused(self):
+        text = self.text()
+        probs = self.problems(self.swap(text, "    label lh_0\n", "    inhale (v_p__1 != null) ==> (" + self.ACC_V + ")\n    label lh_0\n"))
+        self.assertTrue(any("inhale" in p for p in probs), probs)
+
+    def test_the_place_needs_an_array_view_of_its_type(self):
+        text = self.text()
+        a = text.index("// C/C++ function `malloc`")
+        b = text.index("// C/C++ function `f`")
+        probs = self.problems(text[:a] + text[b:])
+        self.assertTrue(any("has no array view in the unit" in p for p in probs), probs)  # the rows (R)
+        self.assertTrue(any("the field suffix `int` has no array view in the unit" in p for p in probs), probs)  # the conjuncts (G)
+
+    # --- R: the entry and back-edge rows ---
+    def test_the_entry_row_is_the_whole_block_at_the_entry_amount(self):
+        text = self.text()
+        row = self.ENTRY_V
+        self.assertEqual(text.count(row), 2)  # the entry row and the back-edge row, in two different `if` blocks
+        for new in (row.replace("(k < len(block_of(v_p__1)))", "(k <= len(block_of(v_p__1)))"), row.replace("(0 <= k)", "(1 <= k)"),
+                    row.replace(", kav_h1_0__0)", ")"), row.replace(", kav_h1_0__0)", ", write)"), row.replace(", kav_h1_0__0)", ", kad_h1_0__0)"),
+                    row.replace(".v_int, kav_h1_0__0)", ".d_int, kav_h1_0__0)"), row.replace(", kav_h1_0__0)", ", 1/2)"), row.replace(", kav_h1_0__0)", ", wildcard)")):
+            with self.subTest(new=new):
+                first = text.index(row)
+                self.refused(text[:first] + new + text[first + len(row):])
+                last = text.rindex(row)
+                self.refused(text[:last] + new + text[last + len(row):])
+
+    def test_the_rows_stand_under_exactly_the_guard_of_the_invariants(self):
+        text = self.text()
+        ifg = "      if " + self.GUARD + " {\n"
+        ifg0 = "    if " + self.GUARD + " {\n"
+        count = text.count("if " + self.GUARD + " {\n")
+        self.assertEqual(count, 2, count)
+        for new in ("if (v_p__1 != null) {", "if (tk_h1__0) {", "if (true) {", "if (((v_p__1 != null) && tk_h1__0) || (v_n__0 > 0)) {", "if ((v_p__1 != null) && tk_h1__1) {",
+                    "if (((v_p__1 != null) && tk_h1__0) && (v_n__0 > 0)) {"):
+            with self.subTest(new=new):
+                self.refused(text.replace("if " + self.GUARD + " {\n", new + "\n", 1))
+                i = text.rindex("if " + self.GUARD + " {\n")
+                self.refused(text[:i] + new + "\n" + text[i + len("if " + self.GUARD + " {\n"):])
+
+    def test_a_row_outside_every_if_is_refused(self):
+        text = self.text()
+        i = text.index("    if " + self.GUARD + " {\n")
+        j = text.index("    }\n", i)
+        block = text[i:j + len("    }\n")]
+        lines = block.split("\n")
+        flat = "\n".join(lines[1:-2]) + "\n"
+        self.refused(text.replace(block, flat), "no invariant of the loop")
+
+    def test_a_row_of_a_loop_place_is_a_marked_row_of_the_map(self):
+        text = self.text()
+        mp = (self.DATA / "loop_place_fill.vpr.map").read_text()
+        self.assertEqual(lv.lint_vpr(text, mp, "loop_place_fill.vpr", "loop_place_fill.vpr.map"), [])
+        lines = mp.split("\n")
+        i = next(n for n, l in enumerate(lines) if l.startswith("86\t"))
+        lines[i] = lines[i].replace("assert.failed[insufficient.permission]", "assert.failed", 1)
+        probs = lv.lint_vpr(text, "\n".join(lines), "loop_place_fill.vpr", "loop_place_fill.vpr.map")
+        self.assertTrue(any("marked range row" in p for p in probs), probs)
+
+    def test_a_loop_place_of_a_read_loop_keeps_its_values_without_the_write_bound(self):
+        text = self.text("loop_place_read")
+        self.assertEqual(self.problems(text, "loop_place_read"), [])
+        line = next(l for l in text.split("\n") if l.strip().startswith("invariant ((v_p__1 != null) && tk_h1__1) ==> (forall k: Int :: { loc(block_of(v_p__1), k) } (((0 <= k) && (k < len(block_of(v_p__1)))) && (kav_h1_0__1 > none)) ==> (loc(block_of(v_p__1), k).v_int == old["))
+        for old, new in (("(kav_h1_0__1 > none)", "(kad_h1_0__1 > none)"), ("(kav_h1_0__1 > none)", "(kav_h1_0__1 >= none)"), ("(kav_h1_0__1 > none)", "true"),
+                         ("old[lh_1]", "old[lh_8]"), ("old[lh_1]", "old[lh_0]"), ("(k < len(block_of(v_p__1)))", "(k < 1)")):
+            with self.subTest(old=old, new=new):
+                self.assertIn(old, line)
+                self.refused(text.replace(line, line.replace(old, new, 1)), None, "loop_place_read")
+
+    def test_the_free_rows_stay_the_free_rules(self):
+        # a call's rows over the whole block carry no amount: a row of `free` at an entry amount is not a free row, and no loop invariant states it
+        text = (self.DATA / "array_rows.vpr").read_text()
+        row0 = "assert " + WholeBlockRowTests.ROWS + "acc(loc(block_of(t__3), k).v_int)"
+        self.assertEqual(text.count(row0), 1)
+        probs = [p for p in lv.lint_vpr(text.replace(row0, row0[:-1] + ", kav_h1_0__0)"), None, "array_rows.vpr") if self.NOMAP not in p]
+        self.assertTrue(any("a marked row over the whole block of a pointer" in p and "no amount" in p for p in probs), probs)
+
+
 if __name__ == "__main__":
     unittest.main()

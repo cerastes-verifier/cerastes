@@ -2178,8 +2178,75 @@ private:
     // An atom names a pointer parameter or the result; at most one per operand per clause list; none beside an `owns`/`reads`/`live` of the same
     // root; an `ensures` atom on a parameter needs one in the `requires` on the same parameter (it borrows and returns); none on the result in a
     // `requires` (an `Expr::Kind::Result` is not allowed there).  `result_init` and `deallocates` need the atoms they stand for.
+    // Record 0065 items 16 and 21 (M4.5e2 Part H1, step A): where a COUNTED `owns_block` atom (an `OwnsBlock` atom whose `b` is set) may stand.  Only the `Result` of an `ensures` of a
+    // bodiless, trusted, platform allocation view of a pointer to one of the eight integer types, `ref_to_uninit` on the result, with exactly one parameter (the count, an integer
+    // `Formal`) and exactly one `ensures` clause that holds that one block atom and no other.  Everything else is M8 (`owns_block(p, n)` of a user function, items 21 and 22) or
+    // a later milestone; the lowering's readers of a block site rest on this shape (build/m4.5e2/s5/ownsblock-readers.md)
+    void counted_block_rule(const Function& f, const std::vector<AtomSite>& sites,
+                            const std::vector<AtomSite>& block_sites, const AtomSite& s)
+    {
+        const Expr& a {*s.atom};
+        const char* why {nullptr};
+        const Type* pointee {a.a != nullptr && a.a->type.is_ptr() ? a.a->type.pointee : nullptr};
+        if (!s.in_ensures)
+        {
+            why = "stands in a `requires`";
+        }
+        else if (a.a == nullptr || a.a->kind != Expr::Kind::Result)
+        {
+            why = "names something other than the result";
+        }
+        else if (f.body != nullptr || f.trusted_reason.empty() || f.pure)
+        {
+            why = "is in a function that is not a bodiless, trusted view";
+        }
+        else if (f.allocator != Allocator::Platform)
+        {
+            why = "is in a view of vlibc's allocator (a counted vlibc view is M8)";
+        }
+        else if (f.result_init != InitMarker::RefToUninit)
+        {
+            why = "is in a view whose result is not `ref_to_uninit` (a counted `calloc` is M8)";
+        }
+        else if (f.deallocates || f.noreturn || !f.ret.is_ptr())
+        {
+            why = "is in a function that is not an allocation view";
+        }
+        else if (f.params.size() != 1U || !f.params[0U].type.is_int())
+        {
+            why = "is in a view that does not take exactly one integer parameter (the count)";
+        }
+        else if (f.ensures_.size() != 1U || !sites.empty() || block_sites.size() != 1U)
+        {
+            why = "is not the one `ensures` clause and the one permission atom of its view";
+        }
+        else if (a.b->kind != Expr::Kind::Formal || a.b->index != 0 || !a.b->type.is_int())
+        {
+            why = "has a count that is not the view's integer parameter";
+        }
+        else if (pointee == nullptr || !pointee->is_int() || pointee->int_type == nullptr ||
+                 pointee->int_type->is_enum ||
+                 !(pointee->int_type->bits == 16 || pointee->int_type->bits == 32 || pointee->int_type->bits == 64))
+        {
+            why =
+                "is of a pointer to something other than `short`, `int`, `long`, `long long` or their unsigned forms (a character, `bool`, an enumeration, a floating type, a pointer: M4.6, M4.8; a structure: M8)";
+        }
+        if (why != nullptr)
+        {
+            err(a.loc.known() ? a.loc : f.loc,
+                std::string("a counted `owns_block` atom ") + why + " (record 0065 items 16, 21)");
+        }
+    }
+
     void block_atoms(const Function& f, const std::vector<AtomSite>& sites, const std::vector<AtomSite>& block_sites)
     {
+        for (const AtomSite& s : block_sites)
+        {
+            if (s.atom->b != nullptr)
+            {
+                counted_block_rule(f, sites, block_sites, s);
+            }
+        }
         // A block site's place is that of the pointer it names (decision 0054 item 2: `owns_block(*pp)` is (pp, [load], []), the place of `owns(**pp)`):
         // duplicates, "beside" and partners compare the whole place, not the root.  A place expr() refuses is keyless here.
         auto operand_place = [](const AtomSite& s)
@@ -4539,6 +4606,21 @@ private:
                     {
                         err(e.loc,
                             "an `owns_block` atom with a ghost amount or marked implicit (decision 0047 item 4)");
+                    }
+                    if (e.b != nullptr)
+                    {
+                        // Record 0065 items 16 and 21 (M4.5e2 Part H1): `owns_block(p, n)` carries its count in `b`.  Where the atom may stand is `counted_block_rule`'s (per function,
+                        // from `block_atoms`); here only that it is in an `ensures` and that the count is a well-formed expression
+                        if (ctx != Ctx::Ensures || in_invariant_)
+                        {
+                            err(e.loc,
+                                "a counted `owns_block` atom outside the `ensures` of an allocation view (record 0065 items 16, 21: `owns_block(p, n)` of a user function is M8)");
+                            break;
+                        }
+                        if (!sub(e.b))
+                        {
+                            break;
+                        }
                     }
                     if (e.a == nullptr || !sub(e.a))
                     {

@@ -85,7 +85,8 @@ text says. The messages in the output blocks are copied from a run.
 . xref:tutorial/heap.adoc[The heap]: `malloc`, `free`, leaks and owning locals.
 . xref:tutorial/arrays.adoc[Arrays and quantifiers]: local arrays, ranges in
   contracts, facts about every element with `cerastes_forall`, the exact sum of an
-  array with a recursive pure function, and a pointer that walks an array.
+  array with a recursive pure function, a pointer that walks an array, a loop that
+  changes every element in place, and an array on the heap.
 
 Predicates over linked structures and pass:[C++] templates are
 not supported yet; each gets its chapter in the version that supports it. Until

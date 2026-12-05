@@ -53,6 +53,29 @@ Function* heap_alloc_view(Kit& k, const char* name, Type pointee, bool zeroed, A
     return f;
 }
 
+// Record 0065 item 16 (M4.5e2 Part H1): malloc's COUNTED view for `n` objects of the integer type `pointee`: `Ptr(T) name(int n) requires(0 <= n) ensures(r == NULL || owns_block(r, n))`, trusted,
+// bodiless, `result_init` `RefToUninit` (the encoder's `heap_view` of a counted call).  `requires_n` false leaves the `requires` out (the lowering reads none of it).
+Function* heap_alloc_counted_view(Kit& k, const char* name, Type pointee, bool requires_n = true)
+{
+    const Type pt {k.ptr(pointee)};
+    Function* f {k.fn(name, pt, {{"n", k.i32}})};
+    // the reason text is the Viper lint's pinned text of the counted view (scripts/testdata/heap_views/malloc_counted_int.vpr; the encoder builds the same)
+    k.trusted(
+        f,
+        std::string("vlibc: ") + name +
+            " returns NULL or the start of a new allocation of size bytes, its contents indeterminate (C23 7.24.3.6); typed view: an array of `" +
+            pointee.str() + "` of n elements, record 0065 item 16");
+    f->result_init = InitMarker::RefToUninit;
+    const Expr* n {k.b.text(k.F(f, 0), "n")};
+    if (requires_n)
+    {
+        k.req(f, k.le(k.num(k.i32, "0"), n));
+    }
+    k.ens(f, k.lor(k.eq(k.R(f), k.nul(pt)), k.b.counted_block_atom(k.R(f), k.b.text(k.F(f, 0), "n"), k.at())));
+    k.done(f);
+    return f;
+}
+
 // free's view for a pointer to `pointee`: `void free(T *ptr) requires(ptr == NULL || owns_block(ptr))`, `deallocates`, the parameter `ref_to_uninit`.
 Function* heap_free_view(Kit& k, Type pointee, Allocator al = Allocator::Platform)
 {
@@ -67,6 +90,17 @@ Function* heap_free_view(Kit& k, Type pointee, Allocator al = Allocator::Platfor
                    k.b.atom(AtomKind::OwnsBlock, k.b.text(k.F(f, 0), "ptr"), -1, k.at())));
     f->deallocates = true;
     k.done(f);
+    return f;
+}
+
+// free's view for a pointer to `pointee` in a unit whose counted view allocates arrays of it (record 0065 item 17, form 1): the same view as `heap_free_view`, its reason text the lint's
+// pinned text of the length-generic view (the lowering reads the pointee, not the text; the text is what `lint_viper.py` pins)
+Function* heap_free_array_view(Kit& k, Type pointee)
+{
+    Function* f {heap_free_view(k, pointee)};
+    f->trusted_reason =
+        "vlibc: free ends the allocation ptr is the start of; free(NULL) does nothing (C23 7.24.3.3); typed view: an array of `" +
+        pointee.str() + "`, length-generic, record 0065 item 17";
     return f;
 }
 
