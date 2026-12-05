@@ -6,10 +6,11 @@ what the workflow, the setup scripts and the test runner need.
 
   ci_profile.py check                       validate the file (the harness self-test runs it too)
   ci_profile.py list                        every profile: name, platform, runner, cadence
-  ci_profile.py get NAME FIELD              one field of a profile (scripts/ci.sh, scripts/ci-linux.sh)
+  ci_profile.py get NAME FIELD              one field of a profile (scripts/ci.sh, scripts/ci-linux.sh,
+                                            scripts/ci-mingw64.sh)
   ci_profile.py matrix --event E [--select S]
-                                            the two job matrices, as GitHub step outputs
-                                            (`macos=[...]`, `linux=[...]`)
+                                            the three job matrices, as GitHub step outputs
+                                            (`macos=[...]`, `linux=[...]`, `windows=[...]`)
   ci_profile.py exclusions NAME             the profile's exclusions, one JSON object per line
 
 The selection (item 4): a pull request or a push runs the `every` profiles; the schedule runs `every`
@@ -37,12 +38,15 @@ RUNNERS = {
     "macos-26": ("macos", 26),
     "ubuntu-26.04": ("linux", "26.04"),
     "ubuntu-24.04": ("linux", "24.04"),
+    "windows-2025": ("windows", 26100),
 }
 COMMON = {"name": str, "platform": str, "runner": str, "cadence": str, "jobs": int, "clang_major": int,
           "gcc_major": int, "build": str}
 FIELDS = {
     "macos": dict(COMMON, macos_major=int, clt_major=int, sdk_major=int),
     "linux": dict(COMMON, ubuntu_version=str, glibc=str),
+    # no compiler fields: stage 1 of decision 0068 builds nothing and runs no test
+    "windows": {"name": str, "platform": str, "runner": str, "cadence": str, "jobs": int, "windows_build": int},
 }
 OPTIONAL = {"exclusions": list}
 # The oldest compilers whose native-ok canary passes: GCC 13 has no -std=c23; clang 18 is the first
@@ -109,35 +113,41 @@ def problems_of(data, root=None):
         if found:
             continue
         runner = RUNNERS.get(p["runner"])
+        os_field = {"macos": "macos_major", "linux": "ubuntu_version", "windows": "windows_build"}[platform]
+        os_name = {"macos": "macOS", "linux": "Ubuntu", "windows": "Windows build"}[platform]
         if runner is None:
             problems.append(f"{where}: `runner` must be one of {sorted(RUNNERS)}")
         elif runner[0] != platform:
             problems.append(f"{where}: the runner {p['runner']} is a {runner[0]} runner")
-        elif runner[1] != p["macos_major" if platform == "macos" else "ubuntu_version"]:
-            problems.append(f"{where}: the runner {p['runner']} has "
-                            f"{'macOS' if platform == 'macos' else 'Ubuntu'} {runner[1]}")
+        elif runner[1] != p[os_field]:
+            problems.append(f"{where}: the runner {p['runner']} has {os_name} {runner[1]}")
         if p["cadence"] not in CADENCES:
             problems.append(f"{where}: `cadence` must be one of {list(CADENCES)}")
         if not 1 <= p["jobs"] <= 64:
             problems.append(f"{where}: `jobs` must be between 1 and 64")
-        if p["build"] not in BUILDS:
-            problems.append(f"{where}: `build` must be one of {list(BUILDS)}")
-        elif p["build"] == "gcc" and platform != "linux":
-            problems.append(f"{where}: a GCC build is Linux only (decision 0053 item 12)")
-        if p["gcc_major"] < MIN_GCC:
-            problems.append(f"{where}: GCC {p['gcc_major']} has no -std=c23 (at least {MIN_GCC})")
-        if p["clang_major"] < MIN_CLANG[platform]:
-            problems.append(f"{where}: clang {p['clang_major']} is older than {MIN_CLANG[platform]}")
+        if platform != "windows":
+            if p["build"] not in BUILDS:
+                problems.append(f"{where}: `build` must be one of {list(BUILDS)}")
+            elif p["build"] == "gcc" and platform != "linux":
+                problems.append(f"{where}: a GCC build is Linux only (decision 0053 item 12)")
+            if p["gcc_major"] < MIN_GCC:
+                problems.append(f"{where}: GCC {p['gcc_major']} has no -std=c23 (at least {MIN_GCC})")
+            if p["clang_major"] < MIN_CLANG[platform]:
+                problems.append(f"{where}: clang {p['clang_major']} is older than {MIN_CLANG[platform]}")
         if platform == "macos":
             for key in ("macos_major", "clt_major", "sdk_major"):
                 if not 1 <= p[key] <= 99:
                     problems.append(f"{where}: `{key}` must be a major version")
-        else:
+        elif platform == "linux":
             if not re.fullmatch(r"[0-9]{2}\.(04|10)", p["ubuntu_version"]):
                 problems.append(f"{where}: `ubuntu_version` must be an Ubuntu release such as 26.04")
             if not re.fullmatch(r"2\.[0-9]{2}", p["glibc"]):
                 problems.append(f"{where}: `glibc` must be a version such as 2.43")
+        elif not 10000 <= p["windows_build"] <= 99999:
+            problems.append(f"{where}: `windows_build` must be a Windows build number such as 26100")
         exclusions = p.get("exclusions", [])
+        if exclusions and platform == "windows":
+            problems.append(f"{where}: a Windows profile runs no test (decision 0068 item 4)")
         if exclusions and p["cadence"] == "every":
             problems.append(f"{where}: a reference (`every`) profile carries no exclusions (decision 0053 item 7)")
         keys = set()
@@ -207,7 +217,7 @@ def select(profiles, event, chosen=""):
 
 
 def matrices(profiles, names):
-    out = {"macos": [], "linux": []}
+    out = {"macos": [], "linux": [], "windows": []}
     for n in names:
         p = profiles[n]
         out[p["platform"]].append({"profile": n, "runner": p["runner"], "jobs": p["jobs"]})
@@ -248,6 +258,7 @@ def main(argv):
             m = matrices(profiles, select(profiles, event, chosen))
             print(f"macos={json.dumps(m['macos'], separators=(',', ':'))}")
             print(f"linux={json.dumps(m['linux'], separators=(',', ':'))}")
+            print(f"windows={json.dumps(m['windows'], separators=(',', ':'))}")
             return 0
         print(__doc__.strip(), file=sys.stderr)
         return 1

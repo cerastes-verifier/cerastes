@@ -4584,6 +4584,61 @@ CI_LINUX_SH_SPEC = {"pinned": CI_LINUX_SH_PINNED, "constants": CI_LINUX_SH_CONST
                     "substitutions": CI_SH_SUBSTITUTIONS + (r"uname -m", r"pkg_version [a-z0-9][a-z0-9.+-]*"),
                     "tools": CI_SH_TOOLS + ("shellcheck",)}
 # END CI_LINUX_SH
+
+# scripts/ci-mingw64.sh (decision 0068 stage 1), pinned the same way: MSYS2's MINGW64 on x86-64 (MSYSTEM_EXPECTED, ARCH),
+# the Windows build from the profile.  It builds nothing, so it never runs bootstrap.
+# BEGIN CI_MINGW64_SH
+CI_MINGW64_SH_PINNED = (
+    # the shell
+    'set -euo pipefail',
+    'ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"',
+    'cd "$ROOT"',
+    # the constants that are not the profile's
+    'MSYSTEM_EXPECTED=MINGW64',
+    'ARCH=x86_64',
+    # the functions
+    'step() { printf \'\\n==== %s\\n\' "$*"; }',
+    'want() { printf \'ci-mingw64.sh: %s\\n\' "$*" >&2; exit 1; }',
+    'ver() {',
+    'local tool="$1"',
+    'shift',
+    'if command -v "$tool" >/dev/null; then',
+    'printf \'%-8s %s\\n\' "$tool" "$("$tool" "$@" 2>&1 | sed -n 1p)"',
+    'else',
+    'fi',
+    '}',
+    # the profile: read from scripts/ci_toolchains.toml, never written here (decisions 0053 and 0068)
+    '[[ $# -eq 1 ]] || want "usage: scripts/ci-mingw64.sh <profile>, a Windows profile of scripts/ci_toolchains.toml"',
+    'PROFILE="$1"',
+    '[[ "${CERASTES_CI_PROFILE:-$PROFILE}" == "$PROFILE" ]] || want "CERASTES_CI_PROFILE is $CERASTES_CI_PROFILE, but the profile given is $PROFILE"',
+    'PLATFORM="$(python3 -I scripts/ci_profile.py get "$PROFILE" platform)" || want "no profile $PROFILE (python3 -I scripts/ci_profile.py list)"',
+    '[[ "$PLATFORM" == windows ]] || want "$PROFILE is a $PLATFORM profile; scripts/ci-mingw64.sh checks Windows runners"',
+    'WINDOWS_BUILD="$(python3 -I scripts/ci_profile.py get "$PROFILE" windows_build)" || want "the profile $PROFILE has no windows_build"',
+    # the machine
+    '[[ "${MSYSTEM:-}" == "$MSYSTEM_EXPECTED" ]] || want "MSYSTEM is \'${MSYSTEM:-}\', expected $MSYSTEM_EXPECTED"',
+    '[[ "$(uname -s)" == "MINGW64_NT-10.0-$WINDOWS_BUILD" ]] || want "the system is $(uname -s), expected MINGW64_NT-10.0-$WINDOWS_BUILD"',
+    '[[ "$(uname -m)" == "$ARCH" ]] || want "the machine is $(uname -m), expected $ARCH"',
+    # the environment
+    'for var in CC CXX CFLAGS CXXFLAGS CPPFLAGS LDFLAGS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH PYTHONPATH PYTHONHOME CERASTES_EDG_SRC CERASTES_CLANG_MAJOR CERASTES_GCC_MAJOR CERASTES_BUILD_COMPILER; do',
+    '[[ -z "${!var+set}" ]] || want "$var is set; the build must not depend on it (decisions 0016, 0053, 0068)"',
+    'done',
+    # the tools, the paths and the scripts
+    'python3 -I -c \'import sys; raise SystemExit(sys.version_info < (3, 11))\' || want "python3 is older than 3.11"',
+    'python3 -I scripts/check_paths.py --worktree || want "the checkout has a path or a file Windows cannot hold (scripts/check_paths.py --worktree)"',
+    'for script in scripts/*.sh; do',
+    'bash -n "$script" || want "$script does not parse under MSYS2\'s bash (line endings?)"',
+    'done',
+)
+CI_MINGW64_SH_ENV_LOOP = next(l for l in CI_MINGW64_SH_PINNED if l.startswith("for var in "))
+CI_MINGW64_SH_WANT = 'want() { printf \'ci-mingw64.sh: %s\\n\' "$*" >&2; exit 1; }'
+CI_MINGW64_SH_CONSTANTS = ("MSYSTEM_EXPECTED", "ARCH", "PROFILE", "PLATFORM", "WINDOWS_BUILD")
+CI_MINGW64_SH_FUNCTIONS = ("step", "want", "ver")
+CI_MINGW64_SH_SPEC = {"pinned": CI_MINGW64_SH_PINNED, "constants": CI_MINGW64_SH_CONSTANTS,
+                      "functions": CI_MINGW64_SH_FUNCTIONS, "want": CI_MINGW64_SH_WANT, "or_lines": (),
+                      "env_loop": CI_MINGW64_SH_ENV_LOOP, "exact": ("uname -a",),
+                      "substitutions": CI_SH_SUBSTITUTIONS, "tools": ("python3", "bash", "git"),
+                      "bootstrap": False}
+# END CI_MINGW64_SH
 CI_SH_TOP_LEVEL_FORBIDDEN = ("if", "while", "until", "case", "trap", "exec", "exit", "return", "eval",
                              "unset", "shopt", "true", "false", ":", "alias", "source", "break", "continue",
                              "declare", "typeset", "read", "readonly", "local")
@@ -4688,7 +4743,10 @@ def ci_sh_problems(text, spec=None):
         if re.search(r"\b(?:alias|trap)\b|\bunset\s+-f\b|\breadonly\s+-f\b", l):
             problems.append(f"cannot redefine or intercept a command: {l}")
     # the bootstrap runs once, plainly
-    if [l for l in stripped if "bootstrap.sh" in l] != ["scripts/bootstrap.sh"]:
+    if not spec.get("bootstrap", True):
+        if [l for l in stripped if "bootstrap" in l]:
+            problems.append("this script builds nothing: it must not run bootstrap (decision 0068 item 6)")
+    elif [l for l in stripped if "bootstrap.sh" in l] != ["scripts/bootstrap.sh"]:
         problems.append("scripts/bootstrap.sh must run exactly once, with no options (not --build-only)")
     # nothing leaves early, hides a failure or runs in the background
     for l in stripped:
@@ -4720,7 +4778,7 @@ def ci_sh_problems(text, spec=None):
     return problems
 
 
-CI_YML_JOBS = ("profiles", "check", "check-linux")
+CI_YML_JOBS = ("profiles", "check", "check-linux", "check-windows")
 # decision 0016 item 14: a pull request is compared with its base, a push with the commit before it,
 # and the schedule and workflow_dispatch get the empty base, the full check
 CI_YML_CHECK_BASE = ("${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha"
@@ -4739,6 +4797,9 @@ CI_YML_CONCURRENCY = {
 CI_YML_SELECT_ENV = "CERASTES_CI_SELECT: ${{ inputs.profiles }}"
 CI_YML_SELECT_RUN = ('python3 -I scripts/ci_profile.py matrix --event "$CERASTES_CI_EVENT" '
                      '--select "$CERASTES_CI_SELECT" >> "$GITHUB_OUTPUT"')
+# decision 0068 item 5: the one `shell` line of ci.yml, allowed once and only where the pattern tree pins it
+# (jobs.check-windows.defaults.run.shell)
+CI_YML_MSYS2_SHELL = "shell: msys2 {0}"
 CI_YML_FORBIDDEN = ("CERASTES_EDG_SRC", "CERASTES_REQUIRE_E2E", "--update-golden", "continue-on-error",
                     "shell", "workflow_run", "pull_request_target")
 
@@ -4815,6 +4876,25 @@ def _ci_yml_check_job(output, setup, python):
             "runs-on": "${{ matrix.runner }}", "timeout-minutes": _YML_TIMEOUT, "env": env, "steps": steps}
 
 
+def _ci_yml_check_windows_job():
+    """The pattern of `check-windows` (output `windows`, decision 0068 item 5): the checkout (shallow, with the
+    submodules), MSYS2's MINGW64 with git and python, and ci-mingw64.sh, under the one `shell: msys2 {0}`."""
+    return {"name": _YML_JOB_NAME, "needs": "profiles",
+            "if": "${{ needs.profiles.outputs.windows != '[]' }}",
+            "strategy": {"fail-fast": "false",
+                         "matrix": {"include": "${{ fromJSON(needs.profiles.outputs.windows) }}"}},
+            "runs-on": "${{ matrix.runner }}", "timeout-minutes": _YML_TIMEOUT,
+            "defaults": {"run": {"shell": "msys2 {0}"}},
+            "env": {"CERASTES_CI_PROFILE": "${{ matrix.profile }}"},
+            "steps": [
+                {"name": _YML_STEP_NAME, "uses": _ci_yml_pinned_action("actions/checkout"),
+                 "with": {"submodules": "recursive", "persist-credentials": "false"}},
+                {"name": _YML_STEP_NAME, "uses": _ci_yml_pinned_action("msys2/setup-msys2"),
+                 "with": {"msystem": "MINGW64", "path-type": "inherit", "install": "mingw-w64-x86_64-python"}},
+                {"name": _YML_STEP_NAME, "run": 'scripts/ci-mingw64.sh "$CERASTES_CI_PROFILE"'},
+            ]}
+
+
 def _ci_yml_expected():
     """The shape of the whole workflow (decision 0053 item 8)."""
     return {
@@ -4829,7 +4909,8 @@ def _ci_yml_expected():
             "profiles": {
                 "name": _YML_STEP_NAME, "runs-on": "ubuntu-26.04", "timeout-minutes": _YML_TIMEOUT,
                 "outputs": {"macos": "${{ steps.select.outputs.macos }}",
-                            "linux": "${{ steps.select.outputs.linux }}"},
+                            "linux": "${{ steps.select.outputs.linux }}",
+                            "windows": "${{ steps.select.outputs.windows }}"},
                 "steps": [
                     {"name": _YML_STEP_NAME, "uses": _ci_yml_pinned_action("actions/checkout"),
                      "with": {"persist-credentials": "false"}},
@@ -4840,6 +4921,7 @@ def _ci_yml_expected():
                 ]},
             "check": _ci_yml_check_job("macos", "scripts/ci.sh", True),
             "check-linux": _ci_yml_check_job("linux", "scripts/ci-linux.sh", False),
+            "check-windows": _ci_yml_check_windows_job(),
         },
     }
 
@@ -4965,7 +5047,9 @@ def ci_workflow_problems(text):
     environment); each check job's keys, `needs`, `if`, strategy (`fail-fast: false` and the matrix
     of its own output), `runs-on: ${{ matrix.runner }}`, timeout and environment (the tier's
     CERASTES_CHECK_BASE, item 14); every action pinned to a commit SHA with its `with:` values; the
-    steps, in order, with the setup script, the cache save and scripts/check.sh that cannot be ignored.
+    steps, in order, with the setup script, the cache save and scripts/check.sh that cannot be ignored;
+    `check-windows` (decision 0068) with its one `shell: msys2 {0}`, the pinned setup-msys2 and
+    ci-mingw64.sh.
     Whatever moves a line (no write permission, no `continue-on-error`, the input in a command) is
     checked on the lines too."""
     lines = active_lines(text)
@@ -4975,10 +5059,16 @@ def ci_workflow_problems(text):
     _ci_yml_match(tree, _ci_yml_expected(), "ci.yml", problems)
     if isinstance(tree.get("jobs"), dict) and list(tree["jobs"]) != list(CI_YML_JOBS):
         problems.append(f"the jobs must be exactly {list(CI_YML_JOBS)}, in that order, not {list(tree['jobs'])}")
+    msys2_shells = [l for l in lines if l.strip() == CI_YML_MSYS2_SHELL]
+    if len(msys2_shells) > 1:
+        problems.append(f"`{CI_YML_MSYS2_SHELL}` is allowed once (jobs.check-windows.defaults.run.shell), "
+                        f"not {len(msys2_shells)} times")
     for l in lines:
         if re.search(r"\bwrite\b", l):
             problems.append(f"no write permission anywhere: {l.strip()}")
         for bad in CI_YML_FORBIDDEN:
+            if bad == "shell" and l.strip() == CI_YML_MSYS2_SHELL and len(msys2_shells) == 1:
+                continue  # where the tree pattern pins it; anywhere else the tree match refuses it
             if bad in l:
                 problems.append(f"`{bad}` is not allowed in ci.yml: {l.strip()}")
         if re.search(r"\$\{\{[^}]*\binputs\b", l) and l.strip() != CI_YML_SELECT_ENV:
@@ -4988,7 +5078,9 @@ def ci_workflow_problems(text):
 
 
 # the toolchains CI runs (scripts/ci_toolchains.toml, decision 0053 items 4 and 8): the schema is
-# scripts/ci_profile.py's; what is pinned here is what the references promise
+# scripts/ci_profile.py's; what is pinned here is what the two references (macOS and Linux) promise.  A `windows`
+# profile (decision 0068) is never a reference: it runs no test, so it carries no expectations here and may have
+# any cadence (the owner promotes it from `dispatch` to `every` after its first green dispatch).
 CI_REFERENCE_PROFILES = {
     "macos-27": {"name": "macos-27", "platform": "macos", "runner": "xcode-27", "cadence": "every", "jobs": 3,
                  "macos_major": 27, "clt_major": 27, "clang_major": 21, "sdk_major": 27, "gcc_major": 16,
@@ -5001,10 +5093,11 @@ CI_REFERENCE_PROFILES = {
 
 def ci_reference_problems(profiles):
     """What is wrong with the profiles (name -> table, as ci_profile.load gives them) as the two
-    references and the profiles CI runs on every event: exactly these two are `every`, with these
-    fields, these types and no exclusions."""
+    references and the macOS and Linux profiles CI runs on every event: exactly these two are `every`,
+    with these fields, these types and no exclusions.  `windows` profiles are not looked at."""
     problems = []
-    every = sorted(n for n, p in profiles.items() if p.get("cadence") == "every")
+    every = sorted(n for n, p in profiles.items()
+                   if p.get("cadence") == "every" and p.get("platform") != "windows")
     if every != sorted(CI_REFERENCE_PROFILES):
         problems.append(f"the profiles at cadence `every` must be exactly {sorted(CI_REFERENCE_PROFILES)}, "
                         f"not {every}")
@@ -5041,11 +5134,15 @@ class CiGuardTests(unittest.TestCase):
     YML_PATH = REAL_ROOT / ".github" / "workflows" / "ci.yml"
     SH_PATH = REAL_ROOT / "scripts" / "ci.sh"
     LINUX_SH_PATH = REAL_ROOT / "scripts" / "ci-linux.sh"
+    MINGW_SH_PATH = REAL_ROOT / "scripts" / "ci-mingw64.sh"
     CI_RUN = '        run: scripts/ci.sh "$CERASTES_CI_PROFILE"\n'
     LINUX_RUN = '        run: scripts/ci-linux.sh "$CERASTES_CI_PROFILE"\n'
     CHECK_RUN = "        run: scripts/check.sh\n"
     CI_STEP = "      - name: Set up the toolchain\n" + CI_RUN
     LINUX_STEP = "      - name: Set up the toolchain\n" + LINUX_RUN
+    MINGW_RUN = '        run: scripts/ci-mingw64.sh "$CERASTES_CI_PROFILE"\n'
+    MINGW_STEP = "      - name: Check the checkout\n" + MINGW_RUN
+    MSYS2_SHELL = "    defaults:\n      run:\n        shell: msys2 {0}\n"
     CHECK_STEP = "      - name: Check everything\n" + CHECK_RUN
     SELECT_RUN = ('        run: python3 -I scripts/ci_profile.py matrix --event "$CERASTES_CI_EVENT" '
                   '--select "$CERASTES_CI_SELECT" >> "$GITHUB_OUTPUT"\n')
@@ -5057,10 +5154,11 @@ class CiGuardTests(unittest.TestCase):
         cls.YML = cls.YML_PATH.read_bytes().decode("utf-8")
         cls.SH = cls.SH_PATH.read_bytes().decode("utf-8")
         cls.LINUX_SH = cls.LINUX_SH_PATH.read_bytes().decode("utf-8")
+        cls.MINGW_SH = cls.MINGW_SH_PATH.read_bytes().decode("utf-8")
 
     def job_range(self, name):
         start = self.YML.index(f"\n  {name}:\n") + 1
-        later = [self.YML.index(f"\n  {j}:\n") + 1 for j in ("profiles", "check", "check-linux")
+        later = [self.YML.index(f"\n  {j}:\n") + 1 for j in CI_YML_JOBS
                  if self.YML.index(f"\n  {j}:\n") + 1 > start]
         return start, min(later, default=len(self.YML))
 
@@ -5073,7 +5171,9 @@ class CiGuardTests(unittest.TestCase):
         tree, problems = ci_yml_tree(active_lines(self.YML))
         self.assertEqual(problems, [])
         self.assertEqual(list(tree), ["name", "on", "permissions", "concurrency", "jobs"])
-        self.assertEqual(list(tree["jobs"]), ["profiles", "check", "check-linux"])
+        self.assertEqual(list(tree["jobs"]), ["profiles", "check", "check-linux", "check-windows"])
+        self.assertEqual(len(tree["jobs"]["check-windows"]["steps"]), 3)
+        self.assertEqual(tree["jobs"]["check-windows"]["defaults"], {"run": {"shell": "msys2 {0}"}})
         self.assertEqual(len(tree["jobs"]["check"]["steps"]), 9)
         self.assertEqual(len(tree["jobs"]["check-linux"]["steps"]), 8)
         self.assertEqual(tree["jobs"]["check"]["steps"][3]["run"], _YML_SILICON_KEY)
@@ -5865,13 +5965,19 @@ class CiGuardTests(unittest.TestCase):
         # each script is wrong for the other job
         self.assertTrue(ci_sh_problems(self.SH, CI_LINUX_SH_SPEC))
         self.assertTrue(ci_sh_problems(self.LINUX_SH))
+        self.assertTrue(ci_sh_problems("", CI_MINGW64_SH_SPEC))
+        self.assertTrue(ci_sh_problems(self.SH, CI_MINGW64_SH_SPEC))
+        self.assertTrue(ci_sh_problems(self.LINUX_SH, CI_MINGW64_SH_SPEC))
+        self.assertTrue(ci_sh_problems(self.MINGW_SH))
+        self.assertTrue(ci_sh_problems(self.MINGW_SH, CI_LINUX_SH_SPEC))
 
     def test_the_scripts_read_exactly_the_fields_the_schema_has(self):
         # a field of the schema is read by a script (and so asserted), or it is a job's own business
         for script, platform, reads in ((self.SH, "macos", {"platform", "macos_major", "clt_major", "clang_major",
                                                             "sdk_major", "gcc_major", "build"}),
                                         (self.LINUX_SH, "linux", {"platform", "ubuntu_version", "glibc", "clang_major",
-                                                                  "gcc_major", "build"})):
+                                                                  "gcc_major", "build"}),
+                                        (self.MINGW_SH, "windows", {"platform", "windows_build"})):
             got = set(re.findall(r'ci_profile\.py get "\$PROFILE" (\w+)\)', script))
             self.assertEqual(got, reads)
             self.assertEqual(reads | {"name", "runner", "cadence", "jobs"}, set(ci_profile.FIELDS[platform]))
@@ -5888,6 +5994,294 @@ class CiGuardTests(unittest.TestCase):
                 self.assertIn(pinned, active)
         self.assertGreaterEqual(len(CI_LINUX_SH_PINNED), 70)
         self.assertEqual([l for l in active if l and not ci_sh_harmless(l, CI_LINUX_SH_SPEC)], list(CI_LINUX_SH_PINNED))
+
+    # ----- the Windows job (decision 0068) -----
+
+    MINGW_HARMLESS = ("uname -a", 'step "another label"', "printf 'x: %s\\n' \"$PROFILE\"",
+                      "printf 'x: %s\\n' \"${CERASTES_JOBS:-<unset>}\"", "printf 'x:\\n'", "ver git --version",
+                      "ver python3 --version", "ver bash --version")
+
+    def test_the_real_mingw64_script_is_fine(self):
+        self.assertEqual(ci_sh_problems(self.MINGW_SH, CI_MINGW64_SH_SPEC), [])
+        self.assertTrue(self.MINGW_SH_PATH.stat().st_mode & 0o111, "scripts/ci-mingw64.sh is not executable")
+        self.assertNotIn(b"\r", self.MINGW_SH_PATH.read_bytes())
+
+    def test_every_pinned_line_is_in_the_real_mingw64_script(self):
+        active = [l.strip() for l in active_lines(self.MINGW_SH)]
+        for pinned in CI_MINGW64_SH_PINNED:
+            with self.subTest(pinned[:50]):
+                self.assertIn(pinned, active)
+        self.assertGreaterEqual(len(CI_MINGW64_SH_PINNED), 30)
+        self.assertEqual([l for l in active if l and not ci_sh_harmless(l, CI_MINGW64_SH_SPEC)], list(CI_MINGW64_SH_PINNED))
+
+    def test_the_mingw64_shapes_belong_to_the_mingw64_script(self):
+        for line in self.MINGW_HARMLESS:
+            with self.subTest(line=line):
+                self.assertTrue(ci_sh_harmless(line, CI_MINGW64_SH_SPEC))
+        for line in self.HARMFUL:
+            with self.subTest(refused=line):
+                self.assertFalse(ci_sh_harmless(line, CI_MINGW64_SH_SPEC))
+        for line in ('df -h "$ROOT"', "ver node --version", "ver cmake --version", "ver shellcheck --version",
+                     "cat /etc/os-release", "sw_vers", "printf '%s\\n' \"$(uname -m)\""):
+            with self.subTest(refused=line):
+                self.assertFalse(ci_sh_harmless(line, CI_MINGW64_SH_SPEC))
+
+    def test_added_lines_are_accepted_or_refused_in_the_mingw64_script(self):
+        S, spec = self.MINGW_SH, CI_MINGW64_SH_SPEC
+        for anchor in ('step "machine"\n', 'step "environment"\n', 'step "paths"\n', 'step "scripts"\n'):
+            self.assertIn(anchor, S)
+            for line in self.MINGW_HARMLESS:
+                with self.subTest(accepted=line, anchor=anchor):
+                    self.assertEqual(ci_sh_problems(S.replace(anchor, anchor + line + "\n", 1), spec), [])
+            for line in self.HARMFUL:
+                with self.subTest(refused=line, anchor=anchor):
+                    self.assertTrue(ci_sh_problems(S.replace(anchor, anchor + line + "\n", 1), spec))
+        for line in self.HARMFUL:
+            with self.subTest(refused=line, at="the end"):
+                self.assertTrue(ci_sh_problems(S.rstrip("\n") + "\n" + line + "\n", spec))
+        for what, text in (("a comment", S.replace('step "machine"\n', '# note\nstep "machine"\n')),
+                           ("blank lines", S.replace('step "paths"\n', '\n\nstep "paths"\n')),
+                           ("another step label", S.replace('step "machine"', 'step "the machine"')),
+                           ("an extra uname", S.replace("uname -a\n", "uname -a\nuname -a\n")),
+                           ("a comment at the end of a line", S.replace("uname -a\n", "uname -a # the machine\n"))):
+            with self.subTest(what):
+                self.assertNotEqual(text, S)
+                self.assertEqual(ci_sh_problems(text, spec), [])
+
+    def test_mingw64_script_mutations_are_found(self):
+        S, spec = self.MINGW_SH, CI_MINGW64_SH_SPEC
+        out = self.pin_mutations(S, CI_MINGW64_SH_PINNED)
+
+        def sub(name, old, new):
+            self.assertIn(old, S, f"{name}: the text to mutate is not in ci-mingw64.sh")
+            self.assertNotIn(name, out)
+            out[name] = S.replace(old, new, 1)
+        for const, old, new in (("MSYSTEM_EXPECTED", "MSYSTEM_EXPECTED=MINGW64", "MSYSTEM_EXPECTED=UCRT64"),
+                                ("ARCH", "ARCH=x86_64", "ARCH=aarch64")):
+            sub(f"{const} changed", old, new)
+        for const, field in (("WINDOWS_BUILD", "windows_build"), ("PLATFORM", "platform")):
+            sub(f"{const} a literal", f'{const}="$(python3 -I scripts/ci_profile.py get "$PROFILE" {field})" || want',
+                f"{const}=26100 || want")
+            sub(f"{const} read from another field", f'get "$PROFILE" {field})"', 'get "$PROFILE" jobs)"')
+            sub(f"{const} read from another profile", f'get "$PROFILE" {field})"', f'get windows-mingw64 {field})"')
+            sub(f"{const} read without isolation", f'{const}="$(python3 -I scripts', f'{const}="$(python3 scripts')
+            sub(f"{const} that cannot fail", f'get "$PROFILE" {field})" || want "', f'get "$PROFILE" {field})" || echo "')
+        sub("the usage check dropped to any count", "[[ $# -eq 1 ]]", "[[ $# -ge 0 ]]")
+        sub("the profile fixed", 'PROFILE="$1"', "PROFILE=windows-mingw64")
+        sub("the platform check for another platform", '[[ "$PLATFORM" == windows ]]', '[[ "$PLATFORM" == linux ]]')
+        sub("the platform check widened", '[[ "$PLATFORM" == windows ]]', '[[ -n "$PLATFORM" ]]')
+        sub("a constant assigned again later", 'step "paths"\n', 'step "paths"\nWINDOWS_BUILD=0\n')
+        sub("the profile assigned again", 'step "paths"\n', 'step "paths"\nPROFILE=windows-mingw64\n')
+        sub("want only warns", CI_MINGW64_SH_WANT, CI_MINGW64_SH_WANT.replace(" exit 1;", ""))
+        sub("a second want", CI_MINGW64_SH_WANT, CI_MINGW64_SH_WANT + "\nwant() { :; }")
+        sub("want exits 0", CI_MINGW64_SH_WANT, CI_MINGW64_SH_WANT.replace("exit 1", "exit 0"))
+        sub("an early exit 0", 'step "machine"\n', 'step "machine"\nexit 0\n')
+        sub("an early exit 0 before the scripts", 'step "scripts"\n', 'step "scripts"\nexit 0\n')
+        sub("a top-level if", 'step "paths"\n', 'step "paths"\nif false; then\n')
+        sub("set +e", 'step "machine"\n', 'step "machine"\nset +e\n')
+        sub("MSYSTEM unchecked", '[[ "${MSYSTEM:-}" == "$MSYSTEM_EXPECTED" ]]', '[[ -n "${MSYSTEM:-}" ]]')
+        sub("MSYSTEM compared with a literal", '"$MSYSTEM_EXPECTED" ]] ||', '"UCRT64" ]] ||')
+        sub("uname -s unchecked", '[[ "$(uname -s)" == "MINGW64_NT-10.0-$WINDOWS_BUILD" ]]', '[[ -n "$(uname -s)" ]]')
+        sub("uname -s without the build", "MINGW64_NT-10.0-$WINDOWS_BUILD\" ]]", "MINGW64_NT-10.0-\"* ]]")
+        sub("uname -s for another environment", '"MINGW64_NT-10.0-$WINDOWS_BUILD"', '"MSYS_NT-10.0-$WINDOWS_BUILD"')
+        sub("uname -s a literal build", '"MINGW64_NT-10.0-$WINDOWS_BUILD"', '"MINGW64_NT-10.0-26100"')
+        sub("the machine unchecked", '[[ "$(uname -m)" == "$ARCH" ]]', '[[ -n "$(uname -m)" ]]')
+        sub("the environment assertion negated", '[[ -z "${!var+set}" ]]', '[[ -n "${!var+set}" ]]')
+        for var in ("CC", "CXX", "CFLAGS", "CPATH", "LIBRARY_PATH", "PYTHONPATH", "PYTHONHOME", "CERASTES_EDG_SRC",
+                    "CERASTES_CLANG_MAJOR", "CERASTES_GCC_MAJOR"):
+            sub(f"{var} dropped from the loop", f" {var} ", " ")
+        sub("CERASTES_BUILD_COMPILER dropped from the loop", " CERASTES_GCC_MAJOR CERASTES_BUILD_COMPILER; do",
+            " CERASTES_GCC_MAJOR; do")
+        sub("CERASTES_EDG_SRC exported", 'step "machine"\n', 'step "machine"\nexport CERASTES_EDG_SRC=/x\n')
+        sub("break in the environment loop", CI_MINGW64_SH_ENV_LOOP + "\n", CI_MINGW64_SH_ENV_LOOP + "\n  break\n")
+        sub("continue in the environment loop", CI_MINGW64_SH_ENV_LOOP + "\n", CI_MINGW64_SH_ENV_LOOP + "\n  continue\n")
+        sub("python 3.10 allowed", "(3, 11)", "(3, 10)")
+        sub("the python version unchecked", "raise SystemExit(sys.version_info < (3, 11))", "raise SystemExit(0)")
+        sub("the path check without --worktree", "check_paths.py --worktree ||", "check_paths.py ||")
+        sub("the path check without isolation", "\npython3 -I scripts/check_paths.py", "\npython3 scripts/check_paths.py")
+        sub("the path check that warns only", '|| want "the checkout has a path', '|| echo "the checkout has a path')
+        sub("the path check in the background", "scripts/check_paths.py --worktree ||", "scripts/check_paths.py --worktree &\n: ||")
+        sub("the script loop over fewer scripts", "for script in scripts/*.sh; do", "for script in scripts/check.sh; do")
+        sub("the script check without -n", 'bash -n "$script"', 'bash "$script"')
+        sub("the script check that warns only", "|| want \"$script does not parse", "|| echo \"$script does not parse")
+        sub("bootstrap run", 'step "scripts"\n', 'step "scripts"\nscripts/bootstrap.sh\n')
+        sub("bootstrap run with an option", 'step "scripts"\n', 'step "scripts"\nscripts/bootstrap.sh --build-only\n')
+        sub("check.sh run", 'step "scripts"\n', 'step "scripts"\nscripts/check.sh\n')
+        sub("a truncation of check.sh", 'step "paths"\n', 'step "paths"\n: > scripts/check.sh\n')
+        sub("an extra command that edits check.sh", 'step "paths"\n', 'step "paths"\ncp /usr/bin/true scripts/check.sh\n')
+        sub("a function shadowing a command", 'step "paths"\n', 'step "paths"\nbash() { :; }\n')
+        sub("a function shadowing python3", 'step "paths"\n', 'step "paths"\npython3() { :; }\n')
+        sub("a variable set by printf -v", 'step "paths"\n', 'step "paths"\nprintf -v WINDOWS_BUILD %s 0\n')
+        sub("another script sourced", 'step "machine"\n', 'step "machine"\n. /tmp/x\n')
+        sub("a trap", 'step "machine"\n', 'step "machine"\ntrap \'exit 0\' ERR\n')
+        sub("a line redirected", "printf 'CERASTES_JOBS", "printf 'x' > scripts/check.sh\nprintf 'CERASTES_JOBS")
+        self.assertGreaterEqual(len(out), 100)
+        for what, text in out.items():
+            with self.subTest(what):
+                self.assertNotEqual(text, S, "the mutation did not apply")
+                self.assertTrue(ci_sh_problems(text, spec), what)
+
+    def windows_yml_mutations(self):
+        Y = self.YML
+        start, end = self.job_range("check-windows")
+        job = Y[start:end]
+        head, tail = Y[:start], Y[end:]
+        out = {}
+
+        def sub(name, old, new):
+            self.assertIn(old, job, f"{name}: the text to mutate is not in the Windows job")
+            self.assertNotIn(name, out)
+            out[name] = head + job.replace(old, new, 1) + tail
+        # the one shell line
+        self.assertIn(self.MSYS2_SHELL, job)
+        for shell in ("bash {0}", "msys2 -c {0}", "cmd", "pwsh", "powershell", "sh", "bash", "MSYS2 {0}",
+                      "msys2 {0}; true", "'msys2 {0}'", "msys2 {1}", "wsl-bash {0}"):
+            sub(f"the default shell {shell!r}", "        shell: msys2 {0}\n", f"        shell: {shell}\n")
+        sub("no defaults", self.MSYS2_SHELL, "")
+        sub("defaults without a shell", "        shell: msys2 {0}\n", "        working-directory: build\n")
+        sub("defaults without run", self.MSYS2_SHELL, "    defaults: {}\n")
+        sub("the default shell as a flow mapping", self.MSYS2_SHELL, "    defaults: {run: {shell: msys2 {0}}}\n")
+        sub("a second shell line in the defaults", "        shell: msys2 {0}\n",
+            "        shell: msys2 {0}\n        shell: msys2 {0}\n")
+        sub("a working directory in the defaults", "        shell: msys2 {0}\n",
+            "        shell: msys2 {0}\n        working-directory: build\n")
+        sub("the shell on the check step", self.MINGW_RUN, self.MINGW_RUN + "        shell: msys2 {0}\n")
+        sub("the shell on the checkout step", "      - name: Checkout\n", "      - name: Checkout\n        shell: msys2 {0}\n")
+        sub("the shell on the MSYS2 step", "          msystem: MINGW64\n", "        shell: msys2 {0}\n        with:\n          msystem: MINGW64\n")
+        sub("the shell as a job key", "    timeout-minutes: 60\n", "    timeout-minutes: 60\n    shell: msys2 {0}\n")
+        sub("a bash shell on the check step", self.MINGW_RUN, self.MINGW_RUN + "        shell: bash {0}\n")
+        sub("a second defaults block", "    env:\n", "    defaults:\n      run:\n        shell: msys2 {0}\n    env:\n")
+        # the shell line elsewhere
+        for name, job_name in (("check-linux", "the Linux job"), ("check", "the macOS job"), ("profiles", "the profiles job")):
+            at, until = self.job_range(name)
+            body = Y[at:until]
+            out[f"msys2 defaults in {job_name}"] = Y[:at] + body.replace(
+                "    steps:\n", self.MSYS2_SHELL + "    steps:\n", 1) + Y[until:]
+            out[f"msys2 shell on a step of {job_name}"] = Y[:at] + body.replace(
+                "      - name: Checkout\n", "      - name: Checkout\n        shell: msys2 {0}\n", 1) + Y[until:]
+        out["msys2 top-level defaults"] = Y.replace("permissions:\n", "defaults:\n  run:\n    shell: msys2 {0}\npermissions:\n", 1)
+        out["a second msys2 shell line at the end"] = Y.rstrip("\n") + "\n        shell: msys2 {0}\n"
+        out["msys2 shell only outside the Windows job"] = (
+            Y[:start] + job.replace(self.MSYS2_SHELL, "", 1) + Y[end:]).replace(
+            "    steps:\n", self.MSYS2_SHELL + "    steps:\n", 1)
+        # the actions
+        sha = "3c51bf698df1e37b2261f53cb67797b97761185c"
+        ref = f"msys2/setup-msys2@{sha}"
+        self.assertIn(ref, job)
+        for what, new in (("a tag", "msys2/setup-msys2@v2"), ("a branch", "msys2/setup-msys2@main"),
+                          ("a short SHA", f"msys2/setup-msys2@{sha[:7]}"), ("an upper-case SHA", f"msys2/setup-msys2@{sha.upper()}"),
+                          ("no ref", "msys2/setup-msys2"), ("a SHA with a suffix", ref + "0"),
+                          ("another action", f"someone/setup-msys2@{sha}"), ("a local action", "./.github/setup-msys2")):
+            sub(f"setup-msys2 by {what}", ref, new)
+        sub("the checkout by a tag", "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout@v7")
+        sub("the checkout by a short SHA", "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout@3d3c42e")
+        sub("msystem UCRT64", "msystem: MINGW64", "msystem: UCRT64")
+        sub("msystem MSYS", "msystem: MINGW64", "msystem: MSYS")
+        sub("msystem CLANG64", "msystem: MINGW64", "msystem: CLANG64")
+        sub("msystem MINGW32", "msystem: MINGW64", "msystem: MINGW32")
+        sub("msystem dropped", "          msystem: MINGW64\n", "")
+        sub("path-type minimal", "path-type: inherit", "path-type: minimal")
+        sub("path-type strict", "path-type: inherit", "path-type: strict")
+        sub("path-type dropped", "          path-type: inherit\n", "")
+        sub("the install list widened", "install: mingw-w64-x86_64-python", "install: mingw-w64-x86_64-python mingw-w64-x86_64-gcc")
+        sub("the install list with git", "install: mingw-w64-x86_64-python", "install: git mingw-w64-x86_64-python")
+        sub("the install dropped", "          install: mingw-w64-x86_64-python\n", "")
+        sub("an update of MSYS2", "          msystem: MINGW64\n", "          msystem: MINGW64\n          update: true\n")
+        sub("a cache of MSYS2", "          msystem: MINGW64\n", "          msystem: MINGW64\n          cache: true\n")
+        sub("a release of MSYS2 from elsewhere", "          msystem: MINGW64\n", "          msystem: MINGW64\n          release: false\n")
+        sub("submodules dropped", "          submodules: recursive\n", "")
+        sub("submodules true", "submodules: recursive", "submodules: true")
+        sub("persist-credentials true", "persist-credentials: false", "persist-credentials: true")
+        sub("persist-credentials dropped", "          persist-credentials: false\n", "")
+        sub("a deep checkout", "          submodules: recursive\n", "          submodules: recursive\n          fetch-depth: 0\n")
+        sub("a checkout of the line endings", "          submodules: recursive\n", "          submodules: recursive\n          lfs: true\n")
+        # the check step
+        sub("the check step dropped", self.MINGW_STEP, "")
+        sub("the check step with continue-on-error", self.MINGW_RUN, self.MINGW_RUN + "        continue-on-error: true\n")
+        sub("the check step with an if", self.MINGW_RUN, self.MINGW_RUN + "        if: always()\n")
+        sub("the check step with an env", self.MINGW_RUN, self.MINGW_RUN + "        env:\n          X: y\n")
+        sub("the check step with a working directory", self.MINGW_RUN, self.MINGW_RUN + "        working-directory: build\n")
+        sub("the check step with a timeout", self.MINGW_RUN, self.MINGW_RUN + "        timeout-minutes: 1\n")
+        sub("the check step || true", self.MINGW_RUN, self.MINGW_RUN[:-1] + " || true\n")
+        sub("the check step ; true", self.MINGW_RUN, self.MINGW_RUN[:-1] + "; true\n")
+        sub("the check step in the background", self.MINGW_RUN, self.MINGW_RUN[:-1] + " &\n")
+        sub("the check step with an option", self.MINGW_RUN, self.MINGW_RUN[:-1] + " --x\n")
+        sub("the check step without the profile", ' "$CERASTES_CI_PROFILE"', "")
+        sub("the check step with a fixed profile", '"$CERASTES_CI_PROFILE"', "windows-mingw64")
+        sub("the check step with an unquoted profile", '"$CERASTES_CI_PROFILE"', "$CERASTES_CI_PROFILE")
+        sub("the check step with the matrix profile in the command", '"$CERASTES_CI_PROFILE"', "${{ matrix.profile }}")
+        sub("the check step as a block", self.MINGW_RUN, "        run: |\n          " + self.MINGW_RUN.split("run: ")[1])
+        sub("the check step after another command", self.MINGW_RUN, "        run: echo hi && " + self.MINGW_RUN.split("run: ")[1])
+        sub("the check step running another script", "scripts/ci-mingw64.sh", "scripts/ci-linux.sh")
+        sub("the check step running check.sh", self.MINGW_RUN, "        run: scripts/check.sh\n")
+        sub("the check step with a leading `- if:`", self.MINGW_STEP, "      - if: false\n        name: Check the checkout\n" + self.MINGW_RUN)
+        sub("the check step as a flow mapping", self.MINGW_STEP,
+            "      - {name: Check the checkout, run: scripts/ci-mingw64.sh \"$CERASTES_CI_PROFILE\", continue-on-error: true}\n")
+        sub("a step added", self.MINGW_STEP, "      - name: Print\n        run: echo hi\n" + self.MINGW_STEP)
+        sub("a step added after the check", self.MINGW_STEP, self.MINGW_STEP + "      - name: Print\n        run: echo hi\n")
+        out["the check step first"] = head + job.replace(self.MINGW_STEP, "", 1).replace(
+            "      - name: Checkout\n", self.MINGW_STEP + "      - name: Checkout\n", 1) + tail
+        # the job
+        sub("the if on another output", "outputs.windows != '[]'", "outputs.linux != '[]'")
+        sub("the if on the macOS output", "outputs.windows != '[]'", "outputs.macos != '[]'")
+        sub("the if always true", "if: ${{ needs.profiles.outputs.windows != '[]' }}", "if: ${{ always() }}")
+        sub("the if dropped", "    if: ${{ needs.profiles.outputs.windows != '[]' }}\n", "")
+        sub("the matrix from another output", "fromJSON(needs.profiles.outputs.windows)", "fromJSON(needs.profiles.outputs.linux)")
+        sub("a literal matrix", "${{ fromJSON(needs.profiles.outputs.windows) }}",
+            '[{"profile": "windows-mingw64", "runner": "windows-2025", "jobs": 4}]')
+        sub("fail-fast true", "fail-fast: false", "fail-fast: true")
+        sub("no needs", "    needs: profiles\n", "")
+        sub("needs the macOS job", "    needs: profiles\n", "    needs: [profiles, check]\n")
+        for runner in ("windows-2025", "windows-latest", "windows-2022", "windows-11-arm", "ubuntu-26.04", "macos-26"):
+            sub(f"the runner fixed to {runner}", self.RUNS_ON, f"    runs-on: {runner}\n")
+        sub("a container", self.RUNS_ON, self.RUNS_ON + "    container: ubuntu:26.04\n")
+        sub("timeout 361", "timeout-minutes: 60", "timeout-minutes: 361")
+        sub("timeout removed", "    timeout-minutes: 60\n", "")
+        sub("continue-on-error on the job", "    steps:\n", "    continue-on-error: true\n    steps:\n")
+        sub("the profile not in the environment", "      CERASTES_CI_PROFILE: ${{ matrix.profile }}\n", "")
+        sub("the profile fixed", "CERASTES_CI_PROFILE: ${{ matrix.profile }}", "CERASTES_CI_PROFILE: windows-mingw64")
+        sub("CERASTES_JOBS in the env", "      CERASTES_CI_PROFILE: ${{ matrix.profile }}\n",
+            "      CERASTES_CI_PROFILE: ${{ matrix.profile }}\n      CERASTES_JOBS: ${{ matrix.jobs }}\n")
+        sub("CERASTES_EDG_SRC in the env", "      CERASTES_CI_PROFILE: ${{ matrix.profile }}\n",
+            "      CERASTES_CI_PROFILE: ${{ matrix.profile }}\n      CERASTES_EDG_SRC: /x\n")
+        sub("CC in the env", "      CERASTES_CI_PROFILE: ${{ matrix.profile }}\n",
+            "      CERASTES_CI_PROFILE: ${{ matrix.profile }}\n      CC: gcc\n")
+        sub("MSYS2_PATH_TYPE in the env", "      CERASTES_CI_PROFILE: ${{ matrix.profile }}\n",
+            "      CERASTES_CI_PROFILE: ${{ matrix.profile }}\n      MSYS2_PATH_TYPE: inherit\n")
+        sub("the job-level environment key", "    steps:\n", "    environment: prod\n    steps:\n")
+        sub("a job-level permissions key", "    steps:\n", "    permissions: {contents: write}\n    steps:\n")
+        sub("a job-level secrets key", "    steps:\n", "    secrets: inherit\n    steps:\n")
+        out["the Windows job removed"] = Y[:start].rstrip("\n") + "\n" + Y[end:]
+        out["the Windows job renamed by id"] = Y.replace("\n  check-windows:\n", "\n  windows:\n", 1)
+        out["the Windows job before the Linux job"] = (
+            Y[:self.job_range("check-linux")[0]] + job.rstrip("\n") + "\n\n"
+            + Y[self.job_range("check-linux")[0]:start].rstrip("\n") + "\n" + tail)
+        # the windows output of the profiles job
+        out_line = "      windows: ${{ steps.select.outputs.windows }}\n"
+        self.assertIn(out_line, Y)
+        out["the windows output missing"] = Y.replace(out_line, "", 1)
+        out["the windows output commented out"] = Y.replace(out_line, "#" + out_line, 1)
+        out["the windows output from another step output"] = Y.replace(out_line, out_line.replace("outputs.windows", "outputs.linux"), 1)
+        out["the windows output a literal"] = Y.replace(out_line, "      windows: '[]'\n", 1)
+        out["the windows output renamed"] = Y.replace(out_line, out_line.replace("windows:", "win:"), 1)
+        return out
+
+    def test_windows_workflow_mutations_are_found(self):
+        mutations = self.windows_yml_mutations()
+        self.assertGreaterEqual(len(mutations), 100)
+        for what, text in mutations.items():
+            with self.subTest(what):
+                self.assertNotEqual(text, self.YML, "the mutation did not apply")
+                self.assertTrue(ci_workflow_problems(text), what)
+
+    def test_the_msys2_shell_is_allowed_exactly_once_where_it_is_pinned(self):
+        self.assertEqual(ci_workflow_problems(self.YML), [])
+        self.assertEqual(sum(1 for l in active_lines(self.YML) if "shell" in l), 1)
+        self.assertEqual(sum(1 for l in active_lines(self.YML) if l.strip() == "shell: msys2 {0}"), 1)
+        problems = ci_workflow_problems(self.YML.replace("        shell: msys2 {0}\n", "        shell: bash {0}\n", 1))
+        self.assertTrue(any("`shell` is not allowed" in p for p in problems), problems)
+        # a comment that names the shell is no line of the workflow
+        self.assertEqual(ci_workflow_problems(self.YML.replace("jobs:\n", "jobs:\n  # shell: msys2 {0}\n", 1)), [])
 
     def test_linux_workflow_mutations_are_found(self):
         Y = self.YML
@@ -6136,7 +6530,7 @@ class CiProfileTests(unittest.TestCase):
         profiles = ci_profile.load()
         self.assertEqual(ci_reference_problems(profiles), [])
         self.assertEqual({n: profiles[n] for n in CI_REFERENCE_PROFILES}, CI_REFERENCE_PROFILES)
-        every = [n for n, p in profiles.items() if p["cadence"] == "every"]
+        every = [n for n, p in profiles.items() if p["cadence"] == "every" and p["platform"] != "windows"]
         self.assertEqual(sorted(every), ["macos-27", "ubuntu-26.04"])
         for name, reference in CI_REFERENCE_PROFILES.items():
             self.assertNotIn("exclusions", profiles[name])
@@ -6147,6 +6541,36 @@ class CiProfileTests(unittest.TestCase):
         self.assertEqual((linux["platform"], linux["runner"], linux["cadence"], linux["jobs"]), ("linux", "ubuntu-26.04", "every", 4))
         self.assertEqual((linux["ubuntu_version"], linux["glibc"], linux["clang_major"], linux["gcc_major"],
                           linux["build"]), ("26.04", "2.43", 21, 16, "clang"))
+
+    def test_a_windows_profile_is_never_a_reference(self):
+        # decision 0068 item 4: the owner promotes windows-mingw64 to `every` after its first green dispatch
+        profiles = ci_profile.load()
+        self.assertEqual(profiles["windows-mingw64"]["cadence"], "dispatch")
+        text = self.edit("windows-mingw64", 'cadence = "dispatch"', 'cadence = "every"')
+        self.assertEqual(self.problems_of_text(text), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "t.toml"
+            path.write_text(text)
+            promoted = ci_profile.load(path, REAL_ROOT)
+        self.assertEqual(promoted["windows-mingw64"]["cadence"], "every")
+        self.assertEqual(ci_reference_problems(promoted), [])
+        for cadence in ("nightly", "dispatch"):
+            m = {n: dict(p) for n, p in profiles.items()}
+            m["windows-mingw64"]["cadence"] = cadence
+            self.assertEqual(ci_reference_problems(m), [])
+        # the references are still exactly the two: a macOS or Linux profile at `every` is refused
+        for other in ("macos-26", self.DISPATCH, "ubuntu-26.04-clang20-gcc15"):
+            with self.subTest(other):
+                m = {n: dict(p) for n, p in promoted.items()}
+                m[other]["cadence"] = "every"
+                self.assertTrue(ci_reference_problems(m))
+        # and a reference changed beside a promoted Windows profile is still found
+        m = {n: dict(p) for n, p in promoted.items()}
+        m["ubuntu-26.04"]["glibc"] = "2.42"
+        self.assertTrue(ci_reference_problems(m))
+        m = {n: dict(p) for n, p in promoted.items()}
+        del m["macos-27"]
+        self.assertTrue(ci_reference_problems(m))
 
     def test_every_reference_field_is_pinned(self):
         # a changed field of a reference fails the pin, whatever the schema thinks of it
@@ -6194,7 +6618,7 @@ class CiProfileTests(unittest.TestCase):
             m[name]["exclusions"] = [{"test": self.TEST, "reason": "a reason in words"}]
             cases[f"{name} with an exclusion"] = m
         for other in profiles:
-            if other not in CI_REFERENCE_PROFILES:
+            if other not in CI_REFERENCE_PROFILES and profiles[other]["platform"] != "windows":
                 m = mutated()
                 m[other]["cadence"] = "every"
                 cases[f"{other} promoted to every"] = m
@@ -6352,8 +6776,70 @@ class CiProfileTests(unittest.TestCase):
         excl("an exclusion that is not a table", "exclusions = [1]")
         excl("exclusions that are a string", 'exclusions = "x"')
         excl("an exclusion test that is a number", f'[[profile.exclusions]]\ntest = 1\nreason = "the clang 20 headers differ"\n')
-        self.assertGreaterEqual(len(out), 40)
+        # the Windows profile (decision 0068 item 4): no compiler fields, no exclusions, the Windows build
+        W = "windows-mingw64"
+        edit("an unknown Windows runner", W, 'runner = "windows-2025"', 'runner = "windows-latest"')
+        edit("an older Windows runner", W, 'runner = "windows-2025"', 'runner = "windows-2022"')
+        edit("a wrong Windows build", W, "windows_build = 26100", "windows_build = 22631")
+        edit("a Windows build that is a string", W, "windows_build = 26100", 'windows_build = "26100"')
+        edit("a Windows build that is a bool", W, "windows_build = 26100", "windows_build = true")
+        edit("a Windows build that is a float", W, "windows_build = 26100", "windows_build = 26100.0")
+        edit("a Windows build that is not a build", W, "windows_build = 26100", "windows_build = 1")
+        edit("a missing Windows build", W, "windows_build = 26100\n", "")
+        edit("a clang major on Windows", W, "windows_build = 26100\n", "windows_build = 26100\nclang_major = 21\n")
+        edit("a gcc major on Windows", W, "windows_build = 26100\n", "windows_build = 26100\ngcc_major = 16\n")
+        edit("a build compiler on Windows", W, "windows_build = 26100\n", 'windows_build = 26100\nbuild = "clang"\n')
+        edit("a macOS field on Windows", W, "windows_build = 26100\n", "windows_build = 26100\nmacos_major = 27\n")
+        edit("a Linux field on Windows", W, "windows_build = 26100\n", 'windows_build = 26100\nglibc = "2.43"\n')
+        edit("a field no profile has on Windows", W, "windows_build = 26100\n", "windows_build = 26100\nfoo = 1\n")
+        edit("a Windows profile on a Linux runner", W, 'runner = "windows-2025"', 'runner = "ubuntu-26.04"')
+        edit("a Windows profile on a macOS runner", W, 'runner = "windows-2025"', 'runner = "xcode-27"')
+        edit("a Linux profile on the Windows runner", L, 'runner = "ubuntu-26.04"', 'runner = "windows-2025"')
+        edit("a macOS profile on the Windows runner", M, 'runner = "xcode-27"', 'runner = "windows-2025"')
+        edit("the Windows build on a Linux profile", L, 'build = "clang"\n', 'build = "clang"\nwindows_build = 26100\n')
+        edit("the Windows build on a macOS profile", M, 'build = "clang"\n', 'build = "clang"\nwindows_build = 26100\n')
+        edit("a Windows profile with a macOS platform", W, 'platform = "windows"', 'platform = "macos"')
+        edit("a Windows profile with an unknown cadence", W, 'cadence = "dispatch"', 'cadence = "weekly"')
+        edit("a Windows profile with no jobs", W, "jobs = 4", "jobs = 0")
+        edit("a Windows profile with too many jobs", W, "jobs = 4", "jobs = 65")
+        excl("an exclusion on the Windows profile", self.exclusion(), profile=W)
+        excl("an exclusion without a mode on the Windows profile", self.exclusion(mode=""), profile=W)
+        self.assertGreaterEqual(len(out), 70)
         return out
+
+    def test_the_windows_profile_of_the_real_file(self):
+        profile = ci_profile.load()["windows-mingw64"]
+        self.assertEqual(profile, {"name": "windows-mingw64", "platform": "windows", "runner": "windows-2025",
+                                   "cadence": "dispatch", "jobs": 4, "windows_build": 26100})
+        self.assertEqual(ci_profile.RUNNERS["windows-2025"], ("windows", 26100))
+        self.assertEqual(set(ci_profile.FIELDS["windows"]), {"name", "platform", "runner", "cadence", "jobs", "windows_build"})
+        for key in ("clang_major", "gcc_major", "build"):
+            self.assertNotIn(key, ci_profile.FIELDS["windows"])
+        self.assertEqual(ci_profile.problems_of({"schema": 1, "profile": [dict(profile)]}, REAL_ROOT), [])
+
+    def test_a_windows_profile_may_have_any_cadence_but_no_exclusions(self):
+        for cadence in ("every", "nightly", "dispatch"):
+            text = self.edit("windows-mingw64", 'cadence = "dispatch"', f'cadence = "{cadence}"')
+            self.assertEqual(self.problems_of_text(text), [], cadence)
+        problems = self.problems_of_text(self.with_exclusions(self.exclusion(), profile="windows-mingw64"))
+        self.assertTrue(any("Windows profile runs no test" in p for p in problems), problems)
+
+    def test_the_windows_messages_name_the_windows_build(self):
+        problems = self.problems_of_text(self.edit("windows-mingw64", "windows_build = 26100", "windows_build = 22631"))
+        self.assertTrue(any("windows-2025" in p and "Windows build 26100" in p for p in problems), problems)
+        problems = self.problems_of_text(self.edit("windows-mingw64", "windows_build = 26100\n",
+                                                   "windows_build = 26100\nclang_major = 21\n"))
+        self.assertTrue(any("unknown field `clang_major`" in p for p in problems), problems)
+
+    def test_the_windows_build_must_be_plausible(self):
+        data = tomllib.loads(self.TOML)
+        for build in (0, 9999, 100000):
+            profiles = [dict(p) for p in data["profile"]]
+            w = next(p for p in profiles if p["name"] == "windows-mingw64")
+            w["windows_build"] = build
+            problems = ci_profile.problems_of({"schema": 1, "profile": profiles}, REAL_ROOT)
+            self.assertTrue(problems, build)
+            self.assertTrue(any("windows_build" in p for p in problems), problems)
 
     def test_every_schema_mutation_is_found(self):
         base = self.problems_of_text(self.with_exclusions(self.exclusion()))
@@ -6486,10 +6972,14 @@ class CiSelectionTests(unittest.TestCase):
         self.assertEqual(m, {"macos": [{"profile": "a", "runner": "xcode-27", "jobs": 3},
                                        {"profile": "f", "runner": "macos-26", "jobs": 3}],
                              "linux": [{"profile": "b", "runner": "ubuntu-26.04", "jobs": 4},
-                                       {"profile": "e", "runner": "ubuntu-24.04", "jobs": 4}]})
-        self.assertEqual(ci_profile.matrices(self.SYNTHETIC, []), {"macos": [], "linux": []})
+                                       {"profile": "e", "runner": "ubuntu-24.04", "jobs": 4}],
+                             "windows": []})
+        self.assertEqual(ci_profile.matrices(self.SYNTHETIC, []), {"macos": [], "linux": [], "windows": []})
         self.assertEqual(ci_profile.matrices(self.SYNTHETIC, ["e"]), {"macos": [], "linux": [
-            {"profile": "e", "runner": "ubuntu-24.04", "jobs": 4}]})
+            {"profile": "e", "runner": "ubuntu-24.04", "jobs": 4}], "windows": []})
+        w = dict(self.SYNTHETIC, g={"platform": "windows", "runner": "windows-2025", "cadence": "dispatch", "jobs": 4})
+        self.assertEqual(ci_profile.matrices(w, ["g"]), {"macos": [], "linux": [], "windows": [
+            {"profile": "g", "runner": "windows-2025", "jobs": 4}]})
 
     def matrix(self, *args):
         proc = subprocess.run([sys.executable, "-I", str(self.SCRIPT), "matrix", *args],
@@ -6499,14 +6989,15 @@ class CiSelectionTests(unittest.TestCase):
     @staticmethod
     def outputs(stdout):
         lines = stdout.splitlines()
-        assert [l.split("=", 1)[0] for l in lines] == ["macos", "linux"], lines
+        assert [l.split("=", 1)[0] for l in lines] == ["macos", "linux", "windows"], lines
         return {k: json.loads(v) for k, v in (l.split("=", 1) for l in lines)}
 
-    def test_the_matrix_command_prints_two_json_lines(self):
+    def test_the_matrix_command_prints_three_json_lines(self):
         proc = self.matrix("--event", "push")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(proc.stdout, 'macos=[{"profile":"macos-27","runner":"xcode-27","jobs":3}]\n'
-                                      'linux=[{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4}]\n')
+                                      'linux=[{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4}]\n'
+                                      'windows=[]\n')
         for line in proc.stdout.splitlines():
             self.assertEqual(len(line.splitlines()), 1)
         got = self.outputs(proc.stdout)
@@ -6526,7 +7017,8 @@ class CiSelectionTests(unittest.TestCase):
     def test_the_matrix_command_for_a_dispatch(self):
         profiles = ci_profile.load()
         got = self.outputs(self.matrix("--event", "workflow_dispatch", "--select", "all").stdout)
-        self.assertEqual(sorted(e["profile"] for e in got["macos"] + got["linux"]), sorted(profiles))
+        self.assertEqual(sorted(e["profile"] for e in got["macos"] + got["linux"] + got["windows"]), sorted(profiles))
+        self.assertIn("windows-mingw64", [e["profile"] for e in got["windows"]])
         got = self.outputs(self.matrix("--event", "workflow_dispatch", "--select", "macos-27, ubuntu-24.04").stdout)
         self.assertEqual([e["profile"] for e in got["macos"]], ["macos-27"])
         self.assertEqual([e["profile"] for e in got["linux"]], ["ubuntu-24.04"])
@@ -6535,6 +7027,22 @@ class CiSelectionTests(unittest.TestCase):
         self.assertEqual(proc.stdout.splitlines()[0], "macos=[]")
         proc = self.matrix("--event", "workflow_dispatch", "--select", "macos-27")
         self.assertEqual(proc.stdout.splitlines()[1], "linux=[]")
+        self.assertEqual(proc.stdout.splitlines()[2], "windows=[]")
+
+    def test_the_windows_profile_is_selected_only_by_name_or_all_while_it_is_at_dispatch(self):
+        self.assertEqual(ci_profile.load()["windows-mingw64"]["cadence"], "dispatch")
+        for event in ("pull_request", "push", "schedule"):
+            with self.subTest(event):
+                proc = self.matrix("--event", event)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                self.assertEqual(proc.stdout.splitlines()[2], "windows=[]")
+        proc = self.matrix("--event", "workflow_dispatch")
+        self.assertEqual(proc.stdout.splitlines()[2], "windows=[]")
+        proc = self.matrix("--event", "workflow_dispatch", "--select", "windows-mingw64")
+        self.assertEqual(proc.stdout, 'macos=[]\nlinux=[]\n'
+                                      'windows=[{"profile":"windows-mingw64","runner":"windows-2025","jobs":4}]\n')
+        proc = self.matrix("--event", "workflow_dispatch", "--select", "all")
+        self.assertIn('"windows-mingw64"', proc.stdout.splitlines()[2])
 
     def test_the_matrix_command_refuses_what_it_cannot_select(self):
         for args in ((), ("--select", "all"), ("--event",), ("--event", "bogus"), ("--event", "push", "--select", "all"),
