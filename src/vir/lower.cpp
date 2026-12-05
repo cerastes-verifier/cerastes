@@ -67,7 +67,8 @@ std::string sanitize(const std::string& s)
 std::string method_name(const Function& f)
 {
     // record 0062 item 6: a read `pure` function is the Viper function `pf_<name>__<id>` (its definition check is the method `pf_<name>__<id>__wf`)
-    return (f.pure ? "pf_" : "f_") + sanitize(f.c_name) + "__" + std::to_string(f.id);
+    // record 0069 item 3: a read predicate is the Viper predicate `P_<name>__<id>`
+    return (f.pure ? "pf_" : f.predicate ? "P_" : "f_") + sanitize(f.c_name) + "__" + std::to_string(f.id);
 }
 std::string formal_name(const Function& f, int k)
 {
@@ -941,7 +942,8 @@ public:
         for (const Function& f : prog_.functions())
         {
             // every read `pure` function has its definition check, a contract or not (record 0062 item 9: its body is a clause)
-            if (f.pure || !f.requires_.empty() || !f.ensures_.empty() || !f.decreases_.empty())
+            // a read predicate has no contract to check (record 0069 item 2: its one `requires` is its body, and the body holds no operation)
+            if (!f.predicate && (f.pure || !f.requires_.empty() || !f.ensures_.empty() || !f.decreases_.empty()))
             {
                 wf_method(f);
             }
@@ -8603,6 +8605,10 @@ private:
         }
         for (const Function& f : prog_.functions())
         {
+            if (f.predicate)
+            {
+                return true; // record 0069 item 7: a read predicate owns a block, so its token must exist (else the unit has no `tok` field and no leak row at all)
+            }
             if (!blocks_of(f).sites.empty() || has_loop_block_site(f.body))
             {
                 return true;
@@ -14718,6 +14724,12 @@ private:
                 return fq_->vals[static_cast<size_t>(e.arg_index)];
             case Expr::Kind::Apply:
                 return apply_node(e, env, guard, gdep, full);
+            // record 0069 (M4.5f1 Part A, step A1): an instance has no meaning until step A2 (in a contract), A3 (a `fold`/`unfold`) gives it one; any path that lowers one before is an internal error
+            case Expr::Kind::Instance:
+                internal_error(
+                    e.loc,
+                    "an instance of a read predicate reached an expression lowering that has no rule for it yet (record 0069 item 2: lowering step A1 is plumbing only)");
+                return {low::bool_lit(true), {}};
             case Expr::Kind::Atom:
                 // a written atom's rows are the loop's own (decision 0040 item 5); its own loads are reads of the
                 // invariant, framed like any (decision 0045 item 12)
@@ -16596,6 +16608,16 @@ private:
     LV call(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
         const Function& callee {*e.callee};
+        if (holds_instance(callee))
+        {
+            // record 0069 item 4 (traps, section 3): a callee whose contract holds only instances has no cell, range or block site, so `memory_fields` would call it a call that touches
+            // no memory and no row would stand; step A2 gives the call its rows, until then it is an internal error
+            internal_error(
+                e.loc,
+                "a call of '" + callee.c_name +
+                    "', whose contract holds an instance of a read predicate, reached a call lowering that has no rows for it yet (record 0069 item 4: lowering step A1 is plumbing only)");
+            return {low::int_lit("0"), {}};
+        }
         if (guard != nullptr)
         {
             internal_error(e.loc, "a call in a conditionally evaluated operand reached lowering");
@@ -18844,6 +18866,13 @@ private:
             case Stmt::Kind::ArrayCopy:
                 array_copy_stmt(s, out);
                 break;
+            // record 0069 (step A1): `fold` and `unfold` are lowered by step A3
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+                internal_error(
+                    s.loc,
+                    "a `fold` or an `unfold` reached lowering before its rows exist (record 0069 item 6: lowering step A1 is plumbing only)");
+                break;
         }
     }
 
@@ -21088,6 +21117,8 @@ private:
             case Expr::Kind::StoreE:
             // record 0062 item 4: an application reads the places its callee's atoms name, so it touches memory whatever its arguments are
             case Expr::Kind::Apply:
+            // record 0069 item 2: an instance names the heap
+            case Expr::Kind::Instance:
                 return true;
             case Expr::Kind::AssignE:
                 if (e->var != nullptr && e->var->address_taken)
@@ -21133,6 +21164,9 @@ private:
             // decision 0063 (M4.5e1e1 part A): an array statement writes memory (refused by check_program until parts C and E)
             case Stmt::Kind::ArrayZero:
             case Stmt::Kind::ArrayCopy:
+            // record 0069 item 6: a `fold` and an `unfold` move the cells of a block between the instance and the cells (they write memory)
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
                 return true;
             case Stmt::Kind::Decl:
             case Stmt::Kind::Assign:
@@ -21978,6 +22012,13 @@ private:
             case Stmt::Kind::Continue:
             case Stmt::Kind::Goto:
             case Stmt::Kind::Label:
+                break;
+            // record 0069 item 6: the cells a `fold`/`unfold` moves are not counted yet; a function that folds holds no loop (check_program), so only `need_lb` over a whole body can reach this
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+                internal_error(
+                    s->loc,
+                    "a `fold` or an `unfold` reached the writes of a loop or of a function body, which count no cell it moves (record 0069 item 6: lowering step A1 is plumbing only)");
                 break;
             default:
                 writes_in_expr(s->expr, w);
@@ -27115,6 +27156,14 @@ private:
         calls_in_stmt(&s, cs, false);
         for (const Function* c : cs)
         {
+            if (holds_instance(*c))
+            {
+                // record 0069 item 7 (traps, section 1): a callee whose `ensures` holds an instance may allocate a block no token row sees; step A4 gives the back edge its row
+                internal_error(
+                    s.loc,
+                    "a loop calls '" + c->c_name +
+                        "', whose contract holds an instance, which the loop's leak row does not count yet (record 0069 item 7: lowering step A1 is plumbing only)");
+            }
             for (const AtomSite& b : blocks_of(*c).sites)
             {
                 if (b.in_ensures)
@@ -28787,6 +28836,7 @@ private:
         {
             case Expr::Kind::Call:
             case Expr::Kind::Apply:
+            case Expr::Kind::Instance:
             case Expr::Kind::Formal:
             case Expr::Kind::Old:
             case Expr::Kind::Result:
@@ -29397,6 +29447,12 @@ private:
 
     void function(const Function& f)
     {
+        if (f.predicate)
+        {
+            // Record 0069 item 2: a read predicate is neither a verified method nor a trusted one nor a `pure` function: its Viper predicate (item 3) is written by step A2; step A1
+            // writes nothing, and no program that holds a predicate but no instance, fold or unfold changes
+            return;
+        }
         if (f.pure)
         {
             // Record 0062 item 5: a read `pure` function is neither a verified method nor a trusted one: its Viper function (`LProgram::functions`) and its `__wf` method

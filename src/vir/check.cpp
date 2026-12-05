@@ -1211,6 +1211,328 @@ private:
         }
     }
 
+    // ---- read predicates and their instances (record 0069 items 1, 2, 4 and 6; M4.5f1 Part A) ----
+
+    // The pointee of a predicate's parameter: a bool, an integer, an enumeration, or a structure of the program whose every member is one of those (item 1)
+    bool predicate_pointee_ok(const Type& pointee) const
+    {
+        if (scalar_type(pointee))
+        {
+            return true;
+        }
+        if (!pointee.is_struct() || pointee.struct_type == nullptr || structs_.count(pointee.struct_type) == 0U)
+        {
+            return false;
+        }
+        for (const StructMember& m : pointee.struct_type->members)
+        {
+            if (!scalar_type(m.type))
+            {
+                return false;
+            }
+        }
+        return !pointee.struct_type->members.empty();
+    }
+
+    // The shape of a read predicate (item 2): one pointer parameter, a bool result, the block atom on that parameter as its only `requires`, nothing else
+    void predicate_rules(const Function& f)
+    {
+        const std::string who {"the predicate '" + f.c_name + "'"};
+        if (f.pure || f.body != nullptr || f.pure_body != nullptr || !f.trusted_reason.empty() || f.noreturn ||
+            f.deallocates || f.allocator != Allocator::Platform || f.result_init != InitMarker::None)
+        {
+            err(f.loc,
+                who +
+                    " is also a `pure` function, has a body, a trusted reason, `noreturn`, a deallocation or an allocator mark (record 0069 item 2)");
+        }
+        if (!f.ret.is_bool())
+        {
+            err(f.loc, who + " does not return a bool (record 0069 item 2)");
+        }
+        if (!f.ensures_.empty() || !f.decreases_.empty() || !f.local_consts().empty())
+        {
+            err(f.loc,
+                who +
+                    " has an `ensures`, a measure or a local constant (a predicate has no contract: record 0006 item 8, record 0069 item 2)");
+        }
+        if (f.params.size() != 1U)
+        {
+            err(f.loc,
+                who + " does not have exactly one parameter (record 0069 item 1: several parameters are M4.5f2)");
+            return;
+        }
+        const Param& p {f.params[0U]};
+        if (!p.type.is_ptr() || p.type.pointee == nullptr || !predicate_pointee_ok(*p.type.pointee))
+        {
+            err(f.params[0U].loc,
+                who +
+                    " has a parameter that is not a pointer to a bool, an integer, an enumeration or a structure of those (record 0069 item 1: M4.5f2 for a structure with a pointer member, M8 for an array or structure member)");
+        }
+        if (p.init != InitMarker::None || p.is_restrict || p.not_invalidating)
+        {
+            err(p.loc, who + " has a marked parameter (record 0069 item 1)");
+        }
+        if (f.requires_.size() != 1U || f.requires_[0U].expr == nullptr)
+        {
+            err(f.loc, who + " does not have the block atom as its one `requires` (record 0069 item 2)");
+            return;
+        }
+        const Expr& a {*f.requires_[0U].expr};
+        if (a.kind != Expr::Kind::Atom || a.atom != AtomKind::OwnsBlock || a.vlibc_block || a.implicit_atom ||
+            a.b != nullptr || a.a == nullptr || a.a->kind != Expr::Kind::Formal || a.a->index != 0)
+        {
+            err(a.loc,
+                who +
+                    " has a body that is not `cerastes_owns_block(p)` over its parameter (record 0069 item 1: a value clause, a condition or another atom is M4.5f2; `owns`, `reads`, `live` and ranges, M8)");
+        }
+    }
+
+    // The argument of an instance: a bare pointer parameter (its entry value in an `ensures`) or the result in a contract, a pointer variable in a fold or an unfold
+    void instance_argument(const Expr& e, Ctx ctx, bool statement)
+    {
+        const Expr* a {e.a};
+        if (a == nullptr)
+        {
+            err(e.loc, "an instance without an argument");
+            return;
+        }
+        if (statement)
+        {
+            const Var* v {a->kind == Expr::Kind::Local ? a->var : nullptr};
+            if (v == nullptr)
+            {
+                err(e.loc, "the argument of a `fold` or an `unfold` is not a pointer variable (record 0069 item 6)");
+                return;
+            }
+            bool marked {v->address_taken || v->owning || v->ref_to_uninit || v->compound_literal};
+            if (v->is_param_copy && fn_ != nullptr && v->param_index >= 0 &&
+                static_cast<size_t>(v->param_index) < fn_->params.size())
+            {
+                const Param& p {fn_->params[static_cast<size_t>(v->param_index)]};
+                marked = marked || p.init != InitMarker::None || p.not_invalidating || p.is_restrict;
+            }
+            if (marked)
+            {
+                err(e.loc,
+                    "the argument '" + v->name +
+                        "' of a `fold` or an `unfold` is address-taken, owning or marked (record 0069 item 6: M8)");
+            }
+        }
+        else if (a->kind == Expr::Kind::Formal)
+        {
+            if (fn_ != nullptr && a->index >= 0 && static_cast<size_t>(a->index) < fn_->params.size())
+            {
+                const Param& p {fn_->params[static_cast<size_t>(a->index)]};
+                if (p.init != InitMarker::None || p.not_invalidating || p.is_restrict)
+                {
+                    err(e.loc, "an instance of a marked or `restrict` parameter (record 0069 item 4: M8)");
+                }
+            }
+        }
+        else if (a->kind == Expr::Kind::Result && ctx == Ctx::Ensures)
+        {
+            if (fn_ != nullptr && fn_->result_init != InitMarker::None)
+            {
+                err(e.loc, "an instance of a marked result (record 0069 item 4: M8)");
+            }
+        }
+        else
+        {
+            err(e.loc,
+                "the argument of an instance in a contract is neither a pointer parameter nor, in an `ensures`, the result (record 0069 item 4)");
+            return;
+        }
+        if (!a->type.is_ptr() || e.callee == nullptr || e.callee->params.size() != 1U ||
+            a->type != e.callee->params[0U].type)
+        {
+            err(e.loc,
+                "the argument of an instance does not have the type of the predicate's parameter (record 0069 item 2)");
+        }
+    }
+
+    // An Instance node met by `expr`: only where `instance_ok_` or a fold/unfold said so
+    void instance_node(const Expr& e, Ctx ctx)
+    {
+        if (e.callee == nullptr || functions_.count(e.callee) == 0U || !e.callee->predicate)
+        {
+            err(e.loc, "an instance of something that is not a read predicate of the program (record 0069 item 2)");
+            return;
+        }
+        if (!e.type.is_bool())
+        {
+            err(e.loc, "an instance is not a bool");
+        }
+        if (instance_ok_.count(&e) == 0U)
+        {
+            err(e.loc,
+                "an instance of a predicate outside a top-level `&&` conjunct of the `requires` or `ensures` of a function with a statement body, and outside a `fold` or an `unfold` "
+                "(record 0069 item 4: under `!`, `||`, `?:` or a guard, in a `check`, a loop invariant, a measure or code, or in the contract of a function with no body: M8; a loop invariant or a `check`: M4.5f2)");
+            return;
+        }
+        const bool statement {ctx == Ctx::Body};
+        if (!statement && ctx != Ctx::Requires && ctx != Ctx::Ensures)
+        {
+            err(e.loc,
+                "an instance in a context that is neither a contract nor a `fold` or an `unfold` (record 0069 item 4)");
+            return;
+        }
+        if (old_depth_ > 0)
+        {
+            err(e.loc, "an instance under `old` (record 0069 item 4)");
+            return;
+        }
+        if (e.a != nullptr)
+        {
+            expr(*e.a, ctx, false);
+        }
+        instance_argument(e, ctx, statement);
+    }
+
+    // Record 0069 item 4: the call that is the whole of `e` (through the conversions the encoder wraps a value in) may be a call of a function whose contract holds an instance
+    void mark_alone(const Expr* e)
+    {
+        while (e != nullptr && (e->kind == Expr::Kind::Convert || e->kind == Expr::Kind::ReportAt))
+        {
+            e = e->a;
+        }
+        if (e != nullptr && e->kind == Expr::Kind::Call)
+        {
+            call_alone_ok_.insert(e);
+        }
+    }
+
+    // Record 0069 item 4 (0028 item 13 for predicates): a call of a function whose contract holds an instance is the whole of an expression statement, of the initializer of a local that
+    // is not address-taken, of the right side of an assignment to one, or of a `return`'s operand; each argument is a constant or an unmarked variable that is not address-taken
+    void instance_call_rules(const Expr& e)
+    {
+        if (e.callee == nullptr || !holds_instance(*e.callee))
+        {
+            return;
+        }
+        if (call_alone_ok_.count(&e) == 0U)
+        {
+            err(e.loc,
+                "a call of '" + e.callee->c_name +
+                    "', whose contract holds an instance, that is not a statement of its own (record 0069 item 4: M4.5f2)");
+            return;
+        }
+        for (const Expr* a : e.args)
+        {
+            while (a != nullptr && (a->kind == Expr::Kind::Convert || a->kind == Expr::Kind::ReportAt))
+            {
+                a = a->a;
+            }
+            const bool ok {a != nullptr && (a->kind == Expr::Kind::Const || a->kind == Expr::Kind::Null ||
+                                            (a->kind == Expr::Kind::Local && a->var != nullptr &&
+                                             !a->var->address_taken && !a->var->owning && !a->var->ref_to_uninit))};
+            if (!ok)
+            {
+                err(e.loc,
+                    "an argument of the call of '" + e.callee->c_name +
+                        "', whose contract holds an instance, is neither a constant nor an unmarked variable that is not address-taken (record 0069 item 4: M4.5f2)");
+            }
+        }
+    }
+
+    // Record 0069 item 6: a function that folds or unfolds holds no loop (a `do ... while (0)` is straight-line code): the loop's places would have to learn the cells an `unfold` gives
+    void fold_loop_rule(const Function& f)
+    {
+        if (f.body == nullptr)
+        {
+            return;
+        }
+        const Stmt* first {nullptr};
+        bool loop {false};
+        std::function<void(const Stmt*)> walk {
+            [&](const Stmt* s)
+            {
+                if (s == nullptr)
+                {
+                    return;
+                }
+                if ((s->kind == Stmt::Kind::Fold || s->kind == Stmt::Kind::Unfold) && first == nullptr)
+                {
+                    first = s;
+                }
+                if (s->kind == Stmt::Kind::While && s->form != LoopForm::DoOnce)
+                {
+                    loop = true;
+                }
+                walk(s->then_body);
+                walk(s->else_body);
+                walk(s->body);
+                walk(s->step);
+                for (const Stmt* c : s->stmts)
+                {
+                    walk(c);
+                }
+            }};
+        walk(f.body);
+        if (first != nullptr && loop)
+        {
+            err(first->loc, "a `fold` or an `unfold` in the function '" + f.c_name +
+                                "', which holds a loop (record 0069 item 6: M4.5f2)");
+        }
+    }
+
+    // What a contract that holds an instance may hold (record 0069 item 4): every atom an instance (so none beside it), a pointer the argument of at most one instance per clause list, no
+    // marker or `owning` on the parameters, the result or the function
+    void instance_rules(const Function& f)
+    {
+        if (!holds_instance(f))
+        {
+            return;
+        }
+        if (f.predicate)
+        {
+            return;
+        }
+        if (!f.verified())
+        {
+            return; // `instance_node` refuses each instance of a function with no statement body or a `pure` function
+        }
+        for (const AtomSite& s : contract_atoms(f))
+        {
+            err(s.atom->loc, "an atom beside an instance in the contract of '" + f.c_name +
+                                 "' (record 0069 item 4: M4.5f2; the liveness cell would be held twice)");
+        }
+        for (const AtomSite& s : contract_block_atoms(f))
+        {
+            err(s.atom->loc, "a block atom beside an instance in the contract of '" + f.c_name +
+                                 "' (record 0069 item 4: M4.5f2; the liveness cell would be held twice)");
+        }
+        for (size_t k {0U}; k < f.params.size(); ++k)
+        {
+            if (f.params[k].init != InitMarker::None || f.params[k].not_invalidating || f.params[k].is_restrict)
+            {
+                err(f.params[k].loc,
+                    "parameter " + std::to_string(k + 1U) + " of '" + f.c_name +
+                        "' is marked or `restrict` and the contract holds an instance (record 0069 item 4: M8)");
+            }
+        }
+        if (f.result_init != InitMarker::None)
+        {
+            err(f.loc, "the result of '" + f.c_name +
+                           "' is marked and the contract holds an instance (record 0069 item 4: M8)");
+        }
+        std::set<int> seen_requires;
+        std::set<int> seen_ensures;
+        for (const InstanceSite& site : contract_instances(f))
+        {
+            const Expr& i {*site.instance};
+            if (i.a == nullptr)
+            {
+                continue;
+            }
+            const int key {i.a->kind == Expr::Kind::Result ? -1 : i.a->index};
+            if (!(site.in_ensures ? seen_ensures : seen_requires).insert(key).second)
+            {
+                err(i.loc, "a pointer that is the argument of two instances in one clause list of '" + f.c_name +
+                               "' (record 0069 item 4: the liveness cell would be held twice)");
+            }
+        }
+    }
+
     void function(const Function& f)
     {
         fn_ = &f;
@@ -1222,6 +1544,8 @@ private:
         no_ptr_ = false;
         old_depth_ = 0;
         ok_globals_.clear();
+        instance_ok_.clear();
+        call_alone_ok_.clear();
         ok_members_.clear();
         array_addr_ok_.clear();
         contract_elem_ok_.clear();
@@ -1398,6 +1722,10 @@ private:
                     "the `pure` function '" + f.c_name + "' does not return an integer or a bool (record 0062 item 2)");
             }
         }
+        else if (f.predicate)
+        {
+            predicate_rules(f);
+        }
         else if (f.body == nullptr && f.trusted_reason.empty())
         {
             err(f.loc, "function '" + f.c_name + "' has no body and no reason for trusting its contract");
@@ -1416,6 +1744,14 @@ private:
             }
             named_const(c, "the local constant");
         }
+        // record 0069 item 4: the instances that may stand in this contract (a function with a statement body); `instance_rules` below refuses the rest of what a held instance forbids
+        if (f.verified())
+        {
+            for (const InstanceSite& site : contract_instances(f))
+            {
+                instance_ok_.insert(site.instance);
+            }
+        }
         // record 0062 item 4: an application stands in the `requires` and `ensures` of any function (M4.5e1d part C; a measure: never)
         apply_ok_ = true;
         for (const Clause& c : f.requires_)
@@ -1432,6 +1768,8 @@ private:
             measure(c, Ctx::Requires, "decreases", /*memory_ok=*/true);
         }
         atoms(f);
+        instance_rules(f);
+        fold_loop_rule(f);
         if (f.pure)
         {
             pure_contract_rules(f);
@@ -3483,8 +3821,30 @@ private:
         {
             err(s.loc, "statement without a source position");
         }
+        // record 0069 item 4: the statements whose whole value may be a call of an instance-holding function
+        if (s.kind == Stmt::Kind::ExprStmt || s.kind == Stmt::Kind::Return ||
+            ((s.kind == Stmt::Kind::Decl || s.kind == Stmt::Kind::Assign) && s.var != nullptr && !s.var->address_taken))
+        {
+            mark_alone(s.expr);
+        }
         switch (s.kind)
         {
+            // record 0069 items 2 and 6: `fold` / `unfold` of an instance over a pointer variable, in a function with a statement body
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+                if (s.expr == nullptr || s.expr->kind != Expr::Kind::Instance)
+                {
+                    err(s.loc, "a `fold` or an `unfold` that does not hold an instance (record 0069 item 6)");
+                    return;
+                }
+                if (fn_ == nullptr || !fn_->verified())
+                {
+                    err(s.loc, "a `fold` or an `unfold` in a function that is not verified (record 0069 item 6)");
+                    return;
+                }
+                instance_ok_.insert(s.expr);
+                expr(*s.expr, Ctx::Body, false);
+                break;
             case Stmt::Kind::Decl:
             {
                 if (s.var == nullptr)
@@ -4951,6 +5311,10 @@ private:
                 break;
             case Expr::Kind::Apply:
                 apply(e, ctx);
+                break;
+            // record 0069 item 2: an instance of a read predicate; only the positions of `instance_ok_`
+            case Expr::Kind::Instance:
+                instance_node(e, ctx);
                 break;
             case Expr::Kind::AssignE:
                 assign_value(e, ctx);
@@ -6431,6 +6795,13 @@ private:
             return;
         }
         const Function& f {*e.callee};
+        if (f.predicate)
+        {
+            err(e.loc,
+                "a call of the predicate '" + f.c_name + "' (a predicate is not callable code: record 0069 item 2)");
+            return;
+        }
+        instance_call_rules(e);
         if (&f == prog_.entry())
         {
             err(e.loc, "a call of '" + f.c_name +
@@ -6861,6 +7232,11 @@ private:
     // record 0061 (M4.5e1c part B): the quantifier whose body is being checked, the quantifiers at a positive position of a contract clause
     const Expr* cur_forall_ {nullptr};
     std::set<const Expr*> forall_ok_;
+    // Record 0069 item 4: the Instance nodes that stand where an instance may (the top-level `&&` conjuncts of the contract of a function with a body, and the `expr` of a
+    // Fold or an Unfold in one); every other Instance that `expr` meets is refused
+    std::set<const Expr*> instance_ok_;
+    // Record 0069 item 4 (its calls stand alone): the Call nodes that are the whole of a statement's value (see `mark_alone`)
+    std::set<const Expr*> call_alone_ok_;
     // the GlobalAddr nodes that stand under a Deref or an Atom of a contract: where a `static` local's address may
     // appear (its implicit atom; decision 0041 items 7, 12)
     std::set<const Expr*> ok_globals_;
@@ -7424,6 +7800,10 @@ private:
             case Expr::Kind::Bound:
             case Expr::Kind::ForallArg:
                 break;
+            // record 0069: an instance of a `fold` or an `unfold` reads its pointer variable and nothing else (it is no access of C's)
+            case Expr::Kind::Instance:
+                absorb(out, expr(e->a), false);
+                break;
             case Expr::Kind::GlobalAddr:
                 if (e->global != nullptr)
                 {
@@ -7704,6 +8084,9 @@ private:
             case Stmt::Kind::ExprStmt:
             case Stmt::Kind::Return:
             case Stmt::Kind::Check:
+            // record 0069: the instance of a `fold` or an `unfold`
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
                 expr(s->expr);
                 break;
             case Stmt::Kind::Store:

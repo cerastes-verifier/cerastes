@@ -95,7 +95,13 @@ struct LExpr
         Dom,
         Old,
         ForPerm,
-        Forall
+        Forall,
+        // Record 0069 (M4.5f1 Part A): the predicates of a read predicate's instances.  PredAcc: `acc(<text>(a), b)` (text: the Viper predicate's name, `a`: the Ref
+        // argument, `b`: the amount, null for full permission); PermOfPred: `perm(<text>(a))`; ForPermPred: `forperm x: Ref [<text>(x)] :: a` (the binder is `x`, in `a`,
+        // never `tok`; the whole condition of an `assert`, the leak row of item 7).  They appear only in a program that has a predicate (`LProgram::predicates`).
+        PredAcc,
+        PermOfPred,
+        ForPermPred
     } kind {Kind::IntLit};
     // IntLit: a decimal (possibly negative); Var: the name; Fn: the prelude function; ModPow2, DivPow2: the divisor,
     // 2^k, a decimal; Old: the label (empty: none); Forall: the binder's name;
@@ -144,6 +150,12 @@ E forall_(std::string binder, std::vector<E> triggers, E body);
 // term it is the same expression as the form above.
 E forall_(std::vector<LVar> binders, std::vector<std::vector<E>> trigger_sets, E body);
 E for_perm(E body); // `forperm t: Ref [t.tok] :: body` (decision 0047 item 7), body over the binder `t` (`var("t")`)
+// Record 0069: `acc(pred(recv), amount)` (a null `amount`: `acc(pred(recv))`), `perm(pred(recv))`, and `forperm x: Ref [pred(x)] :: body` with `body` over the binder `x` (`var("x")`).
+// `pred` is a Viper predicate name (`P_<name>__<id>`); anything else is refused (std::logic_error), as `dom` refuses a function of no domain.
+E pred_acc(const std::string& pred, E recv, E amount);
+E perm_of_pred(const std::string& pred, E recv);
+E for_perm_pred(const std::string& pred, E body);
+bool is_predicate_name(const std::string& name);
 E perm_div(E a, int divisor); // `a / divisor`, a Perm over a positive Int literal (decision 0037 item 6)
 // An application of one of the Block domain's functions (`loc`, `len`, `block_of`, `offset_of`, `member`, `parent_of`, `index_of`,
 // `lvloc`) or a global's block constant (`GB_<...>`, no arguments, decision 0041); any other name is refused (std::logic_error), so lowering
@@ -219,7 +231,10 @@ struct LStmt
         Comment,
         FieldAssign,
         Exhale,
-        CaseSplit
+        CaseSplit,
+        // Record 0069 item 6: `fold <expr>` and `unfold <expr>`, `expr` a PredAcc; `check` is the map entry of the line (fold.failed / unfold.failed, category `internal`)
+        Fold,
+        Unfold
     } kind {Kind::Block};
     // CaseSplit (decision 0037 items 8-9): the no-op `if (<expr>) { }`, one line, that makes Silicon branch on whether two terms are equal.
     // Assign: target; Call: the method; Goto, Label: the label; Comment: the text; FieldAssign: the receiver variable
@@ -248,6 +263,19 @@ struct LClause
 {
     E expr;
     std::vector<Check> checks; // the failures Silicon can report at this clause's line
+};
+
+// A Viper predicate (record 0069 item 3): `predicate <name>(p: Ref) { <body> }`, the body a Bool expression over the formal.  Printed before the Viper functions and the methods.
+struct LPredicate
+{
+    std::string name;
+    std::string comment; // a `//` line above the predicate (the C/C++ predicate it stands for)
+    // `//` lines above the predicate line, each a lint tag
+    std::vector<std::string> tags;
+    // written at the END of the head line (record 0064 item 17's form): `cerastes:struct-types p=<type>`; empty: none
+    std::string head_comment;
+    LVar formal {"p", LType::Ref};
+    E body;
 };
 
 // A function of a `__wf` method's ghost domain (record 0061 item 7): `function <name>(<params>): <result>`.  The parameters are typed (record 0062
@@ -323,6 +351,8 @@ struct LFunction
 struct LProgram
 {
     std::vector<LMethod> methods;
+    std::vector<LPredicate>
+        predicates; // the Viper predicates of the read predicates (record 0069), printed before the functions and the methods
     std::vector<LFunction>
         functions; // the Viper functions of the read `pure` functions (record 0062), printed before the methods
     std::set<std::string> prelude_used; // the prelude functions the methods call (emit.cpp adds their dependencies)

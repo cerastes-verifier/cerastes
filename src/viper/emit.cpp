@@ -152,6 +152,15 @@ std::string expr(const E& e, bool top = false)
         case LExpr::Kind::ForPerm:
             // decision 0047 item 7: only ever the whole condition of an assert
             return "forperm " + e->text + ": Ref [" + e->text + ".tok] :: " + expr(e->a, true);
+        // record 0069: the resources of a read predicate
+        case LExpr::Kind::PredAcc:
+            return "acc(" + e->text + "(" + expr(e->a, true) + ")" + (e->b ? ", " + expr(e->b, true) : std::string()) +
+                   ")";
+        case LExpr::Kind::PermOfPred:
+            return "perm(" + e->text + "(" + expr(e->a, true) + "))";
+        case LExpr::Kind::ForPermPred:
+            // item 7: only ever the whole condition of an assert
+            return "forperm x: Ref [" + e->text + "(x)] :: " + expr(e->a, true);
     }
     return "?";
 }
@@ -312,6 +321,13 @@ void stmt(Printer& p, const low::LStmt& s, int indent)
         case K::Exhale:
             p.line(indent, "exhale " + expr(s.expr, true));
             break;
+        // record 0069 item 6: one line each, with the map entry of Silicon's own fold.failed / unfold.failed (`internal`)
+        case K::Fold:
+            p.line(indent, "fold " + expr(s.expr, true), {s.check});
+            break;
+        case K::Unfold:
+            p.line(indent, "unfold " + expr(s.expr, true), {s.check});
+            break;
         case K::CaseSplit:
             p.line(indent, "if (" + expr(s.expr, true) + ") { }");
             break;
@@ -431,6 +447,32 @@ void method(Printer& p, const low::LMethod& m)
     p.line(0, "}");
 }
 
+// A Viper predicate (record 0069 item 3): one head line, the body on a line of its own between braces
+void predicate(Printer& p, const low::LPredicate& d)
+{
+    p.line(0, "");
+    if (!d.comment.empty())
+    {
+        p.line(0, "// " + d.comment);
+    }
+    for (const std::string& t : d.tags)
+    {
+        p.line(0, "// " + t);
+    }
+    if (d.head_comment.empty())
+    {
+        p.line(0, "predicate " + d.name + "(" + decl(d.formal) + ") {");
+    }
+    else
+    {
+        // the type witness ends the head line (record 0064 item 17), so the brace goes on the next one
+        p.line(0, "predicate " + d.name + "(" + decl(d.formal) + ") // " + d.head_comment);
+        p.line(0, "{");
+    }
+    p.line(1, expr(d.body, true));
+    p.line(0, "}");
+}
+
 // A Viper function (record 0062 item 6).  The body prints on lines that each begin with an application of the function itself, except possibly the
 // first (see LFunction); a count that does not match `body_calls` is reported in `problems`.
 void function(Printer& p, const low::LFunction& f, std::vector<std::string>& problems)
@@ -537,6 +579,10 @@ Emitted emit(const low::LProgram& program, const EmitOptions& options)
     const std::string prelude {prelude_text(program.prelude_used, !program.functions.empty())};
     p.raw(prelude);
     std::vector<std::string> function_problems;
+    for (const low::LPredicate& d : program.predicates)
+    {
+        predicate(p, d);
+    }
     for (const low::LFunction& f : program.functions)
     {
         function(p, f, function_problems);

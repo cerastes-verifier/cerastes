@@ -230,6 +230,48 @@ E for_perm(E body)
     return e;
 }
 
+bool is_predicate_name(const std::string& name)
+{
+    return name.compare(0U, 2U, "P_") == 0 && name.size() > 2U && is_identifier(name);
+}
+
+E pred_acc(const std::string& pred, E recv, E amount)
+{
+    if (!is_predicate_name(pred))
+    {
+        throw std::logic_error("`" + pred + "` is not a Viper predicate name (P_<name>__<id>)");
+    }
+    auto e {make(LExpr::Kind::PredAcc)};
+    e->text = pred;
+    e->a = std::move(recv);
+    e->b = std::move(amount);
+    return e;
+}
+
+E perm_of_pred(const std::string& pred, E recv)
+{
+    if (!is_predicate_name(pred))
+    {
+        throw std::logic_error("`" + pred + "` is not a Viper predicate name (P_<name>__<id>)");
+    }
+    auto e {make(LExpr::Kind::PermOfPred)};
+    e->text = pred;
+    e->a = std::move(recv);
+    return e;
+}
+
+E for_perm_pred(const std::string& pred, E body)
+{
+    if (!is_predicate_name(pred))
+    {
+        throw std::logic_error("`" + pred + "` is not a Viper predicate name (P_<name>__<id>)");
+    }
+    auto e {make(LExpr::Kind::ForPermPred)};
+    e->text = pred;
+    e->a = std::move(body);
+    return e;
+}
+
 E perm_div(E a, int divisor)
 {
     if (divisor <= 0)

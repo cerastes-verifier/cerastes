@@ -601,7 +601,15 @@ struct Expr
         // The value is `offset_of(a) - offset_of(b)` when both point into one object; rows (lowering, record 0065 item 4): `lifetime` for each operand,
         // `pointer-comparison` (both non-null, one block), `overflow` for the result type.  Code only: check_program refuses it in a contract, a loop clause and a
         // `check` until Part C (item 7).  c_text: `a`'s spelling, ` - `, `b`'s (parenthesized when not a postfix expression) when they have one.
-        PtrDiff
+        PtrDiff,
+        // ---- an instance of a read predicate (record 0069 item 2; appended, M4.5f1 Part A) ----
+        // `callee`(`a`): an INSTANCE of the read predicate `callee` (`Function::predicate`), a Bool resource, never an `Atom` (an `AtomKind` would make `site_takes_cell`
+        // a cell site that frames reads: traps, section 2).  `a` is the pointer argument: in a contract a bare pointer parameter (`Formal`; its entry value in an
+        // `ensures`) or the `Result`; in a `Fold` or `Unfold` the pointer variable (`Local`).  `c_text` is the site's spelling (`cell(c)`) for messages.  Allowed
+        // ONLY as a top-level `&&` conjunct of the `requires` or `ensures` of a function with a statement body (record 0069 item 4) and as the `expr` of a `Fold` or an
+        // `Unfold`; check_program refuses it elsewhere, and every enumeration of atoms and every walker has an explicit branch for it that is an internal error
+        // outside those positions (until the lowering step that gives it a meaning).  `reads_heap` is true for it (it names the heap).
+        Instance
     };
     Kind kind {Kind::Const};
     Type type; // the type of the value (Void only for a Call of a void function)
@@ -720,12 +728,18 @@ struct Stmt
         // `addr` is the DESTINATION array's address and `expr` the SOURCE array's, both pointers to the same array type (`Ptr(Array(T, N))`): every element
         // of the destination takes the source's value and its flag is set.  The whole-structure copy's array leaf (item 13); the lowering checks the source's
         // permission and flags and the destination's permission first, and does nothing when source and destination are one object.
-        ArrayCopy
+        ArrayCopy,
+        // ---- fold and unfold of a read predicate's instance (record 0069 items 2 and 6; appended, M4.5f1 Part A) ----
+        // `expr` is the `Expr::Kind::Instance` (so `stmt_touches` and `writes_in`, which look at `expr`, see it) over a pointer variable (a `Local` that is not
+        // address-taken, not marked, not owning).  `Fold`: the block's atom the predicate stands for becomes the instance; `Unfold`: the converse.  Allowed in a function
+        // with a statement body and no loop (check_program); the rows are the lowering's (record 0069 item 6).
+        Fold,
+        Unfold
     };
     Kind kind {Kind::Block};
     SrcLoc loc;
     const Var* var {nullptr};   // Decl, Assign
-    const Expr* expr {nullptr}; // see Kind (ArrayCopy: the source array's address)
+    const Expr* expr {nullptr}; // see Kind (ArrayCopy: the source array's address; Fold, Unfold: the Instance)
     const Expr* addr {
         nullptr}; // Store: the pointer written through; ArrayZero: the array's address; ArrayCopy: the destination array's address
     SrcLoc end_loc; // Block: the closing brace (decision 0032 item 8: where leaving the block's scope is reported);
@@ -980,6 +994,11 @@ struct Function
     // The `requires_`, `ensures_` and `decreases_` are its contract and measure.
     bool pure {false};
     const Expr* pure_body {nullptr};
+    // Record 0069 item 2 (M4.5f1): a READ predicate (`[[cerastes::predicate]]`, named by a contract, a `fold` or an `unfold`): exactly one pointer parameter `p`, `ret` Bool, and
+    // as its `requires_` ONE clause, the block atom `OwnsBlock` on `Formal` 0 (the predicate's body `return cerastes_owns_block(p);`; a predicate has no contract, 0006 item 8);
+    // no `ensures_`, `decreases_`, `body`, `pure_body` or `trusted_reason`.  Neither verified, trusted nor `pure`: a third kind of function (every site that tells
+    // the first two apart has a branch for it).  Instances of it are `Expr::Kind::Instance`.
+    bool predicate {false};
     // For a function without a body: why its contract is trusted ("declared here, defined in another unit" or
     // "trusted, never verified" for a function of a system file).  Required then; emitted as a comment tag.
     std::string trusted_reason;
@@ -1003,7 +1022,7 @@ struct Function
     // A function with a statement body: lowered to a method and verified.  A `pure` function (record 0062) is neither verified nor trusted.
     bool verified() const
     {
-        return !pure && body != nullptr;
+        return !pure && !predicate && body != nullptr;
     }
 
     // The local copy of parameter `k` that the body reads and assigns (created by add_param).
@@ -1233,6 +1252,19 @@ struct AtomSite
 // operand first; the arms of `?:` then-arm first).  An Atom in a position the record forbids (under `!`, inside `==`, as an argument, on
 // the left of `||`, under `Old`, ...) is not listed: check_program reports it.  The k-th `requires` site's `amount` is k.
 std::vector<AtomSite> contract_atoms(const Function& f);
+// Record 0069 item 4: the instances of read predicates that stand in `f`'s contract where an instance may stand (the clause itself, or an operand of a top-level
+// `&&` chain; no guard, no `||`, no `?:`, no `!`), the `requires` first and then the `ensures`, each clause in evaluation order.  An instance in any other position is
+// not listed: check_program reports it (as for `contract_atoms`).  An instance is never in `contract_atoms` (it is no atom).
+struct InstanceSite
+{
+    const Expr* instance {nullptr}; // the Instance node
+    bool in_ensures {false};
+    int clause {0}; // the index in Function::requires_ or ensures_
+};
+std::vector<InstanceSite> contract_instances(const Function& f);
+// Whether an Instance node occurs anywhere in `e` / in a clause of `f`'s contract (a position check, not an enumeration of sites).
+bool contains_instance(const Expr* e);
+bool holds_instance(const Function& f);
 // Record 0065 item 10 (question 543, audit round C-e finding S1): the application of a `pure` function `g` to `args` that the checker refuses and the lowering backstops with the same test.  It is an
 // argument that is a pointer-typed element address (an `ElemAddr`: `p + c`, `&p[c]`, `a + c`, `&a[c]`, a matrix row's decay) when a `cerastes_forall` occurs anywhere in a `requires` or an `ensures`
 // of `g` AND either (i) the argument is for a parameter that an atom (a `requires` atom whose base is the formal) or a quantified clause of `g` (a pointer formal among the trailing arguments of a
@@ -1529,6 +1561,9 @@ public:
     const Expr* elem_addr(const Expr* base, const Expr* index, SrcLoc loc, ElemForm form = ElemForm::Subscript);
     // `a - b` of two pointers (record 0065 item 4): a PtrDiff of type `result` (the IL's, a signed integer).  An ill-typed operand is built as is and refused by check_program.
     const Expr* ptr_diff(const Expr* a, const Expr* b, Type result, SrcLoc loc);
+    // An instance of the read predicate `predicate` over the pointer expression `arg` (record 0069 item 2): an `Instance` of type Bool; `text` is the site's spelling
+    // (`cell(c)`).  An ill-typed use (a callee that is no predicate, an argument that is no pointer) is built as is and refused by check_program.
+    const Expr* instance(const Function* predicate, const Expr* arg, std::string text, SrcLoc loc);
     // `a.m[index]` (decision 0063 items 4 and 13): element `index` of the array member `member` of the struct value `a`; type = the array member's element type (an
     // ill-typed `a`, a member that is no array or an index out of range is built with `a`'s type and rejected by check_program).  c_text: `a`'s followed by `.m[`, the
     // index's spelling (or constant value) and `]` when they have one.
@@ -1588,6 +1623,9 @@ public:
     const Stmt* array_zero(const Expr* addr, SrcLoc loc);
     // The copy of the array at `source` into the array at `dest` (decision 0063 items 4 and 13): two pointers to the same array type; see Stmt::Kind::ArrayCopy.
     const Stmt* array_copy(const Expr* dest, const Expr* source, SrcLoc loc);
+    // `fold` / `unfold` of the instance `instance` (record 0069 items 2 and 6; Stmt::Kind::Fold, Unfold): `instance` is an `Expr::Kind::Instance` over a pointer variable.
+    const Stmt* fold_stmt(const Expr* instance, SrcLoc loc);
+    const Stmt* unfold_stmt(const Expr* instance, SrcLoc loc);
     // `*addr op= rhs`, `++*addr` and `(*addr)--` as Stores, with the computation and the conversions of compound_assign (below): the
     // stored value is `(T)((C)(*addr) op (C)rhs)` where `*addr` is a Deref sharing the `addr` node.  The pointee must be an Int (anything
     // else is built ill-typed and rejected by check_program).

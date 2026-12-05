@@ -536,6 +536,11 @@ void scan_assigned(const Stmt& s, std::set<int>& assigned, std::set<int>& declar
         case Stmt::Kind::Case:
             scan_assigned_expr(s.expr, assigned);
             break;
+        // record 0069 item 2: the instance (a pointer variable's value): no assignment, scanned as every Stmt kind with an expression is
+        case Stmt::Kind::Fold:
+        case Stmt::Kind::Unfold:
+            scan_assigned_expr(s.expr, assigned);
+            break;
         case Stmt::Kind::Break:
         case Stmt::Kind::Continue:
         case Stmt::Kind::Goto:
@@ -1405,6 +1410,15 @@ const Expr* Builder::ptr_diff(const Expr* a, const Expr* b, Type result, SrcLoc 
     return e;
 }
 
+const Expr* Builder::instance(const Function* predicate, const Expr* arg, std::string text, SrcLoc loc)
+{
+    Expr* e {fresh(p_, Expr::Kind::Instance, Type::bool_type(), std::move(loc))};
+    e->callee = predicate;
+    e->a = arg;
+    e->c_text = std::move(text);
+    return e;
+}
+
 const Expr* Builder::elem_value(const Expr* a, int member, const Expr* index, SrcLoc loc)
 {
     Type t {
@@ -1608,6 +1622,20 @@ const Stmt* Builder::check(const Expr* e, SrcLoc loc, bool from_assert)
     Stmt* s {fresh_stmt(p_, Stmt::Kind::Check, std::move(loc))};
     s->expr = e;
     s->from_assert = from_assert;
+    return s;
+}
+
+const Stmt* Builder::fold_stmt(const Expr* instance, SrcLoc loc)
+{
+    Stmt* s {fresh_stmt(p_, Stmt::Kind::Fold, std::move(loc))};
+    s->expr = instance;
+    return s;
+}
+
+const Stmt* Builder::unfold_stmt(const Expr* instance, SrcLoc loc)
+{
+    Stmt* s {fresh_stmt(p_, Stmt::Kind::Unfold, std::move(loc))};
+    s->expr = instance;
     return s;
 }
 
@@ -1842,6 +1870,8 @@ bool guard_ok(const Expr& e)
         case Expr::Kind::Forall:
         // record 0062 item 4: an application is no guard either (a guard is evaluated before the atoms, where the callee's own `requires` could not be shown)
         case Expr::Kind::Apply:
+        // record 0069 item 4: an instance is a resource, never a guard (an instance under a guard is refused by check_program)
+        case Expr::Kind::Instance:
             return false;
         default:
             break;
@@ -1896,6 +1926,10 @@ public:
                 out_.push_back(std::move(s));
                 break;
             }
+            // record 0069 item 2: an instance is NOT an atom (an `AtomKind` would make it a cell site: traps, section 2).  It is listed by contract_instances; here it
+            // is skipped on purpose, so `contract_atoms` never returns it and no atom-keyed table (ghost amounts, partners, cell sites) ever sees one.
+            case Expr::Kind::Instance:
+                break;
             case Expr::Kind::Binary:
                 if (e->bop == BinaryOp::LAnd)
                 {
@@ -1938,7 +1972,9 @@ bool reads_heap(const Expr& e)
 {
     // record 0062 item 4: an application counts as a read of memory, whatever its callee reads (`old` over one would otherwise be read in the post-state)
     // decision 0063 (M4.5e1e1 part A): an ElemValue reads no heap of its own (a struct VALUE's element; its operands are walked below), nor does an ElemAddr (an address)
-    if (e.kind == Expr::Kind::Deref || e.kind == Expr::Kind::Atom || e.kind == Expr::Kind::Apply)
+    // record 0069 item 2: an instance names the heap (the resource it stands for), so it counts as a read of memory too
+    if (e.kind == Expr::Kind::Deref || e.kind == Expr::Kind::Atom || e.kind == Expr::Kind::Apply ||
+        e.kind == Expr::Kind::Instance)
     {
         return true;
     }
@@ -2018,8 +2054,9 @@ bool same_pure_expr(const Expr& a, const Expr& b)
             return a.bound_id == b.bound_id;
         case Expr::Kind::ForallArg:
             return a.bound_id == b.bound_id && a.arg_index == b.arg_index;
-        // an application reads memory (record 0062 item 4): never "equal", as a read of memory is not
+        // an application reads memory (record 0062 item 4): never "equal", as a read of memory is not; nor is an instance (record 0069 item 2)
         case Expr::Kind::Apply:
+        case Expr::Kind::Instance:
             return false;
         // decision 0063: a struct VALUE's element: only a struct-typed producer (a Call, an Aggregate, a Field of one) sits under it, none of which this compares
         case Expr::Kind::ElemValue:
@@ -2284,6 +2321,86 @@ std::vector<AtomSite> contract_atoms(const Function& f)
 std::vector<AtomSite> contract_block_atoms(const Function& f)
 {
     return collect_contract_atoms(f, true);
+}
+
+namespace {
+// The instances of one clause that stand where record 0069 item 4 admits them: the clause itself or an operand of a top-level `&&` chain.
+void collect_instances(const Expr* e, bool in_ensures, int clause, std::vector<InstanceSite>& out)
+{
+    if (e == nullptr)
+    {
+        return;
+    }
+    if (e->kind == Expr::Kind::Instance)
+    {
+        out.push_back(InstanceSite {e, in_ensures, clause});
+    }
+    else if (e->kind == Expr::Kind::Binary && e->bop == BinaryOp::LAnd)
+    {
+        collect_instances(e->a, in_ensures, clause, out);
+        collect_instances(e->b, in_ensures, clause, out);
+    }
+}
+} // namespace
+
+std::vector<InstanceSite> contract_instances(const Function& f)
+{
+    std::vector<InstanceSite> out;
+    for (size_t k {0U}; k < f.requires_.size(); ++k)
+    {
+        collect_instances(f.requires_[k].expr, false, static_cast<int>(k), out);
+    }
+    for (size_t k {0U}; k < f.ensures_.size(); ++k)
+    {
+        collect_instances(f.ensures_[k].expr, true, static_cast<int>(k), out);
+    }
+    return out;
+}
+
+bool contains_instance(const Expr* e)
+{
+    if (e == nullptr)
+    {
+        return false;
+    }
+    if (e->kind == Expr::Kind::Instance)
+    {
+        return true;
+    }
+    for (const Expr* x : {e->a, e->b, e->c})
+    {
+        if (contains_instance(x))
+        {
+            return true;
+        }
+    }
+    for (const Expr* x : e->args)
+    {
+        if (contains_instance(x))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool holds_instance(const Function& f)
+{
+    for (const Clause& c : f.requires_)
+    {
+        if (contains_instance(c.expr))
+        {
+            return true;
+        }
+    }
+    for (const Clause& c : f.ensures_)
+    {
+        if (contains_instance(c.expr))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 void collect_quantified_formals(const Expr* e, std::set<int>& out)

@@ -1568,6 +1568,7 @@ void define_quantifier_loops();
 #include "selftest_cases45.inc"
 #include "selftest_cases46.inc"
 #include "selftest_cases47.inc"
+#include "selftest_cases48.inc"
 
 namespace {
 
@@ -1981,6 +1982,7 @@ int main(int argc, char** argv)
     define_e2cf_cases();
     define_h1a_cases();
     define_h1c_cases();
+    define_predicate_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {
@@ -2088,6 +2090,7 @@ int main(int argc, char** argv)
     bad += check_value_cells();
     bad += check_pointer_update_assigned_params();
     bad += check_range_offsets();
+    bad += check_predicate_emit();
     // audit round C-b, F3: a run with the emitted-text checks skipped is a mutation run, never a pass
     const char* skipped {std::getenv("CERASTES_SELFTEST_SKIP_TEXT")};
     const bool text_skipped {skipped != nullptr && *skipped != '\0'};
