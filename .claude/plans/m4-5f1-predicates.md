@@ -323,7 +323,8 @@ regeneration identical. **Audit AR** (15 minutes): the `src/` diff changes texts
   refusals, the two statements (`annotation_statement`), `internal/encoding.md`.
 - test-mutator: about 40 files (`tests/memory/pred_*.c`, twins and pins in `tests/memory/negative/`): each row of
   items 4, 6 and 7 with a twin that fails for that reason at that line; one pin per "not built" form of §1 that
-  Part A's gates decide (item 4's contract rules each); a loop beside a held instance (verifies).
+  Part A's gates decide (item 4's contract rules each); a loop beside a held instance (item 6: it verifies, or it
+  is pinned as a false alarm for M4.5f2).
 - lint-owner: item 12's rules with twins once A2's Viper exists (after L1; row rules only if the freeze is parked).
 - **Proofs:** `vprdiff` against the base: no existing file changes; `rejections.py --base`: only F2's; the VIR
   self-test (count into `VIR_CASES_MIN`); both lint commands 0 refused; `scripts/viper_mutate.py` on the new

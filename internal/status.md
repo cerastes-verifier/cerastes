@@ -42,7 +42,7 @@ instance; a getter is a `pg_` function with `unfolding`; the direct form is a sy
 `cerastes_old_value` is the entry-state value of a getter application.
 
 **How it was checked.** Four read-only surveys (the predicate and `pure` code paths; `cell.c`, the ports and the
-pages; silent traps for a new kind of resource; the pinned Silicon parser), three advisor reviews and one cold read
+pages; silent traps for a new kind of resource; the pinned Silicon parser), four advisor reviews (the last after the close) and one cold read
 of the draft by a fresh agent; the survey claims the design rests on were read in the source by the planner (the
 leak rows, `loop_may_allocate`, the liveness row, 0047 item 4's same-pointer rules, the protected-name lists,
 `split_source`, silver's `PLeaf`). **The cold read found three blocking items in the draft, all fixed before
@@ -73,8 +73,8 @@ without a model override (the later ones on Opus and Sonnet). A worktree `.claud
 **Not done:** record 0069 is not filed (session 1 files it from the plan's §2, after P87 and S56); no probe or spike
 ran (plan mode); the box was not reached.
 
-**Cleanup.** This workstation: no container, no process of the session; zombies 1 before and after (the desktop's
-own); the worktree `.claude/worktrees/m4.5f1` (branch `m4.5f1`, no build) made for session 1. Left as found: the two
+**Cleanup.** This workstation: no container, no process of the session; zombies 1 at the close (the desktop's
+own; not counted at the start); the worktree `.claude/worktrees/m4.5f1` (branch `m4.5f1`, no build) made for session 1. Left as found: the two
 older worktrees, the snapshot refs under `refs/tmp/` (`refs/tmp/e2-s4-frz4` is the parked freeze), `test-style`.
 
 **The exact first step of the next session:** the owner pushes `main` when convenient, then starts

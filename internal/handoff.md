@@ -12,8 +12,8 @@ session 1). The planning session's entry in `internal/status.md` says what was d
 ## 1. State
 
 - **Git.** `main` holds M4.5e2's five sessions and is pushed up to `2a6379c8` (session 5's close-out). On top of it,
-  local and NOT PUSHED: the owner's answers to session 5's questions (`7024e016`) and this planning's commit (owner
-  step 1). Session 5's commits in `main` have NEW hashes, because the owner rebased them over PR #42 (the Windows
+  local and NOT PUSHED: the owner's answers to session 5's questions (`7024e016`) and this planning's two commits
+  (owner step 1). Session 5's commits in `main` have NEW hashes, because the owner rebased them over PR #42 (the Windows
   stage): H1 `6e1dad0f`, the merge sort `0e4d3a26`, the audit's fixes `a0120afc`, the close-out `2a6379c8` (the old
   ones, `6c2790b9`, `fc238077`, `cd1f5221`, are in no branch). The branch and the worktree `m4.5e2-s3` are gone.
 - **M4.5e2 is closed** (record 0065 accepted for the items built, M8 for the rest; `plan.md`'s row).
@@ -37,10 +37,10 @@ session 1). The planning session's entry in `internal/status.md` says what was d
   arrays; `internal/notes/m8.md`, "Added by M4.5e2 session 5").
 - **EDG** pins `f0ed5525af` of `cerastes-verifier/edg-compiler` (record 0066), unchanged; **vlibc** `6e41fbe`,
   **vlibm** `1e6982e` unchanged.
-- **Machines.** This workstation: the planning session started no container and left no process (zombies: 1, the
-  desktop's own, before and after). Not this session's and left untouched: the worktrees
+- **Machines.** This workstation: the planning session started no container and left no process (zombies: 1 at the
+  close, the desktop's own; not counted at the start). Not this session's and left untouched: the worktrees
   `.claude/worktrees/m4.5e1e2b` and `.claude/worktrees/m4.5e1e2c-e` and about 950 snapshot refs under `refs/tmp/`
-  (older sessions'; the owner's scripts, §2 step 3); **a worktree `.claude/worktrees/test-style` (branch
+  (older sessions'; §2 step 3); **a worktree `.claude/worktrees/test-style` (branch
   `test-style`, 6 GB, at `7024e016`) that appeared at 09:47 on 2026-12-05, during the planning, made by someone
   else: never touch it.** The box `clang4.cpp.al` was not reached by the planning; it still holds the lane
   `~/cerastes-e1e2/base` at `cd1f5221` (12 GB with its build) for the next full check: move it with
@@ -48,15 +48,19 @@ session 1). The planning session's entry in `internal/status.md` says what was d
 
 ## 2. Owner steps
 
-1. **Push `main`** when you wish: `git -C /home/mborland/Documents/cerastes/cerastes push origin main` (two commits:
-   your answers and the planning; documents only; nothing new in the EDG fork).
+1. **Push `main`** when you wish: `git -C /home/mborland/Documents/cerastes/cerastes push origin main` (three commits:
+   your answers and the planning's two; documents only; nothing new in the EDG fork).
 2. **Start M4.5f1, session 1:**
    `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1 && claude --agent orchestrator --model opus --effort xhigh`,
    first message `M4.5f1, session 1, from Step 0 (.claude/plans/m4-5f1-predicates.md)`.
-3. **Optional, any time:** the older sessions' leftovers on this workstation (two worktrees, four merged branches,
-   the snapshot refs) are removed by `internal/pending/m4.5e2/replan-2/cleanup.sh` and
-   `internal/pending/m4.5e2/s1/cleanup.sh` (dry runs by default; `--run` acts). Keep `refs/tmp/e2-s4-frz4` until
-   M4.5f1's lane L has landed or dropped the freeze.
+3. **Older leftovers on this workstation, when you wish** (not needed by any session): the worktrees
+   `.claude/worktrees/m4.5e1e2b` (thousands of uncommitted paths: look before removing) and
+   `.claude/worktrees/m4.5e1e2c-e`, the branches `m4.5e1e2-arrays-of-structures` and
+   `m4.5e1e2b-arrays-of-structures`, and about 950 snapshot refs under `refs/tmp/`. The scripts written for them
+   (`internal/pending/m4.5e2/s1/cleanup.sh`, `internal/pending/m4.5e2/replan-2/cleanup.sh`) predate today's state and
+   were NOT re-read against it by the planning: read one before running it. **Never delete `refs/tmp/e2-s4-frz4`**
+   (the parked freeze, which M4.5f1's lane L needs): the first script's closing lines suggest deleting every
+   `refs/tmp/e2-*`, which would take it. Leave `.claude/worktrees/test-style` and `.claude/worktrees/m4.5f1` alone.
 
 ## 3. Notes for later sessions
 

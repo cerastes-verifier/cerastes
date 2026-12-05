@@ -1,6 +1,6 @@
 # M4.5f1 planning survey: VeriFast's cell.c, the ports' format, design material, the pages (2026-12-05)
 
-A read-only survey by an Explore or Plan agent of the planning session of M4.5f1, saved verbatim (the agent's final report). Claims tagged [read] were read by the agent at the cited lines; [inferred] ones were not run.
+A read-only survey by an Explore or Plan agent of the planning session of M4.5f1, saved verbatim (the agent's final report), except its section 5, a copy of a memory note, which is replaced by a pointer. Claims tagged [read] were read by the agent at the cited lines; [inferred] ones were not run.
 
 I found everything except two files: `internal/differential.md` has never been created, and the old port inventory (`build/m4.5a/ports.md`) has been deleted. Details are under 1 and 2.
 
@@ -198,21 +198,6 @@ Ports write contracts as macros (`CERASTES_REQUIRES` / `CERASTES_ENSURES`). Twin
 - Categories go in `error-messages.adoc`, which says "There are twenty-one" (`:12`), each a `==` section: precondition (`:47`), postcondition, check, invariant-entry, invariant-preserved, overflow, division-by-zero, shift, conversion, missing-return, termination, noreturn, uninitialized, null-dereference, permission (`:529`), lifetime, out-of-bounds, pointer-comparison, unsequenced, invalid-free, leak (`:998`).
 - The canonical table of categories is decision 0011 item 10 (`0011:129-153`).
 
-## 5. Owner's memory note (quoted in full, front matter omitted)
+## 5. The owner's scope note
 
-> The owner's scope for cerastes is **all of VeriFast's functionality, and more** (2026-10-14). That covers contracts, separation-logic assertions, ghost declarations (predicates, fixpoints, lemmas, inductive types), ghost statements, loop specs, function-pointer specs, the C++ features, plus cerastes's own generic-template and concept-requirement verification. M2's v0 attribute list (requires/ensures/invariant/check/fold/unfold/predicate/pure) is only the first slice.
->
-> **The difference from VeriFast: C++ grammar, not VeriFast syntax.** Specs are C++ expressions inside standard `[[cerastes::…]]` attributes, using spec functions from `<cerastes.h>` (owns, old, reads, forall…), so the average C++ programmer can read them. The owner's canonical example (2026-10-14):
->
-> ```cpp
-> void bump(counter* c)
->   [[cerastes::requires(cerastes::owns(c->val) && c->val < INT_MAX)]]
->   [[cerastes::ensures(cerastes::owns(c->val) && c->val == cerastes::old(c->val) + 1)]]
-> { c->val += 1; }
-> ```
->
-> versus VeriFast's `//@ requires c->val |-> ?v &*& v < INT_MAX; //@ ensures c->val |-> v + 1;`. Map every VeriFast feature to a C++-grammar form; never propose new tokens/operators to EDG.
->
-> **Why:** the M1.5 draft of the upstream EDG attribute-registration Discussion was scoped to the v0 list and leaned on trivial existing attributes (gnu post-declarator attributes, clang enable_if). The owner rejected that as far too narrow.
->
-> **How to apply:** when designing or proposing any front-end or annotation mechanism (especially EDG upstream proposals, decision 0003 item 7), size it for the full VeriFast-parity-plus language: every placement, binders and scopes, ghost declarations that never generate code, template-aware IL, redeclaration merging. Treat current-milestone needs as the first use case. Ground the feature list in VeriFast's own grammar (`~/Documents/verifast`, branch generic2). plan.md M7 holds the full parity inventory. Related: [[edg-fork-permissions]].
+Not copied here: it is the planner's memory note `scope-verifast-parity-and-beyond` (specifications are C++ expressions inside `[[cerastes::…]]` attributes over the functions of `<cerastes.h>`, never VeriFast syntax; every VeriFast feature is mapped to a C++-grammar form).
