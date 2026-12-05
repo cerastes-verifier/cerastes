@@ -118,6 +118,8 @@ default) keep every `requires` finding a refusal, as built: the freeze then cove
 of a method that has a caller in its file be warnings too: more of the lint's false alarms go away, at the cost of a
 gate where no caller checks the row.
 
+Follow default
+
 **Q2. Record 0067's premise, measured.** The record froze the row rules behind a Silicon mutation check. Session 4
 measured: about 85 % of mutants survive per test (most rows a test does not target); a full run over the corpus takes
 8 to 15 hours; the "new group" bookkeeping does not converge (shapes are per program, duplicate rows shadow each
@@ -125,6 +127,8 @@ other, twins bring new groups), so the session replaced it with "each row a part
 (record 0067 item 16). The freeze as built is narrower than approved (positions, G helpers, `exhale` and the lexical
 gate stay refusals). *Options:* (1, default) keep the freeze and the mutation check as now; S9 stays unplanned;
 (2) plan S9 as "retire the row rules the mutation check covers"; (3) return to the lint as a full gate (no freeze).
+
+Follow default
 
 **Q4. How the row freeze lands.** The freeze is built and parked (record 0067 item 14). Its four re-reads found no G
 finding made a warning by the freeze itself, but each found another lexical route by which a Viper file the encoder
@@ -135,9 +139,13 @@ program, not the text) before the freeze lands; planned by the next planning ses
 session 5 keeps the lint as a gate and a lint-owner lane for H1's shapes; (2) land the parked freeze now, with the
 six gates, and keep patching routes as they are found; (3) drop the freeze.
 
+Follow default
+
 **Q3. Spike S55's threshold rests on the mutation tool's JVM flags** (`-XX:TieredStopAtLevel=1 -XX:+UseSerialGC`;
 the same verdicts on 24 mutants): 54.6 minutes projected with them, 118 without (the sampled branch). *Default:*
 accept the reading (ADOPT); the sampled branch would change only how many mutants run per part.
+
+ADOPT
 
 **For review only (no decision waiting):** questions Q-s4-1 to Q-s4-13 settled in session 4
 (`internal/questions.md`, the block "M4.5e2 session 4"); the pinned false alarms that session 4 added for M8 (the cast
