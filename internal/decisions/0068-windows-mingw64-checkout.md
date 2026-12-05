@@ -47,8 +47,14 @@ Facts checked (2026-12-04):
   installed.
 - GitHub's `windows-2025` label is Windows Server 2025, build 26100. MSYS2's `uname -s` there is
   `MINGW64_NT-10.0-26100`.
-- There is no Windows machine, MinGW cross-compiler or wine here, and only the owner pushes. **The job has not run.**
-  The first run is the owner's dispatch after the push (item 4).
+- There is no Windows machine, MinGW cross-compiler or wine here. The job's first run was on PR #42 (item 4):
+  run 47473798244 at `508ebb13`, green in 2 min 23 s. That run confirmed:
+  - the image is `win25-vs2026` 20261129.326.1 (the `windows-2025` label), and `uname -s` is
+    `MINGW64_NT-10.0-26100`, with MSYS2 runtime 3.6.12;
+  - `bash` is 5.3.20, `python3` is 3.14.10, and `git` is Git for Windows 2.56.1, so the inherited PATH works;
+  - the shallow recursive checkout succeeded;
+  - `check_paths.py --worktree` passed over 129,227 paths;
+  - every script parses.
 - What stops cerastes from building and running on Windows is item 7.
 
 ## Decision

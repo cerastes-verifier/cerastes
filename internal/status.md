@@ -21,6 +21,40 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## Side session (2026-12-04): Windows through MSYS2's MINGW64, stage 1 (record 0068); branch `windows-mingw64`; the full check GREEN (on the box); the Windows job GREEN on PR #42
+
+**Why.** A contributor's MinGW64 clone failed: `invalid path 'internal/pending/m4.5e1e2f/audit-probes/LW/w/._.'`. The
+owner asked, in a new worktree, to fix every path that would do this and to add a MinGW64 run to CI ("pseudo
+availability on windows platforms").
+
+**Done (six commits on `13720dfe`, branch `windows-mingw64`, PR #42; the owner pushed the first four):**
+- `70897350`: the 16 AppleDouble `._*` files (five `._.`) removed; `.gitignore` gets `._*`; `.gitattributes`
+  `* text=auto eol=lf`. A scan of all 129,238 tracked paths (submodules included) found nothing else Windows refuses.
+- `c4719809`: record 0068; `scripts/check_paths.py` in `check.sh`'s lint (Windows-invalid names, case collisions,
+  paths over 200 characters, own symlinks and macOS metadata; `--worktree` for the checkout itself) and
+  `scripts/test_check_paths.py` (33 cases) in the self-test step; the testing, contributing and installation pages.
+- `870dc131`: the `check-windows` job (`windows-mingw64` profile at `dispatch`; setup-msys2 v2.34.0 pinned;
+  `scripts/ci-mingw64.sh`) and the extended CI guards (63 tests in the three CI classes, up from 50; the one
+  `shell: msys2 {0}` line; the reference rule now reads macOS and Linux only).
+- `6637c61d`: the case fixtures as index-only entries, so the self-test holds on macOS's case-insensitive APFS (the
+  advisor's catch); the installation page no longer claims more than the job checks; record 0068 item 3 says what a
+  pin move that brings a refused path does.
+- `508ebb13`, pushed to PR #42 with the owner's leave: `windows-mingw64` at `every`. The PR skipped the job while it
+  was at `dispatch`. Its first run, 47473798244, was green in 2 min 23 s: `uname -s` `MINGW64_NT-10.0-26100`, Git for
+  Windows 2.56.1, Python 3.14.10, 129,227 paths checked with `--worktree`, every script parsed.
+- This commit: status, handoff (owner step 3, question Q5), the M8 note.
+
+**Not done:** stages 2 (the build) and 3 (the tests: LLP64, a soundness question) are question Q5.
+
+**How it was run:** this orchestrator (Opus) with two Sonnet agents, one for the path check and one for the CI job and
+guards, which did not call the advisor; one advisor call before the design. The full check: `CERASTES_LONG=1 CERASTES_JOBS=64 scripts/check.sh` on the box (`ubuntu-26.04` container, the `base`
+lane at `870dc131`, 02:30 to 03:43 UTC, inside the no-cap window), exit 0. 19,690 passed, 0 failed, 12 skipped;
+VIR self-test 4,111 passed; walker oracle 0 failed; `check.sh: all green`, `long tier: ran`. Commits after `870dc131`
+changed only the path self-test's fixtures (33 tests green locally), the CI profile's cadence and its tests (the full
+harness self-test, 1,302 tests, green locally), documents and pages (the docs build green). Cleanup on the box: the
+container, the bundle, `refs/tmp/mingw64` and the logs removed; the lane back at `43a7754f`; 0 zombies before and
+after.
+
 ## M4.5e2, session 4 (2026-12-04): Part C committed; Flips X2, Part D narrowed (D2, D3), the sorts and the Silicon mutation check committed; the lint's new gates committed; the row freeze built and PARKED; the full check GREEN (on the box); 4 of 5 sessions used
 
 **Outcome.** Seventeen commits on `m4.5e2-s3` (not pushed, not yet in `main`): Part C `75d090af`, the sorts `577b0c06`,
