@@ -23,10 +23,10 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 
 ## M4.5e2, session 4 (2026-12-04): Part C committed; Flips X2, Part D narrowed (D2, D3), the sorts and the Silicon mutation check committed; the lint's new gates committed; the row freeze built and PARKED; the full check GREEN (on the box); 4 of 5 sessions used
 
-**Outcome.** Sixteen commits on `m4.5e2-s3` (not pushed, not yet in `main`): Part C `75d090af`, the sorts `577b0c06`,
+**Outcome.** Seventeen commits on `m4.5e2-s3` (not pushed, not yet in `main`): Part C `75d090af`, the sorts `577b0c06`,
 the mutation check `5d5cf9f2`, Flips X2 `dfe6b7e5` and its missed twin `644e2bbc`, Part D narrowed `65208781`, the
 mutation results `20be7e65`, four lint gates `f5ed560b` `fac40df5` `a62e9a36` `04d141dd`, documents `06d20b6f`
-`82e7f3ca` `844b4c65`, the long-tier move `43a7754f` and the close-out. **No wrong program that verifies was found** in ten audit reads (A1L, A1, A3, A2, A4,
+`82e7f3ca` `844b4c65`, the long-tier move `43a7754f` and two close-out commits. **No wrong program that verifies was found** in ten audit reads (A1L, A1, A3, A2, A4,
 A4r, A5, A5r, A5r2, A5r3) and the re-proofs (every existing program's Viper byte for byte at each part, the rejection
 corpus, the VIR self-test). Plan `.claude/plans/m4-5e2-remaining.md`; detail in `internal/pending/m4.5e2/s4/`.
 **The full check: green** (`CERASTES_LONG=1 scripts/check.sh` on the box, 48 jobs, about one hour, at `43a7754f`):
@@ -60,7 +60,8 @@ no Fable re-read; commit order 1, 4, 3, 2, 5, Commit 3 the tool alone (advisor);
 and missing one twin (fix-up); D3's three pins keep their diagnostics (only `Pins:` re-pointed); the four lint-gate
 commits and the extra Fable rounds A5r to A5r3 were unplanned; record 0067 item 10's gate replaced (advisor);
 the orchestrator ran the S1 re-time, the final regeneration and the HEAD-lint check itself; the full check ran on the
-box, not this workstation (the owner: the fastest way; never a second run for timeouts alone).
+box (the owner: the fastest way; never a second run for timeouts alone); session 3's five box lanes were deleted
+at the cleanup, beyond the plan's pre-approved list (this workstation only).
 
 **Expectation corrections:** `internal/pending/m4.5e2/s4/expect-corrections.md`. **Settled without the owner:**
 Q-s4-1 to Q-s4-13 in `internal/questions.md`. **Surprises:** Part C's landing took 36
@@ -68,14 +69,14 @@ minutes, not 3.5 hours; a per-test survivor rate near 85 %; the lint's text scan
 ways each re-read found anew.
 
 **Cleanup:**
-- This workstation: no container created (two older exited ones are not the session's); every process stopped; zombies
+- This workstation: no container created (two older exited ones are not the session's); no test process or waiter left (`ps`); zombies
   1 before and after (speech-dispatcher's, not the session's); disk 266 GB to 236 GB used (session 3's lanes and
   baseline worktree, the audit worktree, 206 snapshot refs, scratch); kept: worktree `m4.5e2-s3` with
   `build/m4.5e2/s4/final/` (session 5's baseline) and the ref `refs/tmp/e2-s4-frz4` (the parked freeze).
 - The box: container `cerastes-s4-check` (`--init`), the bundle and session 3's lanes `audit`, `edg`, `il`, `lint`,
   `work` removed; `~/cerastes-e1e2/base` kept for session 5; zombies 0 before and after; disk 379 GB to 304 GB used.
 
-**Sessions used for M4.5e2:** 4 of 5 (estimate 5, likely 6). **Start-up reading:** about 70 KB, as planned.
+**Sessions used for M4.5e2:** 4 of 5 (estimate 5, likely 6). **Start-up reading:** about 76 KB (measured: the plan, the handoff, record 0065's named items, record 0067).
 **The exact first step of the next session:** the owner merges and pushes (`internal/handoff.md` §2); then
 `M4.5e2, session 5, from H1 (.claude/plans/m4-5e2-remaining.md)` in `.claude/worktrees/m4.5e2-s3`; its first act is
 spike S53 (§3 step 1), after reading `internal/notes/m4.5e2.md`'s session-4 block (the baselines; the parked freeze

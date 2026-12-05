@@ -10,14 +10,16 @@ narrowed, the merge sort, the row's close). Session 4's entry in `internal/statu
 
 ## 1. State
 
-- **Git.** The branch `m4.5e2-s3` holds session 4's sixteen commits on top of `main` (`38c070b4`): NOT PUSHED and
+- **Git.** The branch `m4.5e2-s3` holds session 4's seventeen commits on top of `main` (`38c070b4`): NOT PUSHED and
   not yet in `main` (owner step 1). The worktree `.claude/worktrees/m4.5e2-s3` is clean.
 - **Built and committed in M4.5e2:** Parts A and B (session 1), X (session 2), C (session 3, committed in session 4),
   and in session 4: Flips X2, Part D narrowed (D2 needs no rule; D3 is `cerastes_old(a[k])` in a loop invariant's
   quantifier), the insertion sort and the quicksort, the Silicon mutation check (`scripts/viper_mutate.py`, record
   0067 items 2, 8 to 10, 16) and six new G gates of the Viper lint (record 0067 item 15).
 - **The row freeze of record 0067 is built and PARKED, not in effect** (item 14): `refs/tmp/e2-s4-frz4` holds it
-  whole (`scripts/lint_viper.py`, `scripts/test_lint_viper.py`, `scripts/testdata/freeze/`). `check.sh` still refuses
+  (`scripts/lint_viper.py`, `scripts/test_lint_viper.py`, `scripts/testdata/freeze/`), BASED ON `a62e9a36`: it lacks
+  the two gates of `04d141dd`, so it lands by re-applying its diff (`git diff a62e9a36 refs/tmp/e2-s4-frz4`) onto HEAD,
+  never by checking its files out. `check.sh` still refuses
   on every lint finding. **For session 5:** H1's new Viper shapes may be refused by the row rules; record 0067 item 5's
   "do not freeze" branch applies (a lint-owner lane writes the admissions) unless the owner answers Q4 otherwise.
 - **The full check:** green on the box at `43a7754f` (`CERASTES_LONG=1`, 48 jobs, about one hour): 19,690 passed,
@@ -27,8 +29,8 @@ narrowed, the merge sort, the row's close). Session 4's entry in `internal/statu
   `free` of the n-slot block, loops over it, in one function), the merge sort, and the row's close (record 0065
   accepted for the items built, M8 for the rest; `plan.md`'s row done).
 - **Baselines for session 5** (worktree `m4.5e2-s3`): `build/m4.5e2/s4/final/regen` (8,188 entries) and
-  `build/m4.5e2/s4/final/vir` (4,111 cases) are the tree at Commit 5 (`65208781`); the later commits change only the
-  lint, tests and documents, so they are session 5's baseline for `src/`.
+  `build/m4.5e2/s4/final/vir` (4,111 cases) are the tree at `d607559b`, session 4's last commit (regenerated after the
+  insertion sort's move to `tests/long/`).
 - **EDG** pins `f0ed5525af` of `cerastes-verifier/edg-compiler` (record 0066), unchanged; **vlibc** `6e41fbe`,
   **vlibm** `1e6982e` unchanged.
 - **This workstation:** worktree `m4.5e2-s3` kept (session 5 continues there). Removed: `m4.5e2-s3-local` and
@@ -64,7 +66,7 @@ at a part's end, commits from snapshots, the encoder texts that still name M4.5e
 - **The ensemble:** the orchestrator (Opus at `xhigh`), the soundness-auditor (Fable at `xhigh`, a fresh instance per
   round), Sonnet agents with disjoint files (edg-backend: `src/backend`, `src/driver`, build; il-analyst: `src/vir`,
   `src/viper`, probes, spikes, one holder of `lower.cpp` at a time; test-mutator: `tests/`, the harness, and the lint
-  and the lint (with a lint-owner lane while the row rules stay a gate: record 0067 item 5)). Only the orchestrator calls the advisor. Every agent
+  (with a lint-owner lane while the row rules stay a gate: record 0067 item 5)). Only the orchestrator calls the advisor. Every agent
   writes its reports to `build/<session>/<role>-report-<n>.md` too.
 - **Questions:** the advisor first; a question that blocks a commit or a part goes to the owner the moment it blocks
   (the question dialog, a push notification first when the owner may be away); the rest at the close, each in full:
@@ -79,7 +81,7 @@ at a part's end, commits from snapshots, the encoder texts that still name M4.5e
 - **Worktrees and builds:** each session works in its own worktree (`.claude/worktrees/<session>`, submodules cloned
   with `--reference` to the main checkout's stores, then `silver` inside Silicon, then `scripts/bootstrap.sh`), never
   builds in the main checkout, and serializes builds with `flock build/<session>/build.lock cmake --build build/cmake`
-  (`lockf` does not exist on this workstation; session 4 continues in session 3's worktree `m4.5e2-s3`).
+  (`lockf` does not exist on this workstation; session 5 continues in the worktree `m4.5e2-s3`).
   Operational know-how (snapshots with a temporary index, the box's lanes, doc pitfalls, tool pitfalls):
   `internal/notes/process.md`.
 - **Containers** are started with `docker run --init`, named for what they are, and removed at the close unless this

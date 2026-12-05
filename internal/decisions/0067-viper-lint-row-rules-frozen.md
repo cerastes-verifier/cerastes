@@ -137,8 +137,10 @@ the advisor; the lint-owner's reports and the table in `internal/pending/m4.5e2/
     was built (a finding is a warning only when an R function's text carries the mark and the position test of item 12
     passes: a body `assert` or `invariant` or an `ensures` of a bodied method, never an `exhale`; a G function's text
     stays a refusal through any R caller; the corrected table `internal/pending/m4.5e2/s4/lint-classes.md` has 126 rows,
-    G 94, R 32; 211 existing tests pinned by their (warnings, refusals) split) and is kept whole as the snapshot
-    `refs/tmp/e2-s4-frz4` (`scripts/lint_viper.py`, `scripts/test_lint_viper.py`, `scripts/testdata/freeze/`, the table).
+    G 94, R 32; 211 existing tests pinned by their (warnings, refusals) split) and is kept as the snapshot
+    `refs/tmp/e2-s4-frz4` (`scripts/lint_viper.py`, `scripts/test_lint_viper.py`, `scripts/testdata/freeze/`, the table),
+    based on `a62e9a36`: it lacks item 15's gates (i) and (j) (`04d141dd`), so it lands by re-applying its diff onto the
+    current lint, never by checking its files out.
     **`check.sh` still gates on every finding.** Its four re-reads (A5, A5r, A5r2, A5r3) found no G finding turned into
     a warning by the freeze itself, but each found another lexical route by which a Viper file passes the lint while
     Silicon reads an unchecked assumption (an inhale-exhale assertion, a string or annotation, a block comment, a lone

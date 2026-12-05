@@ -1109,7 +1109,12 @@ None reached the owner; none was unsound. Each is fail closed unless said.
   because no pending part's Viper needed the freeze (advisor). A listed deviation.
 - **Q-s4-12. The entry row's text** for the listed false alarms: "... which no range of the function's `requires`
   owns" (re-read A4r's note 2). (Orchestrator.)
-- **Q-s4-13. The lint's two G rules found by the freeze's re-reads** (A5, A5r): an inhale-exhale assertion `[A, B]`
-  and a string literal or annotation (`"`, `@`) are refused anywhere; both close routes to an unchecked assumption that
-  the committed lint did not read (the encoder writes neither); each committed on HEAD's lint on its own, independent
-  of the freeze (record 0067 item 15 (a) and (h)). (Orchestrator, from the audits.)
+- **Q-s4-13. The lint's gates found by the freeze's re-reads** (A5, A5r, A5r2, A5r3): six routes to an unchecked
+  assumption that the committed lint did not read (an inhale-exhale `[A, B]`, a string or annotation, a block comment, a
+  lone carriage return, a number glued to a keyword, a `define` macro) are refused, in four commits on HEAD's lint,
+  independent of the freeze (record 0067 item 15 (a), (h), (i), (j)); the encoder writes none. (Orchestrator, from the
+  audits.)
+- **Q-s4-14. The freeze is parked, not landed** (advisor; record 0067 item 14): its re-reads were never clean, and in
+  three of four the unfrozen lint still refused the repro through a row rule; kept as `refs/tmp/e2-s4-frz4`.
+- **Q-s4-15. The last round of gates ((i), (j)) was committed without a further re-read** (advisor): both rules only
+  add refusals (fail closed).
