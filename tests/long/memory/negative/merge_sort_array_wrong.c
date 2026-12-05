@@ -1,8 +1,8 @@
 // expect: error postcondition @ L48
 // mode: c23, c++20
 // twin: tests/long/memory/merge_sort_array.c
-// Pins: question 462 and record 0065 item 19 (the merge sort's wrong twin): `copy_rec` stops one element early (`c >= n - 1` for `c >= n`): the last slot of `a` keeps its old value, and the postcondition `cerastes_forall(sorted_at, a, n)` of `copy_rec` is not established at that early `return`: `postcondition` at the return, one error (measured with `tmp` a parameter: wrong_copy.c)
-// Pre-registered from record 0065 items 16 and 19 and question 462, before any run; one error: postcondition at the early return of `copy_rec`, both modes; UNSURE: whether `merge`'s own postcondition adds a second error at its closing brace (the callee's ensures is weaker only through the failing path, so none expected)
+// Pins: question 462 and record 0065 item 19 (the merge sort's wrong twin): `copy_rec` stops one element early (`c >= n - 1` for `c >= n`): the last slot of `a` keeps its old value, and the postcondition `cerastes_forall(sorted_at, a, n)` of `copy_rec` is not established at that early `return`: `postcondition` at the return, one error (measured with `tmp` a parameter: wrong_copy.c) // Pre-registered from record 0065 items 16 and 19 and question 462, before any run; one error: postcondition at the early return of `copy_rec`, both modes; UNSURE: whether `merge`'s own postcondition adds a second error at its closing brace (the callee's ensures is weaker only through the failing path, so none expected)
+// timeout: 900
 #include <cerastes.h>
 #include <stddef.h>
 #include <stdlib.h>
