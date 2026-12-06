@@ -1,74 +1,87 @@
-# Handoff after M4.5f1 session 2 (2026-12-06) — M4.5f1 is DONE; the next session is the planning of M4.5f2
+# Handoff after the planning of M4.5f2 (2026-12-06) — the next session is M4.5f2, session 1
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
 Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every
 settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**The next session is the planning of M4.5f2 (Recursive predicates)**, a planning session (`plan.md`, "Session
-protocol"): row 1 of `plan.md`'s "The order of what is left". It reads `internal/notes/m4.5f.md` (M4.5f2's block,
-including what M4.5f1 sent it) and record 0069. S11 (a short row) may run any time before M4.8.
+**The next session is M4.5f2 (Recursive predicates), session 1**, an execution session: row 1 of `plan.md`'s "The
+order of what is left". Its plan is `.claude/plans/m4-5f2-recursive-predicates.md` (approved by the owner on
+2026-12-06; four sessions); it starts from the plan's §0 and Step 0. S11 (a short row) may run any time before M4.8.
 
 ## 1. State
 
-- **Git.** `main` is at `f7e23c7d` (M4.5f1 session 1's close-out; the owner moved it there). The branch **`m4.5f1`**
-  (local, NOT PUSHED) adds session 2's commits on it: `302540e9` (Commit 2: Part B), `35aeaa50` (Commit 3: the port and
-  the pages), and the close-out commit (documents only). The worktree `.claude/worktrees/m4.5f1` is no longer needed
-  by any session (see §2).
-- **M4.5f1 is done in 2 sessions** (planned 2, likely 3). Record 0069 (Predicates) is **accepted**: a read predicate
-  is exactly `cerastes_owns_block(p)` over its one pointer parameter; instances in a bodied function's contracts,
-  `fold`/`unfold`, the leak row through an instance (session 1); getters (`pg_` functions), the direct form
-  `cerastes_unfolding(P(a), E)`, `cerastes_old_value`, `<cerastes.h>`'s two macros (session 2); VeriFast's `cell.c`
-  ported (`tests/memory/verifast/cell.c`, seven twins); the pages (`annotations.adoc` "Predicates, pure functions, fold
-  and unfold", `error-messages.adoc`, `memory.adoc` "An allocation as one unit: predicates", `verifying.adoc`,
-  `ordinary-compilers.adoc`). Record 0069's "Not built" list and its two "As built" sections say what is refused and
-  where it goes (M4.5f2 or M8); `internal/notes/m4.5f.md` has M4.5f2's inheritance.
+- **Git.** `main` holds, on `1061ee9f` (M4.5f1's close-out, which is `origin/main`): two documentation commits of
+  another session of 2026-12-06 (`7bf94a19`, `14841ffa`: the README and the user and developer pages) and this
+  planning's commit (documents only). **Not pushed.** M4.5f1's commits are merged and pushed; the branch `m4.5f1`
+  and its worktree are no longer needed (§2).
+- **M4.5f2 is planned as four sessions** (the row said 1 (2); the owner, question 553, on "3, likely 4"; the cold
+  read sized the loops part at a session of its own). Session 1: probes P88 and spikes S57, record 0070 filed,
+  the re-homing commit, recursive predicate bodies (Commits R, 1a, 1). Session 2: recursive getters, value clauses
+  and the category `fold`, `stack.c` (Commits 2, 3). Session 3: predicates in loops and measures, `sum.c` and
+  `popn.c` (Commits 4, 5). Session 4: the tutorial chapter, the pages, the acceptance tests, the row's close.
+- **Decided at the planning** (questions 549 to 554, `internal/questions.md`, the last block): 549 the `-D` route
+  of `cerastes_old_value`'s `typeof` is a listed limit (M8); 550 a list's length is bounded by a value clause of the
+  predicate, checked at a `fold` under a new category `fold`; 551 a recursive getter's measure is written or
+  implied; 552 and 554 recursive `owning` fields are a new flat row **M4.5f4**, right after M4.5f2 and before
+  M4.5f3, with its own planning (`internal/notes/m4.5f.md`); 553 one row.
+- **Nothing was built or run by the planning:** its design rests on four read-only surveys of the code and of the
+  pinned Silicon, a cold read by a fresh agent and three advisor reviews (`internal/pending/m4.5f2/planning/`). The
+  cold read found no way for a wrong program to verify under the rule text; spike S57 at the start of session 1 is
+  what tests the design on Silicon, the loops' included. The loop design has no fallback: its spike row stops the
+  session and asks.
 - **The full check is green** on `35aeaa50` (the box, long tier, 2026-12-06 06:37Z to 08:34Z): tests 20,464 passed,
-  0 failed, 12 skipped; `lint_viper` 8,512 files clean; the VIR self-test 4,197 + 827 cases, 0 problems. The
-  close-out commit after it changes documents only.
-- **C1's EDG facts** (the macro argument's two copies share a position; `-D` tokens share one; a C++ `const` operand's
-  `typeof` survives only in the cast's pointee) are in `internal/il-inventory.md`, after P87 (e).
-- **No wrong program that verifies is known.** The audits found none (B, BL, C and three re-reads of C1); the listed
-  false alarms are in record 0069's As built sections.
-- **The row freeze of record 0067 is still PARKED**, not in effect; session 2 did not try it again. Its work is
-  `refs/tmp/f1-s1-freeze` (`e532fcda`, re-applied onto the lint, never checked out) and `refs/tmp/e2-s4-frz4`; the
-  lint's open list (`internal/notes/s9.md`) gained audit BL's routes shared with the `pf_` shape.
-- **The accepted Silicon warning (record 0062 item 11) is NOT accepted for getters**: audit B traced its argument and
-  it extends to M4.5f1's shape, but no consumer needed it; M4.5f2 widens both readers after tracing the
-  recursive-unfolding arm (`internal/notes/m4.5f.md`).
+  0 failed, 12 skipped; `lint_viper` 8,512 files clean; the VIR self-test 4,197 + 827 cases, 0 problems. Every
+  commit after it changes documents only; the two documentation commits of the other session were not checked by
+  this session (they touch `doc/` pages: `scripts/build_docs.sh` and `check_doc_examples.py` are part of the next
+  full check).
+- **No wrong program that verifies is known.**
+- **The row freeze of record 0067 is still PARKED**, not in effect. Its work is `refs/tmp/f1-s1-freeze`
+  (`e532fcda`, re-applied onto the lint, never checked out) and `refs/tmp/e2-s4-frz4`; the lint's open list is
+  `internal/notes/s9.md`. M4.5f2's lint rules are G rules either way (the plan's item 13).
+- **The accepted Silicon warning (record 0062 item 11) is NOT accepted for getters.** The planning's survey of the
+  pinned sources found the recursive-unfolding arm unreachable for the shapes M4.5f2 emits and expects no warning
+  for the ports' getters; the plan's S57 (g) decides whether the readers are widened.
 - **EDG** pins `f0ed5525af` of `cerastes-verifier/edg-compiler`, unchanged (upstream main is ahead; `plan.md`'s row
   M5b moves the pin). **vlibc** `6e41fbe`, **vlibm** `1e6982e`.
-- **Machines.** Both cleaned at the close (status entry). The box `matt@clang4.cpp.al`: the lane
-  `~/cerastes-e1e2/base` at `35aeaa50` (built; the next full check bundles `35aeaa50..<branch>`; image
-  `cerastes-e1d:26.04`, always `docker run --init`); no container of ours. This workstation: no container of ours;
-  the snapshot refs `refs/tmp/f1-s1-freeze` and `refs/tmp/e2-s4-frz4` kept (the parked freeze).
+- **Machines.** The box `matt@clang4.cpp.al`: not reached by the planning; the lane `~/cerastes-e1e2/base` at
+  `35aeaa50` (built; the next full check bundles `35aeaa50..<branch>`; image `cerastes-e1d:26.04`, always `docker
+  run --init`); no container of ours. This workstation: no container or process of the planning's; the snapshot
+  refs `refs/tmp/f1-s1-freeze` and `refs/tmp/e2-s4-frz4` kept (the parked freeze).
 
 ## 2. Owner steps
 
-1. **Review session 2's commits and push:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5f1`
-   (main is `f7e23c7d`, the branch's base), then `git -C /home/mborland/Documents/cerastes/cerastes push origin main`.
-   Nothing new in the EDG fork.
-2. **Start the planning session of M4.5f2** (`plan.md`, "Session protocol": planning).
-3. **The worktree `.claude/worktrees/m4.5f1`** (about 6 GB with its build and submodules) is no longer needed once step 1 is done:
-   remove it when you wish (`git worktree remove --force .claude/worktrees/m4.5f1` from the main checkout; its
-   `build/m4.5f1/` holds the two sessions' reports, which nothing later needs). Older leftovers: the worktrees `.claude/worktrees/m4.5e1e2b` (thousands of uncommitted paths: look first) and
-   `.claude/worktrees/m4.5e1e2c-e`, the branches `m4.5e1e2-arrays-of-structures` and `m4.5e1e2b-arrays-of-structures`,
-   about 950 snapshot refs under `refs/tmp/` (older sessions'); read `internal/pending/m4.5e2/s1/cleanup.sh` or
-   `replan-2/cleanup.sh` before running either. **Never delete `refs/tmp/e2-s4-frz4` or `refs/tmp/f1-s1-freeze`** (the
-   parked freeze). Leave any worktree you did not make alone (two `claude/…` worktrees exist that no session here made).
+1. **Review and push `main`:** `git -C /home/mborland/Documents/cerastes/cerastes push origin main` (the two
+   documentation commits of the other session and the planning commit). Nothing new in the EDG fork.
+2. **Start M4.5f2, session 1** (the plan's §0):
+   `git -C /home/mborland/Documents/cerastes/cerastes worktree add .claude/worktrees/m4.5f2 -b m4.5f2 main`, then
+   `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2 && claude --agent orchestrator --model opus --effort xhigh`,
+   first message `M4.5f2, session 1, from Step 0 (.claude/plans/m4-5f2-recursive-predicates.md)`.
+3. **Old worktrees and refs, when you wish.** `.claude/worktrees/m4.5f1` (about 6 GB with its build) and its branch
+   are done: `git worktree remove --force .claude/worktrees/m4.5f1` and `git branch -d m4.5f1` from the main
+   checkout. Older leftovers: the worktrees `.claude/worktrees/m4.5e1e2b` (thousands of uncommitted paths: look
+   first) and `.claude/worktrees/m4.5e1e2c-e`, the branches `m4.5e1e2-arrays-of-structures` and
+   `m4.5e1e2b-arrays-of-structures`, about 950 snapshot refs under `refs/tmp/` (older sessions'); read
+   `internal/pending/m4.5e2/s1/cleanup.sh` or `replan-2/cleanup.sh` before running either. **Never delete
+   `refs/tmp/e2-s4-frz4` or `refs/tmp/f1-s1-freeze`** (the parked freeze). Leave any worktree you did not make alone
+   (`claude/…` worktrees exist that no session here made).
 
 ## 3. The next session's first steps
 
-- A planning session: `plan.md`'s "Session protocol" (planning), the consumer rule, the document budgets. Read
-  `internal/notes/m4.5f.md` (M4.5f2's block), record 0069 (all, the two As built sections above all), record 0062
-  items 8 and 11, and the status entries of M4.5f1's two sessions.
-- **What M4.5f1 learned that M4.5f2's plan should use:** (a) the agents finish fast; audits and their re-reads are the
-  critical path (session 2: one getter-gate rule, C1, took five rounds, each a narrower silent acceptance, never a
-  wrong verdict: a gate on the front end's IL needs its rule stated as positive identification from the first round);
-  (b) every captured text of a lint rule is looked up, never trusted (session 1's A12; session 2's BL found the shared
-  `pf_` gaps still open: `internal/notes/s9.md`); (c) the machine: at most 12 concurrent verifier runs across all
-  agents (§4), and the plan should give each agent's share; (d) a getter's guard sees only instances written before the
-  application in clause order (Viper's inhale order): list getters will meet it.
+- An execution session: the plan, all of it; this file; then the plan's start-up list (about 95 KB: `code.md`
+  section 2 and `loops.md`'s "Decisions for the plan" under `internal/pending/m4.5f2/planning/`, and the items of
+  records 0069, 0062, 0038 and 0047 the plan names). Step 0 bootstraps the worktree, takes the baseline and runs
+  P88 and S57; record 0070 is filed from the plan's §2 once both tables are in.
+- **What the planning learned that the session should use:** (a) the agents finish fast; audits and their re-reads
+  are the critical path, and a gate on the front end's IL or on the lint's text needs its rule stated as positive
+  identification from the first round (M4.5f1's lesson; the plan briefs every rule so); (b) the saved surveys are
+  earlier than the plan: each file's header lists where the plan decided otherwise (`pins.md` above all: one more
+  pin is lifted than it says, and no lifted pin is re-expected in place); (c) the machine: at most 12 concurrent
+  verifier runs across all agents (§4), each agent's share is in the plan's §0; (d) a predicate's body, a `fold`'s
+  rows and a getter's definition check are driven today by the parameter's TYPE, not by the body
+  (`code.md`, trap 1): Part A's plumbing step changes that before anything is accepted; (e) inside a getter's body
+  the guard of an application must be the body's guard: today's guard is false there and the Viper function would
+  silently be 0 (trap 3).
 
 ## 4. Rules for every session
 
@@ -109,15 +122,16 @@ including what M4.5f1 sent it) and record 0069. S11 (a short row) may run any ti
   snapshot in under a minute. Operational know-how: `internal/notes/process.md`.
 - **Containers** are started with `docker run --init`, named for what they are, and removed at the close unless this
   file names them for the next session.
-- **Commits:** local, without asking; no Claude attribution trailer (`CLAUDE.md`); the owner pushes; a retired test is
-  deleted in the working tree and its deletion staged only in the commit that lands its feature.
+- **Commits:** local, without asking; no Claude attribution trailer or session line (`CLAUDE.md`); the owner pushes;
+  a retired test is deleted in the working tree and its deletion staged only in the commit that lands its feature;
+  other sessions may commit to `main`: stage by path after a fresh `git status`.
 - **The close:** the cleanup on every machine and the document budgets (`.claude/agents/orchestrator.md`, "Closing the
   session"); this file rewritten within 250 lines.
 
 ## 5. Known gaps carried
 
-Moved to `internal/notes/m8.md` ("Known gaps carried"); the lint's open list is `internal/notes/s9.md`; M4.5f2's
-inheritance is `internal/notes/m4.5f.md`.
+Moved to `internal/notes/m8.md` ("Known gaps carried", and the blocks added by M4.5f1 and by the planning of
+M4.5f2); the lint's open list is `internal/notes/s9.md`; M4.5f4's and M4.5f3's notes are `internal/notes/m4.5f.md`.
 
 ## 6. Process notes
 
@@ -125,44 +139,11 @@ Moved to `internal/notes/process.md`; the rules that every session needs are in 
 
 ## 7. Acceptance
 
-Each session's acceptance commands are in its plan (`.claude/plans/`); the results of finished sessions are in
-`internal/status.md` (the latest entry) and the commits it names.
+Each session's acceptance commands are in its plan (`.claude/plans/`; M4.5f2's §10); the results of finished
+sessions are in `internal/status.md` (the latest entry) and the commits it names.
 
 ## 8. Questions for the owner
 
-**549. A `typeof` hidden by command-line macros inside a contract (C1's listed limit). Neither unsound nor fail
-closed; no wrong verdict; no session blocked by it.**
-- *Context.* `cerastes_old_value(e)` expands to `*(__typeof__(e) *)cerastes_old_value_((e))`. The `__typeof__(e)` keeps a
-  copy of `e` hanging off a type, and cerastes's rule that a specification function may not be used in ordinary code
-  (`spec_call_in_code`, decision 0008) would report that copy. Record 0069 item 11 therefore excuses it, and only it:
-  the `typeof` that is the pointee of the contract's own cast, whose expression has the source position of the macro's
-  argument (the macro writes `e` twice from the same tokens).
-- *The fact.* Audit B and three re-reads narrowed that rule four times; each found a way a `typeof` written outside a
-  contract was silently accepted, never a wrong verdict (the copy is never evaluated, and the encoder never reads it).
-  One route is left: a hand-written `*(__typeof__(X) *)cerastes_old_value_((Y))` inside one contract, with `X` and `Y`
-  given on the command line (`-DX=twice(1) -DY=cell_value(c)`), verifies in both modes, because every token of a `-D`
-  macro has the same position. The `twice(1)` that is not reported stands inside the contract's own cast, where a call
-  of a `pure` function is allowed anyway; the same route through a declaration is refused.
-- *Options.* (1) **Keep it as a listed limit, home M8** (record 0069 item 11 and `internal/notes/m8.md` say so; no test,
-  since the harness passes no `-D`): nothing to do now. (2) Close it now: compare the two copies structurally as well
-  as by position (the edg-backend, about an hour with an audit), or refuse a hand-written `cerastes_old_value_` in a
-  contract outright (a narrowing; a new refusal and its pin). (3) Give the harness a `-D` option first, so that the
-  limit gets a pinned test.
-- *Recommended default:* (1). It needs the internal function written by hand and `-D` macros, and the unreported call
-  is one a contract may make anyway.
-
-**For review only** (no decision waiting): what session 2 settled with the advisor and by the rules is in
-`internal/questions.md` (the last block).
-
-- **The session clock after the OOM.** The workstation was down from 23:20Z to 04:47Z; the session counted its ~10-hour
-  limit in working time (1 h 44 min before the outage), so it ran to the row's close instead of stopping at 07:30Z.
-  Its context was not compacted. If you want outages to count, the next orchestrator should be told.
-- **C1 took five audit rounds.** The `typeof` copy that `cerastes_old_value` makes is excused from
-  `spec_call_in_code` only when it is the contract's own cast's `typeof` at the argument's position (record 0069 item
-  11). Each round found a narrower way a `typeof` written outside a contract was silently accepted (never a wrong
-  verdict: the operand is never evaluated, and the encoder never reads it); the last change was a narrowing, proved by
-  the probes and the must-verify files rather than a fifth re-read; one route is a listed limit (a hand-written
-  expansion inside one contract with `-D` macros).
-- **The framing rows at calls and returns stay** though redundant by construction (record 0069 item 8 writes them; the
-  mutation check's survivors are explained); their being unconditional is a listed false alarm (a guarded getter call
-  in an `ensures`).
+None is open. Questions 549 to 554 were answered at the planning (`internal/questions.md`, the last block, which
+also lists what the planner settled with the advisor, for review). One thing to know rather than decide: the plan
+has **four** sessions where question 553's answer said three (the owner approved the plan with that stated first).

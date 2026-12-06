@@ -14,8 +14,8 @@ to the handoff.
 |---|---|
 | `m4.5e2.md` | M4.5e2's sessions (the row closed on 2026-12-05; kept for its notes on Parts C and D) |
 | `m4.5e1f.md` | M4.5e1f Range call rows |
-| `m4.5f1.md` | M4.5f1's session 2 (Part B, Part C, the row's close): what session 1 left for it |
-| `m4.5f.md` | M4.5f2 and M4.5f3 (recursive predicates, lemmas, ghost sequences); M4.5f1 is planned: `.claude/plans/m4-5f1-predicates.md` |
+| `m4.5f1.md` | M4.5f1's session 2 (the row closed on 2026-12-06; kept for its history) |
+| `m4.5f.md` | M4.5f4 (recursive owning fields) and M4.5f3 (lemmas, ghost sequences); M4.5f2 is planned: `.claude/plans/m4-5f2-recursive-predicates.md` |
 | `m4.6.md`, `m4.7.md` | M4.6 Chars and strings, M4.7 Function pointers |
 | `s10.md` | S10 Security evaluation |
 | `m4.8.md` | M4.8 C parity close-out: its full list of internal errors, false alarms and deferred forms |
@@ -27,4 +27,4 @@ to the handoff.
 | `standing.md` | notes for any session and notes to act on when the code is next touched |
 | `process.md` | operational know-how (the box's lanes, builds and baselines, snapshots, doc pitfalls, tool pitfalls) and the session rules as they stood before 2026-12-04 |
 | `done.md` | `plan.md`'s Done table in full |
-| `references.md` | the assessment of the references in `plan.md` (2026-12-04): BRiCk, Krebbers' thesis (CH2O), FloatLib, Vermilion |
+| `references.md` | the assessment of the references in `plan.md` (2026-12-04): BRiCk, Krebbers' thesis (CH2O), FloatLib, Vermilion; and of the owner's reference for recursive heap structures (2026-12-06: DiVincenzo's thesis, section 7) |

@@ -21,6 +21,76 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## The planning of M4.5f2 (2026-12-06; a planning session, documents only): the plan approved (four sessions); questions 549 to 554; the new row M4.5f4; the handoff, `plan.md` and the notes cleaned to budget; M4.5f2 session 1 is next
+
+**Outcome.** `.claude/plans/m4-5f2-recursive-predicates.md` (40.9 KB), approved by the owner in plan mode. It plans
+M4.5f2 as **four sessions** against the row's 1 (2): (1) probes P88 and spikes S57, record 0070 filed, the re-homing
+commit, recursive predicate bodies; (2) recursive getters, value clauses and the new category `fold`, `stack.c`; (3)
+predicates in loops and getter measures, `sum.c` and `popn.c`; (4) the tutorial chapter, the pages, the acceptance
+tests, the row's close. Its §2 is the rule text of record 0070 (Recursive predicates; fourteen items and the tables
+of probe P88 and spike S57). Nothing in `src/`, `tests/` or `scripts/` changed; nothing was built or run; no worktree
+was made (the owner limited the session to the plan and the planning documents: the `git worktree add` is in the
+owner's start command).
+
+**What you need to do:** push `main` (handoff §2: two documentation commits of another session and this planning's
+commit), then start session 1 with the handoff's two commands. No question is open.
+
+**Decided with the owner (the question dialog; `internal/questions.md`, the last block):** 549 "Follow
+recommendation" (the `-D` route of `cerastes_old_value`'s `typeof` is a listed limit, M8); 550 a list's length is
+bounded by a value clause of the predicate, checked at a `fold` under a new category `fold`; 551 a recursive
+getter's measure may be written or implied; 552 recursive `owning` fields "in this row", then 554, on the corrected
+estimate (2 more sessions, likely 3, not 1), "its own row, right after": the new flat row **M4.5f4**; 553 one row,
+"three sessions" on an estimate of "3, likely 4".
+
+**The design in short** (the plan's §2): a predicate body is `[p == NULL ||] (owns_block(p) [&& Q(p->m)] [&& value
+clauses])`, carried as VIR data; an instance is one unit wherever it stands (the instance, and its block's liveness
+cell under a non-null guard when the predicate admits null); `fold` gets a row per line of the body, a failed value
+clause being the category `fold`; a getter may apply a getter to the nested instance, under the body's guard, with
+an `ensures` and Viper's predicate-instance measure (no `import`: the pinned plugin adds the order); a loop whose
+invariant holds an instance makes its pointer a holder and refuses every other carrier of heap memory; a getter
+application may be a loop's or a function's measure.
+
+**How it was checked.** Four read-only surveys (the predicate and getter code as built with its traps; loops and
+measures; the pinned Silicon and silver; every pin that names M4.5f2), three advisor reviews and one cold read of the
+draft by a fresh agent; the planner read in the source the claims the design rests on (the heap places of a loop,
+the back-edge leak rows, `writes_in`, the termination plugin's imports and its loop and method checks). **The cold
+read found no way for a wrong program to verify under the rule text, and two blocking defects of the draft, both
+fixed before approval:** two pins a survey said "would verify" end holding their instance (a `leak`), so lifted pins
+are retired and replaced, never re-expected in place; and the rule for an entry value in a loop invariant
+contradicted the rule for applications there (now: an old value needs a `requires` instance, checked by the
+reader). Its should-fix items were taken too (pair rows in an invariant, the refused carriers, four sessions). The
+reports are `internal/pending/m4.5f2/planning/` (six files; each header says where the plan decided otherwise).
+
+**Documents.** `plan.md` (41.4 KB): M4.5f2's row and estimate, the new row M4.5f4 (2 (3), sized at its own
+planning), M4.5f3's sentence on segments and value parameters. `internal/notes/`: `m4.5f.md` rewritten for M4.5f4
+and M4.5f3; a block added to `m8.md`; `references.md` section 7 (the owner's reference, DiVincenzo 2023: about 25 of
+143 pages read, the rest searched); the index. `internal/questions.md`: 549 to 554 as asked and answered, what the
+planner settled with the advisor. `internal/handoff.md` rewritten: 149 lines.
+
+**Budgets, measured (`wc -c`, `wc -l`):** the plan 40.9 KB; the handoff 149 lines; `plan.md` 41.4 KB; **the
+orchestrator's start-up reading about 91 KB** (the plan 40.9, the handoff 12.9, `code.md` section 2 5.0, `loops.md`'s
+decisions 1.0, and the items the plan names of records 0069 9.2, 0062 12.3, 0038 5.2 and 0047 4.9).
+
+**Deviations and surprises.** My first estimate for recursive owning fields ("about one more session", question
+552) was too low; I corrected it the moment I had read record 0055 (question 554). The plan has four sessions where
+553's answer said three (stated first at the approval). Another session committed two documentation commits to
+`main` during this one (`7bf94a19`, `14841ffa`); this session did not check them. What VeriFast does on `sum.c`'s
+`result += …` was not run (the port's header states it, as `cell.c`'s does). Every design claim rests on reading,
+not on a run: S57 is the test, and its loop row has no fallback.
+
+**Not done:** record 0070 is not filed (session 1 files it from the plan's §2, after P88 and S57); no probe or spike
+ran; the box was not reached; the worktree `.claude/worktrees/m4.5f2` is not made.
+
+**Cleanup.** This workstation: no container and no process of the session (its six agents, four surveys, a web
+fetch and the cold read, and three background waiters ended); nothing written outside the repository but the plan-mode file and the fetched PDF under
+`~/.claude`; the worktrees and `refs/tmp/` left as found. The box: not reached.
+
+**Sessions:** M4.5f2 has used 0 of its planned 4. **The exact first step of the next session:** the owner pushes
+`main`, then runs `git -C /home/mborland/Documents/cerastes/cerastes worktree add .claude/worktrees/m4.5f2 -b m4.5f2 main`
+and `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2 && claude --agent orchestrator --model opus --effort xhigh`
+with the first message `M4.5f2, session 1, from Step 0 (.claude/plans/m4-5f2-recursive-predicates.md)`. Its start-up
+reading is the plan's §0 list.
+
 ## M4.5f1, session 2 (2026-12-05/06): getters, the direct form and `cerastes_old_value` committed; `cell.c` ported and the pages written; record 0069 accepted; the row M4.5f1 DONE; the full check green; 2 of 2 sessions used
 
 **Outcome.** Branch `m4.5f1` (local, not pushed), two commits on session 1's close-out `f7e23c7d` (which `main` now

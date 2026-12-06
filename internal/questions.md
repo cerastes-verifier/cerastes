@@ -1291,3 +1291,89 @@ D10 of the status entry):
   re-run the auditor's own `-D` values (b15 refused; b16 verifies with `X` another call than `Y`: the record says so);
   the last C1 change and the lint's change after audit BL checked to be narrowings; the M8 homes into
   `internal/notes/m8.md`; the counts made exact; C1's EDG facts added to `internal/il-inventory.md`.
+
+## The planning of M4.5f2 (2026-12-06): the owner's answer to question 549, and questions 550 to 554
+
+**549, answered by the owner on 2026-12-06 (inline in the handoff: "Follow recommendation").** As asked (M4.5f1
+session 2's close; neither unsound nor fail closed, no wrong verdict): a hand-written `*(__typeof__(X)
+*)cerastes_old_value_((Y))` inside one contract, with `X` and `Y` given as `-D` macros, is not reported by
+`spec_call_in_code` even when `X` names another call than `Y`, because every token of a `-D` macro has one source
+position (record 0069 item 11). *Options:* (1, recommended) keep it as a listed limit, home M8; (2) close it now
+(compare the two copies structurally, or refuse a hand-written `cerastes_old_value_` in a contract); (3) give the
+harness a `-D` option first, so that the limit gets a pinned test. **The owner: option 1.** It is in
+`internal/notes/m8.md` ("Added by M4.5f1 session 2").
+
+**Asked at the planning of M4.5f2 (the question dialog, 2026-12-06).** None is a soundness matter: every option of
+every question was fail closed. The plan is `.claude/plans/m4-5f2-recursive-predicates.md`.
+
+- **550. Where the bound of a list's length lives.** VeriFast's `stack.c`, `sum.c` and `popn.c` state the length as
+  a ghost parameter `count`, a mathematical integer. In cerastes the length is a recursive getter, `int
+  nodes_count(n)` = `n == NULL ? 0 : 1 + nodes_count(n->next)`, and cerastes checks that `1 +` for overflow (record
+  0022); nothing bounds how long a list is, so the getter is refused as written. (Question 548 cut value clauses
+  from M4.5f1 because nothing needed one.) *Options:* (1, recommended) the bound in the predicate, as a value
+  clause: `nodes(n)` is `n == NULL || (cerastes_owns_block(n) && nodes(n->next) && nodes_count(n->next) < INT_MAX)`;
+  a `fold` checks the clause under a new error category `fold`; `stack_push` requires `stack_count(s) < INT_MAX`;
+  value clauses are built in their narrowest form only (a comparison of constants and getter applications over the
+  nested instance); (2) a saturating getter (`… nodes_count(n->next) < INT_MAX ? 1 + nodes_count(n->next) :
+  INT_MAX`): no value clause and no new category, but `stack_pop` and `stack_popn` then also need `stack_count(s) <
+  INT_MAX`, and the tutorial teaches a length that is not the length of a huge list. **The owner: "Bound in the
+  predicate".**
+- **551. How the measure of a recursive getter is written.** A recursive getter must terminate, or its definition is
+  unsound; Silicon checks it against Viper's order on predicate instances (the nested instance is smaller), which
+  the pinned Silicon does for our shapes with no new Viper syntax (`internal/pending/m4.5f2/planning/silicon.md`).
+  *Options:* (1, recommended) written: `CERASTES_DECREASES(nodes(n))` on the getter, uniform with record 0013, a
+  missing one `missing_decreases`; (2) implied: a getter that applies itself to the nested instance needs none.
+  **The owner (in his own words, after declining the dialog): "I want it to be allowed to be both explicit or
+  implied".** As planned: a getter that applies itself carries `CERASTES_DECREASES(P(p))`, exactly the instance its
+  body unfolds, or no measure; either way the Viper function has `decreases P_…(p)` and `missing_decreases` never
+  fires for a getter (record 0070 item 8).
+- **552. Recursive `owning` fields**, named in `plan.md`'s row for M4.5f2 (`struct node { CERASTES_OWNING struct node
+  *next; int value; };`, which record 0055 item 2 rejects with this row as its home); none of the three ports, M4's
+  acceptance item (a linked list "with a recursive predicate") or the tutorial needs it. *Options:* (1, recommended)
+  to M8; (2) build it in this row, "about one more session". **The owner: "Build it in this row".** Superseded by
+  554.
+- **553. The row's size.** `plan.md` gave M4.5f2 1 (2) sessions, "re-sized at its planning"; M4.5f1 took 2 sessions
+  for about 3,900 lines in the encoder, checker, lowering and lint and 159 test files; M4.5f2 is that much again
+  plus predicates in loops. Estimate given: 3 sessions, likely 4. *Options:* (1, recommended) one row, three
+  sessions, every Silicon spike at the start of session 1; (2) cut loops into a flat sibling row M4.5f4 (`popn.c`,
+  `sum.c`), planned after on the code as built; (3) as (2), with `sum.c` to M4.5f3. **The owner: "One row, three
+  sessions".** *As planned and approved with the plan:* **four sessions**: the cold read of the draft sized the
+  loops part (Part D) at a whole session, as M4.5f1's Commit 2 was, so the pages, the tutorial and the close are
+  session 4; the owner was told at the plan's approval, first thing.
+- **554. A correction to 552's estimate** (asked the moment the planner had read record 0055; "Against depth", rule
+  3). The facts given: (1) the flat closure `L == NULL || owns_block(L)` per level never ends on a cyclic field, so
+  the rest of the list must be one folded instance of a predicate cerastes writes, which reuses exactly what
+  M4.5f2 builds first; (2) the function needs that instance unfolded to touch the nodes behind `n->next` and folded
+  again to hand the list on: written in a new spelling, or inserted (unfolding at an access is easy and sound,
+  folding back only to a fixed depth); (3) every loop and recursion needs a `decreases`, and a list owned through
+  fields has no length to name; (4) records 0054 to 0056 each meet the new instance. Estimate: 2 more sessions,
+  likely 3, not 1. *Options:* (1, recommended) its own flat row right after M4.5f2 and before M4.5f3, planned on the
+  predicate code as built; (2) in this row as sessions 4 and 5, designed now; (3) to M8 after all. **The owner:
+  "Its own row, right after".** It is the row **M4.5f4** of `plan.md`; its notes are `internal/notes/m4.5f.md`.
+
+**Given by the owner during the planning** (not a question): the reference DiVincenzo, "Gradual Verification of
+Recursive Heap Data Structures" (2023), assessed in `internal/notes/references.md`, section 7 (about 25 of its 143
+pages read, the rest searched).
+
+**Settled by the planner with the advisor** (three advisor reviews and one cold read by a fresh agent; for the
+owner's review; each fail closed):
+- **The loop rule** (record 0070 item 11 in the plan): a loop whose invariant holds an instance, or that holds a
+  `fold` or `unfold`, makes the instance's pointer variable a holder (no entry snapshot of its liveness) and refuses
+  every other carrier of heap memory (other outside pointers, parameter atoms' places, loop owners): today's
+  snapshots would count the instance's liveness cell twice, and a loop that frees its entry block could never pass
+  its back-edge row.
+- **Narrowest forms, each with its home in the plan's §1:** one nested instance per body (trees: M8); the guard in
+  exactly the spelling `p == NULL || (…)` (`?:`: M8); a value clause without a member read or arithmetic (M8), so a
+  predicate needs no definition check; a null constant for `fold` only; a getter application alone as a measure
+  component; no getter in a `check`, no atom beside an instance, no fact (ii) for getters (M8); a predicate's
+  further parameters to M4.5f3, whose ports need a segment and ghost sequences.
+- **The ports' Adaptations:** `sum.c`'s sums are `long long` with a bound in the `ensures` (cerastes checks `result
+  += nodes->value` for overflow; what VeriFast does on it is to be stated in the port's header, as `cell.c`'s
+  records for `c->x += v`); parameters named like their predicate are renamed (in C the parameter hides the
+  predicate inside the contract); an argument that is not a variable goes through a local; `(void)head;` where only
+  annotations read a local.
+- **Lifted pins are retired and replaced, never re-expected in place** (the cold read's B1: the two files a survey
+  said "would verify" end holding their instance, a `leak`; a positive needs `native-ok` and an `error` twin).
+- **The accepted Silicon warning** (0062 item 11) is widened to getters only if spike S57 (g) shows it on a correct
+  fixture; the survey of the pinned sources expects none for the ports' getters and found the recursive-unfolding
+  arm unreachable for the shapes emitted.

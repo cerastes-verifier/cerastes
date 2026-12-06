@@ -8,7 +8,7 @@ row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
 planning sessions and the orchestrator read it and agents do not. The last
-changes are M4.5f1's close (2026-12-06: the row done in two sessions), the planning of M4.5f1 (2026-12-05: its row, M4.5f2's widened scope, the row S11) and the re-plan of 2026-12-04 (`.claude/plans/m4-replan-2-efficiency.md`: the consumer rule, M4.5e3 and
+changes are the planning of M4.5f2 (2026-12-06: its row at four sessions, the new row M4.5f4, questions 549 to 554), M4.5f1's close (2026-12-06: the row done in two sessions), the planning of M4.5f1 (2026-12-05: its row, M4.5f2's widened scope, the row S11) and the re-plan of 2026-12-04 (`.claude/plans/m4-replan-2-efficiency.md`: the consumer rule, M4.5e3 and
 M4.5e4 to M8, record 0067's lint, the session rules and the document budgets); the long rows and lists it moved are in
 `internal/notes/`. Earlier states: `git show 2bd31a32:plan.md` (before the re-plan of 2026-12-04),
 `git show 840576e6:plan.md` (before the re-plan of 2026-12-01), `git show 1fcc43b:plan.md` (the finished milestones'
@@ -183,13 +183,14 @@ row also needs a planning session first.
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 1 | **M4.5f2 Recursive predicates** | done sessions only | 1 (2), re-sized at its planning (it inherits about a dozen forms from M4.5f1, and the widening of the accepted Silicon warning to getters: `internal/notes/m4.5f.md`) |
-| 2 | **M4.5f3 Lemmas and ghost sequences** | M4.5f2 | 1 (2) |
-| 3 | **M4.6 Chars and strings** | M4.5f3 | 1 (2) |
-| 4 | **M4.7 Function pointers** | done sessions only | 1 |
-| 5 | **S10 Security evaluation** | rows 1 to 4 | 1 |
-| 6 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only (any time before row 7) | 1 (short) |
-| 7 | **M4.8 C parity close-out** | rows 1 to 6, M4.5e1f | 1 (2) |
+| 1 | **M4.5f2 Recursive predicates** | done sessions only | 4, planned 2026-12-06 (`.claude/plans/m4-5f2-recursive-predicates.md`; the row said 1 (2); the owner, question 553) |
+| 2 | **M4.5f4 Recursive owning fields** | M4.5f2 | 2 (3), sized at its planning on the predicate code as built (the owner, question 554) |
+| 3 | **M4.5f3 Lemmas and ghost sequences** | M4.5f2 | 1 (2) |
+| 4 | **M4.6 Chars and strings** | M4.5f3 | 1 (2) |
+| 5 | **M4.7 Function pointers** | done sessions only | 1 |
+| 6 | **S10 Security evaluation** | rows 1 to 5 | 1 |
+| 7 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only (any time before row 8) | 1 (short) |
+| 8 | **M4.8 C parity close-out** | rows 1 to 7, M4.5e1f | 1 (2) |
 
 Any time, blocking nothing: **M4.5e1f** (before M4.6 if a port meets question 238), the vlibc shim session, the EDG
 box session and the claims audit (`internal/notes/side-sessions.md`). **Moved to M8** by decision 2 of the re-plan
@@ -203,8 +204,9 @@ parked (`internal/notes/s9.md`).
 |---|---|
 | **M4.5e2** (record 0065; record 0067 for the lint) | **done (2026-12-05, five sessions; record 0065 accepted for the items built, M8 for the rest)**: pointer arithmetic, differences, orderings and updates in code and in annotations (Parts A to C), question 343's explicit row (X, X2), a walking local and `cerastes_old(a[k])` in a loop invariant's quantifier (D narrowed), heap arrays of integers (H1 narrowed: `(T *)malloc(n * sizeof(T))`, `free` of the whole block, loops over it, in one function), three sortedness-only sorts (question 462), the Silicon mutation check; the row freeze built and parked (record 0067 item 14: a token-level check on Silicon's parser first, the owner's Q4). To M8 by the consumer rule: record 0065 items 12, 14's written range atom, 15, 20 to 24, the measure form, `calloc`'s zero line (item 1 as amended); one false alarm pinned (a pointer into a heap structure's `int` member in a unit that allocates `int` arrays) |
 | **M4.5f1 Predicates** (record 0069; plan `.claude/plans/m4-5f1-predicates.md`) | **done (2026-12-06, two sessions; record 0069 accepted)**: a predicate that is `owns_block(p)` over its one pointer parameter, instances in a bodied function's `requires` and `ensures`, `fold`/`unfold` in a function without a loop, the leak check through an instance; getters (`pure` functions over an instance, `cerastes_unfolding`), the direct form in contracts and `cerastes_old_value` (questions 545, 548); the port `cell.c` and the pages; the lint's token-level check (record 0067 item 17; the freeze still parked). To M4.5f2 or M8 with their homes: record 0069's "Not built" list and its As built narrowings (a getter's `ensures`, a getter value that applies a function, a direct form over the result or another parameter); the accepted Silicon warning not widened to getters (traced: it extends; M4.5f2 widens it) |
-| **M4.5f2 Recursive predicates** | recursive predicates; the forms M4.5f1's plan (§1) sends it: conditions, value clauses and value parameters in a body, nested instances and a body that reads memory, a list node (a pointer member), predicates in loops (an instance, a getter application and `cerastes_old_value` in a loop invariant; a loop in a function that folds or unfolds), getters in a `check` and over getters, an atom beside an instance, calls of instance-holding functions inside expressions, a read through a loaded pointer in a `pure` body, an application in a `decreases` (`internal/notes/m4.5f.md`); a linked list (push, pop, length; M4's acceptance); recursive owning fields; ports `stack.c`, `sum.c`, `popn.c` |
-| **M4.5f3 Lemmas and ghost sequences** | lemma functions and ghost sequences for content specifications (M4.6's string contracts); ports `reverse.c`, `sum_full.c`, `push_all.c`; its record decides how much is in M4 (a lemma's statement kept separable from its proof: `internal/notes/references.md`) |
+| **M4.5f2 Recursive predicates** (record 0070, filed by its session 1; plan `.claude/plans/m4-5f2-recursive-predicates.md`) | planned 2026-12-06 as four sessions: a predicate body with the null guard, a list node (pointer-to-structure members), one nested or recursive instance and value clauses that bound a getter (the new category `fold`); instances that may be null; getters that apply a getter to the nested instance, with an `ensures` and a measure written or implied; `fold`/`unfold`, instances, getter applications and `cerastes_old_value` in loops; a getter application as a measure; a linked list (push, pop, length; M4's acceptance); ports `stack.c`, `sum.c`, `popn.c`; the tutorial chapter. To M4.5f4, M4.5f3 or M8 with their homes: the plan's §1 |
+| **M4.5f4 Recursive owning fields** | an `owning` field that closes a cycle (`struct node { CERASTES_OWNING struct node *next; … }`, record 0055 item 2's refusal): the rest of the list as one instance of a predicate cerastes writes; unfolding and folding written or inserted, a measure for a list with no length, and what records 0054 to 0056 do with the instance are its planning's (`internal/notes/m4.5f.md`, "M4.5f4") |
+| **M4.5f3 Lemmas and ghost sequences** | lemma functions and ghost sequences for content specifications (M4.6's string contracts); ports `reverse.c`, `sum_full.c`, `push_all.c`, which need a predicate's value parameter and a list segment (`lseg(first, last, count)`): its planning applies the consumer rule; its record decides how much is in M4 (a lemma's statement kept separable from its proof: `internal/notes/references.md`) |
 | **M4.6 Chars and strings** | string literals as read-only arrays, `char` buffers, vlibc's `<string.h>` contracts and its verified `vlibc_strlen`, `vlibc_memcpy`, `vlibc_memcmp`, `vlibc_strcmp` (record 0048), `main(argc, argv)`, `const` objects (question 78); ports `strlen.c`, `memcpy.c`, `memcmp.c`; its planning applies the consumer rule to the rest of its list |
 | **M4.7 Function pointers** | contracts on function types, calls through pointers; ports `byref.c`, `functions.c` (without its predicate families) |
 | **M4.5e1f Range call rows** | the minimum read amount over a range at a call (question 238, a false alarm, fail closed) and `owns_range`'s row order D (question 242) |

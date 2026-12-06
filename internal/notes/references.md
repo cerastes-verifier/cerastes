@@ -1,4 +1,4 @@
-# Five external references for cerastes: Vermilion, FloatLib, BRiCk, and Krebbers' thesis (CH2O)
+# External references for cerastes: Vermilion, FloatLib, BRiCk, Krebbers' thesis (CH2O), and (section 7) DiVincenzo's thesis
 
 Researched 2026-12-04. Sources:
 - the blog post, via WebFetch;
@@ -7,7 +7,8 @@ Researched 2026-12-04. Sources:
 - the thesis PDF, extracted with `pdftotext` (section 6 below);
 - CH2O's `LICENSE` file on GitHub.
 
-**[read]** means read from a source. **[inferred]** means my own judgement. Every page loaded.
+**[read]** means read from a source. **[inferred]** means my own judgement. Every page loaded (sections 1 to 6;
+section 7, added 2026-12-06, says which pages it read).
 
 ## 1. Facts
 
@@ -126,6 +127,36 @@ Not covered (§11.2.1): floating point, bit-fields, untyped `malloc` (CH2O's `al
 
 **Spike (3 to 4 hours, read-only, any time before M4.8).** Port the roughly 15 example programs of chapter 2 and §6.3 as new C23 tests, with outcomes taken from CH2O's verdicts. Examples: one-past `==`, free-then-malloc `p == q`, `s1.a <= s1.b`, `s.a - s.b`, `(x=3)+(x=4)`, the `assign` pair, punning through a pointer. Run cerastes on them and tabulate agreement. Every disagreement is either a known fail-closed gap (pin it) or a finding for S10 or M4.8. This also gives S10's pointer evaluation an external oracle.
 
+## 7. DiVincenzo, "Gradual Verification of Recursive Heap Data Structures" (PhD thesis, CMU-S3D-23-109, 2023)
+
+Given by the owner on 2026-12-06, during the planning of M4.5f2, as a reference for recursive heap data structures
+(`https://jennalwise.github.io/assets/pdf/jenna_divincenzo_doctoral_dissertation.pdf`; 143 pages). **Not every page
+was loaded:** read with `pdftotext` were the contents, pages 23 to 33 (§1.3 to §1.6: the challenges of recursive
+structures, the burden of auxiliary specifications, the related work on static verification), pages 80 to 82 and 87
+to 88 (§4.1, §4.2, §4.6) and pages 105 to 109 (§5.3.3, §5.3.4); the rest (chapter 2's formal system, chapter 3's
+symbolic execution, the evaluation's numbers, chapters 6 and 7) was only searched for keywords.
+
+**What it is [read].** Gradual C0: a gradual verifier (static where the specification is precise, run-time checks
+where it is not) for C0, a safe subset of C, built on a modified Viper and Silicon ("Gradual Viper"). Its logic is
+implicit dynamic frames with recursive abstract predicates, which is cerastes's logic too.
+
+| Topic | The thesis [read] | For cerastes [inferred] |
+|---|---|---|
+| **Recursive predicates** | Statically isorecursive: "programmers can specify folds and unfolds ... just as they would with mainstream static verifiers" (§1.3.2); only its run-time checker treats a predicate as its unfolding | Record 0069's and M4.5f2's written `fold`/`unfold` are the mainstream choice |
+| **A list predicate** | `acyclicSeg(s, e) = s == e ? true : acc(s->val) && acc(s->next) && acyclicSeg(s->next, e)`; `acyclic(n) = acyclicSeg(n, NULL)` (§1.4): guarded by its end test, a conditional | M4.5f2's guard `p == NULL \|\| (…)` is the same idea; the `?:` spelling is M8 |
+| **A traversal that keeps its list** | Fig. 1.2: `insertLast` needs a SEGMENT predicate with two pointer parameters, a loop invariant of three parts (`acyclicSeg(list, y) && acc(y->next) && acc(y->val) && acyclicSeg(y->next, NULL)`) and an inductive lemma `mergeLemma` written as a recursive function of `unfold` and `fold`: 27 lines of auxiliary specification for 18 lines of code and wanted specification | M4.5f2's loops only consume a list or call (its ports need no more); segments and lemmas are M4.5f3's (`push_all.c`'s `lseg`), and this figure is the shape to expect |
+| **Loops over a list** | Invariants hold an instance over the walking pointer (`tokenListSeg(tok, NULL)`, Fig. 5.8), with `unfold`, the step, then folds in the body | Record 0070 item 10 (an instance over a local the loop assigns) |
+| **`unfolding` in a contract** | `foo(x) * unfolding foo(x) in x.f >= 2` is a self-framed formula | The direct form of record 0069 item 9 |
+| **Values in predicates** | Value parameters carry bounds (`sortedSeg(list, curr, curr->val)`, §4.1); its benchmarks specify the BST and AVL properties statically (§4.2) | M4.5f3's planning (value parameters); M8 (value clauses over members) |
+| **Inferring folds** | "several tools (Smallfoot, jStar, and Chalice) use heuristics to infer fold and unfold statements" (§1.6.2); "Static verifiers cannot reliably unroll recursive predicates" (§1.4.1); a verifier that infers them may reject well-behaved code (§1.3.2) | Input for M4.5f4 (recursive owning fields: written or inserted folds) |
+| **The annotation burden** | Table 4.1: the linked list's complete specification has 17 folds and 10 unfolds; the AVL tree's 25 and 14 | What a tutorial chapter should say honestly |
+
+**Not found in the pages read:** pure functions over predicates with a termination argument (cerastes's getters), a
+termination measure over a predicate instance, Silicon limits or options specific to recursive predicates. Its
+loop-termination case study (chapter 5) argues progress through a token list, not a measure.
+
+**License [not checked].** A thesis text; no code was taken or looked at.
+
 ## Recommendation for the plan
 
 - **FloatLib:** belongs to M8's floating-point entry and to vlibm's `<math.h>`, and later to the milestone that builds floats, through **route B**: Viper backend floats in Z3, with trusted facts proved once in Lean.
@@ -141,3 +172,5 @@ Not covered (§11.2.1): floating point, bit-fields, untyped `malloc` (CH2O's `al
 - **The current M4 plan does not change.** Two notes:
   - for M4.5f3's planning: keep a lemma's statement separable from its proof;
   - for question 529 and M4.8: cite CH2O Def. 6.3.1 when the owner decides.
+- **DiVincenzo's thesis (section 7):** ideas only; it confirms M4.5f2's design choices where they meet and is an
+  input for M4.5f3 (segments and lemmas) and M4.5f4 (inferred folds).
