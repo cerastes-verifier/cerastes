@@ -1,0 +1,159 @@
+36	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	24	26	internal check: well-formedness of the contract of `paint_color`
+44	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	30	15	internal check: well-formedness of the contract of `create_paint`
+45	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	30	15	internal check: well-formedness of the contract of `create_paint`
+45	postcondition.violated	internal	tests/memory/pred_get_old_value_enum.c	30	15	internal check: Silicon's own check of the postcondition of `create_paint`
+46	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	31	5	internal check: well-formedness of the contract of `create_paint`
+46	postcondition.violated	internal	tests/memory/pred_get_old_value_enum.c	31	5	internal check: Silicon's own check of the postcondition of `create_paint`
+54	call.precondition	internal	tests/memory/pred_get_old_value_enum.c	33	43	internal check: Silicon's own check of the precondition of `malloc`
+55	assert.failed	lifetime	tests/memory/pred_get_old_value_enum.c	33	43	uses the pointer after the object it points to may have ended
+57	assert.failed	lifetime	tests/memory/pred_get_old_value_enum.c	34	7	uses `p` after the object it points to may have ended
+59	call.precondition	internal	tests/memory/pred_get_old_value_enum.c	35	10	internal check: Silicon's own check of the precondition of `abort`
+61	assert.failed	null-dereference	tests/memory/pred_get_old_value_enum.c	37	8	dereferences `p`, which may be null
+63	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	37	8	writes `p->c` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+66	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	38	26	folds `paint(p)`, which needs to own the whole allocation `p` points to, without owning it
+67	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	38	26	folds `paint(p)`, which needs to own the whole allocation `p` points to, without owning it
+68	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	38	26	folds `paint(p)`, which needs to own the whole allocation `p` points to, without owning it
+69	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	38	26	folds `paint(p)`, which needs to own the whole allocation `p` points to, without owning it
+70	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	38	26	the liveness cell of a block is at slot -2
+71	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	38	26	the lengths of a block
+72	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	38	26	folds `paint(p)`, which needs to own the whole allocation `p` points to, without owning it
+73	assert.failed	uninitialized	tests/memory/pred_get_old_value_enum.c	38	26	folds `paint(p)`, which needs `p->c` to have a value; it may not have one here
+74	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	38	26	the range of the value under its flag
+75	fold.failed	internal	tests/memory/pred_get_old_value_enum.c	38	26	internal check: Viper's own fold of `paint(p)`
+76	assert.failed	lifetime	tests/memory/pred_get_old_value_enum.c	39	10	uses `p` after the object it points to may have ended
+78	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	39	3	returns `p`, which may point outside the structures this function holds
+79	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	39	3	promises `paint(r)` on return, but this function does not hold it	tests/memory/pred_get_old_value_enum.c:31:this is the postcondition
+80	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	39	3	promises `paint(r)` on return, but the pointer may be null	tests/memory/pred_get_old_value_enum.c:31:this is the postcondition
+81	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	39	3	promises `paint(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_get_old_value_enum.c:31:this is the postcondition
+82	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	39	3	internal check: the pointer a function returns is well-formed
+83	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	39	3	the `ensures` of `create_paint` calls `paint_color(...)` without holding `paint(r)`	tests/memory/pred_get_old_value_enum.c:31:this is the postcondition
+84	assert.failed	postcondition	tests/memory/pred_get_old_value_enum.c	39	3	the postcondition of `create_paint` may not hold	tests/memory/pred_get_old_value_enum.c:31:this is the postcondition
+86	assert.failed	missing-return	tests/memory/pred_get_old_value_enum.c	40	1	control may reach the end of `create_paint` without returning a value
+88	assert.failed	leak	tests/memory/pred_get_old_value_enum.c	40	1	`create_paint` may return while it still owns an allocation that its `ensures` does not hand back
+89	assert.failed	leak	tests/memory/pred_get_old_value_enum.c	40	1	`create_paint` may return while it still holds a `paint`, which owns an allocation that its `ensures` does not hand back
+94	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	42	12	internal check: well-formedness of the contract of `paint_get`
+95	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	43	5	internal check: well-formedness of the contract of `paint_get`
+96	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	42	12	internal check: well-formedness of the contract of `paint_get`
+96	postcondition.violated	internal	tests/memory/pred_get_old_value_enum.c	42	12	internal check: Silicon's own check of the postcondition of `paint_get`
+97	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	44	5	internal check: well-formedness of the contract of `paint_get`
+97	postcondition.violated	internal	tests/memory/pred_get_old_value_enum.c	44	5	internal check: Silicon's own check of the postcondition of `paint_get`
+103	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	46	28	unfolds `paint(p)`, which this function does not hold
+104	unfold.failed	internal	tests/memory/pred_get_old_value_enum.c	46	28	internal check: Viper's own unfold of `paint(p)`
+105	assert.failed	null-dereference	tests/memory/pred_get_old_value_enum.c	47	19	dereferences `p`, which may be null
+106	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	47	19	reads `p->c` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+107	assert.failed	uninitialized	tests/memory/pred_get_old_value_enum.c	47	19	`p->c` may be read here before it is given a value
+109	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	48	26	folds `paint(p)`, which needs to own the whole allocation `p` points to, without owning it
+110	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	48	26	folds `paint(p)`, which needs to own the whole allocation `p` points to, without owning it
+111	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	48	26	folds `paint(p)`, which needs to own the whole allocation `p` points to, without owning it
+112	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	48	26	folds `paint(p)`, which needs to own the whole allocation `p` points to, without owning it
+113	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	48	26	the liveness cell of a block is at slot -2
+114	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	48	26	the lengths of a block
+115	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	48	26	folds `paint(p)`, which needs to own the whole allocation `p` points to, without owning it
+116	assert.failed	uninitialized	tests/memory/pred_get_old_value_enum.c	48	26	folds `paint(p)`, which needs `p->c` to have a value; it may not have one here
+117	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	48	26	the range of the value under its flag
+118	fold.failed	internal	tests/memory/pred_get_old_value_enum.c	48	26	internal check: Viper's own fold of `paint(p)`
+120	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	49	3	promises `paint(p)` on return, but this function does not hold it	tests/memory/pred_get_old_value_enum.c:44:this is the postcondition
+121	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	49	3	promises `paint(p)` on return, but the pointer may be null	tests/memory/pred_get_old_value_enum.c:44:this is the postcondition
+122	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	49	3	promises `paint(p)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_get_old_value_enum.c:44:this is the postcondition
+123	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	49	3	the `ensures` of `paint_get` calls `paint_color(p)` without holding `paint(p)`	tests/memory/pred_get_old_value_enum.c:44:this is the postcondition
+124	assert.failed	postcondition	tests/memory/pred_get_old_value_enum.c	49	3	the postcondition of `paint_get` may not hold	tests/memory/pred_get_old_value_enum.c:44:this is the postcondition
+126	assert.failed	missing-return	tests/memory/pred_get_old_value_enum.c	50	1	control may reach the end of `paint_get` without returning a value
+128	assert.failed	leak	tests/memory/pred_get_old_value_enum.c	50	1	`paint_get` may return while it still owns an allocation that its `ensures` does not hand back
+129	assert.failed	leak	tests/memory/pred_get_old_value_enum.c	50	1	`paint_get` may return while it still holds a `paint`, which owns an allocation that its `ensures` does not hand back
+134	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	52	6	internal check: well-formedness of the contract of `paint_dispose`
+135	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	53	5	internal check: well-formedness of the contract of `paint_dispose`
+140	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	55	28	unfolds `paint(p)`, which this function does not hold
+141	unfold.failed	internal	tests/memory/pred_get_old_value_enum.c	55	28	internal check: Viper's own unfold of `paint(p)`
+142	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	56	7	passes `p`, which may point outside the structures this function holds
+143	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	56	7	frees `p`, which may not point to an allocation
+144	assert.failed	invalid-free	tests/memory/pred_get_old_value_enum.c	56	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+145	assert.failed	invalid-free	tests/memory/pred_get_old_value_enum.c	56	7	frees `p`, which may not be the start of an allocation
+146	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	56	7	the liveness cell of a block is at slot -2
+147	assert.failed	invalid-free	tests/memory/pred_get_old_value_enum.c	56	7	frees `p` while a pointer to it may still be in use elsewhere
+148	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	56	7	the lengths of a block
+149	assert.failed	invalid-free	tests/memory/pred_get_old_value_enum.c	56	7	frees `p` without owning all of it: `p->c` is not owned here
+150	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	56	7	the range of the value under its flag
+151	call.precondition	internal	tests/memory/pred_get_old_value_enum.c	56	7	internal check: Silicon's own check of the precondition of `free`
+153	assert.failed	leak	tests/memory/pred_get_old_value_enum.c	57	1	`paint_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+154	assert.failed	leak	tests/memory/pred_get_old_value_enum.c	57	1	`paint_dispose` may return while it still holds a `paint`, which owns an allocation that its `ensures` does not hand back
+159	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	59	6	internal check: well-formedness of the contract of `paint_next`
+160	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	60	5	internal check: well-formedness of the contract of `paint_next`
+161	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	61	5	internal check: well-formedness of the contract of `paint_next`
+161	postcondition.violated	internal	tests/memory/pred_get_old_value_enum.c	61	5	internal check: Silicon's own check of the postcondition of `paint_next`
+167	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	63	28	unfolds `paint(p)`, which this function does not hold
+168	unfold.failed	internal	tests/memory/pred_get_old_value_enum.c	63	28	internal check: Viper's own unfold of `paint(p)`
+169	assert.failed	null-dereference	tests/memory/pred_get_old_value_enum.c	64	8	dereferences `p`, which may be null
+170	assert.failed	conversion	tests/memory/pred_get_old_value_enum.c	64	10	the value may not be one of the values of `enum color` (0 to 3)
+172	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	64	8	writes `p->c` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+175	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	65	26	folds `paint(p)`, which needs to own the whole allocation `p` points to, without owning it
+176	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	65	26	folds `paint(p)`, which needs to own the whole allocation `p` points to, without owning it
+177	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	65	26	folds `paint(p)`, which needs to own the whole allocation `p` points to, without owning it
+178	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	65	26	folds `paint(p)`, which needs to own the whole allocation `p` points to, without owning it
+179	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	65	26	the liveness cell of a block is at slot -2
+180	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	65	26	the lengths of a block
+181	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	65	26	folds `paint(p)`, which needs to own the whole allocation `p` points to, without owning it
+182	assert.failed	uninitialized	tests/memory/pred_get_old_value_enum.c	65	26	folds `paint(p)`, which needs `p->c` to have a value; it may not have one here
+183	assert.failed	internal	tests/memory/pred_get_old_value_enum.c	65	26	the range of the value under its flag
+184	fold.failed	internal	tests/memory/pred_get_old_value_enum.c	65	26	internal check: Viper's own fold of `paint(p)`
+185	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	66	1	promises `paint(p)` on return, but this function does not hold it	tests/memory/pred_get_old_value_enum.c:61:this is the postcondition
+186	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	66	1	promises `paint(p)` on return, but the pointer may be null	tests/memory/pred_get_old_value_enum.c:61:this is the postcondition
+187	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	66	1	promises `paint(p)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_get_old_value_enum.c:61:this is the postcondition
+188	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	66	1	the `ensures` of `paint_next` calls `paint_color(p)` without holding `paint(p)`	tests/memory/pred_get_old_value_enum.c:61:this is the postcondition
+189	assert.failed	postcondition	tests/memory/pred_get_old_value_enum.c	66	1	the postcondition of `paint_next` may not hold	tests/memory/pred_get_old_value_enum.c:61:this is the postcondition
+191	assert.failed	leak	tests/memory/pred_get_old_value_enum.c	66	1	`paint_next` may return while it still owns an allocation that its `ensures` does not hand back
+192	assert.failed	leak	tests/memory/pred_get_old_value_enum.c	66	1	`paint_next` may return while it still holds a `paint`, which owns an allocation that its `ensures` does not hand back
+197	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	68	5	internal check: well-formedness of the contract of `main`
+197	postcondition.violated	internal	tests/memory/pred_get_old_value_enum.c	68	5	internal check: Silicon's own check of the postcondition of `main`
+204	assert.failed	conversion	tests/memory/pred_get_old_value_enum.c	70	34	the value may not be one of the values of `enum color` (0 to 3)
+205	call.precondition	internal	tests/memory/pred_get_old_value_enum.c	70	33	internal check: Silicon's own check of the precondition of `create_paint`
+206	assert.failed	lifetime	tests/memory/pred_get_old_value_enum.c	70	33	uses the pointer after the object it points to may have ended
+208	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	71	13	passes `p`, which may point outside the structures this function holds
+209	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	71	13	calls `paint_next`, which needs `paint(p)`, which this function does not hold
+210	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	71	13	calls `paint_next`, which needs `paint(p)`, but the pointer may be null
+211	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	71	13	calls `paint_next`, which needs `paint(p)`, but this function does not hold the whole liveness cell of its allocation
+212	assert.failed	lifetime	tests/memory/pred_get_old_value_enum.c	71	14	uses `p` after the object it points to may have ended
+213	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	71	13	the `requires` of `paint_next` calls `paint_color(p)` without holding `paint(p)`	tests/memory/pred_get_old_value_enum.c:60:this is the requirement of `paint_next`
+214	assert.failed	precondition	tests/memory/pred_get_old_value_enum.c	71	13	the precondition of `paint_next` may not hold	tests/memory/pred_get_old_value_enum.c:60:this is the requirement of `paint_next`
+215	call.precondition	internal	tests/memory/pred_get_old_value_enum.c	71	13	internal check: Silicon's own check of the precondition of `paint_next`
+216	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	72	27	passes `p`, which may point outside the structures this function holds
+217	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	72	27	calls `paint_get`, which needs `paint(p)`, which this function does not hold
+218	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	72	27	calls `paint_get`, which needs `paint(p)`, but the pointer may be null
+219	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	72	27	calls `paint_get`, which needs `paint(p)`, but this function does not hold the whole liveness cell of its allocation
+220	assert.failed	lifetime	tests/memory/pred_get_old_value_enum.c	72	28	uses `p` after the object it points to may have ended
+221	call.precondition	internal	tests/memory/pred_get_old_value_enum.c	72	27	internal check: Silicon's own check of the precondition of `paint_get`
+223	assert.failed	check	tests/memory/pred_get_old_value_enum.c	73	29	this `check` may not hold
+224	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	75	16	passes `p`, which may point outside the structures this function holds
+225	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	75	16	calls `paint_dispose`, which needs `paint(p)`, which this function does not hold
+226	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	75	16	calls `paint_dispose`, which needs `paint(p)`, but the pointer may be null
+227	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	75	16	calls `paint_dispose`, which needs `paint(p)`, but this function does not hold the whole liveness cell of its allocation
+228	assert.failed	lifetime	tests/memory/pred_get_old_value_enum.c	75	17	uses `p` after the object it points to may have ended
+229	call.precondition	internal	tests/memory/pred_get_old_value_enum.c	75	16	internal check: Silicon's own check of the precondition of `paint_dispose`
+232	assert.failed	missing-return	tests/memory/pred_get_old_value_enum.c	77	1	control may reach the end of `main` without returning a value
+234	assert.failed	leak	tests/memory/pred_get_old_value_enum.c	77	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+235	assert.failed	leak	tests/memory/pred_get_old_value_enum.c	77	1	`main` may return while it still holds a `paint`, which owns an allocation that its `ensures` does not hand back
+241	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+241	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+242	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+242	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+248	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+248	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+254	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+255	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+260	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	24	26	internal check: well-formedness of the contract of `paint_color (well-formedness)`
+261	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	24	26	internal check: well-formedness of the contract of `paint_color (well-formedness)`
+262	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	24	26	internal check: well-formedness of the contract of `paint_color (well-formedness)`
+263	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	24	26	internal check: well-formedness of the contract of `paint_color (well-formedness)`
+271	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	30	15	internal check: well-formedness of the contract of `create_paint (well-formedness)`
+272	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	30	15	internal check: well-formedness of the contract of `create_paint (well-formedness)`
+275	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	31	48	the contract of `create_paint` calls `paint_color(...)` without holding `paint(r)`
+285	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	42	12	internal check: well-formedness of the contract of `paint_get (well-formedness)`
+286	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	42	12	internal check: well-formedness of the contract of `paint_get (well-formedness)`
+289	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	44	72	the contract of `paint_get` calls `paint_color(p)` without holding `paint(p)`
+290	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	44	91	the contract of `paint_get` calls `paint_color(p)` without holding `paint(p)`
+295	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	52	6	internal check: well-formedness of the contract of `paint_dispose (well-formedness)`
+308	not.wellformed	internal	tests/memory/pred_get_old_value_enum.c	59	6	internal check: well-formedness of the contract of `paint_next (well-formedness)`
+311	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	60	46	the contract of `paint_next` calls `paint_color(p)` without holding `paint(p)`
+312	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	61	64	the contract of `paint_next` calls `paint_color(p)` without holding `paint(p)`
+313	assert.failed	permission	tests/memory/pred_get_old_value_enum.c	61	90	the contract of `paint_next` calls `paint_color(p)` without holding `paint(p)`
+318	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+333	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

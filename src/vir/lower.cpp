@@ -68,6 +68,12 @@ std::string method_name(const Function& f)
 {
     // record 0062 item 6: a read `pure` function is the Viper function `pf_<name>__<id>` (its definition check is the method `pf_<name>__<id>__wf`)
     // record 0069 item 3: a read predicate is the Viper predicate `P_<name>__<id>`
+    // record 0069 item 8: a getter (a `pure` function over an instance) is the Viper function `pg_<name>__<id>` (`pg_unf__<id>` for the direct form), a family of its own on purpose
+    if (is_getter(f))
+    {
+        return std::string("pg_") + (f.direct_form ? std::string("unf") : sanitize(f.c_name)) + "__" +
+               std::to_string(f.id);
+    }
     return (f.pure ? "pf_" : f.predicate ? "P_" : "f_") + sanitize(f.c_name) + "__" + std::to_string(f.id);
 }
 std::string formal_name(const Function& f, int k)
@@ -9551,6 +9557,50 @@ private:
         return {low::and_(low::and_(nn, held), low::acc(live_cell(a.e), "lv", low::write_perm())), a.dep};
     }
 
+    // `unfolding P(p) in E` (record 0069 item 8): the whole value of a getter.  The reads of `E` are the object the instance names, framed by the unfolded body (no framing chain, no row:
+    // `contract_read` with `unf_` set); in `f__wf`'s `pg_..__wf` method they are ghost values and the value is `E` itself, in the Viper function it is `unfolding acc(P(p), wildcard) in E`.
+    LV unfolding_node(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
+    {
+        if (cmode_ != CMode::Method && cmode_ != CMode::Wf)
+        {
+            internal_error(
+                e.loc,
+                "an `unfolding` reached an expression lowering of a position that refuses it (record 0069 item 8)");
+            return {inv_dummy(e.type), {}};
+        }
+        ++unf_;
+        const LV v {lower(*e.b, env, guard, gdep, full)};
+        --unf_;
+        if (cmode_ == CMode::Wf)
+        {
+            return v;
+        }
+        const LV a {lower(*e.a->a, env, guard, gdep, full)};
+        return {low::unfolding_(method_name(*e.a->callee), a.e, v.e), join(a.dep, v.dep)};
+    }
+
+    // `cerastes_old_value(g(args))` (record 0069 item 10): the application's value in the state at entry.  The guard and the framing read the `requires` instances (`cold_`: the entry state); in a
+    // method's contract and at a return it is `old((G ? pg(args) : d))`, in `f__wf` the ghost `hva_..._pre` of the application.
+    LV old_value_node(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
+    {
+        if (cmode_ != CMode::Method && cmode_ != CMode::Ret && cmode_ != CMode::Wf)
+        {
+            internal_error(
+                e.loc,
+                "a `cerastes_old_value` reached an expression lowering of a position that refuses it (record 0069 item 10)");
+            return {inv_dummy(e.type), {}};
+        }
+        const bool saved {cold_};
+        cold_ = true;
+        LV v {lower(*e.a, env, guard, gdep, full)};
+        cold_ = saved;
+        if (cmode_ != CMode::Wf)
+        {
+            v.e = low::old_(v.e);
+        }
+        return v;
+    }
+
     // The rows of the instances of one clause list at a call (`ptr` the argument values) or at a return, item 4, in clause order: the instance is held, the pointer is not null, the
     // whole liveness cell is held; then `a != b` per pair.  `row(cond, message)` writes one `permission` row.
     struct InstRow
@@ -9685,6 +9735,63 @@ private:
                           }
                           emit_assert(out, cond, std::move(m));
                       });
+    }
+
+    // ---- applications of getters at calls and returns (record 0069 item 8) ----
+
+    // The applications of getters in `x` that stand outside every `cerastes_old_value`, in evaluation order (an `old_value` is framed by the `requires`, which `f__wf` shows)
+    static void getter_apps(const Expr* x, std::vector<const Expr*>& out)
+    {
+        if (x == nullptr || x->kind == Expr::Kind::OldValue)
+        {
+            return;
+        }
+        if (x->kind == Expr::Kind::Apply && x->callee != nullptr && is_getter(*x->callee))
+        {
+            out.push_back(x);
+        }
+        for (const Expr* y : {x->a, x->b, x->c})
+        {
+            getter_apps(y, out);
+        }
+        for (const Expr* y : x->args)
+        {
+            getter_apps(y, out);
+        }
+    }
+
+    // The framing rows of the getters applied in the clause `clause` at a call or a return, in order: per application, per instance of the getter, the instance is held in the state of the
+    // row, `perm(P(a)) > none` (`permission`: "the `requires` of `inc` calls `cell_value(c)` without holding `cell(c)`").  `row(cond, message)` writes one row; `env` is the clause's.
+    void getter_frame_rows(const Expr& clause, const Env& env, const std::string& who,
+                           const std::function<void(const E&, const std::string&)>& row)
+    {
+        std::vector<const Expr*> apps;
+        getter_apps(&clause, apps);
+        for (const Expr* app : apps)
+        {
+            for (const InstanceSite& site : contract_instances(*app->callee))
+            {
+                if (site.in_ensures || site.instance->a == nullptr || site.instance->a->kind != Expr::Kind::Formal)
+                {
+                    continue;
+                }
+                const size_t k {static_cast<size_t>(site.instance->a->index)};
+                if (k >= app->args.size() || app->args[k] == nullptr ||
+                    (app->args[k]->kind != Expr::Kind::Formal && app->args[k]->kind != Expr::Kind::Result))
+                {
+                    internal_error(
+                        app->loc,
+                        "the instance argument of a getter's application is not a parameter or the result (record 0069 item 8)");
+                    continue;
+                }
+                Full scratch;
+                const E ptr {lower(*app->args[k], env, nullptr, Deps {}, scratch).e};
+                row(low::bin(low::BinOp::Gt, low::perm_of_pred(method_name(*site.instance->callee), ptr),
+                             low::no_perm()),
+                    who + " calls `" + (app->c_text.empty() ? app->callee->c_name : app->c_text) +
+                        "` without holding `" + instance_text(*site.instance, app->args[k]->c_text) + "`");
+            }
+        }
     }
 
     // `unfold P(a)` / `fold P(a)` (item 6).  The unfold row: the instance is held; the fold rows: every row a call gives for a callee whose `requires` is `owns_block(a)`, in
@@ -9884,8 +9991,10 @@ private:
         bool old;
         size_t seen;
         size_t bseen;
+        int clause;
         explicit CtxSave(Lowerer& lw)
-            : l(lw), mode(lw.cmode_), f(lw.cf_), ens(lw.cens_), old(lw.cold_), seen(lw.cseen_), bseen(lw.cbseen_)
+            : l(lw), mode(lw.cmode_), f(lw.cf_), ens(lw.cens_), old(lw.cold_), seen(lw.cseen_), bseen(lw.cbseen_),
+              clause(lw.cclause_)
         {}
         ~CtxSave()
         {
@@ -9895,6 +10004,7 @@ private:
             l.cold_ = old;
             l.cseen_ = seen;
             l.cbseen_ = bseen;
+            l.cclause_ = clause;
         }
     };
 
@@ -9922,6 +10032,7 @@ private:
         cf_ = &f;
         cens_ = ens;
         cold_ = false;
+        cclause_ = clause;
         cseen_ = first_site(atoms_of(f), ens, clause);
         cbseen_ = first_block_site(blocks_of(f), ens, clause);
     }
@@ -13354,6 +13465,11 @@ private:
                 trivial = true;
             }
         }
+        if (unf_ > 0)
+        {
+            // record 0069 item 8: a read under an `unfolding` is framed by the unfolded body: no chain, no row (the getter's `__wf` method reads it as a ghost value)
+            trivial = true;
+        }
         if (cmode_ == CMode::Wf && fq_cls >= 0)
         {
             // Record 0061 item 7 (variant M): the read is the ghost function of its base parameter and state at the slot; the framing row (item 7) is one obligation
@@ -14959,6 +15075,11 @@ private:
             // record 0069 (M4.5f1 Part A, step A1): an instance has no meaning until step A2 (in a contract), A3 (a `fold`/`unfold`) gives it one; any path that lowers one before is an internal error
             case Expr::Kind::Instance:
                 return instance_node(e, env, guard, gdep, full);
+            // record 0069 items 8 and 10 (M4.5f1 Part B): no meaning before B1
+            case Expr::Kind::Unfolding:
+                return unfolding_node(e, env, guard, gdep, full);
+            case Expr::Kind::OldValue:
+                return old_value_node(e, env, guard, gdep, full);
             case Expr::Kind::Atom:
                 // a written atom's rows are the loop's own (decision 0040 item 5); its own loads are reads of the
                 // invariant, framed like any (decision 0045 item 12)
@@ -16970,6 +17091,26 @@ private:
             if ((has_atom(*c.expr) || contains_instance(c.expr)) && always_true(v.e))
             {
                 continue; // nothing but atoms and instances: asserted above (record 0069 item 4: an instance-only clause leaves no row to kill; audit A, should-fix 4)
+            }
+            {
+                // record 0069 item 8: the getters this clause applies read instances the callee's `requires` holds, which the rows above asserted: one framing row each, before the clause
+                Deps adep;
+                for (const LV& a : args)
+                {
+                    adep = join(adep, a.dep);
+                }
+                getter_frame_rows(*c.expr, cenv, "the `requires` of `" + callee.c_name + "`",
+                                  [&](const E& cond, const std::string& message)
+                                  {
+                                      low::Meta fm {meta("permission", e.loc, message)};
+                                      if (c.loc.known() || callee.loc.known())
+                                      {
+                                          fm.has_note = true;
+                                          fm.note_loc = c.loc.known() ? c.loc : callee.loc;
+                                          fm.note_text = "this is the requirement of `" + callee.c_name + "`";
+                                      }
+                                      obl(full, nullptr, adep, cond, {}, std::move(fm), &pre.ex);
+                                  });
             }
             low::Meta m {meta("precondition", e.loc, "the precondition of `" + callee.c_name + "` may not hold")};
             m.has_note = true;
@@ -21297,6 +21438,19 @@ private:
             {
                 continue; // nothing but atoms and instances: asserted above (record 0069 item 4: an instance-only clause leaves no row to kill; audit A, should-fix 4)
             }
+            // record 0069 item 8: the getters this clause applies read instances the `ensures` holds, which `instance_returns` asserted above: one framing row each, before the clause
+            getter_frame_rows(*c.expr, env, "the `ensures` of `" + f.c_name + "`",
+                              [&](const E& cond, const std::string& message)
+                              {
+                                  low::Meta fm {meta("permission", at, message)};
+                                  if (c.loc.known())
+                                  {
+                                      fm.has_note = true;
+                                      fm.note_loc = c.loc;
+                                      fm.note_text = "this is the postcondition";
+                                  }
+                                  emit_assert(out, cond, std::move(fm));
+                              });
             const bool kept_row {ret_kept_row_};
             if (kept_row && !has_forall(c.expr))
             {
@@ -21395,6 +21549,9 @@ private:
             case Expr::Kind::Apply:
             // record 0069 item 2: an instance names the heap
             case Expr::Kind::Instance:
+            // record 0069 items 8 and 10: an `unfolding` reads the object an instance names, an `old_value` applies a getter
+            case Expr::Kind::Unfolding:
+            case Expr::Kind::OldValue:
                 return true;
             case Expr::Kind::AssignE:
                 if (e->var != nullptr && e->var->address_taken)
@@ -29119,6 +29276,8 @@ private:
             case Expr::Kind::Call:
             case Expr::Kind::Apply:
             case Expr::Kind::Instance:
+            case Expr::Kind::Unfolding:
+            case Expr::Kind::OldValue:
             case Expr::Kind::Formal:
             case Expr::Kind::Old:
             case Expr::Kind::Result:
@@ -30104,6 +30263,20 @@ private:
 
     // ---- pure functions (record 0062; M4.5e1d part B) ----
 
+    // The getter's `requires` instance whose argument is its parameter `k`, or null
+    static const Expr* instance_param(const Function& g, int k)
+    {
+        for (const InstanceSite& site : contract_instances(g))
+        {
+            if (!site.in_ensures && site.instance->a != nullptr && site.instance->a->kind == Expr::Kind::Formal &&
+                site.instance->a->index == k)
+            {
+                return site.instance;
+            }
+        }
+        return nullptr;
+    }
+
     // One line of a `pure` function's `requires`, in terms of its own formals (`pf_env`), in emission order.  The memory-free ones (every kind but AtomQuant) are what an application assumes of
     // its arguments: the guard `G` of item 7 and fact (ii)'s `V` of item 8.  One list gives the function's own Viper lines AND every application's rows, so the guard can never be stronger than
     // the rows.
@@ -30116,7 +30289,8 @@ private:
             AtomLine, // a conjunct of an atom's pure line (`p != null`, the shape, `0 <= n`, the bound)
             AtomQuant, // the permission and the element range of an atom (they depend on the heap: not part of `G` or `V`)
             Value,     // a value clause of the `requires`
-            Quant // a `cerastes_forall` clause (cut 2): lowered afresh at each application, with the arguments in place of the parameters
+            Quant, // a `cerastes_forall` clause (cut 2): lowered afresh at each application, with the arguments in place of the parameters
+            Inst // a getter's instance (record 0069 item 8): `acc(P(p), wildcard)`; the permission an application needs, never part of `G` or `V`
         };
         Kind kind {Kind::Value};
         E cond;
@@ -30152,11 +30326,14 @@ private:
             Range,
             Shape,
             AtomLine,
-            Value
+            Value,
+            InstFrame // a getter's instance (record 0069 item 8): the contract holds an instance of the same predicate on the same pointer, in view of the application
         };
         Kind kind {Kind::Value};
         E cond;
         const AtomSite* site {nullptr}; // Frame, AtomLine: the callee's atom site
+        const Expr* inst {nullptr};     // InstFrame: the callee's `requires` instance
+        size_t arg {0U};                // InstFrame: the index of the parameter the instance is over
         SrcLoc loc;                     // the callee's clause or atom: the note
         std::string text;               // Value: the clause as written
     };
@@ -30270,7 +30447,8 @@ private:
         for (size_t k {0U}; k < g.params.size(); ++k)
         {
             const Type& t {g.params[k].type};
-            if (t.is_ptr())
+            // record 0069 item 8: the shape of an instance's object is the predicate's (its body states it): a getter's instance argument has no shape line
+            if (t.is_ptr() && !(is_getter(g) && instance_param(g, static_cast<int>(k)) != nullptr))
             {
                 out.push_back(PfLine {PfLine::Kind::Shape, wf_expr(env.formals[k], &t), nullptr, g.params[k].loc, ""});
             }
@@ -30286,6 +30464,17 @@ private:
             const size_t first {first_site(fa, false, static_cast<int>(ci))};
             for (const Expr* part : parts)
             {
+                if (part->kind == Expr::Kind::Instance)
+                {
+                    // record 0069 item 8: the permission to the instance, `wildcard` (the function only reads under it)
+                    PfLine il {PfLine::Kind::Inst,
+                               low::pred_acc(method_name(*part->callee),
+                                             env.formals[static_cast<size_t>(part->a->index)], low::var("wildcard")),
+                               nullptr, part->loc.known() ? part->loc : g.loc, ""};
+                    il.node = part;
+                    out.push_back(std::move(il));
+                    continue;
+                }
                 if (part->kind == Expr::Kind::Atom)
                 {
                     set_ctx(g, CMode::Wf, false, static_cast<int>(ci));
@@ -30361,6 +30550,79 @@ private:
         return false;
     }
 
+    // Whether the node `x` is met before the node `y` in a left-to-right walk of `root`, the order Viper inhales a conjunction in (false when either is not in `root`)
+    static bool met_before(const Expr* root, const Expr* x, const Expr* y)
+    {
+        int ix {-1};
+        int iy {-1};
+        int n {0};
+        const std::function<void(const Expr*)> walk {[&](const Expr* e)
+                                                     {
+                                                         if (e == nullptr)
+                                                         {
+                                                             return;
+                                                         }
+                                                         if (e == x)
+                                                         {
+                                                             ix = n;
+                                                         }
+                                                         if (e == y)
+                                                         {
+                                                             iy = n;
+                                                         }
+                                                         ++n;
+                                                         walk(e->a);
+                                                         walk(e->b);
+                                                         walk(e->c);
+                                                         for (const Expr* a : e->args)
+                                                         {
+                                                             walk(a);
+                                                         }
+                                                     }};
+        walk(root);
+        return ix >= 0 && iy >= 0 && ix < iy;
+    }
+
+    // Record 0069 item 8: the guard of ONE instance of a getter at an application `app` whose argument for the instance's parameter is `arg`: the disjunction, over the instances of the
+    // predicate `pred` that the enclosing contract holds in the application's state and has in view, of `arg == the instance's pointer`.  The state is the `requires` instances for a
+    // `requires` clause and under `cerastes_old_value` (`cold_`), the `ensures` instances otherwise.  An instance is in view of the application when Viper has inhaled it before it
+    // evaluates the application: an earlier clause of the same list, or an earlier conjunct of the same clause (the entry state of `cerastes_old_value` has every `requires` instance).
+    // ONE helper for the guard `G` and for the rows (record 0062 item 7: the guard is never stronger than what the rows assert).  No instance in view: `false`.
+    E instance_in_view(const Function& pred, const E& arg, const Expr& app, const Env& env)
+    {
+        const bool want_ensures {cens_ && !cold_};
+        E any;
+        if (cf_ == nullptr)
+        {
+            return low::bool_lit(false);
+        }
+        const std::vector<Clause>& clauses {want_ensures ? cf_->ensures_ : cf_->requires_};
+        for (const InstanceSite& site : contract_instances(*cf_))
+        {
+            if (site.in_ensures != want_ensures || site.instance->callee != &pred || site.instance->a == nullptr)
+            {
+                continue;
+            }
+            bool in_view {cold_};
+            if (!cold_ && cclause_ >= 0 && static_cast<size_t>(cclause_) < clauses.size())
+            {
+                // the clause being lowered: an instance of an earlier clause is in view, one of this clause when it comes first in it, one of a later clause never
+                in_view = site.clause < cclause_ ||
+                          (site.clause == cclause_ &&
+                           met_before(clauses[static_cast<size_t>(cclause_)].expr, site.instance, &app));
+            }
+            if (!in_view)
+            {
+                continue;
+            }
+            Full scratch;
+            const E p {lower(*site.instance->a, env, nullptr, Deps {}, scratch).e};
+            const E eq {low::bin(low::BinOp::Eq, arg, p)};
+            any = any ? low::bin(low::BinOp::Or, any, eq) : eq;
+        }
+        return any ? any : low::bool_lit(false);
+    }
+
     // The interval of the enclosing contract's sites that frame a read of the callee's atom `gs` at `root` for `count` elements (item 7 (i)): the disjunction over the enclosing contract's
     // unmarked sites of that cell field of "the site's guard, the same block, and the callee's interval inside the site's".  One site must hold the whole interval (a listed limit).
     E apply_frame(const AtomSite& gs, const E& root, const E& count, const Env& env)
@@ -30418,7 +30680,8 @@ private:
 
     // The conjuncts an application of `g` at `args` needs (item 7), in the order of its rows: the framing of each of `g`'s atoms by the enclosing contract (`frames`: not in a `check`, which
     // has its own rows), then `g`'s own memory-free `requires` lines at the arguments.  The guard `G` is the lines and then the framing; fact (ii)'s `V` is the lines.
-    std::vector<ApplyConj> apply_conjuncts(const Function& g, const std::vector<E>& args, const Env& env, bool frames)
+    std::vector<ApplyConj> apply_conjuncts(const Function& g, const std::vector<E>& args, const Env& env, bool frames,
+                                           const Expr* app = nullptr)
     {
         std::vector<ApplyConj> out;
         std::map<std::string, E> sub;
@@ -30428,6 +30691,25 @@ private:
         for (size_t k {0U}; k < args.size(); ++k)
         {
             sub[formal_name(g, static_cast<int>(k))] = args[k];
+        }
+        if (frames && is_getter(g) && app != nullptr)
+        {
+            // record 0069 item 8: one framing conjunct per instance of the getter, first (the rows come before the callee's value clauses)
+            for (const InstanceSite& site : contract_instances(g))
+            {
+                if (site.in_ensures || site.instance->a == nullptr || site.instance->a->kind != Expr::Kind::Formal ||
+                    static_cast<size_t>(site.instance->a->index) >= args.size())
+                {
+                    continue;
+                }
+                ApplyConj c;
+                c.kind = ApplyConj::Kind::InstFrame;
+                c.arg = static_cast<size_t>(site.instance->a->index);
+                c.inst = site.instance;
+                c.cond = instance_in_view(*site.instance->callee, args[c.arg], *app, env);
+                c.loc = site.instance->loc;
+                out.push_back(std::move(c));
+            }
         }
         if (frames)
         {
@@ -30456,7 +30738,7 @@ private:
         const FnAtoms& ga {atoms_of(g)};
         for (const PfLine& l : pf_lines(g))
         {
-            if (l.kind == PfLine::Kind::AtomQuant || l.kind == PfLine::Kind::Quant)
+            if (l.kind == PfLine::Kind::AtomQuant || l.kind == PfLine::Kind::Quant || l.kind == PfLine::Kind::Inst)
             {
                 continue;
             }
@@ -30485,13 +30767,19 @@ private:
         return out;
     }
 
+    // A conjunct that frames (the callee's atoms framed by the contract's sites, a getter's instances held by the contract), as against a line of the callee's `requires`
+    static bool is_frame(const ApplyConj& c)
+    {
+        return c.kind == ApplyConj::Kind::Frame || c.kind == ApplyConj::Kind::InstFrame;
+    }
+
     // The guard `G` of an application: the lines at the arguments, then the framing (the order of the fixture `s46_b_guard.vpr`).
     static E apply_guard(const std::vector<ApplyConj>& conj, const std::vector<E>& quants = {})
     {
         E g;
         for (const ApplyConj& c : conj)
         {
-            if (c.kind != ApplyConj::Kind::Frame)
+            if (!is_frame(c))
             {
                 g = low::and_(g, c.cond);
             }
@@ -30502,7 +30790,7 @@ private:
         }
         for (const ApplyConj& c : conj)
         {
-            if (c.kind == ApplyConj::Kind::Frame)
+            if (is_frame(c))
             {
                 g = low::and_(g, c.cond);
             }
@@ -30546,6 +30834,14 @@ private:
                 m.note_loc = c.loc;
                 m.note_text = "this is the `reads` of `" + g.c_name + "`";
                 return m;
+            }
+            case ApplyConj::Kind::InstFrame:
+            {
+                // record 0069 item 8: the instance the getter reads is held by the contract
+                const std::string arg_text {c.arg < app.args.size() ? app.args[c.arg]->c_text : std::string()};
+                return meta("permission", app.loc,
+                            who + " calls `" + (app.c_text.empty() ? g.c_name : app.c_text) + "` without holding `" +
+                                instance_text(*c.inst, arg_text) + "`");
             }
             case ApplyConj::Kind::Range:
             case ApplyConj::Kind::Shape:
@@ -30662,6 +30958,15 @@ private:
             args.push_back(v.e);
             adep = join(adep, v.dep);
         }
+        if (is_getter(g) && cmode_ != CMode::Method && cmode_ != CMode::Wf && cmode_ != CMode::Call &&
+            cmode_ != CMode::Ret)
+        {
+            // record 0069 item 8: a getter is applied in the contract of a function with a body, and at its calls and returns; a `check`, a loop invariant and a measure are M4.5f2's
+            internal_error(
+                e.loc,
+                "an application of a getter reached an expression lowering of a position that refuses it (record 0069 item 8)");
+            return {inv_dummy(e.type), adep};
+        }
         if (cmode_ == CMode::None)
         {
             return apply_check(e, g, args, adep, env, guard, gdep, full);
@@ -30670,12 +30975,12 @@ private:
         {
             return apply_inv(e, g, args, adep, env, guard, gdep, full);
         }
-        const std::vector<ApplyConj> conj {apply_conjuncts(g, args, env, true)};
+        const std::vector<ApplyConj> conj {apply_conjuncts(g, args, env, true, &e)};
         // The callee's quantified clauses at the arguments (item 7): each is the quantifier as if written at the site, lowered by 0061 in this mode
         E vlines;
         for (const ApplyConj& c : conj)
         {
-            if (c.kind != ApplyConj::Kind::Frame)
+            if (!is_frame(c))
             {
                 vlines = low::and_(vlines, c.cond);
             }
@@ -31127,7 +31432,8 @@ private:
         self_apps_.clear();
         low::LFunction lf;
         lf.name = fn_.method;
-        lf.comment = "C/C++ function `" + f.c_name + "` (a `pure` function, record 0062)";
+        lf.comment = is_getter(f) ? "C/C++ function `" + f.c_name + "` (a getter, record 0069)"
+                                  : "C/C++ function `" + f.c_name + "` (a `pure` function, record 0062)";
         if (f.ret.is_int() && f.ret.int_type != nullptr && !f.ret.int_type->is_enum)
         {
             const dec::Range r {dec::range_of(*f.ret.int_type)};
@@ -31326,9 +31632,9 @@ private:
         for (const WfApp& w : wf_apps_)
         {
             const Function& g {*w.callee};
-            if (!w.post || !w.mem_free)
+            if (!w.post || !w.mem_free || is_getter(g))
             {
-                continue;
+                continue; // (record 0069 item 8: no keep fact for a getter: an instance is held in full, so a contract that needs the value unchanged says so with `cerastes_old_value`)
             }
             std::vector<const AtomSite*> gsites;
             for (const AtomSite& gs : atoms_of(g).sites)
@@ -31444,6 +31750,10 @@ private:
             if (applies)
             {
                 continue; // item 8's narrowing: a callee whose `requires` holds an application gets no fact (ii)
+            }
+            if (is_getter(g))
+            {
+                continue; // record 0069 item 8: fact (ii) is not written for a getter (its guard `V` does not show that the instance can be held)
             }
             std::map<std::string, E> sub;
             Env aenv;
@@ -32362,6 +32672,22 @@ private:
         {
             m.requires_.push_back(clause_checks(fact, f.loc, false, what));
         }
+        if (is_getter(f))
+        {
+            // record 0069 item 8: the method assumes the block atom's pure lines at each instance's argument (non-null, shape, offset 0, lengths); the leaves' type ranges are the ghost
+            // values' (above)
+            for (const InstanceSite& site : contract_instances(f))
+            {
+                if (site.in_ensures || site.instance->a == nullptr || site.instance->a->kind != Expr::Kind::Formal)
+                {
+                    continue;
+                }
+                const Function& pred {*site.instance->callee};
+                m.requires_.push_back(clause_checks(
+                    block_pure(env.formals[static_cast<size_t>(site.instance->a->index)], pred.params[0U].type), f.loc,
+                    false, what));
+            }
+        }
         out_.methods.push_back(std::move(m));
     }
 
@@ -32380,7 +32706,11 @@ private:
     // the number of contract reads under `old` being lowered (decision 0045: one `old(...)` per chain)
     int old_depth_ {0};
     bool cmeasure_ {false}; // the contract expression is a function's termination measure (decision 0039 item 8)
+    int unf_ {
+        0}; // the value under an `unfolding` of a getter is being lowered (record 0069 item 8): its reads are framed by the unfolded body
     size_t cseen_ {0U};
+    int cclause_ {
+        0}; // the index of the clause being lowered in the `requires` (`cens_` false) or `ensures` list of `cf_` (record 0069 item 8: the instances in view of an application)
     size_t cbseen_ {0U}; // the same for the `owns_block` sites of `cf_` (decision 0047 item 4)
     std::map<const Function*, FnAtoms> atoms_;
     std::map<const Function*, FnBlocks> blocks_;

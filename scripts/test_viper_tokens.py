@@ -465,6 +465,13 @@ class OneThingPerLineTests(Case):
         text = GOOD + "\npredicate P_a__1(p: Ref) {\n  p != null\n}\n"
         self.assertClean(text)
 
+    def test_a_getters_unfolding_is_a_token_of_the_table(self) -> None:
+        """Record 0069 item 12 (Part B): `unfolding` joins the allow-list with the getter's Viper function; without the entry this file is refused (`unfolding` is not in the allow-list)."""
+        self.assertIn("unfolding", tc.load_allowed()["kw"])
+        text = (GOOD + "\npredicate P_a__1(p: Ref) {\n  p != null\n}\n"
+                "\nfunction pg_a__2(p: Ref): Bool\n  requires acc(P_a__1(p), wildcard)\n  decreases\n{\n  unfolding acc(P_a__1(p), wildcard) in true\n}\n")
+        self.assertClean(text)
+
     def test_a_continuation_line_after_a_predicate_row(self) -> None:
         # audit A12, note 5: `|| true` on the next line of a predicate's row is no row: every simple statement and clause ends on its start line
         text = (ROOT / "scripts" / "testdata" / "predicates" / "pred_cell.vpr").read_text(encoding="utf-8")
@@ -541,7 +548,7 @@ class AllowListTests(unittest.TestCase):
 
     def test_the_shape_and_the_counts(self) -> None:
         allowed = tc.load_allowed()
-        self.assertEqual((len(allowed["kw"]), len(allowed["sym"])), (40, 29))
+        self.assertEqual((len(allowed["kw"]), len(allowed["sym"])), (41, 29))
         lines = [l for l in tc.ALLOWED_FILE.read_text(encoding="utf-8").split("\n") if l and not l.startswith("#")]
         self.assertEqual(lines, sorted(lines))
         self.assertEqual(len(lines), len(set(lines)))

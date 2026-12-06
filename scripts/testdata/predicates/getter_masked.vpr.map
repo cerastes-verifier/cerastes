@@ -1,0 +1,12 @@
+44	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_masked`
+45	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_masked`
+53	not.wellformed	internal	t.c	24	3	internal check: well-formedness of the contract of `main`
+53	postcondition.violated	internal	t.c	24	3	internal check: Silicon's own check of the postcondition of `main`
+58	assert.failed	missing-return	t.c	28	3	control may reach the end of `main` without returning a value
+60	assert.failed	leak	t.c	28	3	`main` may return while it still owns an allocation that its `ensures` does not hand back
+61	assert.failed	leak	t.c	28	3	`main` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+66	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_masked (well-formedness)`
+67	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_masked (well-formedness)`
+68	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_masked (well-formedness)`
+69	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_masked (well-formedness)`
+70	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_masked (well-formedness)`

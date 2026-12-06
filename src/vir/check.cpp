@@ -1420,6 +1420,129 @@ private:
         instance_argument(e, ctx, statement);
     }
 
+    // The getter's `requires` instance whose argument is parameter `k`, or null
+    static const Expr* getter_instance_of(const Function& g, int k)
+    {
+        for (const InstanceSite& site : contract_instances(g))
+        {
+            if (!site.in_ensures && site.instance->a != nullptr && site.instance->a->kind == Expr::Kind::Formal &&
+                site.instance->a->index == k)
+            {
+                return site.instance;
+            }
+        }
+        return nullptr;
+    }
+
+    // Record 0069 item 8 (M4.5f1 Part B): the value read under an unfolding.  Every read of the value `b` of a getter is a read of the object an instance names: an address chain of members
+    // (`p->m`, `p->s.m`) or the pointer itself (`*p`) rooted at a parameter that is an instance's argument; an application of a getter, an atom, an instance, an old value or a quantifier is
+    // refused (`pure_body_rules` refuses the kinds that are refused in any `pure` value)
+    void unfolding_value_rules(const Function& g, const Expr& e, int unfolded)
+    {
+        if (e.kind == Expr::Kind::Deref)
+        {
+            const Expr* root {member_root(e.a)};
+            if (root == nullptr || root->kind != Expr::Kind::Formal || root->index != unfolded)
+            {
+                err(e.loc,
+                    "a read in the value of the getter '" + g.c_name +
+                        "' that is not a member of the object the unfolded instance names, or the object itself (record 0069 item 8: a read through a loaded pointer is M4.5f2)");
+                return;
+            }
+            return;
+        }
+        if (e.kind == Expr::Kind::Apply && e.callee != nullptr && is_getter(*e.callee))
+        {
+            err(e.loc, "the getter '" + g.c_name + "' applies the getter '" + e.callee->c_name +
+                           "' (record 0069 item 8: a getter applies no getter)");
+            return;
+        }
+        for (const Expr* x : {e.a, e.b, e.c})
+        {
+            if (x != nullptr)
+            {
+                unfolding_value_rules(g, *x, unfolded);
+            }
+        }
+        for (const Expr* x : e.args)
+        {
+            if (x != nullptr)
+            {
+                unfolding_value_rules(g, *x, unfolded);
+            }
+        }
+    }
+
+    // Record 0069 item 8: `unfolding P(p) in E` is the whole value of a getter, nowhere else
+    void unfolding_node(const Expr& e, Ctx ctx)
+    {
+        if (fn_ == nullptr || !is_getter(*fn_) || fn_->pure_body != &e)
+        {
+            err(e.loc,
+                "an `unfolding` that is not the whole value of a getter (a `pure` function whose `requires` holds an instance) (record 0069 item 8; the direct form of a contract is the application of a synthesized getter)");
+            return;
+        }
+        if (e.a == nullptr || e.b == nullptr || e.a->kind != Expr::Kind::Instance || e.a->a == nullptr ||
+            e.a->a->kind != Expr::Kind::Formal)
+        {
+            err(e.loc, "an `unfolding` whose instance is not an instance over a parameter (record 0069 item 8)");
+            return;
+        }
+        const Expr* named {getter_instance_of(*fn_, e.a->a->index)};
+        if (named == nullptr || named->callee != e.a->callee)
+        {
+            err(e.loc, "an `unfolding` of an instance that is not one of the `requires` instances of the getter '" +
+                           fn_->c_name + "' (record 0069 item 8)");
+            return;
+        }
+        if (e.type != e.b->type)
+        {
+            err(e.loc, "an `unfolding` whose type is not its value's");
+        }
+        instance_ok_.insert(e.a);
+        expr(*e.a, ctx, false);
+        expr(*e.b, ctx, false);
+        unfolding_value_rules(*fn_, *e.b, e.a->a->index);
+    }
+
+    // Record 0069 item 10: `cerastes_old_value(g(args))` stands in the `ensures` of a function with a body; `g` is a getter and every argument a bare parameter
+    void old_value_node(const Expr& e, Ctx ctx)
+    {
+        if (ctx != Ctx::Ensures || fn_ == nullptr || !fn_->verified())
+        {
+            err(e.loc, "`cerastes_old_value` outside the `ensures` of a function with a body (record 0069 item 10)");
+            return;
+        }
+        if (old_depth_ > 0 || in_old_value_ || cur_forall_ != nullptr)
+        {
+            err(e.loc,
+                "`cerastes_old_value` under `old`, under itself or under a quantifier's binder (record 0069 item 10)");
+            return;
+        }
+        if (e.a == nullptr || e.a->kind != Expr::Kind::Apply || e.a->callee == nullptr || !is_getter(*e.a->callee))
+        {
+            err(e.loc,
+                "`cerastes_old_value` of something that is not the application of a getter (record 0069 item 10)");
+            return;
+        }
+        if (e.type != e.a->type)
+        {
+            err(e.loc, "a `cerastes_old_value` whose type is not its application's");
+        }
+        for (const Expr* a : e.a->args)
+        {
+            if (a == nullptr || a->kind != Expr::Kind::Formal)
+            {
+                err(e.loc,
+                    "an argument of the application under `cerastes_old_value` is not a bare parameter (record 0069 item 10)");
+                return;
+            }
+        }
+        in_old_value_ = true;
+        expr(*e.a, ctx, false);
+        in_old_value_ = false;
+    }
+
     // Record 0069 item 4: the call that is the whole of `e` (through the conversions the encoder wraps a value in) may be a call of a function whose contract holds an instance
     void mark_alone(const Expr* e)
     {
@@ -1519,9 +1642,20 @@ private:
         {
             return;
         }
-        if (!f.verified())
+        if (!f.verified() && !is_getter(f))
         {
-            return; // `instance_node` refuses each instance of a function with no statement body or a `pure` function
+            return; // `instance_node` refuses each instance of a function with no statement body or a `pure` function that is no getter
+        }
+        if (is_getter(f))
+        {
+            for (const InstanceSite& site : contract_instances(f))
+            {
+                if (site.in_ensures)
+                {
+                    err(site.instance->loc, "an instance in the `ensures` of the getter '" + f.c_name +
+                                                "' (record 0069 item 8: a getter's `ensures` states values)");
+                }
+            }
         }
         for (const AtomSite& s : contract_atoms(f))
         {
@@ -1741,7 +1875,24 @@ private:
                 apply_ok_ = true;
                 expr(*f.pure_body, Ctx::Requires, false);
                 apply_ok_ = false;
-                pure_body_rules(f, *f.pure_body);
+                if (is_getter(f))
+                {
+                    // record 0069 item 8: the value of a getter is one `unfolding` (checked by `unfolding_node`); its value `E` obeys the rules of any `pure` value
+                    if (f.pure_body->kind != Expr::Kind::Unfolding)
+                    {
+                        err(f.pure_body->loc,
+                            "the value of the getter '" + f.c_name +
+                                "' is not an `unfolding` of one of its instances (record 0069 item 8)");
+                    }
+                    else if (f.pure_body->b != nullptr)
+                    {
+                        pure_body_rules(f, *f.pure_body->b);
+                    }
+                }
+                else
+                {
+                    pure_body_rules(f, *f.pure_body);
+                }
                 if (f.pure_body->type != f.ret)
                 {
                     err(f.pure_body->loc, "the value of the `pure` function '" + f.c_name + "' is a " +
@@ -1782,6 +1933,17 @@ private:
             for (const InstanceSite& site : contract_instances(f))
             {
                 instance_ok_.insert(site.instance);
+            }
+        }
+        else if (is_getter(f))
+        {
+            // record 0069 item 8: the instances of a getter's `requires` (its `ensures` holds none: `instance_rules`)
+            for (const InstanceSite& site : contract_instances(f))
+            {
+                if (!site.in_ensures)
+                {
+                    instance_ok_.insert(site.instance);
+                }
             }
         }
         // record 0062 item 4: an application stands in the `requires` and `ensures` of any function (M4.5e1d part C; a measure: never)
@@ -5348,6 +5510,13 @@ private:
             case Expr::Kind::Instance:
                 instance_node(e, ctx);
                 break;
+            // record 0069 items 8 and 10 (M4.5f1 Part B)
+            case Expr::Kind::Unfolding:
+                unfolding_node(e, ctx);
+                break;
+            case Expr::Kind::OldValue:
+                old_value_node(e, ctx);
+                break;
             case Expr::Kind::AssignE:
                 assign_value(e, ctx);
                 break;
@@ -6914,6 +7083,15 @@ private:
                            "', which is not a `pure` function with a value expression (record 0062 item 5)");
             return;
         }
+        // record 0069 item 8: a getter is applied in the `requires` and `ensures` of a function with a body, nowhere else (a `check`, a loop invariant, a `pure` function: M4.5f2)
+        const bool getter {is_getter(g)};
+        if (getter && (!in_pure || fn_ == nullptr || !fn_->verified()))
+        {
+            err(e.loc,
+                "an application of the getter '" + g.c_name +
+                    "' outside the `requires` and `ensures` of a function with a body (record 0069 item 8: a `check`, a loop invariant, a `pure` function and a function with no body are M4.5f2)");
+            return;
+        }
         if (e.args.size() != g.params.size())
         {
             err(e.loc, "an application of '" + g.c_name + "' with " + std::to_string(e.args.size()) + " arguments, " +
@@ -6931,6 +7109,17 @@ private:
             if (!s.in_ensures && s.atom->a != nullptr && s.atom->a->kind == Expr::Kind::Formal)
             {
                 named.insert(s.atom->a->index);
+            }
+        }
+        if (getter)
+        {
+            // record 0069 item 8: the object of each instance of the getter is a pointer the callee names (its argument is a parameter of the caller, or the result in an `ensures`)
+            for (const InstanceSite& site : contract_instances(g))
+            {
+                if (!site.in_ensures && site.instance->a != nullptr && site.instance->a->kind == Expr::Kind::Formal)
+                {
+                    named.insert(site.instance->a->index);
+                }
             }
         }
         // the parameters the trailing arguments of a quantified clause of the callee mention (record 0062 item 7): a pointer among them is a base the quantifier subscripts, and every one
@@ -7013,8 +7202,11 @@ private:
                 // the root of an argument at an offset (record 0065 item 10); any other argument is its own root
                 const Expr* const root {a->kind == Expr::Kind::ElemAddr && a->type.is_ptr() && a->a != nullptr ? a->a
                                                                                                                : a};
+                // record 0069 item 8: the argument of a getter's instance may be the result in an `ensures` (`ensures cell(r) && cell_value(r) == 0`), never under `cerastes_old_value`
+                const bool result_ok {getter && root->kind == Expr::Kind::Result && ctx == Ctx::Ensures &&
+                                      !in_old_value_ && a == root};
                 const bool ok {
-                    in_pure ? root->kind == Expr::Kind::Formal
+                    in_pure ? ((root->kind == Expr::Kind::Formal && (!getter || a == root)) || result_ok)
                             : ((root->kind == Expr::Kind::Local && root->var != nullptr && !root->var->address_taken) ||
                                array_of_named(root) != nullptr)};
                 if (!ok)
@@ -7078,6 +7270,16 @@ private:
             case Expr::Kind::Result:
                 what = "the result";
                 break;
+            // record 0069: an unfolding is the whole value of a getter (`unfolding_node`), an instance is its argument; neither stands inside a value
+            case Expr::Kind::Unfolding:
+                what = "an unfolding inside the value";
+                break;
+            case Expr::Kind::Instance:
+                what = "an instance";
+                break;
+            case Expr::Kind::OldValue:
+                what = "an old value";
+                break;
             default:
                 break;
         }
@@ -7110,6 +7312,12 @@ private:
         for (const AtomSite& s : contract_atoms(f))
         {
             const Expr& a {*s.atom};
+            if (is_getter(f))
+            {
+                err(a.loc, "an atom in the contract of the getter '" + f.c_name +
+                               "' (record 0069 item 8: every atom of a getter's `requires` is an instance)");
+                continue;
+            }
             if (is_range_atom(a.atom) && !range_offset_is_zero(a))
             {
                 err(a.loc, "a range atom at an offset in the contract of the `pure` function '" + f.c_name +
@@ -7261,6 +7469,8 @@ private:
     bool in_check_ {false}; // a `check` statement's expression (not C's `assert`): a quantifier may stand there
     // Record 0062 item 4: the body, `requires` and `ensures` of a `pure` function are being checked (a measure never is): an application may stand there
     bool apply_ok_ {false};
+    // Record 0069 item 10: the application under a `cerastes_old_value` is being checked (its arguments are bare parameters; the result is not among them)
+    bool in_old_value_ {false};
     // record 0061 (M4.5e1c part B): the quantifier whose body is being checked, the quantifiers at a positive position of a contract clause
     const Expr* cur_forall_ {nullptr};
     std::set<const Expr*> forall_ok_;
@@ -7837,6 +8047,14 @@ private:
                 break;
             // record 0069: an instance of a `fold` or an `unfold` reads its pointer variable and nothing else (it is no access of C's)
             case Expr::Kind::Instance:
+                absorb(out, expr(e->a), false);
+                break;
+            // record 0069 items 8 and 10: the operands of an `unfolding` and of an `old_value` (contract-only nodes, refused in code by `expr`)
+            case Expr::Kind::Unfolding:
+                absorb(out, expr(e->a), false);
+                absorb(out, expr(e->b), false);
+                break;
+            case Expr::Kind::OldValue:
                 absorb(out, expr(e->a), false);
                 break;
             case Expr::Kind::GlobalAddr:

@@ -272,6 +272,19 @@ E for_perm_pred(const std::string& pred, E body)
     return e;
 }
 
+E unfolding_(const std::string& pred, E recv, E body)
+{
+    if (!is_predicate_name(pred))
+    {
+        throw std::logic_error("`" + pred + "` is not a Viper predicate name (P_<name>__<id>)");
+    }
+    auto e {make(LExpr::Kind::Unfolding)};
+    e->text = pred;
+    e->a = std::move(recv);
+    e->b = std::move(body);
+    return e;
+}
+
 E perm_div(E a, int divisor)
 {
     if (divisor <= 0)

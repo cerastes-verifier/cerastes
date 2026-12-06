@@ -163,6 +163,32 @@ to the branch it took.
     names (the macros and their `_` functions) join both lists of protected names (`is_cerastes_name` in
     `src/driver/edg_args.cpp`; `annotation_macro_changed`'s in `src/backend/annotation_checks.cpp`: 0008 item 2, 0011
     item 2), each with a must-reject test.
+    **The `typeof` copy (P87's finding C1; written before code, session 2).** The macro's `__typeof__(e)` keeps a copy
+    of `e` as the expression of a type (`trk_is_typeof_with_expression`), which `annotation_checks.cpp`'s R4a pass
+    (`check_all_spec_references`, every routine node of the IL wherever it hangs) reports as `spec_call_in_code` when
+    `e` applies a getter or holds a direct form. The rule: **a routine node in the expression of a `typeof` type is
+    excused exactly when that `typeof` is the pointee, past unnamed cv-qualifier layers only, of the cast type of the
+    macro's own expansion `*(T *)cerastes_old_value_(arg)` lying under the arguments of a registered cerastes attribute,
+    and its expression has the source position of `arg` (with `arg`'s implicit promotion peeled)**: so the only
+    `typeof` that can be excused is the one written in the contract's own cast; a `decltype`, a typedef the program
+    names, a `typeof` with a type operand or any other kind of type stops the walk with nothing excused. As built after
+    five rounds (audit B's S1: the type of every node under the arguments was taken, so a variable declared in code
+    with `__typeof__(g(c))` and named in a `check` was excused; re-read Br's Br-1: the walk went on into `e`'s own
+    declared type; re-read Br2: a hand-written `*(decltype(v) *)cerastes_old_value_((e))` and a `const` operand still
+    reached a declaration's `typeof`; re-read Br3: the position test alone could be forged through `decltype` by a user
+    macro pasting its argument twice, two calls at one position, or `-D` macros; the last change is a narrowing, proved
+    by those probes and the must-verify files rather than a further re-read). **Listed limit (no wrong verdict):** a
+    hand-written `*(__typeof__(X) *)cerastes_old_value_((Y))` inside one contract, `X` and `Y` command-line macros naming
+    the same call, stays excused (the `typeof` is the contract's own, and every token of a `-D` macro has one
+    position; no test: the harness passes no `-D`). Nothing else is
+    excused: a `typeof` or `decltype` of a specification function's call written in code, in a type, a bit-field width,
+    a template argument or a non-cerastes attribute stays `spec_call_in_code` (a must-reject twin each for the code and
+    the type cases, both modes where the form exists). **Why it is sound:** the copy is an operand that the compiler
+    never evaluates (its type is a scalar: an `int`, `bool`, enumeration or integer type, never variably modified),
+    it stands only where its original `e` stands, under a contract's argument, where `e` itself is judged by the
+    annotation rules as written; and **the encoder never reads a type's expression**: it encodes `e` from the call's
+    argument and takes the result type of `cerastes_old_value(e)` from the `indirect` node's type, so the excused copy
+    has no meaning in the Viper. Natively the macro stands only inside a contract macro, which expands to nothing.
 12. **The lint, G rules only** (record 0067): a top-level `predicate` is `P_<name>__<id>` with a body, the body a block
     atom's lines without the liveness `acc` and nothing else; `fold` and `unfold` only as statements of a bodied
     method that is not `__wf`, with `write`; `acc(P_…)` with `write` in a method's `requires` and `ensures` beside its
@@ -263,6 +289,65 @@ verified; six should-fix items taken), the scoped re-read Ar of that fix batch, 
 - **Each S56-style twin fails once:** a failed row is assumed afterwards, and an assumed `perm(P(a)) >= write` with no
   chunk held ends the path, so a twin that omits a `fold` reports the missing row, not also a `leak` (three
   pre-registered expectations corrected after their first run, question 160).
+
+## As built (session 2, Part B: items 8 to 11 and item 12's `pg_` rules)
+
+Commit 2. Audits (Fable, fresh instances): B (the encoder, the lowering, C1, the warning's trace: clean, four should-fix
+items taken), BL (the lint's `pg_` rules, outside the plan's list on the handoff's lesson from session 1's A12: no
+blocking route under session 1's stop rule; the one gap new to this session, a widening of the predicate-body rule
+beyond the encoder's lines, narrowed; the rest, shared with the `pf_` shape, on the lint's open list in
+`internal/notes/s9.md`), and the re-reads Br, Br2 and Br3 of C1 (each found the `typeof` excusal still too wide in a
+narrower way, never a wrong verdict; item 11 states the rule as built after the last narrowing). Commit 3's audit C
+(the port and the pages): clean. The session was interrupted for 5.5 hours by the workstation's OOM kill (an audit's
+unbounded probe loop beside a mutation run); since then every agent runs at most its share of 12 verifier runs.
+- **Item 8.** A getter is derived, not marked: a `pure` function whose `requires` holds an instance (`vir::is_getter`).
+  The reader admits a pointer-to-structure parameter only as an instance's argument; the body is exactly `return
+  cerastes_unfolding(P(p), E);` (a plain conversion that the front end wraps around the comma, an `int` getter over a
+  `short` member, is moved inside the unfolding; any other conversion there is refused by shape, `pure_function`,
+  M4.5f2); `E` reads scalar leaves of the unfolded object only (`loaded_read` peels the `MemberAddr` chain: P87 (e)).
+  **Narrowings (fail closed):** `E` applies no function at all, a value-only `pure` function included (M4.5f2: the
+  lint and the encoder agree); a getter's instance argument at an application is a parameter or, in an `ensures`, the
+  result (anything else M8). The Viper function has **no `ensures` range line** (0062 item 6; S56's fixture wrote one
+  by hand): the `// cerastes:result` tag and fact (i) carry the range; no shape line for an instance argument; its
+  `__wf` method assumes the predicate's pure lines at each argument and each leaf's type range (the leaf a ghost
+  value). **The guard `G` sees only the instances in view:** an instance of the same clause list written earlier (an
+  earlier clause, or to the left in the same `&&` chain), because Viper inhales a clause only after the instance it
+  needs; an application written before its instance is a `permission` false alarm at the `__wf` row (pinned).
+  `cerastes_old_value` sees every `requires` instance. One helper (`instance_in_view`) gives the guard and the rows.
+  Rows: in `f__wf` `prior ==> G_inst` per instance (`permission`, at the clause); at calls and returns `perm(P(a)) >
+  none` before the clause's row (none for an application under `cerastes_old_value`), so an unframed application in
+  an `ensures` is two real errors (the clause and the return). **Listed limit (false alarm, audit B's N2):** the call's
+  and the return's framing rows are not under the clause's own guard, so an application guarded in the clause (`c1 !=
+  c2 || cell_value(c2) == 7` without `cell(c2)`) is reported at the return (pinned). No fact (ii), no keep fact: both are explicit skips.
+  Both readers of 0062 item 11's warning stay `pf_`-only, and both have tests that a `pg_` warning is refused (the
+  driver's self-test; `scripts/test_run_tests.py`). **Audit B's trace (pinned Silicon `6b540aa4`): the argument
+  EXTENDS** to the shape emitted today (one top-level `unfolding acc(P(p), wildcard) in E`, `P`'s body holding no
+  `unfolding` and no application, `E` applying no function): the unfolding adds nothing to the axiom's body
+  (`HeapAccessReplacingExpressionTranslator.scala:145`); the predicate's body is produced at depth 1 and the depth is
+  back to 0 before `E` is evaluated (`Evaluator.scala:724-766`), so a read of `E` is recorded at depth 0; the fresh
+  symbol appears only in the definitional axiom. One sentence of 0062 item 11 must then read "for every state that
+  holds the instances the `requires` names" (the path condition holds the produced body's facts), and the arm where
+  `s.cycles(P)` reaches `recursivePredicateUnfoldings` (`Evaluator.scala:698`, `:771-774`: the `in` clause is not
+  evaluated) is unreachable today and must be traced again by M4.5f2 (recursive predicates, nested `unfolding`). **The
+  readers are not widened in M4.5f1** (no consumer: `cell.c`'s getter has no dead branch; a getter with one exits 3, a
+  false alarm), and M4.5f2 widens them with that trace. A branch dead only by the predicate body's facts gives a
+  `postcondition` false alarm beside the warning (audit B's N5).
+- **Item 9.** The direct form is synthesized once per distinct key (the predicate, the instance's parameter position,
+  the parameter and return types, and a structurally equal encoded value), so equal forms are one `pg_unf__<id>` (one
+  per occurrence made two equal values unrelated ghosts in `f__wf`: a false `overflow`). **Narrowings (fail closed,
+  M8):** the direct form's instance is over a pointer parameter (not the result, a loaded pointer or an offset), and
+  its value holds the instance's leaves, constants and operations only (no call, no variable, no other parameter: a
+  value parameter would leave the synthesized getter without the `requires` that bounds it, a certain false `overflow`
+  in its definition check reported at whichever function first made it: audit B's N3). A getter (or a synthesized one)
+  has no `ensures` (M4.5f2: audit B's S2; the lint refuses one too).
+- **Item 10.** `old((G ? pg(args) : d))` in a method's `ensures` and at a return; the `_pre` ghost in `f__wf`.
+- **Item 11.** The header's two macros and functions as P87 adopted them; the four names protected; F1 changed no file
+  (no golden lists the header's unreferenced declarations: `--update-golden` over all 136 golden tests, 0 updated).
+  C1 as item 11 states it, a named typedef stopping the search.
+- **Item 12.** `lint_getters` and `lint_pg_applications` (default deny; every captured name and number looked up):
+  the `pg_` function's head, `requires`, body and `__wf`; an application only guarded, only in a bodied method's
+  `requires`, `ensures` or `assert` rows; the framing row only as an `assert` mapped `permission`; `hva_…__pg_…`
+  ghosts with fact (i) only; `old((G ? pg : d))`. `allowed.txt` gains `unfolding`.
 
 ## Consequences
 

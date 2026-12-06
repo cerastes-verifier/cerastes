@@ -138,7 +138,7 @@ CONTROLS = frozenset({"clause-regrouped-equiv"})
 DROPPED = "  // dropped by lint_mutate"
 # the families of trusted methods the audits reported by (a method's kind is its name's longest matching prefix)
 KINDS = ("alloc_arr_struct", "zero_arr_struct", "alloc_arr_row", "alloc_arr_mat", "zero_arr_row", "zero_arr_mat", "alloc_arr_", "zero_arr_", "copy_arr_",
-         "alloc_struct_", "alloc_", "program_start", "f_", "pf_")
+         "alloc_struct_", "alloc_", "program_start", "f_", "pf_", "pg_")
 
 
 def kind_of(method: str) -> str:

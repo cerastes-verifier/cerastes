@@ -7975,12 +7975,50 @@ private:
             {
                 continue;
             }
+            if (f->pure && k == Annot::ensures && !contract_instances_of(r, Annot::requires_).empty())
+            {
+                // record 0069 item 8 (narrowed, audit B S2: the lint refuses the shape and no consumer needs it): a getter's value is its body's
+                reject(
+                    Diag::unsupported_annotation, a->position,
+                    "an `ensures` on a getter (a `pure` function whose `requires` holds an instance: its value is what its body reads, and no clause restates it: M4.5f2, decision 0069 item 8)");
+                continue;
+            }
             if (const Expr* g {application_in_guard(c)}; g != nullptr)
             {
                 reject(
                     Diag::unsupported_annotation, a->position,
                     "a call of \"" + (g->callee != nullptr ? g->callee->c_name : std::string("a pure function")) +
                         "\" in the guard of a permission atom (a guard reads no memory, and a call counts as a read: M8, decision 0062 item 4)");
+                continue;
+            }
+            if (f->pure && k == Annot::requires_ && vir::contains_instance(c))
+            {
+                // record 0069 item 8: a getter's `requires` has one clause per instance (each exactly `P(p)`), and its value clauses beside them
+                std::vector<const Expr*> parts;
+                std::function<void(const Expr*)> split {
+                    [&](const Expr* x)
+                    {
+                        if (x != nullptr && x->kind == Expr::Kind::Binary && x->bop == vir::BinaryOp::LAnd)
+                        {
+                            split(x->a);
+                            split(x->b);
+                            return;
+                        }
+                        parts.push_back(x);
+                    }};
+                split(c);
+                bool ok {true};
+                for (const Expr* part : parts)
+                {
+                    ok = pure_clause_ok(part, k, a->position) && ok;
+                }
+                if (ok)
+                {
+                    for (const Expr* part : parts)
+                    {
+                        f->requires_.push_back(vir::Clause {part, loc_of(a->position)});
+                    }
+                }
                 continue;
             }
             if (f->pure && !pure_clause_ok(c, k, a->position))
@@ -8009,6 +8047,22 @@ private:
                     Diag::unsupported_annotation, cx_.first_instance,
                     "an atom (`owns`, `reads`, `live`, a range or a block atom) beside an instance of a predicate in one contract (the liveness cell would be "
                     "held twice: M4.5f2, decision 0069 item 4)");
+            }
+        }
+        // record 0069 item 8: a getter's `requires` holds instances and nothing else of memory (each atom of it is an instance)
+        if (f->pure && cx_.instance_seen)
+        {
+            bool atom {false};
+            for (const vir::Clause& cl : f->requires_)
+            {
+                atom = atom || (cl.expr != nullptr && holds_atom(*cl.expr));
+            }
+            if (atom)
+            {
+                reject(
+                    Diag::unsupported_annotation, cx_.first_instance,
+                    "an atom (`owns`, `reads`, `live`, a range or a block atom) beside an instance in the `requires` of a `pure` function (every atom of a getter's `requires` is an "
+                    "instance: M4.5f2, decision 0069 item 8)");
             }
         }
         apply_owning(r, f);
@@ -8481,7 +8535,11 @@ private:
         const bool ordinary {cx_.contract && !cx_.annotation && cx_.forall == nullptr && !cx_.pure_body &&
                              cx_.pure_fn == nullptr && cx_.routine != nullptr && cx_.fn != nullptr &&
                              cx_.annot != Annot::decreases};
-        if (!ordinary)
+        // record 0069 item 8: the `requires` of a getter holds instances (a `pure` function that is read; every other position of a `pure` function keeps today's refusal)
+        const bool getter_requires {cx_.contract && !cx_.annotation && cx_.forall == nullptr && !cx_.pure_body &&
+                                    cx_.pure_fn != nullptr && cx_.pure_fn == cx_.routine && cx_.fn != nullptr &&
+                                    cx_.annot == Annot::requires_};
+        if (!ordinary && !getter_requires)
         {
             reject_call_in_annotation(e->position, name, true);
             return nullptr;
@@ -8706,6 +8764,8 @@ private:
             }
         }
         size_t pk {0U};
+        // record 0069 item 8: a pointer to a structure is admitted as the argument of an instance of the `requires` (a getter), and as nothing else
+        const std::set<int> instance_params {getter_instance_params(r)};
         for (a_param_type_ptr p {x->param_type_list}; p != nullptr; p = p->next, ++pk)
         {
             if (pk >= pvars.size())
@@ -8732,7 +8792,9 @@ private:
             {
                 leaf = leaf->pointee;
             }
-            if (!leaf->is_bool() && !leaf->is_int())
+            const bool instance_object {pt.t.is_ptr() && pt.t.pointee != nullptr && pt.t.pointee->is_struct() &&
+                                        instance_params.count(static_cast<int>(pk)) != 0U};
+            if (!leaf->is_bool() && !leaf->is_int() && !instance_object)
             {
                 return fail(
                     "a parameter is not a `bool`, an integer, an enumeration or a pointer to one of those or to a pointer (a structure by value, or a pointer to one that is no instance's argument: M8)");
@@ -8918,7 +8980,8 @@ private:
         cx_.annot = Annot::requires_;
         cx_.pure_fn = r;
         cx_.pure_body = true;
-        const Expr* x {expr(e)}; // a value, as the operand of a `return` is: no truth context
+        // a value, as the operand of a `return` is: no truth context; a getter's is read under its instance (record 0069 item 8)
+        const Expr* x {vir::holds_instance(*f) ? getter_body(r, f, at, ret, e) : expr(e)};
         if (x == nullptr)
         {
             return false;
@@ -9175,6 +9238,12 @@ private:
         if (x->kind == Expr::Kind::Deref && x->a != nullptr)
         {
             const Expr* base {x->a->kind == Expr::Kind::ElemAddr ? x->a->a : x->a};
+            // a member of the structure a pointer parameter points to (`p->m`, an instance's object: record 0069 item 8, P87 (e)): the chain of `MemberAddr` is peeled, and
+            // its root is what is tested
+            while (base != nullptr && base->kind == Expr::Kind::MemberAddr)
+            {
+                base = base->a;
+            }
             if (base == nullptr || base->kind != Expr::Kind::Formal)
             {
                 return x;
@@ -9244,6 +9313,10 @@ private:
         spine(c);
         for (const Expr* x : conjuncts)
         {
+            if (x != nullptr && x->kind == Expr::Kind::Instance)
+            {
+                continue; // a getter's instance (record 0069 item 8): its argument was checked when it was built
+            }
             if (x != nullptr && x->kind == Expr::Kind::Atom)
             {
                 const bool reads {x->atom == vir::AtomKind::Reads || x->atom == vir::AtomKind::ReadsRange};
@@ -9280,7 +9353,7 @@ private:
     }
 
     // `g(e_1, ..., e_m)`, a call of a `pure` function in an annotation (record 0062 item 4).  Where an application may not stand it is the rejection that
-    // names where it is lifted; a call under a quantifier's binder stays `call_in_annotation` (M4.5f1, record 0065 item 1: a function a quantifier names is a `pure` function).
+    // names where it is lifted; a call under a quantifier's binder stays `call_in_annotation` (record 0065 item 1: a function a quantifier names is a `pure` function).  A getter's application (record 0069 item 8) stands in the `requires` and `ensures` of a function with a body only.
     const Expr* application(an_expr_node_ptr e, a_routine_ptr callee, const std::vector<an_expr_node_ptr>& ops)
     {
         const std::string name {rname(callee)};
@@ -9293,6 +9366,15 @@ private:
         if (cx_.forall != nullptr)
         {
             reject_call_in_annotation(at, name);
+            return nullptr;
+        }
+        if (cx_.pure_body && cx_.fn != nullptr && vir::holds_instance(*cx_.fn))
+        {
+            // record 0069 item 8 (narrowed: no consumer, and the lint refuses a `pg_` body that applies a function): the value of a getter applies nothing
+            reject(
+                Diag::unsupported_annotation, at,
+                "a call of \"" + name +
+                    "\" in the value of a getter (a getter's value is computed from its parameters and the object its instance unfolds, and applies no function: M4.5f2, decision 0069 item 8)");
             return nullptr;
         }
         if (cx_.old_depth > 0)
@@ -9323,6 +9405,39 @@ private:
             reject(Diag::unsupported_expression, at,
                    "a call whose arguments do not match the declaration of \"" + name + "\"");
             return nullptr;
+        }
+        // record 0069 item 8: a getter's application stands in the `requires` and `ensures` of an ordinary function with a body, and nowhere else
+        std::set<int> instance_params;
+        if (vir::is_getter(*f))
+        {
+            auto refuse_getter = [&](const std::string& where)
+            {
+                reject(Diag::unsupported_annotation, at,
+                       "a call of the getter \"" + name + "\" " + where + " (decision 0069 item 8)");
+                return static_cast<const Expr*>(nullptr);
+            };
+            if (cx_.pure_fn != nullptr)
+            {
+                return refuse_getter(
+                    "in the body or the contract of a `pure` function (a getter that applies a getter, or itself: M4.5f2)");
+            }
+            if (!cx_.contract)
+            {
+                return refuse_getter("in a `check` or a loop invariant (M4.5f2)");
+            }
+            if (cx_.routine == nullptr || verified_body(cx_.routine) == nullptr)
+            {
+                return refuse_getter(
+                    "in the contract of a function that has no body in a verified file of this unit (M8: M6's contract manifest)");
+            }
+            for (const vir::Clause& c : f->requires_)
+            {
+                if (c.expr != nullptr && c.expr->kind == Expr::Kind::Instance && c.expr->a != nullptr &&
+                    c.expr->a->kind == Expr::Kind::Formal)
+                {
+                    instance_params.insert(c.expr->a->index);
+                }
+            }
         }
         std::set<int> atoms {atom_parameters(*f)};
         const std::set<int> quantified {forall_parameters(*f)};
@@ -9486,6 +9601,15 @@ private:
                     return nullptr;
                 }
             }
+            if (instance_params.count(static_cast<int>(k)) != 0U &&
+                !(a->kind == Expr::Kind::Formal || (a->kind == Expr::Kind::Result && cx_.annot == Annot::ensures)))
+            {
+                reject(
+                    Diag::unsupported_annotation, ops[i]->position,
+                    "a pointer argument of the getter \"" + name +
+                        "\" that is neither a pointer parameter of the contract nor, in an `ensures`, the result (a loaded pointer, an offset: M8, decision 0069 item 8)");
+                return nullptr;
+            }
             if (quantified.count(static_cast<int>(k)) != 0U &&
                 (vir::reads_heap(*a) || mentions_kind(a, Expr::Kind::Old)))
             {
@@ -9537,6 +9661,705 @@ private:
         }
         text += ")";
         return b_.apply(f, std::move(args), std::move(text), loc_of(at));
+    }
+
+    // ---- getters, the direct form and `cerastes_old_value` (record 0069 items 8 to 10) ---------------------------------------------------------------------
+    // A GETTER is a read `pure` function whose `requires` holds instances (each over a distinct bare parameter) and whose body is exactly `return
+    // cerastes_unfolding(P(p), E);`, `P(p)` one of them and `E` reading scalar leaves of that object only.  Its application stands in the `requires` and `ensures`
+    // of an ordinary function with a body; `cerastes_unfolding(P(a), E)` as a value there is the application of a getter built for the site (`direct_form`);
+    // `cerastes_old_value(e)` is the application's value on entry.
+
+    // The instances that the clauses of kind `which` of `r`'s contract hold as top-level `&&` conjuncts: each a predicate and the parameter that is its argument
+    // (-1: the result of an `ensures`).  Read from the IL, before anything is encoded.
+    struct ContractInstance
+    {
+        a_routine_ptr predicate {nullptr};
+        int param {0};
+    };
+    std::vector<ContractInstance> contract_instances_of(a_routine_ptr r, Annot which)
+    {
+        std::vector<ContractInstance> out;
+        for (an_attribute_ptr a : contracts_of(r))
+        {
+            if (classify(a) != which)
+            {
+                continue;
+            }
+            const bool binder {has_binder(a)};
+            for (const AnnotArg& g : arguments_of(a))
+            {
+                if (g.kind != AnnotArg::Kind::expression || g.expr == nullptr)
+                {
+                    continue;
+                }
+                std::vector<an_expr_node_ptr> conjuncts;
+                conjuncts_of(g.expr, conjuncts);
+                for (an_expr_node_ptr cj : conjuncts)
+                {
+                    a_routine_ptr callee {nullptr};
+                    if (!is_predicate_call(cj, &callee))
+                    {
+                        continue;
+                    }
+                    const auto ops {operands_of(peel_value(cj))};
+                    an_expr_node_ptr arg {ops.size() == 2U ? peel_place(ops[1U]) : nullptr};
+                    if (arg == nullptr || arg->kind != enk_param_ref)
+                    {
+                        continue;
+                    }
+                    const ParamRef pr {interpret_param_ref(arg, which, binder)};
+                    if (pr.kind == ParamRef::Kind::param && pr.num >= 1U)
+                    {
+                        out.push_back({callee, static_cast<int>(pr.num) - 1});
+                    }
+                    else if (pr.kind == ParamRef::Kind::binder)
+                    {
+                        out.push_back({callee, -1});
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    // The parameters of `r` that an instance of its `requires` takes as its argument: the pointers to structures a getter may have (item 8).
+    std::set<int> getter_instance_params(a_routine_ptr r)
+    {
+        std::set<int> out;
+        for (const ContractInstance& ci : contract_instances_of(r, Annot::requires_))
+        {
+            if (ci.param >= 0)
+            {
+                out.insert(ci.param);
+            }
+        }
+        return out;
+    }
+
+    // The first read in `x` that is not a scalar leaf of the object that the pointer parameter `root` points to (`Deref(Formal root)` or `Deref(MemberAddr(Formal
+    // root))`): the only reads a getter has under its instance (item 8; P87 (e)), or an application of a function that reads through its own atoms.
+    static const Expr* getter_foreign_read(const Expr* x, int root)
+    {
+        if (x == nullptr)
+        {
+            return nullptr;
+        }
+        if (x->kind == Expr::Kind::Deref)
+        {
+            const Expr* base {x->a};
+            while (base != nullptr && base->kind == Expr::Kind::MemberAddr)
+            {
+                base = base->a;
+            }
+            return base != nullptr && base->kind == Expr::Kind::Formal && base->index == root ? nullptr : x;
+        }
+        if (x->kind == Expr::Kind::Apply && x->callee != nullptr && contract_has_atom(*x->callee, false))
+        {
+            return x;
+        }
+        for (const Expr* y : {x->a, x->b, x->c})
+        {
+            if (const Expr* r {getter_foreign_read(y, root)})
+            {
+                return r;
+            }
+        }
+        for (const Expr* y : x->args)
+        {
+            if (const Expr* r {getter_foreign_read(y, root)})
+            {
+                return r;
+            }
+        }
+        return nullptr;
+    }
+
+    // `unfolding P(p) in E` over the parameters of `g`: `call_node` is the call of `cerastes_unfolding_` (its operand the instance), `value_node` the value, both
+    // over `enk_param_ref`s of `g`'s parameters, and `cx_` is set for the body of `g`.  `direct` says which form it is (a getter's body, or the direct form of a
+    // contract), for the tag and the text of a refusal.  Null after a report at `site`.
+    const Expr* unfolding_body(vir::Function* g, an_expr_node_ptr call_node, an_expr_node_ptr value_node,
+                               const a_source_position& site, bool direct)
+    {
+        auto refuse = [&](const std::string& why)
+        {
+            if (direct)
+            {
+                reject(Diag::unsupported_annotation, site, "\"cerastes_unfolding\" " + why + " (decision 0069 item 9)");
+            }
+            else
+            {
+                reject_args(Diag::pure_function, site,
+                            {g->c_name, "its body is exactly one `return cerastes_unfolding(P(p), E);`, where " + why +
+                                            " (a getter: M4.5f2, decision 0069 item 8)"});
+            }
+            return static_cast<const Expr*>(nullptr);
+        };
+        const auto cops {operands_of(call_node)};
+        a_routine_ptr pred {nullptr};
+        if (cops.size() != 2U || !is_predicate_call(cops[1U], &pred))
+        {
+            return refuse("its first argument is not an instance `P(p)` of a predicate");
+        }
+        const auto iops {operands_of(peel_value(cops[1U]))};
+        if (iops.size() != 2U)
+        {
+            return refuse("the instance has other than one argument");
+        }
+        vir::Function* pf {predicate_function(pred)};
+        if (pf == nullptr)
+        {
+            return nullptr; // reported at the predicate
+        }
+        const Expr* arg {expr(peel_place(iops[1U]))};
+        if (arg == nullptr)
+        {
+            return nullptr;
+        }
+        if (arg->kind != Expr::Kind::Formal || arg->type != pf->params[0U].type)
+        {
+            return refuse("the instance is over something that is not a pointer parameter of the predicate's type");
+        }
+        bool held {false};
+        for (const vir::Clause& c : g->requires_)
+        {
+            held = held ||
+                   (c.expr != nullptr && c.expr->kind == Expr::Kind::Instance && c.expr->callee == pf &&
+                    c.expr->a != nullptr && c.expr->a->kind == Expr::Kind::Formal && c.expr->a->index == arg->index);
+        }
+        if (!held)
+        {
+            return refuse(direct ? "the instance is not one that the contract holds"
+                                 : "the instance is not one that the function's `requires` holds");
+        }
+        const std::string text {pred != nullptr
+                                    ? rname(pred) + "(" + (!arg->c_text.empty() ? arg->c_text : std::string("?")) + ")"
+                                    : std::string("?")};
+        const Expr* inst {b_.instance(pf, arg, text, loc_of(site))};
+        const Expr* x {expr(value_node)};
+        if (x == nullptr)
+        {
+            return nullptr;
+        }
+        if (loaded_read(x) != nullptr)
+        {
+            reject(Diag::unsupported_annotation, site, kLoadedReadMessage);
+            return nullptr;
+        }
+        if (getter_foreign_read(x, arg->index) != nullptr)
+        {
+            reject(
+                Diag::unsupported_annotation, site,
+                "a read in the value of `cerastes_unfolding` of anything but a scalar leaf of the object its instance unfolds (`p->m`, `*p`), or the application of a function that reads through its own atoms (M4.5f2, decision 0069 item 8)");
+            return nullptr;
+        }
+        return b_.unfolding(inst, x, "cerastes_unfolding(" + text + ", ...)", loc_of(site));
+    }
+
+    // The value of a getter: `return cerastes_unfolding(P(p), E);` (item 8), `e` the copy of the returned expression over `enk_param_ref`s.  Null after a report at
+    // the `return`.
+    const Expr* getter_body(a_routine_ptr r, vir::Function* f, const a_source_position& at, a_statement_ptr ret,
+                            an_expr_node_ptr e)
+    {
+        const a_source_position site {ret->position.seq != 0U ? ret->position : at};
+        const std::string name {rname(r)};
+        // The conversions around the comma (`return cerastes_unfolding(pair(p), p->a);` of an `int` function over a `short` member) are moved inside the unfolding:
+        // `(T)(unfolding P in E)` is `unfolding P in (T)E`, and the unfolding is the whole value of the getter.
+        std::vector<an_expr_node_ptr> casts;
+        an_expr_node_ptr top {peel_value(e)};
+        while (top != nullptr && top->kind == enk_operation && top->variant.operation.kind == eok_cast &&
+               top->variant.operation.operands != nullptr && top->variant.operation.operands->next == nullptr &&
+               casts.size() < 4U)
+        {
+            casts.push_back(top);
+            top = peel_value(top->variant.operation.operands);
+        }
+        an_expr_node_ptr call_node {nullptr};
+        const auto tops {top != nullptr && top->kind == enk_operation && top->variant.operation.kind == eok_comma
+                             ? operands_of(top)
+                             : std::vector<an_expr_node_ptr> {}};
+        if (tops.size() == 2U)
+        {
+            call_node = peel_value(tops[0U]);
+            a_routine_ptr callee {call_node != nullptr ? direct_callee(call_node) : nullptr};
+            if (callee == nullptr || spec_fn(callee) != SpecFn::unfolding_c)
+            {
+                call_node = nullptr;
+            }
+        }
+        if (call_node == nullptr)
+        {
+            reject_args(
+                Diag::pure_function, site,
+                {name,
+                 "its body is exactly one `return cerastes_unfolding(P(p), E);` (it holds an instance of a predicate, so its value is read under that instance; "
+                 "anything else, a value computed beside `cerastes_unfolding` or a read without it, is M4.5f2, decision 0069 item 8)"});
+            return nullptr;
+        }
+        an_expr_node_ptr value {tops[1U]};
+        for (auto c {casts.rbegin()}; c != casts.rend(); ++c)
+        {
+            pure_nodes_.push_back(**c);
+            an_expr_node_ptr n {&pure_nodes_.back()};
+            n->next = nullptr;
+            n->variant.operation.operands = value;
+            value = n;
+        }
+        return unfolding_body(f, call_node, value, site, false);
+    }
+
+    // A copy of `e` in which every reference to a parameter of the declaration (read as the clause being encoded reads them) is the reference to the parameter that
+    // `renumber` gives (a position in the new function), at the level a `requires` reads them: the form `cerastes_unfolding(P(a), E)`'s value takes in its function.
+    an_expr_node_ptr clone_renumbered(an_expr_node_ptr e, const std::map<int, int>& renumber)
+    {
+        if (e == nullptr)
+        {
+            return nullptr;
+        }
+        pure_nodes_.push_back(*e);
+        an_expr_node_ptr n {&pure_nodes_.back()};
+        n->next = nullptr;
+        if (e->kind == enk_param_ref)
+        {
+            const ParamRef pr {interpret_param_ref(e, cx_.annot, cx_.binder_present)};
+            if (pr.kind == ParamRef::Kind::param)
+            {
+                if (auto it {renumber.find(static_cast<int>(pr.num) - 1)}; it != renumber.end())
+                {
+                    n->variant.param_ref.param_num = static_cast<unsigned>(it->second) + 1U;
+                    n->variant.param_ref.levels_up = 0U;
+                }
+            }
+        }
+        else if (e->kind == enk_operation)
+        {
+            n->variant.operation.operands = nullptr;
+            an_expr_node_ptr last {nullptr};
+            for (an_expr_node_ptr o {e->variant.operation.operands}; o != nullptr; o = o->next)
+            {
+                an_expr_node_ptr c {clone_renumbered(o, renumber)};
+                if (last == nullptr)
+                {
+                    n->variant.operation.operands = c;
+                }
+                else
+                {
+                    last->next = c;
+                }
+                last = c;
+            }
+        }
+        return n;
+    }
+
+    // The getters built for the direct form, by what they mean (see `direct_form`).
+    struct DirectForm
+    {
+        const vir::Function* predicate {nullptr};
+        int instance_param {0};
+        std::vector<vir::Type> types;
+        vir::Function* g {nullptr};
+    };
+    std::vector<DirectForm> direct_forms_;
+
+    // Whether two encoded values are the same tree: kind, type, constant, parameter, operator, member and callee of every node (never the text or the position).
+    static bool same_value_tree(const Expr* x, const Expr* y)
+    {
+        if (x == nullptr || y == nullptr)
+        {
+            return x == y;
+        }
+        if (x->kind != y->kind || !(x->type == y->type) || x->value != y->value || x->var != y->var ||
+            x->index != y->index || x->uop != y->uop || x->bop != y->bop || x->explicit_cast != y->explicit_cast ||
+            x->callee != y->callee || x->atom != y->atom || x->amount != y->amount || x->global != y->global ||
+            x->bound_id != y->bound_id || x->bound_type != y->bound_type || x->arg_index != y->arg_index ||
+            x->elem_form != y->elem_form || x->yields_old != y->yields_old || x->args.size() != y->args.size())
+        {
+            return false;
+        }
+        for (size_t k {0U}; k < x->args.size(); ++k)
+        {
+            if (!same_value_tree(x->args[k], y->args[k]))
+            {
+                return false;
+            }
+        }
+        return same_value_tree(x->a, y->a) && same_value_tree(x->b, y->b) && same_value_tree(x->c, y->c);
+    }
+
+    // `cerastes_unfolding(P(a), E)` as a value in the `requires` or `ensures` of a function with a body (item 9): the application of a getter built for the site
+    // (`pg_unf__<id>`: the parameters of the function that `P(a)` and `E` name, the instance as its `requires`, the unfolding as its body).  `e` is the comma and
+    // `ops` its operands.  Null after a report at the clause.
+    const Expr* direct_form(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
+    {
+        auto refuse = [&](const std::string& why)
+        {
+            reject(Diag::unsupported_annotation, e->position,
+                   "\"cerastes_unfolding\" " + why + " (decision 0069 item 9)");
+            return static_cast<const Expr*>(nullptr);
+        };
+        if (cx_.pure_body)
+        {
+            return refuse(
+                "inside the value of another `cerastes_unfolding`, or in a `pure` function's body other than as its whole `return` (nested; and a `pure` function that holds no instance in its `requires` unfolds none: M8)");
+        }
+        if (cx_.const_depth > 0)
+        {
+            return refuse("in an expression the compiler folded to a constant");
+        }
+        if (cx_.forall != nullptr)
+        {
+            return refuse("in the function of a quantifier (M8)");
+        }
+        const bool ordinary {cx_.contract && !cx_.annotation && cx_.pure_fn == nullptr && cx_.routine != nullptr &&
+                             cx_.fn != nullptr && (cx_.annot == Annot::requires_ || cx_.annot == Annot::ensures)};
+        if (!ordinary)
+        {
+            return refuse(
+                "outside the `requires` and `ensures` of a function with a body (in a `check`, a loop invariant, a `decreases`, or a `pure` function's contract: M8)");
+        }
+        if (cx_.old_depth > 0)
+        {
+            return refuse("under `old` (its entry value is `cerastes_old_value(cerastes_unfolding(P(a), E))`: M8)");
+        }
+        if (verified_body(cx_.routine) == nullptr)
+        {
+            return refuse(
+                "in the contract of a function that has no body in a verified file of this unit (M8: M6's contract manifest)");
+        }
+        if (contract_has_marker(cx_.routine, *cx_.fn))
+        {
+            return refuse(
+                "in the contract of a function that has an `owning`, `ref_to_uninit`, `must_init`, `not_invalidating` or `restrict` pointer or result (M8)");
+        }
+        const an_expr_node_ptr call_node {peel_value(ops[0U])};
+        const auto cops {call_node != nullptr && call_node->kind == enk_operation ? operands_of(call_node)
+                                                                                  : std::vector<an_expr_node_ptr> {}};
+        a_routine_ptr pred {nullptr};
+        if (cops.size() != 2U || !is_predicate_call(cops[1U], &pred))
+        {
+            return refuse("takes an instance `P(a)` of a predicate as its first argument");
+        }
+        const auto iops {operands_of(peel_value(cops[1U]))};
+        an_expr_node_ptr iarg {iops.size() == 2U ? peel_place(iops[1U]) : nullptr};
+        if (iarg == nullptr || iarg->kind != enk_param_ref)
+        {
+            return refuse(
+                "takes an instance over something that is not a pointer parameter (a loaded pointer, an offset: M8)");
+        }
+        const ParamRef ipr {interpret_param_ref(iarg, cx_.annot, cx_.binder_present)};
+        if (ipr.kind == ParamRef::Kind::binder)
+        {
+            return refuse("takes an instance over the result (M8)");
+        }
+        if (ipr.kind != ParamRef::Kind::param || ipr.num < 1U || ipr.num > cx_.fn->params.size())
+        {
+            return refuse("takes an instance over something that is not a pointer parameter");
+        }
+        const int iparam {static_cast<int>(ipr.num) - 1};
+        bool held {false};
+        for (Annot k : {Annot::requires_, Annot::ensures})
+        {
+            for (const ContractInstance& ci : contract_instances_of(cx_.routine, k))
+            {
+                held = held || (ci.predicate == pred && ci.param == iparam);
+            }
+        }
+        if (!held)
+        {
+            return refuse(
+                "takes an instance that the contract of the function does not hold (`P(a)` is an instance of the same contract)");
+        }
+        // the parameters that `E` names, and what it may hold
+        std::set<int> named {iparam};
+        bool names_result {false};
+        std::string bad;
+        std::function<void(an_expr_node_ptr, int)> scan {
+            [&](an_expr_node_ptr n, int depth)
+            {
+                if (n == nullptr || !bad.empty())
+                {
+                    return;
+                }
+                if (depth > 200)
+                {
+                    bad = "an expression nested too deeply";
+                    return;
+                }
+                if (n->kind == enk_param_ref)
+                {
+                    const ParamRef pr {interpret_param_ref(n, cx_.annot, cx_.binder_present)};
+                    if (pr.kind == ParamRef::Kind::param && pr.num >= 1U && pr.num <= cx_.fn->params.size())
+                    {
+                        named.insert(static_cast<int>(pr.num) - 1);
+                    }
+                    else if (pr.kind == ParamRef::Kind::binder)
+                    {
+                        names_result = true;
+                    }
+                    else
+                    {
+                        bad = "a reference to something that is no parameter of the function";
+                    }
+                }
+                else if (n->kind == enk_operation)
+                {
+                    if (is_call_kind(n->variant.operation.kind))
+                    {
+                        bad = "a call";
+                        return;
+                    }
+                    for (an_expr_node_ptr o {n->variant.operation.operands}; o != nullptr; o = o->next)
+                    {
+                        scan(o, depth + 1);
+                    }
+                }
+                else if (n->kind != enk_constant && n->kind != enk_field)
+                {
+                    bad = "an expression this form does not read (a variable: a global, a local)";
+                }
+            }};
+        scan(ops[1U], 0);
+        if (!bad.empty())
+        {
+            return refuse(
+                "holds " + bad +
+                " in its value (the value reads the instance's leaves and holds constants and operations only: M8)");
+        }
+        if (names_result)
+        {
+            return refuse("names the result in its value or its instance (M8)");
+        }
+        vir::Function* pf {predicate_function(pred)};
+        if (pf == nullptr)
+        {
+            return nullptr; // reported at the predicate
+        }
+        VType rt;
+        if (!value_type(ops[1U]->type, ops[1U]->position, &rt, true))
+        {
+            return nullptr;
+        }
+        const SrcLoc l {loc_of(e->position)};
+        std::map<int, int> renumber;
+        if (named.size() != 1U)
+        {
+            // the synthesized getter has no value `requires`, so a value parameter's arithmetic would always draw an overflow in its definition check (audit B, N3)
+            return refuse(
+                "holds a parameter other than its instance's pointer in its value (the value reads the instance's leaves and holds constants and operations only: M8)");
+        }
+
+        // The value is encoded in a scratch function (not part of the program): one getter is built per distinct (predicate, position of the instance's
+        // parameter, parameter types, encoded value) of the unit, so that two uses of the same `cerastes_unfolding(P(a), E)` are applications of one function
+        // (two getters would give unrelated ghosts in `__wf`).  The key is the encoded VIR over the renumbered parameters, never text.
+        vir::Function scratch;
+        scratch.c_name = "cerastes_unfolding";
+        scratch.ret = rt.t;
+        scratch.pure = true;
+        scratch.direct_form = true;
+        for (int old : named)
+        {
+            const vir::Param& fp {cx_.fn->params[static_cast<size_t>(old)]};
+            renumber[old] = scratch.add_param(fp.name, fp.type, l);
+        }
+        const std::string iname {cx_.fn->params[static_cast<size_t>(iparam)].name.empty()
+                                     ? "arg" + std::to_string(iparam + 1)
+                                     : cx_.fn->params[static_cast<size_t>(iparam)].name};
+        const Expr* sformal {b_.formal(scratch, renumber[iparam], l)};
+        b_.text(sformal, iname);
+        const std::string itext {rname(pred) + "(" + iname + ")"};
+        scratch.requires_.push_back(vir::Clause {b_.instance(pf, sformal, itext, l), l});
+        // the value, encoded as the body of the function
+        an_expr_node_ptr icall {clone_renumbered(call_node, renumber)};
+        an_expr_node_ptr evalue {clone_renumbered(ops[1U], renumber)};
+        Ctx saved {std::move(cx_)};
+        cx_ = Ctx();
+        cx_.routine = saved.routine;
+        cx_.fn = &scratch;
+        cx_.stmt_pos = saved.stmt_pos;
+        cx_.contract = true;
+        cx_.annotation = true;
+        cx_.annot = Annot::requires_;
+        cx_.pure_fn = saved.routine;
+        cx_.pure_body = true;
+        const Expr* body {unfolding_body(&scratch, icall, evalue, e->position, true)};
+        cx_ = std::move(saved);
+        if (body == nullptr)
+        {
+            return nullptr;
+        }
+        if (body->type != scratch.ret)
+        {
+            return refuse("has a value whose type is not the type of its expression");
+        }
+        vir::Function* g {nullptr};
+        for (const DirectForm& d : direct_forms_)
+        {
+            bool same {d.predicate == pf && d.instance_param == renumber[iparam] && d.types.size() == named.size() &&
+                       d.g->ret == rt.t && same_value_tree(d.g->pure_body, body)};
+            size_t k {0U};
+            for (int old : named)
+            {
+                same = same && d.types[k++] == cx_.fn->params[static_cast<size_t>(old)].type;
+            }
+            if (same)
+            {
+                g = d.g;
+                break;
+            }
+        }
+        if (g == nullptr)
+        {
+            g = prog_.add_function("cerastes_unfolding", rt.t, l, l);
+            g->pure = true;
+            g->direct_form = true;
+            DirectForm d;
+            d.predicate = pf;
+            d.instance_param = renumber[iparam];
+            for (int old : named)
+            {
+                const vir::Param& fp {cx_.fn->params[static_cast<size_t>(old)]};
+                const int k {g->add_param(fp.name, fp.type, l)};
+                g->params[static_cast<size_t>(k)].c_type_name = fp.c_type_name;
+                const_cast<vir::Var*>(g->param_var(k))->c_type_name = fp.c_type_name;
+                d.types.push_back(fp.type);
+            }
+            const Expr* gformal {b_.formal(*g, renumber[iparam], l)};
+            b_.text(gformal, iname);
+            g->requires_.push_back(vir::Clause {b_.instance(pf, gformal, itext, l), l});
+            g->pure_body = body;
+            d.g = g;
+            direct_forms_.push_back(std::move(d));
+        }
+        std::vector<const Expr*> args;
+        std::string text {"cerastes_unfolding(" + itext + ", ...)"};
+        for (int old : named)
+        {
+            const Expr* a {b_.formal(*cx_.fn, old, l)};
+            const std::string& pn {cx_.fn->params[static_cast<size_t>(old)].name};
+            b_.text(a, pn.empty() ? "arg" + std::to_string(old + 1) : pn);
+            args.push_back(a);
+        }
+        return b_.apply(g, std::move(args), std::move(text), l);
+    }
+
+    // `cerastes_old_value(e)` (item 10): `ind` the dereference of the macro's expansion `*(T *)cerastes_old_value_(e)` and `call_node` its call.  The value on entry of a
+    // getter's application, or of a direct form, over bare parameters, in an ordinary function's `ensures`; the type is the dereference's, never read from the
+    // `typeof`'s copy of `e` (record item 11).  Null after a report.
+    const Expr* old_value_form(an_expr_node_ptr ind, an_expr_node_ptr call_node)
+    {
+        auto refuse = [&](const std::string& why)
+        {
+            reject(Diag::unsupported_annotation, ind->position,
+                   "\"cerastes_old_value\" " + why + " (decision 0069 item 10)");
+            return static_cast<const Expr*>(nullptr);
+        };
+        if (cx_.pure_body || cx_.pure_fn != nullptr)
+        {
+            return refuse("in a `pure` function (M4.5f2)");
+        }
+        if (cx_.forall != nullptr)
+        {
+            return refuse("in the function of a quantifier (M4.5f2)");
+        }
+        if (cx_.check_clause || cx_.loop_clause)
+        {
+            return refuse("in a `check`, a loop invariant or a `decreases` (M4.5f2)");
+        }
+        if (!cx_.contract || cx_.annotation || cx_.routine == nullptr || cx_.fn == nullptr)
+        {
+            return refuse("outside the contract of a function");
+        }
+        if (cx_.annot != Annot::ensures)
+        {
+            return refuse("outside an `ensures` (a `requires` reads the one state there is: M8)");
+        }
+        if (cx_.old_depth > 0)
+        {
+            return refuse("under `old` (M8)");
+        }
+        if (verified_body(cx_.routine) == nullptr)
+        {
+            return refuse(
+                "in the contract of a function that has no body in a verified file of this unit (M8: M6's contract manifest)");
+        }
+        const auto cops {operands_of(call_node)};
+        if (cops.size() != 2U)
+        {
+            return refuse("with other than one argument");
+        }
+        // the argument as the macro passes it: a `bool` or a C++ enumeration under the compiler's promotion to `int` (P87 (c)), peeled once
+        an_expr_node_ptr value {peel_value(peel_one_generated_cast(cops[1U]))};
+        const Expr* app {nullptr};
+        if (value != nullptr && value->kind == enk_operation && is_call_kind(value->variant.operation.kind))
+        {
+            a_routine_ptr callee {direct_callee(value)};
+            if (callee == nullptr || !marked(callee, Annot::pure) || marked(callee, Annot::predicate))
+            {
+                return refuse(
+                    "of a call that is no getter's application (a function that is not `pure`, a predicate: M4.5f2)");
+            }
+            app = application(value, callee, operands_of(value));
+            if (app == nullptr)
+            {
+                return nullptr;
+            }
+            if (app->kind != Expr::Kind::Apply || app->callee == nullptr || !vir::is_getter(*app->callee))
+            {
+                return refuse(
+                    "of a call of a `pure` function that holds no instance in its `requires` (not a getter: M4.5f2)");
+            }
+        }
+        else if (value != nullptr && value->kind == enk_operation && value->variant.operation.kind == eok_comma &&
+                 operands_of(value).size() == 2U && direct_callee(peel_value(operands_of(value)[0U])) != nullptr &&
+                 spec_fn(direct_callee(peel_value(operands_of(value)[0U]))) == SpecFn::unfolding_c)
+        {
+            app = direct_form(value, operands_of(value));
+            if (app == nullptr)
+            {
+                return nullptr;
+            }
+        }
+        else
+        {
+            return refuse(
+                "of something that is neither a getter's application nor `cerastes_unfolding(P(a), E)` (a parameter, an expression: M4.5f2)");
+        }
+        for (const Expr* a : app->args)
+        {
+            if (a == nullptr || a->kind != Expr::Kind::Formal)
+            {
+                return refuse("over an argument that is not a bare parameter (the result, an expression: M8)");
+            }
+        }
+        return finish(ind, b_.old_value(app, "cerastes_old_value(" + app->c_text + ")", loc_of(ind->position)));
+    }
+
+    // The call of `cerastes_old_value_` that the operand of a dereference is the `(T *)` conversion of, or null.
+    static an_expr_node_ptr old_value_call_of(an_expr_node_ptr operand)
+    {
+        if (operand != nullptr && operand->kind == enk_operation && operand->variant.operation.kind == eok_cast &&
+            operand->variant.operation.operands != nullptr && operand->variant.operation.operands->next == nullptr)
+        {
+            an_expr_node_ptr c {operand->variant.operation.operands};
+            a_routine_ptr callee {direct_callee(c)};
+            if (callee != nullptr && spec_fn(callee) == SpecFn::old_value_c)
+            {
+                return c;
+            }
+        }
+        return nullptr;
+    }
+
+    // Whether the operands of a comma are `cerastes_unfolding_(P)` and a value: the expansion of `cerastes_unfolding(P, e)`.
+    static bool is_unfolding_comma(const std::vector<an_expr_node_ptr>& ops)
+    {
+        if (ops.size() != 2U)
+        {
+            return false;
+        }
+        an_expr_node_ptr c {peel_value(ops[0U])};
+        a_routine_ptr callee {c != nullptr ? direct_callee(c) : nullptr};
+        return callee != nullptr && spec_fn(callee) == SpecFn::unfolding_c;
     }
 
     // Item 10: the applications among the read functions.  A function that applies itself in its body needs a `decreases`; every other cycle, between two or
@@ -13284,7 +14107,7 @@ private:
     }
 
     // A mutable global or a `static` local in a `pure` or `predicate` body is rejected here, read or not (decision 0041 item 12; audit round 2, SF2): the body of a
-    // read `pure` function is encoded (record 0062), but with the permissions of its own parameters only, so a global in it waits for M4.5f1.  Named constants
+    // read `pure` function is encoded (record 0062), but with the permissions of its own parameters only (and, in a getter, the object of its instances: record 0069 item 8), so a global in it stays rejected (M8).  Named constants
     // stay allowed.
     static Encoder*& spec_scan_self()
     {
@@ -14739,7 +15562,9 @@ private:
         zeroed,
         owns_range, // decision 0060 item 2
         reads_range,
-        forall // `cerastes_forall` (record 0061 item 2); `cerastes::forall` is `unsupported`
+        forall,      // `cerastes_forall` (record 0061 item 2); `cerastes::forall` is `unsupported`
+        unfolding_c, // `cerastes_unfolding_` (record 0069 items 8 and 9): the first operand of the comma `cerastes_unfolding(P, e)` expands to
+        old_value_c // `cerastes_old_value_` (record 0069 item 10): the call under `*(T *)` that `cerastes_old_value(e)` expands to
     };
     // The routine is one of the functions <cerastes.h> declares (decision 0047, audit N6: `owns_block` and `zeroed` are entities, not names).
     static bool declared_in_cerastes_header(a_routine_ptr r)
@@ -14755,7 +15580,8 @@ private:
         const std::string n {rname(r)};
         if ((n == "cerastes::owns_block" || n == "cerastes_owns_block" || n == "cerastes_owns_vlibc_block" ||
              n == "cerastes_zeroed" || n == "cerastes::owns_range" || n == "cerastes::reads_range" ||
-             n == "cerastes_owns_range" || n == "cerastes_reads_range" || n == "cerastes_forall") &&
+             n == "cerastes_owns_range" || n == "cerastes_reads_range" || n == "cerastes_forall" ||
+             n == "cerastes_unfolding_" || n == "cerastes_old_value_") &&
             !declared_in_cerastes_header(r))
         {
             return SpecFn::none;
@@ -14799,6 +15625,14 @@ private:
         if (n == "cerastes_forall")
         {
             return SpecFn::forall; // record 0061 item 2
+        }
+        if (n == "cerastes_unfolding_")
+        {
+            return SpecFn::unfolding_c; // record 0069 items 8 and 9
+        }
+        if (n == "cerastes_old_value_")
+        {
+            return SpecFn::old_value_c; // record 0069 item 10
         }
         if (n == "cerastes::forall")
         {
@@ -20869,6 +21703,10 @@ private:
         {
             return nullptr;
         }
+        if (an_expr_node_ptr ov {old_value_call_of(ops[0U])}; ov != nullptr && (cx_.contract || cx_.annotation))
+        {
+            return old_value_form(e, ov); // record 0069 item 10: `cerastes_old_value(e)`
+        }
         if (cx_.contract && cx_.const_depth == 0)
         {
             return contract_read(e, ops); // decision 0037 items 5 and 7
@@ -26779,6 +27617,10 @@ private:
         }
         if (cx_.contract || cx_.annotation || cx_.const_depth > 0)
         {
+            if (is_unfolding_comma(ops))
+            {
+                return direct_form(e, ops); // record 0069 item 9: `cerastes_unfolding(P(a), E)`
+            }
             reject(Diag::unsupported_expression, e->position,
                    "the comma operator in an annotation, or in an expression the compiler folded to a constant");
             return nullptr;

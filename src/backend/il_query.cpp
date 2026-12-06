@@ -65,7 +65,9 @@ bool is_spec_function_name(const std::string& n)
            // decision 0052 item 7
            n == "cerastes_owns_vlibc_block" ||
            // decision 0061 item 2
-           n == "cerastes_forall";
+           n == "cerastes_forall" ||
+           // decision 0069 item 11
+           n == "cerastes_unfolding_" || n == "cerastes_old_value_";
 }
 
 bool marked(a_routine_ptr r, Annot k)

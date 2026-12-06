@@ -335,6 +335,12 @@ void test_silicon_output(Checks& c)
                  "the warning for a method of the program is not accepted");
         c.expect(!parse_silicon_output(banner + warning("c_div") + success, 0).verified,
                  "the warning for a prelude function is not accepted");
+        // Record 0069 item 8: a getter is a `pg_` function, deliberately outside this reader (0062 item 11's argument excludes `unfolding`; audit round B traces it first)
+        c.expect(
+            !parse_silicon_output(banner + warning("pg_cell_value__10") + success, 0).verified,
+            "the warning for a getter (`pg_`) is not accepted: it is a false alarm of exit status 3 until record 0069 is amended");
+        c.expect(!parse_silicon_output(banner + warning("pg_unf__11") + success, 0).verified,
+                 "the warning for a direct form's getter (`pg_unf_`) is not accepted");
         c.expect(!parse_silicon_output(banner + warning("pf_sum_to") + success, 0).verified,
                  "the warning for a `pf_` name without an id is not accepted");
         c.expect(!parse_silicon_output(banner + warning("pf_sum_to__") + success, 0).verified,

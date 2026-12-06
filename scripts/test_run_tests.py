@@ -390,7 +390,7 @@ class AxiomatisationWarningTests(unittest.TestCase):
 
     def test_another_function_name_is_refused(self):
         for name in ("pf_dead_app", "pf_sum_to", "sum_to", "f_sum__1", "c_and_32", "pf_x__a", "pf_x__", "pf__1", "pf_", "Pf_x__1",
-                     "pf_x__1 extra", "xpf_x__1", "pf_x-y__1", "m__1"):
+                     "pf_x__1 extra", "xpf_x__1", "pf_x-y__1", "m__1", "pg_x__1", "pg_unf__3"):
             with self.subTest(name):
                 self.assertIn("unexpected line", self.problem(with_warnings(SUCCESS, axiomatisation_warning(name)), 0))
 
@@ -16080,7 +16080,7 @@ def warning_cases():
         ("warning, another warning", with_warnings(SUCCESS, good, "warning: something else"), 0),
         ("warning with a wrong error count", with_warnings(TWO_ERRORS.replace("found 2 errors", "found 3 errors"), good), 1),
     ]
-    for name in ("pf_dead_app", "pf_sum_to", "sum_to", "f_sum__1", "c_and_32", "pf_x__a", "pf_x__", "pf__1", "pf_", "Pf_x__1"):
+    for name in ("pf_dead_app", "pf_sum_to", "sum_to", "f_sum__1", "c_and_32", "pf_x__a", "pf_x__", "pf__1", "pf_", "Pf_x__1", "pg_x__1", "pg_unf__3"):
         cases.append((f"warning of function {name}", with_warnings(SUCCESS, axiomatisation_warning(name)), 0))
     altered = {
         "another first word": good.replace("Could not resolve", "Could not evaluate"),

@@ -109,6 +109,12 @@
 // a macro over `__typeof__` (accepted by clang,
 // gcc and the front end in both languages); it is only ever expanded inside a contract macro, which expands to nothing in another
 // compiler.
+// `cerastes_unfolding(P, e)` (decision 0069 items 9 and 11) is the value `e` read inside the instance `P` of a predicate: in the body of a
+// getter (a `pure` function whose `requires` holds instances) and as a value in a contract.  With the front end it is
+// `(cerastes_unfolding_(P), (e))`, a comma over a call of a specification function that the front end reads and never runs; with another
+// compiler it is `(e)`, so that a getter's body compiles and runs as the plain read.  `cerastes_old_value(e)` is the entry value of a getter's
+// application or of a direct `cerastes_unfolding(P, e)`, the one in an `ensures`; it is a macro over `__typeof__` like `cerastes_old`, only
+// ever expanded inside a contract macro, so with another compiler it expands to nothing with its contract.
 #ifdef __cplusplus
 extern "C" {
 bool cerastes_owns(...) noexcept;
@@ -121,6 +127,8 @@ bool cerastes_owns_range(...) noexcept;
 bool cerastes_reads_range(...) noexcept;
 bool cerastes_forall(...) noexcept;
 const void* cerastes_old_(const void*) noexcept;
+bool cerastes_unfolding_(bool) noexcept;
+const void* cerastes_old_value_(...) noexcept;
 }
 #else
 _Bool cerastes_owns(...);
@@ -133,8 +141,16 @@ _Bool cerastes_owns_range(...);
 _Bool cerastes_reads_range(...);
 _Bool cerastes_forall(...);
 const void* cerastes_old_(const void*);
+_Bool cerastes_unfolding_(_Bool);
+const void* cerastes_old_value_(...);
 #endif
 #define cerastes_old(e) (*(__typeof__(e)*)cerastes_old_(&(e)))
+#define cerastes_old_value(e) (*(__typeof__(e)*)cerastes_old_value_((e)))
+#ifdef CERASTES_ATTRIBUTES_
+#  define cerastes_unfolding(P, e) (cerastes_unfolding_(P), (e))
+#else
+#  define cerastes_unfolding(P, e) (e)
+#endif
 
 #ifdef __cplusplus
 // Specification functions: declared, never defined.  They may only be named in

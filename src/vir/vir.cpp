@@ -1419,6 +1419,23 @@ const Expr* Builder::instance(const Function* predicate, const Expr* arg, std::s
     return e;
 }
 
+const Expr* Builder::unfolding(const Expr* instance, const Expr* value, std::string text, SrcLoc loc)
+{
+    Expr* e {fresh(p_, Expr::Kind::Unfolding, value->type, std::move(loc))};
+    e->a = instance;
+    e->b = value;
+    e->c_text = std::move(text);
+    return e;
+}
+
+const Expr* Builder::old_value(const Expr* apply, std::string text, SrcLoc loc)
+{
+    Expr* e {fresh(p_, Expr::Kind::OldValue, apply->type, std::move(loc))};
+    e->a = apply;
+    e->c_text = std::move(text);
+    return e;
+}
+
 const Expr* Builder::elem_value(const Expr* a, int member, const Expr* index, SrcLoc loc)
 {
     Type t {
@@ -2401,6 +2418,11 @@ bool holds_instance(const Function& f)
         }
     }
     return false;
+}
+
+bool is_getter(const Function& f)
+{
+    return f.pure && holds_instance(f);
 }
 
 void collect_quantified_formals(const Expr* e, std::set<int>& out)

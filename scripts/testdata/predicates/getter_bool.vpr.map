@@ -1,0 +1,184 @@
+36	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	18	20	internal check: well-formedness of the contract of `flag_on`
+44	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	24	14	internal check: well-formedness of the contract of `create_flag`
+44	postcondition.violated	internal	tests/memory/pred_get_old_value_bool.c	24	14	internal check: Silicon's own check of the postcondition of `create_flag`
+45	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	25	5	internal check: well-formedness of the contract of `create_flag`
+45	postcondition.violated	internal	tests/memory/pred_get_old_value_bool.c	25	5	internal check: Silicon's own check of the postcondition of `create_flag`
+53	call.precondition	internal	tests/memory/pred_get_old_value_bool.c	27	41	internal check: Silicon's own check of the precondition of `malloc`
+54	assert.failed	lifetime	tests/memory/pred_get_old_value_bool.c	27	41	uses the pointer after the object it points to may have ended
+56	assert.failed	lifetime	tests/memory/pred_get_old_value_bool.c	28	7	uses `f` after the object it points to may have ended
+58	call.precondition	internal	tests/memory/pred_get_old_value_bool.c	29	10	internal check: Silicon's own check of the precondition of `abort`
+60	assert.failed	null-dereference	tests/memory/pred_get_old_value_bool.c	31	9	dereferences `f`, which may be null
+62	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	31	9	writes `f->on` without owning it: the object it points to may have ended, or `f` may be one past the end of its object
+65	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	32	25	folds `flag(f)`, which needs to own the whole allocation `f` points to, without owning it
+66	assert.failed	internal	tests/memory/pred_get_old_value_bool.c	32	25	folds `flag(f)`, which needs to own the whole allocation `f` points to, without owning it
+67	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	32	25	folds `flag(f)`, which needs to own the whole allocation `f` points to, without owning it
+68	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	32	25	folds `flag(f)`, which needs to own the whole allocation `f` points to, without owning it
+69	assert.failed	internal	tests/memory/pred_get_old_value_bool.c	32	25	the liveness cell of a block is at slot -2
+70	assert.failed	internal	tests/memory/pred_get_old_value_bool.c	32	25	the lengths of a block
+71	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	32	25	folds `flag(f)`, which needs to own the whole allocation `f` points to, without owning it
+72	assert.failed	uninitialized	tests/memory/pred_get_old_value_bool.c	32	25	folds `flag(f)`, which needs `f->on` to have a value; it may not have one here
+73	fold.failed	internal	tests/memory/pred_get_old_value_bool.c	32	25	internal check: Viper's own fold of `flag(f)`
+74	assert.failed	lifetime	tests/memory/pred_get_old_value_bool.c	33	10	uses `f` after the object it points to may have ended
+76	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	33	3	returns `f`, which may point outside the structures this function holds
+77	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	33	3	promises `flag(r)` on return, but this function does not hold it	tests/memory/pred_get_old_value_bool.c:25:this is the postcondition
+78	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	33	3	promises `flag(r)` on return, but the pointer may be null	tests/memory/pred_get_old_value_bool.c:25:this is the postcondition
+79	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	33	3	promises `flag(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_get_old_value_bool.c:25:this is the postcondition
+80	assert.failed	internal	tests/memory/pred_get_old_value_bool.c	33	3	internal check: the pointer a function returns is well-formed
+81	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	33	3	the `ensures` of `create_flag` calls `flag_on(...)` without holding `flag(r)`	tests/memory/pred_get_old_value_bool.c:25:this is the postcondition
+82	assert.failed	postcondition	tests/memory/pred_get_old_value_bool.c	33	3	the postcondition of `create_flag` may not hold	tests/memory/pred_get_old_value_bool.c:25:this is the postcondition
+84	assert.failed	missing-return	tests/memory/pred_get_old_value_bool.c	34	1	control may reach the end of `create_flag` without returning a value
+86	assert.failed	leak	tests/memory/pred_get_old_value_bool.c	34	1	`create_flag` may return while it still owns an allocation that its `ensures` does not hand back
+87	assert.failed	leak	tests/memory/pred_get_old_value_bool.c	34	1	`create_flag` may return while it still holds a `flag`, which owns an allocation that its `ensures` does not hand back
+92	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	36	6	internal check: well-formedness of the contract of `flag_get`
+93	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	37	5	internal check: well-formedness of the contract of `flag_get`
+94	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	38	5	internal check: well-formedness of the contract of `flag_get`
+94	postcondition.violated	internal	tests/memory/pred_get_old_value_bool.c	38	5	internal check: Silicon's own check of the postcondition of `flag_get`
+100	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	40	27	unfolds `flag(f)`, which this function does not hold
+101	unfold.failed	internal	tests/memory/pred_get_old_value_bool.c	40	27	internal check: Viper's own unfold of `flag(f)`
+102	assert.failed	null-dereference	tests/memory/pred_get_old_value_bool.c	41	13	dereferences `f`, which may be null
+103	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	41	13	reads `f->on` without owning it: the object it points to may have ended, or `f` may be one past the end of its object
+104	assert.failed	uninitialized	tests/memory/pred_get_old_value_bool.c	41	13	`f->on` may be read here before it is given a value
+106	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	42	25	folds `flag(f)`, which needs to own the whole allocation `f` points to, without owning it
+107	assert.failed	internal	tests/memory/pred_get_old_value_bool.c	42	25	folds `flag(f)`, which needs to own the whole allocation `f` points to, without owning it
+108	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	42	25	folds `flag(f)`, which needs to own the whole allocation `f` points to, without owning it
+109	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	42	25	folds `flag(f)`, which needs to own the whole allocation `f` points to, without owning it
+110	assert.failed	internal	tests/memory/pred_get_old_value_bool.c	42	25	the liveness cell of a block is at slot -2
+111	assert.failed	internal	tests/memory/pred_get_old_value_bool.c	42	25	the lengths of a block
+112	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	42	25	folds `flag(f)`, which needs to own the whole allocation `f` points to, without owning it
+113	assert.failed	uninitialized	tests/memory/pred_get_old_value_bool.c	42	25	folds `flag(f)`, which needs `f->on` to have a value; it may not have one here
+114	fold.failed	internal	tests/memory/pred_get_old_value_bool.c	42	25	internal check: Viper's own fold of `flag(f)`
+116	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	43	3	promises `flag(f)` on return, but this function does not hold it	tests/memory/pred_get_old_value_bool.c:38:this is the postcondition
+117	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	43	3	promises `flag(f)` on return, but the pointer may be null	tests/memory/pred_get_old_value_bool.c:38:this is the postcondition
+118	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	43	3	promises `flag(f)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_get_old_value_bool.c:38:this is the postcondition
+119	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	43	3	the `ensures` of `flag_get` calls `flag_on(f)` without holding `flag(f)`	tests/memory/pred_get_old_value_bool.c:38:this is the postcondition
+120	assert.failed	postcondition	tests/memory/pred_get_old_value_bool.c	43	3	the postcondition of `flag_get` may not hold	tests/memory/pred_get_old_value_bool.c:38:this is the postcondition
+122	assert.failed	missing-return	tests/memory/pred_get_old_value_bool.c	44	1	control may reach the end of `flag_get` without returning a value
+124	assert.failed	leak	tests/memory/pred_get_old_value_bool.c	44	1	`flag_get` may return while it still owns an allocation that its `ensures` does not hand back
+125	assert.failed	leak	tests/memory/pred_get_old_value_bool.c	44	1	`flag_get` may return while it still holds a `flag`, which owns an allocation that its `ensures` does not hand back
+130	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	46	6	internal check: well-formedness of the contract of `flag_was_set`
+131	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	47	5	internal check: well-formedness of the contract of `flag_was_set`
+132	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	48	5	internal check: well-formedness of the contract of `flag_was_set`
+132	postcondition.violated	internal	tests/memory/pred_get_old_value_bool.c	48	5	internal check: Silicon's own check of the postcondition of `flag_was_set`
+137	assert.failed	lifetime	tests/memory/pred_get_old_value_bool.c	50	9	uses `f` after the object it points to may have ended
+138	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	51	1	promises `flag(f)` on return, but this function does not hold it	tests/memory/pred_get_old_value_bool.c:48:this is the postcondition
+139	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	51	1	promises `flag(f)` on return, but the pointer may be null	tests/memory/pred_get_old_value_bool.c:48:this is the postcondition
+140	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	51	1	promises `flag(f)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_get_old_value_bool.c:48:this is the postcondition
+141	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	51	1	the `ensures` of `flag_was_set` calls `flag_on(f)` without holding `flag(f)`	tests/memory/pred_get_old_value_bool.c:48:this is the postcondition
+142	assert.failed	postcondition	tests/memory/pred_get_old_value_bool.c	51	1	the postcondition of `flag_was_set` may not hold	tests/memory/pred_get_old_value_bool.c:48:this is the postcondition
+144	assert.failed	leak	tests/memory/pred_get_old_value_bool.c	51	1	`flag_was_set` may return while it still owns an allocation that its `ensures` does not hand back
+145	assert.failed	leak	tests/memory/pred_get_old_value_bool.c	51	1	`flag_was_set` may return while it still holds a `flag`, which owns an allocation that its `ensures` does not hand back
+150	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	53	6	internal check: well-formedness of the contract of `flag_dispose`
+151	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	54	5	internal check: well-formedness of the contract of `flag_dispose`
+156	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	56	27	unfolds `flag(f)`, which this function does not hold
+157	unfold.failed	internal	tests/memory/pred_get_old_value_bool.c	56	27	internal check: Viper's own unfold of `flag(f)`
+158	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	57	7	passes `f`, which may point outside the structures this function holds
+159	assert.failed	internal	tests/memory/pred_get_old_value_bool.c	57	7	frees `f`, which may not point to an allocation
+160	assert.failed	invalid-free	tests/memory/pred_get_old_value_bool.c	57	7	frees `f`, which may already be freed or may not be an allocation (a local, a global or a member)
+161	assert.failed	invalid-free	tests/memory/pred_get_old_value_bool.c	57	7	frees `f`, which may not be the start of an allocation
+162	assert.failed	internal	tests/memory/pred_get_old_value_bool.c	57	7	the liveness cell of a block is at slot -2
+163	assert.failed	invalid-free	tests/memory/pred_get_old_value_bool.c	57	7	frees `f` while a pointer to it may still be in use elsewhere
+164	assert.failed	internal	tests/memory/pred_get_old_value_bool.c	57	7	the lengths of a block
+165	assert.failed	invalid-free	tests/memory/pred_get_old_value_bool.c	57	7	frees `f` without owning all of it: `f->on` is not owned here
+166	call.precondition	internal	tests/memory/pred_get_old_value_bool.c	57	7	internal check: Silicon's own check of the precondition of `free`
+168	assert.failed	leak	tests/memory/pred_get_old_value_bool.c	58	1	`flag_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+169	assert.failed	leak	tests/memory/pred_get_old_value_bool.c	58	1	`flag_dispose` may return while it still holds a `flag`, which owns an allocation that its `ensures` does not hand back
+174	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	60	6	internal check: well-formedness of the contract of `flag_toggle`
+175	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	61	5	internal check: well-formedness of the contract of `flag_toggle`
+176	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	62	5	internal check: well-formedness of the contract of `flag_toggle`
+176	postcondition.violated	internal	tests/memory/pred_get_old_value_bool.c	62	5	internal check: Silicon's own check of the postcondition of `flag_toggle`
+182	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	64	27	unfolds `flag(f)`, which this function does not hold
+183	unfold.failed	internal	tests/memory/pred_get_old_value_bool.c	64	27	internal check: Viper's own unfold of `flag(f)`
+184	assert.failed	null-dereference	tests/memory/pred_get_old_value_bool.c	65	9	dereferences `f`, which may be null
+185	assert.failed	null-dereference	tests/memory/pred_get_old_value_bool.c	65	13	dereferences `f`, which may be null
+186	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	65	13	reads `f->on` without owning it: the object it points to may have ended, or `f` may be one past the end of its object
+187	assert.failed	uninitialized	tests/memory/pred_get_old_value_bool.c	65	13	`f->on` may be read here before it is given a value
+189	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	65	9	writes `f->on` without owning it: the object it points to may have ended, or `f` may be one past the end of its object
+192	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	66	25	folds `flag(f)`, which needs to own the whole allocation `f` points to, without owning it
+193	assert.failed	internal	tests/memory/pred_get_old_value_bool.c	66	25	folds `flag(f)`, which needs to own the whole allocation `f` points to, without owning it
+194	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	66	25	folds `flag(f)`, which needs to own the whole allocation `f` points to, without owning it
+195	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	66	25	folds `flag(f)`, which needs to own the whole allocation `f` points to, without owning it
+196	assert.failed	internal	tests/memory/pred_get_old_value_bool.c	66	25	the liveness cell of a block is at slot -2
+197	assert.failed	internal	tests/memory/pred_get_old_value_bool.c	66	25	the lengths of a block
+198	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	66	25	folds `flag(f)`, which needs to own the whole allocation `f` points to, without owning it
+199	assert.failed	uninitialized	tests/memory/pred_get_old_value_bool.c	66	25	folds `flag(f)`, which needs `f->on` to have a value; it may not have one here
+200	fold.failed	internal	tests/memory/pred_get_old_value_bool.c	66	25	internal check: Viper's own fold of `flag(f)`
+201	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	67	1	promises `flag(f)` on return, but this function does not hold it	tests/memory/pred_get_old_value_bool.c:62:this is the postcondition
+202	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	67	1	promises `flag(f)` on return, but the pointer may be null	tests/memory/pred_get_old_value_bool.c:62:this is the postcondition
+203	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	67	1	promises `flag(f)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_get_old_value_bool.c:62:this is the postcondition
+204	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	67	1	the `ensures` of `flag_toggle` calls `flag_on(f)` without holding `flag(f)`	tests/memory/pred_get_old_value_bool.c:62:this is the postcondition
+205	assert.failed	postcondition	tests/memory/pred_get_old_value_bool.c	67	1	the postcondition of `flag_toggle` may not hold	tests/memory/pred_get_old_value_bool.c:62:this is the postcondition
+207	assert.failed	leak	tests/memory/pred_get_old_value_bool.c	67	1	`flag_toggle` may return while it still owns an allocation that its `ensures` does not hand back
+208	assert.failed	leak	tests/memory/pred_get_old_value_bool.c	67	1	`flag_toggle` may return while it still holds a `flag`, which owns an allocation that its `ensures` does not hand back
+213	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	69	5	internal check: well-formedness of the contract of `main`
+213	postcondition.violated	internal	tests/memory/pred_get_old_value_bool.c	69	5	internal check: Silicon's own check of the postcondition of `main`
+222	call.precondition	internal	tests/memory/pred_get_old_value_bool.c	71	31	internal check: Silicon's own check of the precondition of `create_flag`
+223	assert.failed	lifetime	tests/memory/pred_get_old_value_bool.c	71	31	uses the pointer after the object it points to may have ended
+225	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	72	15	passes `f`, which may point outside the structures this function holds
+226	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	72	15	calls `flag_was_set`, which needs `flag(f)`, which this function does not hold
+227	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	72	15	calls `flag_was_set`, which needs `flag(f)`, but the pointer may be null
+228	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	72	15	calls `flag_was_set`, which needs `flag(f)`, but this function does not hold the whole liveness cell of its allocation
+229	assert.failed	lifetime	tests/memory/pred_get_old_value_bool.c	72	16	uses `f` after the object it points to may have ended
+230	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	72	15	the `requires` of `flag_was_set` calls `flag_on(f)` without holding `flag(f)`	tests/memory/pred_get_old_value_bool.c:47:this is the requirement of `flag_was_set`
+231	assert.failed	precondition	tests/memory/pred_get_old_value_bool.c	72	15	the precondition of `flag_was_set` may not hold	tests/memory/pred_get_old_value_bool.c:47:this is the requirement of `flag_was_set`
+232	call.precondition	internal	tests/memory/pred_get_old_value_bool.c	72	15	internal check: Silicon's own check of the precondition of `flag_was_set`
+233	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	73	14	passes `f`, which may point outside the structures this function holds
+234	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	73	14	calls `flag_toggle`, which needs `flag(f)`, which this function does not hold
+235	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	73	14	calls `flag_toggle`, which needs `flag(f)`, but the pointer may be null
+236	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	73	14	calls `flag_toggle`, which needs `flag(f)`, but this function does not hold the whole liveness cell of its allocation
+237	assert.failed	lifetime	tests/memory/pred_get_old_value_bool.c	73	15	uses `f` after the object it points to may have ended
+238	call.precondition	internal	tests/memory/pred_get_old_value_bool.c	73	14	internal check: Silicon's own check of the precondition of `flag_toggle`
+239	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	74	20	passes `f`, which may point outside the structures this function holds
+240	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	74	20	calls `flag_get`, which needs `flag(f)`, which this function does not hold
+241	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	74	20	calls `flag_get`, which needs `flag(f)`, but the pointer may be null
+242	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	74	20	calls `flag_get`, which needs `flag(f)`, but this function does not hold the whole liveness cell of its allocation
+243	assert.failed	lifetime	tests/memory/pred_get_old_value_bool.c	74	21	uses `f` after the object it points to may have ended
+244	call.precondition	internal	tests/memory/pred_get_old_value_bool.c	74	20	internal check: Silicon's own check of the precondition of `flag_get`
+246	assert.failed	check	tests/memory/pred_get_old_value_bool.c	75	21	this `check` may not hold
+247	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	76	14	passes `f`, which may point outside the structures this function holds
+248	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	76	14	calls `flag_toggle`, which needs `flag(f)`, which this function does not hold
+249	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	76	14	calls `flag_toggle`, which needs `flag(f)`, but the pointer may be null
+250	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	76	14	calls `flag_toggle`, which needs `flag(f)`, but this function does not hold the whole liveness cell of its allocation
+251	assert.failed	lifetime	tests/memory/pred_get_old_value_bool.c	76	15	uses `f` after the object it points to may have ended
+252	call.precondition	internal	tests/memory/pred_get_old_value_bool.c	76	14	internal check: Silicon's own check of the precondition of `flag_toggle`
+253	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	77	20	passes `f`, which may point outside the structures this function holds
+254	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	77	20	calls `flag_get`, which needs `flag(f)`, which this function does not hold
+255	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	77	20	calls `flag_get`, which needs `flag(f)`, but the pointer may be null
+256	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	77	20	calls `flag_get`, which needs `flag(f)`, but this function does not hold the whole liveness cell of its allocation
+257	assert.failed	lifetime	tests/memory/pred_get_old_value_bool.c	77	21	uses `f` after the object it points to may have ended
+258	call.precondition	internal	tests/memory/pred_get_old_value_bool.c	77	20	internal check: Silicon's own check of the precondition of `flag_get`
+260	assert.failed	check	tests/memory/pred_get_old_value_bool.c	78	20	this `check` may not hold
+261	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	81	15	passes `f`, which may point outside the structures this function holds
+262	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	81	15	calls `flag_dispose`, which needs `flag(f)`, which this function does not hold
+263	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	81	15	calls `flag_dispose`, which needs `flag(f)`, but the pointer may be null
+264	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	81	15	calls `flag_dispose`, which needs `flag(f)`, but this function does not hold the whole liveness cell of its allocation
+265	assert.failed	lifetime	tests/memory/pred_get_old_value_bool.c	81	16	uses `f` after the object it points to may have ended
+266	call.precondition	internal	tests/memory/pred_get_old_value_bool.c	81	15	internal check: Silicon's own check of the precondition of `flag_dispose`
+269	assert.failed	missing-return	tests/memory/pred_get_old_value_bool.c	83	1	control may reach the end of `main` without returning a value
+271	assert.failed	leak	tests/memory/pred_get_old_value_bool.c	83	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+272	assert.failed	leak	tests/memory/pred_get_old_value_bool.c	83	1	`main` may return while it still holds a `flag`, which owns an allocation that its `ensures` does not hand back
+278	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+278	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+279	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+279	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+285	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+285	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+291	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+292	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+297	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	18	20	internal check: well-formedness of the contract of `flag_on (well-formedness)`
+298	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	18	20	internal check: well-formedness of the contract of `flag_on (well-formedness)`
+306	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	24	14	internal check: well-formedness of the contract of `create_flag (well-formedness)`
+309	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	25	43	the contract of `create_flag` calls `flag_on(...)` without holding `flag(r)`
+319	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	36	6	internal check: well-formedness of the contract of `flag_get (well-formedness)`
+322	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	38	67	the contract of `flag_get` calls `flag_on(f)` without holding `flag(f)`
+323	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	38	82	the contract of `flag_get` calls `flag_on(f)` without holding `flag(f)`
+333	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	46	6	internal check: well-formedness of the contract of `flag_was_set (well-formedness)`
+336	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	47	41	the contract of `flag_was_set` calls `flag_on(f)` without holding `flag(f)`
+337	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	48	59	the contract of `flag_was_set` calls `flag_on(f)` without holding `flag(f)`
+338	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	48	74	the contract of `flag_was_set` calls `flag_on(f)` without holding `flag(f)`
+339	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	48	107	the contract of `flag_was_set` calls `flag_on(f)` without holding `flag(f)`
+344	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	53	6	internal check: well-formedness of the contract of `flag_dispose (well-formedness)`
+352	not.wellformed	internal	tests/memory/pred_get_old_value_bool.c	60	6	internal check: well-formedness of the contract of `flag_toggle (well-formedness)`
+355	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	62	40	the contract of `flag_toggle` calls `flag_on(f)` without holding `flag(f)`
+356	assert.failed	permission	tests/memory/pred_get_old_value_bool.c	62	74	the contract of `flag_toggle` calls `flag_on(f)` without holding `flag(f)`
+361	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+376	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f1/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

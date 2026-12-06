@@ -609,7 +609,15 @@ struct Expr
         // ONLY as a top-level `&&` conjunct of the `requires` or `ensures` of a function with a statement body (record 0069 item 4) and as the `expr` of a `Fold` or an
         // `Unfold`; check_program refuses it elsewhere, and every enumeration of atoms and every walker has an explicit branch for it that is an internal error
         // outside those positions (until the lowering step that gives it a meaning).  `reads_heap` is true for it (it names the heap).
-        Instance
+        Instance,
+        // ---- a value read under an instance, and an entry value of one (record 0069 items 8 to 10; appended, M4.5f1 Part B) ----
+        // `unfolding a in b`: `a` is an `Instance` (over a `Formal` of the getter), `b` the value read inside it, of `type`; the value of `b` where the instance's object is unfolded.  ONLY as the
+        // whole `pure_body` of a getter (a `pure` function whose `requires` holds an instance: `is_getter`); the direct form `cerastes_unfolding(P(a), E)` of a contract is an `Apply` of a
+        // synthesized getter (`Function::direct_form`), never an `Unfolding` in a contract.  `c_text`: the site's spelling.  `reads_heap` is true for it.
+        Unfolding,
+        // `cerastes_old_value(a)`: `a` is an `Apply` of a getter whose arguments are bare `Formal`s; the value of the application in the state at entry.  `ensures` only.  A node of its own so
+        // that an `Apply` under `Old` stays refused (record 0062 items 4 and 5).  `type` is `a->type`; `c_text`: the site's spelling.  `reads_heap` is true for it.
+        OldValue
     };
     Kind kind {Kind::Const};
     Type type; // the type of the value (Void only for a Call of a void function)
@@ -999,6 +1007,9 @@ struct Function
     // no `ensures_`, `decreases_`, `body`, `pure_body` or `trusted_reason`.  Neither verified, trusted nor `pure`: a third kind of function (every site that tells
     // the first two apart has a branch for it).  Instances of it are `Expr::Kind::Instance`.
     bool predicate {false};
+    // Record 0069 item 9 (M4.5f1 Part B): a getter the encoder synthesized for the direct form `cerastes_unfolding(P(a), E)` of a contract; its Viper function is `pg_unf__<id>` (a named getter
+    // is `pg_<name>__<id>`: `is_getter`), `c_name` stays the spelling used in messages.  Only on a `pure` function whose `requires` holds an instance.
+    bool direct_form {false};
     // For a function without a body: why its contract is trusted ("declared here, defined in another unit" or
     // "trusted, never verified" for a function of a system file).  Required then; emitted as a comment tag.
     std::string trusted_reason;
@@ -1265,6 +1276,9 @@ std::vector<InstanceSite> contract_instances(const Function& f);
 // Whether an Instance node occurs anywhere in `e` / in a clause of `f`'s contract (a position check, not an enumeration of sites).
 bool contains_instance(const Expr* e);
 bool holds_instance(const Function& f);
+// Record 0069 item 8 (M4.5f1 Part B): a GETTER is a `pure` function whose contract holds an instance (the encoder builds it: the `requires` are instances over distinct pointer parameters, the
+// `pure_body` an `Expr::Kind::Unfolding`).  Its Viper function is `pg_<name>__<id>` (`pg_unf__<id>` when `direct_form`), not `pf_...`.
+bool is_getter(const Function& f);
 // Record 0065 item 10 (question 543, audit round C-e finding S1): the application of a `pure` function `g` to `args` that the checker refuses and the lowering backstops with the same test.  It is an
 // argument that is a pointer-typed element address (an `ElemAddr`: `p + c`, `&p[c]`, `a + c`, `&a[c]`, a matrix row's decay) when a `cerastes_forall` occurs anywhere in a `requires` or an `ensures`
 // of `g` AND either (i) the argument is for a parameter that an atom (a `requires` atom whose base is the formal) or a quantified clause of `g` (a pointer formal among the trailing arguments of a
@@ -1564,6 +1578,11 @@ public:
     // An instance of the read predicate `predicate` over the pointer expression `arg` (record 0069 item 2): an `Instance` of type Bool; `text` is the site's spelling
     // (`cell(c)`).  An ill-typed use (a callee that is no predicate, an argument that is no pointer) is built as is and refused by check_program.
     const Expr* instance(const Function* predicate, const Expr* arg, std::string text, SrcLoc loc);
+    // `unfolding instance in value` (record 0069 item 8): an `Unfolding` of `value`'s type; `instance` an `Instance` over a `Formal`.  The whole `pure_body` of a getter, nowhere else.  `text` is the
+    // site's spelling.  An ill-placed one is built as is and refused by check_program.
+    const Expr* unfolding(const Expr* instance, const Expr* value, std::string text, SrcLoc loc);
+    // `cerastes_old_value(apply)` (record 0069 item 10): an `OldValue` of `apply`'s type; `apply` an `Apply` of a getter over bare `Formal`s.  `ensures` only.  An ill-placed one is built as is.
+    const Expr* old_value(const Expr* apply, std::string text, SrcLoc loc);
     // `a.m[index]` (decision 0063 items 4 and 13): element `index` of the array member `member` of the struct value `a`; type = the array member's element type (an
     // ill-typed `a`, a member that is no array or an index out of range is built with `a`'s type and rejected by check_program).  c_text: `a`'s followed by `.m[`, the
     // index's spelling (or constant value) and `]` when they have one.

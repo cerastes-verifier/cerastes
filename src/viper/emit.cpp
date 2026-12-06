@@ -161,6 +161,12 @@ std::string expr(const E& e, bool top = false)
         case LExpr::Kind::ForPermPred:
             // item 7: only ever the whole condition of an assert
             return "forperm x: Ref [" + e->text + "(x)] :: " + expr(e->a, true);
+        case LExpr::Kind::Unfolding:
+        {
+            // record 0069 item 8: the body of a getter's function (the whole of it)
+            std::string s {"unfolding acc(" + e->text + "(" + expr(e->a, true) + "), wildcard) in " + expr(e->b, true)};
+            return top ? s : "(" + s + ")";
+        }
     }
     return "?";
 }

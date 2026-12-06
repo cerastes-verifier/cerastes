@@ -101,7 +101,10 @@ struct LExpr
         // never `tok`; the whole condition of an `assert`, the leak row of item 7).  They appear only in a program that has a predicate (`LProgram::predicates`).
         PredAcc,
         PermOfPred,
-        ForPermPred
+        ForPermPred,
+        // Record 0069 item 8 (M4.5f1 Part B): the body of a getter's Viper function, `unfolding acc(<text>(a), wildcard) in b` (text: the Viper predicate's name, `a`: the Ref argument,
+        // `b`: the value read under the unfolding).  Only the whole body of a `pg_` function (a program that has a getter).
+        Unfolding
     } kind {Kind::IntLit};
     // IntLit: a decimal (possibly negative); Var: the name; Fn: the prelude function; ModPow2, DivPow2: the divisor,
     // 2^k, a decimal; Old: the label (empty: none); Forall: the binder's name;
@@ -156,6 +159,8 @@ E pred_acc(const std::string& pred, E recv, E amount);
 E perm_of_pred(const std::string& pred, E recv);
 E for_perm_pred(const std::string& pred, E body);
 bool is_predicate_name(const std::string& name);
+// Record 0069 item 8: `unfolding acc(pred(recv), wildcard) in body`; `pred` as above.
+E unfolding_(const std::string& pred, E recv, E body);
 E perm_div(E a, int divisor); // `a / divisor`, a Perm over a positive Int literal (decision 0037 item 6)
 // An application of one of the Block domain's functions (`loc`, `len`, `block_of`, `offset_of`, `member`, `parent_of`, `index_of`,
 // `lvloc`) or a global's block constant (`GB_<...>`, no arguments, decision 0041); any other name is refused (std::logic_error), so lowering

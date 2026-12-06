@@ -1631,41 +1631,14 @@ const std::string& real_cerastes_header()
 
 bool is_protected_macro_name(const std::string& n, const std::set<std::string>& predefined)
 {
-    static const char* const fixed[] {"cerastes",
-                                      "requires",
-                                      "ensures",
-                                      "invariant",
-                                      "check",
-                                      "fold",
-                                      "unfold",
-                                      "predicate",
-                                      "pure",
-                                      "decreases",
-                                      "old",
-                                      "owns",
-                                      "reads",
-                                      "live",
-                                      "forall",
-                                      "owns_range",
-                                      "reads_range",
-                                      "CERASTES_H",
-                                      "owning",
-                                      "uninit",
-                                      "ref_to_uninit",
-                                      "must_init",
-                                      "not_invalidating",
-                                      "cerastes_owns",
-                                      "cerastes_reads",
-                                      "cerastes_live",
-                                      "cerastes_old_",
-                                      "cerastes_old",
-                                      "owns_block",
-                                      "cerastes_owns_block",
-                                      "cerastes_owns_vlibc_block",
-                                      "cerastes_zeroed",
-                                      "cerastes_owns_range",
-                                      "cerastes_reads_range",
-                                      "cerastes_forall"};
+    static const char* const fixed[] {
+        "cerastes", "requires", "ensures", "invariant", "check", "fold", "unfold", "predicate", "pure", "decreases",
+        "old", "owns", "reads", "live", "forall", "owns_range", "reads_range", "CERASTES_H", "owning", "uninit",
+        "ref_to_uninit", "must_init", "not_invalidating", "cerastes_owns", "cerastes_reads", "cerastes_live",
+        "cerastes_old_", "cerastes_old", "owns_block", "cerastes_owns_block", "cerastes_owns_vlibc_block",
+        "cerastes_zeroed", "cerastes_owns_range", "cerastes_reads_range", "cerastes_forall",
+        // decision 0069 item 11
+        "cerastes_unfolding", "cerastes_unfolding_", "cerastes_old_value", "cerastes_old_value_"};
     for (const char* f : fixed)
     {
         if (n == f)
@@ -2225,6 +2198,12 @@ void check_initializers()
     g_body = saved;
 }
 
+// The nodes that lie under the arguments of a registered cerastes attribute (lambdas in them included), in the order the
+// marking met them.  Decision 0069 item 11 ("The `typeof` copy"): the types of these nodes decide which `typeof`
+// expressions are excused (mark_typeof_copies).
+std::vector<an_expr_node_ptr> g_attribute_nodes;
+bool g_marking_attribute_arguments {false};
+
 // ---- R4a/R4b: every use of a specification function outside annotations and specification bodies -----
 // The walks above find the uses in bodies and initializers.  A use can also hang off a type (an array bound,
 // `decltype`), a field (a bit-field width), a template parameter (a default argument), an exception
@@ -2240,6 +2219,10 @@ void mark_on_expr(an_expr_node_ptr e, an_expr_or_stmt_traversal_block_ptr tb)
     {
         tb->suppress_subtree_walk = TRUE;
         return;
+    }
+    if (g_marking_attribute_arguments)
+    {
+        g_attribute_nodes.push_back(e);
     }
     if (e->kind == enk_lambda)
     {
@@ -2293,11 +2276,162 @@ void mark_attribute_arguments(an_attribute_ptr a)
         }
         an_expr_or_stmt_traversal_block tb;
         init_mark_traversal(&tb);
+        g_marking_attribute_arguments = true;
         traverse_expr(g.expr, &tb);
+        g_marking_attribute_arguments = false;
         if (tb.terminate && tb.shared_expr_budget == 0U)
         {
             report(Diag::analysis_limit_reached, g.expr->position,
                    {"the budget of shared expressions in an annotation"});
+        }
+    }
+}
+
+// Decision 0069 item 11, "The `typeof` copy" (P87's finding C1).  The macro `cerastes_old_value(e)` is `*(__typeof__(e)*)
+// cerastes_old_value_(e)`, and `__typeof__(e)` keeps a copy of `e` as the expression of its type (typeref kind
+// trk_is_typeof_with_expression, il_def.h:9712; the copy hangs off the type, not off the attribute's argument tree).  When `e`
+// applies a getter or holds a direct form that copy names a specification function, and R4a would report it as a use in
+// ordinary code.  The copy is identified by its position: for each dereference `*(T *)cerastes_old_value_(arg)` of the macro's own expansion
+// under the arguments of a registered cerastes attribute (an `eok_indirect` over an `eok_cast` over a call of `cerastes_old_value_`), the
+// cast's type `T *` is taken to its pointee, past only the unnamed typerefs that add cv-qualifiers (`trk_none`); the next typeref must be a
+// `typeof` of an expression, and its expression is excused exactly when its position is the position of `arg` (its implicit promotion cast
+// peeled): the macro writes `e` twice from the same tokens, so the two copies share a position.  A named typedef, a `decltype` (which names
+// whatever its expression has, a declaration's typeof included) or any other kind of typeref stops the walk with nothing excused, so the only
+// typeof that can be excused is the one written in the contract's own cast.  Nothing else is excused: not the type of any other node, nor a
+// `typeof` of a call in code, in a type or a cast; and the encoder never reads a type's expression.  The excusal is the marking of the copy's nodes by the attribute arguments' own traversal and
+// budget, so a node is excused at most once.
+bool same_source_position(const a_source_position& a, const a_source_position& b)
+{
+    return a.seq != 0U && a.seq == b.seq && a.column == b.column && a.orig_seq == b.orig_seq &&
+           a.orig_column == b.orig_column;
+}
+
+void note_typeof_types(a_type_ptr t, const a_source_position& arg_position, std::vector<a_type_ptr>& found)
+{
+    for (int guard {0}; t != nullptr && guard < 64; ++guard)
+    {
+        if (t->kind == tk_typeref)
+        {
+            if (is_typeref_kind(t, trk_is_typeof_with_expression))
+            {
+                // the copy of the macro's own `e`, by position (audit Br2-1, Br2-2); a typeof written at a declaration has another position
+                an_expr_node_ptr copy {decltype_arg(t)};
+                if (copy != nullptr && same_source_position(copy->position, arg_position))
+                {
+                    found.push_back(t);
+                }
+                return;
+            }
+            else if (t->source_corresp.name != nullptr || !is_typeref_kind(t, trk_none))
+            {
+                // A typedef the program names (`typedef __typeof__(g(c)) T;` in code), a `decltype` (which names whatever its expression has, a declaration's
+                // `typeof` included), or any other kind of typeref: nothing is excused through it (audit Br3).  Only a layer that adds cv-qualifiers is passed.
+                return;
+            }
+            t = t->variant.typeref.type;
+        }
+        else if (t->kind == tk_pointer)
+        {
+            t = t->variant.pointer.type;
+        }
+        else
+        {
+            return;
+        }
+    }
+}
+
+// The argument of a call of `cerastes_old_value_` with the compiler's implicit conversions peeled (the promotion of a `bool` or a C++ enumeration to `int`).
+an_expr_node_ptr peel_old_value_argument(an_expr_node_ptr a)
+{
+    for (int guard {0}; a != nullptr && a->kind == enk_operation && guard < 8; ++guard)
+    {
+        const an_expr_operator_kind k {a->variant.operation.kind};
+        if ((k == eok_cast && a->compiler_generated) || k == eok_lvalue_adjust)
+        {
+            an_expr_node_ptr o {a->variant.operation.operands};
+            if (o == nullptr || o->next != nullptr)
+            {
+                break;
+            }
+            a = o;
+        }
+        else
+        {
+            break;
+        }
+    }
+    return a;
+}
+
+// The dereference of `cerastes_old_value(e)`'s expansion `*(T *)cerastes_old_value_(e)`: an `eok_indirect` whose only operand is an `eok_cast` whose only operand is a
+// call of the function `cerastes_old_value_` with one argument (P87 (c)'s shape V1).  The argument is returned.
+bool is_old_value_dereference(an_expr_node_ptr e, an_expr_node_ptr* argument)
+{
+    if (e == nullptr || e->kind != enk_operation || e->variant.operation.kind != eok_indirect)
+    {
+        return false;
+    }
+    an_expr_node_ptr cast {e->variant.operation.operands};
+    if (cast == nullptr || cast->next != nullptr || cast->kind != enk_operation ||
+        cast->variant.operation.kind != eok_cast)
+    {
+        return false;
+    }
+    an_expr_node_ptr call {cast->variant.operation.operands};
+    if (call == nullptr || call->next != nullptr)
+    {
+        return false;
+    }
+    a_routine_ptr callee {direct_callee(call)};
+    if (callee == nullptr || callee->source_corresp.name == nullptr ||
+        std::strcmp(callee->source_corresp.name, "cerastes_old_value_") != 0)
+    {
+        return false;
+    }
+    an_expr_node_ptr callee_node {call->variant.operation.operands};
+    an_expr_node_ptr arg {callee_node != nullptr ? callee_node->next : nullptr};
+    if (arg == nullptr || arg->next != nullptr)
+    {
+        return false;
+    }
+    *argument = peel_old_value_argument(arg);
+    return true;
+}
+
+void mark_typeof_copies()
+{
+    std::vector<a_type_ptr> found;
+    for (an_expr_node_ptr e : g_attribute_nodes)
+    {
+        // Only the macro's own expansion `*(T *)cerastes_old_value_(e)`, and in its type only the copy of `e` (audit B S1, Br-1, Br2-1, Br2-2)
+        an_expr_node_ptr arg {nullptr};
+        if (!is_old_value_dereference(e, &arg))
+        {
+            continue;
+        }
+        // T is the target of the conversion: `T *`, whose pointee is the macro's `__typeof__(e)` (the dereference's own type loses it when `e` is const-qualified in C++)
+        note_typeof_types(e->variant.operation.operands->type, arg->position, found);
+    }
+    std::set<a_type_ptr> done;
+    for (a_type_ptr t : found)
+    {
+        if (!done.insert(t).second)
+        {
+            continue;
+        }
+        an_expr_node_ptr copy {decltype_arg(t)};
+        if (copy == nullptr)
+        {
+            continue;
+        }
+        an_expr_or_stmt_traversal_block tb;
+        init_mark_traversal(&tb);
+        traverse_expr(copy, &tb);
+        if (tb.terminate && tb.shared_expr_budget == 0U)
+        {
+            report(Diag::analysis_limit_reached, copy->position,
+                   {"the budget of shared expressions in the type of an annotation's expression"});
         }
     }
 }
@@ -2367,6 +2501,7 @@ void mark_exempt_nodes()
             mark_attribute_arguments(a);
         }
     }
+    mark_typeof_copies();
 }
 
 // The class type a variable's type reaches through typedefs, arrays, pointers and references, or null.
@@ -2580,6 +2715,8 @@ void check_annotations()
     g_exempt_nodes.clear();
     g_handled_nodes.clear();
     g_exempt_constants.clear();
+    g_attribute_nodes.clear();
+    g_marking_attribute_arguments = false;
     walk_file_scope_il(collect, nullptr, nullptr, nullptr, nullptr, /*clear_fe_pointers=*/FALSE);
     for (a_memory_region_number region {FILE_SCOPE_REGION_NUMBER + 1}; region <= highest_used_region_number; ++region)
     {
