@@ -51,7 +51,7 @@ invariant holds an instance makes its pointer a holder and refuses every other c
 application may be a loop's or a function's measure.
 
 **How it was checked.** Four read-only surveys (the predicate and getter code as built with its traps; loops and
-measures; the pinned Silicon and silver; every pin that names M4.5f2), three advisor reviews and one cold read of the
+measures; the pinned Silicon and silver; every pin that names M4.5f2), four advisor reviews (the last after the close) and one cold read of the
 draft by a fresh agent; the planner read in the source the claims the design rests on (the heap places of a loop,
 the back-edge leak rows, `writes_in`, the termination plugin's imports and its loop and method checks). **The cold
 read found no way for a wrong program to verify under the rule text, and two blocking defects of the draft, both

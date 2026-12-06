@@ -1323,7 +1323,7 @@ every question was fail closed. The plan is `.claude/plans/m4-5f2-recursive-pred
   the pinned Silicon does for our shapes with no new Viper syntax (`internal/pending/m4.5f2/planning/silicon.md`).
   *Options:* (1, recommended) written: `CERASTES_DECREASES(nodes(n))` on the getter, uniform with record 0013, a
   missing one `missing_decreases`; (2) implied: a getter that applies itself to the nested instance needs none.
-  **The owner (in his own words, after declining the dialog): "I want it to be allowed to be both explicit or
+  **The owner (in the owner's own words, after declining the dialog): "I want it to be allowed to be both explicit or
   implied".** As planned: a getter that applies itself carries `CERASTES_DECREASES(P(p))`, exactly the instance its
   body unfolds, or no measure; either way the Viper function has `decreases P_…(p)` and `missing_decreases` never
   fires for a getter (record 0070 item 8).
@@ -1355,7 +1355,7 @@ every question was fail closed. The plan is `.claude/plans/m4-5f2-recursive-pred
 Recursive Heap Data Structures" (2023), assessed in `internal/notes/references.md`, section 7 (about 25 of its 143
 pages read, the rest searched).
 
-**Settled by the planner with the advisor** (three advisor reviews and one cold read by a fresh agent; for the
+**Settled by the planner with the advisor** (four advisor reviews, the last after the close, and one cold read by a fresh agent; for the
 owner's review; each fail closed):
 - **The loop rule** (record 0070 item 11 in the plan): a loop whose invariant holds an instance, or that holds a
   `fold` or `unfold`, makes the instance's pointer variable a holder (no entry snapshot of its liveness) and refuses

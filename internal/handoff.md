@@ -26,7 +26,7 @@ order of what is left". Its plan is `.claude/plans/m4-5f2-recursive-predicates.m
   implied; 552 and 554 recursive `owning` fields are a new flat row **M4.5f4**, right after M4.5f2 and before
   M4.5f3, with its own planning (`internal/notes/m4.5f.md`); 553 one row.
 - **Nothing was built or run by the planning:** its design rests on four read-only surveys of the code and of the
-  pinned Silicon, a cold read by a fresh agent and three advisor reviews (`internal/pending/m4.5f2/planning/`). The
+  pinned Silicon, a cold read by a fresh agent and four advisor reviews (`internal/pending/m4.5f2/planning/`). The
   cold read found no way for a wrong program to verify under the rule text; spike S57 at the start of session 1 is
   what tests the design on Silicon, the loops' included. The loop design has no fallback: its spike row stops the
   session and asks.

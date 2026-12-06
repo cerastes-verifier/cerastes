@@ -107,7 +107,7 @@ stand (`use()` ends holding its instance: a `leak`).**
   `pred_get_reject_old_value_forms.c` the case at L45 (`in_invariant`) is retired **in place**: its `expect:` line
   becomes a comment line and its function comment lines of the same count, so no other `@ L<n>` moves.
 - F4 (Commit R, messages only; every `expect:` line unchanged): the other files of `pins.md` (30 test files; the doc
-  example `annotations/predicate_in_range_rejected.c` with the Annotations page's "What is not supported yet") and
+  example `annotations/predicate_in_range_rejected.c` with the Annotations page's list `predicates-not-yet`) and
   the texts in `encode.cpp` and `check.cpp`, the comment at `lower.cpp:30964`, `lint_viper.py:5019` with
   `test_lint_viper.py:22750`: each staying form names its home of the list above (M4.5f4 for the two owning-field
   pins, `encode.cpp:32951` and `check.cpp:500`); a text for a lifted form waits for the commit that lifts it.
@@ -312,8 +312,8 @@ changes texts only.
   failing for that reason at that line; a null and a non-null argument at each contract; one pin per "not built" form
   that Part A's reader decides; F1 with the Memory page's new example (the orchestrator its paragraph).
 - lint-owner: item 13's rules for Part A's shapes, with twins.
-- **Pages:** each lifting commit strikes what it lifts from the "not supported yet" lists of the Memory and
-  Annotations pages (the orchestrator).
+- **Pages:** each lifting commit strikes what it lifts from the Annotations page's list `predicates-not-yet` and
+  the Memory page's "cannot do yet" paragraph (the orchestrator).
 - **Proofs** (each part's, before its commit): `vprdiff` against the base (no existing file changes);
   `rejections.py --base` (only the Flips); the VIR self-test; both lint commands 0 refused; `run_tests.py
   --check-headers`; `scripts/format.sh --check`; `check_doc_examples.py` when a page or example changed;
