@@ -171,7 +171,9 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
     `--cerastes_verify_selftest=<hook>`, in the style of M2's `--cerastes_checks_selftest`, makes the driver take
     a path that correct programs cannot: drop one of its own asserts so that Silicon's backstop check (a method
     precondition or postcondition) fires; weaken an automatic range invariant so that it fails (exit 3); treat a
-    constant as having `orig_type` and no `expr` (rejected); run Silicon with a timeout of zero (exit 3). Each hook
+    constant as having `orig_type` and no `expr` (rejected); run Silicon with a timeout of zero (exit 3); drop an
+    encoded contract clause so that the reader's end-of-run backstop against a silently dropped clause fires (exit 3;
+    M4.5f2, record 0070 item 2). Each hook
     has a harness self-test. Every hook forces a non-zero exit (the driver exits 3 if a hooked run would
     otherwise verify), so a hook can never produce `verified`.
     The path rules of item 4 (canonical paths, `..`, symbolic links, `/usr/local/include`, the exact

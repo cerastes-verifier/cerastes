@@ -7843,11 +7843,19 @@ private:
         return false;
     }
 
+    // Whether `x` holds a permission atom (`Atom`).  An instance is not an atom, by design (trap 4): a contract holds the one or the other on a block (record 0069
+    // item 4's rule, whose test this function is: "an atom beside an instance"), and an instance is a leaf here, since its own atoms and its nested instance (record
+    // 0070 item 2) are data of the predicate's Function (`pbody`), never nodes of a clause.  The branch is explicit so that a later form that puts a tree under an
+    // instance has to change it.
     static bool holds_atom(const Expr& x)
     {
         if (x.kind == Expr::Kind::Atom)
         {
             return true;
+        }
+        if (x.kind == Expr::Kind::Instance)
+        {
+            return false;
         }
         for (const Expr* y : {x.a, x.b, x.c})
         {
@@ -7895,6 +7903,18 @@ private:
         }
         reject(Diag::unsupported_expression, p, "a condition that is not a number or a bool");
         return nullptr;
+    }
+
+    // The clauses of contracts that came back from `expr` without a node, by position (see `encode_contract`).
+    std::vector<a_source_position> dropped_clauses_;
+    // The end of the run: a clause that was dropped while nothing was reported anywhere is an internal error (decision 0022 item 12), never a silent weakening.
+    void check_dropped_clauses()
+    {
+        if (!dropped_clauses_.empty() && reported_count() == 0U)
+        {
+            lib_internal_error(dropped_clauses_.front(),
+                               "a contract clause was dropped and nothing was reported (record 0070 item 1, trap 6)");
+        }
     }
 
     void encode_contract(a_routine_ptr r, vir::Function* f)
@@ -7971,8 +7991,16 @@ private:
                 }
             }
             const Expr* c {clause_bool(expr(arg), arg->position)};
+            if (verify_config().hook == "drop_contract_clause")
+            {
+                c = nullptr; // self-test hook (record 0070, trap 6): a clause comes back without a node and without a report; the end of the run must fail closed
+            }
             if (c == nullptr)
             {
+                // A clause without a node is a clause that was reported.  Reported where is not known here (a predicate's refusal is the predicate's own, and a
+                // second use of it adds none), so the run records the clause and `check_dropped_clauses` makes the end of it fail closed when nothing was reported
+                // at all (record 0070 item 1, trap 6): a clause is never dropped silently.
+                dropped_clauses_.push_back(arg->position);
                 continue;
             }
             if (f->pure && k == Annot::ensures && !contract_instances_of(r, Annot::requires_).empty())
@@ -8200,37 +8228,172 @@ private:
         return false;
     }
 
-    // ---- predicates (record 0069 item 1) ------------------------------------------------------------------------------------------------------------
-    // The predicates `read_predicate` judged: whether each can be read as a resource.  Judged once, at the first position that admits an instance, a `fold` or an `unfold`.
-    std::map<a_routine_ptr, bool> predicate_read_;
-
-    // Item 1's rules on a predicate that an admitted position names: its declaration's own refusals first, unchanged (`spec_routine_clean`: markers, a structure by
-    // value, a global or `static` local in the body; reported by the run loop for every specification routine too), then each rule below once, at the predicate, with
-    // the tag `predicate`.  True when the predicate is a read predicate: one pointer parameter `p` and the body `return cerastes_owns_block(p);`.
-    bool read_predicate(a_routine_ptr r)
+    // ---- predicates (record 0069 item 1; record 0070 item 1) ----------------------------------------------------------------------------------------
+    // A read predicate is read in three steps (record 0070 item 1, traps 6 and 7), each a function of the finished results of the earlier ones, so that no step is
+    // ever entered while it is in flight and no entry stands for an answer that is not yet known:
+    //   1. SIGNATURE (`predicate_signature`): the declaration's rules, the parameter and its pointee, the guard's spelling (`nullable`), and the VIR shell.  Needs
+    //      `spec_routine_clean` of the predicate only.
+    //   2. SHAPE (`predicate_shape`): the body's expression, wholly consumed.  Needs step 1 of the predicate and, once nested instances are read (A2), step 1 only of
+    //      the nested predicate; never step 2 of another predicate, never a getter.
+    //   3. VALUE CLAUSES (A2/Part B; `finish_predicates`): a clause applies a getter, which needs steps 1 and 2 of the predicates its body unfolds.
+    // A map entry exists only once its step has finished, so a lookup that finds one reads a finished result (a refusal is already reported, at the predicate itself:
+    // each predicate carries its own refusal and never borrows another's report); a lookup that finds none runs the step now.  `pred_stepping_` is not an answer:
+    // it only turns a re-entry into an internal error, never into a result.
+    struct PredSig
     {
-        if (auto it {predicate_read_.find(r)}; it != predicate_read_.end())
+        vir::Function* f {nullptr};     // null: step 1 refused (reported at the predicate)
+        a_variable_ptr param {nullptr}; // the parameter's variable in the body
+        bool nullable {false};          // the body is `p == NULL || (...)`, in exactly that spelling (`split_guard`)
+    };
+    struct PredShape
+    {
+        bool ok {false}; // false: refused, by step 2 or the graph check, and reported at the predicate
+        // The nested instance's predicate (Part A2: the body's `Q(p->m)`, read from step 1 of `Q` only); null in A1, where step 2 refuses every body but the block atom.
+        a_routine_ptr nested {nullptr};
+    };
+    // step 1's results, filled when step 1 ends
+    std::map<a_routine_ptr, PredSig> pred_sig_;
+    // step 2's results (and the graph check's refusals), filled when step 2 ends
+    std::map<a_routine_ptr, PredShape> pred_shape_;
+    // every predicate step 1 accepted, in first-met order (deterministic)
+    std::vector<a_routine_ptr> pred_order_;
+    // the predicates a step is running for now (a re-entry guard, never read as an answer)
+    std::set<a_routine_ptr> pred_stepping_;
+
+    // A step that is entered again for the same predicate is a defect of the reader, never a result: an internal error, reported (decision 0022 item 12).
+    bool predicate_reentered(a_routine_ptr r, const char* step)
+    {
+        if (pred_stepping_.count(r) == 0U)
         {
-            return it->second;
+            return false;
         }
-        predicate_read_[r] = false;
-        const bool ok {judge_predicate(r)};
-        predicate_read_[r] = ok;
-        return ok;
+        lib_internal_error(r->source_corresp.decl_position,
+                           std::string("the reader of the predicate \"") + rname(r) + "\" entered " + step +
+                               " again before it finished (record 0070 item 1, trap 6)");
+        return true;
     }
 
-    bool judge_predicate(a_routine_ptr r)
+    // Item 1's refusal of a predicate, once, at the predicate, tag `predicate`.  Always false.
+    bool predicate_refused(a_routine_ptr r, const std::string& rule)
+    {
+        reject_args(Diag::predicate, r->source_corresp.decl_position, {rname(r), rule});
+        return false;
+    }
+
+    // The body of `r` as the one `return` statement it must be, through one block, or null with `why` the refusal (step 1 reads the guard from it, step 2 reports).
+    static a_statement_ptr predicate_return(a_statement_ptr body, std::string* why)
+    {
+        a_statement_ptr ret {nullptr};
+        for (a_statement_ptr s {body}; s != nullptr;)
+        {
+            if (s->kind == stmk_block)
+            {
+                a_statement_ptr only {s->variant.block.statements};
+                if (only != nullptr && only->next == nullptr)
+                {
+                    s = only;
+                    continue;
+                }
+                *why =
+                    "its body is not exactly one `return` statement (a declaration, a `static_assert` or a second statement: M8)";
+                return nullptr;
+            }
+            if (s->kind == stmk_return)
+            {
+                ret = s;
+            }
+            break;
+        }
+        if (ret == nullptr || ret->expr == nullptr || ret->variant.return_dynamic_init != nullptr)
+        {
+            *why = "its body is not exactly one `return` statement (a `static_assert` or another statement: M8)";
+            return nullptr;
+        }
+        return ret;
+    }
+
+    // The guard of item 1: `p == NULL || (B)` (`p` the parameter on the left, the null pointer constant on the right, the `||` operand written in parentheses; the
+    // front end's own conversions of the whole condition aside).  `nullable` is true and `rest` is `B` exactly then; otherwise `rest` is `e` itself.  One function
+    // for steps 1 and 2, so that they cannot disagree.
+    struct GuardSplit
+    {
+        bool nullable {false};
+        an_expr_node_ptr rest {nullptr};
+    };
+    static GuardSplit split_guard(an_expr_node_ptr e, a_variable_ptr param)
+    {
+        GuardSplit g;
+        g.rest = e;
+        an_expr_node_ptr lor {heap_peel(e)};
+        if (lor == nullptr || lor->kind != enk_operation || lor->variant.operation.kind != eok_lor ||
+            lor->is_parenthesized)
+        {
+            return g;
+        }
+        const auto sides {operands_of(lor)};
+        if (sides.size() != 2U || !sides[1U]->is_parenthesized)
+        {
+            return g;
+        }
+        an_expr_node_ptr eq {heap_peel(sides[0U])};
+        if (eq == nullptr || eq->kind != enk_operation || eq->variant.operation.kind != eok_eq)
+        {
+            return g;
+        }
+        const auto cmp {operands_of(eq)};
+        if (cmp.size() != 2U || param == nullptr)
+        {
+            return g;
+        }
+        an_expr_node_ptr var {peel_place(cmp[0U])};
+        if (var == nullptr || var->kind != enk_variable || place_variable(var) != param || !heap_is_null(cmp[1U]))
+        {
+            return g;
+        }
+        g.nullable = true;
+        g.rest = sides[1U];
+        return g;
+    }
+
+    // Step 1.  The predicate's signature, or null after a report at the predicate: item 1's declaration rules (its declaration's own refusals first, unchanged:
+    // `spec_routine_clean`: markers, a structure by value, a global or `static` local in the body; reported by the run loop for every specification routine too),
+    // each once, at the predicate, with the tag `predicate`; then the VIR shell.  Judged once, at the first position that admits an instance, a `fold` or an `unfold`.
+    const PredSig* predicate_signature(a_routine_ptr r)
+    {
+        if (auto it {pred_sig_.find(r)}; it != pred_sig_.end())
+        {
+            return it->second.f != nullptr ? &it->second : nullptr;
+        }
+        if (predicate_reentered(r, "step 1"))
+        {
+            return nullptr;
+        }
+        pred_stepping_.insert(r);
+        PredSig sig;
+        const bool ok {judge_signature(r, sig)};
+        pred_stepping_.erase(r);
+        if (!ok)
+        {
+            sig = PredSig {};
+        }
+        PredSig& entry {pred_sig_[r] = sig};
+        if (!ok)
+        {
+            return nullptr;
+        }
+        pred_order_.push_back(r);
+        return &entry;
+    }
+
+    bool judge_signature(a_routine_ptr r, PredSig& sig)
     {
         if (!spec_routine_clean(r))
         {
             return false; // today's refusals of the declaration stand, reported
         }
-        const std::string name {rname(r)};
-        const a_source_position at {r->source_corresp.decl_position};
         auto fail = [&](const std::string& rule)
         {
-            reject_args(Diag::predicate, at, {name, rule});
-            return false;
+            return predicate_refused(r, rule);
         };
         a_statement_ptr body {verified_body(r)};
         if (body == nullptr)
@@ -8335,6 +8498,7 @@ private:
                                 "` (`owning` or `ref_to_uninit`: M8)");
                 }
             }
+            // Part A2 lifts this for a pointer to a structure (a link, record 0070 item 1); every other pointer member keeps it
             for (const vir::StructMember& m : pointee.struct_type->members)
             {
                 if (m.type.is_ptr())
@@ -8349,32 +8513,104 @@ private:
             return fail(
                 "its parameter points to a type that is not a `bool`, an integer, an enumeration or a structure of those (M8)");
         }
-        // The body: exactly `return cerastes_owns_block(p);`
-        a_statement_ptr ret {nullptr};
-        for (a_statement_ptr s {body}; s != nullptr;)
+        // The guard, from the body when it is the one `return` statement of item 1 (step 2 reports a body that is not)
+        sig.param = pvars[0];
         {
-            if (s->kind == stmk_block)
+            std::string why;
+            if (a_statement_ptr ret {predicate_return(body, &why)})
             {
-                a_statement_ptr only {s->variant.block.statements};
-                if (only != nullptr && only->next == nullptr)
-                {
-                    s = only;
-                    continue;
-                }
-                return fail(
-                    "its body is not exactly one `return` statement (a declaration, a `static_assert` or a second statement: M8)");
+                sig.nullable = split_guard(peel_value(ret->expr), sig.param).nullable;
             }
-            if (s->kind == stmk_return)
-            {
-                ret = s;
-            }
-            break;
         }
-        if (ret == nullptr || ret->expr == nullptr || ret->variant.return_dynamic_init != nullptr)
+        // The VIR shell (`Function::predicate`): one pointer parameter, and as its `requires` the block atom on it (record 0069 item 2).  Its body's other data
+        // (`pbody`) is filled by step 2, once the body has been read.
+        const a_source_position decl {r->source_corresp.decl_position};
+        const SrcLoc l {loc_of(decl)};
+        SrcLoc end {l};
+        if (a_scope_ptr sp {body_scope(r)}; sp != nullptr && sp->assoc_block != nullptr &&
+                                            sp->assoc_block->kind == stmk_block &&
+                                            sp->assoc_block->variant.block.extra_info != nullptr)
         {
-            return fail("its body is not exactly one `return` statement (a `static_assert` or another statement: M8)");
+            end = loc_of(sp->assoc_block->variant.block.extra_info->final_position);
         }
-        an_expr_node_ptr e {peel_value(ret->expr)};
+        vir::Function* f {prog_.add_function(rname(r), signature_vtype(return_type(r)).t, l, end)};
+        f->predicate = true;
+        a_param_type_ptr p {x->param_type_list};
+        const VType ppt {signature_vtype(p->type, true, p->qualifiers, true)};
+        const int k {f->add_param(p->name != nullptr ? p->name : "", ppt.t, l)};
+        f->params[static_cast<size_t>(k)].c_type_name = ppt.name;
+        const_cast<vir::Var*>(f->param_var(k))->c_type_name = ppt.name;
+        const Expr* formal {b_.formal(*f, k, l)};
+        b_.text(formal, f->params[static_cast<size_t>(k)].name);
+        const Expr* atom {b_.atom(vir::AtomKind::OwnsBlock, formal, -1, l)};
+        atom_pos_[atom] = decl;
+        f->requires_.push_back(vir::Clause {atom, l});
+        sig.f = f;
+        return true;
+    }
+
+    // Step 2.  The predicate's shape, or null after a report at the predicate (by step 1, by this step or by the graph check).  The body is read to its end and
+    // nothing in it is skipped: a form is accepted because it was recognised.  A1: exactly `return cerastes_owns_block(p);`; the guard, a link, a nested instance
+    // and a value clause are refused here as before (A2 and Part B lift them, each in this function).  Step 2 of a predicate calls step 1 of the predicates its
+    // body names and nothing else (no getter, no step 2 of another predicate): the nested instance's refusals and the graph's are `finish_predicates`'s.
+    const PredShape* predicate_shape(a_routine_ptr r)
+    {
+        const PredSig* sig {predicate_signature(r)};
+        if (sig == nullptr)
+        {
+            return nullptr;
+        }
+        if (auto it {pred_shape_.find(r)}; it != pred_shape_.end())
+        {
+            return it->second.ok ? &it->second : nullptr;
+        }
+        if (predicate_reentered(r, "step 2"))
+        {
+            return nullptr;
+        }
+        pred_stepping_.insert(r);
+        PredShape sh;
+        sh.ok = judge_shape(r, *sig, sh);
+        pred_stepping_.erase(r);
+        PredShape& entry {pred_shape_[r] = sh};
+        if (!sh.ok)
+        {
+            return nullptr;
+        }
+        // Record 0070 item 2: the body's data on the VIR function (A1: 0069's shape, `plain()`; A2 sets the guard and the nested instance, Part B the clauses)
+        sig->f->pbody = vir::PredicateBody {};
+        sig->f->pbody.nullable = sig->nullable;
+        return &entry;
+    }
+
+    bool judge_shape(a_routine_ptr r, const PredSig& sig, PredShape& sh)
+    {
+        auto fail = [&](const std::string& rule)
+        {
+            return predicate_refused(r, rule);
+        };
+        std::string why;
+        a_statement_ptr ret {predicate_return(verified_body(r), &why)};
+        if (ret == nullptr)
+        {
+            return fail(why);
+        }
+        const GuardSplit guard {split_guard(peel_value(ret->expr), sig.param)};
+        if (guard.nullable != sig.nullable)
+        {
+            // steps 1 and 2 read the guard with one function: a disagreement is a defect of the reader, never a rule
+            lib_internal_error(r->source_corresp.decl_position,
+                               "the guard of the predicate \"" + rname(r) + "\" was read twice, differently");
+            return false;
+        }
+        an_expr_node_ptr e {guard.rest};
+        if (sig.nullable)
+        {
+            // A2 builds the guard; until then it is refused as every condition is
+            return fail(
+                "its body is not exactly `return cerastes_owns_block(p);` (a value clause or a condition: M4.5f2)");
+        }
+        e = peel_value(e);
         if (e == nullptr || e->kind != enk_operation || e->variant.operation.kind != eok_call)
         {
             return fail(
@@ -8392,6 +8628,7 @@ private:
         }
         if (callee != nullptr && marked(callee, Annot::predicate))
         {
+            // A2: the nested instance `Q(p->m)` is read here (step 1 of `Q`, the link, the pointee), recorded in `sh.nested`
             return fail("its body names the predicate \"" + rname(callee) +
                         "\" (a nested or recursive instance: M4.5f2)");
         }
@@ -8400,11 +8637,88 @@ private:
             return fail(
                 "its body is a call that is not `cerastes_owns_block(p)` (a call of another function, or of `cerastes_owns_block` with other arguments: M8)");
         }
-        if (place_variable(peel_place(ops[1U])) != pvars[0] || peel_place(ops[1U])->kind != enk_variable)
+        if (place_variable(peel_place(ops[1U])) != sig.param || peel_place(ops[1U])->kind != enk_variable)
         {
             return fail("its block atom is not on its parameter (a block reached through a load or an offset: M8)");
         }
+        sh.nested = nullptr; // A1: the body is the block atom and nothing else
         return true;
+    }
+
+    // The predicate graph (record 0070 item 1; trap 7): an edge from a predicate to the one its body nests, so out-degree at most 1 and the walk of a chain.  A
+    // self-loop is the recursive predicate.  Every predicate on another cycle is refused at its own definition, once; then every predicate whose nested predicate
+    // was refused (by step 1, step 2 or this graph) is refused at its own definition too, until none changes.  Runs once, after every predicate has been shaped.
+    // A1: no body nests anything, so it refuses nothing; A2 reaches it.
+    void check_predicate_graph()
+    {
+        auto next_of = [&](a_routine_ptr r)
+        {
+            const auto it {pred_shape_.find(r)};
+            return it != pred_shape_.end() && it->second.ok ? it->second.nested : nullptr;
+        };
+        std::vector<a_routine_ptr> members;
+        for (a_routine_ptr r : pred_order_)
+        {
+            // r is on a cycle iff its chain comes back to r; one hop back is the self-loop, which is allowed
+            a_routine_ptr at {next_of(r)};
+            for (size_t hops {1U}; at != nullptr && hops <= pred_order_.size(); ++hops)
+            {
+                if (at == r)
+                {
+                    if (hops >= 2U)
+                    {
+                        members.push_back(r);
+                    }
+                    break;
+                }
+                at = next_of(at);
+            }
+        }
+        for (a_routine_ptr r : members)
+        {
+            pred_shape_[r].ok = false;
+        }
+        for (a_routine_ptr r : members)
+        {
+            predicate_refused(
+                r,
+                "its nested instance reaches the predicate again (mutual recursion among predicates: M8, record 0070 item 1)");
+        }
+        for (bool changed {true}; changed;)
+        {
+            changed = false;
+            for (a_routine_ptr r : pred_order_)
+            {
+                auto it {pred_shape_.find(r)};
+                if (it == pred_shape_.end() || !it->second.ok || it->second.nested == nullptr)
+                {
+                    continue;
+                }
+                const auto q {pred_shape_.find(it->second.nested)};
+                if (q != pred_shape_.end() && q->second.ok)
+                {
+                    continue;
+                }
+                it->second.ok = false;
+                changed = true;
+                predicate_refused(
+                    r, "its nested instance names the predicate \"" + rname(it->second.nested) +
+                           "\", which is not a read predicate (refused at its own definition: record 0070 item 1)");
+            }
+        }
+    }
+
+    // The end of the reading (the run function, after every body is encoded and before the cycle checks of `pure` functions): step 2 for every predicate that only
+    // step 1 met (a nested predicate no contract names), the graph, and step 3.  The loop runs to the end of a list that step 2 may lengthen.
+    void finish_predicates()
+    {
+        cx_ = Ctx(); // top level: a refusal is reported at the predicate itself
+        for (size_t i {0U}; i < pred_order_.size(); ++i)
+        {
+            predicate_shape(pred_order_[i]);
+        }
+        check_predicate_graph();
+        // step 3 (Part B): the value clauses of every predicate that survived, each needing the getters it names read
     }
 
     // ---- instances of a read predicate (record 0069 items 2, 4 and 6) -----------------------------------------------------------------------------
@@ -8468,44 +8782,15 @@ private:
         out.push_back(e);
     }
 
-    // The VIR function of a read predicate (`Function::predicate`): one pointer parameter, and as its `requires` the block atom on it (record 0069 item 2).  Null when
-    // the predicate cannot be read (reported once, by read_predicate).
-    std::map<a_routine_ptr, vir::Function*> predicate_fns_;
+    // The VIR function of a read predicate (`Function::predicate`) that steps 1 and 2 accepted, or null after a report at the predicate (the consumers' answer for
+    // "reported at the predicate": it is never null for any other reason, since no entry stands for a step that has not finished).
     vir::Function* predicate_function(a_routine_ptr r)
     {
-        if (auto it {predicate_fns_.find(r)}; it != predicate_fns_.end())
-        {
-            return it->second;
-        }
-        predicate_fns_[r] = nullptr;
-        if (!read_predicate(r))
+        if (predicate_shape(r) == nullptr)
         {
             return nullptr;
         }
-        a_routine_type_supplement_ptr x {routine_supplement(r)};
-        const a_source_position decl {r->source_corresp.decl_position};
-        const SrcLoc l {loc_of(decl)};
-        SrcLoc end {l};
-        if (a_scope_ptr sp {body_scope(r)}; sp != nullptr && sp->assoc_block != nullptr &&
-                                            sp->assoc_block->kind == stmk_block &&
-                                            sp->assoc_block->variant.block.extra_info != nullptr)
-        {
-            end = loc_of(sp->assoc_block->variant.block.extra_info->final_position);
-        }
-        vir::Function* f {prog_.add_function(rname(r), signature_vtype(return_type(r)).t, l, end)};
-        predicate_fns_[r] = f;
-        f->predicate = true;
-        a_param_type_ptr p {x->param_type_list};
-        const VType pt {signature_vtype(p->type, true, p->qualifiers, true)};
-        const int k {f->add_param(p->name != nullptr ? p->name : "", pt.t, l)};
-        f->params[static_cast<size_t>(k)].c_type_name = pt.name;
-        const_cast<vir::Var*>(f->param_var(k))->c_type_name = pt.name;
-        const Expr* formal {b_.formal(*f, k, l)};
-        b_.text(formal, f->params[static_cast<size_t>(k)].name);
-        const Expr* atom {b_.atom(vir::AtomKind::OwnsBlock, formal, -1, l)};
-        atom_pos_[atom] = decl;
-        f->requires_.push_back(vir::Clause {atom, l});
-        return f;
+        return pred_sig_.at(r).f;
     }
 
     // Whether the contract of the function being encoded has a marked pointer: a parameter marked `owning`, `ref_to_uninit`, `must_init` or `not_invalidating`, a
@@ -9118,11 +9403,13 @@ private:
         {
             return false;
         }
-        if (x->kind == Expr::Kind::Deref || x->kind == Expr::Kind::Atom)
+        if (x->kind == Expr::Kind::Deref || x->kind == Expr::Kind::Atom || x->kind == Expr::Kind::Instance)
         {
             return true;
         }
-        if (x->kind == Expr::Kind::Apply && x->callee != nullptr && contract_has_atom(*x->callee, false))
+        // an application of a callee that holds an atom or an instance (a getter reads through its instance: trap 4; `clause_has_atom` counts an instance)
+        if (x->kind == Expr::Kind::Apply && x->callee != nullptr &&
+            (vir::is_getter(*x->callee) || contract_has_atom(*x->callee, false)))
         {
             return true;
         }
@@ -9752,7 +10039,13 @@ private:
             }
             return base != nullptr && base->kind == Expr::Kind::Formal && base->index == root ? nullptr : x;
         }
-        if (x->kind == Expr::Kind::Apply && x->callee != nullptr && contract_has_atom(*x->callee, false))
+        if (x->kind == Expr::Kind::Instance)
+        {
+            return x; // an instance is no scalar leaf of the unfolded object
+        }
+        // an application of a function that reads through its atoms or instances: a getter's value applying a getter is Part A2's form (item 8), refused until then
+        if (x->kind == Expr::Kind::Apply && x->callee != nullptr &&
+            (vir::is_getter(*x->callee) || contract_has_atom(*x->callee, false)))
         {
             return x;
         }
@@ -24562,6 +24855,12 @@ private:
         {
             return true;
         }
+        if (x->kind == Expr::Kind::Instance)
+        {
+            // An instance holds the permissions of its predicate's body (an atom, and from A2 a nested instance), never a range: counted as an atom here, so that a
+            // callee that holds one is read as one that reads memory (a getter: trap 4), instead of as one that reads none.
+            return !ranges_only;
+        }
         for (const Expr* y : {x->a, x->b, x->c})
         {
             if (clause_has_atom(y, ranges_only))
@@ -33373,9 +33672,12 @@ void Encoder::run(const IlEntities& ents)
         encode_body(r);
     }
     add_static_local_atoms(); // decision 0041 item 12: before any contract is read to classify calls or loops
+    // record 0070 item 1: steps 2 and 3 of every predicate step 1 met, and the graph; before the cycle checks of `pure` functions
+    finish_predicates();
     require_measures_in_cycles();
     check_pure_cycles(); // record 0062 item 10
     check_block_static_assertions(ents);
+    check_dropped_clauses();
 }
 
 // Decision 0025 item 5 (amends 0024 item 2): once nothing has been rejected, every static assertion of a verified file that a function

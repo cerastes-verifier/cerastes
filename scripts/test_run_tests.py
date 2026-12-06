@@ -16898,11 +16898,24 @@ class RealDriverTests(unittest.TestCase):
                               ("weaken_invariant", "loop.cpp"), ("constant_without_expr", "one.cpp"),
                               ("constant_without_expr", "loop.cpp"),
                               ("perturb_folded", "named.cpp"), ("perturb_folded", "cases.cpp"),
-                              ("perturb_folded", "enums.cpp")):
+                              ("perturb_folded", "enums.cpp"),
+                              ("drop_contract_clause", "one.cpp"), ("drop_contract_clause", "loop.cpp")):
             with self.subTest(hook, program=program):
                 run = self.run_driver("verify", program, f"--cerastes_verify_selftest={hook}")
                 self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
                 self.assertIn("cerastes: error: ", run.stderr)
+
+    def test_the_dropped_contract_clause_is_an_internal_inconsistency_exit_3(self):
+        # record 0070 item 1, trap 6 (record 0011 item 13): `drop_contract_clause` makes the encoder lose one
+        # clause without reporting it; the end of the run fails closed, a tool failure and never "verified".
+        # The twin is the same program without the hook, which verifies
+        twin = self.run_driver("verify", "one.cpp")
+        self.assertEqual((twin.returncode, twin.stderr), (0, ""), twin.stdout)
+        run = self.run_driver("verify", "one.cpp", "--cerastes_verify_selftest=drop_contract_clause")
+        self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
+        self.assertEqual(run.stdout, "")
+        self.assertIn("a contract clause was dropped and nothing was reported", run.stderr)
+        self.assertIn("cerastes: error: internal inconsistency in the encoder", run.stderr)
 
     def test_the_weakened_invariant_is_reported_with_its_line(self):
         run = self.run_driver("verify", "loop.cpp", "--cerastes_verify_selftest=weaken_invariant")

@@ -1890,7 +1890,9 @@ case label's `folded` moved to a neighbouring value, so the prologue's internal 
 `abort`, `internal_error`, `perturb_fixed_order` (lowering's call order perturbed, so its fail-closed check reports an
 internal error: exit 3, 0022 item 12), `drop_block_static_assertion` (block-scope static assertions ignored by the
 encoder, so the cross-check of each encoded body's region rejects them: exit 2, 0025 item 5), `force_base_sets` (every
-full expression takes step 2 of 0026, today's sets: the Viper of the previous version, and its false alarms). The VIR
+full expression takes step 2 of 0026, today's sets: the Viper of the previous version, and its false alarms),
+`drop_contract_clause` (every contract clause comes back from the encoder without a node and without a report, so the
+end of the run reports an internal error: exit 3, 0022 item 12, record 0070 item 1's trap 6). The VIR
 self-test has its own lowering hooks, among them `perturb_write_slot` (0025 item 2) and `force_base_sets`.
 
 **Values the front end computes (decision 0024).** *Static assertions:* file-, namespace-, `extern "C"`- and

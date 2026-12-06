@@ -115,7 +115,8 @@ bool is_hook(const std::string& h)
 {
     if (h == "library_fixture" || h == "drop_assert" || h == "weaken_invariant" || h == "constant_without_expr" ||
         h == "perturb_folded" || h == "perturb_fixed_order" || h == "force_base_sets" ||
-        h == "drop_block_static_assertion" || h == "silicon_timeout" || h == "abort" || h == "internal_error")
+        h == "drop_block_static_assertion" || h == "drop_contract_clause" || h == "silicon_timeout" || h == "abort" ||
+        h == "internal_error")
     {
         return true;
     }

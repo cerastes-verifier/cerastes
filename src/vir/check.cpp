@@ -311,6 +311,7 @@ public:
             function(f);
         }
         application_graph();
+        predicate_cycle_rule();
         for (const Function& f : prog_.functions())
         {
             if (f.predicate && named_predicates_.count(&f) == 0U)
@@ -1297,6 +1298,94 @@ private:
         }
     }
 
+    // Record 0070 items 1 and 2 (M4.5f2, step A1): the data of a predicate's body beside its block atom (`Function::pbody`).  Positive identification: step A1 accepts exactly 0069's shape (`plain`);
+    // a guard, a nested instance and a value clause are refused until the step that builds them (A2, Part B).  The structural rules of the nested instance are stated here now, so that A2 lifts
+    // only the refusal: the callee is a read predicate of the program (the predicate itself, a self-loop, included), the link is a member of the parameter's pointee structure that points to the
+    // callee's pointee structure, and a value clause needs the nested instance it reads.  The cycle rule is `predicate_cycle_rule`.
+    void predicate_body_rules(const Function& f)
+    {
+        const std::string who {"the predicate '" + f.c_name + "'"};
+        const PredicateBody& b {f.pbody};
+        if (b.nullable)
+        {
+            err(f.loc, who + " has the guard `p == NULL || (...)` (record 0070 item 1; built by step A2)");
+        }
+        if (b.has_nested())
+        {
+            const SrcLoc at {b.nested.loc.known() ? b.nested.loc : f.loc};
+            const Function& q {*b.nested.callee};
+            bool structural {true};
+            if (functions_.count(&q) == 0U || !q.predicate)
+            {
+                err(at, who + " nests an instance of '" + q.c_name +
+                            "', which is not a read predicate of the program (record 0070 item 1)");
+                structural = false;
+            }
+            const Type* pointee {f.params.size() == 1U && f.params[0U].type.is_ptr() ? f.params[0U].type.pointee
+                                                                                     : nullptr};
+            const Type* link {nullptr};
+            if (pointee != nullptr && pointee->is_struct() && pointee->struct_type != nullptr && b.nested.member >= 0 &&
+                static_cast<size_t>(b.nested.member) < pointee->struct_type->members.size())
+            {
+                link = &pointee->struct_type->members[static_cast<size_t>(b.nested.member)].type;
+            }
+            if (link == nullptr || !link->is_ptr() || link->pointee == nullptr)
+            {
+                err(at,
+                    who +
+                        " nests an instance over a member that is not a pointer (record 0070 item 1: the link `p->m` is a member of the parameter's structure)");
+                structural = false;
+            }
+            else if (structural &&
+                     (q.params.size() != 1U || !q.params[0U].type.is_ptr() || q.params[0U].type.pointee == nullptr ||
+                      !(*link->pointee == *q.params[0U].type.pointee)))
+            {
+                err(at, who + " nests an instance of '" + q.c_name +
+                            "' over a link that does not point to the structure '" + q.c_name +
+                            "' is about (record 0070 item 1)");
+            }
+            err(at, who + " nests an instance of '" + q.c_name + "' (record 0070 item 1; built by step A2)");
+        }
+        if (!b.clauses.empty())
+        {
+            if (!b.has_nested())
+            {
+                err(f.loc, who + " has a value clause but no nested instance to read (record 0070 item 1)");
+            }
+            err(b.clauses[0U].loc.known() ? b.clauses[0U].loc : f.loc,
+                who + " has a value clause (record 0070 item 1; built by Part B)");
+        }
+    }
+
+    // Record 0070 item 1 (M4.5f2): the predicate graph has an edge per nested instance and no cycle but a self-loop.  Each predicate on another cycle is refused at its own definition, once, and so
+    // is a predicate whose nested instance is a refused predicate (the encoder's reader states the same rule: mutual recursion among predicates is M8).  Stated in step A1, where no nested instance
+    // is accepted yet (every nested instance is refused by `predicate_body_rules`); it applies from step A2.
+    void predicate_cycle_rule()
+    {
+        std::set<const Function*> refused;
+        for (const Function* m : predicate_cycle_members(prog_))
+        {
+            refused.insert(m);
+            err(m->loc,
+                "the predicate '" + m->c_name +
+                    "' is part of a cycle of predicates that is not a self-loop (record 0070 item 1: mutual recursion among predicates is M8)");
+        }
+        for (bool grew {true}; grew;)
+        {
+            grew = false;
+            for (const Function& f : prog_.functions())
+            {
+                const Function* q {f.pbody.nested.callee};
+                if (f.predicate && q != nullptr && q != &f && refused.count(q) != 0U && refused.insert(&f).second)
+                {
+                    grew = true;
+                    err(f.loc, "the predicate '" + f.c_name + "' nests an instance of the refused predicate '" +
+                                   q->c_name + "' (record 0070 item 1)");
+                }
+            }
+        }
+    }
+
     // Record 0069 items 4 and 6 (audit A1, should-fix 2 and 3): the one test of a pointer variable that a `fold`, an `unfold` or a call of an instance holder may name: not address-taken, not
     // owning, not `ref_to_uninit`, not a compound literal, and, for a parameter's copy, a parameter that carries no marker, is not `restrict` or `not_invalidating`, and is no `owning`
     // parameter (its trace is the implicit `owns` atom on its Formal: a parameter copy never has `Var::owning`)
@@ -1635,11 +1724,14 @@ private:
     // marker or `owning` on the parameters, the result or the function
     void instance_rules(const Function& f)
     {
-        if (!holds_instance(f))
+        if (f.predicate)
         {
+            // trap 11 (record 0070 item 2): the same-pointer rules below are the contract's; a predicate's contract holds no instance (`predicate_rules`: its one clause is the block atom) and its body's
+            // pointers are `p` and `p->m` of ONE object `p` points to, which are one block only in a state that no fold can reach (the body would hold the block twice: infeasible, so the fold fails).
+            // The body's own rules are `predicate_body_rules` and `predicate_cycle_rule`.
             return;
         }
-        if (f.predicate)
+        if (!holds_instance(f))
         {
             return;
         }
@@ -1909,6 +2001,7 @@ private:
         else if (f.predicate)
         {
             predicate_rules(f);
+            predicate_body_rules(f);
         }
         else if (f.body == nullptr && f.trusted_reason.empty())
         {

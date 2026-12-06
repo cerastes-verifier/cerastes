@@ -2342,6 +2342,8 @@ std::vector<AtomSite> contract_block_atoms(const Function& f)
 
 namespace {
 // The instances of one clause that stand where record 0069 item 4 admits them: the clause itself or an operand of a top-level `&&` chain.
+// Record 0070 (trap 5): an instance under a guard or a `||` is still not listed (check_program refuses it).  The NESTED instance of a predicate's body is never an `Expr` (it is
+// `Function::pbody.nested`, one record of data), so no enumeration of expressions can miss it; every consumer of it reads the data and says so (lower.cpp `predicate_shape_built`).
 void collect_instances(const Expr* e, bool in_ensures, int clause, std::vector<InstanceSite>& out)
 {
     if (e == nullptr)
@@ -2423,6 +2425,56 @@ bool holds_instance(const Function& f)
 bool is_getter(const Function& f)
 {
     return f.pure && holds_instance(f);
+}
+
+const Expr* predicate_block_atom(const Function& f)
+{
+    if (!f.predicate || f.requires_.size() != 1U || f.requires_[0U].expr == nullptr)
+    {
+        return nullptr;
+    }
+    const Expr& a {*f.requires_[0U].expr};
+    if (a.kind != Expr::Kind::Atom || a.atom != AtomKind::OwnsBlock || a.vlibc_block || a.implicit_atom ||
+        a.b != nullptr || a.a == nullptr || a.a->kind != Expr::Kind::Formal || a.a->index != 0)
+    {
+        return nullptr;
+    }
+    return &a;
+}
+
+Type predicate_block_pointer(const Function& f)
+{
+    const Expr* a {predicate_block_atom(f)};
+    return a != nullptr ? a->a->type : Type::void_type();
+}
+
+std::vector<const Function*> predicate_cycle_members(const Program& p)
+{
+    // out-degree at most 1: a predicate is on a cycle iff walking its chain returns to it; a self-loop is not a cycle of the rule
+    std::vector<const Function*> out;
+    for (const Function& f : p.functions())
+    {
+        if (!f.predicate || f.pbody.nested.callee == nullptr || f.pbody.nested.callee == &f)
+        {
+            continue;
+        }
+        const Function* at {f.pbody.nested.callee};
+        bool on_cycle {false};
+        for (size_t steps {0U}; at != nullptr && at->predicate && steps <= p.functions().size(); ++steps)
+        {
+            if (at == &f)
+            {
+                on_cycle = true;
+                break;
+            }
+            at = at->pbody.nested.callee;
+        }
+        if (on_cycle)
+        {
+            out.push_back(&f);
+        }
+    }
+    return out;
 }
 
 void collect_quantified_formals(const Expr* e, std::set<int>& out)

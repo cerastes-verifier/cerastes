@@ -978,6 +978,49 @@ struct Param
     bool not_invalidating {false};
 };
 
+// Record 0070 items 1 to 3 (M4.5f2): the body of a read predicate as data (never derived from the parameter's type: trap 1).  The body's block atom stays the predicate's
+// one `requires_` clause (record 0069 item 2); this holds the rest: the guard, the nested instance and the value clauses.  `plain()` is 0069's shape.  The invariants (check.cpp
+// `predicate_rules` states and checks each) are in build/m4.5f2/s1/vir-predicate-body.md; Part A1 builds none of the other shapes (check.cpp refuses them, and every lowering site
+// that a not-yet-built body would reach is an internal error naming the step that builds it).
+struct PredicateBody
+{
+    // the guard `p == NULL || (...)` (item 1): the predicate is NULLABLE; its body holds nothing for `p == NULL`
+    bool nullable {false};
+    // at most one nested instance `Q(p->m)` (item 1); `callee == nullptr`: none
+    struct Nested
+    {
+        const Function* callee {
+            nullptr}; // Q: a read predicate of the program, `*this` predicate itself (a self-loop) included; it may stand LATER in `Program::functions()`
+        int member {
+            -1}; // the link `m`: the index of a member of the structure the parameter points to, of pointer type to Q's parameter's structure
+        std::string member_name; // for messages
+        SrcLoc loc;              // the nested call in the body
+        std::string text;        // its spelling (`nodes(n->next)`) for the rows of a `fold`
+    };
+    Nested nested;
+    // the value clauses, in source order (item 1; Part B: EMPTY in Part A): `lhs op rhs`, each operand an integer constant or an `Apply` of a getter of `nested.callee` to the link read
+    // `Deref(MemberAddr(Formal 0, nested.member))`, C's conversions already applied
+    struct ValueClause
+    {
+        BinaryOp op {BinaryOp::Lt};
+        const Expr* lhs {nullptr};
+        const Expr* rhs {nullptr};
+        SrcLoc loc;       // the clause (the note of its `fold` row)
+        std::string text; // its spelling (`nodes_count(n->next) < INT_MAX`)
+    };
+    std::vector<ValueClause> clauses;
+
+    bool has_nested() const
+    {
+        return nested.callee != nullptr;
+    }
+    // 0069's shape: not nullable, no nested instance, no value clause
+    bool plain() const
+    {
+        return !nullable && nested.callee == nullptr && clauses.empty();
+    }
+};
+
 struct Function
 {
     int id {0};         // unique within the Program
@@ -1007,6 +1050,9 @@ struct Function
     // no `ensures_`, `decreases_`, `body`, `pure_body` or `trusted_reason`.  Neither verified, trusted nor `pure`: a third kind of function (every site that tells
     // the first two apart has a branch for it).  Instances of it are `Expr::Kind::Instance`.
     bool predicate {false};
+    // Record 0070 item 2 (M4.5f2): the rest of a read predicate's body beside its block atom (the `requires_` clause): the guard, the nested instance, the value clauses.  Defaults: 0069's shape
+    // (`pbody.plain()`).  Meaningful only when `predicate`.
+    PredicateBody pbody;
     // Record 0069 item 9 (M4.5f1 Part B): a getter the encoder synthesized for the direct form `cerastes_unfolding(P(a), E)` of a contract; its Viper function is `pg_unf__<id>` (a named getter
     // is `pg_<name>__<id>`: `is_getter`), `c_name` stays the spelling used in messages.  Only on a `pure` function whose `requires` holds an instance.
     bool direct_form {false};
@@ -1279,6 +1325,14 @@ bool holds_instance(const Function& f);
 // Record 0069 item 8 (M4.5f1 Part B): a GETTER is a `pure` function whose contract holds an instance (the encoder builds it: the `requires` are instances over distinct pointer parameters, the
 // `pure_body` an `Expr::Kind::Unfolding`).  Its Viper function is `pg_<name>__<id>` (`pg_unf__<id>` when `direct_form`), not `pf_...`.
 bool is_getter(const Function& f);
+// Record 0070 item 2 (M4.5f2): the block atom of a read predicate's body, its one `requires_` clause: an `OwnsBlock` atom (no guard, not implicit, not a `vlibc` block) on `Formal` 0; null when the
+// predicate's clauses are not that.  Every consumer takes the block the predicate stands for from it (`predicate_block_pointer`), never from the parameter's type.
+const Expr* predicate_block_atom(const Function& f);
+// The pointer type of the predicate's block atom (`Formal 0`'s type): the block that a `fold` writes and an `unfold` gives back.  A void pointer when `predicate_block_atom` is null.
+Type predicate_block_pointer(const Function& f);
+// The read predicates of `p` that lie on a cycle of the predicate graph (an edge from each predicate to its `pbody.nested.callee`) that is not a self-loop, in `Program::functions()` order
+// (record 0070 item 1: no cycle but a self-loop; each member is refused at its own definition).
+std::vector<const Function*> predicate_cycle_members(const Program& p);
 // Record 0065 item 10 (question 543, audit round C-e finding S1): the application of a `pure` function `g` to `args` that the checker refuses and the lowering backstops with the same test.  It is an
 // argument that is a pointer-typed element address (an `ElemAddr`: `p + c`, `&p[c]`, `a + c`, `&a[c]`, a matrix row's decay) when a `cerastes_forall` occurs anywhere in a `requires` or an `ensures`
 // of `g` AND either (i) the argument is for a parameter that an atom (a `requires` atom whose base is the formal) or a quantified clause of `g` (a pointer formal among the trailing arguments of a

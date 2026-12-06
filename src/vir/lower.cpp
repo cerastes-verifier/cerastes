@@ -9520,14 +9520,76 @@ private:
         return i.callee->c_name + "(" + (arg_text.empty() ? std::string("a pointer") : arg_text) + ")";
     }
 
+    // ---- record 0070 (M4.5f2), step A1: the sites that were written for 0069's predicate (a body that is one block atom of the parameter's pointee, an instance that is never null) ----
+
+    // How a predicate's body differs from 0069's shape, for a message ("" for `plain()`)
+    static std::string predicate_shape_text(const Function& pred)
+    {
+        std::string r;
+        const auto add = [&](const char* what)
+        {
+            r += (r.empty() ? "" : ", ") + std::string(what);
+        };
+        if (pred.pbody.nullable)
+        {
+            add("is guarded (`p == NULL || ...`)");
+        }
+        if (pred.pbody.has_nested())
+        {
+            add("nests an instance");
+        }
+        if (!pred.pbody.clauses.empty())
+        {
+            add("holds a value clause");
+        }
+        return r;
+    }
+    // A site of the lowering that has a rule for 0069's predicate only: a predicate of another shape (the guard, a nested instance, a value clause) is an internal error naming the step of
+    // record 0070 that gives the site its rule.  `site` says what was being lowered, `step` is "step A2" ... "Part B".  False after reporting.
+    bool predicate_shape_built(const Function& pred, const SrcLoc& at, const std::string& site, const char* step)
+    {
+        if (pred.pbody.plain())
+        {
+            return true;
+        }
+        internal_error(at, site + " over the predicate '" + pred.c_name + "', whose body " +
+                               predicate_shape_text(pred) + " (record 0070, " + step + " gives this site its rule)");
+        return false;
+    }
+    // The same for a site that depends on the instance's nullability only (the unit and the rows of an instance in a contract, an invariant, a call or a return: trap 2): a nullable
+    // predicate's instance may be NULL, which the unit written for a non-null one would hold twice (`acc(lvloc(block_of(null)).lv)`), an infeasible state.  Never an unguarded `acc`.
+    bool instance_nullability_built(const Function& pred, const SrcLoc& at, const std::string& site)
+    {
+        if (!pred.pbody.nullable)
+        {
+            return true;
+        }
+        internal_error(
+            at,
+            site + " over the nullable predicate '" + pred.c_name +
+                "', whose instance may be null (record 0070, step A3 gives this site its rule: the unit with the liveness guarded by `a != null ==>`, never an unguarded `acc`)");
+        return false;
+    }
+
     // The Viper predicate of a read predicate (item 3): the block atom's lines as a method's `requires` writes them (unmarked, `Plain`), over the parameter `p`, WITHOUT the
-    // liveness cell
+    // liveness cell.  Driven by the predicate's data (record 0070 item 2): the block is the one its block atom names, and a body that is not 0069's (a guard, a nested instance, a value
+    // clause) is an internal error until step A2 writes its lines
     void predicate_decl(const Function& f)
     {
+        if (predicate_block_atom(f) == nullptr)
+        {
+            internal_error(f.loc,
+                           "the predicate '" + f.c_name + "' has no block atom as its body (record 0069 item 2)");
+            return;
+        }
+        if (!predicate_shape_built(f, f.loc, "the Viper predicate", "step A2"))
+        {
+            return;
+        }
         low::LPredicate d;
         d.name = method_name(f);
         d.comment = "C/C++ predicate `" + f.c_name + "`";
-        const Type& pt {f.params[0U].type};
+        const Type pt {predicate_block_pointer(f)};
         d.body = block_conj(low::var("p"), pt, "p", BlockMode::Plain, nullptr, false, nullptr, false, false);
         out_.predicates.push_back(std::move(d));
     }
@@ -9541,6 +9603,16 @@ private:
             internal_error(
                 e.loc,
                 "an instance of a read predicate reached an expression lowering of a position that refuses it (record 0069 item 4)");
+            return {low::bool_lit(true), {}};
+        }
+        if (e.callee == nullptr)
+        {
+            internal_error(e.loc, "an instance without a predicate reached lowering (record 0069 item 2)");
+            return {low::bool_lit(true), {}};
+        }
+        // trap 2 (record 0070 item 3): a nullable callee's unit is not `a != null && ...`; until step A3 it is an internal error in every mode
+        if (!instance_nullability_built(*e.callee, e.loc, "an instance in a contract"))
+        {
             return {low::bool_lit(true), {}};
         }
         if (cmode_ == CMode::Call || cmode_ == CMode::Ret)
@@ -9647,6 +9719,12 @@ private:
             {
                 continue;
             }
+            // trap 2 and trap 5: the rows of a call (held, non-null, live, pairwise distinct) are written for an instance that is never null; a nullable callee's wait for step A3
+            if (!instance_nullability_built(*site.instance->callee, e.loc,
+                                            "the rows of a call (held, non-null, liveness)"))
+            {
+                return;
+            }
             const size_t k {static_cast<size_t>(site.instance->a->index)};
             if (k >= cenv.formals.size() || cenv.formals[k] == nullptr || k >= e.args.size())
             {
@@ -9694,6 +9772,12 @@ private:
             if (!site.in_ensures || site.instance->a == nullptr)
             {
                 continue;
+            }
+            // trap 2 and trap 5: the rows at a return, as at a call
+            if (!instance_nullability_built(*site.instance->callee, at,
+                                            "the rows of a return (held, non-null, liveness)"))
+            {
+                return;
             }
             E ptr;
             if (site.instance->a->kind == Expr::Kind::Result)
@@ -9775,6 +9859,13 @@ private:
                 {
                     continue;
                 }
+                // record 0070 item 8 (Part B): a getter over a guarded or recursive predicate has no framing row yet
+                if (!predicate_shape_built(
+                        *site.instance->callee, app->loc,
+                        "the framing row of an application of the getter '" + app->callee->c_name + "'", "Part B"))
+                {
+                    continue;
+                }
                 const size_t k {static_cast<size_t>(site.instance->a->index)};
                 if (k >= app->args.size() || app->args[k] == nullptr ||
                     (app->args[k]->kind != Expr::Kind::Formal && app->args[k]->kind != Expr::Kind::Result))
@@ -9800,6 +9891,12 @@ private:
     {
         const Expr& inst {*s.expr};
         const bool fold {s.kind == Stmt::Kind::Fold};
+        // Record 0070 items 2 and 6 (trap 1 and trap 10): the rows come from the predicate's data, never from the argument's type.  A body that is not 0069's (the guard's `a != null ==>`,
+        // the nested instance's held, non-null and liveness rows, the value clauses' `fold` rows) has its rows from step A4; until then an internal error
+        if (!predicate_shape_built(*inst.callee, s.loc, fold ? "a `fold`" : "an `unfold`", "step A4"))
+        {
+            return;
+        }
         const LV a {full_expr(*inst.a, out, false)};
         const std::string text {instance_text(inst, inst.a->c_text)};
         if (!fold)
@@ -9811,7 +9908,7 @@ private:
         else
         {
             block_rows(
-                a.e, inst.a->type, inst.a->c_text, BlockMode::Plain, false,
+                a.e, predicate_block_pointer(*inst.callee), inst.a->c_text, BlockMode::Plain, false,
                 [&](const char* category, E cond, const std::string& message)
                 {
                     emit_assert(out, std::move(cond), meta(category, s.loc, message));
@@ -21137,6 +21234,11 @@ private:
             {
                 continue;
             }
+            // record 0070 item 7 (trap 5): the leak rows over a predicate whose instance may be null or that nests another are step A3's; the rows below are 0069's
+            if (!predicate_shape_built(pf, at, "the leak row of a function end or a loop's back edge", "step A3"))
+            {
+                continue;
+            }
             E exemption {low::bool_lit(false)};
             if (env != nullptr)
             {
@@ -27600,7 +27702,9 @@ private:
             {
                 if (site.in_ensures)
                 {
-                    return true; // record 0069 item 7 (traps, section 1): a callee whose `ensures` holds an instance hands the caller a block no token row of the loop sees
+                    // record 0069 item 7 (traps, section 1): a callee whose `ensures` holds an instance hands the caller a block no token row of the loop sees.  Record 0070 (trap 5, reviewed
+                    // in step A1): for a nullable callee the instance may be null and hand over nothing; `true` is then the sound over-approximation (a leak row more), so the branch stands
+                    return true;
                 }
             }
             for (const AtomSite& b : blocks_of(*c).sites)
@@ -30702,6 +30806,13 @@ private:
                 {
                     continue;
                 }
+                // trap 3 (record 0070 item 8): the guard of an application over a guarded or recursive predicate is the body's guard, never `instance_in_view`'s (false there: the Viper function would
+                // be silently 0); Part B writes it
+                if (!predicate_shape_built(*site.instance->callee, app->loc,
+                                           "the guard of an application of the getter '" + g.c_name + "'", "Part B"))
+                {
+                    continue;
+                }
                 ApplyConj c;
                 c.kind = ApplyConj::Kind::InstFrame;
                 c.arg = static_cast<size_t>(site.instance->a->index);
@@ -31434,6 +31545,18 @@ private:
         lf.name = fn_.method;
         lf.comment = is_getter(f) ? "C/C++ function `" + f.c_name + "` (a getter, record 0069)"
                                   : "C/C++ function `" + f.c_name + "` (a `pure` function, record 0062)";
+        if (is_getter(f))
+        {
+            // record 0070 item 8 (trap 3): a getter's body is read under the predicate's body; the unfolding of a guarded or recursive predicate is Part B's
+            for (const InstanceSite& site : contract_instances(f))
+            {
+                if (!predicate_shape_built(*site.instance->callee, f.loc,
+                                           "the Viper function of the getter '" + f.c_name + "'", "Part B"))
+                {
+                    return;
+                }
+            }
+        }
         if (f.ret.is_int() && f.ret.int_type != nullptr && !f.ret.int_type->is_enum)
         {
             const dec::Range r {dec::range_of(*f.ret.int_type)};
@@ -32683,9 +32806,15 @@ private:
                     continue;
                 }
                 const Function& pred {*site.instance->callee};
-                m.requires_.push_back(clause_checks(
-                    block_pure(env.formals[static_cast<size_t>(site.instance->a->index)], pred.params[0U].type), f.loc,
-                    false, what));
+                // record 0070 items 2 and 8 (trap 1): the lines assumed come from the predicate's data, under its guard when it has one; a body that is not 0069's is Part B's
+                if (!predicate_shape_built(pred, f.loc, "the `__wf` method of the getter '" + f.c_name + "'", "Part B"))
+                {
+                    continue;
+                }
+                m.requires_.push_back(
+                    clause_checks(block_pure(env.formals[static_cast<size_t>(site.instance->a->index)],
+                                             predicate_block_pointer(pred)),
+                                  f.loc, false, what));
             }
         }
         out_.methods.push_back(std::move(m));
