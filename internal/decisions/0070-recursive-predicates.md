@@ -1,0 +1,235 @@
+# 0070 — Recursive predicates (M4.5f2)
+
+- **Status:** **proposed** (filed 2026-12-06, M4.5f2 session 1, before code: invariant 6), written from the plan's §2
+  (`.claude/plans/m4-5f2-recursive-predicates.md`, approved by the owner on 2026-12-06); to be revised only by P88's
+  and S57's decision tables (the plan's §2; `internal/il-inventory.md`, chapter M4.5f2; fixtures
+  `tests/viper-smoke/memory/s57_*.vpr`) and by the audits (AR, A1, A, AL; B, BL; C; D, DL; E; F). From its filing on,
+  this record wins over the plan. Owner decisions (`internal/questions.md`, the block "The planning of M4.5f2"):
+  - **549** "Follow recommendation": the `-D` route of `cerastes_old_value`'s `typeof` is a listed limit (M8).
+  - **550** "Bound in the predicate": a list's length is a recursive getter of type `int`, whose `1 + …` cerastes
+    checks for overflow; the bound is a **value clause** of the predicate (`nodes_count(n->next) < INT_MAX`), checked
+    at a `fold` under a new error category `fold`. Value clauses are built in this narrowest form only.
+  - **551** "both explicit or implied": a getter that applies itself may carry `CERASTES_DECREASES(P(p))` or no
+    measure.
+  - **552 and 554**: recursive `owning` fields are their own flat row, M4.5f4, right after this one; this record builds
+    nothing for them and the form stays rejected, its message naming M4.5f4.
+  - **553** "One row": the row has four sessions (the plan's Context).
+  - Settled by the planner with the advisor, for the owner's review: `sum.c`'s accumulator and result are `long long`;
+    a parameter named like its predicate is renamed (it hides the predicate inside the contract: EDG error #109 in C
+    and in C++, P88 (f)); an argument
+    that is not a variable goes through a local; a getter in a `check`, an atom beside an instance, two nested
+    instances and fact (ii) for getters have no consumer (M8); a loop whose invariant holds an instance refuses every
+    other carrier of heap memory (item 11).
+- **Amends** 0069 items 1 to 8, 10 and 12; 0062 items 1, 3, 6 to 11; 0013 items 1 and 4; 0038 items 3, 5 and 6; 0039
+  item 8; 0047 items 7 and 10; 0011 item 10; 0055 item 2 (its home); 0067 item 15 (a).
+
+## Context
+
+Record 0069 gave a predicate its narrowest meaning: one pointer parameter, a body that is exactly
+`cerastes_owns_block(p)`, an instance that is never null, a getter that applies nothing, and no predicate in or beside
+a loop. A linked list needs more, and it is M4's acceptance (push, pop and length over a recursive predicate) and the
+consumer of VeriFast's `tutorial_solutions/stack.c`, `sum.c` and `popn.c`. This record admits, each in the narrowest
+form those programs need: a predicate body with the null guard `p == NULL || (…)`, a block atom on a structure whose
+pointer members point to structures, one nested instance (recursive or of another predicate), and value clauses
+comparing constants with getter applications over the nested instance; an instance whose pointer may be null; a getter
+that applies a getter to the nested instance, with its `ensures` and its measure written or implied; `fold` and
+`unfold` in functions that hold loops and inside loops; an instance, a getter application and `cerastes_old_value` in a
+loop invariant; a getter application as a measure; and the error category `fold`. Everything else a recursive
+predicate could hold is rejected at its C line with a home (below, "Not built"). Facts: P88 (the IL of the new forms)
+and S57 (Silicon on this record's Viper, the loops' included), in `internal/il-inventory.md`, chapter M4.5f2; the table
+at the end maps each outcome to the branch it took. The owner's reference (DiVincenzo 2023, Gradual C0 on Viper and
+Silicon) agrees with this design where they meet: written `fold` and `unfold`, a guarded list predicate, an instance
+over the walking pointer in a loop invariant.
+
+## Decision
+
+1. **A read predicate's body** (amends 0069 item 1). Its one parameter `p` points to a `bool`, an integer, an
+   enumeration, or a structure whose members are those or **pointers to a structure** (links). The body is `return
+   B;` or `return p == NULL || (B);` (**the guard**, in exactly this spelling, the one a guarded atom has today:
+   `tests/memory/framed_guarded.c`; the predicate is then **nullable**). `B` is `cerastes_owns_block(p)`, then at
+   most one **nested instance** `Q(p->m)` (`m` a link whose pointee is `Q`'s parameter's pointee; `Q` the predicate
+   itself or a read predicate whose body does not reach it), then **value clauses**, each `e1 op e2` with `op` a
+   comparison and each operand an integer constant or `g(p->m)`, `g` a getter whose `requires` is exactly one instance
+   of `Q` and `p->m` the nested instance's argument. A clause is lowered as a contract's comparison is, with C's
+   conversions (`u < -1` on an `unsigned` getter compares with the converted constant); it holds no operation that
+   has an obligation, so a predicate has no definition check. Every rule is positive identification: any other body
+   is tag `predicate` at the predicate, once, naming §1's home. **Reading** (traps 6 and 7): the signatures of every
+   read predicate and getter are read first, the bodies second; no placeholder is ever read as "already reported";
+   the predicate graph (an edge per nested instance) has no cycle but a self-loop (each predicate on another
+   cycle is refused at its own definition, once, and so is a predicate whose body nests a refused predicate), and `check.cpp` has the same rule.
+2. **VIR.** `Function::predicate` carries its body as data (nullable, the nested instance's callee and member path,
+   the value clauses); `predicate_decl`, `fold_stmt` and `pg_…__wf` are driven by it, never by the parameter's type
+   (trap 1). An instance's argument is a `Formal` or the result (contract), a local (`fold`, `unfold`, invariant), the
+   null constant (`fold`), or the body's own link (in a body; under an unfolding). `check.cpp` backstops every
+   position rule of items 1 to 12.
+3. **Viper.** **The unit of an instance `Q(a)`, wherever it stands** (a contract, a body, an invariant): for a
+   predicate that is not nullable `a != null && acc(Q(a), write) && acc(lvloc(block_of(a)).lv, write)` (0069 item
+   4's line); for a nullable one `acc(Q(a), write) && (a != null ==> acc(lvloc(block_of(a)).lv, write))` (never an
+   unguarded liveness `acc`: two null instances would hold one cell twice, an infeasible state: trap 2). The
+   predicate: 0069 item 3's lines (a link leaf as an ordinary block atom writes a pointer leaf:
+   `tests/memory/heap_block_then_load.c`), then the nested unit, then each value clause over `pg_…(leaf)`; all under
+   `p != null ==>` when nullable. A predicate of 0069's shape keeps its Viper byte for byte.
+4. **An instance in a contract** (amends 0069 item 4): the unit. Rows at a call and a return: held; non-null (not
+   for a nullable predicate); liveness (`a != null ==>` for a nullable one); `a != b` per pair, strict. `f__wf`: `a
+   != null` only when not nullable. The rest of item 4 stands (bodied functions only, no atom beside, one instance
+   per pointer per list, calls stand alone, arguments constants or variables).
+5. **Liveness** (amends 0069 item 5): the liveness cell of a block that an instance holds is beside that instance:
+   at top level, or inside the body that nests it. After an `unfold` the holder has the nested unit at top level,
+   so a null test, a copy and a `free` of the link find their liveness (0028 items 3a and 16).
+6. **`fold` and `unfold`** (amends 0069 item 6). The argument is a pointer variable as before; a `fold`'s may be a
+   null pointer constant (P88 (c); over a predicate that is not nullable, its block atom's null row, `permission`, fails). A function that folds may hold loops (item 11). **`fold P(a)`**, every row under
+   `a != null ==>` when `P` is nullable, in the body's order: the block atom's rows as 0069 item 6 writes them; for
+   the nested instance: held (`permission`: "folds `nodes(n)` without holding `nodes(n->next)`"), non-null when `Q`
+   is not nullable, its liveness; for each value clause one row, category **`fold`**: "folds `nodes(n)` while
+   `nodes_count(n->next) < INT_MAX` may not hold" (a note at the clause). Then `fold acc(P(a), write)`; Viper's
+   `fold.failed` stays `internal` and is never the only check (trap 10). `unfold`: as 0069.
+7. **Leaks** (0069 item 7 stands). A null instance held at a function's end is reported, as VeriFast reports it;
+   the ports unfold it. Every allocation is a top-level token or inside a top-level instance, since only a `fold`
+   moves a token inward.
+8. **Getters** (amends 0069 item 8; 0062 items 3, 6, 9 to 11).
+   - **`E`** may also hold `p == NULL` and `p != NULL` over an instance parameter, and applications `g(p->m)`: `Q(p->m)`
+     is the nested instance of the unfolded predicate's body and `g` a getter whose `requires` is exactly one instance
+     of `Q`, the getter itself included. A link is read only as that argument. Among getters the only cycle is a
+     self-application (0062 item 10, whose graph has no edge for a `requires` instance or a value clause: item 1's
+     rule covers those).
+   - **Measure** (question 551): a getter that applies itself carries `CERASTES_DECREASES(P(p))`, exactly the instance
+     its body unfolds and nothing else, or no measure; a measure on any other getter is `unsupported_annotation`
+     (today four sites refuse the form: `encode.cpp:8544`, `:8100`, `:8104`, `:10436`). The Viper function has
+     `decreases P_…(p)` exactly when its body applies it, an empty `decreases` otherwise; `missing_decreases` never
+     fires for a getter. Silicon's termination plugin proves it (the nested instance is smaller; no `import`:
+     `silicon.md` section 1); `termination.failed` maps to `termination` at the application. **Invariant 2:** the
+     reader makes a non-decreasing getter unwritable in C, so the must-fail tests are the rejection pins (a getter
+     applied to `p` itself) and a `.vpr` twin of S57 (b).
+   - **`ensures(r, C)`**: `C` a conjunction of comparisons of `r` and integer constants. Viper `ensures` lines, proved
+     by Silicon; `postcondition.violated` maps to `postcondition` at the getter's `return` (0062 item 11's row).
+   - **The Viper function:** `unfolding acc(P(p), wildcard) in V`; under a nullable `P` each leaf read and each
+     application over the nested instance is written `(p != null ? X : d)` (0062 item 6's `ite` form), and each
+     application of the function itself begins a line (the map is keyed by line). **Its guard is the body's guard,
+     never `instance_in_view`'s** (trap 3: that guard is false there and the function would silently be 0).
+   - **`pg_…__wf`** assumes, under the body's guard and never unconditionally, the block atom's pure lines, each
+     leaf's range and the body's value clauses over the same `hva_` ghosts `E` uses; its rows: a leaf read or a nested
+     application where `p` may be null (`null-dereference`: "reads `n->next` under `nodes(n)`, which holds no object
+     when `n` is null"), fact (i) for each ghost, `E`'s own obligations. No fact (ii) (a listed limit).
+   - **Positions** (amends 0069 item 8): an application also stands in a getter's `E` and a predicate's value clause
+     (the nested form only), in a loop invariant (item 10) and as a measure (item 12). The direct form (0069 item 9)
+     is refused over a nullable predicate and still applies nothing.
+   - **Why it is sound** (audit B reads this): `P` is a least fixed point, so a held instance has finite depth; a
+     getter's value is defined by induction on it, the plugin checking the step; a value clause applies a getter
+     only to the strictly nested instance; `pg_…__wf` assumes only what holds wherever the function is applied.
+   - **The accepted warning** (0062 item 11): S57 (g) decides whether the readers change.
+9. **`cerastes_old_value` in a loop invariant** (amends 0069 item 10): `e` as in an `ensures`; each argument is a
+   parameter the function never assigns (0065 item 14's rule), **and the function's `requires` holds an instance of
+   each predicate the getter requires over that parameter** (checked by the reader: `unsupported_annotation`
+   otherwise, so the guard is never false and no framing row is owed). Viper: `old((G ? pg(args) : d))`. The
+   invariant itself need hold no instance.
+10. **An instance in a loop invariant** (amends 0038 item 5, 0069 item 4): a top-level `&&` conjunct of a
+    `CERASTES_INVARIANT` of a `while` or `for` loop; its argument a pointer variable (a parameter or a local, unmarked,
+    address not taken; the loop may assign it), the argument of at most one instance of that loop. Viper: the unit.
+    Rows before the loop and at the back edge: per instance held, non-null and liveness as item 4, and `a != b` per
+    pair, strict (`permission`: "this loop's invariant needs `stack(s)`, which the function does not hold when the
+    loop begins" / "… when an iteration ends"), so Silicon's own invariant checks never fail first. A getter
+    application in an invariant's own state is over an instance of the same invariant written before it; its
+    framing row (`perm(P(a)) > none`) stands at both places, its value is `(G ? pg(a) : d)`; any other such
+    application keeps today's `unsupported_annotation` at the application. Item 9's old values are not under this
+    rule. **An obligation over an application's value** (an operation of the invariant that applies a getter,
+    `cerastes_old_value(stack_count(s)) - i`) knows the value only through the getter's `ensures`, as a method knows
+    a `pf_` function's (0062 item 6; S57 (d), D1): without a bound there it is a false alarm, never a proof; the
+    ports' getters state `0 <= r && r <= INT_MAX`, which Silicon proves from the value clause.
+11. **A predicate loop** (amends 0038 item 3, 0047 items 7 and 10, 0069 items 6 and 7) is a loop whose invariant
+    holds an instance, or that holds a `fold` or an `unfold` anywhere inside it (condition, body, step, nested loops).
+    In it:
+    - each pointer variable that 0047 item 10 would give a heap place (as `loop_places` decides today: used
+      anywhere in the loop, its invariants and measure included, and declared outside it) is the argument of an
+      instance of the invariant, and is a **holder** (case splits only, as an owning local is: `lower.cpp:23125`):
+      its block's liveness is the unit's, not a snapshot (an entry snapshot would count it twice, and a loop that
+      frees its entry block could never pass its back-edge row: `loops.md`). Any other such variable:
+      `unsupported_statement` at the loop, M8.
+    - **no other carrier of heap memory:** a predicate loop that would carry a parameter atom's place or range (0038
+      item 3, 0060 item 11) or a loop owner (0052 item 3, 0054: an `owning` local, an owner in memory) is
+      `unsupported_statement` at the loop, M8, with `check.cpp`'s backstop: such a carrier can hold the liveness
+      cell or the token of a block that an instance also holds. The places left are cells of open scopes, which are
+      never an instance's (a predicate folds only over a block with a free token). `writes_in` records nothing
+      for a `fold` or an `unfold`, here and where `need_lb` reads a whole body (`lower.cpp:22449`): neither writes.
+    - both leak rows stand at the back edge: the token row (0047 item 7; an `unfold` brings a token to top level) and,
+      per read predicate, `forperm x: Ref [P(x)] :: E`, `E` the disjunction of `x == a` over the invariant's instances
+      of `P`, or `false`.
+    - cells that an `unfold` before the loop gave are reached only through a refused variable; unused, they stay in
+      the frame (`stack_dispose`'s `free(s)`).
+    Any other loop is lowered as today, byte for byte (an instance held outside it stays in the frame; a call in
+    its body that needs it fails at its held row, 0069's listed limit); a `fold` or `unfold` outside every loop no
+    longer refuses the function.
+12. **A getter application as a measure** (amends 0013 item 1, 0062 item 1, 0038 item 6, 0039 item 8): a component
+    of a loop's or a function's `decreases` may be `g(a)` alone: for a loop, over an instance of its invariant; for a
+    function, over an instance of its `requires` with `a` a bare parameter. Viper: `(G ? pg(a) : 0)` in the
+    `decreases` of the `while` or the method (the plugin reads a loop's at the top and the end of the body, the
+    caller's in its entry heap and the callee's at the call). The plugin checks the measure bounded below, which it knows only through the
+    getter's `ensures` (S57 (d), D2): a getter used as a measure states `0 <= r`, or the loop or call reports
+    `termination` (a false alarm, never a proof). Framing: the loop's rows of item 10, which stand
+    before the plugin's check; `f__wf`'s `prior ==> G`; at a call the callee's instance rows stand first.
+13. **The lint** (G rules, default deny, every captured name and number looked up; record 0067): the predicate body
+    of item 3 (the guard once, the link leaf's lines, one nested unit, the value clauses); the unit in a `requires`,
+    an `ensures` and an `invariant`; `fold` over `null`; the rows of items 4, 6, 10 and 11; a `pg_` function's
+    `ensures` lines, `decreases P_…(x)` exactly when its body applies it, the guarded body with a self-application
+    per line, its `__wf` assumptions under the guard; `pg_` applications in an `invariant` (after their unit) and
+    alone in a `decreases`; a predicate's value clause; the back-edge exemption over the loop's instance variables
+    (**0067 item 15 (a) amended**); `old((G ? pg : d))` in an `invariant`. No new token: item 17's allow-list is
+    unchanged.
+14. **The category `fold`** (amends 0011 item 10): "a `fold` may not satisfy a value clause of its predicate",
+    reported at the `fold`. In the commit that adds it: `vir.h`, `lower.cpp`, `DRIVER_CATEGORIES` and the pinned
+    set (`scripts/run_tests.py`, `scripts/test_run_tests.py`), `tests/README.md`'s row, record 0011's row,
+    `internal/encoding.md`, the Error messages page's `== fold` section with its example (`check_doc_examples.py`
+    rule h, a source rule) and the count "twenty-one" on the Error messages and Verifying pages, or the full
+    check is red.
+
+**Not built** (each rejected at its C line, pinned, with its home; `internal/notes/m4.5f.md` and `m8.md` list them):
+- **M4.5f4:** an `owning` field that closes a cycle (record 0055 item 2).
+- **M4.5f3:** a value parameter or a second pointer parameter of a predicate (its ports' `nodes(node, values)` and
+  `lseg(first, last, count)`; its planning applies the consumer rule).
+- **M8:** `?:` or any condition but the exact guard in a body; a value clause that reads a member or computes; a second
+  nested instance (a tree); mutual recursion among predicates; a `static_assert` in a body; a pointer member that is
+  not a pointer to a structure; an atom beside an instance in one contract; an instance over a global, a loaded pointer
+  or an offset in a contract, a `fold` or an `unfold`; `unfold` of a null constant; two null instances of one
+  predicate at one call or in one invariant (a false alarm at the `a != b` row); a getter application or
+  `cerastes_old_value` in a `check`; `cerastes_old_value` in a `requires`, a `decreases`, a `pure` function's contract;
+  a getter application inside a measure's arithmetic, or (outside `cerastes_old_value`) in an invariant that does not
+  hold its instance; a getter whose value applies a function that is no getter, or a getter anywhere but on the nested
+  instance; a pointer leaf read as a value; the direct form over a nullable predicate or applying a getter; fact (ii)
+  for a getter; a call of an instance-holding function inside an expression or with a loaded argument; a predicate
+  loop beside another carrier of heap memory (item 11); mutual recursion among `pure` functions and a `pure` function
+  reached through its own contract (0062 item 10); an instance in a `do … while (0)` invariant; the `-D` route of
+  `cerastes_old_value`'s `typeof` (question 549); and every other form that stayed rejected after M4.5f1 (a
+  pointer-to-pointer parameter, a block atom off the parameter, the getter shapes of 0069 item 8, a `pure` function
+  that is no getter in a measure).
+
+## Facts and the branches taken
+
+Each probe and spike of the plan's §2, its outcome (P88 and S57 in `internal/il-inventory.md`, chapter M4.5f2; S57's
+fixtures `tests/viper-smoke/memory/s57_*.vpr`), the branch taken and the item it revised. An outcome outside its table
+stops the session and asks the owner.
+
+| Row | Outcome | Branch taken | Item revised |
+|---|---|---|---|
+| P88 (a) `nodes`'s body | `eok_lor(eok_eq(var n, ck_integer 0 {struct node *}), eok_land(eok_land(call owns_block(n), call nodes(n->next)), <clause>))` (C23 under a generated `eok_bool_cast`); the bracket's `eok_land` is `is_parenthesized`; `n->next` is `eok_points_to_field(var n, field next)` over the parameter, P87 (e)'s shape with a pointer-typed field; both modes | Expected | 1 |
+| P88 (b) declaration order | a `CERASTES_PREDICATE` prototype, the getter naming it in its `requires` and `decreases`, then the definition: no diagnostic in either mode, clean natively; a contract-less getter prototype first and a getter with no measure are read too | Expected (the fallback not needed) | 1, 8 |
+| P88 (c) `CERASTES_FOLD(nodes(NULL))` | the argument is an `enk_constant` of kind `ck_integer`, value 0, of the pointer type, with no cast node, identical for `NULL` (C `((void*)0)`, C++ `__null`), `0`, `(struct node *)NULL` and `nullptr`; the encoder's null-pointer rule identifies it | Expected: the ports write the null `fold` directly | 6 |
+| P88 (d) measures | `CERASTES_DECREASES(nodes(n))` on a getter, `CERASTES_DECREASES(nodes_count(n))` on a loop and on a function: no diagnostic from EDG or the annotation checks (a control draws `spec_call_in_code` in the same run); the encoder refuses each today | Expected | 8, 12 |
+| P88 (e) invariants | an instance is a top-level `eok_land` conjunct of `CERASTES_INVARIANT`; `cerastes_old_value(stack_count(s))` has the `ensures`'s tree (`indirect(cast(call old_value_(call stack_count(var s))))`, the argument a `var` where a contract has a `param`); the encoder refuses both today | Expected | 9, 10 |
+| P88 (f) native builds | `port.md` whole, `-Wall -Wextra -Werror -U__CERASTES__`, clang 21.1.8 and GCC 16.0.1, C and C++20: clean. A parameter named like its predicate is EDG error #109 in C **and C++** (also in the predicate's own body): the ports rename it. `(void)head;` is no use for EDG's #550-D in C++20 (C23 silent): `stack_is_empty` and `stack.c`'s `stack_dispose` need a real read of `head` | Expected; the ports' `head` read is Parts C's and E's | Context |
+| S57 (a) `stack.c` | `s57_a_stack.vpr` verified (10.0 s, 586 lines, no warning); twins one error each at the row: a pop of a possibly empty stack (`null-dereference`), a push without the bound (the `fold` row), a missing `fold nodes` (the nested held row of `fold stack`), a use of `n` after it is folded away, a kept null `nodes` (`leak`), a wrong count (`check`). The plan's literal twins "without the bound" and "without `0 < count`" report a second, genuine error in `f__wf` (the contract's `old + 1` and `old - 1` need the matching `requires` conjunct: no fact (ii) for getters) | Expected; both forms of those twins are filed | 4, 6, 8 |
+| S57 (b) termination | no `import`; `decreases P_nodes(p)` on the recursive getter and the empty `decreases` of `pg_stack_count` verify; a getter applied to `p` itself fails `termination` at the application | Expected | 8 |
+| S57 (c) facts in a method | `count(h) > 0 ==> h != null` before any `unfold`, and `count(h) == 1 + count(next)` after `unfold` with the value read before it, both proved; an application over an instance is not available after its `unfold` (S57 finding 2) | Expected | 8 |
+| S57 (d) `popn.c`'s loops | in the emitted style (every line `loop()` writes, the invariant's and the measure's obligation lines included), `port.md`'s `popn` as written (the getters' `ensures 0 <= r`) fails on entry at the obligation line of `cerastes_old_value(stack_count(s)) - i` (**D1**: a method knows a getter's value only through its `ensures`, 0062 item 6); with the getters stating `0 <= r && r <= INT_MAX` (proved by Silicon from the value clause) `s57_d_popn.vpr` verifies (9.9 s): holders, the unit in the invariant, `old(pg)`, the measures, both back-edge leak rows, `free(s)` after the loop; six twins one error each at the row. **D2:** a getter application as a measure needs the getter's `0 <= r` (without it `termination` at the `decreases` or the recursive call) | Expected, with D1 and D2 | 10, 12 |
+| S57 (e) `nodes_get_sum` | the method's `decreases (G ? pg(p) : 0)` and the recursive call after `unfold` verify (7.8 s); a call on `n` itself and a constant measure fail `termination` at the call | Expected | 12 |
+| S57 (f) feasibility | 21 `assert false` fail after every contract and invariant of (a), (d), (e), null, non-null and two instances; two null instances are feasible; the unguarded liveness line makes `assert false` verify (trap 2) | Expected | 3, 4 |
+| S57 (g) the warning of 0062 item 11 | printed on no fixture (29 files) | Expected: both readers stay `pf_`-only, their refusal tests kept; no Part W | 8 |
+
+## Consequences
+
+- A linked list is a resource: `nodes(n)` holds the list from `n` to its end, `stack(s)` the header and its list; a
+  length is a getter defined by induction on the instance, its bound a value clause checked at each `fold`.
+- Every obligation of a recursive instance (held, non-null where not nullable, live, distinct; folded with its block
+  atom, its nested instance and its value clauses; not leaked; at a loop's entry and back edge) is an explicit row in
+  source terms; Viper's own `fold`, `unfold`, pre- and postcondition, invariant and termination checks are the
+  `internal` backstop, except a getter's `ensures` and termination, which Silicon proves and the map reports.
+- A loop that holds an instance carries nothing else of the heap (item 11), so no cell is held twice.
+- Programs accepted before M4.5f2 keep their Viper and maps byte for byte; a predicate of 0069's shape keeps its Viper.

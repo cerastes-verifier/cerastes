@@ -1377,3 +1377,29 @@ owner's review; each fail closed):
 - **The accepted Silicon warning** (0062 item 11) is widened to getters only if spike S57 (g) shows it on a correct
   fixture; the survey of the pinned sources expects none for the ports' getters and found the recursive-unfolding
   arm unreachable for the shapes emitted.
+
+## M4.5f2 session 1 (2026-12-06): settled with the advisor, for the owner's review
+
+No question went to the owner. Each point below is fail closed; record 0070 states the rule.
+- **D1, the bound of a getter's value in a loop invariant** (spike S57 (d)). `popn.c`'s invariant
+  `stack_count(s) == cerastes_old_value(stack_count(s)) - i` has a subtraction whose overflow row needs an upper bound
+  of the getter's value, and a method knows a getter's value only through its `ensures` (as a `pf_` function's: record
+  0062 item 6). In the emitted style the port as written fails at the invariant's entry (a false alarm, never a
+  proof). *Options:* (1, taken) the getter states its bound, `CERASTES_ENSURES(r, 0 <= r && r <= INT_MAX)`, which
+  Silicon proves from the predicate's value clause (S57: verified); the ports' getters do so and the tutorial explains
+  it; (2) cerastes writes the result's type range as an `ensures` line of every getter (0062 item 6 refused this for
+  `pf_` functions: a body that overflows would fail it beside its own overflow row); (3) a range fact assumed at each
+  application in a method (an `inhale` resting on the definition check, fact (i)'s argument; invariant 4's tag).
+  Consequence of (1): users write one more `ensures` conjunct on a getter used in an invariant's arithmetic; a
+  measure over a getter likewise needs its `0 <= r` (S57 (d), item 12).
+- **Where a cycle of predicates is reported:** each predicate on a cycle other than a self-loop is refused at its own
+  definition, once (as record 0062 item 10 does for `pure` functions); a predicate whose body nests a refused
+  predicate is refused at its own definition too.
+- **A null `fold` over a predicate that is not nullable** is not rejected: its block atom's null row (`permission`)
+  fails at the `fold`.
+- **The ports' `(void)head;`** (the planning's Adaptation) is replaced by a real read: P88 (f) found that EDG's warning
+  #550-D treats `(void)head;` as no use in C++20, and the harness runs warning-free. A parameter named like its
+  predicate is EDG error #109 in C and in C++ (the planning said "in C").
+- **S57's twins "push without the bound" and "pop without `0 < count`"** report two genuine errors each (the second in
+  the contract's definition check, which has no fact (ii) for getters): both forms are kept as fixtures, and the ports'
+  twins carry two `expect:` lines (an expectation correction of the plan's "one error each").
