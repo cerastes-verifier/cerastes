@@ -21,6 +21,69 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5f1, session 2 (2026-12-05/06): getters, the direct form and `cerastes_old_value` committed; `cell.c` ported and the pages written; record 0069 accepted; the row M4.5f1 DONE; the full check green; 2 of 2 sessions used
+
+**Outcome.** Branch `m4.5f1` (local, not pushed), two commits on session 1's close-out `f7e23c7d` (which `main` now
+is): **2** `302540e9` (Part B: a `pure` function over an instance of a predicate is a *getter*, its body exactly
+`return cerastes_unfolding(P(p), E);`, lowered to a Viper function `pg_…` with its definition check; its calls in a
+bodied function's `requires` and `ensures`; the direct form `cerastes_unfolding(P(a), E)` in contracts;
+`cerastes_old_value(e)` for entry values; `<cerastes.h>`'s two macros; the lint's rules for all of it) and **3**
+`35aeaa50` (VeriFast's `cell.c` ported, all seven functions, with seven twins; the five pages and 13 doc examples).
+Record 0069 is accepted and `plan.md`'s row M4.5f1 is done: predicates that own one allocation now verify end to end
+(the instance, `fold`/`unfold`, leaks, values through getters, entry values). Existing programs' Viper is unchanged
+(8,390 files byte-identical to the session's baseline). Everything not built is refused at its C line with its home
+(record 0069's "Not built" and As built sections; M4.5f2's inheritance in `internal/notes/m4.5f.md`).
+
+**What you need to do:** merge the branch into `main` and push it (handoff §2); answer question 549 if you wish (the
+handoff's §8: a `typeof` hidden by command-line macros inside a contract is not reported; neither unsound nor fail
+closed; default: keep it as a listed limit, home M8). The next session is the planning of M4.5f2.
+
+**The OOM.** At 23:20Z the kernel killed the workstation's desktop and every session: audit B probed with an
+unbounded `&` loop (~50 runs) while a 12-job mutation run went (47 JVMs, 784 z3, 29 GiB). Nothing on disk was lost;
+after your restart at 04:47Z every agent ran under your new rule (at most 12 verifier runs in all, `xargs -P`, no
+audit probes beside a test or mutation run), and the orchestrator watched the load to the end.
+
+**Audits** (Fable, fresh instances; reports summarised in record 0069's As built): **B** (90 minutes, the encoder and
+the lowering: clean; four should-fix items taken; its trace of the one accepted Silicon warning: the argument extends
+to getters, but the readers stay `pf_`-only until M4.5f2 needs them); **BL** (the lint's new rules: no blocking route
+under session 1's stop rule; its routes shared with the older `pf_` shape went to the lint's open list, its one new
+gap was narrowed); **C** (the port and the pages: clean); and three re-reads of **C1** (the `typeof` copy that
+`cerastes_old_value` makes, excused from `spec_call_in_code`): each found a narrower way a `typeof` written outside a
+contract was silently accepted, never a wrong verdict; the last change, a narrowing, was not audited again (its diff
+only adds a stopping condition); one route is question 549.
+
+**Deviations** (details: `internal/pending/m4.5f1/s2/details.md`): D1/D10 C1's rule narrowed five times; D2 a getter's
+guard sees only instances written before the call (a pinned false alarm); D3/D6 new homes (a getter's `ensures`, a
+getter value that applies a function: M4.5f2; a direct form over the result or naming another parameter, a getter's
+instance argument that is no parameter: M8); D4 audit BL, not in the plan; D5 two twins not built (one cannot fail
+for one reason; the harness passes no `-D`); D7 the warning not widened to getters; D8 BL's narrowing without a
+re-read; D9 the session clock counted in working time after the outage. **Expectation corrections** (question 160):
+the first run's 16 failures (8 tests) were real extra errors or test bugs, corrected in new tests only (report 5 of
+the test-mutator lists each); the final run needed none. **Settled without the owner:** two advisor calls and the
+orchestrator's rule-based decisions, logged in `internal/questions.md` (the last block). The freeze was not tried again.
+
+**Surprises.** The agents were fast again; the audits were the critical path, and one front-end gate (C1) took five
+rounds because its first rule identified the macro's copy by where it hangs, not by what it is. The framing rows of a
+getter call at calls and returns are redundant by construction (kept: the record writes them).
+
+**The full check:** green on the box (long tier, 24 jobs, `--init`, at `35aeaa50`; 1 h 57 min): tests 20,464 passed,
+0 failed, 12 skipped; the scripts' self-tests 3,932 OK; `lint_viper` 8,512 files clean; the VIR self-test 4,197 + 827
+cases, 0 problems, all 4,197 verified; the token table, the walker oracle (1,924 facts) and the docs clean.
+
+**Cleanup.** *This workstation:* no session process or container left (`cir-lib-ad`, `happy_goldstine`: not ours);
+zombies 0 before, 0 after; the audit worktree, `refs/tmp/f1-s2-{b,c,d,e}`, the scratchpad and the build scratch deleted
+(the freeze refs and the reports kept); disk 253 GB used before, 242 GB after. *The box:* container
+`cerastes-f1-s2-fullcheck` removed (`fedora`, `vigilant_brahmagupta`: not ours); no session process; zombies 0 before,
+0 after; bundle, logs and `refs/tmp/f1s2` deleted (the log kept as `build/m4.5f1/s2/f1s2-check.log.gz`); the lane
+`~/cerastes-e1e2/base` kept, built, at `35aeaa50`; disk 304 GB used before, 306 GB after (the lane's rebuild).
+
+**Sessions:** 2 of the planned 2 (likely 3); M4.5f1 closed on plan, with a 5.5-hour outage inside session 2. The
+start-up reading was about 172 KB, over the 120 KB guideline: the plan's list was 104 KB (the plan, the handoff, record
+0069, record 0062's items 6 to 11, the notes), and the orchestrator's own orientation added 68 KB (session 1's state log
+and briefings, P87's rows, the traps). **The exact first step of the next session:** the owner merges the branch
+(handoff §2 step 1) and starts the planning session of M4.5f2, which reads `plan.md`, the handoff,
+`internal/notes/m4.5f.md` and record 0069.
+
 ## M4.5f1, session 1 (2026-12-05): predicates as resources committed (record 0069 items 1 to 7 and 12); the lint's token-level check committed; the freeze PARKED again; the full check green; 1 of 2 sessions used (likely 3)
 
 **Outcome.** Branch `m4.5f1` (local, not pushed), five commits on the planning's `3a693769`: **0** `004a95e4` (the merge

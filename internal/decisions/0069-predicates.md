@@ -1,6 +1,7 @@
 # 0069 — Predicates (M4.5f1)
 
-- **Status:** filed (2026-12-05, M4.5f1 session 1), written before code (invariant 6) from the plan's §2
+- **Status:** **accepted** (2026-12-06, at the close of M4.5f1 session 2: items 1 to 12 built as the two "As built"
+  sections say, the rest in "Not built" with its homes). Filed 2026-12-05 (M4.5f1 session 1), written before code (invariant 6) from the plan's §2
   (`.claude/plans/m4-5f1-predicates.md`, approved by the owner on 2026-12-05); to be revised only by P87's and S56's
   decision tables (the plan's §2; `internal/il-inventory.md`, chapter M4.5f1; fixtures
   `tests/viper-smoke/memory/s56_*.vpr`) and by the audits (AR, A1, A, B, C; the lane's AL1 and AL2 amend record 0067).
@@ -177,10 +178,13 @@ to the branch it took.
     declared type; re-read Br2: a hand-written `*(decltype(v) *)cerastes_old_value_((e))` and a `const` operand still
     reached a declaration's `typeof`; re-read Br3: the position test alone could be forged through `decltype` by a user
     macro pasting its argument twice, two calls at one position, or `-D` macros; the last change is a narrowing, proved
-    by those probes and the must-verify files rather than a further re-read). **Listed limit (no wrong verdict):** a
-    hand-written `*(__typeof__(X) *)cerastes_old_value_((Y))` inside one contract, `X` and `Y` command-line macros naming
-    the same call, stays excused (the `typeof` is the contract's own, and every token of a `-D` macro has one
-    position; no test: the harness passes no `-D`). Nothing else is
+    by those probes and the must-verify files rather than a further re-read). **Listed limit (no wrong verdict;
+    question 549, open for the owner):** a hand-written `*(__typeof__(X) *)cerastes_old_value_((Y))` inside one
+    contract, with `X` and `Y` command-line macros, stays excused even when `X` names another call than `Y` (`-DX=twice(1)
+    -DY=cell_value(c)` verifies in both modes: every token of a `-D` macro has one position; the excused `typeof` is
+    the contract's own cast's, so the unreported call stands inside a contract, not in ordinary code; no test: the
+    harness passes no `-D`). The same route through a declaration (`__typeof__(X) gv;` and `decltype(gv)` in the
+    contract) is refused. Nothing else is
     excused: a `typeof` or `decltype` of a specification function's call written in code, in a type, a bit-field width,
     a template argument or a non-cerastes attribute stays `spec_call_in_code` (a must-reject twin each for the code and
     the type cases, both modes where the form exists). **Why it is sound:** the copy is an operand that the compiler

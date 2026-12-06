@@ -8,7 +8,7 @@ row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
 planning sessions and the orchestrator read it and agents do not. The last
-changes are the planning of M4.5f1 (2026-12-05: its row, M4.5f2's widened scope, the row S11) and the re-plan of 2026-12-04 (`.claude/plans/m4-replan-2-efficiency.md`: the consumer rule, M4.5e3 and
+changes are M4.5f1's close (2026-12-06: the row done in two sessions), the planning of M4.5f1 (2026-12-05: its row, M4.5f2's widened scope, the row S11) and the re-plan of 2026-12-04 (`.claude/plans/m4-replan-2-efficiency.md`: the consumer rule, M4.5e3 and
 M4.5e4 to M8, record 0067's lint, the session rules and the document budgets); the long rows and lists it moved are in
 `internal/notes/`. Earlier states: `git show 2bd31a32:plan.md` (before the re-plan of 2026-12-04),
 `git show 840576e6:plan.md` (before the re-plan of 2026-12-01), `git show 1fcc43b:plan.md` (the finished milestones'
@@ -157,6 +157,7 @@ The finished milestones in short; the full table with each result is `internal/n
 | M4.5e1e1 Arrays of scalars in structures and static storage | 2026-11-25 | 0063 (0012, 0024, 0028, 0041, 0043, 0044, 0059, 0060, 0061, 0062 amended) |
 | M4.5e1e2 Arrays of structures and arrays of arrays | 2026-11-25/12-02 | 0064 (0012, 0024, 0028, 0037, 0040, 0043, 0044, 0045, 0047, 0052, 0054, 0055, 0058, 0059, 0060, 0061, 0062, 0063 amended) |
 | M4.5e2 Pointer arithmetic and heap arrays (five sessions) | 2026-12-02/05 | 0065, 0067 (0028, 0039, 0047, 0059, 0060 amended) |
+| M4.5f1 Predicates (two sessions) | 2026-12-05/06 | 0069, 0067 item 17 (0006, 0011, 0028, 0047, 0062, 0067 amended) |
 
 ## M4 — The rest of C
 
@@ -182,27 +183,26 @@ row also needs a planning session first.
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 1 | **M4.5f1 Predicates** (planned 2026-12-05: `.claude/plans/m4-5f1-predicates.md`) | done sessions only | 2 (3) |
-| 2 | **M4.5f2 Recursive predicates** | M4.5f1 | 1 (2), re-sized at its planning (it inherits about a dozen forms from M4.5f1's plan) |
-| 3 | **M4.5f3 Lemmas and ghost sequences** | M4.5f2 | 1 (2) |
-| 4 | **M4.6 Chars and strings** | M4.5f3 | 1 (2) |
-| 5 | **M4.7 Function pointers** | done sessions only | 1 |
-| 6 | **S10 Security evaluation** | rows 1 to 5 | 1 |
-| 7 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only (any time before row 8) | 1 (short) |
-| 8 | **M4.8 C parity close-out** | rows 1 to 7, M4.5e1f | 1 (2) |
+| 1 | **M4.5f2 Recursive predicates** | done sessions only | 1 (2), re-sized at its planning (it inherits about a dozen forms from M4.5f1, and the widening of the accepted Silicon warning to getters: `internal/notes/m4.5f.md`) |
+| 2 | **M4.5f3 Lemmas and ghost sequences** | M4.5f2 | 1 (2) |
+| 3 | **M4.6 Chars and strings** | M4.5f3 | 1 (2) |
+| 4 | **M4.7 Function pointers** | done sessions only | 1 |
+| 5 | **S10 Security evaluation** | rows 1 to 4 | 1 |
+| 6 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only (any time before row 7) | 1 (short) |
+| 7 | **M4.8 C parity close-out** | rows 1 to 6, M4.5e1f | 1 (2) |
 
 Any time, blocking nothing: **M4.5e1f** (before M4.6 if a port meets question 238), the vlibc shim session, the EDG
 box session and the claims audit (`internal/notes/side-sessions.md`). **Moved to M8** by decision 2 of the re-plan
 of 2026-12-04 (fail closed: their forms are rejected today): **M4.5e3** (quantifiers over structure members) and
 **M4.5e4** (array shapes), with the question whether new shapes are built on `vir::LeafPath` (question 421; H1 as
 narrowed adds no array shape). **S9** is re-scoped by record 0067 (its list: `internal/notes/s9.md`); its first
-step, the token-level check on Silicon's parser and the landing of the row freeze, is lane L of M4.5f1's session 1
-(the owner, question 546).
+step, the token-level check on Silicon's parser, was built by M4.5f1 (record 0067 item 17); the row freeze stays
+parked (`internal/notes/s9.md`).
 
 | Session | Scope (the full lists: `internal/notes/<session>.md`) |
 |---|---|
 | **M4.5e2** (record 0065; record 0067 for the lint) | **done (2026-12-05, five sessions; record 0065 accepted for the items built, M8 for the rest)**: pointer arithmetic, differences, orderings and updates in code and in annotations (Parts A to C), question 343's explicit row (X, X2), a walking local and `cerastes_old(a[k])` in a loop invariant's quantifier (D narrowed), heap arrays of integers (H1 narrowed: `(T *)malloc(n * sizeof(T))`, `free` of the whole block, loops over it, in one function), three sortedness-only sorts (question 462), the Silicon mutation check; the row freeze built and parked (record 0067 item 14: a token-level check on Silicon's parser first, the owner's Q4). To M8 by the consumer rule: record 0065 items 12, 14's written range atom, 15, 20 to 24, the measure form, `calloc`'s zero line (item 1 as amended); one false alarm pinned (a pointer into a heap structure's `int` member in a unit that allocates `int` arrays) |
-| **M4.5f1 Predicates** (record 0069; plan `.claude/plans/m4-5f1-predicates.md`) | a predicate that is `owns_block(p)` over its one pointer parameter (0011 item 4 lifted for it), instances in `requires` and `ensures`, `fold`/`unfold`, the leak check through an instance; getter functions (`pure` functions over predicates, `cerastes_unfolding`), the direct form in contracts and `cerastes_old_value` (questions 545, 548); port `cell.c`; lane L, the lint's token-level check and the freeze (record 0067 item 17, question 546). Question 451 is settled: pointer arithmetic in a `pure` body stays rejected, M8 (question 547) |
+| **M4.5f1 Predicates** (record 0069; plan `.claude/plans/m4-5f1-predicates.md`) | **done (2026-12-06, two sessions; record 0069 accepted)**: a predicate that is `owns_block(p)` over its one pointer parameter, instances in a bodied function's `requires` and `ensures`, `fold`/`unfold` in a function without a loop, the leak check through an instance; getters (`pure` functions over an instance, `cerastes_unfolding`), the direct form in contracts and `cerastes_old_value` (questions 545, 548); the port `cell.c` and the pages; the lint's token-level check (record 0067 item 17; the freeze still parked). To M4.5f2 or M8 with their homes: record 0069's "Not built" list and its As built narrowings (a getter's `ensures`, a getter value that applies a function, a direct form over the result or another parameter); the accepted Silicon warning not widened to getters (traced: it extends; M4.5f2 widens it) |
 | **M4.5f2 Recursive predicates** | recursive predicates; the forms M4.5f1's plan (§1) sends it: conditions, value clauses and value parameters in a body, nested instances and a body that reads memory, a list node (a pointer member), predicates in loops (an instance, a getter application and `cerastes_old_value` in a loop invariant; a loop in a function that folds or unfolds), getters in a `check` and over getters, an atom beside an instance, calls of instance-holding functions inside expressions, a read through a loaded pointer in a `pure` body, an application in a `decreases` (`internal/notes/m4.5f.md`); a linked list (push, pop, length; M4's acceptance); recursive owning fields; ports `stack.c`, `sum.c`, `popn.c` |
 | **M4.5f3 Lemmas and ghost sequences** | lemma functions and ghost sequences for content specifications (M4.6's string contracts); ports `reverse.c`, `sum_full.c`, `push_all.c`; its record decides how much is in M4 (a lemma's statement kept separable from its proof: `internal/notes/references.md`) |
 | **M4.6 Chars and strings** | string literals as read-only arrays, `char` buffers, vlibc's `<string.h>` contracts and its verified `vlibc_strlen`, `vlibc_memcpy`, `vlibc_memcmp`, `vlibc_strcmp` (record 0048), `main(argc, argv)`, `const` objects (question 78); ports `strlen.c`, `memcpy.c`, `memcmp.c`; its planning applies the consumer rule to the rest of its list |

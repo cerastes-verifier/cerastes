@@ -1252,3 +1252,42 @@ instance (0047 item 4's tag); four written forms of an instance-holding call bey
 (D7: a comma operand, a `void` `?:` arm, a `for` step, an explicit `(void)` cast); the `for` loop's first clause
 admitted (D8: audited sound, a test pair); the predicate's head without a `cerastes:struct-types` witness (no rule
 reads one); `scripts/ci-linux.sh` left without the `javac` asserts `ci.sh` gained (a missing JDK fails at bootstrap).
+
+## M4.5f1 session 2 (2026-12-05/06): settled without the owner, for review
+
+No question went to the owner during the session; one is left open for the owner at the close (549, C1's listed
+limit: neither unsound nor fail closed, so not the orchestrator's to pin; the handoff's §8). The owner's one instruction (after the workstation's OOM kill at 23:20Z): at most 12 concurrent verifier runs
+across all agents, no bare `&` loops, no audit probe batch beside a `run_tests.py` or `viper_mutate.py` run.
+**With the advisor** (two calls; the first before the briefings): take the baseline before any edit; write C1's rule into record
+0069 before code; prove the header step alone (F1's reach found by search: no golden changed); keep both readers of the
+accepted Silicon warning `pf_`-only, the trace being audit B's deliverable; a table of every `pf_`-keyed site from each
+agent; five more twins (a default-valued wrong claim, an instance only in the other list, a leaf of another object,
+`cerastes_old_value` over `bool` and enumeration getters, a direct-form error at the contract line); the lint's `pg_`
+rules audited on their own, in parallel with audit B; `cell.c` drafted beside Part B; a time tripwire.
+**By the orchestrator under the plan's and the orchestrator's rules** (each fail closed or audited; deviations D1 to
+D10 of the status entry):
+- The guard `G` sees only the instances written before the application (Viper's inhale order); an application before
+  its instance is a pinned `permission` false alarm. A getter's Viper function has no `ensures` range line (0062 item
+  6; S56's fixture had one).
+- The call's and the return's framing rows of an application stay, though redundant by construction (record 0069 item
+  8 writes them; the instance rows or the `__wf` row fail first): `viper_mutate`'s survivors explained under 0067
+  item 16; their being unconditional is a listed false alarm (audit B's N2, pinned).
+- New homes (fail closed, pinned): a getter's `ensures` and a getter value that applies any function (M4.5f2); a
+  direct form over the result, or whose value names a call, a variable or another parameter (M8).
+- The readers of 0062 item 11's warning stay `pf_`-only although audit B's trace extends the argument to M4.5f1's
+  getters: no consumer here; M4.5f2 widens them after tracing the recursive-unfolding arm.
+- C1 (the `typeof` copy) took four audit reads (audit B, re-reads Br, Br2, Br3, each finding a narrower silent
+  acceptance of a `typeof` written outside a contract, never a wrong verdict) and a fifth, unaudited change, a pure
+  narrowing (checked by the orchestrator against the diff: it only adds a stopping condition), proved by the probes and
+  the must-verify files; the one route left (a hand-written expansion inside one contract with `-D` macros) is question
+  549, for the owner.
+- Audit BL's routes shared with the `pf_` shape (a trusted `f__wf` row prior, an unchecked result tag, undemanded
+  definition-check rows, an enumeration range not looked up) went to the lint's open list (`internal/notes/s9.md`)
+  under session 1's stop rule; its one gap new to this session (the widened predicate-body rule admitting unknown
+  leaf types) was narrowed without a re-read (a narrowing; its twin and both lint commands prove it).
+- After the 5.5-hour outage the session's ~10-hour clock was counted in working time (the context was not compacted).
+- The freeze was not tried again (not on the row's critical path; no time was spare after the outage).
+- **The second advisor call** (before the close): question 549 goes to the owner (neither unsound nor fail closed);
+  re-run the auditor's own `-D` values (b15 refused; b16 verifies with `X` another call than `Y`: the record says so);
+  the last C1 change and the lint's change after audit BL checked to be narrowings; the M8 homes into
+  `internal/notes/m8.md`; the counts made exact; C1's EDG facts added to `internal/il-inventory.md`.
