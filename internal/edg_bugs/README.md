@@ -49,7 +49,7 @@ file per bug, numbered like the decision records: `NNNN-short-name.md`.
 | [0003](0003-attribute-parameter-pack-substituted-empty.md) | A function parameter pack in an attribute argument is substituted as an empty pack | fixed on branch `0003` (`enable_if`; stacked on `0004`); not filed |
 | [0004](0004-attribute-parameter-after-pack-wrong-parameter.md) | A parameter after a function parameter pack, named in an attribute argument, is the wrong parameter in an instance | fixed on branch `0004` (`enable_if`); not filed |
 | [0005](upstreamed/0005-macos-base-predefines-blocks.md) | The macOS clang base predefines `__BLOCKS__`, but the front end cannot parse block syntax | Upstreamed |
-| [0006](upstreamed/0006-macos-base-missing-interference-size-macros.md) | The macOS clang base lacks `__GCC_DESTRUCTIVE_SIZE` and `__GCC_CONSTRUCTIVE_SIZE` | Upstreamed |
+| [0006](upstreamed/0006-macos-base-missing-interference-size-macros.md) | The macOS clang base lacks `__GCC_DESTRUCTIVE_SIZE` and `__GCC_CONSTRUCTIVE_SIZE` | Filed (#319); PR #321 open |
 | [0007](0007-clang-ext-vector-type-unsupported.md) | Native macOS builds do not support `ext_vector_type` (or `vector_size`), which libc++ uses | fixed on branch `0007`; not filed |
 | [0008](0008-enable-if-address-of-release-local-constant.md) | Taking the address of a function with an `enable_if` whose condition is a constant is an internal error | open |
 | [0009](0009-enable-if-default-argument-not-evaluated.md) | A call that omits a defaulted parameter named in an `enable_if` condition is rejected | open |
@@ -72,9 +72,10 @@ recorded only. On 2026-10-15 the owner decided that only bugs that block
 cerastes are fixed. 0016 was fixed because 0003's folds over adjacent packs
 need it.
 
-0005, 0006 and 0007 are the three causes of the libc++ failures recorded
+0005, 0006 and 0007 were the three causes of the libc++ failures recorded
 in decision 0001: `<utility>`, `<string>`, `<vector>`, `<algorithm>` and
-`<iostream>` from SDK 27.0.
+`<iostream>` from SDK 27.0. The fork's `cerastes` has all three fixes, so
+those headers parse at the pin.
 
 ## Investigated, not filed
 
