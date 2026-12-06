@@ -229,9 +229,10 @@ include. The code examples on these pages are test files, which
   `<iostream>`, `<map>`, `<format>`, `<ranges>` and `<filesystem>`, and a file
   that includes them verifies. What they declare is rejected where it is used:
   `std::vector`, `std::string` and the other classes and templates, and
-  functions that take references, such as `std::max`. The C library's types,
-  macros and functions can be used through the pass:[C++] headers too
-  (`std::int32_t`, `INT_MAX`, `std::malloc`). The full list is in
+  functions that take references, such as `std::max`. The integer types and
+  macros of the C library's headers, and the functions that
+  xref:verifying.adoc#vlibc[vlibc] covers, can be used through the pass:[C++]
+  headers too (`std::int32_t`, `INT_MAX`, `std::malloc`). The full list is in
   xref:verifying.adoc#not-supported[What is not supported yet]; classes and
   templates are for a later milestone.
 * *Apple's `<simd/simd.h>` does not parse.* Nor do the framework headers that
