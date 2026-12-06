@@ -937,12 +937,14 @@ include::example$annotations/predicate_cell_wrong_value.c[tag=source]
 Each of these is rejected, at the predicate or where the form is written, with a message that names when
 it is planned:
 
-* a predicate whose body is more than `cerastes_owns_block(p)`: a condition, a value, a second
-  parameter, another predicate, a read of memory, or a structure with a pointer member such as a list
-  node (M4.5f2, recursive predicates), or `owns`, `reads`, `live` and ranges (later);
+* a predicate whose body is more than `cerastes_owns_block(p)`: a null test, another predicate over a
+  member, a comparison of a getter's value with a constant, or a structure with a pointer member such
+  as a list node (M4.5f2, recursive predicates); a value parameter or a second parameter (M4.5f3); any
+  other condition or value, a read of memory, or `owns`, `reads`, `live` and ranges (later);
 * an instance, a getter's call or `cerastes_old_value` in a loop invariant, a `fold` or an `unfold` in
-  a function with a loop, a getter's call in a `check`, a `decreases` or a pure function, and an
-  ownership annotation beside an instance in one contract (M4.5f2);
+  a function with a loop, and a getter's call in a `decreases` or in another getter (M4.5f2); a
+  getter's call in a `check` or in a pure function that is not a getter, and an ownership annotation
+  beside an instance in one contract (later);
 * an instance in the contract of a function without a body, under `!`, `||`, `?:` or a condition, a
   fraction of one, and `cerastes_unfolding` anywhere but a getter's body and a contract (later).
 

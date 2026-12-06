@@ -1,7 +1,7 @@
 // expect: rejected cerastes-unsupported_expression @ L51
 // mode: c23, c++20
 // twin: tests/memory/pred_set_call.c
-// Pins: 0069 item 4 (home M4.5f2: each argument is a constant or an unmarked variable whose address is not taken): tag `unsupported_expression` at the call
+// Pins: 0069 item 4 (home M8: each argument is a constant or an unmarked variable whose address is not taken): tag `unsupported_expression` at the call
 // Pre-registered from record 0069 item 4, before any run; restructured before its first run (the development run showed that taking `c`'s address refused the initializer call and `cell_dispose(*pc)` too): EXACTLY ONE error, `unsupported_expression` at `cell_set(d, 1)`, the only call whose argument `d` has its address taken (`pd = &d`); `c` is an ordinary local (its initializer call and `cell_dispose(c)` are stand-alone calls item 4 allows) and `d` is initialized by a copy, not by a call
 #include <cerastes.h>
 #include <stdlib.h>

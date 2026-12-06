@@ -2750,8 +2750,8 @@ What holding an instance means:
 
 What a predicate over heap objects cannot do yet: a structure with a pointer member (a list node: M4.5f2,
 recursive predicates), a predicate whose body says more than `cerastes_owns_block(p)`, an instance in a
-loop invariant or beside an ownership annotation in one contract (M4.5f2), and an instance in the
-contract of a function without a body (the contract manifest, planned with the concepts).
+loop invariant (M4.5f2), an instance beside an ownership annotation in one contract (later), and an
+instance in the contract of a function without a body (the contract manifest, planned with the concepts).
 
 [source,c]
 ----

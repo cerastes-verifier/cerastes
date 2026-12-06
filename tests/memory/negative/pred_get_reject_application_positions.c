@@ -3,7 +3,7 @@
 // expect: rejected cerastes-unsupported_annotation @ L51
 // mode: c23, c++20
 // twin: tests/memory/pred_get_basic.c
-// Pins: 0069 item 8 and the plan's section 1 (home M4.5f2): a getter application in a `check`, in a loop invariant and in a `decreases` is refused at the clause (UNSURE of the tag: the encoder's own `unsupported_annotation`; the instance in a `check` keeps `call_in_annotation`, but the getter is the call that is judged here)
+// Pins: 0069 item 8 and the plan's section 1 (home M8; M4.5f2 lets an invariant apply a getter only after an instance of the same invariant): a getter application in a `check`, in a loop invariant and in a `decreases` is refused at the clause (UNSURE of the tag: the encoder's own `unsupported_annotation`; the instance in a `check` keeps `call_in_annotation`, but the getter is the call that is judged here)
 // Pre-registered from record 0069 item 8 and the Not built list, before any run; three refusals, one per function; the tag and the lines are question-160 candidates
 #include <cerastes.h>
 #include <stdlib.h>

@@ -9,7 +9,7 @@
 // expect: rejected cerastes-unsupported_expression @ L137
 // mode: c23, c++20
 // twin: tests/memory/pred_set_call.c
-// Pins: 0069 item 4 (home M4.5f2; audit A should-fix 2, `instance_call_stands_alone`: an expression argument and a global argument [the argument rule: each argument is a constant or an unmarked variable whose address is not taken], `+=`, a store target, a comma, `?:` [both arms are calls: the first one is refused, UNSURE whether the second adds a line], `return f(c) + 1`, a call as an argument, a call in a condition; `pred_reject_call_in_expression.c` (an operand of `+`) and `pred_reject_call_address_taken_argument.c` already pin two more); the tag is `unsupported_expression` at the call
+// Pins: 0069 item 4 (home M8; audit A should-fix 2, `instance_call_stands_alone`: an expression argument and a global argument [the argument rule: each argument is a constant or an unmarked variable whose address is not taken], `+=`, a store target, a comma, `?:` [both arms are calls: the first one is refused, UNSURE whether the second adds a line], `return f(c) + 1`, a call as an argument, a call in a condition; `pred_reject_call_in_expression.c` (an operand of `+`) and `pred_reject_call_address_taken_argument.c` already pin two more); the tag is `unsupported_expression` at the call
 // Pre-registered from record 0069 item 4 and audit A should-fix 2, before any run; item 4's stand-alone rule, one refusal per form (invariant 2): an expression argument, a global argument, a call as an argument, `+=`, a store through a pointer, a comma, `?:`, a condition, `return f(c) + 1`: `unsupported_expression` at the call (or at the call whose argument is refused), one error per function
 #include <cerastes.h>
 #include <stdlib.h>

@@ -497,7 +497,7 @@ private:
             }
             if (m.owning)
             {
-                // decision 0055 item 2: a pointer to an object, and no cycle (recursive ownership is M4.5f2: the closure would not terminate)
+                // decision 0055 item 2: a pointer to an object, and no cycle (recursive ownership is M4.5f4's: the closure would not terminate)
                 if (!m.type.is_ptr() || m.type.pointee == nullptr)
                 {
                     err(m.loc,
@@ -1267,7 +1267,8 @@ private:
         if (f.params.size() != 1U)
         {
             err(f.loc,
-                who + " does not have exactly one parameter (record 0069 item 1: several parameters are M4.5f2)");
+                who +
+                    " does not have exactly one parameter (record 0069 item 1: a value parameter or a second pointer parameter is M4.5f3, no parameter at all is M8)");
             return;
         }
         const Param& p {f.params[0U]};
@@ -1568,7 +1569,7 @@ private:
         {
             err(e.loc,
                 "a call of '" + e.callee->c_name +
-                    "', whose contract holds an instance, that is not a statement of its own (record 0069 item 4: M4.5f2)");
+                    "', whose contract holds an instance, that is not a statement of its own (record 0069 item 4: M8)");
             return;
         }
         for (const Expr* a : e.args)
@@ -1584,7 +1585,7 @@ private:
             {
                 err(e.loc,
                     "an argument of the call of '" + e.callee->c_name +
-                        "', whose contract holds an instance, is neither a constant nor an unmarked variable that is not address-taken (record 0069 item 4: M4.5f2)");
+                        "', whose contract holds an instance, is neither a constant nor an unmarked variable that is not address-taken (record 0069 item 4: M8)");
             }
         }
     }
@@ -1660,12 +1661,12 @@ private:
         for (const AtomSite& s : contract_atoms(f))
         {
             err(s.atom->loc, "an atom beside an instance in the contract of '" + f.c_name +
-                                 "' (record 0069 item 4: M4.5f2; the liveness cell would be held twice)");
+                                 "' (record 0069 item 4: M8; the liveness cell would be held twice)");
         }
         for (const AtomSite& s : contract_block_atoms(f))
         {
             err(s.atom->loc, "a block atom beside an instance in the contract of '" + f.c_name +
-                                 "' (record 0069 item 4: M4.5f2; the liveness cell would be held twice)");
+                                 "' (record 0069 item 4: M8; the liveness cell would be held twice)");
         }
         for (size_t k {0U}; k < f.params.size(); ++k)
         {
@@ -7335,7 +7336,7 @@ private:
             {
                 err(a.loc,
                     "an atom in the `requires` of the `pure` function '" + f.c_name +
-                        "' other than `reads(*p)` or `reads_range(p, n)` on a parameter as a top-level conjunct with a count that reads no memory (record 0062 item 3: M8, and a place reached through a loaded pointer: M4.5f2)");
+                        "' other than `reads(*p)` or `reads_range(p, n)` on a parameter as a top-level conjunct with a count that reads no memory (record 0062 item 3: M8, a place reached through a loaded pointer included)");
             }
         }
         for (const Clause& c : f.ensures_)
@@ -7409,7 +7410,7 @@ private:
                 if (g == &f)
                 {
                     err(f.loc, "the `pure` function '" + f.c_name +
-                                   "' applies itself in its `requires` or `ensures` (record 0062 item 10: M4.5f2)");
+                                   "' applies itself in its `requires` or `ensures` (record 0062 item 10: M8)");
                 }
                 edges[&f].insert(g);
             }
@@ -7444,7 +7445,7 @@ private:
             if (f.pure && color[&f] == 0 && cyclic(&f))
             {
                 err(f.loc, "the `pure` functions applying each other in a cycle through '" + f.c_name +
-                               "' (record 0062 item 10: mutual recursion is M4.5f2's)");
+                               "' (record 0062 item 10: mutual recursion is M8's)");
                 return;
             }
         }

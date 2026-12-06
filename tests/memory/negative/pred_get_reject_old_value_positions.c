@@ -4,7 +4,7 @@
 // expect: rejected cerastes-unsupported_annotation @ L60
 // mode: c23, c++20
 // twin: tests/memory/pred_get_basic.c
-// Pins: 0069 item 10 (homes M4.5f2 and M8): `cerastes_old_value` in a `check`, in a `decreases`, in a `pure` function's contract, and over an argument that is not a bare parameter (`n + 1`)
+// Pins: 0069 item 10 (home M8): `cerastes_old_value` in a `check`, in a `decreases`, in a `pure` function's contract, and over an argument that is not a bare parameter (`n + 1`)
 // Pre-registered from record 0069 item 10 and edg-backend report 4, before any run; four refusals at the clause (the tag is the encoder's)
 #include <cerastes.h>
 #include <stdlib.h>

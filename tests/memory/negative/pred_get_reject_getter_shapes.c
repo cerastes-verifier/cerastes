@@ -3,7 +3,7 @@
 // expect: rejected cerastes-pure_function @ L35
 // mode: c23, c++20
 // twin: tests/memory/pred_get_basic.c
-// Pins: 0069 item 8 (the getter's shape; home M4.5f2): a `requires` that mixes an atom with an instance, a body that is not exactly the one `return cerastes_unfolding(...);`, a body that reads without unfolding
+// Pins: 0069 item 8 (the getter's shape; home M8): a `requires` that mixes an atom with an instance, a body that is not exactly the one `return cerastes_unfolding(...);`, a body that reads without unfolding
 // Pre-registered from record 0069 item 8, before any run; three refusals; the tags and the lines are question-160 candidates (UNSURE: `pure_function` at the function or the return)
 #include <cerastes.h>
 #include <stdlib.h>

@@ -1,7 +1,7 @@
 // expect: rejected cerastes-unsupported_expression @ L48
 // mode: c23, c++20
 // twin: tests/memory/pred_set_call.c
-// Pins: 0069 item 4 (home M4.5f2: a call of an instance-holding function that is not a statement of its own): tag `unsupported_expression` at the call
+// Pins: 0069 item 4 (home M8: a call of an instance-holding function that is not a statement of its own): tag `unsupported_expression` at the call
 // Pre-registered from record 0069 item 4, before any run; a call of a function whose contract holds an instance, as an operand of `+` (item 4's stand-alone rule); the tag is `unsupported_expression` at the call (item 4)
 #include <cerastes.h>
 #include <stdlib.h>

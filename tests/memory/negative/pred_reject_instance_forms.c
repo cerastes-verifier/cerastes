@@ -4,7 +4,7 @@
 // expect: rejected cerastes-call_in_annotation @ L92
 // mode: c23, c++20
 // twin: tests/memory/pred_set_call.c
-// Pins: 0069 item 4 (home M4.5f2 for the global, a loaded pointer or an offset: "M4.5f2" in the encoder's text; M8 for a second instance over one pointer, which the liveness line cannot hold twice) and item 1's precedence paragraph (home M4.5f2 for a `decreases`); audit A should-fix 2 (`predicate_use`); UNSURE: the line of the second of two clauses (the second `requires`) and of `cell2`'s instance
+// Pins: 0069 item 4 (home M8 for the global, a loaded pointer or an offset, for a second instance over one pointer, which the liveness line cannot hold twice, and, item 1's precedence paragraph, for a `decreases` that is no getter's); audit A should-fix 2 (`predicate_use`); UNSURE: the line of the second of two clauses (the second `requires`) and of `cell2`'s instance
 // Pre-registered from record 0069 item 4 and audit A should-fix 2, before any run; item 4's refusals of an instance's position, one per function (invariant 2): over a global (not a parameter or the result), two predicates over one pointer, the same instance twice across two clauses (`unsupported_annotation` at the clause), and a predicate named in a `decreases` (`call_in_annotation` at the call, item 1's precedence paragraph)
 #include <cerastes.h>
 #include <stdlib.h>

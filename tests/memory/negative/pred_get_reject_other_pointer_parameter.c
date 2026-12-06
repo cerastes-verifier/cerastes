@@ -2,7 +2,7 @@
 // expect: rejected cerastes-pure_function @ L39
 // mode: c23, c++20
 // twin: tests/memory/pred_get_basic.c
-// Pins: 0069 item 8 and P87 (e) (home M4.5f2): `E` reads through a pointer parameter that is no instance's argument (`*q`); and a body that unfolds an instance the `requires` does not hold (`box(c)` of another predicate over the same object)
+// Pins: 0069 item 8 and P87 (e) (home M8): `E` reads through a pointer parameter that is no instance's argument (`*q`); and a body that unfolds an instance the `requires` does not hold (`box(c)` of another predicate over the same object)
 // Pre-registered from record 0069 item 8 and edg-backend report 4, before any run; two refusals at the `return`: `unsupported_annotation` for the read, `pure_function` for the shape (question-160 candidates)
 #include <cerastes.h>
 #include <stdlib.h>

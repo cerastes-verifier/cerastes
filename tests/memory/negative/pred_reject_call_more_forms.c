@@ -5,7 +5,7 @@
 // expect: rejected cerastes-unsupported_expression @ L99
 // mode: c23, c++20
 // twin: tests/memory/pred_set_call.c
-// Pins: 0069 item 4 (the stand-alone rule; audit Ar: the encoder admitted these four forms and only the checker stopped them): an assignment to a local declared `extern` in the function (home M4.5f2, item 4's "an automatic local"), an instance-holding call or assignment as an operand of the comma operator, as the `void` arm of `?:`, and under an explicit `(void)` cast (home M8 for the last three); `unsupported_expression` at the call, one error per call (the comma line has two calls, on two lines)
+// Pins: 0069 item 4 (the stand-alone rule; audit Ar: the encoder admitted these four forms and only the checker stopped them): an assignment to a local declared `extern` in the function (home M8, item 4's "an automatic local"), an instance-holding call or assignment as an operand of the comma operator, as the `void` arm of `?:`, and under an explicit `(void)` cast (home M8 for the last three); `unsupported_expression` at the call, one error per call (the comma line has two calls, on two lines)
 // Pre-registered from record 0069 item 4 and the re-read Ar of audit A's fix batch, before any run; the auditor's probes e_ext.c (an `extern` local target) and e_pos.c (a1 a comma of two assignments, a3 a `void` `?:` arm, a4 a `(void)` cast); UNSURE: the line of each call when written over two lines, and that the second call of the comma is reported too
 #include <cerastes.h>
 #include <stdlib.h>

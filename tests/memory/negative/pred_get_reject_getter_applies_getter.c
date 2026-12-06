@@ -2,7 +2,7 @@
 // expect: rejected cerastes-unsupported_annotation @ L32
 // mode: c23, c++20
 // twin: tests/memory/pred_get_basic.c
-// Pins: 0069 item 8 (home M4.5f2): a getter whose `E` applies a getter, and a getter whose `requires` applies a getter (so no getter is recursive and none applies another)
+// Pins: 0069 item 8 (home M8; M4.5f2 builds a getter that applies a getter only to the nested instance's argument `g(p->m)`): a getter whose `E` applies a getter to its own parameter, and a getter whose `requires` applies a getter
 // Pre-registered from record 0069 item 8 and the Not built list, before any run; two refusals; the tag and the lines are question-160 candidates (the application's line)
 #include <cerastes.h>
 #include <stdlib.h>

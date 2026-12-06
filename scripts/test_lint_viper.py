@@ -22749,6 +22749,15 @@ class PredicateLeafTypeTests(unittest.TestCase):
         problems = self.lint(text.replace("v_bool", "v_ptr_struct_0_x").replace("d_bool", "d_ptr_struct_0_x"), m)
         self.assertTrue(any("`predicate P_flag__1`: the leaf `loc(member(p, 0), 0)` has the field type `ptr_struct_0_x`: a pointer member is no leaf of a predicate (M4.5f2)" in x for x in problems), problems[:3])
 
+    def test_a_pointer_member_that_is_no_pointer_to_a_structure_names_m8(self):
+        # record 0070's "Not built" list (M4.5f2 Part R): a pointer member that is not a pointer to a structure stays refused and names its home, M8; the `ptr_struct_` text above waits for Commit 1
+        text, m = self.load("getter_bool")
+        for suffix in ("ptr_int", "ptr_bool", "ptr_ptr_struct_0_x", "ptr_enum_1_enum_x20color"):
+            problems = self.lint(text.replace("v_bool", f"v_{suffix}").replace("d_bool", f"d_{suffix}"), m)
+            want = f"`predicate P_flag__1`: the leaf `loc(member(p, 0), 0)` has the field type `{suffix}`: a pointer member that is not a pointer to a structure is no leaf of a predicate (M8)"
+            self.assertTrue(any(want in x for x in problems), (suffix, problems[:3]))
+            self.assertFalse(any("(M4.5f2)" in x for x in problems), (suffix, problems[:3]))
+
 
 _TOKEN_CHECK_WAS = lv.TOKEN_CHECK
 

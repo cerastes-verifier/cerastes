@@ -8046,7 +8046,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, cx_.first_instance,
                     "an atom (`owns`, `reads`, `live`, a range or a block atom) beside an instance of a predicate in one contract (the liveness cell would be "
-                    "held twice: M4.5f2, decision 0069 item 4)");
+                    "held twice: M8, decision 0069 item 4)");
             }
         }
         // record 0069 item 8: a getter's `requires` holds instances and nothing else of memory (each atom of it is an instance)
@@ -8062,7 +8062,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, cx_.first_instance,
                     "an atom (`owns`, `reads`, `live`, a range or a block atom) beside an instance in the `requires` of a `pure` function (every atom of a getter's `requires` is an "
-                    "instance: M4.5f2, decision 0069 item 8)");
+                    "instance: M8, decision 0069 item 8)");
             }
         }
         apply_owning(r, f);
@@ -8271,7 +8271,7 @@ private:
             return fail(
                 params == 0U
                     ? "it has no parameter (a read predicate has exactly one pointer parameter: M8)"
-                    : "it has several parameters (a value parameter or a second pointer: M4.5f2, question 548)");
+                    : "it has several parameters (a value parameter or a second pointer: M4.5f3, question 548)");
         }
         std::vector<a_variable_ptr> pvars;
         if (a_scope_ptr bs {body_scope(r)})
@@ -8306,7 +8306,7 @@ private:
         }
         if (!pt.t.is_ptr() || pt.t.pointee == nullptr)
         {
-            return fail("its parameter is not a pointer (a value parameter: M4.5f2, question 548)");
+            return fail("its parameter is not a pointer (a value parameter: M4.5f3, question 548)");
         }
         const vir::Type& pointee {*pt.t.pointee};
         if (pointee_qualified(first->type))
@@ -8316,7 +8316,7 @@ private:
         }
         if (pointee.is_ptr())
         {
-            return fail("its parameter is a pointer to a pointer (a list node or a nested object: M4.5f2)");
+            return fail("its parameter is a pointer to a pointer (M8)");
         }
         if (pointee.is_struct() && pointee.struct_type != nullptr)
         {
@@ -8362,7 +8362,7 @@ private:
                     continue;
                 }
                 return fail(
-                    "its body is not exactly `return cerastes_owns_block(p);` (a value clause, a condition, a read of memory or another statement: M4.5f2)");
+                    "its body is not exactly one `return` statement (a declaration, a `static_assert` or a second statement: M8)");
             }
             if (s->kind == stmk_return)
             {
@@ -8372,8 +8372,7 @@ private:
         }
         if (ret == nullptr || ret->expr == nullptr || ret->variant.return_dynamic_init != nullptr)
         {
-            return fail(
-                "its body is not exactly `return cerastes_owns_block(p);` (a value clause, a condition, a read of memory, a `static_assert` or another statement: M4.5f2)");
+            return fail("its body is not exactly one `return` statement (a `static_assert` or another statement: M8)");
         }
         an_expr_node_ptr e {peel_value(ret->expr)};
         if (e == nullptr || e->kind != enk_operation || e->variant.operation.kind != eok_call)
@@ -8399,11 +8398,11 @@ private:
         if (sf != SpecFn::owns_block || ops.size() != 2U)
         {
             return fail(
-                "its body is not exactly `return cerastes_owns_block(p);` (a value clause, a condition or a read of memory: M4.5f2)");
+                "its body is a call that is not `cerastes_owns_block(p)` (a call of another function, or of `cerastes_owns_block` with other arguments: M8)");
         }
         if (place_variable(peel_place(ops[1U])) != pvars[0] || peel_place(ops[1U])->kind != enk_variable)
         {
-            return fail("its block atom is not on its parameter (a block reached through a load or an offset: M4.5f2)");
+            return fail("its block atom is not on its parameter (a block reached through a load or an offset: M8)");
         }
         return true;
     }
@@ -8572,7 +8571,7 @@ private:
         }
         if (ops.size() != 2U)
         {
-            return refuse("with other than one argument (M4.5f2)");
+            return refuse("with other than one argument (a value parameter or a second pointer: M4.5f3)");
         }
         if (cx_.old_depth > 0)
         {
@@ -8595,7 +8594,7 @@ private:
         else
         {
             return refuse(
-                "over something that is not a pointer parameter or, in an `ensures`, the result (a loaded pointer or an offset: M4.5f2)");
+                "over something that is not a pointer parameter or, in an `ensures`, the result (a loaded pointer or an offset: M8)");
         }
         if (!cx_.instance_args[cx_.instance_list].insert(key).second)
         {
@@ -8692,7 +8691,7 @@ private:
                 Diag::unsupported_expression, e->position,
                 "a call of \"" + name +
                     "\", whose contract holds an instance of a predicate, that is not a statement of its own (an expression statement, the initializer of a local whose "
-                    "address is not taken, the right side of an assignment to such a local or a returned value: M4.5f2, decision 0069 item 4)");
+                    "address is not taken, the right side of an assignment to such a local or a returned value: M8, decision 0069 item 4)");
             return false;
         }
         for (size_t i {1U}; i < ops.size(); ++i)
@@ -8702,7 +8701,7 @@ private:
                 reject(
                     Diag::unsupported_expression, ops[i]->position.seq != 0U ? ops[i]->position : e->position,
                     "an argument of \"" + name +
-                        "\", whose contract holds an instance of a predicate, that is not a constant or an unmarked variable whose address is not taken (M4.5f2, decision 0069 item 4)");
+                        "\", whose contract holds an instance of a predicate, that is not a constant or an unmarked variable whose address is not taken (M8, decision 0069 item 4)");
                 return false;
             }
         }
@@ -9790,7 +9789,7 @@ private:
             {
                 reject_args(Diag::pure_function, site,
                             {g->c_name, "its body is exactly one `return cerastes_unfolding(P(p), E);`, where " + why +
-                                            " (a getter: M4.5f2, decision 0069 item 8)"});
+                                            " (a getter: M8, decision 0069 item 8)"});
             }
             return static_cast<const Expr*>(nullptr);
         };
@@ -9892,7 +9891,7 @@ private:
                 Diag::pure_function, site,
                 {name,
                  "its body is exactly one `return cerastes_unfolding(P(p), E);` (it holds an instance of a predicate, so its value is read under that instance; "
-                 "anything else, a value computed beside `cerastes_unfolding` or a read without it, is M4.5f2, decision 0069 item 8)"});
+                 "anything else, a value computed beside `cerastes_unfolding` or a read without it, is M8, decision 0069 item 8)"});
             return nullptr;
         }
         an_expr_node_ptr value {tops[1U]};
@@ -10255,11 +10254,11 @@ private:
         };
         if (cx_.pure_body || cx_.pure_fn != nullptr)
         {
-            return refuse("in a `pure` function (M4.5f2)");
+            return refuse("in a `pure` function (M8)");
         }
         if (cx_.forall != nullptr)
         {
-            return refuse("in the function of a quantifier (M4.5f2)");
+            return refuse("in the function of a quantifier (M8)");
         }
         if (cx_.check_clause || cx_.loop_clause)
         {
@@ -10296,7 +10295,7 @@ private:
             if (callee == nullptr || !marked(callee, Annot::pure) || marked(callee, Annot::predicate))
             {
                 return refuse(
-                    "of a call that is no getter's application (a function that is not `pure`, a predicate: M4.5f2)");
+                    "of a call that is no getter's application (a function that is not `pure`, a predicate: M8)");
             }
             app = application(value, callee, operands_of(value));
             if (app == nullptr)
@@ -10306,7 +10305,7 @@ private:
             if (app->kind != Expr::Kind::Apply || app->callee == nullptr || !vir::is_getter(*app->callee))
             {
                 return refuse(
-                    "of a call of a `pure` function that holds no instance in its `requires` (not a getter: M4.5f2)");
+                    "of a call of a `pure` function that holds no instance in its `requires` (not a getter: M8)");
             }
         }
         else if (value != nullptr && value->kind == enk_operation && value->variant.operation.kind == eok_comma &&
@@ -10322,7 +10321,7 @@ private:
         else
         {
             return refuse(
-                "of something that is neither a getter's application nor `cerastes_unfolding(P(a), E)` (a parameter, an expression: M4.5f2)");
+                "of something that is neither a getter's application nor `cerastes_unfolding(P(a), E)` (a parameter, an expression: M8)");
         }
         for (const Expr* a : app->args)
         {
@@ -10363,7 +10362,7 @@ private:
     }
 
     // Item 10: the applications among the read functions.  A function that applies itself in its body needs a `decreases`; every other cycle, between two or
-    // more functions or through a `requires` or an `ensures`, is rejected (M4.5f2).
+    // more functions or through a `requires` or an `ensures`, is rejected (M8).
     void check_pure_cycles()
     {
         auto reaches = [&](a_routine_ptr from, a_routine_ptr target)
@@ -10416,7 +10415,7 @@ private:
                         Diag::unsupported_annotation, e.at,
                         "a call of \"" + rname(e.callee) + "\" in the contract of the `pure` function \"" + rname(r) +
                             "\", which reaches \"" + rname(r) +
-                            "\" again (a `pure` function reaching itself through a `requires` or an `ensures` would escape the termination check: M4.5f2, decision 0062 item 10)");
+                            "\" again (a `pure` function reaching itself through a `requires` or an `ensures` would escape the termination check: M8, decision 0062 item 10)");
                 }
                 else if (e.callee == r)
                 {
@@ -10433,7 +10432,7 @@ private:
             {
                 reject(Diag::unsupported_annotation, r->source_corresp.decl_position,
                        "mutual recursion between `pure` functions (\"" + rname(r) +
-                           "\" is part of a cycle of calls: M4.5f2, decision 0062 item 10)");
+                           "\" is part of a cycle of calls: M8, decision 0062 item 10)");
             }
             else if (self_body && st->second.f->decreases_.empty() && measure_rejected_.count(r) == 0U)
             {
@@ -24700,7 +24699,7 @@ private:
         const auto ops {operands_of(peel_value(arg))};
         if (ops.size() != 2U)
         {
-            refuse("with other than one argument (M4.5f2)");
+            refuse("with other than one argument (a value parameter or a second pointer: M4.5f3)");
             return;
         }
         an_expr_node_ptr av {peel_place(ops[1U])};
@@ -32948,9 +32947,9 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
                        marker_nodes(f->source_corresp.attributes, Annot::owning)[0U]->position,
                        pu == t
                            ? "owning field `" + fn + "` of `" + spelled + "` makes `" + spelled +
-                                 "` own itself; recursive ownership is M4.5f2 (decision 0055 item 2)"
+                                 "` own itself; recursive ownership is M4.5f4 (decision 0055 item 2)"
                            : "owning field `" + fn + "` of `" + spelled + "` closes a cycle of ownership through `" +
-                                 render_type(pu) + "`; recursive ownership is M4.5f2 (decision 0055 item 2)");
+                                 render_type(pu) + "`; recursive ownership is M4.5f4 (decision 0055 item 2)");
                 ok = false;
                 continue;
             }

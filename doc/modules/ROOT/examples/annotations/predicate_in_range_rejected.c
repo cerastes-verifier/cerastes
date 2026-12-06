@@ -1,6 +1,6 @@
 // expect: rejected cerastes-predicate @ L7
 // mode: c23, c++20
-// A predicate over values is not read by cerastes verify yet (home: M4.5f2): it is rejected at its declaration.
+// A predicate over values is not read by cerastes verify yet (home: M4.5f3): it is rejected at its declaration.
 // tag::predicate[]
 #include <cerastes.h>
 

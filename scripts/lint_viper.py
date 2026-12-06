@@ -5015,8 +5015,12 @@ def pred_body_problem(body: str) -> str | None:
     if len({leaf for leaf, _t in cells}) != len(cells):
         return "a leaf with two field types"
     for leaf, t in cells:
-        if t.startswith("ptr_"):
+        if t.startswith("ptr_struct_"):
+            # a pointer to a structure is the link of record 0070 item 1, which Commit 1 of M4.5f2 lifts: this text waits for that commit
             return f"the leaf `{leaf}` has the field type `{t}`: a pointer member is no leaf of a predicate (M4.5f2)"
+        if t.startswith("ptr_"):
+            # any other pointer member (to an integer, a `bool`, an enumeration, a pointer) stays refused: record 0070's "Not built" list names M8
+            return f"the leaf `{leaf}` has the field type `{t}`: a pointer member that is not a pointer to a structure is no leaf of a predicate (M8)"
         if t != "bool" and not t.startswith("enum_") and t not in VIEW_INT_RANGES:
             return f"the leaf `{leaf}` has the field type `{t}`, which is neither a `bool`, an enumeration nor a type with a fixed integer range (a predicate over it is not built)"
     for kind, table in seen.items():

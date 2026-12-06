@@ -30961,7 +30961,7 @@ private:
         if (is_getter(g) && cmode_ != CMode::Method && cmode_ != CMode::Wf && cmode_ != CMode::Call &&
             cmode_ != CMode::Ret)
         {
-            // record 0069 item 8: a getter is applied in the contract of a function with a body, and at its calls and returns; a `check`, a loop invariant and a measure are M4.5f2's
+            // record 0069 item 8: a getter is applied in the contract of a function with a body, and at its calls and returns; a `check` is M8's; a loop invariant and a measure are M4.5f2's (record 0070 items 10 and 12), lowered by the commits that lift them
             internal_error(
                 e.loc,
                 "an application of a getter reached an expression lowering of a position that refuses it (record 0069 item 8)");

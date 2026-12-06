@@ -5,7 +5,7 @@
 // expect: rejected cerastes-unsupported_annotation @ L67
 // mode: c23, c++20
 // twin: tests/memory/pred_get_basic.c
-// Pins: 0069 item 10 (home M4.5f2 and M8): `cerastes_old_value` in a `requires`, in a loop invariant, over a plain parameter, over a call of a non-getter `pure` function, and naming the result
+// Pins: 0069 item 10 (home M8, except the loop invariant, which M4.5f2 Part D lifts by record 0070 item 9): `cerastes_old_value` in a `requires`, in a loop invariant, over a plain parameter, over a call of a non-getter `pure` function, and naming the result
 // Pre-registered from record 0069 item 10, before any run; five refusals at the clause (the tag and the lines are question-160 candidates)
 #include <cerastes.h>
 #include <stdlib.h>

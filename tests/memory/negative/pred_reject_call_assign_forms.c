@@ -6,7 +6,7 @@
 // expect: rejected cerastes-unsupported_expression @ L116
 // mode: c23, c++20
 // twin: tests/memory/pred_set_call.c
-// Pins: 0069 item 4 (home M4.5f2: a call of an instance-holding function that is not a statement of its own; audit A should-fix 1: the encoder admitted the right side of an assignment nested in an expression, or to a global or static local, and only the checker stopped them): the six calls of the file, one error each
+// Pins: 0069 item 4 (home M8: a call of an instance-holding function that is not a statement of its own; audit A should-fix 1: the encoder admitted the right side of an assignment nested in an expression, or to a global or static local, and only the checker stopped them): the six calls of the file, one error each
 // Pre-registered from record 0069 item 4 and audit A should-fix 1, before any run; item 4's stand-alone rule where the call is the right side of an assignment that is itself part of an expression, or the target is not an automatic local: `unsupported_expression` at each call (UNSURE: the line of a call written over two lines is the line of its name); the auditor's c9 (0028 item 13's unsequenced case), c9c, c9d, c16 and c6
 #include <cerastes.h>
 #include <stdlib.h>
