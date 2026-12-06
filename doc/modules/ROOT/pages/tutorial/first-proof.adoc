@@ -158,8 +158,9 @@ first_proof_check_false_check_error.c:14: error: check: this `check` may not hol
 ----
 
 A check is never executed: like the other annotations it expands to nothing for
-an ordinary compiler. The C `assert` macro is checked in the same way by
-cerastes, and also runs in your build
+an ordinary compiler. The C `assert` macro is verified as a check too, and it
+also runs in your build. When `NDEBUG` is defined it does neither, so a result
+holds for the configuration that was verified
 (xref:verifying.adoc#assert[assert]).
 
 == What you have learned

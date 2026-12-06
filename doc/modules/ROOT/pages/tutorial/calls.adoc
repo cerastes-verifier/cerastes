@@ -72,8 +72,10 @@ it is verified; a library function that is never verified is trusted for good
 
 A function with neither a body nor a contract cannot be used at all: a call of
 it is rejected, because cerastes would have nothing to verify the call against.
-The functions of the C library get their contracts from vlibc, the contract
-library cerastes is built with
+The system headers give the C library's functions no contracts. vlibc, the
+contract library cerastes is built with, gives contracts to a few of them in
+this version (`abort`, `exit` and `_Exit`, and `malloc`, `calloc` and `free`);
+a call of any other C library function is rejected in the same way
 (xref:verifying.adoc#vlibc[The C library: vlibc]).
 
 == Functions that do not return

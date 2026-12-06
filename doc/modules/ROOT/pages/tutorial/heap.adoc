@@ -1,9 +1,12 @@
 = The heap
 
 Memory from `malloc` is the hardest kind to get right in C. An allocation can
-fail, it must be freed exactly once, and only by someone who owns it, and every
-allocation must be freed. cerastes proves all of these. This chapter allocates a
-single object, hands it from one function to another, and shows the three
+fail, it must be freed exactly once, and only by someone who owns it, and no
+allocation may be lost. cerastes proves all of these. (A path that ends the
+program with `exit` or `abort` is not checked for leaks, and a global marked as
+an owner may keep its block until the program ends: both are described below
+and in xref:error-messages.adoc#_leak[leak].) This chapter allocates a
+single object, hands it from one function to another, and shows the
 mistakes cerastes catches.
 
 == An allocation and its owner
@@ -25,8 +28,9 @@ the caller: everything `free` needs, not just the right to read and write
 frees it. `main` tests the result, uses it, and passes it on.
 
 `malloc` and `free` get their contracts from vlibc, the C library contracts
-cerastes is built with. An allocation is one object of the type the result is
-converted to, at once: `(int *)malloc(sizeof(int))`.
+cerastes is built with. The allocations of this chapter are each one object of
+the type the result is converted to, at once: `(int *)malloc(sizeof(int))`. An
+array of integers on the heap is at the end of the next chapter.
 
 == Forgetting the null test
 
@@ -233,8 +237,9 @@ include::example$tutorial/heap_marked_buffer.c[tag=source]
 * The result of `malloc` must be tested against `NULL` before it is used.
 * `cerastes_owns_block(p)` is ownership of a whole allocation; a contract uses
   it to hand an allocation to the caller or to take one.
-* Every allocation is freed exactly once by its owner; one that is not is a
-  `leak`, at the end of the function that loses it.
+* An allocation is freed at most once, by its owner, and is never lost: a
+  function that returns while it still owns one that it does not hand back has a
+  `leak`, at its end.
 * A local marked `CERASTES_OWNING` owns its allocation, and a path that leaves
   its scope while it still holds the block is a `leak` at that path.
 * A global marked `CERASTES_OWNING` owns its allocation across calls: a contract's
@@ -246,7 +251,7 @@ include::example$tutorial/heap_marked_buffer.c[tag=source]
 * A parameter marked `CERASTES_NOT_INVALIDATING` leaves the buffers it borrows in
   place, so a caller's pointer into one stays valid across the call.
 
-That is the end of the tutorial for this version. The
+The
 xref:memory.adoc#heap[reference on allocated memory] covers `calloc`, loops
 over allocations, the attribute `cerastes::owning`
 (xref:memory.adoc#owning-locals[owning locals],

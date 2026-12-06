@@ -18,12 +18,15 @@ the body keeps the promise, or names the line where it cannot.
 On the way it also proves the things C leaves undefined or surprising: that no
 integer operation overflows, nothing divides by zero, no variable is read before
 it is written, no pointer is dereferenced when it may be null or dangling, and
-every allocation is freed. You do not write contracts for those; they are
+no allocation is lost. You do not write contracts for those; they are
 checked everywhere.
 
 A proof is only as good as its contract. A function that verifies does what its
 contract says, which may be less than you meant. Much of verification is
 learning to say what you mean, and this tutorial spends most of its time there.
+A proof also rests on what it does not check: a function that is defined in
+another file is trusted to keep the contract declared for it
+(xref:tutorial/calls.adoc[Calls and contracts]).
 
 == How you will work
 
@@ -39,7 +42,9 @@ The cycle is the same in every chapter:
 An error means that cerastes could not exclude a problem with the information it
 had, not that a run will reach it. Often the program is right and the verifier
 needs one more fact, such as a loop invariant. The chapters show how to tell the
-two apart.
+two apart. A run can also end with no verdict, when the prover runs out of time
+or fails: that is a failure of the tool, never a statement about your program
+(xref:verifying.adoc#_exit_status[Exit status]).
 
 == Before you start
 

@@ -24,7 +24,7 @@ You write contracts (preconditions, postconditions, loop invariants and
 assertions) as `+[[cerastes::...]]+` attributes in your C or pass:[C++] source, usually
 through the macros of `<cerastes.h>`, so that the same source still builds with
 an ordinary compiler (xref:ordinary-compilers.adoc[Building with ordinary
-compilers]). The EDG front end parses them as ordinary pass:[C++] expressions.
+compilers]). The EDG front end parses them as ordinary C or pass:[C++] expressions.
 cerastes translates the program and its contracts into Viper, a verification
 language. The Silicon verifier, which uses the Z3 solver, then checks them, and
 cerastes reports every failure against a line of your C or pass:[C++] source, not
@@ -64,9 +64,13 @@ describes each stage.
 
 == What it verifies today
 
-A verified function terminates and satisfies its contract, and nothing in it
-overflows, divides by zero, reads a value it never wrote, or touches memory it
-does not own. Today that covers, in C23 and in pass:[C++]20:
+On every input its precondition allows, a verified function terminates (or ends
+the program through a function such as `abort`) and satisfies its contract, and
+nothing in it overflows, divides by zero, reads a value it never wrote, or
+touches memory it does not own. The result rests on the contracts of the
+functions it calls that are defined elsewhere, which are trusted
+(xref:verifying.adoc#_what_a_result_means[What a result means]). Today that
+covers, in C23 and in pass:[C++]20:
 
 * *Integers and `bool`:* arithmetic in which nothing wraps, signed or unsigned,
   exact conversions, bitwise operators, enumerations and named constants

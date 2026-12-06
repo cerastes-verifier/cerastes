@@ -95,7 +95,11 @@ invariant or the body is wrong. You decide which to change.
 
 == Proving that the loop ends
 
-A verified function also terminates: cerastes proves *total* correctness.
+A verified function also terminates on every input its precondition allows, or
+ends the program through a function such as `abort`: cerastes proves *total*
+correctness. Like the rest of the result, this assumes that the functions
+defined elsewhere keep their contracts, which includes returning
+(xref:verifying.adoc#_what_a_result_means[What a result means]).
 `CERASTES_DECREASES(n - i)` gives a measure, an integer expression that every
 turn makes smaller and that never goes below zero while the loop runs. A
 measure that does not decrease is reported as `termination`:
@@ -147,8 +151,9 @@ loops_recursion_measure_error.c:10: note: this is the measure of `sum_to`
   strong enough to prove what follows the loop.
 * After a loop, the verifier knows about the variables the loop changes only
   what the invariant says, and that the condition is false.
-* A measure proves that a loop or a recursion ends; a verified function always
-  terminates.
+* A measure proves that a loop or a recursion ends; a verified function
+  terminates on every input its precondition allows, assuming that the
+  functions it calls from elsewhere keep their contracts.
 
 == Where to read more
 
