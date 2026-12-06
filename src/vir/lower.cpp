@@ -9522,52 +9522,81 @@ private:
         return i.callee->c_name + "(" + (arg_text.empty() ? std::string("a pointer") : arg_text) + ")";
     }
 
-    // ---- record 0070 (M4.5f2), step A1: the sites that were written for 0069's predicate (a body that is one block atom of the parameter's pointee, an instance that is never null) ----
+    // ---- record 0070 (M4.5f2), Part B: the value clauses of a predicate (item 1) ----
 
-    // How a predicate's body differs from 0069's shape, for a message ("" for `plain()`)
-    static std::string predicate_shape_text(const Function& pred)
+    // One operand of a value clause over `leaf`, the value of the link `p->m` of the predicate's body: an integer constant, a widening conversion of one (Viper's `Int` has no width) or the
+    // application of a getter to `leaf`.  `check.cpp`'s `value_clause_rules` admits no other node, so the operand has no obligation and a predicate has no definition check.
+    E clause_operand(const Expr& x, const E& leaf)
     {
-        std::string r;
-        const auto add = [&](const char* what)
+        switch (x.kind)
         {
-            r += (r.empty() ? "" : ", ") + std::string(what);
-        };
-        if (pred.pbody.nullable)
-        {
-            add("is guarded (`p == NULL || ...`)");
+            case Expr::Kind::Const:
+                return low::int_lit(x.value);
+            case Expr::Kind::Convert:
+                if (x.a != nullptr)
+                {
+                    return clause_operand(*x.a, leaf);
+                }
+                break;
+            case Expr::Kind::Apply:
+                if (x.callee != nullptr)
+                {
+                    return low::fn(method_name(*x.callee), {leaf});
+                }
+                break;
+            default:
+                break;
         }
-        if (pred.pbody.has_nested())
-        {
-            add("nests an instance");
-        }
-        if (!pred.pbody.clauses.empty())
-        {
-            add("holds a value clause");
-        }
-        return r;
+        internal_error(x.loc, "a node that is no operand of a value clause reached lowering (record 0070 item 1)");
+        return low::int_lit("0");
     }
-    // A site of the lowering that has a rule for 0069's predicate only: a predicate of another shape (the guard, a nested instance, a value clause) is an internal error naming the step of
-    // record 0070 that gives the site its rule.  `site` says what was being lowered, `step` is "step A2" ... "Part B".  False after reporting.
-    bool predicate_shape_built(const Function& pred, const SrcLoc& at, const std::string& site, const char* step)
+
+    // The Viper comparison of a C comparison operator
+    static low::BinOp comparison_op(BinaryOp op)
     {
-        if (pred.pbody.plain())
-        {
-            return true;
-        }
-        internal_error(at, site + " over the predicate '" + pred.c_name + "', whose body " +
-                               predicate_shape_text(pred) + " (record 0070, " + step + " gives this site its rule)");
-        return false;
+        using low::BinOp;
+        return op == BinaryOp::Lt   ? BinOp::Lt
+               : op == BinaryOp::Le ? BinOp::Le
+               : op == BinaryOp::Gt ? BinOp::Gt
+               : op == BinaryOp::Ge ? BinOp::Ge
+               : op == BinaryOp::Eq ? BinOp::Eq
+                                    : BinOp::Ne;
     }
-    // A site that has no rule for a value clause yet (record 0070 item 1; Part B writes them)
-    bool predicate_clauses_built(const Function& pred, const SrcLoc& at, const std::string& site)
+    // The value clause as a Viper condition over `leaf` (the Viper predicate's line, and the condition of a `fold`'s row)
+    E clause_condition(const PredicateBody::ValueClause& c, const E& leaf)
     {
-        if (pred.pbody.clauses.empty())
+        const low::BinOp op {comparison_op(c.op)};
+        if (c.lhs == nullptr || c.rhs == nullptr)
         {
-            return true;
+            internal_error(c.loc, "a value clause without an operand reached lowering (record 0070 item 1)");
+            return low::bool_lit(true);
         }
-        internal_error(at, site + " over the predicate '" + pred.c_name +
-                               "', whose body holds a value clause (record 0070, Part B gives this site its rule)");
-        return false;
+        return low::bin(op, clause_operand(*c.lhs, leaf), clause_operand(*c.rhs, leaf));
+    }
+
+    // The spelling of one operand of a value clause for a message, the link `link` (`x->next`) in place of the predicate's own
+    static std::string clause_operand_text(const Expr& x, const std::string& link)
+    {
+        switch (x.kind)
+        {
+            case Expr::Kind::Convert:
+                return x.a != nullptr ? clause_operand_text(*x.a, link) : std::string();
+            case Expr::Kind::Apply:
+                return (x.callee != nullptr ? x.callee->c_name : std::string("a getter")) + "(" + link + ")";
+            default:
+                return !x.c_text.empty() ? x.c_text : x.value;
+        }
+    }
+    static std::string clause_text(const PredicateBody::ValueClause& c, const std::string& link)
+    {
+        const char* op {c.op == BinaryOp::Lt   ? " < "
+                        : c.op == BinaryOp::Le ? " <= "
+                        : c.op == BinaryOp::Gt ? " > "
+                        : c.op == BinaryOp::Ge ? " >= "
+                        : c.op == BinaryOp::Eq ? " == "
+                                               : " != "};
+        return (c.lhs != nullptr ? clause_operand_text(*c.lhs, link) : std::string()) + op +
+               (c.rhs != nullptr ? clause_operand_text(*c.rhs, link) : std::string());
     }
 
     // The unit of an instance `Q(a)`, wherever it stands (a contract, a predicate's body, an invariant: record 0070 item 3): for a predicate that is not nullable `a != null && acc(Q(a), write) &&
@@ -9603,7 +9632,7 @@ private:
 
     // The Viper predicate of a read predicate (record 0069 item 3, 0070 item 3): the block atom's lines as a method's `requires` writes them (unmarked, `Plain`), over the parameter `p`,
     // WITHOUT the liveness cell, then the nested instance's unit over the link leaf, all under `p != null ==>` when the predicate is nullable.  Driven by the predicate's data (record 0070 item
-    // 2): the block is the one its block atom names; a value clause is an internal error until Part B
+    // 2): the block is the one its block atom names
     void predicate_decl(const Function& f)
     {
         if (predicate_block_atom(f) == nullptr)
@@ -9620,10 +9649,6 @@ private:
                     "' has a body that was never read (record 0070 item 2: the reader sets `PredicateBody::shaped`)");
             return;
         }
-        if (!predicate_clauses_built(f, f.loc, "the Viper predicate"))
-        {
-            return;
-        }
         low::LPredicate d;
         d.name = method_name(f);
         d.comment = "C/C++ predicate `" + f.c_name + "`";
@@ -9632,7 +9657,13 @@ private:
         E body {block_conj(p, pt, "p", BlockMode::Plain, nullptr, false, nullptr, false, false)};
         if (f.pbody.has_nested())
         {
-            body = low::and_(body, instance_unit(*f.pbody.nested.callee, link_leaf(f, p)));
+            const E leaf {link_leaf(f, p)};
+            body = low::and_(body, instance_unit(*f.pbody.nested.callee, leaf));
+            // record 0070 item 3: the value clauses come last, over `pg_..(leaf)` (each is a Viper function the nested unit has just given the permission to read)
+            for (const PredicateBody::ValueClause& c : f.pbody.clauses)
+            {
+                body = low::and_(body, clause_condition(c, leaf));
+            }
         }
         if (f.pbody.nullable)
         {
@@ -9684,15 +9715,43 @@ private:
                 "an `unfolding` reached an expression lowering of a position that refuses it (record 0069 item 8)");
             return {inv_dummy(e.type), {}};
         }
+        const LV a {lower(*e.a->a, env, guard, gdep, full)};
+        const Expr* saved_inst {unf_inst_};
+        const E saved_ptr {unf_ptr_};
+        unf_inst_ = e.a;
+        unf_ptr_ = a.e;
         ++unf_;
         const LV v {lower(*e.b, env, guard, gdep, full)};
         --unf_;
+        unf_inst_ = saved_inst;
+        unf_ptr_ = saved_ptr;
         if (cmode_ == CMode::Wf)
         {
             return v;
         }
-        const LV a {lower(*e.a->a, env, guard, gdep, full)};
         return {low::unfolding_(method_name(*e.a->callee), a.e, v.e), join(a.dep, v.dep)};
+    }
+
+    // Record 0070 item 8 (trap 3): the guard of the body that the value being lowered stands in: `p != null` when the unfolded predicate is nullable (nothing is held for `p == NULL`: a read or
+    // an application over the nested instance is `(p != null ? X : d)`), null (true) otherwise.  Never `instance_in_view`'s guard, which is false inside a getter's own body
+    E unfolded_guard() const
+    {
+        if (unf_inst_ == nullptr || unf_inst_->callee == nullptr || !unf_inst_->callee->pbody.nullable)
+        {
+            return E {};
+        }
+        return low::bin(low::BinOp::Ne, unf_ptr_, low::null_());
+    }
+    // What a read of `p->m` or an application on the nested link says when `p` may be null, for the row at the null-dereference
+    std::string unfolded_null_text(const Expr& what) const
+    {
+        const std::string inst {unf_inst_ != nullptr && unf_inst_->a != nullptr
+                                    ? instance_text(*unf_inst_, unf_inst_->a->c_text)
+                                    : std::string("the instance")};
+        return "reads " + quoted(what.c_text, "a member") + " under `" + inst + "`, which holds no object when " +
+               quoted(unf_inst_ != nullptr && unf_inst_->a != nullptr ? unf_inst_->a->c_text : std::string(),
+                      "the pointer") +
+               " is null";
     }
 
     // `cerastes_old_value(g(args))` (record 0069 item 10): the application's value in the state at entry.  The guard and the framing read the `requires` instances (`cold_`: the entry state); in a
@@ -9909,13 +9968,6 @@ private:
                 {
                     continue;
                 }
-                // record 0070 item 8 (Part B): a getter over a guarded or recursive predicate has no framing row yet
-                if (!predicate_shape_built(
-                        *site.instance->callee, app->loc,
-                        "the framing row of an application of the getter '" + app->callee->c_name + "'", "Part B"))
-                {
-                    continue;
-                }
                 const size_t k {static_cast<size_t>(site.instance->a->index)};
                 if (k >= app->args.size() || app->args[k] == nullptr ||
                     (app->args[k]->kind != Expr::Kind::Formal && app->args[k]->kind != Expr::Kind::Result))
@@ -9949,11 +10001,7 @@ private:
             return;
         }
         const Function& pred {*inst.callee};
-        // Record 0070 items 2 and 6 (trap 1 and trap 10): the rows come from the predicate's data, never from the argument's type; a value clause has its `fold` row from Part B
-        if (!predicate_clauses_built(pred, s.loc, fold ? "a `fold`" : "an `unfold`"))
-        {
-            return;
-        }
+        // Record 0070 items 2 and 6 (trap 1 and trap 10): the rows come from the predicate's data, never from the argument's type
         const LV a {full_expr(*inst.a, out, false)};
         std::string arg_text {inst.a->c_text};
         if (arg_text.empty())
@@ -10010,6 +10058,21 @@ private:
                 row("permission", q.pbody.nullable ? low::implies(nn, whole) : whole,
                     "folds `" + text + "`, which needs `" + nested +
                         "`, but this function does not hold the whole liveness cell of its allocation");
+                // record 0070 items 6 and 14: one row per value clause, category `fold`, after the nested instance's rows (S57 finding 1: the clause applies a getter, which Viper allows only over
+                // a held instance); the note names the clause in the predicate
+                for (const PredicateBody::ValueClause& c : pred.pbody.clauses)
+                {
+                    low::Meta m {
+                        meta("fold", s.loc, "folds `" + text + "` while `" + clause_text(c, link) + "` may not hold")};
+                    if (c.loc.known())
+                    {
+                        m.has_note = true;
+                        m.note_loc = c.loc;
+                        m.note_text = "this is a value clause of `" + pred.c_name + "`";
+                    }
+                    E cond {clause_condition(c, leaf)};
+                    emit_assert(out, nullable ? low::implies(guard, std::move(cond)) : std::move(cond), std::move(m));
+                }
             }
         }
         low::LStmt l;
@@ -13724,6 +13787,14 @@ private:
                 const char* what_read {elem || struct_elem ? "an element of a pointer" : "a pointer's object"};
                 obl(full, guard, gdep, any, {}, meta("permission", e.loc, unowned_read_text(read_text, what_read)));
             }
+            if (unf_ > 0 && !unf_link_)
+            {
+                // record 0070 item 8: a leaf of the unfolded object read where the predicate may be null (`null-dereference`); the link of a nested application is the application's row
+                if (const E ug {unfolded_guard()})
+                {
+                    obl(full, guard, gdep, ug, {}, meta("null-dereference", e.loc, unfolded_null_text(e)));
+                }
+            }
             return {low::var(ghost_name(key)), {}};
         }
         E read {cell_value(p, t)};
@@ -13756,6 +13827,14 @@ private:
             if (!wrap_whole)
             {
                 read = low::old_(read);
+            }
+        }
+        if (unf_ > 0 && !unf_link_)
+        {
+            // record 0070 item 8 (0062 item 6's `ite` form): under a nullable predicate each leaf read is `(p != null ? X : d)`
+            if (const E ug {unfolded_guard()})
+            {
+                read = low::ite(ug, read, inv_dummy(t));
             }
         }
         if (trivial)
@@ -21339,11 +21418,7 @@ private:
             {
                 continue;
             }
-            // record 0070 item 7 (trap 5): the rows below are written for every predicate of the program; a value clause has no row of its own here
-            if (!predicate_clauses_built(pf, at, "the leak row of a function end or a loop's back edge"))
-            {
-                continue;
-            }
+            // record 0070 item 7 (trap 5): the rows below are written for every predicate of the program; a value clause has no row of its own here (it is checked at a `fold`)
             E exemption {low::bool_lit(false)};
             if (env != nullptr)
             {
@@ -30561,7 +30636,8 @@ private:
             Shape,
             AtomLine,
             Value,
-            InstFrame // a getter's instance (record 0069 item 8): the contract holds an instance of the same predicate on the same pointer, in view of the application
+            InstFrame, // a getter's instance (record 0069 item 8): the contract holds an instance of the same predicate on the same pointer, in view of the application
+            NestedFrame // an application on the nested instance of the unfolded predicate (record 0070 item 8): its guard is the body's guard (`p != null` for a nullable predicate)
         };
         Kind kind {Kind::Value};
         E cond;
@@ -30936,11 +31012,20 @@ private:
                 {
                     continue;
                 }
-                // trap 3 (record 0070 item 8): the guard of an application over a guarded or recursive predicate is the body's guard, never `instance_in_view`'s (false there: the Viper function would
-                // be silently 0); Part B writes it
-                if (!predicate_shape_built(*site.instance->callee, app->loc,
-                                           "the guard of an application of the getter '" + g.c_name + "'", "Part B"))
+                // trap 3 (record 0070 item 8): inside a getter's value the application on the nested instance has the BODY's guard (`p != null` under a nullable predicate, none otherwise),
+                // never `instance_in_view`'s: the getter's own contract holds `P(p)`, not `P(p->m)`, so that guard is false and the Viper function would silently be 0
+                if (cbody_ && unf_inst_ != nullptr && is_nested_application(*app, *unf_inst_))
                 {
+                    if (const E ug {unfolded_guard()})
+                    {
+                        ApplyConj n;
+                        n.kind = ApplyConj::Kind::NestedFrame;
+                        n.arg = static_cast<size_t>(site.instance->a->index);
+                        n.inst = site.instance;
+                        n.cond = ug;
+                        n.loc = site.instance->loc;
+                        out.push_back(std::move(n));
+                    }
                     continue;
                 }
                 ApplyConj c;
@@ -31011,7 +31096,8 @@ private:
     // A conjunct that frames (the callee's atoms framed by the contract's sites, a getter's instances held by the contract), as against a line of the callee's `requires`
     static bool is_frame(const ApplyConj& c)
     {
-        return c.kind == ApplyConj::Kind::Frame || c.kind == ApplyConj::Kind::InstFrame;
+        return c.kind == ApplyConj::Kind::Frame || c.kind == ApplyConj::Kind::InstFrame ||
+               c.kind == ApplyConj::Kind::NestedFrame;
     }
 
     // The guard `G` of an application: the lines at the arguments, then the framing (the order of the fixture `s46_b_guard.vpr`).
@@ -31084,6 +31170,12 @@ private:
                             who + " calls `" + (app.c_text.empty() ? g.c_name : app.c_text) + "` without holding `" +
                                 instance_text(*c.inst, arg_text) + "`");
             }
+            case ApplyConj::Kind::NestedFrame:
+                // record 0070 item 8: the nested instance is held only where `p` is not null
+                return meta("null-dereference", app.loc,
+                            c.arg < app.args.size() && app.args[c.arg] != nullptr
+                                ? unfolded_null_text(*app.args[c.arg])
+                                : std::string("reads the link of an instance that may be null"));
             case ApplyConj::Kind::Range:
             case ApplyConj::Kind::Shape:
                 return meta("internal", app.loc,
@@ -31193,9 +31285,14 @@ private:
         const Function& g {*e.callee};
         std::vector<E> args;
         Deps adep;
+        // record 0070 item 8: the link read that is the argument of a nested application is not guarded itself (the application is)
+        const bool nested {cbody_ && unf_inst_ != nullptr && is_nested_application(e, *unf_inst_)};
         for (const Expr* a : e.args)
         {
+            const bool saved_link {unf_link_};
+            unf_link_ = unf_link_ || (nested && is_nested_link_read(*a, *unf_inst_));
             const LV v {lower(*a, env, guard, gdep, full)};
+            unf_link_ = saved_link;
             args.push_back(v.e);
             adep = join(adep, v.dep);
         }
@@ -31675,18 +31772,6 @@ private:
         lf.name = fn_.method;
         lf.comment = is_getter(f) ? "C/C++ function `" + f.c_name + "` (a getter, record 0069)"
                                   : "C/C++ function `" + f.c_name + "` (a `pure` function, record 0062)";
-        if (is_getter(f))
-        {
-            // record 0070 item 8 (trap 3): a getter's body is read under the predicate's body; the unfolding of a guarded or recursive predicate is Part B's
-            for (const InstanceSite& site : contract_instances(f))
-            {
-                if (!predicate_shape_built(*site.instance->callee, f.loc,
-                                           "the Viper function of the getter '" + f.c_name + "'", "Part B"))
-                {
-                    return;
-                }
-            }
-        }
         if (f.ret.is_int() && f.ret.int_type != nullptr && !f.ret.int_type->is_enum)
         {
             const dec::Range r {dec::range_of(*f.ret.int_type)};
@@ -31739,6 +31824,21 @@ private:
         }
         for (const Clause& c : f.decreases_)
         {
+            if (c.expr != nullptr && c.expr->kind == Expr::Kind::Instance)
+            {
+                // record 0070 item 8: the measure of a getter that applies itself is the instance it unfolds, `decreases P_nodes(p)` (Silicon's termination plugin reads a predicate instance as a measure)
+                if (c.expr->callee == nullptr || c.expr->a == nullptr)
+                {
+                    internal_error(
+                        c.loc,
+                        "a measure that is an instance without a predicate or an argument reached lowering (record 0070 item 8)");
+                    continue;
+                }
+                Full scratch;
+                const LV a {lower(*c.expr->a, env, nullptr, {}, scratch)};
+                lf.decreases_.push_back(low::fn(method_name(*c.expr->callee), {a.e}));
+                continue;
+            }
             Full scratch;
             LV v;
             {
@@ -32414,8 +32514,10 @@ private:
                     prior = low::and_(prior, part);
                 }
             }
-            else
+            else if (!(v.e->kind == low::LExpr::Kind::BoolLit && v.e->bool_value &&
+                       c.expr->kind == Expr::Kind::Instance))
             {
+                // (record 0070 item 4: a nullable instance assumes nothing in `f__wf`, and a clause that is that instance adds no `true &&` to the prior)
                 prior = low::and_(prior, v.e);
             }
         };
@@ -32442,6 +32544,53 @@ private:
                 emit_assert(m.body, low::implies(low::and_(requires_only, o.guard), o.cond), o.meta);
             }
         }
+        // Record 0070 items 1 and 8: the value clauses of the predicate a getter unfolds hold of the nested instance wherever the function is applied (a held instance was folded, and a `fold`
+        // checks them): assumed over the SAME ghosts the value uses (the leaf `p->m` and the application `hva_(..)` of the nested getter), under the body's guard.  Lowered here so that the
+        // ghosts they name are among the method's formals; the rows of this lowering are dropped (they are not claims of this method)
+        std::vector<E> clause_assumed;
+        if (is_getter(f))
+        {
+            for (const InstanceSite& site : contract_instances(f))
+            {
+                if (site.in_ensures || site.instance->a == nullptr || site.instance->a->kind != Expr::Kind::Formal ||
+                    static_cast<size_t>(site.instance->a->index) >= env.formals.size())
+                {
+                    continue;
+                }
+                const Function& pred {*site.instance->callee};
+                const E arg {env.formals[static_cast<size_t>(site.instance->a->index)]};
+                for (const PredicateBody::ValueClause& c : pred.pbody.clauses)
+                {
+                    if (c.lhs == nullptr || c.rhs == nullptr)
+                    {
+                        internal_error(c.loc,
+                                       "a value clause without an operand reached lowering (record 0070 item 1)");
+                        continue;
+                    }
+                    const std::vector<const Expr*> with {site.instance->a};
+                    Full scratch;
+                    LV l;
+                    LV r;
+                    {
+                        CtxSave save(*this);
+                        set_ctx(f, CMode::Wf, false, static_cast<int>(f.requires_.size()));
+                        cbody_ = true;
+                        unf_inst_ = site.instance;
+                        unf_ptr_ = arg;
+                        ++unf_;
+                        l = lower(*subst_formals(c.lhs, with), env, nullptr, {}, scratch);
+                        r = lower(*subst_formals(c.rhs, with), env, nullptr, {}, scratch);
+                        --unf_;
+                        unf_inst_ = nullptr;
+                        unf_ptr_ = E {};
+                        cbody_ = false;
+                    }
+                    const E cond {low::bin(comparison_op(c.op), l.e, r.e)};
+                    clause_assumed.push_back(
+                        pred.pbody.nullable ? low::implies(low::bin(low::BinOp::Ne, arg, low::null_()), cond) : cond);
+                }
+            }
+        }
         for (size_t k {0U}; k < f.ensures_.size(); ++k)
         {
             go(f.ensures_[k], true, static_cast<int>(k));
@@ -32449,6 +32598,10 @@ private:
         // The measure is evaluated over the entry values: its obligations are checked under the requires (0013 item 7).
         for (const Clause& c : f.decreases_)
         {
+            if (c.expr != nullptr && c.expr->kind == Expr::Kind::Instance)
+            {
+                continue; // record 0070 item 8: a getter's measure is its unfolded instance, which has no obligation
+            }
             Full full;
             {
                 CtxSave save(*this);
@@ -32901,16 +33054,39 @@ private:
                 m.requires_.push_back(clause_checks(wf_expr(lv.var, &lv.type), f.loc, false, what));
             }
         }
+        // record 0070 item 8: a leaf the getter reads under a nullable predicate holds a value of its type only where the predicate holds an object (`p != null ==> ...`, never unconditionally)
+        const auto ghost_guard = [&](int root) -> E
+        {
+            if (!is_getter(f))
+            {
+                return E {};
+            }
+            for (const InstanceSite& site : contract_instances(f))
+            {
+                if (!site.in_ensures && site.instance->a != nullptr && site.instance->a->kind == Expr::Kind::Formal &&
+                    site.instance->a->index == root && site.instance->callee->pbody.nullable &&
+                    static_cast<size_t>(root) < env.formals.size())
+                {
+                    return low::bin(low::BinOp::Ne, env.formals[static_cast<size_t>(root)], low::null_());
+                }
+            }
+            return E {};
+        };
         for (const auto& [key, t] : wf_ghosts_)
         {
+            E fact;
             if (t.is_ptr())
             {
-                m.requires_.push_back(clause_checks(wf_expr(low::var(ghost_name(key)), &t), f.loc, false, what));
+                fact = wf_expr(low::var(ghost_name(key)), &t);
             }
             else if (!t.is_bool())
             {
-                m.requires_.push_back(
-                    clause_checks(range_check(low::var(ghost_name(key)), *t.int_type), f.loc, false, what));
+                fact = range_check(low::var(ghost_name(key)), *t.int_type);
+            }
+            if (fact)
+            {
+                const E gg {ghost_guard(std::get<0>(key))};
+                m.requires_.push_back(clause_checks(gg ? low::implies(gg, fact) : fact, f.loc, false, what));
             }
         }
         for (const E& fact : facts_)
@@ -32936,15 +33112,17 @@ private:
                     continue;
                 }
                 const Function& pred {*site.instance->callee};
-                // record 0070 items 2 and 8 (trap 1): the lines assumed come from the predicate's data, under its guard when it has one; a body that is not 0069's is Part B's
-                if (!predicate_shape_built(pred, f.loc, "the `__wf` method of the getter '" + f.c_name + "'", "Part B"))
-                {
-                    continue;
-                }
-                m.requires_.push_back(
-                    clause_checks(block_pure(env.formals[static_cast<size_t>(site.instance->a->index)],
-                                             predicate_block_pointer(pred)),
-                                  f.loc, false, what));
+                // record 0070 items 2 and 8 (trap 1): the lines assumed come from the predicate's data (the block its atom names), under the predicate's guard when it has one, never unconditionally
+                const E arg {env.formals[static_cast<size_t>(site.instance->a->index)]};
+                const E bp {block_pure(arg, predicate_block_pointer(pred))};
+                m.requires_.push_back(clause_checks(
+                    pred.pbody.nullable ? low::implies(low::bin(low::BinOp::Ne, arg, low::null_()), bp) : bp, f.loc,
+                    false, what));
+            }
+            // the value clauses of the unfolded predicate, last
+            for (const E& c : clause_assumed)
+            {
+                m.requires_.push_back(clause_checks(c, f.loc, false, what));
             }
         }
         out_.methods.push_back(std::move(m));
@@ -32967,6 +33145,11 @@ private:
     bool cmeasure_ {false}; // the contract expression is a function's termination measure (decision 0039 item 8)
     int unf_ {
         0}; // the value under an `unfolding` of a getter is being lowered (record 0069 item 8): its reads are framed by the unfolded body
+    // Record 0070 item 8 (Part B): the instance that value opens and its argument as a Viper term; `unf_link_`: the link read that is the argument of a nested application is being lowered
+    // (the application is what is guarded, never the read: `(p != null ? pg(p->next) : 0)`)
+    const Expr* unf_inst_ {nullptr};
+    E unf_ptr_;
+    bool unf_link_ {false};
     size_t cseen_ {0U};
     int cclause_ {
         0}; // the index of the clause being lowered in the `requires` (`cens_` false) or `ensures` list of `cf_` (record 0069 item 8: the instances in view of an application)

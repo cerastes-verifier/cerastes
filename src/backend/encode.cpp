@@ -378,6 +378,15 @@ private:
         // Item 10, question 510: the address constant a pointer argument was folded to (`sum_to(g + 1, 3)`); address_constant makes the top node of its ORIGINAL expression the
         // argument's top node, so the folded and the written spelling meet the one argument-form test.
         a_constant_ptr argument_const {nullptr};
+        // Record 0070 items 1 and 8 (M4.5f2 Part B): the predicate whose nested instance an application `g(p->m)` may be over, while one is read: `nested_pred` is that
+        // predicate's function (its `pbody.nested` is the nested instance, a getter applied there needs exactly one instance of the nested predicate), `nested_root` the
+        // parameter of the getter being read that is the unfolded instance's argument (a getter's value), or `clause_param` the predicate's own parameter (a value
+        // clause, `clause_mode`).  `clause_why` is the reason a clause's reading gave up (the refusal is made once, at the predicate).
+        const vir::Function* nested_pred {nullptr};
+        int nested_root {-1};
+        bool clause_mode {false};
+        a_variable_ptr clause_param {nullptr};
+        std::string clause_why;
     };
 
     vir::Program prog_;
@@ -7944,6 +7953,12 @@ private:
             cx_.old_depth = 0;
             if (k == Annot::decreases)
             {
+                if (f->pure && !contract_instances_of(r, Annot::requires_).empty())
+                {
+                    // record 0070 item 8: a getter's measure is `P(p)`, the instance its body unfolds, or none
+                    getter_measure(a, r);
+                    continue;
+                }
                 // The termination measure of the function (decision 0013): one or more integer expressions.
                 encode_measure(a, f->decreases_);
                 continue;
@@ -8004,12 +8019,13 @@ private:
                 dropped_clauses_.push_back(arg->position);
                 continue;
             }
-            if (f->pure && k == Annot::ensures && !contract_instances_of(r, Annot::requires_).empty())
+            if (f->pure && k == Annot::ensures && !contract_instances_of(r, Annot::requires_).empty() &&
+                !getter_ensures_ok(c = bare_truth(c)))
             {
-                // record 0069 item 8 (narrowed, audit B S2: the lint refuses the shape and no consumer needs it): a getter's value is its body's
+                // record 0070 item 8: a getter's `ensures(r, C)`, `C` a conjunction of comparisons of `r` and integer constants, proved by Silicon
                 reject(
                     Diag::unsupported_annotation, a->position,
-                    "an `ensures` on a getter (a `pure` function whose `requires` holds an instance: its value is what its body reads, and no clause restates it: M4.5f2, decision 0069 item 8)");
+                    "an `ensures` on a getter (a `pure` function whose `requires` holds an instance) that is not a conjunction of comparisons of the result and integer constants (`0 <= r && r <= INT_MAX`: M8, record 0070 item 8)");
                 continue;
             }
             if (const Expr* g {application_in_guard(c)}; g != nullptr)
@@ -8099,6 +8115,167 @@ private:
         apply_owning_closure(r, f); // decision 0055 item 3
         finish_atoms(f, rejected_.size() != rejected_start);
         cx_ = std::move(saved);
+    }
+
+    // The Bool tree of a comparison `C` as the front end's `int` logic wraps it (`ToBool(BoolToInt(a && b))`, each operand again): the same tree without the wrappers, so that a
+    // getter's `ensures` is the comparisons and `&&` of record 0070 item 8 and nothing else.
+    const Expr* bare_truth(const Expr* x)
+    {
+        while (x != nullptr && (x->kind == Expr::Kind::ToBool || x->kind == Expr::Kind::BoolToInt) && x->a != nullptr &&
+               (x->a->type.is_bool() || x->a->kind == Expr::Kind::BoolToInt || x->a->kind == Expr::Kind::ToBool))
+        {
+            x = x->a;
+        }
+        if (x != nullptr && x->kind == Expr::Kind::Binary && x->bop == vir::BinaryOp::LAnd)
+        {
+            const Expr* a {bare_truth(x->a)};
+            const Expr* b {bare_truth(x->b)};
+            return a == x->a && b == x->b ? x : b_.binary(vir::BinaryOp::LAnd, a, b, x->loc);
+        }
+        return x;
+    }
+
+    // Record 0070 item 8: the `ensures(r, C)` of a getter.  `C` is a conjunction of comparisons, each of the result and an integer constant (either side, conversions
+    // that cannot fail around either), nothing else: no read, no application, no atom, no parameter.  Positive identification on the encoded clause.
+    static bool getter_ensures_ok(const Expr* c)
+    {
+        while (c != nullptr && (c->kind == Expr::Kind::ToBool || c->kind == Expr::Kind::BoolToInt))
+        {
+            c = c->a;
+        }
+        if (c == nullptr || c->kind != Expr::Kind::Binary)
+        {
+            return false;
+        }
+        if (c->bop == vir::BinaryOp::LAnd)
+        {
+            return getter_ensures_ok(c->a) && getter_ensures_ok(c->b);
+        }
+        if (comparison_symbol(c->bop) == nullptr)
+        {
+            return false;
+        }
+        auto operand = [](const Expr* x, Expr::Kind want)
+        {
+            while (x != nullptr && x->kind == Expr::Kind::Convert && conversion_free(*x))
+            {
+                x = x->a;
+            }
+            return x != nullptr && x->kind == want && x->type.is_int();
+        };
+        return (operand(c->a, Expr::Kind::Result) && operand(c->b, Expr::Kind::Const)) ||
+               (operand(c->a, Expr::Kind::Const) && operand(c->b, Expr::Kind::Result));
+    }
+
+    // Record 0070 item 8 (question 551): the measure a getter writes is exactly `P(p)`, the instance its body unfolds, and only when its value applies the getter to
+    // itself; the reader checks it once the body is read (`finish_getter_measure`) and the VIR carries it as the one `Instance` clause of `decreases_` (written or implied).
+    struct GetterMeasure
+    {
+        a_routine_ptr pred {nullptr};
+        int param {-1};
+        a_source_position at {};
+    };
+    std::map<a_routine_ptr, GetterMeasure> getter_measures_;
+
+    void getter_measure(an_attribute_ptr a, a_routine_ptr r)
+    {
+        int exprs {0};
+        int others {0};
+        an_expr_node_ptr arg {nullptr};
+        for (const AnnotArg& g : arguments_of(a))
+        {
+            if (g.kind == AnnotArg::Kind::expression && g.expr != nullptr)
+            {
+                arg = g.expr;
+                ++exprs;
+            }
+            else
+            {
+                ++others;
+            }
+        }
+        GetterMeasure gm;
+        gm.at = a->position;
+        a_routine_ptr pred {nullptr};
+        const auto ops {arg != nullptr && is_predicate_call(arg, &pred) ? operands_of(peel_value(arg))
+                                                                        : std::vector<an_expr_node_ptr> {}};
+        an_expr_node_ptr p {ops.size() == 2U ? peel_place(ops[1U]) : nullptr};
+        const ParamRef pr {p != nullptr && p->kind == enk_param_ref ? interpret_param_ref(p, Annot::decreases, false)
+                                                                    : ParamRef {}};
+        if (exprs != 1 || others != 0 || pred == nullptr || pr.kind != ParamRef::Kind::param || pr.num < 1U)
+        {
+            reject(
+                Diag::unsupported_annotation, a->position,
+                "a `decreases` on the getter \"" + rname(r) +
+                    "\" that is not exactly the instance `P(p)` its body unfolds (a getter's measure is that instance or none: M8, record 0070 item 8)");
+            return;
+        }
+        if (getter_measures_.count(r) != 0U)
+        {
+            reject(Diag::unsupported_annotation, a->position,
+                   "a second `decreases` on the getter \"" + rname(r) +
+                       "\" (a getter has one measure: `P(p)` or none, record 0070 item 8)");
+            return;
+        }
+        gm.pred = pred;
+        gm.param = static_cast<int>(pr.num) - 1;
+        getter_measures_[r] = gm;
+    }
+
+    // After the body of the getter `r` is read: a getter whose value applies itself has the measure `P(p)` over the instance it unfolds (`decreases_`, an `Instance`
+    // clause: the written measure's position, or the getter's when it is implied); a written measure is checked against that instance and refused on a getter that applies
+    // itself nowhere.  False after a report.
+    bool finish_getter_measure(a_routine_ptr r, vir::Function* f)
+    {
+        if (!vir::is_getter(*f) || f->pure_body == nullptr || f->pure_body->kind != Expr::Kind::Unfolding ||
+            f->pure_body->a == nullptr || f->pure_body->a->kind != Expr::Kind::Instance)
+        {
+            return true;
+        }
+        const Expr* inst {f->pure_body->a};
+        bool self {false};
+        if (auto it {pure_edges_.find(r)}; it != pure_edges_.end())
+        {
+            for (const PureEdge& e : it->second)
+            {
+                self = self || (e.callee == r && !e.in_contract);
+            }
+        }
+        SrcLoc where {f->loc};
+        if (auto it {getter_measures_.find(r)}; it != getter_measures_.end())
+        {
+            const GetterMeasure& gm {it->second};
+            where = loc_of(gm.at);
+            if (!self)
+            {
+                reject(
+                    Diag::unsupported_annotation, gm.at,
+                    "a `decreases` on the getter \"" + rname(r) +
+                        "\", whose value applies no getter to itself (a measure is for a recursive getter: M8, record 0070 item 8)");
+                return false;
+            }
+            vir::Function* mp {predicate_function(gm.pred)};
+            if (mp == nullptr)
+            {
+                return false; // reported at the predicate
+            }
+            if (mp != inst->callee || inst->a == nullptr || inst->a->kind != Expr::Kind::Formal ||
+                gm.param != inst->a->index)
+            {
+                reject(
+                    Diag::unsupported_annotation, gm.at,
+                    "a `decreases` on the getter \"" + rname(r) +
+                        "\" that is not the instance its body unfolds (a getter's measure is exactly that instance: M8, record 0070 item 8)");
+                return false;
+            }
+        }
+        if (self)
+        {
+            const Expr* arg {b_.formal(*f, inst->a->index, where)};
+            b_.text(arg, inst->a->c_text);
+            f->decreases_.push_back(vir::Clause {b_.instance(inst->callee, arg, inst->c_text, where), where});
+        }
+        return true;
     }
 
     // The components of a `decreases` (contract mode or annotation mode is already set by the caller): each an integer
@@ -8236,7 +8413,7 @@ private:
     //      `spec_routine_clean` of the predicate only.
     //   2. SHAPE (`predicate_shape`): the body's expression, wholly consumed.  Needs step 1 of the predicate and, once nested instances are read (A2), step 1 only of
     //      the nested predicate; never step 2 of another predicate, never a getter.
-    //   3. VALUE CLAUSES (A2/Part B; `finish_predicates`): a clause applies a getter, which needs steps 1 and 2 of the predicates its body unfolds.
+    //   3. VALUE CLAUSES (`predicate_clauses`, run by `finish_predicates`): a clause applies a getter, which needs steps 1 and 2 of the predicates its body unfolds.
     // A map entry exists only once its step has finished, so a lookup that finds one reads a finished result (a refusal is already reported, at the predicate itself:
     // each predicate carries its own refusal and never borrows another's report); a lookup that finds none runs the step now.  `pred_stepping_` is not an answer:
     // it only turns a re-entry into an internal error, never into a result.
@@ -8256,6 +8433,9 @@ private:
         std::string member_name;
         a_source_position nested_at {};
         std::string nested_text;
+        // The value clauses of the body (record 0070 item 1), the IL comparisons in source order: read as nodes only by step 2, applied by step 3 (`clauses_done`)
+        std::vector<an_expr_node_ptr> clauses;
+        bool clauses_done {false};
     };
     // step 1's results, filled when step 1 ends
     std::map<a_routine_ptr, PredSig> pred_sig_;
@@ -8564,8 +8744,8 @@ private:
     }
 
     // Step 2.  The predicate's shape, or null after a report at the predicate (by step 1, by this step or by the graph check).  The body is read to its end and
-    // nothing in it is skipped: a form is accepted because it was recognised.  A1: exactly `return cerastes_owns_block(p);`; the guard, a link, a nested instance
-    // and a value clause are refused here as before (A2 and Part B lift them, each in this function).  Step 2 of a predicate calls step 1 of the predicates its
+    // nothing in it is skipped: a form is accepted because it was recognised.  `return B;` or `return p == NULL || (B);`, `B` the block atom, at most one nested
+    // instance and value clauses (step 3 applies those).  Step 2 of a predicate calls step 1 of the predicates its
     // body names and nothing else (no getter, no step 2 of another predicate): the nested instance's refusals and the graph's are `finish_predicates`'s.
     const PredShape* predicate_shape(a_routine_ptr r)
     {
@@ -8591,7 +8771,7 @@ private:
         {
             return nullptr;
         }
-        // Record 0070 item 2: the body's data on the VIR function (A1: 0069's shape, `plain()`; A2 sets the guard and the nested instance, Part B the clauses)
+        // Record 0070 item 2: the body's data on the VIR function (the guard and the nested instance here; the value clauses by step 3, `predicate_clauses`)
         sig->f->pbody = vir::PredicateBody {};
         sig->f->pbody.nullable = sig->nullable;
         sig->f->pbody.shaped =
@@ -8651,8 +8831,7 @@ private:
     }
 
     // Step 2.  Item 1's body, read to its end: `B`, or `p == NULL || (B)` (the guard, read by step 1), `B` being the block atom `cerastes_owns_block(p)`, then at most
-    // one nested instance `Q(p->m)`; everything else is refused here, once, at the predicate, with its home.  A value clause is Part B's (it is a comparison after
-    // the block atom, and is refused naming Part B).  `Q` is read by step 1 only; whether `Q` itself is read, and the cycles, are `check_predicate_graph`'s.
+    // one nested instance `Q(p->m)`, then value clauses (comparisons, kept as IL nodes for step 3); everything else is refused here, once, at the predicate, with its home.  `Q` is read by step 1 only; whether `Q` itself is read, and the cycles, are `check_predicate_graph`'s.
     bool judge_shape(a_routine_ptr r, const PredSig& sig, PredShape& sh)
     {
         auto fail = [&](const std::string& rule)
@@ -8676,7 +8855,7 @@ private:
         std::vector<an_expr_node_ptr> parts;
         body_conjuncts(guard.rest, parts);
         const char* const other {
-            "its body holds, besides the block atom `cerastes_owns_block(p)` and one nested instance `Q(p->m)`, a condition, a `?:`, a negation, a second atom, a call "
+            "its body holds, besides the block atom `cerastes_owns_block(p)`, one nested instance `Q(p->m)` and value clauses, a condition, a `?:`, a negation, a second atom, a call "
             "of another function or a guard that is not `p == NULL || (...)` in exactly that spelling (M8, record 0070 item 1)"};
         for (size_t i {0U}; i < parts.size(); ++i)
         {
@@ -8685,8 +8864,13 @@ private:
             {
                 if (i > 0U && is_comparison_node(e))
                 {
-                    return fail(
-                        "its body holds a value clause (a comparison of constants and getter applications over the nested instance: Part B of M4.5f2, record 0070 item 1)");
+                    if (sh.nested == nullptr)
+                    {
+                        return fail(
+                            "its body holds a value clause but no nested instance before it (a value clause is a comparison over the nested instance, which comes first: M8, record 0070 item 1)");
+                    }
+                    sh.clauses.push_back(e); // read by step 3
+                    continue;
                 }
                 return fail(other);
             }
@@ -8712,6 +8896,15 @@ private:
                 {
                     return fail("its body holds a second nested instance (\"" + rname(callee) +
                                 "\"): a tree, M8, record 0070 item 1");
+                }
+                if (!sh.clauses.empty())
+                {
+                    // unreachable: a clause needs a nested instance before it, and a second nested instance is refused above (audit B note 6); a defect of the reader, not a rule
+                    lib_internal_error(
+                        r->source_corresp.decl_position,
+                        "the predicate \"" + rname(r) +
+                            "\" has a nested instance after a value clause that the reader did not refuse (record 0070 item 1)");
+                    return false;
                 }
                 if (!read_nested_instance(r, sig, e, callee, ops, sh))
                 {
@@ -8873,6 +9066,12 @@ private:
                 r,
                 "its nested instance reaches the predicate again (mutual recursion among predicates: M8, record 0070 item 1)");
         }
+        refuse_nesters_of_refused();
+    }
+
+    // Every predicate whose nested predicate was refused (by step 1, step 2, the graph or step 3) is refused at its own definition too, until none changes.
+    void refuse_nesters_of_refused()
+    {
         for (bool changed {true}; changed;)
         {
             changed = false;
@@ -8907,7 +9106,256 @@ private:
             predicate_shape(pred_order_[i]);
         }
         check_predicate_graph();
-        // step 3 (Part B): the value clauses of every predicate that survived, each needing the getters it names read
+        // step 3 (record 0070 item 1): the value clauses of every predicate that survived, each needing the getters it names read; reading a getter may meet
+        // a predicate for the first time (its step 1 and 2 run on demand), so the list is walked to its end and the graph is checked again for what it added
+        const size_t graph_checked {pred_order_.size()};
+        for (size_t i {0U}; i < pred_order_.size(); ++i)
+        {
+            predicate_clauses(pred_order_[i]);
+            cx_ = Ctx();
+        }
+        if (pred_order_.size() != graph_checked)
+        {
+            for (size_t i {graph_checked}; i < pred_order_.size(); ++i)
+            {
+                predicate_shape(pred_order_[i]);
+            }
+            check_predicate_graph();
+            for (size_t i {graph_checked}; i < pred_order_.size(); ++i)
+            {
+                predicate_clauses(pred_order_[i]);
+                cx_ = Ctx();
+            }
+        }
+        refuse_nesters_of_refused();
+    }
+
+    // ---- step 3: the value clauses of a predicate (record 0070 item 1) ----------------------------------------------------------------------------
+    // A clause is `e1 op e2`, `op` a comparison and each operand an integer constant or `g(p->m)`, `g` a getter whose `requires` is exactly one instance of the nested
+    // predicate and `p->m` the nested instance's argument; it is lowered as a contract's comparison is, with C's conversions, and holds no operation that has an
+    // obligation (a predicate has no definition check).  Every rule is positive identification: a clause that is anything else is refused at the predicate, once,
+    // tag `predicate`, M8.  The clause is encoded by `expr` in a context whose `application` is `nested_application` (`clause_mode`); what it builds is then read back:
+    // a comparison whose operands are constants, conversions that cannot fail, and the applications built there.
+    // the applications `nested_application` built (a value clause's and a getter's value's): the only ones over a link read
+    std::set<const Expr*> nested_apps_;
+
+    // Whether `c` is a conversion that adds no obligation in lowering (`convert`): the target type holds every value of the source type, both integers, neither an
+    // enumeration target (a conversion into an enumeration checks that the value is one of its values).
+    static bool conversion_free(const Expr& c)
+    {
+        if (c.kind != Expr::Kind::Convert || c.a == nullptr || !c.type.is_int() || !c.a->type.is_int() ||
+            c.type.int_type == nullptr || c.a->type.int_type == nullptr || c.type.int_type->is_enum)
+        {
+            return false;
+        }
+        return vir::dec::contains(vir::dec::range_of(*c.type.int_type), vir::dec::range_of(*c.a->type.int_type));
+    }
+
+    // The operand of a value clause as the record reads it: an integer constant, an application built by `nested_application`, or a conversion of one that cannot
+    // fail.  `applies` is set when an application was met.
+    bool clause_operand_ok(const Expr* x, bool* applies) const
+    {
+        if (x == nullptr || !x->type.is_int())
+        {
+            return false;
+        }
+        switch (x->kind)
+        {
+            case Expr::Kind::Const:
+                // an integer constant of an integer type that is no enumeration (an enumerator is refused by the checker: M8, audit B issue 1)
+                return x->type.int_type != nullptr && !x->type.int_type->is_enum;
+            case Expr::Kind::Apply:
+                if (nested_apps_.count(x) == 0U)
+                {
+                    return false;
+                }
+                *applies = true;
+                return true;
+            case Expr::Kind::Convert:
+                return conversion_free(*x) && clause_operand_ok(x->a, applies);
+            default:
+                return false;
+        }
+    }
+
+    static std::string clause_operand_text(const Expr* x)
+    {
+        if (x == nullptr)
+        {
+            return "?";
+        }
+        switch (x->kind)
+        {
+            case Expr::Kind::Const:
+                return !x->c_text.empty() ? x->c_text : x->value;
+            case Expr::Kind::Convert:
+                return clause_operand_text(x->a);
+            default:
+                return !x->c_text.empty() ? x->c_text : std::string("?");
+        }
+    }
+
+    static const char* comparison_symbol(vir::BinaryOp op)
+    {
+        switch (op)
+        {
+            case vir::BinaryOp::Lt:
+                return "<";
+            case vir::BinaryOp::Le:
+                return "<=";
+            case vir::BinaryOp::Gt:
+                return ">";
+            case vir::BinaryOp::Ge:
+                return ">=";
+            case vir::BinaryOp::Eq:
+                return "==";
+            case vir::BinaryOp::Ne:
+                return "!=";
+            default:
+                return nullptr;
+        }
+    }
+
+    // A negative constant is encoded as the negation of a constant (`-1`: `Unary(Neg, Const 1)`); the operand a clause holds is the constant itself, when it lies in its type.
+    const Expr* negated_constant(const Expr* x)
+    {
+        if (x == nullptr || x->kind != Expr::Kind::Unary || x->uop != vir::UnaryOp::Neg || x->a == nullptr ||
+            x->a->kind != Expr::Kind::Const || !x->a->type.is_int() || x->a->type.int_type == nullptr)
+        {
+            return x;
+        }
+        const std::string v {x->a->value};
+        const std::string neg {!v.empty() && v[0U] == '-' ? v.substr(1U) : "-" + v};
+        if (x->type != x->a->type || !vir::dec::in_range(neg, vir::dec::range_of(*x->a->type.int_type)))
+        {
+            return x;
+        }
+        const Expr* c {b_.int_const(x->a->type, neg, x->loc)};
+        b_.text(c, neg);
+        return c;
+    }
+
+    // One clause, as `ValueClause` data; false after nothing reported (the caller reports once, at the predicate, with `cx_.clause_why` or the general text).
+    bool read_value_clause(a_routine_ptr r, vir::Function* f, const PredSig& sig, an_expr_node_ptr node,
+                           vir::PredicateBody::ValueClause* out, std::string* why)
+    {
+        // an operand that is an enumerator is refused in both modes (in C it is an `int` constant, in C++ of its enumeration's type; audit B issue 1, M8).  C folds the use
+        // into a constant of its own whose `expr` is the written enumerator under a conversion (the original expression of a folded constant): casts and folded constants are
+        // followed to the end.
+        for (an_expr_node_ptr operand : operands_of(node))
+        {
+            an_expr_node_ptr in {peel_value(operand)};
+            bool enumerator {false};
+            for (int depth {0}; in != nullptr && depth < 8 && !enumerator; ++depth)
+            {
+                if (in->kind == enk_operation && in->variant.operation.kind == eok_cast &&
+                    in->variant.operation.operands != nullptr && in->variant.operation.operands->next == nullptr)
+                {
+                    in = peel_value(in->variant.operation.operands);
+                }
+                else if (in->kind == enk_constant)
+                {
+                    enumerator = is_enumerator_node(in);
+                    a_constant_ptr c {in->variant.constant.ptr};
+                    in = c != nullptr ? peel_value(c->expr) : nullptr;
+                }
+                else
+                {
+                    break;
+                }
+            }
+            if (enumerator)
+            {
+                *why =
+                    "its value clause compares with an enumerator (a value clause's constants are integer literals and macros of them: M8, record 0070 item 1)";
+                return false;
+            }
+        }
+        Ctx saved {std::move(cx_)};
+        cx_ = Ctx();
+        cx_.routine = r;
+        cx_.stmt_pos = node->position;
+        cx_.contract = true; // the position of a contract's comparison: C's conversions, a Bool tree
+        cx_.annotation = true;
+        cx_.annot = Annot::requires_;
+        cx_.suppress = true; // the refusal is the predicate's, made once by the caller
+        cx_.nested_pred = f;
+        cx_.clause_mode = true;
+        cx_.clause_param = sig.param;
+        const Expr* x {clause_bool(expr(node), node->position)};
+        *why = cx_.clause_why;
+        cx_ = std::move(saved);
+        if (x == nullptr || x->kind != Expr::Kind::Binary || comparison_symbol(x->bop) == nullptr)
+        {
+            return false;
+        }
+        bool applies {false};
+        const Expr* lhs {negated_constant(x->a)};
+        const Expr* rhs {negated_constant(x->b)};
+        if (!clause_operand_ok(lhs, &applies) || !clause_operand_ok(rhs, &applies))
+        {
+            return false;
+        }
+        if (!applies)
+        {
+            *why = "its value clause applies no getter (a comparison of constants: M8, record 0070 item 1)";
+            return false;
+        }
+        out->op = x->bop;
+        out->lhs = lhs;
+        out->rhs = rhs;
+        out->loc = loc_of(node->position);
+        out->text = clause_operand_text(lhs) + " " + comparison_symbol(x->bop) + " " + clause_operand_text(rhs);
+        return true;
+    }
+
+    // Step 3 for one predicate: true when it is read (a predicate with no clause is read at once); false after a report at the predicate (or when step 1 or 2 refused it).
+    bool predicate_clauses(a_routine_ptr r)
+    {
+        const PredShape* shaped {predicate_shape(r)};
+        if (shaped == nullptr)
+        {
+            return false;
+        }
+        PredShape& sh {pred_shape_.at(r)};
+        if (sh.clauses_done)
+        {
+            return sh.ok;
+        }
+        if (predicate_reentered(r, "step 3"))
+        {
+            return false;
+        }
+        pred_stepping_.insert(r);
+        PredSig& sig {pred_sig_.at(r)};
+        std::vector<vir::PredicateBody::ValueClause> out;
+        bool ok {true};
+        for (size_t i {0U}; ok && i < sh.clauses.size(); ++i)
+        {
+            vir::PredicateBody::ValueClause vc;
+            std::string why;
+            if (!read_value_clause(r, sig.f, sig, sh.clauses[i], &vc, &why))
+            {
+                predicate_refused(
+                    r,
+                    !why.empty()
+                        ? why
+                        : "its body holds a value clause that is not `e1 op e2` with each operand an integer constant or `g(p->m)`, `g` a getter whose `requires` is exactly one instance of the nested predicate and `p->m` the nested instance's argument (a read of a member, arithmetic, a call of another function, a getter applied to anything else: M8, record 0070 item 1)");
+                ok = false;
+                break;
+            }
+            out.push_back(vc);
+        }
+        pred_stepping_.erase(r);
+        PredShape& done {pred_shape_.at(r)};
+        done.clauses_done = true;
+        if (!ok)
+        {
+            done.ok = false;
+            return false;
+        }
+        sig.f->pbody.clauses = std::move(out);
+        return true;
     }
 
     // ---- instances of a read predicate (record 0069 items 2, 4 and 6) -----------------------------------------------------------------------------
@@ -9037,16 +9485,6 @@ private:
         if (pf == nullptr)
         {
             return nullptr; // reported at the predicate
-        }
-        if (getter_requires && !pf->pbody.plain())
-        {
-            // A getter over a nullable predicate or one that nests an instance reads its value under the guard and over the nested unit: Part B of M4.5f2 (item 8)
-            reject(Diag::unsupported_annotation, e->position,
-                   "an instance of the predicate \"" + name +
-                       "\" in the `requires` of a getter, though the predicate " +
-                       (pf->pbody.nullable ? "is nullable (its guard `p == NULL || (...)`)" : "nests an instance") +
-                       " (a getter over such a predicate: Part B of M4.5f2, record 0070 item 8)");
-            return nullptr;
         }
         if (contract_has_marker(cx_.routine, *cx_.fn))
         {
@@ -9513,7 +9951,7 @@ private:
             f = function_of(r, true, decl);
             pure_reading_.erase(r);
             if (f != nullptr && reported_count() == before && encode_pure_body(r, f, decl) &&
-                reported_count() == before)
+                reported_count() == before && finish_getter_measure(r, f) && reported_count() == before)
             {
                 st.f = f;
                 st.ok = true;
@@ -9752,7 +10190,7 @@ private:
     }
 
     static constexpr const char* kLoadedReadMessage =
-        "a read through a pointer loaded from memory in a `pure` function (its atoms name only its parameters' cells: M4.5f2, decision 0062 item 3)";
+        "a read through a pointer loaded from memory in a `pure` function (its atoms name only its parameters' cells: M8, decision 0062 item 3)";
 
     // Item 3's rules on one clause of a read function's contract, at the clause `at`: a `requires` holds value clauses that read no memory (a quantifier excepted)
     // and, as top-level conjuncts with no guard, `reads` and `reads_range` of its own pointer parameters; an `ensures` holds no atom and no `old`.  False after a report.
@@ -9837,6 +10275,114 @@ private:
         return true;
     }
 
+    // `g(p->m)` over the nested instance of the predicate `cx_.nested_pred` (record 0070 items 1 and 8): the one application a predicate's value clause and a getter's value
+    // hold.  `g` is a getter whose `requires` is exactly one instance of the nested predicate `Q` (the getter being read included: a self-application), and its argument is the
+    // link read of the nested instance: the member `m` of the object the predicate's parameter (a value clause) or the unfolded instance's argument (a getter) points to,
+    // read as `Deref(MemberAddr(Formal, m))` and as nothing else.  Null after a report (a getter's value) or after setting `cx_.clause_why` (a clause: the predicate reports).
+    const Expr* nested_application(an_expr_node_ptr e, a_routine_ptr callee, const std::vector<an_expr_node_ptr>& ops)
+    {
+        const std::string name {rname(callee)};
+        const a_source_position at {e->position};
+        const bool clause {cx_.clause_mode};
+        const vir::Function* pf {cx_.nested_pred};
+        auto refuse = [&](const std::string& why) -> const Expr*
+        {
+            if (clause)
+            {
+                cx_.clause_why = "its value clause applies \"" + name + "\" " + why + " (M8, record 0070 item 1)";
+            }
+            else
+            {
+                reject(Diag::unsupported_annotation, at,
+                       "a call of \"" + name + "\" in the value of a getter " + why + " (M8, record 0070 item 8)");
+            }
+            return nullptr;
+        };
+        if (pf == nullptr || !pf->pbody.has_nested())
+        {
+            return refuse(
+                "though the predicate it reads nests no instance (an application is over the nested instance `Q(p->m)` of the unfolded predicate)");
+        }
+        if (ops.size() != 2U)
+        {
+            return refuse("with other than one argument (a getter has one instance parameter)");
+        }
+        vir::Function* g {read_pure(callee, at)};
+        if (g == nullptr)
+        {
+            if (clause)
+            {
+                cx_.clause_why = "its value clause applies \"" + name +
+                                 "\", which is refused (reported at its own definition: M8, record 0070 item 1)";
+            }
+            return nullptr;
+        }
+        const vir::Function* q {pf->pbody.nested.callee};
+        const vir::Clause* inst {g->requires_.size() == 1U ? &g->requires_[0U] : nullptr};
+        if (!vir::is_getter(*g) || g->params.size() != 1U || inst == nullptr || inst->expr == nullptr ||
+            inst->expr->kind != Expr::Kind::Instance || inst->expr->callee != q || inst->expr->a == nullptr ||
+            inst->expr->a->kind != Expr::Kind::Formal || inst->expr->a->index != 0)
+        {
+            return refuse("that is not a getter whose `requires` is exactly one instance of the nested predicate \"" +
+                          q->c_name + "\"");
+        }
+        an_expr_node_ptr arg {peel_place(ops[1U])};
+        const auto fops {arg != nullptr && arg->kind == enk_operation &&
+                                 arg->variant.operation.kind == eok_points_to_field
+                             ? operands_of(arg)
+                             : std::vector<an_expr_node_ptr> {}};
+        if (fops.size() != 2U)
+        {
+            return refuse(
+                "over something that is not the nested instance's argument `p->m` (a link is read only there: a pointer parameter, a local, a loaded pointer or an offset)");
+        }
+        const int member {pf->pbody.nested.member};
+        const SrcLoc l {loc_of(at)};
+        const Expr* link {nullptr};
+        if (clause)
+        {
+            an_expr_node_ptr base {peel_place(fops[0U])};
+            const vir::Type& ptype {pf->params[0U].type};
+            if (base == nullptr || base->kind != enk_variable || place_variable(base) != cx_.clause_param ||
+                ptype.pointee == nullptr || !ptype.pointee->is_struct() || ptype.pointee->struct_type == nullptr ||
+                member_named(*ptype.pointee->struct_type, fops[1U]) != member)
+            {
+                return refuse("over something that is not the argument of the nested instance `" +
+                              pf->pbody.nested.text + "` (another member of the object, a local, a loaded pointer)");
+            }
+            const Expr* formal {b_.formal(*pf, 0, l)};
+            b_.text(formal, pf->params[0U].name);
+            link = b_.deref(b_.member_addr(formal, member, l), l);
+        }
+        else
+        {
+            link = expr(arg);
+            if (link == nullptr)
+            {
+                return nullptr;
+            }
+            if (link->kind != Expr::Kind::Deref || !link->type.is_ptr() || link->a == nullptr ||
+                link->a->kind != Expr::Kind::MemberAddr || link->a->index != member || link->a->a == nullptr ||
+                link->a->a->kind != Expr::Kind::Formal || link->a->a->index != cx_.nested_root)
+            {
+                return refuse(
+                    "over something that is not the nested instance's argument of the unfolded predicate (a link is read only there)");
+            }
+        }
+        if (link->type != g->params[0U].type)
+        {
+            return refuse("over a link whose type is not the type of its parameter");
+        }
+        if (!clause && cx_.pure_fn != nullptr)
+        {
+            pure_edges_[cx_.pure_fn].push_back(PureEdge {callee, false, at});
+        }
+        const std::string link_text {!link->c_text.empty() ? link->c_text : std::string("?")};
+        const Expr* a {b_.apply(g, {link}, name + "(" + link_text + ")", l)};
+        nested_apps_.insert(a);
+        return a;
+    }
+
     // `g(e_1, ..., e_m)`, a call of a `pure` function in an annotation (record 0062 item 4).  Where an application may not stand it is the rejection that
     // names where it is lifted; a call under a quantifier's binder stays `call_in_annotation` (record 0065 item 1: a function a quantifier names is a `pure` function).  A getter's application (record 0069 item 8) stands in the `requires` and `ensures` of a function with a body only.
     const Expr* application(an_expr_node_ptr e, a_routine_ptr callee, const std::vector<an_expr_node_ptr>& ops)
@@ -9848,6 +10394,10 @@ private:
             reject(Diag::unsupported_annotation, at, "a call of \"" + name + "\" " + where + " (decision 0062 item 4)");
             return static_cast<const Expr*>(nullptr);
         };
+        if (cx_.clause_mode)
+        {
+            return nested_application(e, callee, ops); // record 0070 item 1: a value clause of a predicate
+        }
         if (cx_.forall != nullptr)
         {
             reject_call_in_annotation(at, name);
@@ -9855,11 +10405,15 @@ private:
         }
         if (cx_.pure_body && cx_.fn != nullptr && vir::holds_instance(*cx_.fn))
         {
-            // record 0069 item 8 (narrowed: no consumer, and the lint refuses a `pg_` body that applies a function): the value of a getter applies nothing
+            if (cx_.nested_pred != nullptr)
+            {
+                // record 0070 item 8: `g(p->m)` over the nested instance, the one application a getter's value holds
+                return nested_application(e, callee, ops);
+            }
             reject(
                 Diag::unsupported_annotation, at,
                 "a call of \"" + name +
-                    "\" in the value of a getter (a getter's value is computed from its parameters and the object its instance unfolds, and applies no function: M4.5f2, decision 0069 item 8)");
+                    "\" in the value of a getter (a getter's value is computed from its parameters, the object its instance unfolds and applications `g(p->m)` over the nested instance, and applies no other function: M8, record 0070 item 8)");
             return nullptr;
         }
         if (cx_.old_depth > 0)
@@ -9904,7 +10458,7 @@ private:
             if (cx_.pure_fn != nullptr)
             {
                 return refuse_getter(
-                    "in the body or the contract of a `pure` function (a getter that applies a getter, or itself: M4.5f2)");
+                    "in the contract of a `pure` function, or in the body of one that is no getter (a getter is applied over the nested instance `g(p->m)` in a getter's value only: M8, record 0070 item 8)");
             }
             if (!cx_.contract)
             {
@@ -10223,17 +10777,21 @@ private:
 
     // The first read in `x` that is not a scalar leaf (a pointer leaf is none) of the object that the pointer parameter `root` points to (`Deref(Formal root)` or `Deref(MemberAddr(Formal
     // root))`): the only reads a getter has under its instance (item 8; P87 (e)), or an application of a function that reads through its own atoms.
-    static const Expr* getter_foreign_read(const Expr* x, int root)
+    const Expr* getter_foreign_read(const Expr* x, int root) const
     {
         if (x == nullptr)
         {
             return nullptr;
         }
+        if (x->kind == Expr::Kind::Apply && nested_apps_.count(x) != 0U)
+        {
+            return nullptr; // `g(p->m)` over the nested instance (record 0070 item 8): its link read and its getter were checked when it was built
+        }
         if (x->kind == Expr::Kind::Deref)
         {
             if (x->type.is_ptr())
             {
-                return x; // a pointer leaf read as a value (record 0070 item 8: a link is read only as the nested instance's argument, which Part B builds)
+                return x; // a pointer leaf read as a value (record 0070 item 8: a link is read only as the nested instance's argument, inside such an application)
             }
             const Expr* base {x->a};
             while (base != nullptr && base->kind == Expr::Kind::MemberAddr)
@@ -10246,7 +10804,7 @@ private:
         {
             return x; // an instance is no scalar leaf of the unfolded object
         }
-        // an application of a function that reads through its atoms or instances: a getter's value applying a getter is Part A2's form (item 8), refused until then
+        // an application of a function that reads through its atoms or instances, other than over the nested instance (above)
         if (x->kind == Expr::Kind::Apply && x->callee != nullptr &&
             (vir::is_getter(*x->callee) || contract_has_atom(*x->callee, false)))
         {
@@ -10262,6 +10820,60 @@ private:
         for (const Expr* y : x->args)
         {
             if (const Expr* r {getter_foreign_read(y, root)})
+            {
+                return r;
+            }
+        }
+        return nullptr;
+    }
+
+    // Record 0070 item 8: over a nullable predicate or one that nests an instance, the instance's pointer `root` is used in a getter's value only as `p == NULL` or
+    // `p != NULL` and as the base of a read of the object (`p->m`, `*p`); an application over the nested instance (`nested_apps_`) is checked when built.  The first other use, or null.
+    const Expr* getter_pointer_use(const Expr* x, int root) const
+    {
+        if (x == nullptr || (x->kind == Expr::Kind::Apply && nested_apps_.count(x) != 0U))
+        {
+            return nullptr;
+        }
+        if (x->kind == Expr::Kind::Formal && x->index == root && x->type.is_ptr())
+        {
+            return x;
+        }
+        if (x->kind == Expr::Kind::MemberAddr || x->kind == Expr::Kind::Deref)
+        {
+            // the base of a read: the chain down to the root is that read's own, and what the read's check owns (`getter_foreign_read`)
+            const Expr* base {x};
+            while (base != nullptr && (base->kind == Expr::Kind::MemberAddr || base->kind == Expr::Kind::Deref))
+            {
+                base = base->a;
+            }
+            return base != nullptr && base->kind == Expr::Kind::Formal && base->index == root
+                       ? nullptr
+                       : getter_pointer_use(base, root);
+        }
+        if (x->kind == Expr::Kind::Binary && (x->bop == vir::BinaryOp::Eq || x->bop == vir::BinaryOp::Ne) &&
+            x->a != nullptr && x->b != nullptr && x->a->type.is_ptr())
+        {
+            auto root_or_null = [&](const Expr* y)
+            {
+                return y->kind == Expr::Kind::Null || (y->kind == Expr::Kind::Formal && y->index == root);
+            };
+            if (root_or_null(x->a) && root_or_null(x->b) &&
+                (x->a->kind == Expr::Kind::Null || x->b->kind == Expr::Kind::Null))
+            {
+                return nullptr; // `p == NULL`, `NULL != p`
+            }
+        }
+        for (const Expr* y : {x->a, x->b, x->c})
+        {
+            if (const Expr* r {getter_pointer_use(y, root)})
+            {
+                return r;
+            }
+        }
+        for (const Expr* y : x->args)
+        {
+            if (const Expr* r {getter_pointer_use(y, root)})
             {
                 return r;
             }
@@ -10308,12 +10920,12 @@ private:
         // Reached by a getter whose body unfolds another predicate than its `requires` holds (a getter's `requires` over a non-plain predicate was refused in
         // `predicate_use`, and a direct form in `direct_form`, before this): the predicate named here is not the one the getter holds, a refusal that would
         // otherwise come later, from the `held` test below
-        if (!pf->pbody.plain())
+        if (direct && !pf->pbody.plain())
         {
-            return refuse(
-                pf->pbody.nullable
-                    ? "unfolds a nullable predicate (a guard `p == NULL || (...)`: a getter over it is Part B of M4.5f2; the direct form over it is M8, record 0070 item 8)"
-                    : "unfolds a predicate that nests an instance (a getter over it: Part B of M4.5f2, record 0070 item 8)");
+            // record 0070 item 8: the direct form applies nothing and has no consumer over a guarded or recursive predicate (M8); a getter reads both
+            return refuse(pf->pbody.nullable
+                              ? "unfolds a nullable predicate (a guard `p == NULL || (...)`: M8, record 0070 item 8)"
+                              : "unfolds a predicate that nests an instance (M8, record 0070 item 8)");
         }
         const Expr* arg {expr(peel_place(iops[1U]))};
         if (arg == nullptr)
@@ -10340,7 +10952,12 @@ private:
                                     ? rname(pred) + "(" + (!arg->c_text.empty() ? arg->c_text : std::string("?")) + ")"
                                     : std::string("?")};
         const Expr* inst {b_.instance(pf, arg, text, loc_of(site))};
+        // record 0070 item 8: a getter's value may apply a getter over the nested instance of the predicate it unfolds (the direct form applies nothing)
+        cx_.nested_pred = direct ? nullptr : pf;
+        cx_.nested_root = direct ? -1 : arg->index;
         const Expr* x {expr(value_node)};
+        cx_.nested_pred = nullptr;
+        cx_.nested_root = -1;
         if (x == nullptr)
         {
             return nullptr;
@@ -10350,11 +10967,19 @@ private:
             reject(Diag::unsupported_annotation, site, kLoadedReadMessage);
             return nullptr;
         }
+        if (!direct && !pf->pbody.plain() && getter_pointer_use(x, arg->index) != nullptr)
+        {
+            reject(
+                Diag::unsupported_annotation, site,
+                "a use of the pointer \"" + (!arg->c_text.empty() ? arg->c_text : std::string("p")) +
+                    "\" in the value of a getter over a nullable predicate or one that nests an instance other than `p == NULL`, `p != NULL`, a read of the object and `g(p->m)` (M8, record 0070 item 8)");
+            return nullptr;
+        }
         if (getter_foreign_read(x, arg->index) != nullptr)
         {
             reject(
                 Diag::unsupported_annotation, site,
-                "a read in the value of `cerastes_unfolding` of anything but a scalar leaf of the object its instance unfolds (`p->m`, `*p`: a pointer leaf, a link, is read as a value nowhere, and as the nested instance's argument only in Part B of M4.5f2), or the application of a function that reads through its own atoms (M8, record 0070 item 8)");
+                "a read in the value of `cerastes_unfolding` of anything but a scalar leaf of the object its instance unfolds (`p->m`, `*p`: a pointer leaf, a link, is read as a value nowhere, and as the nested instance's argument of a getter's application only), or the application of a function that reads through its own atoms (M8, record 0070 item 8)");
             return nullptr;
         }
         return b_.unfolding(inst, x, "cerastes_unfolding(" + text + ", ...)", loc_of(site));

@@ -1,0 +1,119 @@
+36	not.wellformed	internal	tests/memory/pred_get_int_block.c	14	19	internal check: well-formedness of the contract of `ival_value`
+44	not.wellformed	internal	tests/memory/pred_get_int_block.c	20	6	internal check: well-formedness of the contract of `create_int`
+45	not.wellformed	internal	tests/memory/pred_get_int_block.c	20	6	internal check: well-formedness of the contract of `create_int`
+45	postcondition.violated	internal	tests/memory/pred_get_int_block.c	20	6	internal check: Silicon's own check of the postcondition of `create_int`
+46	not.wellformed	internal	tests/memory/pred_get_int_block.c	21	5	internal check: well-formedness of the contract of `create_int`
+46	postcondition.violated	internal	tests/memory/pred_get_int_block.c	21	5	internal check: Silicon's own check of the postcondition of `create_int`
+53	call.precondition	internal	tests/memory/pred_get_int_block.c	23	25	internal check: Silicon's own check of the precondition of `malloc`
+54	assert.failed	lifetime	tests/memory/pred_get_int_block.c	23	25	uses the pointer after the object it points to may have ended
+56	assert.failed	lifetime	tests/memory/pred_get_int_block.c	24	7	uses `p` after the object it points to may have ended
+58	call.precondition	internal	tests/memory/pred_get_int_block.c	25	10	internal check: Silicon's own check of the precondition of `abort`
+60	assert.failed	null-dereference	tests/memory/pred_get_int_block.c	27	6	dereferences `p`, which may be null
+61	assert.failed	permission	tests/memory/pred_get_int_block.c	27	6	writes `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+64	assert.failed	permission	tests/memory/pred_get_int_block.c	28	25	folds `ival(p)`, which needs to own the whole allocation `p` points to, without owning it
+65	assert.failed	internal	tests/memory/pred_get_int_block.c	28	25	folds `ival(p)`, which needs to own the whole allocation `p` points to, without owning it
+66	assert.failed	permission	tests/memory/pred_get_int_block.c	28	25	folds `ival(p)`, which needs to own the whole allocation `p` points to, without owning it
+67	assert.failed	permission	tests/memory/pred_get_int_block.c	28	25	folds `ival(p)`, which needs to own the whole allocation `p` points to, without owning it
+68	assert.failed	internal	tests/memory/pred_get_int_block.c	28	25	the liveness cell of a block is at slot -2
+69	assert.failed	internal	tests/memory/pred_get_int_block.c	28	25	the lengths of a block
+70	assert.failed	permission	tests/memory/pred_get_int_block.c	28	25	folds `ival(p)`, which needs to own the whole allocation `p` points to, without owning it
+71	assert.failed	uninitialized	tests/memory/pred_get_int_block.c	28	25	folds `ival(p)`, which needs `*p` to have a value; it may not have one here
+72	assert.failed	internal	tests/memory/pred_get_int_block.c	28	25	the range of the value under its flag
+73	fold.failed	internal	tests/memory/pred_get_int_block.c	28	25	internal check: Viper's own fold of `ival(p)`
+74	assert.failed	lifetime	tests/memory/pred_get_int_block.c	29	10	uses `p` after the object it points to may have ended
+76	assert.failed	permission	tests/memory/pred_get_int_block.c	29	3	promises `ival(r)` on return, but this function does not hold it	tests/memory/pred_get_int_block.c:21:this is the postcondition
+77	assert.failed	permission	tests/memory/pred_get_int_block.c	29	3	promises `ival(r)` on return, but the pointer may be null	tests/memory/pred_get_int_block.c:21:this is the postcondition
+78	assert.failed	permission	tests/memory/pred_get_int_block.c	29	3	promises `ival(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_get_int_block.c:21:this is the postcondition
+79	assert.failed	internal	tests/memory/pred_get_int_block.c	29	3	internal check: the pointer a function returns is well-formed
+80	assert.failed	permission	tests/memory/pred_get_int_block.c	29	3	the `ensures` of `create_int` calls `ival_value(...)` without holding `ival(r)`	tests/memory/pred_get_int_block.c:21:this is the postcondition
+81	assert.failed	postcondition	tests/memory/pred_get_int_block.c	29	3	the postcondition of `create_int` may not hold	tests/memory/pred_get_int_block.c:21:this is the postcondition
+83	assert.failed	missing-return	tests/memory/pred_get_int_block.c	30	1	control may reach the end of `create_int` without returning a value
+85	assert.failed	leak	tests/memory/pred_get_int_block.c	30	1	`create_int` may return while it still owns an allocation that its `ensures` does not hand back
+86	assert.failed	leak	tests/memory/pred_get_int_block.c	30	1	`create_int` may return while it still holds a `ival`, which owns an allocation that its `ensures` does not hand back
+91	not.wellformed	internal	tests/memory/pred_get_int_block.c	32	5	internal check: well-formedness of the contract of `int_get`
+92	not.wellformed	internal	tests/memory/pred_get_int_block.c	33	5	internal check: well-formedness of the contract of `int_get`
+93	not.wellformed	internal	tests/memory/pred_get_int_block.c	32	5	internal check: well-formedness of the contract of `int_get`
+93	postcondition.violated	internal	tests/memory/pred_get_int_block.c	32	5	internal check: Silicon's own check of the postcondition of `int_get`
+94	not.wellformed	internal	tests/memory/pred_get_int_block.c	34	5	internal check: well-formedness of the contract of `int_get`
+94	postcondition.violated	internal	tests/memory/pred_get_int_block.c	34	5	internal check: Silicon's own check of the postcondition of `int_get`
+100	assert.failed	permission	tests/memory/pred_get_int_block.c	36	27	unfolds `ival(p)`, which this function does not hold
+101	unfold.failed	internal	tests/memory/pred_get_int_block.c	36	27	internal check: Viper's own unfold of `ival(p)`
+102	assert.failed	null-dereference	tests/memory/pred_get_int_block.c	37	11	dereferences `p`, which may be null
+103	assert.failed	permission	tests/memory/pred_get_int_block.c	37	11	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+104	assert.failed	uninitialized	tests/memory/pred_get_int_block.c	37	11	`*p` may be read here before it is given a value
+106	assert.failed	permission	tests/memory/pred_get_int_block.c	38	25	folds `ival(p)`, which needs to own the whole allocation `p` points to, without owning it
+107	assert.failed	internal	tests/memory/pred_get_int_block.c	38	25	folds `ival(p)`, which needs to own the whole allocation `p` points to, without owning it
+108	assert.failed	permission	tests/memory/pred_get_int_block.c	38	25	folds `ival(p)`, which needs to own the whole allocation `p` points to, without owning it
+109	assert.failed	permission	tests/memory/pred_get_int_block.c	38	25	folds `ival(p)`, which needs to own the whole allocation `p` points to, without owning it
+110	assert.failed	internal	tests/memory/pred_get_int_block.c	38	25	the liveness cell of a block is at slot -2
+111	assert.failed	internal	tests/memory/pred_get_int_block.c	38	25	the lengths of a block
+112	assert.failed	permission	tests/memory/pred_get_int_block.c	38	25	folds `ival(p)`, which needs to own the whole allocation `p` points to, without owning it
+113	assert.failed	uninitialized	tests/memory/pred_get_int_block.c	38	25	folds `ival(p)`, which needs `*p` to have a value; it may not have one here
+114	assert.failed	internal	tests/memory/pred_get_int_block.c	38	25	the range of the value under its flag
+115	fold.failed	internal	tests/memory/pred_get_int_block.c	38	25	internal check: Viper's own fold of `ival(p)`
+117	assert.failed	permission	tests/memory/pred_get_int_block.c	39	3	promises `ival(p)` on return, but this function does not hold it	tests/memory/pred_get_int_block.c:34:this is the postcondition
+118	assert.failed	permission	tests/memory/pred_get_int_block.c	39	3	promises `ival(p)` on return, but the pointer may be null	tests/memory/pred_get_int_block.c:34:this is the postcondition
+119	assert.failed	permission	tests/memory/pred_get_int_block.c	39	3	promises `ival(p)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_get_int_block.c:34:this is the postcondition
+120	assert.failed	permission	tests/memory/pred_get_int_block.c	39	3	the `ensures` of `int_get` calls `ival_value(p)` without holding `ival(p)`	tests/memory/pred_get_int_block.c:34:this is the postcondition
+121	assert.failed	postcondition	tests/memory/pred_get_int_block.c	39	3	the postcondition of `int_get` may not hold	tests/memory/pred_get_int_block.c:34:this is the postcondition
+123	assert.failed	missing-return	tests/memory/pred_get_int_block.c	40	1	control may reach the end of `int_get` without returning a value
+125	assert.failed	leak	tests/memory/pred_get_int_block.c	40	1	`int_get` may return while it still owns an allocation that its `ensures` does not hand back
+126	assert.failed	leak	tests/memory/pred_get_int_block.c	40	1	`int_get` may return while it still holds a `ival`, which owns an allocation that its `ensures` does not hand back
+131	not.wellformed	internal	tests/memory/pred_get_int_block.c	42	6	internal check: well-formedness of the contract of `int_dispose`
+132	not.wellformed	internal	tests/memory/pred_get_int_block.c	43	5	internal check: well-formedness of the contract of `int_dispose`
+137	assert.failed	permission	tests/memory/pred_get_int_block.c	45	27	unfolds `ival(p)`, which this function does not hold
+138	unfold.failed	internal	tests/memory/pred_get_int_block.c	45	27	internal check: Viper's own unfold of `ival(p)`
+139	assert.failed	internal	tests/memory/pred_get_int_block.c	46	7	frees `p`, which may not point to an allocation
+140	assert.failed	invalid-free	tests/memory/pred_get_int_block.c	46	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+141	assert.failed	invalid-free	tests/memory/pred_get_int_block.c	46	7	frees `p`, which may not be the start of an allocation
+142	assert.failed	internal	tests/memory/pred_get_int_block.c	46	7	the liveness cell of a block is at slot -2
+143	assert.failed	invalid-free	tests/memory/pred_get_int_block.c	46	7	frees `p` while a pointer to it may still be in use elsewhere
+144	assert.failed	internal	tests/memory/pred_get_int_block.c	46	7	the lengths of a block
+145	assert.failed	invalid-free	tests/memory/pred_get_int_block.c	46	7	frees `p` without owning all of it: `*p` is not owned here
+146	assert.failed	internal	tests/memory/pred_get_int_block.c	46	7	the range of the value under its flag
+147	call.precondition	internal	tests/memory/pred_get_int_block.c	46	7	internal check: Silicon's own check of the precondition of `free`
+149	assert.failed	leak	tests/memory/pred_get_int_block.c	47	1	`int_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+150	assert.failed	leak	tests/memory/pred_get_int_block.c	47	1	`int_dispose` may return while it still holds a `ival`, which owns an allocation that its `ensures` does not hand back
+155	not.wellformed	internal	tests/memory/pred_get_int_block.c	49	5	internal check: well-formedness of the contract of `main`
+155	postcondition.violated	internal	tests/memory/pred_get_int_block.c	49	5	internal check: Silicon's own check of the postcondition of `main`
+162	call.precondition	internal	tests/memory/pred_get_int_block.c	51	22	internal check: Silicon's own check of the precondition of `create_int`
+163	assert.failed	lifetime	tests/memory/pred_get_int_block.c	51	22	uses the pointer after the object it points to may have ended
+165	assert.failed	permission	tests/memory/pred_get_int_block.c	52	18	calls `int_get`, which needs `ival(p)`, which this function does not hold
+166	assert.failed	permission	tests/memory/pred_get_int_block.c	52	18	calls `int_get`, which needs `ival(p)`, but the pointer may be null
+167	assert.failed	permission	tests/memory/pred_get_int_block.c	52	18	calls `int_get`, which needs `ival(p)`, but this function does not hold the whole liveness cell of its allocation
+168	assert.failed	lifetime	tests/memory/pred_get_int_block.c	52	19	uses `p` after the object it points to may have ended
+169	call.precondition	internal	tests/memory/pred_get_int_block.c	52	18	internal check: Silicon's own check of the precondition of `int_get`
+171	assert.failed	check	tests/memory/pred_get_int_block.c	53	25	this `check` may not hold
+172	assert.failed	permission	tests/memory/pred_get_int_block.c	55	14	calls `int_dispose`, which needs `ival(p)`, which this function does not hold
+173	assert.failed	permission	tests/memory/pred_get_int_block.c	55	14	calls `int_dispose`, which needs `ival(p)`, but the pointer may be null
+174	assert.failed	permission	tests/memory/pred_get_int_block.c	55	14	calls `int_dispose`, which needs `ival(p)`, but this function does not hold the whole liveness cell of its allocation
+175	assert.failed	lifetime	tests/memory/pred_get_int_block.c	55	15	uses `p` after the object it points to may have ended
+176	call.precondition	internal	tests/memory/pred_get_int_block.c	55	14	internal check: Silicon's own check of the precondition of `int_dispose`
+179	assert.failed	missing-return	tests/memory/pred_get_int_block.c	57	1	control may reach the end of `main` without returning a value
+181	assert.failed	leak	tests/memory/pred_get_int_block.c	57	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+182	assert.failed	leak	tests/memory/pred_get_int_block.c	57	1	`main` may return while it still holds a `ival`, which owns an allocation that its `ensures` does not hand back
+188	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+188	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+189	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+189	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+195	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+195	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+201	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+202	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+207	not.wellformed	internal	tests/memory/pred_get_int_block.c	14	19	internal check: well-formedness of the contract of `ival_value (well-formedness)`
+208	not.wellformed	internal	tests/memory/pred_get_int_block.c	14	19	internal check: well-formedness of the contract of `ival_value (well-formedness)`
+209	not.wellformed	internal	tests/memory/pred_get_int_block.c	14	19	internal check: well-formedness of the contract of `ival_value (well-formedness)`
+210	not.wellformed	internal	tests/memory/pred_get_int_block.c	14	19	internal check: well-formedness of the contract of `ival_value (well-formedness)`
+223	not.wellformed	internal	tests/memory/pred_get_int_block.c	20	6	internal check: well-formedness of the contract of `create_int (well-formedness)`
+224	not.wellformed	internal	tests/memory/pred_get_int_block.c	20	6	internal check: well-formedness of the contract of `create_int (well-formedness)`
+225	not.wellformed	internal	tests/memory/pred_get_int_block.c	20	6	internal check: well-formedness of the contract of `create_int (well-formedness)`
+228	assert.failed	permission	tests/memory/pred_get_int_block.c	21	46	the contract of `create_int` calls `ival_value(...)` without holding `ival(r)`
+239	not.wellformed	internal	tests/memory/pred_get_int_block.c	32	5	internal check: well-formedness of the contract of `int_get (well-formedness)`
+240	not.wellformed	internal	tests/memory/pred_get_int_block.c	32	5	internal check: well-formedness of the contract of `int_get (well-formedness)`
+241	not.wellformed	internal	tests/memory/pred_get_int_block.c	32	5	internal check: well-formedness of the contract of `int_get (well-formedness)`
+242	not.wellformed	internal	tests/memory/pred_get_int_block.c	32	5	internal check: well-formedness of the contract of `int_get (well-formedness)`
+245	assert.failed	permission	tests/memory/pred_get_int_block.c	34	70	the contract of `int_get` calls `ival_value(p)` without holding `ival(p)`
+246	assert.failed	permission	tests/memory/pred_get_int_block.c	34	88	the contract of `int_get` calls `ival_value(p)` without holding `ival(p)`
+251	not.wellformed	internal	tests/memory/pred_get_int_block.c	42	6	internal check: well-formedness of the contract of `int_dispose (well-formedness)`
+259	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+274	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

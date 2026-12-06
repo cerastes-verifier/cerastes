@@ -1,0 +1,19 @@
+35	not.wellformed	internal	tests/memory/marked_pointee_global.c	14	13	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+35	postcondition.violated	internal	tests/memory/marked_pointee_global.c	14	13	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+36	not.wellformed	internal	tests/memory/marked_pointee_global.c	14	13	internal check: well-formedness of the trusted contract of program_start for `gp`
+36	postcondition.violated	internal	tests/memory/marked_pointee_global.c	14	13	internal check: Silicon's own check of the trusted contract of program_start for `gp`
+41	not.wellformed	internal	tests/memory/marked_pointee_global.c	16	5	internal check: well-formedness of the contract of `f`
+42	not.wellformed	internal	tests/memory/marked_pointee_global.c	16	5	internal check: well-formedness of the contract of `f`
+42	postcondition.violated	internal	tests/memory/marked_pointee_global.c	16	5	internal check: Silicon's own check of the postcondition of `f`
+43	not.wellformed	internal	tests/memory/marked_pointee_global.c	17	5	internal check: well-formedness of the contract of `f`
+43	postcondition.violated	internal	tests/memory/marked_pointee_global.c	17	5	internal check: Silicon's own check of the postcondition of `f`
+49	assert.failed	postcondition	tests/memory/marked_pointee_global.c	19	3	the postcondition of `f` may not hold	tests/memory/marked_pointee_global.c:17:this is the postcondition
+51	assert.failed	missing-return	tests/memory/marked_pointee_global.c	20	1	control may reach the end of `f` without returning a value
+53	assert.failed	leak	tests/memory/marked_pointee_global.c	20	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+58	not.wellformed	internal	tests/memory/marked_pointee_global.c	22	5	internal check: well-formedness of the contract of `main`
+58	postcondition.violated	internal	tests/memory/marked_pointee_global.c	22	5	internal check: Silicon's own check of the postcondition of `main`
+63	call.precondition	internal	tests/memory/marked_pointee_global.c	22	5	internal check: Silicon's own check of the call of program_start
+67	assert.failed	missing-return	tests/memory/marked_pointee_global.c	25	1	control may reach the end of `main` without returning a value
+70	assert.failed	leak	tests/memory/marked_pointee_global.c	25	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+75	not.wellformed	internal	tests/memory/marked_pointee_global.c	16	5	internal check: well-formedness of the contract of `f (well-formedness)`
+76	not.wellformed	internal	tests/memory/marked_pointee_global.c	16	5	internal check: well-formedness of the contract of `f (well-formedness)`

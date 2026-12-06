@@ -213,7 +213,7 @@ midpoint_overflow.cpp:10: error: overflow: signed `int` addition may overflow
 
 The file is written as you gave it on the command line (or as the include
 resolved, for a header), the line is the line of the C or pass:[C++] source,
-and the category is one of twenty-one names that
+and the category is one of twenty-two names that
 xref:error-messages.adoc[Error messages] explains. Errors are sorted by file,
 then line, then category, and each is printed once. A program with errors
 exits with status 1.

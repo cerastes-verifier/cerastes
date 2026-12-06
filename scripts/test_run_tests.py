@@ -2154,7 +2154,7 @@ class ErrorMessagesPageTests(DocLintCase):
             "precondition", "postcondition", "check", "invariant-entry", "invariant-preserved",
             "overflow", "division-by-zero", "shift", "conversion", "missing-return", "termination",
             "noreturn", "uninitialized", "null-dereference", "permission", "lifetime",
-            "pointer-comparison", "unsequenced", "invalid-free", "leak", "out-of-bounds"]))
+            "pointer-comparison", "unsequenced", "invalid-free", "leak", "out-of-bounds", "fold"]))
 
     def test_it_is_inactive_without_the_page_and_without_verify_tests(self):
         self.assertEqual(self.messages(), [])
@@ -12354,6 +12354,13 @@ class RealRefusedTests(MemoisedStamp, unittest.TestCase):
 DRIVER_TABLE_ROW = re.compile(r"^\s*\|\s*`([a-z][a-z-]*)`\s*\|", re.MULTILINE)
 
 
+PINNED_DRIVER_CATEGORIES = frozenset({
+    "precondition", "postcondition", "check", "invariant-entry", "invariant-preserved",
+    "overflow", "division-by-zero", "shift", "conversion", "missing-return", "termination",
+    "noreturn", "uninitialized", "null-dereference", "permission", "lifetime",
+    "pointer-comparison", "unsequenced", "invalid-free", "leak", "out-of-bounds", "fold"})
+
+
 class VerifyHeaderTests(unittest.TestCase):
     def parse(self, text, suffix=".c"):
         return rt.parse_header(text, suffix)
@@ -12361,12 +12368,19 @@ class VerifyHeaderTests(unittest.TestCase):
     def test_the_categories_are_pinned(self):
         # Decision 0011 item 10.  Adding one changes the driver, this harness, the
         # error-messages page and the tests: a reviewed change.
-        self.assertEqual(rt.DRIVER_CATEGORIES, frozenset({
-            "precondition", "postcondition", "check", "invariant-entry", "invariant-preserved",
-            "overflow", "division-by-zero", "shift", "conversion", "missing-return", "termination",
-            "noreturn", "uninitialized", "null-dereference", "permission", "lifetime",
-            "pointer-comparison", "unsequenced", "invalid-free", "leak", "out-of-bounds"}))
+        self.assertEqual(rt.DRIVER_CATEGORIES, PINNED_DRIVER_CATEGORIES)
         self.assertEqual(rt.VERIFY_KINDS, ("verified", "error", "rejected"))
+
+    def test_fold_is_a_category_in_the_set_and_in_the_pinned_set(self):
+        # Decision 0070 item 14: the twenty-second category, "a `fold` may not satisfy a value clause of its
+        # predicate".  Dropping it from `rt.DRIVER_CATEGORIES` or from the pinned set above fails here by name,
+        # not only as a set difference.
+        self.assertIn("fold", rt.DRIVER_CATEGORIES)
+        self.assertIn("fold", PINNED_DRIVER_CATEGORIES)
+        self.assertEqual(len(rt.DRIVER_CATEGORIES), 22)
+        for suffix in (".c", ".cpp"):
+            exp = self.parse("// expect: error fold @ L9\n", suffix)
+            self.assertEqual(exp.errors, [expected("fold", 9)])
 
     def test_every_category_parses_in_c_and_cpp(self):
         for category in sorted(rt.DRIVER_CATEGORIES):

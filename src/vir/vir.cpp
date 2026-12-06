@@ -2343,7 +2343,7 @@ std::vector<AtomSite> contract_block_atoms(const Function& f)
 namespace {
 // The instances of one clause that stand where record 0069 item 4 admits them: the clause itself or an operand of a top-level `&&` chain.
 // Record 0070 (trap 5): an instance under a guard or a `||` is still not listed (check_program refuses it).  The NESTED instance of a predicate's body is never an `Expr` (it is
-// `Function::pbody.nested`, one record of data), so no enumeration of expressions can miss it; every consumer of it reads the data and says so (lower.cpp `predicate_shape_built`).
+// `Function::pbody.nested`, one record of data), so no enumeration of expressions can miss it; every consumer of it reads the data and says so.
 void collect_instances(const Expr* e, bool in_ensures, int clause, std::vector<InstanceSite>& out)
 {
     if (e == nullptr)
@@ -2475,6 +2475,43 @@ std::vector<const Function*> predicate_cycle_members(const Program& p)
         }
     }
     return out;
+}
+
+bool is_nested_link_read(const Expr& x, const Expr& inst)
+{
+    if (inst.kind != Expr::Kind::Instance || inst.callee == nullptr || inst.a == nullptr ||
+        inst.a->kind != Expr::Kind::Formal || !inst.callee->pbody.has_nested())
+    {
+        return false;
+    }
+    return x.kind == Expr::Kind::Deref && x.a != nullptr && x.a->kind == Expr::Kind::MemberAddr &&
+           x.a->index == inst.callee->pbody.nested.member && x.a->a != nullptr && x.a->a->kind == Expr::Kind::Formal &&
+           x.a->a->index == inst.a->index;
+}
+
+bool is_single_instance_getter(const Function& g)
+{
+    return is_getter(g) && g.params.size() == 1U && g.requires_.size() == 1U && g.requires_[0U].expr != nullptr &&
+           g.requires_[0U].expr->kind == Expr::Kind::Instance && g.requires_[0U].expr->a != nullptr &&
+           g.requires_[0U].expr->a->kind == Expr::Kind::Formal && g.requires_[0U].expr->a->index == 0;
+}
+
+bool is_nested_application(const Expr& app, const Expr& inst)
+{
+    if (app.kind != Expr::Kind::Apply || app.callee == nullptr || !is_single_instance_getter(*app.callee) ||
+        inst.kind != Expr::Kind::Instance || inst.callee == nullptr || !inst.callee->pbody.has_nested())
+    {
+        return false;
+    }
+    const std::vector<InstanceSite> sites {contract_instances(*app.callee)};
+    if (sites.size() != 1U || sites[0U].in_ensures || sites[0U].instance->a == nullptr ||
+        sites[0U].instance->a->kind != Expr::Kind::Formal ||
+        sites[0U].instance->callee != inst.callee->pbody.nested.callee)
+    {
+        return false;
+    }
+    const size_t j {static_cast<size_t>(sites[0U].instance->a->index)};
+    return j < app.args.size() && app.args[j] != nullptr && is_nested_link_read(*app.args[j], inst);
 }
 
 void collect_quantified_formals(const Expr* e, std::set<int>& out)

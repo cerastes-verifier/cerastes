@@ -151,6 +151,7 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
     | `unsequenced` | two accesses to one object, at least one a write, that C does not order, or an access and a call that may change the object, in an order C leaves open (decisions 0028, 0039) | the later access, or the later call |
     | `invalid-free` | `free` may be given what is not the start of an allocation the function owns entirely: a block already freed, a local, a global, a member, or a block a callee may still hold a pointer to (decision 0047) | the call of `free` |
     | `leak` | a function may return while it still owns an allocation its `ensures` does not hand back, `main`'s return included; or an iteration of a loop may end while it owns an allocation the loop does not carry (decision 0047) | the function's closing brace; for an iteration, the loop body's closing brace |
+    | `fold` | a `fold` may not satisfy a value clause of its predicate, such as a list's bound on its length (record 0070 item 14) | the `fold`, with a note at the clause |
 
 11. **Silicon** is run as `java -Xss128m -jar silicon.jar --z3Exe <z3> --numberOfErrorsToReport 0 <file.vpr>`
     (the same command the harness uses for `.vpr` tests), from a private temporary directory. Its verdict is
@@ -213,6 +214,8 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
 *2026-10-29, amended by 0039 (M4.5b1c2): item 10 — a new category, `unsequenced` (two accesses to one object, at least one a write, that C does not order, or an access and a call that may change the object; reported at the later access or call), "eighteen" in all; `permission` gains the messages of a contract that owns and reads one place on one path and of a measure that reads a place it does not own.*
 
 *2026-11-11, amended by 0059 (M4.5e1a): item 10 — a new category, `out-of-bounds` (an index may be outside its array; reported at the subscript), "twenty-one" in all. Item 9: on a position-map row marked as a range permission check (second column `assert.failed[insufficient.permission]`) the driver accepts exactly `insufficient.permission`, mapped to the row's category; every other row accepts what it did, and any other reason on a marked row is exit 3 (0059 item 7, as 0028 item 11 designed). In verify mode EDG's #175 (a constant subscript out of range) is an error in both modes and #1162 (excess initializers) in C (0059 items 3 and 4).*
+
+*2026-12-06, amended by 0070 (M4.5f2): item 10 — a new category, `fold` (a `fold` may not satisfy a value clause of its predicate; reported at the `fold`, with a note at the clause), "twenty-two" in all. Item 13 — the self-test hook `drop_contract_clause`.*
 
 *2026-11-12, amended by 0060 (M4.5e1b): item 10 — `permission`, `uninitialized`, `postcondition` and `unsequenced` gain the messages of ranges in contracts (0060 items 5, 8, 9, 11, 12); no new category.*
 

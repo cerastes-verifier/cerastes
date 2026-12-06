@@ -1311,14 +1311,13 @@ private:
         {
             err(a.loc,
                 who +
-                    " has a body that is not `cerastes_owns_block(p)` over its parameter (record 0070 item 1: a value clause is Part B of M4.5f2; any other condition or atom, `owns`, `reads`, `live` and ranges are M8)");
+                    " has a body that is not `cerastes_owns_block(p)` over its parameter (record 0070 item 1: any other condition or atom, `owns`, `reads`, `live` and ranges are M8)");
         }
     }
 
-    // Record 0070 items 1 and 2 (M4.5f2, step A1): the data of a predicate's body beside its block atom (`Function::pbody`).  Positive identification: step A1 accepts exactly 0069's shape (`plain`);
-    // a guard, a nested instance and a value clause are refused until the step that builds them (A2, Part B).  The structural rules of the nested instance are stated here now, so that A2 lifts
-    // only the refusal: the callee is a read predicate of the program (the predicate itself, a self-loop, included), the link is a member of the parameter's pointee structure that points to the
-    // callee's pointee structure, and a value clause needs the nested instance it reads.  The cycle rule is `predicate_cycle_rule`.
+    // Record 0070 items 1 and 2 (M4.5f2): the data of a predicate's body beside its block atom (`Function::pbody`).  Positive identification: the structural rules of the nested instance are
+    // stated here (the callee is a read predicate of the program, the predicate itself, a self-loop, included; the link is a member of the parameter's pointee structure that points to the callee's
+    // pointee structure), a value clause needs the nested instance it reads, and each clause has `value_clause_rules`.  The cycle rule is `predicate_cycle_rule`.
     void predicate_body_rules(const Function& f)
     {
         const std::string who {"the predicate '" + f.c_name + "'"};
@@ -1366,14 +1365,102 @@ private:
                             "' is about (record 0070 item 1)");
             }
         }
-        if (!b.clauses.empty())
+        if (!b.clauses.empty() && !b.has_nested())
         {
-            if (!b.has_nested())
+            err(f.loc, who + " has a value clause but no nested instance to read (record 0070 item 1)");
+        }
+        for (const PredicateBody::ValueClause& c : b.clauses)
+        {
+            value_clause_rules(f, c);
+        }
+    }
+
+    // Record 0070 item 1: a value clause `e1 op e2` of a predicate's body.  Positive identification: a comparison, each operand an integer constant (in the range of its type), a conversion of
+    // one that never narrows, or the application of a getter to the link `p->m` of the nested instance; one operand at least applies a getter.  A clause holds no operation that has an
+    // obligation, so a predicate has no definition check; the lowering reads each operand without one
+    void value_clause_rules(const Function& f, const PredicateBody::ValueClause& c)
+    {
+        const std::string who {"a value clause of the predicate '" + f.c_name + "'"};
+        const SrcLoc at {c.loc.known() ? c.loc : f.loc};
+        if (c.op != BinaryOp::Lt && c.op != BinaryOp::Le && c.op != BinaryOp::Gt && c.op != BinaryOp::Ge &&
+            c.op != BinaryOp::Eq && c.op != BinaryOp::Ne)
+        {
+            err(at, who + " is not a comparison (record 0070 item 1)");
+            return;
+        }
+        if (c.lhs == nullptr || c.rhs == nullptr)
+        {
+            err(at, who + " has a missing operand (record 0070 item 1)");
+            return;
+        }
+        if (!c.lhs->type.is_int() || !c.rhs->type.is_int() || c.lhs->type != c.rhs->type)
+        {
+            err(at,
+                who +
+                    " compares operands that are not integers of one type (record 0070 item 1: C's conversions are written)");
+            return;
+        }
+        bool applies {false};
+        const std::function<void(const Expr&)> operand {
+            [&](const Expr& x)
             {
-                err(f.loc, who + " has a value clause but no nested instance to read (record 0070 item 1)");
-            }
-            err(b.clauses[0U].loc.known() ? b.clauses[0U].loc : f.loc,
-                who + " has a value clause (record 0070 item 1; built by Part B)");
+                switch (x.kind)
+                {
+                    case Expr::Kind::Const:
+                        if (!x.type.is_int() || x.type.int_type == nullptr || x.type.int_type->is_enum ||
+                            !dec::valid(x.value) || !dec::in_range(x.value, dec::range_of(*x.type.int_type)))
+                        {
+                            err(at,
+                                who +
+                                    " has a constant that is not an integer in the range of its type (record 0070 item 1)");
+                        }
+                        return;
+                    case Expr::Kind::Convert:
+                        if (x.a == nullptr || !x.a->type.is_int() || !x.type.is_int() ||
+                            x.a->type.int_type == nullptr || x.type.int_type == nullptr || x.type.int_type->is_enum ||
+                            !dec::contains(dec::range_of(*x.type.int_type), dec::range_of(*x.a->type.int_type)))
+                        {
+                            err(at,
+                                who +
+                                    " has a conversion that is not a widening of an integer (record 0070 item 1: a conversion with an obligation is M8)");
+                            return;
+                        }
+                        operand(*x.a);
+                        return;
+                    case Expr::Kind::Apply:
+                    {
+                        applies = true;
+                        const Function* g {x.callee};
+                        const std::vector<InstanceSite> sites {g != nullptr ? contract_instances(*g)
+                                                                            : std::vector<InstanceSite> {}};
+                        const bool link {x.args.size() == 1U && x.args[0U] != nullptr && f.params.size() == 1U &&
+                                         x.args[0U]->kind == Expr::Kind::Deref && x.args[0U]->a != nullptr &&
+                                         x.args[0U]->a->kind == Expr::Kind::MemberAddr &&
+                                         x.args[0U]->a->index == f.pbody.nested.member && x.args[0U]->a->a != nullptr &&
+                                         x.args[0U]->a->a->kind == Expr::Kind::Formal && x.args[0U]->a->a->index == 0};
+                        if (g == nullptr || functions_.count(g) == 0U || !is_single_instance_getter(*g) ||
+                            sites.size() != 1U || sites[0U].in_ensures || sites[0U].instance->a == nullptr ||
+                            sites[0U].instance->a->kind != Expr::Kind::Formal ||
+                            sites[0U].instance->callee != f.pbody.nested.callee || !link || x.type != g->ret)
+                        {
+                            err(at,
+                                who +
+                                    " applies something that is not a getter of the nested instance to the link `p->m` of the predicate's own structure (record 0070 item 1: `g(p->m)`, `g` a getter whose `requires` is exactly one instance of the nested predicate)");
+                        }
+                        return;
+                    }
+                    default:
+                        err(at,
+                            who +
+                                " has an operand that is not an integer constant or an application of a getter (record 0070 item 1: a read of a member or an operation is M8)");
+                        return;
+                }
+            }};
+        operand(*c.lhs);
+        operand(*c.rhs);
+        if (!applies)
+        {
+            err(at, who + " applies no getter (record 0070 item 1: it compares constants only)");
         }
     }
 
@@ -1551,8 +1638,9 @@ private:
     // Record 0069 item 8 (M4.5f1 Part B): the value read under an unfolding.  Every read of the value `b` of a getter is a read of the object an instance names: an address chain of members
     // (`p->m`, `p->s.m`) or the pointer itself (`*p`) rooted at a parameter that is an instance's argument; an application of a getter, an atom, an instance, an old value or a quantifier is
     // refused (`pure_body_rules` refuses the kinds that are refused in any `pure` value)
-    void unfolding_value_rules(const Function& g, const Expr& e, int unfolded)
+    void unfolding_value_rules(const Function& g, const Expr& e, const Expr& inst)
     {
+        const int unfolded {inst.a->index};
         if (e.kind == Expr::Kind::Deref)
         {
             const Expr* root {member_root(e.a)};
@@ -1560,29 +1648,32 @@ private:
             {
                 err(e.loc,
                     "a read in the value of the getter '" + g.c_name +
-                        "' that is not a member of the object the unfolded instance names, or the object itself (record 0069 item 8: a read through a loaded pointer is M4.5f2)");
+                        "' that is not a member of the object the unfolded instance names, or the object itself (record 0069 item 8, record 0070 item 8: the one read through a link that a getter's value holds is the argument of a nested application `g(p->m)`; any other is M8)");
                 return;
             }
             return;
         }
-        if (e.kind == Expr::Kind::Apply && e.callee != nullptr && is_getter(*e.callee))
+        if (e.kind == Expr::Kind::Apply && e.callee != nullptr && is_getter(*e.callee) &&
+            !is_nested_application(e, inst))
         {
-            err(e.loc, "the getter '" + g.c_name + "' applies the getter '" + e.callee->c_name +
-                           "' (record 0069 item 8: a getter applies no getter)");
+            // record 0070 item 8: a getter's value applies a getter only to the NESTED instance of the predicate it unfolds (`g(p->m)`): an application to `p` itself would not decrease
+            err(e.loc,
+                "the getter '" + g.c_name + "' applies the getter '" + e.callee->c_name +
+                    "' to something other than the link of the nested instance of the predicate it unfolds (record 0070 item 8: `g(p->m)` over the nested instance only; a getter applied to `p` itself, or to another instance, is M8)");
             return;
         }
         for (const Expr* x : {e.a, e.b, e.c})
         {
             if (x != nullptr)
             {
-                unfolding_value_rules(g, *x, unfolded);
+                unfolding_value_rules(g, *x, inst);
             }
         }
         for (const Expr* x : e.args)
         {
             if (x != nullptr)
             {
-                unfolding_value_rules(g, *x, unfolded);
+                unfolding_value_rules(g, *x, inst);
             }
         }
     }
@@ -1597,7 +1688,7 @@ private:
             return;
         }
         if (e.a == nullptr || e.b == nullptr || e.a->kind != Expr::Kind::Instance || e.a->a == nullptr ||
-            e.a->a->kind != Expr::Kind::Formal)
+            e.a->a->kind != Expr::Kind::Formal || e.a->callee == nullptr)
         {
             err(e.loc, "an `unfolding` whose instance is not an instance over a parameter (record 0069 item 8)");
             return;
@@ -1615,8 +1706,88 @@ private:
         }
         instance_ok_.insert(e.a);
         expr(*e.a, ctx, false);
+        unfolded_inst_ = e.a;
         expr(*e.b, ctx, false);
-        unfolding_value_rules(*fn_, *e.b, e.a->a->index);
+        unfolded_inst_ = nullptr;
+        unfolding_value_rules(*fn_, *e.b, *e.a);
+        getter_measure_rules(*fn_, *e.a);
+    }
+
+    // Record 0070 item 8: the measure of a getter.  A getter that applies itself (to the nested instance of the predicate it unfolds, which is then a self-loop: the instance gets strictly smaller)
+    // has exactly one measure, the instance it unfolds; a getter that applies itself nowhere has none.  The encoder writes the measure whether the C source wrote it or implied it
+    void getter_measure_rules(const Function& g, const Expr& inst)
+    {
+        std::vector<const Function*> applied;
+        collect_applications(g.pure_body, applied);
+        const bool self {std::find(applied.begin(), applied.end(), &g) != applied.end()};
+        if (self && inst.callee->pbody.nested.callee != inst.callee)
+        {
+            err(g.loc, "the getter '" + g.c_name + "' applies itself, but the predicate '" + inst.callee->c_name +
+                           "' it unfolds is not recursive (record 0070 item 8)");
+        }
+        if (!self)
+        {
+            if (!g.decreases_.empty())
+            {
+                err(g.decreases_.front().loc.known() ? g.decreases_.front().loc : g.loc,
+                    "a measure on the getter '" + g.c_name +
+                        "', which applies no getter of its own kind (record 0070 item 8: only a getter that applies itself has a measure)");
+            }
+            return;
+        }
+        if (g.decreases_.size() != 1U)
+        {
+            err(g.loc, "the getter '" + g.c_name +
+                           "' applies itself and does not have exactly one measure (record 0070 item 8: `decreases " +
+                           inst.callee->c_name + "(p)`, written or implied)");
+            return;
+        }
+        const Expr* m {g.decreases_.front().expr};
+        if (m == nullptr || m->kind != Expr::Kind::Instance || m->callee != inst.callee || m->a == nullptr ||
+            m->a->kind != Expr::Kind::Formal || m->a->index != inst.a->index)
+        {
+            err(g.decreases_.front().loc.known() ? g.decreases_.front().loc : g.loc,
+                "the measure of the getter '" + g.c_name + "' is not the instance '" + inst.callee->c_name +
+                    "(p)' its value unfolds (record 0070 item 8)");
+        }
+    }
+
+    // Record 0070 item 8: the `ensures` of a getter states comparisons of the result and integer constants, joined by `&&` (an instance there is `instance_rules`'s refusal)
+    void getter_ensures_rules(const Function& g, const Expr& e)
+    {
+        switch (e.kind)
+        {
+            case Expr::Kind::Const:
+            case Expr::Kind::Result:
+            case Expr::Kind::Instance:
+                return;
+            case Expr::Kind::Convert:
+                if (e.a != nullptr)
+                {
+                    getter_ensures_rules(g, *e.a);
+                }
+                return;
+            case Expr::Kind::Binary:
+                if (e.bop == BinaryOp::LAnd || e.bop == BinaryOp::Lt || e.bop == BinaryOp::Le ||
+                    e.bop == BinaryOp::Gt || e.bop == BinaryOp::Ge || e.bop == BinaryOp::Eq || e.bop == BinaryOp::Ne)
+                {
+                    if (e.a != nullptr)
+                    {
+                        getter_ensures_rules(g, *e.a);
+                    }
+                    if (e.b != nullptr)
+                    {
+                        getter_ensures_rules(g, *e.b);
+                    }
+                    return;
+                }
+                break;
+            default:
+                break;
+        }
+        err(e.loc,
+            "an `ensures` of the getter '" + g.c_name +
+                "' that is not a comparison of the result and integer constants (record 0070 item 8: `ensures(r, C)`; any other state of the value is M8)");
     }
 
     // Record 0069 item 10: `cerastes_old_value(g(args))` stands in the `ensures` of a function with a body; `g` is a getter and every argument a bare parameter
@@ -1769,8 +1940,9 @@ private:
             {
                 if (site.in_ensures)
                 {
-                    err(site.instance->loc, "an instance in the `ensures` of the getter '" + f.c_name +
-                                                "' (record 0069 item 8: a getter's `ensures` states values)");
+                    err(site.instance->loc,
+                        "an instance in the `ensures` of the getter '" + f.c_name +
+                            "' (record 0070 item 8: a getter's `ensures` states comparisons of the result and constants)");
                 }
             }
         }
@@ -2077,7 +2249,21 @@ private:
         apply_ok_ = false;
         for (const Clause& c : f.decreases_)
         {
+            if (is_getter(f))
+            {
+                continue; // record 0070 item 8: a getter's measure is the instance it unfolds (`getter_measure_rules`, from `unfolding_node`)
+            }
             measure(c, Ctx::Requires, "decreases", /*memory_ok=*/true);
+        }
+        if (is_getter(f))
+        {
+            for (const Clause& c : f.ensures_)
+            {
+                if (c.expr != nullptr)
+                {
+                    getter_ensures_rules(f, *c.expr);
+                }
+            }
         }
         atoms(f);
         instance_rules(f);
@@ -7205,13 +7391,15 @@ private:
                            "', which is not a `pure` function with a value expression (record 0062 item 5)");
             return;
         }
-        // record 0069 item 8: a getter is applied in the `requires` and `ensures` of a function with a body, nowhere else (a `check`, a loop invariant, a `pure` function: M4.5f2)
+        // record 0069 item 8: a getter is applied in the `requires` and `ensures` of a function with a body, and (record 0070 item 8) in a getter's own value on the nested instance; nowhere else
         const bool getter {is_getter(g)};
-        if (getter && (!in_pure || fn_ == nullptr || !fn_->verified()))
+        // record 0070 item 8: the application on the nested instance of the instance a getter's value opens is the one application that stands in a getter's value
+        const bool nested {getter && unfolded_inst_ != nullptr && is_nested_application(e, *unfolded_inst_)};
+        if (getter && !nested && (!in_pure || fn_ == nullptr || !fn_->verified()))
         {
             err(e.loc,
                 "an application of the getter '" + g.c_name +
-                    "' outside the `requires` and `ensures` of a function with a body (record 0069 item 8: a `check`, a loop invariant, a `pure` function and a function with no body are M4.5f2)");
+                    "' outside the `requires` and `ensures` of a function with a body (record 0069 item 8, record 0070 item 8: a `check`, the body of a `pure` function that is no getter and a function with no body are M8; a loop invariant and a measure are M4.5f2 Part D; in a getter's value only the application on the nested instance stands)");
             return;
         }
         if (e.args.size() != g.params.size())
@@ -7327,8 +7515,9 @@ private:
                 // record 0069 item 8: the argument of a getter's instance may be the result in an `ensures` (`ensures cell(r) && cell_value(r) == 0`), never under `cerastes_old_value`
                 const bool result_ok {getter && root->kind == Expr::Kind::Result && ctx == Ctx::Ensures &&
                                       !in_old_value_ && a == root};
+                const bool link_arg {nested && is_nested_link_read(*a, *unfolded_inst_)};
                 const bool ok {
-                    in_pure ? ((root->kind == Expr::Kind::Formal && (!getter || a == root)) || result_ok)
+                    in_pure ? ((root->kind == Expr::Kind::Formal && (!getter || a == root)) || result_ok || link_arg)
                             : ((root->kind == Expr::Kind::Local && root->var != nullptr && !root->var->address_taken) ||
                                array_of_named(root) != nullptr)};
                 if (!ok)
@@ -7601,6 +7790,8 @@ private:
     std::set<const Expr*> instance_ok_;
     // the instances of a `fold` statement (record 0070 item 6: the only instance whose argument may be the null pointer constant)
     std::set<const Expr*> fold_instances_;
+    // Record 0070 item 8: the instance the `unfolding` being checked opens (an application in its value may stand on the nested instance)
+    const Expr* unfolded_inst_ {nullptr};
     // Record 0069 item 1 (audit A1, should-fix 1): the predicates some Instance names; a predicate Function that none names is refused (an unread predicate is as before: the encoder
     // makes no Function for it)
     std::set<const Function*> named_predicates_;

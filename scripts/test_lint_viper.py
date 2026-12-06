@@ -21793,11 +21793,11 @@ class ProbeTwinTests(unittest.TestCase):
     The probes are mutation specs over scripts/testdata/predicates/pred_cell.vpr (and the encoder's real output `swap.vpr`); see the README there."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
-    # (file, probe): clean on purpose.  The controls of the audits (the probe without its mutation) and the limits the audits name: rows are not guarded against deletion or moving (A12 note 5),
+    # (file, probe): clean on purpose.  The controls of the audits (the probe without its mutation) and the limits the audits name: rows are not guarded against deletion (A12 note 5; MOVING a leak row before the end label, `l_early`, is refused since M4.5f2 Part B by `lint_leak_row_placement`: the limit is closed, audit A-fix addendum 1),
     # a `requires ... && false` is the user's contract, `perm(P(null))` and a second member are the shapes the encoder writes
     CLEAN = {
         ("muts_a12", "base"), ("muts_a12", "F1_control"), ("muts_a12", "F2_control_sil"), ("muts_a12", "k_af"), ("muts_a12", "k_foldcont"),
-        ("muts_a12", "p_del"), ("muts_a12", "f_mapcat"), ("muts_a12", "l_del"), ("muts_a12", "l_tokdel"), ("muts_a12", "l_early"),
+        ("muts_a12", "p_del"), ("muts_a12", "f_mapcat"), ("muts_a12", "l_del"), ("muts_a12", "l_tokdel"),
         ("muts_a12r_2", "base"), ("muts_a12r_2", "F_control_af"), ("muts_a12r_2", "L1_control"), ("muts_a12r_2", "c_req_false"), ("muts_a12r_2", "e_exhale"), ("muts_a12r_2", "p_null"),
         ("muts_a12r_3", "real_base"), ("muts_a12r_3", "real_L1_control"), ("muts_a12r_3", "real_F00_control"), ("muts_a12r_4", "b_two_members"),
     }
@@ -22271,11 +22271,19 @@ class GetterRuleTests(unittest.TestCase):
 
     # the function's head and clauses
     def test_a_getter_with_a_measure_or_none(self):
-        self.refused([("sub", 39, "decreases", "decreases 1")], "exactly one `decreases` line and it is empty")
-        self.refused([("set", 39, "")], "exactly one `decreases` line and it is empty")
+        # (record 0070 item 8: a measure `P(x)` belongs to a getter that applies itself; this one applies nothing)
+        self.refused([("sub", 39, "decreases", "decreases 1")], "its body applies no function of its own kind, so its `decreases` is empty")
+        self.refused([("sub", 39, "decreases", "decreases P_cell__0(p_c__0)")], "its body applies no function of its own kind, so its `decreases` is empty")
+        self.refused([("set", 39, "")], "exactly one `decreases` line")
 
-    def test_a_getter_has_no_ensures(self):
-        self.refused([("set", 39, "  ensures true")], "a getter has no `ensures`")
+    def test_an_ensures_of_a_getter_compares_the_result_with_integer_constants(self):
+        # (replaces `test_a_getter_has_no_ensures`: record 0070 item 8 admits `ensures(r, C)`; its twins are `RecursiveGetterTests`)
+        frag = "an `ensures` of a getter is a conjunction of comparisons of `result` and an integer constant"
+        for line in ("  ensures true", "  ensures result == p_c__0", "  ensures result + 1 > 0", "  ensures 0 <= result || result <= 5", "  ensures old(result) >= 0"):
+            with self.subTest(line):
+                self.refused([("set", 39, line)], frag)
+        text, _built_map = self.build(("set", 39, "  ensures 0 <= result && result <= 10"))
+        self.assertEqual([m for m in self.lint(text, _built_map) if "an `ensures` of a getter" in m], [])
 
     def test_the_name_is_pg_name_id(self):
         self.refused([("sub", 37, "pg_cell_value__1", "pg_cell_value")], "a `pg_<name>__<id>`")
@@ -22311,8 +22319,10 @@ class GetterRuleTests(unittest.TestCase):
         self.refused([("sub", 41, "P_cell__0(p_c__0)", "P_cell__9(p_c__0)")], "no instance of the function's `requires`")
         self.refused([("sub", 41, "wildcard) in", "write) in")], "begins its line")
 
-    def test_the_body_is_one_line(self):
-        self.refused([("ins", 41, ["  true"], [])], "the one line `unfolding acc(P(x), wildcard) in <value>`, found 2 lines")
+    def test_the_body_may_continue_on_the_lines_that_follow_but_holds_one_unfolding(self):
+        # (record 0070 item 8: the value of a getter that applies itself continues on the line that begins the application)
+        self.refused([("ins", 41, ["  unfolding acc(P_cell__0(p_c__0), wildcard) in 0"], [])], "a second `unfolding` in the value")
+        self.refused([("ins", 40, ["  0"], [])], "the body is `unfolding acc(P(x), wildcard) in <value>` and begins its line")
 
     def test_no_second_unfolding(self):
         self.refused([("sub", 41, " in loc", " in unfolding acc(P_cell__0(p_c__0), wildcard) in loc")], "a second `unfolding`")
@@ -22325,9 +22335,10 @@ class GetterRuleTests(unittest.TestCase):
             self.refused([("sub", 41, "v_int", "v_int + " + extra)], fragment)
 
     def test_the_value_applies_no_function_of_the_file(self):
-        self.refused([("sub", 41, "v_int", "v_int + pf_other__3(1)")], "applies no `pure` function and no getter")
-        self.refused([("sub", 41, "v_int", "v_int + pg_cell_value__1(p_c__0)")], "applies no `pure` function and no getter")
-        self.refused([("sub", 41, "v_int", "v_int + hva_x__y_pre(1)")], "applies no `pure` function and no getter")
+        self.refused([("sub", 41, "v_int", "v_int + pf_other__3(1)")], "applies no `pure` function")
+        # a getter is applied only to the nested instance of the predicate's body (record 0070 item 8): this predicate nests none
+        self.refused([("sub", 41, "v_int", "v_int + pg_cell_value__1(p_c__0)")], "but `P_cell__0`'s body has no nested instance")
+        self.refused([("sub", 41, "v_int", "v_int + hva_x__y_pre(1)")], "applies no `pure` function")
 
     def test_the_value_reads_only_leaves_of_the_unfolded_object(self):
         self.refused([("sub", 41, "member(p_c__0, 0)", "member(p_c__0, 1)")], "which is no leaf of the predicate")
@@ -22491,7 +22502,8 @@ class GetterRuleTests(unittest.TestCase):
         self.assertTrue(has(method % ("requires true", f"var v: Int := {app}"), "on the line of its keyword"))
         self.assertTrue(has(method % ("requires true", f"assert true\n  r := {app}"), "on the line of its keyword"))
         self.assertTrue(has(head.replace("requires acc", f"requires {app} == 0 && acc"), "not in a function"))
-        self.assertTrue(has(head.replace("  0\n", f"  {app}\n"), "not in a function"))
+        # (a getter's own body is read by `lint_getters`: only `g(x->m)` over the nested instance, `RecursiveGetterTests`)
+        self.assertFalse(has(head.replace("  0\n", f"  {app}\n"), "not in a function"))
         self.assertTrue(has((method % ("requires true", "assert true")).replace("method f_a__2", "method f_a__2__wf").replace("requires true", f"requires {app} == 0"), "no `__wf` method"))
         self.assertTrue(has(method % (f"requires {app.replace('pg_cell_value__1', 'pg_missing__9')} == 0", "assert true"), "the callee is a `pg_<name>__<id>` function"))
         self.assertTrue(has(head + "function pf_x__3(r: Ref): Int\n  decreases\n{\n  pg_cell_value__1(r)\n}\n", "not in a function"))
@@ -22944,12 +22956,13 @@ class RecursivePredicateTests(unittest.TestCase):
         self.refused(self.with_body(self.STACK, f"({stack}) && ({unit})"), "a second nested instance (a tree)")
         self.refused(self.with_body(self.STACK, f"({stack}) && ({self.nested_unit(self.STACK)})"), "a second nested instance (a tree)")
 
-    def test_a_value_clause_is_not_built_yet(self):
+    def test_a_value_clause_needs_a_getter_of_the_file(self):
+        # (Part B reads the clause, `RecursiveGetterTests`; this fixture has no getter, so a clause applies a name that is no getter of the file)
         clause = f"pg_nodes_count__2({self.LINK}) < 2147483647"
         stack, nodes = self.body(self.STACK), self.body(self.NODES)
-        self.refused(self.with_body(self.STACK, f"({stack}) && ({clause})"), "a value clause")
+        self.refused(self.with_body(self.STACK, f"({stack}) && ({clause})"), "which is no getter of this file")
         self.assertTrue(nodes.endswith(")"))
-        self.refused(self.with_body(self.NODES, nodes[:-1] + f" && ({clause}))"), "a value clause")
+        self.refused(self.with_body(self.NODES, nodes[:-1] + f" && ({clause}))"), "which is no getter of this file")
         # before the unit it is no line of a block atom
         self.refused(self.with_body(self.STACK, stack.replace(" && (acc(P_nodes", f" && ({clause}) && (acc(P_nodes", 1) if " && (acc(P_nodes" in stack else f"({clause}) && ({stack})"), f"`predicate {self.STACK}`")
 
@@ -23221,6 +23234,786 @@ class RecursivePredicateTests(unittest.TestCase):
 
 
 _TOKEN_CHECK_WAS = lv.TOKEN_CHECK
+
+
+class LeakRowOfANullableInstanceTests(unittest.TestCase):
+    """Record 0070 item 7's row `assert perm(P(a)) <= write` (audit A-fix addendum, notes 2 and 3): `a` a real formal of the method that its `ensures` holds no instance of, and the map entry's two halves.
+    scripts/testdata/predicates/pred_rec_stack.vpr has the row in `nodes_keep`."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+
+    def setUp(self):
+        self.text = (self.DATA / "pred_rec_stack.vpr").read_text()
+        self.map = (self.DATA / "pred_rec_stack.vpr.map").read_text()
+        self.lines = self.text.split("\n")
+        self.row = "  assert perm(P_nodes__0(p_n__0)) <= write"
+        self.assertEqual(self.lines.count(self.row), 1)
+        self.n = self.lines.index(self.row) + 1
+
+    def lint(self, text=None, map_text=None):
+        return lv.lint_vpr(self.text if text is None else text, self.map if map_text is None else map_text, "t.vpr", "t.vpr.map")
+
+    def refused(self, text=None, fragment="", map_text=None):
+        problems = self.lint(text, map_text)
+        self.assertTrue(any(fragment in p for p in problems), (fragment, problems[:5]))
+
+    def map_row(self, error_id, category):
+        rows = [l for l in self.map.split("\n") if l and l.split("\t")[0] != str(self.n)]
+        rows.append(f"{self.n}\t{error_id}\t{category}\tt.c\t1\t3\tm")
+        return "\n".join(rows) + "\n"
+
+    def test_the_row_is_clean(self):
+        self.assertEqual(self.lint(), [])
+
+    def test_a_row_over_a_real_formal_that_the_ensures_hands_back_no_instance_of_is_refused(self):
+        # `nodes_keep(p_n__0)` is the only formal: add a second formal to the method (the `__wf` method keeps its own) and name it in the row
+        head = "method f_nodes_keep__20(p_n__0: Ref) // cerastes:struct-types p_n__0=struct_0_node"
+        self.assertIn(head, self.text)
+        text = self.text.replace(head, "method f_nodes_keep__20(p_n__0: Ref, p_q__1: Ref) // cerastes:struct-types p_n__0=struct_0_node p_q__1=struct_0_node", 1).replace(self.row, "  assert perm(P_nodes__0(p_q__1)) <= write", 1)
+        self.refused(text, "is no formal or result of the method that its `ensures` holds an instance of `P_nodes__0` over")
+
+    def test_a_row_over_a_name_that_is_no_formal_of_the_method_is_refused(self):
+        self.refused(self.text.replace(self.row, "  assert perm(P_nodes__0(zz)) <= write", 1), "is no formal or result of the method that its `ensures` holds an instance of `P_nodes__0` over")
+
+    def test_the_rows_map_entry_is_assert_failed_with_the_category_leak(self):
+        frag = "the map entry of the row `assert perm(P(a)) <= write` is `assert.failed` with the category `leak`"
+        for what, ent, cat in (("another category", "assert.failed", "internal"), ("another error id", "call.precondition", "leak"), ("a termination id", "termination.failed", "termination")):
+            with self.subTest(what):
+                self.refused(None, frag, self.map_row(ent, cat))
+        self.refused(None, frag, "\n".join(l for l in self.map.split("\n") if l.split("\t")[0] != str(self.n)))
+
+    def test_the_row_stands_after_the_end_label_at_the_top_level(self):
+        end = max(i for i, l in enumerate(self.lines, start=1) if l == "  label l_end" and i < self.n)
+        block = "\n".join(self.lines[end:self.n + 1])
+        self.refused(self.text.replace("  label l_end\n" + block, "  label l_end\n  if (false) {\n" + block + "\n  }", 1), "between `label l_end` and the closing brace of a method there are only leak rows")
+        self.refused(self.text.replace("  label l_end\n" + block, "  " + self.row.strip() + "\n  label l_end\n" + block.replace(self.row + "\n", "", 1), 1), "a leak row stands after the method's `label l_end`, never before it")
+
+
+class LeakRowPlacementTests(unittest.TestCase):
+    """Record 0067 item 15's rule that the rows of a method's end stand after its `label l_end` (audit A-fix addendum 1), on two files of the corpus that carry the shapes it has to admit:
+    `leak_exm.vpr` (tests/memory/marked_pointee_global.c, whose end rows follow the snapshot `exm_0 := ...` of an exemption) and `pred_loop_leak.vpr` (tests/memory/pred_loop_alloc_dispose.c,
+    whose loop has the back-edge rows through the token and through a predicate)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+
+    def load(self, name):
+        text = (self.DATA / name).read_text()
+        return text, (self.DATA / (name + ".map")).read_text()
+
+    def refused(self, name, old, new, fragment):
+        text, map_text = self.load(name)
+        self.assertIn(old, text)
+        problems = lv.lint_vpr(text.replace(old, new, 1), map_text, "t.vpr", "t.vpr.map")
+        self.assertTrue(any(fragment in p for p in problems), (fragment, problems[:4]))
+
+    def test_the_fixtures_are_clean(self):
+        for name in ("leak_exm.vpr", "pred_loop_leak.vpr"):
+            text, map_text = self.load(name)
+            self.assertEqual(lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map"), [], name)
+
+    def test_the_snapshot_of_an_exemption_stands_between_the_label_and_the_rows_and_nothing_else_does(self):
+        text, _map = self.load("leak_exm.vpr")
+        snap = next(l for l in text.split("\n") if l.startswith("  exm_0 := "))
+        frag = "between `label l_end` and the closing brace of a method there are only leak rows"
+        # the assignment of another variable, a statement, a snapshot that is not `exm_<n>`
+        self.refused("leak_exm.vpr", snap, snap.replace("exm_0", "held_GB_gp__0", 1), frag)
+        self.refused("leak_exm.vpr", snap, snap.replace("exm_0 :=", "exm_x :=", 1), frag)
+        self.refused("leak_exm.vpr", snap, "  assert true\n" + snap, frag)
+        self.refused("leak_exm.vpr", snap, "  if (true) {\n" + snap + "\n  }", frag)
+
+    def test_the_back_edge_rows_stand_inside_their_loop(self):
+        text, _map = self.load("pred_loop_leak.vpr")
+        row = "    assert forperm x: Ref [P_cell__1(x)] :: false"
+        self.assertEqual(text.count(row), 1)
+        # the block around the row is no `while` (an `if` with the same body), or the row stands after the loop's closing brace
+        loop_start = "  while (((v_i__1 < v_n__0) ? 1 : 0) != 0)"
+        self.refused("pred_loop_leak.vpr", loop_start, loop_start.replace("while", "if", 1), "stands inside its `while` loop")
+        text2 = text.replace(row + "\n  }\n  label l_end", "  }\n" + row + "\n  label l_end", 1)
+        n = text.split("\n").index(row) + 1
+
+        def moved_to(m):
+            return "\n".join("\t".join([str(m)] + l.split("\t")[1:]) if l.split("\t")[0] == str(n) else l for l in self.load("pred_loop_leak.vpr")[1].split("\n"))
+
+        problems = lv.lint_vpr(text2, moved_to(n + 1), "t.vpr", "t.vpr.map")
+        self.assertTrue(any("stands inside its `while` loop" in p for p in problems), problems[:4])
+        # a row of the same text inside a block that is no loop (`if`): the row moves one line down, with its entries
+        text3 = text.replace(row, "    if (true) {\n  " + row + "\n    }", 1)
+        problems = lv.lint_vpr(text3, moved_to(n + 1), "t.vpr", "t.vpr.map")
+        self.assertTrue(any("stands inside its `while` loop" in p for p in problems), problems[:4])
+
+    def test_a_predicate_row_whose_entry_is_no_back_edge_message_is_an_end_row(self):
+        text, map_text = self.load("pred_loop_leak.vpr")
+        n = text.split("\n").index("    assert forperm x: Ref [P_cell__1(x)] :: false") + 1
+        rows = []
+        for l in map_text.split("\n"):
+            f = l.split("\t")
+            if f and f[0] == str(n):
+                f[6] = "may leak a predicate instance"
+                l = "\t".join(f)
+            rows.append(l)
+        problems = lv.lint_vpr(text, "\n".join(rows), "t.vpr", "t.vpr.map")
+        self.assertTrue(any("a leak row stands after the method's `label l_end`, never before it" in p for p in problems), problems[:4])
+
+
+class GetterWfRangeTests(unittest.TestCase):
+    """The range assumptions of a getter's `__wf` method (record 0069 item 12, M4.5f2 Part B, finding 1 of report 7): its result's range (the signature's `// cerastes:result` tag, an enumeration's range
+    when it has none), an integer parameter's range (its own `requires`), a pointer parameter's well-formedness, the range of each scalar leaf's ghost `hv_<i>[_m<k>]_pre` (the leaf's field type; under
+    `x != null ==>` for a nullable predicate) are exactly what the lowering writes: a too-strong assumption makes the definition check vacuous.  Fixtures: getter_cell (an `int` leaf), getter_enum
+    (an enumeration leaf and result), getter_masked (an integer parameter), getter_int_block (a predicate over an `int` itself), getter_nullable_leaf (a nullable predicate's leaf and link ghosts)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    FRAG = "a `requires` of a getter's definition check is the range of its result"
+
+    def refused(self, name, old, new, frag=None, after=None):
+        """`old` (its first occurrence after the text `after`, when given) becomes `new`: refused with `frag`."""
+        text = (self.DATA / name).read_text()
+        map_text = (self.DATA / (name + ".map")).read_text()
+        self.assertEqual(lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map"), [], name)
+        at = text.index(after) if after else 0
+        self.assertIn(old, text[at:])
+        i = text.index(old, at)
+        problems = lv.lint_vpr(text[:i] + new + text[i + len(old):], map_text, "t.vpr", "t.vpr.map")
+        self.assertTrue(any((frag or self.FRAG) in p for p in problems), (name, old, new, problems[:3]))
+
+    def test_the_result_is_in_its_signatures_range(self):
+        res = "requires ((-2147483648) <= res) && (res <= 2147483647)"
+        for what, new in (("an equality", "requires res == 5"), ("a narrower range", "requires (0 <= res) && (res <= 2147483647)"), ("a narrower top", "requires ((-2147483648) <= res) && (res <= 100)"),
+                          ("another type's range", "requires (0 <= res) && (res <= 255)"), ("a wider range", "requires ((-9223372036854775808) <= res) && (res <= 9223372036854775807)"),
+                          ("a third conjunct", res + " && true"), ("a disjunction", "requires ((-2147483648) <= res) || (res <= 2147483647)"), ("about another variable", res.replace("res", "p_c__0")),
+                          ("the bounds swapped", "requires (res <= 2147483647) && ((-2147483648) <= res)"), ("a guard", "requires (p_c__0 != null) ==> (((-2147483648) <= res) && (res <= 2147483647))")):
+            with self.subTest(what):
+                self.refused("getter_cell.vpr", res, new)
+        # a tag is the range that counts: another tag on the signature line, the same lines
+        self.refused("getter_cell.vpr", "// cerastes:result -2147483648 2147483647", "// cerastes:result -128 127")
+
+    def test_the_result_of_an_enumeration_getter_is_the_enumerations_range(self):
+        res = "requires (0 <= res) && (res <= 3)"
+        for what, new in (("narrower", "requires (0 <= res) && (res <= 2)"), ("wider", "requires (0 <= res) && (res <= 4)"), ("an int's range", "requires ((-2147483648) <= res) && (res <= 2147483647)"),
+                          ("an equality", "requires res == 1")):
+            with self.subTest(what):
+                self.refused("getter_enum.vpr", res, new)
+
+    def test_the_ghost_of_a_leaf_is_in_the_leafs_range(self):
+        ghost = "requires ((-2147483648) <= hv_0_m0_pre) && (hv_0_m0_pre <= 2147483647)"
+        for what, new in (("an equality", "requires hv_0_m0_pre == 5"), ("a narrower range", "requires (0 <= hv_0_m0_pre) && (hv_0_m0_pre <= 100)"), ("another type's range", "requires (-128 <= hv_0_m0_pre) && (hv_0_m0_pre <= 127)"),
+                          ("an unsigned range", "requires (0 <= hv_0_m0_pre) && (hv_0_m0_pre <= 4294967295)"), ("false", "requires false"), ("a guard", "requires (p_c__0 != null) ==> (((-2147483648) <= hv_0_m0_pre) && (hv_0_m0_pre <= 2147483647))")):
+            with self.subTest(what):
+                self.refused("getter_cell.vpr", ghost, new)
+        for what, new in (("narrower", "requires (0 <= hv_0_m0_pre) && (hv_0_m0_pre <= 2)"), ("wider", "requires (0 <= hv_0_m0_pre) && (hv_0_m0_pre <= 5)")):
+            with self.subTest("enum " + what):
+                self.refused("getter_enum.vpr", "requires (0 <= hv_0_m0_pre) && (hv_0_m0_pre <= 3)", new)
+        # a predicate over an integer itself: its ghost is `hv_<i>_pre`
+        self.refused("getter_int_block.vpr", "requires ((-2147483648) <= hv_0_pre) && (hv_0_pre <= 2147483647)", "requires hv_0_pre == 5")
+        self.refused("getter_int_block.vpr", "requires ((-2147483648) <= hv_0_pre) && (hv_0_pre <= 2147483647)", "requires (0 <= hv_0_pre) && (hv_0_pre <= 9)")
+
+    def test_the_ghost_of_a_nullable_predicates_leaf_is_under_the_guard(self):
+        ghost = "requires (p_n__0 != null) ==> (((-2147483648) <= hv_0_m0_pre) && (hv_0_m0_pre <= 2147483647))"
+        for what, new in (("no guard", "requires ((-2147483648) <= hv_0_m0_pre) && (hv_0_m0_pre <= 2147483647)"), ("another guard", ghost.replace("p_n__0 != null", "res != null")),
+                          ("the guard negated", ghost.replace("p_n__0 != null", "p_n__0 == null")), ("a narrower range", ghost.replace("2147483647", "100")),
+                          ("an equality", "requires (p_n__0 != null) ==> (hv_0_m0_pre == 5)"),
+                          ("a guard over the lower bound only", "requires ((p_n__0 != null) ==> ((-2147483648) <= hv_0_m0_pre)) && (hv_0_m0_pre <= 2147483647)")):
+            with self.subTest(what):
+                self.refused("getter_nullable_leaf.vpr", ghost, new)
+
+    def test_an_integer_parameters_range_is_its_own_requires(self):
+        param = "requires ((-2147483648) <= p_m__1) && (p_m__1 <= 2147483647)\n  requires ((-2147483648) <= res)"
+        for what, new in (("an equality", "requires p_m__1 == 1\n  requires ((-2147483648) <= res)"), ("narrower", "requires (0 <= p_m__1) && (p_m__1 <= 9)\n  requires ((-2147483648) <= res)"),
+                          ("unsigned", "requires (0 <= p_m__1) && (p_m__1 <= 4294967295)\n  requires ((-2147483648) <= res)")):
+            with self.subTest(what):
+                text = (self.DATA / "getter_masked.vpr").read_text()
+                # the wf copy is the second occurrence of the line (the function's own `requires` is the first)
+                wf_line = "requires ((-2147483648) <= p_m__1) && (p_m__1 <= 2147483647)\n  requires ((-2147483648) <= res)"
+                self.assertEqual(text.count(wf_line), 1)
+                self.refused("getter_masked.vpr", wf_line, new)
+
+    def test_the_pointer_parameters_wellformedness_is_exact(self):
+        # an integer block: `p == null || (p == loc(block_of(p), offset_of(p)) && 0 <= offset_of(p) && offset_of(p) <= len(block_of(p)))`
+        wf = "requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))"
+        for what, new in (("true", "requires true"), ("no null case", "requires ((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))"),
+                          ("a stronger bound", wf.replace("(offset_of(p_p__0) <= len(block_of(p_p__0)))", "(offset_of(p_p__0) < 0)")),
+                          ("the association moved", "requires ((p_p__0 == null) || ((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0)))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))"),
+                          ("a null pointer excluded", "requires (p_p__0 != null) && ((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0)))")):
+            with self.subTest(what):
+                self.refused("getter_int_block.vpr", wf, new, after="method pg_ival_value__0__wf(")
+        # a structure: the lengths of its members under the guard
+        cell = (self.DATA / "getter_cell.vpr").read_text()
+        line = next(l for l in cell.split("\n") if l.startswith("  requires ((p_c__0 == null) ||") and "len(member(p_c__0, 0))" in l)
+        for what, new in (("a length of 2", line.replace("len(member(p_c__0, 0)) == 1", "len(member(p_c__0, 0)) == 2")), ("no lengths", "  requires (p_c__0 == null) || (((p_c__0 == loc(block_of(p_c__0), offset_of(p_c__0))) && (0 <= offset_of(p_c__0))) && (offset_of(p_c__0) <= len(block_of(p_c__0))))"),
+                          ("no guard", line.replace("((p_c__0 != null) && (offset_of(p_c__0) < len(block_of(p_c__0)))) ==> ", ""))):
+            with self.subTest(what):
+                self.refused("getter_cell.vpr", line, new)
+
+    def test_a_bool_result_and_a_bool_ghost_have_no_range_line(self):
+        # (`getter_bool`: a `Bool` result and leaf) any `requires` over them is no line the lowering writes
+        text = (self.DATA / "getter_bool.vpr").read_text()
+        head = next(l for l in text.split("\n") if l.startswith("method pg_flag_on__0__wf("))
+        self.refused("getter_bool.vpr", head, head + "\n  requires res", )
+        self.refused("getter_bool.vpr", head, head + "\n  requires hv_0_m0_pre")
+
+
+class WfFormalsAndGhostNamesTests(unittest.TestCase):
+    """Audit BL, issue 1 and 3 (M4.5f2 Part B).  The word `hva_` is no pass: a `requires` of a getter's definition check is skipped by the range rule only when it applies a ghost function that the
+    file's `domain-ok 0061` domain declares (`hva_fact_problem` then judges it); the formals of `pg_`, `pf_` and `f_` definition checks are pinned (the function's parameters, `res`, ghosts `hv_...`);
+    the getters' application graph has no cycle but self-loops.  (No rule refuses a top-level function or field by its name: the owner's H' admits such a function.)"""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+
+    def load(self, name):
+        return (self.DATA / name).read_text(), (self.DATA / (name + ".map")).read_text()
+
+    @staticmethod
+    def insert(text, map_text, after, new, entry=("not.wellformed", "internal")):
+        """`new` inserted as a line after the 1-based line `after` (one more line), the map's later lines shifted, `entry` for the new line (None: no entry)."""
+        lines = text.split("\n")
+        lines.insert(after, new)
+        rows = []
+        for l in map_text.split("\n"):
+            if l:
+                f = l.split("\t")
+                if int(f[0]) > after:
+                    f[0] = str(int(f[0]) + 1)
+                rows.append("\t".join(f))
+        if entry is not None:
+            rows.append(f"{after + 1}\t{entry[0]}\t{entry[1]}\tt.c\t1\t3\tm")
+        return "\n".join(lines), "\n".join(rows) + "\n"
+
+    def problems(self, text, map_text):
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    def head_line(self, text, prefix):
+        return next(i for i, l in enumerate(text.split("\n"), start=1) if l.startswith(prefix))
+
+    def test_a_formal_added_to_a_getters_definition_check_is_refused_whatever_its_name(self):
+        text, map_text = self.load("pred_rec_getters.vpr")
+        self.assertEqual(self.problems(text, map_text), [])
+        head = "method pg_nodes_count__2__wf(p_n__0: Ref, res: Int, hv_0_m0_pre: Ref)"
+        self.assertIn(head, text)
+        for what, formal, req in (("a Bool named hva_", "hva_z: Bool", "requires hva_z && !hva_z"), ("an equality of itself", "hva_z: Ref", "requires (p_n__0 != null) && (hva_z == hva_z)"),
+                                  ("an order of itself", "hva_z: Int", "requires hva_z < hva_z"), ("a Bool of another name", "zz: Bool", "requires zz && !zz"),
+                                  ("a ghost name with a wrong type", "hv_0_m0_pre: Bool", "requires hv_0_m0_pre && !hv_0_m0_pre")):
+            with self.subTest(what):
+                t = text.replace(head, head[:-1] + ", " + formal + ")", 1)
+                n = self.head_line(t, "method pg_nodes_count__2__wf")
+                t, m = self.insert(t, map_text, n, "  " + req)
+                ps = self.problems(t, m)
+                self.assertTrue(any("is no ghost of the definition check of `pg_nodes_count__2`" in p for p in ps), ps[:3])
+                if not formal.startswith("hv_"):
+                    self.assertTrue(any("a `requires` of a getter's definition check is" in p for p in ps), ps[:3])
+        # `res` renamed, a parameter renamed, a ghost that no leaf or link of the predicate has
+        for what, new in (("res renamed", head.replace("res: Int", "hva_res: Int")), ("a parameter renamed", head.replace("p_n__0: Ref", "hva_p: Ref")), ("res of another type", head.replace("res: Int", "res: Bool")),
+                          ("a ghost of no leaf", head[:-1] + ", hv_0_m7_pre: Int)"), ("a ghost twice", head[:-1] + ", hv_0_m0_pre: Ref)"), ("a ghost of the post state", head.replace("hv_0_m0_pre", "hv_0_m0_post"))):
+            with self.subTest(what):
+                self.assertTrue(any(f"`method pg_nodes_count__2__wf`" in p and ("formals begin with" in p or "is no ghost" in p) for p in self.problems(text.replace(head, new, 1), map_text)))
+
+    def test_a_line_that_names_hva_but_applies_no_declared_ghost_is_no_pass(self):
+        text, map_text = self.load("pred_rec_getters.vpr")
+        n = self.head_line(text, "method pg_nodes_count__2__wf")
+        for req in ("requires hva_nothing(p_n__0) < 0", "requires (hva_pg_nodes_count__2__pg_nodes_count__2_pre < 0)", "requires hva_pg_nodes_count__2__pg_nodes_count__2_pre"):
+            with self.subTest(req):
+                t, m = self.insert(text, map_text, n, "  " + req)
+                self.assertTrue(any("a `requires` of a getter's definition check is" in p for p in self.problems(t, m)))
+
+    def test_a_function_or_a_field_named_hva_is_no_route_to_a_contradictory_requires(self):
+        # (no rule refuses a top-level function or field by its NAME: the owner's H' (question 273, record 0062 item 12) admits a top-level function that applies only prelude functions.  The routes
+        # that the audit found stay closed because the `requires` that uses them is refused: by the range rule of a getter's `__wf` (default deny: the line applies no declared ghost), whatever
+        # the function or field is called)
+        text, map_text = self.load("pred_rec_getters.vpr")
+        n = self.head_line(text, "method pg_nodes_count__2__wf")
+        frag = "a `requires` of a getter's definition check is"
+        for what, decl, req in (("a function named hva_", "function hva_k(x: Int): Bool { false }", "requires hva_k(0)"), ("a function of another name", "function k(x: Int): Bool { false }", "requires k(0) && !k(0)"),
+                                ("a field named hva_", "field hva_f: Bool", "requires acc(p_n__0.hva_f) && p_n__0.hva_f && !p_n__0.hva_f"), ("a field of a bare name", "field flag: Bool", "requires acc(p_n__0.flag) && !p_n__0.flag")):
+            with self.subTest(what):
+                t, m = self.insert(text, map_text, n, "  " + req)
+                t, m = self.insert(t, m, 0, decl, None)
+                ps = self.problems(t, m)
+                self.assertTrue(any(frag in p for p in ps), ps[:3])
+                self.assertFalse(any("top-level function is a prelude function" in p for p in ps))
+
+    def test_a_keyword_glued_to_its_clause_is_no_pass_for_the_range_rule(self):
+        # audit BL re-read: `requires(false && ...)` is a clause to `clause_texts` and none to the quantifier and ghost rules, so a rule that left the line to them never saw it
+        text, map_text = self.load("pred_rec_getters.vpr")
+        n = self.head_line(text, "method pg_nodes_count__2__wf")
+        g = "hva_pg_nodes_count__2__pg_nodes_count__2_pre(hv_0_m0_pre)"
+        frag = "is followed by a space or the end of its line"
+        for what, line in (("requires(", f"  requires(false && ({g} == {g}))"), ("requires(, a contradiction", f"  requires(({g} < 0) && (0 < {g}))"), ("requires!", f"  requires!({g} == {g})"),
+                           ("requires( over the result", "  requires((res < res) && true)"), ("requires( false", "  requires(false)")):
+            with self.subTest(what):
+                t, m = self.insert(text, map_text, n, line)
+                ps = self.problems(t, m)
+                self.assertTrue(any(frag in p for p in ps), ps[:3])
+                # the range rule refuses it too, whatever the spelling rule says (it skips a line only when the hva rule gave it a verdict)
+                with mock.patch.object(lv, "lint_keyword_spacing", lambda *a, **k: None):
+                    ps = self.problems(t, m)
+                self.assertTrue(ps, what)
+        # the same line with its space is the hva rule's own: refused as before
+        t, m = self.insert(text, map_text, n, f"  requires false && ({g} == {g})")
+        self.assertTrue(self.problems(t, m))
+        # a clause that runs over two lines: the first line alone is a fact of the hva rule's, the second adds `&& false`; the whole clause is read as a whole here
+        t, m = self.insert(text, map_text, n, f"  requires ((-2147483648) <= {g}) && ({g} <= 2147483647)\n    && false")
+        self.assertEqual(self.problems(*self.insert(text, map_text, n, f"  requires ((-2147483648) <= {g}) && ({g} <= 2147483647)"))[:0], [])
+        with mock.patch.object(lv, "lint_keyword_spacing", lambda *a, **k: None):
+            self.assertTrue(any(p.startswith(f"t.vpr:{n + 1}:") and "definition check" in p or "link's ghost" in p for p in self.problems(t, m)), self.problems(t, m)[:3])
+        # the other keywords, in a method and in a loop
+        main = self.head_line(text, "method f_main__8()") if "method f_main__8()" in text else self.head_line(text, "method f_create_stack__4(")
+        for kw in ("ensures", "invariant", "assert", "decreases", "exhale", "inhale", "assume"):
+            with self.subTest(kw):
+                t, m = self.insert(text, map_text, main, f"  {kw}(true)", None)
+                self.assertTrue(any(f"`{kw}` is followed by a space" in p for p in self.problems(t, m)))
+        # no false alarm: a name that starts with a keyword, the bare `decreases`, the spaced forms
+        t, m = self.insert(text, map_text, main, "  asserted := 1", None)
+        self.assertFalse(any("is followed by a space" in p for p in self.problems(t, m)))
+        self.assertEqual([p for p in self.problems(text, map_text) if "is followed by a space" in p], [])
+
+    def test_the_formals_of_a_pure_functions_definition_check_are_its_parameters_and_ghosts(self):
+        text, map_text = self.load("pure_wf.vpr")
+        self.assertEqual(self.problems(text, map_text), [])
+        head = "method pf_get__0__wf(p_p__0: Ref, res: Int, hv_0_pre: Int)"
+        self.assertIn(head, text)
+        for what, formal, req in (("a Bool named hva_", "hva_z: Bool", "requires hva_z && !hva_z"), ("a bare name", "zz: Bool", "requires zz && !zz"), ("a ghost of a wrong type", "hv_1_pre: Perm", "requires true")):
+            with self.subTest(what):
+                t = text.replace(head, head[:-1] + ", " + formal + ")", 1)
+                n = self.head_line(t, "method pf_get__0__wf")
+                t, m = self.insert(t, map_text, n, "  " + req)
+                self.assertTrue(any("is no ghost of the definition check of `pf_get__0`" in p for p in self.problems(t, m)))
+        for what, new in (("res renamed", head.replace("res: Int", "hva_res: Int")), ("a parameter of another type", head.replace("p_p__0: Ref", "p_p__0: Bool")), ("res of another type", head.replace("res: Int", "res: Bool"))):
+            with self.subTest(what):
+                self.assertTrue(any("is no ghost of the definition check of `pf_get__0`" in p for p in self.problems(text.replace(head, new, 1), map_text)))
+
+    def test_the_formals_of_an_ordinary_methods_definition_check_are_its_formals_results_and_ghosts(self):
+        text, map_text = self.load("pred_rec_getters.vpr")
+        head = "method f_create_stack__4__wf(res: Ref)"
+        self.assertIn(head, text)
+        for what, formal in (("a Bool named hva_", "hva_z: Bool"), ("a bare name", "zz: Int"), ("res of another type", "res: Int")):
+            with self.subTest(what):
+                t = text.replace(head, head[:-1] + ", " + formal + ")", 1)
+                n = self.head_line(t, "method f_create_stack__4__wf")
+                t, m = self.insert(t, map_text, n, "  requires true")
+                ps = self.problems(t, m)
+                self.assertTrue(any("is no formal or result of `f_create_stack__4` and no ghost `hv_...`" in p for p in ps), ps[:3])
+        # a ghost `hv_...` of the encoder's names stays admitted
+        t = text.replace(head, head[:-1] + ", hv_r_m0_post: Int)", 1)
+        self.assertEqual([p for p in self.problems(t, map_text) if "is no formal or result" in p], [])
+
+    def test_the_getter_application_graph_has_no_cycle_but_self_loops(self):
+        text, map_text = self.load("pred_rec_getters.vpr")
+        link = "loc(member(p_n__0, 0), 0).v_ptr_struct_0_node"
+        other = (f"function pg_nodes_other__9(p_n__0: Ref): Int // cerastes:result -2147483648 2147483647\n  requires acc(P_nodes__0(p_n__0), wildcard)\n  decreases\n{{\n"
+                 f"  unfolding acc(P_nodes__0(p_n__0), wildcard) in (p_n__0 == null) ? 0 : (1 + ((p_n__0 != null) ? \n  pg_nodes_count__2({link}) : 0))\n}}\n\n")
+        first = "// C/C++ function `stack_count`"
+        t = text.replace(first, other + first, 1).replace(
+            "  pg_nodes_count__2(loc(member(p_n__0, 0), 0).v_ptr_struct_0_node) : 0))\n}", f"  pg_nodes_other__9({link}) : 0))\n}}", 1)
+        ps = self.problems(t, map_text)
+        self.assertTrue(any("is on a cycle of getters" in p for p in ps), ps[:4])
+        # (the self-loop of `nodes_count` is no cycle)
+        self.assertFalse(any("is on a cycle of getters" in p for p in self.problems(text, map_text)))
+
+
+class RecursiveGetterTests(unittest.TestCase):
+    """Record 0070 items 1, 6, 8 and 13 (M4.5f2 Part B), the lint's G rules for a predicate's value clause, the row of a value clause at a `fold`, a getter over a nullable predicate or over
+    a predicate that nests an instance (its `ensures`, its `decreases P(x)`, its guarded body with a self-application per line, its `__wf` assumptions under the guard), and the placement of the leak rows.
+    scripts/testdata/predicates/pred_rec_getters.vpr is S57 (a)'s whole stack.vpr (build/m4.5f2/s1/s57), hand-written in the style the record gives, with a synthetic position map (until the lowering's
+    own output replaces it).  Each twin changes one thing and must be refused for that reason."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    NODES = "P_nodes__0"
+    STACK = "P_stack__1"
+    G = "pg_nodes_count__2"
+    LINK = "loc(member(p, 0), 0).v_ptr_struct_0_node"
+    CLAUSE = "pg_nodes_count__2(loc(member(p, 0), 0).v_ptr_struct_0_node) < 2147483647"
+    ROW = "  assert (v_n__2 != null) ==> (pg_nodes_count__2(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node) < 2147483647)"
+    NODES_GETTER = ("  unfolding acc(P_nodes__0(p_n__0), wildcard) in (p_n__0 == null) ? 0 : (1 + ((p_n__0 != null) ? \n"
+                    "  pg_nodes_count__2(loc(member(p_n__0, 0), 0).v_ptr_struct_0_node) : 0))")
+    WF_VALUE = "  requires (p_n__0 != null) ==> (hva_pg_nodes_count__2__pg_nodes_count__2_pre(hv_0_m0_pre) < 2147483647)"
+
+    def setUp(self):
+        self.text = (self.DATA / "pred_rec_getters.vpr").read_text()
+        self.map = (self.DATA / "pred_rec_getters.vpr.map").read_text()
+        self.lines = self.text.split("\n")
+
+    def lint(self, text=None, map_text=None):
+        return lv.lint_vpr(self.text if text is None else text, self.map if map_text is None else map_text, "t.vpr", "t.vpr.map")
+
+    def mutate(self, old, new, count=1, text=None):
+        text = self.text if text is None else text
+        self.assertGreaterEqual(text.count(old), count, old)
+        return text.replace(old, new, count)
+
+    def refused(self, text=None, fragment="", map_text=None):
+        problems = self.lint(text, map_text)
+        self.assertTrue(any(fragment in p for p in problems), (fragment, problems[:5]))
+        return problems
+
+    def line_of(self, needle, nth=1):
+        return [i for i, l in enumerate(self.lines, start=1) if needle in l][nth - 1]
+
+    def body(self, name):
+        i = next(k for k, l in enumerate(self.lines) if l.startswith(f"predicate {name}("))
+        return self.lines[i + 1]
+
+    def with_body(self, name, new, text=None):
+        return self.mutate(self.body(name), new, 1, text)
+
+    def map_row(self, vpr_line, error_id, category, map_text=None):
+        """The map with the entries of `vpr_line` replaced by one entry."""
+        rows = [l for l in (self.map if map_text is None else map_text).split("\n") if l and l.split("\t")[0] != str(vpr_line)]
+        rows.append(f"{vpr_line}\t{error_id}\t{category}\tt.c\t1\t3\tm")
+        return "\n".join(rows) + "\n"
+
+    def test_the_fixture_is_clean(self):
+        self.assertEqual(self.lint(), [])
+
+    # a predicate's value clause (record 0070 item 1)
+    def test_a_value_clause_is_a_comparison_of_constants_and_getters_of_the_nested_instance(self):
+        nodes = self.body(self.NODES)
+        clause = f" && ({self.CLAUSE})"
+        self.assertIn(clause, nodes)
+        for what, new in (("a constant on the left", f" && (2147483647 > {self.CLAUSE.split(' < ')[0]})"), ("another operator", clause.replace(" < ", " <= ")),
+                          ("a negative constant", clause.replace("2147483647", "(-5)")), ("two clauses", clause + clause.replace("<", ">=").replace("2147483647", "0")),
+                          ("the getter twice", f" && ({self.CLAUSE.split(' < ')[0]} < {self.CLAUSE.split(' < ')[0]})")):
+            with self.subTest(what):
+                self.assertEqual([p for p in self.lint(self.with_body(self.NODES, nodes.replace(clause, new, 1))) if f"`predicate {self.NODES}`" in p], [])
+
+    def test_a_value_clause_that_is_no_comparison_of_a_getter_of_the_nested_instance(self):
+        nodes = self.body(self.NODES)
+        clause = f" && ({self.CLAUSE})"
+        app = self.CLAUSE.split(" < ")[0]
+        stack_app = app.replace("pg_nodes_count__2", "pg_stack_count__3")
+        cases = (
+            ("no comparison", f" && ({app})", "a value clause is `e1 op e2`"),
+            ("an operation", f" && ({app} + 1 < 2147483647)", "a value clause is `e1 op e2`"),
+            ("two comparisons", f" && (0 < {app} < 5)", "a value clause is `e1 op e2`"),
+            ("a conjunction in one parenthesis is two clauses, but a disjunction is one line", f" && ({self.CLAUSE} || true)", "a value clause is `e1 op e2`"),
+            ("an implication", f" && (true ==> ({self.CLAUSE}))", "a value clause is `e1 op e2`"),
+            ("constants only", " && (1 < 2)", "applies no getter"),
+            ("the getter of the predicate itself over `p`", f" && ({self.G}(p) < 5)", "not to the nested instance's argument"),
+            ("another link", f" && ({self.G}(loc(member(p, 1), 0).v_ptr_struct_0_node) < 5)", "not to the nested instance's argument"),
+            ("a getter of another predicate", f" && ({stack_app} < 5)", "whose `requires` is not exactly one instance of the nested instance's predicate"),
+            ("a name that is no getter", f" && (pg_other__9({self.LINK}) < 5)", "which is no getter of this file"),
+            ("a pure function", f" && (pf_other__9({self.LINK}) < 5)", "a value clause is `e1 op e2`"),
+            ("a memory read", f" && (loc(member(p, 1), 0).v_int < 5)", "a value clause is `e1 op e2`"),
+        )
+        for what, new, frag in cases:
+            with self.subTest(what):
+                self.refused(self.with_body(self.NODES, nodes.replace(clause, new, 1)), frag)
+
+    def test_a_value_clause_stands_after_the_nested_unit_and_before_nothing(self):
+        nodes = self.body(self.NODES)
+        clause = f" && ({self.CLAUSE})"
+        unit = f"acc({self.NODES}({self.LINK}), write) && (({self.LINK} != null) ==> acc(lvloc(block_of({self.LINK})).lv, write)))"
+        self.assertIn(unit + clause, nodes)
+        # the clause before the unit's last line, a second nested instance after it
+        self.refused(self.with_body(self.NODES, nodes.replace(unit + clause, f"acc({self.NODES}({self.LINK}), write)) && ({self.CLAUSE}) && (({self.LINK} != null) ==> acc(lvloc(block_of({self.LINK})).lv, write))", 1)), "")
+        self.refused(self.with_body(self.NODES, nodes.replace(clause, f"{clause} && acc({self.NODES}({self.LINK}), write)", 1)), "a second nested instance")
+
+    def test_a_value_clause_without_a_nested_instance_is_no_line_of_a_block_atom(self):
+        stack = self.body(self.STACK)
+        unit = f"acc({self.NODES}({self.LINK}), write) && (({self.LINK} != null) ==> acc(lvloc(block_of({self.LINK})).lv, write))"
+        self.assertIn(unit, stack)
+        self.refused(self.with_body(self.STACK, stack.replace(unit, f"({self.CLAUSE})", 1)), f"`predicate {self.STACK}`")
+
+    # the row of a value clause at a `fold` (record 0070 items 1, 6 and 14)
+    def test_the_row_of_a_value_clause_at_a_fold(self):
+        self.assertIn(self.ROW, self.text)
+        row = self.ROW
+        cases = (
+            ("another constant", row.replace("2147483647", "2147483646"), "is a value clause of `P_nodes__0` over its nested instance's link"),
+            ("another operator", row.replace(" < 2", " <= 2"), "is a value clause of `P_nodes__0` over its nested instance's link"),
+            ("another getter", row.replace("pg_nodes_count__2", "pg_stack_count__3"), "is a value clause of `P_nodes__0` over its nested instance's link"),
+            ("another member's link", row.replace("member(v_n__2, 0)", "member(v_n__2, 1)"), "is a value clause of `P_nodes__0` over its nested instance's link"),
+            ("a constant on the left", row.replace("(pg_nodes_count__2(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node) < 2147483647)", "(2147483647 > pg_nodes_count__2(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node))"),
+             "is a value clause of `P_nodes__0` over its nested instance's link"),
+            ("no guard", row.replace("(v_n__2 != null) ==> (", "(", 1)[:-1].replace("  assert (", "  assert ", 1), "of the nullable `P_nodes__0` stands under `(v_n__2 != null) ==>`"),
+            ("the guard of another pointer", row.replace("(v_n__2 != null) ==>", "(v_s__0 != null) ==>"), "the guard `v_s__0 != null ==>` is the link's own `v_n__2 != null ==>`"),
+            ("a name that is no variable of the method", row.replace("v_n__2", "zz"), "which is no formal, result or local of the method"),
+        )
+        for what, new, frag in cases:
+            with self.subTest(what):
+                self.refused(self.mutate(row, new), frag)
+
+    def test_the_row_of_a_value_clause_at_a_fold_of_null_is_guarded_by_null(self):
+        null_row = "  assert (null != null) ==> (pg_nodes_count__2(loc(member(null, 0), 0).v_ptr_struct_0_node) < 2147483647)"
+        self.assertIn(null_row, self.text)
+        self.refused(self.mutate(null_row, "  assert pg_nodes_count__2(loc(member(null, 0), 0).v_ptr_struct_0_node) < 2147483647"), "of the nullable `P_nodes__0` stands under `(null != null) ==>`")
+        self.refused(self.mutate(null_row, null_row.replace("(null != null)", "(v_s__0 != null)")), "the guard `v_s__0 != null ==>` is the link's own `null != null ==>`")
+        # the row of a `fold` of `null` before no fold, or before the fold of a pointer that is a variable
+        self.refused(self.mutate("  fold acc(P_nodes__0(null), write)", "  fold acc(P_nodes__0(v_s__0), write)"), "stands in the run of `assert` rows right before the `fold acc(P(null), write)`")
+
+    def test_the_row_of_a_value_clause_stands_right_before_the_fold_of_a_predicate_that_has_it(self):
+        row = self.ROW
+        fold = "  fold acc(P_nodes__0(v_n__2), write)"
+        self.assertIn(f"{row}\n{fold}", self.text)
+        frag = "stands in the run of `assert` rows right before the `fold acc(P(v_n__2), write)` of a predicate"
+        # the fold replaced by an `unfold`, by a fold of another pointer or by a statement that is no fold; the row after the fold
+        self.refused(self.mutate(fold, "  unfold acc(P_nodes__0(v_n__2), write)"), frag)
+        self.refused(self.mutate(fold, "  fold acc(P_nodes__0(v_s__0), write)"), frag)
+        self.refused(self.mutate(fold, "  v_n__2 := v_n__2"), frag)
+        self.refused(self.mutate(f"{row}\n{fold}", f"{fold}\n{row}"), frag)
+        # a fold of a predicate that has no such clause
+        self.refused(self.mutate(fold, "  fold acc(P_stack__1(v_n__2), write)"), "is a value clause of `P_stack__1` over its nested instance's link")
+
+    def test_the_row_of_a_value_clause_stands_in_a_method_with_a_body_that_is_no_wf_method(self):
+        wf = self.line_of("method f_stack_push__5__wf")
+        lines = list(self.lines)
+        lines[wf] = lines[wf] + "\n" + self.ROW
+        problems = self.lint("\n".join(lines))
+        self.assertTrue(any("stands in a method with a body that is not a `__wf` method" in p for p in problems), problems[:4])
+        # in a function
+        text = self.mutate(self.NODES_GETTER, self.NODES_GETTER + "\n" + self.ROW)
+        self.refused(text, "stands in a method with a body that is not a `__wf` method")
+
+    def test_the_map_entry_of_the_row_of_a_value_clause_is_assert_failed_with_the_category_fold(self):
+        n = self.line_of(self.ROW.strip())
+        frag = "the map entry of the value-clause row of a `fold` is `assert.failed` with the category `fold`"
+        for what, ent, cat in (("internal", "assert.failed", "internal"), ("permission", "assert.failed", "permission"), ("another error id", "fold.failed", "fold")):
+            with self.subTest(what):
+                self.refused(None, frag, self.map_row(n, ent, cat))
+        # no entry at all
+        self.refused(None, frag, "\n".join(l for l in self.map.split("\n") if l.split("\t")[0] != str(n)))
+
+    def test_a_fold_row_over_a_predicate_that_is_not_nullable_stands_unguarded(self):
+        # `stack` with the clause `nodes_count(s->head) < 5`: its row is unguarded (and the guarded one is refused)
+        stack = self.body(self.STACK)
+        text = self.with_body(self.STACK, stack[:-1] + f" && ({self.CLAUSE.replace('2147483647', '5')}))")
+        row = "  assert pg_nodes_count__2(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) < 5"
+        guarded = "  assert (v_s__0 != null) ==> (pg_nodes_count__2(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) < 5)"
+        held = "  assert perm(P_nodes__0(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)) >= write"
+        self.assertEqual(text.count(held), 3)
+        for what, new, frag in (("unguarded", row, None), ("guarded", guarded, "of `P_stack__1`, which is not nullable, stands unguarded")):
+            t = text.replace(held, held.replace("perm(P_nodes__0(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)) >= write", "true") if False else held, 3)
+            # the first `fold P_stack__1(v_s__0)` is in create_stack: replace the held row before it by the row (the line count is kept)
+            n = [i for i, l in enumerate(t.split("\n"), start=1) if l == held][0]
+            tl = t.split("\n")
+            tl[n - 1] = new
+            map_text = self.map_row(n, "assert.failed", "fold")
+            if frag is None:
+                self.assertEqual([p for p in self.lint("\n".join(tl), map_text) if "value-clause" in p or "stands unguarded" in p], [], what)
+            else:
+                self.refused("\n".join(tl), frag, map_text)
+
+    # a getter over a nullable predicate that nests an instance (record 0070 item 8)
+    def test_the_measure_of_a_getter_is_the_instance_it_unfolds_exactly_when_it_applies_itself(self):
+        dec = "  decreases P_nodes__0(p_n__0)"
+        self.assertIn(dec, self.text)
+        applies = "its body applies the function itself, so its `decreases` is exactly `P_nodes__0(p_n__0)`"
+        for what, new in (("no measure", "  decreases"), ("a constant", "  decreases 1"), ("another instance", "  decreases P_stack__1(p_n__0)"), ("another pointer", "  decreases P_nodes__0(res)"),
+                          ("two instances", "  decreases P_nodes__0(p_n__0), P_nodes__0(p_n__0)"), ("a wildcard measure", "  decreases _"), ("a star", "  decreases *")):
+            with self.subTest(what):
+                self.refused(self.mutate(dec, new), applies)
+        # no measure on a getter that applies no getter of its own kind (the other getter applies another function)
+        stack_dec = "  decreases\n{\n  unfolding acc(P_stack__1(p_s__0), wildcard)"
+        self.assertIn(stack_dec, self.text)
+        for what, new in (("a measure", "  decreases P_stack__1(p_s__0)\n{\n  unfolding acc(P_stack__1(p_s__0), wildcard)"), ("a constant", "  decreases 1\n{\n  unfolding acc(P_stack__1(p_s__0), wildcard)")):
+            with self.subTest(what):
+                self.refused(self.mutate(stack_dec, new), "its body applies no function of its own kind, so its `decreases` is empty")
+        # two `decreases` lines
+        self.refused(self.mutate(dec, dec + "\n  decreases P_nodes__0(p_n__0)"), "exactly one `decreases` line")
+
+    def test_a_measure_that_is_an_instance_stands_in_a_getter_only(self):
+        # `decreases P(x)` is classified in a getter's own clause list (looked up there); in a method's or a `pf_` function's it is a predicate name outside the shapes the encoder writes
+        n = self.line_of("method f_create_stack__4()")
+        lines = list(self.lines)
+        lines[n] = lines[n] + "\n  decreases P_nodes__0(res)"
+        self.refused("\n".join(lines), "a predicate name outside the shapes the encoder writes")
+        # a measure over a name that the getter does not hold (`res` is no formal of it) is not the instance its body unfolds
+        self.refused(self.mutate("  decreases P_nodes__0(p_n__0)", "  decreases P_nodes__0(res)"), "so its `decreases` is exactly `P_nodes__0(p_n__0)`")
+
+    def test_the_ensures_of_a_getter_compares_its_result_with_integer_constants(self):
+        ens = "  ensures (0 <= result) && (result <= 2147483647)"
+        self.assertEqual(self.text.count(ens), 2)
+        frag = "an `ensures` of a getter is a conjunction of comparisons of `result` and an integer constant"
+        for what, new in (("true", "  ensures true"), ("a name", "  ensures 0 <= result && result <= p_n__0"), ("a computation", "  ensures result + 1 > 0"), ("a disjunction", "  ensures 0 <= result || result <= 5"),
+                          ("old", "  ensures old(result) >= 0"), ("two results", "  ensures result <= result"), ("no result", "  ensures 0 <= 5"), ("an application", f"  ensures {self.G}(p_n__0) == result"),
+                          ("an implication", "  ensures p_n__0 != null ==> result >= 0"), ("a permission", "  ensures acc(P_nodes__0(p_n__0), wildcard)")):
+            with self.subTest(what):
+                self.refused(self.mutate(ens, new), frag)
+        for what, new in (("one-sided", "  ensures 0 <= result"), ("equality", "  ensures result == 3"), ("several lines", ens + "\n  ensures result != 7"), ("negative", "  ensures (-5) < result && result < 10"),
+                          ("none", "")):
+            with self.subTest(what):
+                text = self.mutate(ens, new)
+                if "\n" not in new and new:
+                    self.assertEqual([p for p in self.lint(text) if "an `ensures` of a getter" in p], [], what)
+
+    def test_a_getter_over_a_nullable_predicate_reads_and_applies_under_the_guard(self):
+        # the printer's unit is `(p != null) ? X : 0`: the whole value of a getter that is a leaf read, or one parenthesized operand of the user's `E` (il-analyst report 7)
+        body = self.NODES_GETTER
+        self.assertIn(body, self.text)
+        read = "loc(member(p_n__0, 1), 0).v_int"
+        unit = "((p_n__0 != null) ? "
+        start = "(1 + ((p_n__0 != null) ? \n"
+        self.assertIn(start, body)
+
+        def guard_problems(text):
+            return [p for p in self.lint(text) if "function pg_nodes_count__2" in p and "then-branch" in p]
+
+        good = body.replace(start, f"(((p_n__0 != null) ? {read} : 0) + ((p_n__0 != null) ? \n")
+        self.assertEqual(guard_problems(self.mutate(body, good)), [])
+        for what, new in (("unguarded", body.replace(start, f"({read} + ((p_n__0 != null) ? \n")),
+                          ("guard of another variable", good.replace("(((p_n__0 != null) ? loc", "(((res != null) ? loc")),
+                          ("the guard negated", good.replace("(((p_n__0 != null) ? loc", "(((p_n__0 == null) ? loc")),
+                          ("the guard without its parentheses (the hand spelling of S57)", good.replace("(((p_n__0 != null) ? loc", "((p_n__0 != null ? loc")),
+                          ("a read under a larger then-branch", body.replace(start, f"(((p_n__0 != null) ? {read} + 1 : 0) + ((p_n__0 != null) ? \n")),
+                          ("a guard inside a sum", body.replace(start, f"(1 + (p_n__0 != null) ? {read} : 0) + ((p_n__0 != null) ? \n")),
+                          ("the application unguarded", body.replace("((p_n__0 != null) ? \n  pg_nodes_count__2(loc(member(p_n__0, 0), 0).v_ptr_struct_0_node) : 0)",
+                                                                  "\n  pg_nodes_count__2(loc(member(p_n__0, 0), 0).v_ptr_struct_0_node)")),
+                          ("the default of the read is not 0", good.replace(f"{read} : 0)", f"{read} : 1)")),
+                          ("the default of the application is not 0", body.replace("v_ptr_struct_0_node) : 0))", "v_ptr_struct_0_node) : 1))"))):
+            with self.subTest(what):
+                text = self.mutate(body, new)
+                self.assertNotEqual(guard_problems(text), [], what)
+        # the whole value of a leaf getter: `(p != null) ? X : 0` and nothing after the default
+        whole = f"  unfolding acc(P_nodes__0(p_n__0), wildcard) in (p_n__0 != null) ? {read} : 0"
+        self.assertEqual(guard_problems(self.mutate(body, whole)), [])
+        for what, new in (("a sum after the default", whole + " + 1"), ("a guard of another variable", whole.replace("(p_n__0 != null)", "(res != null)")),
+                          ("no guard", whole.replace("(p_n__0 != null) ? " + read + " : 0", read)), ("another default", whole.replace(": 0", ": 1"))):
+            with self.subTest(what):
+                self.assertNotEqual(guard_problems(self.mutate(body, new)), [], what)
+        # a read of a flag, a token or a cell that is not a leaf is refused as before
+        self.refused(self.mutate(body, good.replace(read, "loc(member(p_n__0, 1), 0).d_int")), "the value reads `.d_int`")
+        self.refused(self.mutate(body, good.replace(read, "loc(member(p_n__0, 2), 0).v_int")), "is no leaf of the predicate")
+
+    def test_the_application_in_a_getter_is_over_the_nested_instance_alone(self):
+        body = self.NODES_GETTER
+        link = "loc(member(p_n__0, 0), 0).v_ptr_struct_0_node"
+        for what, new, frag in (("the instance itself", body.replace(link, "p_n__0"), "not to the nested instance's argument"),
+                                ("another member's cell", body.replace("member(p_n__0, 0)", "member(p_n__0, 1)"), "not to the nested instance's argument"),
+                                ("a link of another pointer", body.replace(link, "loc(member(res, 0), 0).v_ptr_struct_0_node"), "not to the nested instance's argument"),
+                                ("a getter of another predicate", body.replace("pg_nodes_count__2(loc", "pg_stack_count__3(loc"), "whose `requires` is not exactly one instance of the nested instance's predicate"),
+                                ("a name that is no getter", body.replace("pg_nodes_count__2(loc", "pg_other__9(loc"), "which is no getter of this file"),
+                                ("a pure function", body.replace("pg_nodes_count__2(loc", "pf_other__9(loc"), "applies no `pure` function"),
+                                ("an application ghost", body.replace("pg_nodes_count__2(loc", "hva_pg_nodes_count__2__pg_nodes_count__2_pre(loc"), "applies no `pure` function"),
+                                ("a read of the link as a value", body.replace("1 + (", f"{link} == null ? 0 : (", 1).replace("(p_n__0 == null) ?", "(p_n__0 == null) ? 0 :", 1), "")):
+            with self.subTest(what):
+                self.refused(self.mutate(body, new), frag)
+        # the pointer leaf read as a value (not as the argument of an application)
+        self.refused(self.mutate(body, body.replace("(p_n__0 == null) ? 0", f"(({link}) == null) ? 0")), "a pointer leaf read as a value is not built")
+
+    def test_a_getter_over_a_predicate_that_nests_nothing_applies_no_getter(self):
+        cell = (self.DATA / "getter_cell.vpr").read_text()
+        app = "pg_cell_value__1(p_c__0)"
+        t = cell.replace("in loc(member(p_c__0, 0), 0).v_int", f"in {app}")
+        problems = lv.lint_vpr(t, (self.DATA / "getter_cell.vpr.map").read_text(), "t.vpr", "t.vpr.map")
+        self.assertTrue(any("but `P_cell__0`'s body has no nested instance" in p for p in problems), problems[:4])
+
+    def test_an_application_of_the_function_itself_begins_its_line(self):
+        body = self.NODES_GETTER
+        joined = body.replace(" ? \n  pg_nodes_count__2", " ? pg_nodes_count__2")
+        self.assertNotEqual(joined, body)
+        self.refused(self.mutate(body, joined), "an application of `pg_nodes_count__2` in its own body begins a line of its own")
+
+    def test_the_body_of_a_getter_continues_on_lines_that_are_value_lines_only(self):
+        body = self.NODES_GETTER
+        self.refused(self.mutate(body, body + "\n  unfolding acc(P_nodes__0(p_n__0), wildcard) in 0"), "a second `unfolding` in the value")
+        self.refused(self.mutate(body, body + "\n  acc(P_nodes__0(p_n__0), wildcard)"), "the value holds no permission")
+
+    # the `__wf` method of a getter over a nullable predicate (record 0070 item 8)
+    def test_the_wf_assumes_the_pure_lines_of_a_nullable_instance_under_its_guard(self):
+        n = self.line_of("requires (p_n__0 != null) ==> ((((p_n__0 != null) && ((p_n__0 == null)")
+        line = self.lines[n - 1]
+        frag = "a `requires` that names the liveness cell is the pure lines of a block atom"
+        unguarded = line.replace("(p_n__0 != null) ==> (", "(", 1)
+        self.assertNotEqual(unguarded, line)
+        self.refused(self.mutate(line, unguarded), frag)
+        self.refused(self.mutate(line, line.replace("(p_n__0 != null) ==> (", "(res != null) ==> (", 1)), frag)
+        self.refused(self.mutate(line, line.replace("(p_n__0 != null) ==> (", "(p_n__0 == null) ==> (", 1)), frag)
+        # a line of the lines dropped, under the guard
+        self.refused(self.mutate(line, line.replace(" && (offset_of(p_n__0) == 0)", "", 1)), frag)
+        # the stack's (not nullable) pure lines stay unconditional: a guard on them is refused too
+        sn = self.line_of("requires (((p_s__0 != null) && ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0)")
+        sline = self.lines[sn - 1]
+        self.refused(self.mutate(sline, sline.replace("  requires ", "  requires (p_s__0 != null) ==> (", 1) + ")"), frag)
+
+    def test_every_twin_of_the_wf_pure_lines_runs_once_more_over_the_nullable_getter(self):
+        # (`GetterRuleTests.test_the_wf_assumes_*` over `getter_cell.vpr`, run again over the nullable predicate's getter, its lines under the guard)
+        n = self.line_of("requires (p_n__0 != null) ==> ((((p_n__0 != null) && ((p_n__0 == null)")
+        line = self.lines[n - 1]
+        frag = "a `requires` that names the liveness cell is the pure lines of a block atom"
+        for old, new in (("(-2))", "(-3))"), ("(offset_of(p_n__0) == 0)", "true"), ("(len(block_of(p_n__0)) == 1)", "(len(block_of(p_n__0)) == 2)"),
+                         ("(len(member(p_n__0, 0)) == 1)", "(len(member(p_n__0, 0)) == 2)"), ("(len(member(p_n__0, 1)) == 1)", "(len(member(p_n__0, 1)) == 2)"),
+                         ("((p_n__0 != null) && ((p_n__0 == null)", "(true && ((p_n__0 == null)"),
+                         ("(lvloc(block_of(p_n__0)) == loc(block_of(p_n__0), (-2)))", "(lvloc(block_of(p_n__0)) == lvloc(block_of(p_n__0)))"),
+                         (" && ((len(block_of(p_n__0)) == 1)", " && false && ((len(block_of(p_n__0)) == 1)"),
+                         ("((len(block_of(p_n__0)) == 1) && ((len(member(p_n__0, 0)) == 1)", "((len(block_of(p_n__0)) == 1) || ((len(member(p_n__0, 0)) == 1)")):
+            with self.subTest(old):
+                self.assertIn(old, line)
+                self.refused(self.mutate(line, line.replace(old, new, 1)), frag)
+        # once per instance: the line dropped, the line twice
+        self.refused(self.mutate(line, "  requires true"), "assumes the pure lines of the block atom at `p_n__0` 0 times")
+        self.refused(self.mutate(line, line + "\n" + line), "assumes the pure lines of the block atom at `p_n__0` 2 times")
+
+    def test_the_map_rows_of_a_getter_that_applies_itself(self):
+        # the application that begins a line has its `termination.failed` entry; the measure line and each `ensures` line have theirs
+        n_app = self.line_of("  pg_nodes_count__2(loc(member(p_n__0, 0), 0).v_ptr_struct_0_node) : 0))")
+        n_dec = self.line_of("  decreases P_nodes__0(p_n__0)")
+        n_ens = self.line_of("  ensures (0 <= result) && (result <= 2147483647)")
+        rows = lambda n: [l for l in self.map.split("\n") if l and l.split("\t")[0] == str(n)]
+        self.assertEqual(len(rows(n_app)), 1)
+        self.assertEqual(len(rows(n_ens)), 2)
+        drop = lambda n: "\n".join(l for l in self.map.split("\n") if l.split("\t")[0] != str(n))
+        self.refused(None, "a body line of `function pg_nodes_count__2` that begins an application of itself needs the `termination.failed` entry", drop(n_app))
+        self.refused(None, "an `ensures` of `function pg_nodes_count__2` needs a position-map entry with the Viper error id `postcondition.violated`", drop(n_ens))
+        self.refused(None, "has no entry in the position map", drop(n_dec))
+        self.refused(None, "the entry of a `decreases` measure is `termination`", self.map_row(n_dec, "termination.failed", "internal"))
+        # another category on the application's entry
+        self.refused(None, "a body line of a `pure` function has an entry only when it begins an application of the function itself", self.map_row(n_app, "termination.failed", "internal"))
+        self.refused(None, "a body line of a `pure` function has an entry only when it begins an application of the function itself", self.map + f"{n_app - 1}\ttermination.failed\ttermination\tt.c\t1\t3\tm\n")
+
+    def test_the_wf_assumes_the_range_of_the_nested_links_ghost_under_the_guard(self):
+        n = self.line_of("requires (p_n__0 != null) ==> (((hv_0_m0_pre == null)")
+        line = self.lines[n - 1]
+        frag = "the range of the link's ghost `hv_0_m0_pre`"
+        self.refused(self.mutate(line, line.replace("(p_n__0 != null) ==> (", "(", 1)), frag + " is assumed under `p_n__0 != null ==>`")
+        self.refused(self.mutate(line, line.replace("(p_n__0 != null) ==> (", "(res != null) ==> (", 1)), frag + " is assumed under `p_n__0 != null ==>`")
+        self.refused(self.mutate(line, line.replace("(hv_0_m0_pre == null) || ", "", 1)), frag)
+        self.refused(self.mutate(line, line.replace(" && (len(member(hv_0_m0_pre, 1)) == 1)", "", 1)), frag)
+        self.refused(self.mutate(line, line.replace("len(member(hv_0_m0_pre, 1)) == 1", "len(member(hv_0_m0_pre, 1)) == 2", 1)), frag)
+        # the stack's getter is over a predicate that is not nullable: its ghost's range stands unconditionally, and a guard on it is refused
+        sn = self.line_of("requires (((hv_0_m0_pre == null)")
+        sline = self.lines[sn - 1]
+        self.refused(self.mutate(sline, sline.replace("  requires ", "  requires (p_s__0 != null) ==> ", 1)), "the range of the link's ghost `hv_0_m0_pre` is assumed unconditionally")
+
+    def test_the_wf_assumes_the_value_clauses_of_the_predicate_under_its_guard(self):
+        self.assertIn(self.WF_VALUE, self.text)
+        frag = "`pg_nodes_count__2` is a getter: its only fact is (i), unguarded"
+        wf_app = "hva_pg_nodes_count__2__pg_nodes_count__2_pre(hv_0_m0_pre)"
+        for what, new in (("another constant", self.WF_VALUE.replace("2147483647", "2147483646")), ("another operator", self.WF_VALUE.replace(" < 2", " <= 2")),
+                          ("no guard", "  requires " + f"{wf_app} < 2147483647"), ("another guard", self.WF_VALUE.replace("p_n__0 != null", "res != null")),
+                          ("the guard negated", self.WF_VALUE.replace("p_n__0 != null", "p_n__0 == null")),
+                          ("another ghost", self.WF_VALUE.replace("(hv_0_m0_pre)", "(res)")), ("a constant on the wrong side", self.WF_VALUE.replace(f"{wf_app} < 2147483647", f"2147483647 < {wf_app}")),
+                          ("a clause with an operation", self.WF_VALUE.replace(f"{wf_app} <", f"{wf_app} + 1 <"))):
+            with self.subTest(what):
+                self.refused(self.mutate(self.WF_VALUE, new), "")
+                self.assertTrue(any("application ghost" in p or "none of" in p or "wf" in p for p in self.lint(self.mutate(self.WF_VALUE, new))))
+        # a clause that the predicate does not state (a second value line)
+        self.refused(self.mutate(self.WF_VALUE, self.WF_VALUE + "\n" + self.WF_VALUE.replace("< 2147483647", "< 100")), frag)
+
+    # where the leak rows stand (record 0067 item 15)
+    def test_the_leak_rows_stand_after_the_end_label_at_the_top_level_and_alone(self):
+        n_end = self.line_of("  label l_end")
+        rows = []
+        k = n_end + 1
+        while self.lines[k - 1] != "}":
+            rows.append(self.lines[k - 1])
+            k += 1
+        self.assertGreaterEqual(len(rows), 3)
+        block = "\n".join(rows)
+        tail = "  label l_end\n" + block
+        frag_between = "between `label l_end` and the closing brace of a method there are only leak rows"
+        # the rows wrapped in a dead block (the token row, the predicate rows, or one of them)
+        self.refused(self.mutate(tail, "  label l_end\n  if (false) {\n" + block + "\n  }"), frag_between)
+        self.refused(self.mutate(tail, "  label l_end\n  if (false) {\n" + rows[0] + "\n  }\n" + "\n".join(rows[1:])), frag_between)
+        self.refused(self.mutate(tail, "  label l_end\n" + "\n".join(rows[:-1]) + "\n  if (false) {\n" + rows[-1] + "\n  }"), frag_between)
+        # a statement between the label and the rows, or after the rows
+        self.refused(self.mutate(tail, "  label l_end\n  assert true\n" + block), frag_between)
+        self.refused(self.mutate(tail, tail + "\n  assert true"), frag_between)
+        # a leak row before the label (reached by a subset of the paths)
+        self.refused(self.mutate(tail, "  " + rows[-1].strip() + "\n  label l_end\n" + "\n".join(rows[:-1])), "a leak row stands after the method's `label l_end`, never before it")
+        # the label inside a block, no label at all
+        self.refused(self.mutate(tail, "  if (true) {\n  label l_end\n" + block + "\n  }"), "at the top level of its body")
+        # no label (the emitter always writes it; a program without it, such as the lint's own synthetic ones, has its rows at the top level of the body, never in a block)
+        self.assertEqual([p for p in self.lint(self.mutate(tail, "  assert true\n" + block)) if "leak row" in p and "no `label l_end`" in p], [])
+        self.refused(self.mutate(tail, "  if (false) {\n" + block + "\n  }"), "which has no `label l_end`, stands at the top level of its body, not inside a block")
+        # a second label
+        self.refused(self.mutate(tail, "  label l_end\n" + block + "\n  label l_end"), "has leak rows and 2 `label l_end`")
 
 
 def setUpModule():

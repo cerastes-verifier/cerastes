@@ -1,0 +1,36 @@
+45	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count`
+46	postcondition.violated	postcondition	t.c	47	3	`nodes_count` may return a value that its postcondition does not allow	t.c:30:this is the postcondition
+46	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count`
+47	termination.failed	termination	t.c	47	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+50	termination.failed	termination	t.c	37	3	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	t.c:33:this is the measure
+55	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count`
+56	postcondition.violated	postcondition	t.c	68	3	`stack_count` may return a value that its postcondition does not allow	t.c:61:this is the postcondition
+56	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count`
+64	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `nodes_x`
+72	not.wellformed	internal	t.c	88	3	internal check: well-formedness of the contract of `main`
+72	postcondition.violated	internal	t.c	88	3	internal check: Silicon's own check of the postcondition of `main`
+77	assert.failed	missing-return	t.c	92	3	control may reach the end of `main` without returning a value
+79	assert.failed	leak	t.c	92	3	`main` may return while it still owns an allocation that its `ensures` does not hand back
+80	assert.failed	leak	t.c	92	3	`main` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+81	assert.failed	leak	t.c	92	3	`main` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+91	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+92	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+93	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+94	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+95	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+96	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+99	assert.failed	null-dereference	t.c	37	3	reads a member under `nodes(a pointer)`, which holds no object when the pointer is null
+100	assert.failed	overflow	t.c	39	3	signed `int` addition may overflow
+110	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+111	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+112	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+113	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+114	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+127	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `nodes_x (well-formedness)`
+128	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `nodes_x (well-formedness)`
+129	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `nodes_x (well-formedness)`
+130	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `nodes_x (well-formedness)`
+131	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `nodes_x (well-formedness)`
+132	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `nodes_x (well-formedness)`
+133	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `nodes_x (well-formedness)`
+136	assert.failed	null-dereference	t.c	83	3	reads a member under `nodes(a pointer)`, which holds no object when the pointer is null

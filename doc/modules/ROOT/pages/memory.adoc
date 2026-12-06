@@ -2765,10 +2765,16 @@ An instance over a null pointer is still an instance: a function that ends holdi
 `ensures` does not hand back is a `leak`, so `nodes_pop` folds the empty list again before it returns
 it.
 
-What a predicate over heap objects cannot do yet: values inside a list predicate (a length and its
-bound) and getters over such a predicate, an instance in a loop invariant, and a `fold` or `unfold` in
-a function with a loop (M4.5f2, recursive predicates); a second link with its own instance (a tree), a
-condition other than the null test, and an instance beside an ownership annotation in one contract
+A list predicate may also bound a value of the rest of the list. A getter such as `nodes_count(n)` returns
+`n == NULL ? 0 : 1 + nodes_count(n->next)` under the instance; it applies itself only to the next node,
+so it ends, because a list that an instance holds is finite. The predicate's body may then compare it
+with a constant, `nodes_count(n->next) < INT_MAX`, so that the length never overflows, and every `fold`
+checks the comparison (xref:error-messages.adoc#_fold[`fold`]).
+
+What a predicate over heap objects cannot do yet: an instance in a loop invariant, and a `fold` or
+`unfold` in a function with a loop (M4.5f2, recursive predicates); a second link with its own instance (a
+tree), a condition other than the null test, a value in the body other than a comparison of a getter's
+value over the link with a constant, and an instance beside an ownership annotation in one contract
 (later); and an instance in the contract of a function without a body (the contract manifest, planned
 with the concepts).
 

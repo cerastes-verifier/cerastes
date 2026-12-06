@@ -9,7 +9,7 @@ at the line of the C or pass:[C++] source that causes it:
 <file>:<line>: note: <what the note says>
 ----
 
-The *category* names what could not be proved. There are twenty-one, and each has a
+The *category* names what could not be proved. There are twenty-two, and each has a
 section below. A *note* line follows an error when a second place matters: the
 clause of a contract that failed, or the callee's clause that a call does not
 meet. For a xref:annotations.adoc#forall[`forall`], a check inside the pure function it names
@@ -1147,3 +1147,32 @@ include::example$memory/owning_field_local_error.c[tag=source]
 owning_field_local_error.c:37: error: leak: owning field `s.data` still holds its block
 ----
 
+
+== fold
+
+A predicate's body may bound a value of the instance it nests with a *value clause*: in a list
+predicate, `nodes_count(n->next) < INT_MAX` says that the rest of the list is shorter than `INT_MAX`, so
+that the length `1 + nodes_count(n->next)` cannot overflow (xref:memory.adoc#predicates[Predicates]).
+The clause is checked where an instance is made: a `fold` of `nodes(n)` must show it from what the
+function holds. A clause that the `fold` may not satisfy is reported at the `fold`, with a note at the
+clause; the message shows the clause with the values of its constants:
+
+[source,c]
+----
+include::example$error-messages/fold_error.c[tag=source]
+----
+
+[source,console]
+----
+fold_error.c:37: error: fold: folds `nodes(n)` while `nodes_count(n->next) < 2147483647` may not hold
+fold_error.c:24: note: this is a value clause of `nodes`
+----
+
+*How to fix it.* Give the function the fact the clause needs. Here `push` puts a node in front of
+`rest`, so the new list is one longer, and only a caller can promise that `rest` is short enough: its
+`requires` says so with `nodes_count(rest) < INT_MAX`:
+
+[source,c]
+----
+include::example$error-messages/fold_fixed.c[tag=source]
+----

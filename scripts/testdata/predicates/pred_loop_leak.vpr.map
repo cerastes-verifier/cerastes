@@ -1,0 +1,87 @@
+36	not.wellformed	internal	tests/memory/pred_loop_alloc_dispose.c	18	14	internal check: well-formedness of the contract of `create_cell`
+36	postcondition.violated	internal	tests/memory/pred_loop_alloc_dispose.c	18	14	internal check: Silicon's own check of the postcondition of `create_cell`
+37	not.wellformed	internal	tests/memory/pred_loop_alloc_dispose.c	19	5	internal check: well-formedness of the contract of `create_cell`
+37	postcondition.violated	internal	tests/memory/pred_loop_alloc_dispose.c	19	5	internal check: Silicon's own check of the postcondition of `create_cell`
+43	call.precondition	internal	tests/memory/pred_loop_alloc_dispose.c	21	41	internal check: Silicon's own check of the precondition of `malloc`
+44	assert.failed	lifetime	tests/memory/pred_loop_alloc_dispose.c	21	41	uses the pointer after the object it points to may have ended
+46	assert.failed	lifetime	tests/memory/pred_loop_alloc_dispose.c	22	7	uses `c` after the object it points to may have ended
+48	call.precondition	internal	tests/memory/pred_loop_alloc_dispose.c	23	10	internal check: Silicon's own check of the precondition of `abort`
+50	assert.failed	null-dereference	tests/memory/pred_loop_alloc_dispose.c	25	8	dereferences `c`, which may be null
+52	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	25	8	writes `c->x` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+55	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	26	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+56	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	26	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+57	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	26	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+58	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	26	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+59	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	26	25	the liveness cell of a block is at slot -2
+60	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	26	25	the lengths of a block
+61	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	26	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+62	assert.failed	uninitialized	tests/memory/pred_loop_alloc_dispose.c	26	25	folds `cell(c)`, which needs `c->x` to have a value; it may not have one here
+63	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	26	25	the range of the value under its flag
+64	fold.failed	internal	tests/memory/pred_loop_alloc_dispose.c	26	25	internal check: Viper's own fold of `cell(c)`
+65	assert.failed	lifetime	tests/memory/pred_loop_alloc_dispose.c	27	10	uses `c` after the object it points to may have ended
+67	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	27	3	returns `c`, which may point outside the structures this function holds
+68	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	27	3	promises `cell(r)` on return, but this function does not hold it	tests/memory/pred_loop_alloc_dispose.c:19:this is the postcondition
+69	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	27	3	promises `cell(r)` on return, but the pointer may be null	tests/memory/pred_loop_alloc_dispose.c:19:this is the postcondition
+70	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	27	3	promises `cell(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_loop_alloc_dispose.c:19:this is the postcondition
+71	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	27	3	internal check: the pointer a function returns is well-formed
+73	assert.failed	missing-return	tests/memory/pred_loop_alloc_dispose.c	28	1	control may reach the end of `create_cell` without returning a value
+75	assert.failed	leak	tests/memory/pred_loop_alloc_dispose.c	28	1	`create_cell` may return while it still owns an allocation that its `ensures` does not hand back
+76	assert.failed	leak	tests/memory/pred_loop_alloc_dispose.c	28	1	`create_cell` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+81	not.wellformed	internal	tests/memory/pred_loop_alloc_dispose.c	30	6	internal check: well-formedness of the contract of `cell_dispose`
+82	not.wellformed	internal	tests/memory/pred_loop_alloc_dispose.c	31	5	internal check: well-formedness of the contract of `cell_dispose`
+87	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	33	27	unfolds `cell(c)`, which this function does not hold
+88	unfold.failed	internal	tests/memory/pred_loop_alloc_dispose.c	33	27	internal check: Viper's own unfold of `cell(c)`
+89	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	34	7	passes `c`, which may point outside the structures this function holds
+90	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	34	7	frees `c`, which may not point to an allocation
+91	assert.failed	invalid-free	tests/memory/pred_loop_alloc_dispose.c	34	7	frees `c`, which may already be freed or may not be an allocation (a local, a global or a member)
+92	assert.failed	invalid-free	tests/memory/pred_loop_alloc_dispose.c	34	7	frees `c`, which may not be the start of an allocation
+93	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	34	7	the liveness cell of a block is at slot -2
+94	assert.failed	invalid-free	tests/memory/pred_loop_alloc_dispose.c	34	7	frees `c` while a pointer to it may still be in use elsewhere
+95	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	34	7	the lengths of a block
+96	assert.failed	invalid-free	tests/memory/pred_loop_alloc_dispose.c	34	7	frees `c` without owning all of it: `c->x` is not owned here
+97	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	34	7	the range of the value under its flag
+98	call.precondition	internal	tests/memory/pred_loop_alloc_dispose.c	34	7	internal check: Silicon's own check of the precondition of `free`
+100	assert.failed	leak	tests/memory/pred_loop_alloc_dispose.c	35	1	`cell_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+101	assert.failed	leak	tests/memory/pred_loop_alloc_dispose.c	35	1	`cell_dispose` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+106	not.wellformed	internal	tests/memory/pred_loop_alloc_dispose.c	37	6	internal check: well-formedness of the contract of `churn`
+107	not.wellformed	internal	tests/memory/pred_loop_alloc_dispose.c	38	5	internal check: well-formedness of the contract of `churn`
+117	invariant.not.established	internal	tests/memory/pred_loop_alloc_dispose.c	43	3	internal check: automatic range invariant of `i`
+117	invariant.not.preserved	internal	tests/memory/pred_loop_alloc_dispose.c	43	3	internal check: automatic range invariant of `i`
+118	invariant.not.established	invariant-entry	tests/memory/pred_loop_alloc_dispose.c	41	3	this loop invariant may not hold on entry
+118	invariant.not.preserved	invariant-preserved	tests/memory/pred_loop_alloc_dispose.c	41	3	this loop invariant may not be preserved by an iteration
+119	invariant.not.established	overflow	tests/memory/pred_loop_alloc_dispose.c	42	24	signed `int` subtraction may overflow
+119	invariant.not.preserved	overflow	tests/memory/pred_loop_alloc_dispose.c	42	24	signed `int` subtraction may overflow
+120	termination.failed	termination	tests/memory/pred_loop_alloc_dispose.c	42	3	the measure of this loop may not decrease, or may not be bounded below by zero
+122	call.precondition	internal	tests/memory/pred_loop_alloc_dispose.c	44	33	internal check: Silicon's own check of the precondition of `create_cell`
+123	assert.failed	lifetime	tests/memory/pred_loop_alloc_dispose.c	44	33	uses the pointer after the object it points to may have ended
+125	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	45	17	passes `c`, which may point outside the structures this function holds
+126	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	45	17	calls `cell_dispose`, which needs `cell(c)`, which this function does not hold
+127	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	45	17	calls `cell_dispose`, which needs `cell(c)`, but the pointer may be null
+128	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	45	17	calls `cell_dispose`, which needs `cell(c)`, but this function does not hold the whole liveness cell of its allocation
+129	assert.failed	lifetime	tests/memory/pred_loop_alloc_dispose.c	45	18	uses `c` after the object it points to may have ended
+130	call.precondition	internal	tests/memory/pred_loop_alloc_dispose.c	45	17	internal check: Silicon's own check of the precondition of `cell_dispose`
+131	assert.failed	overflow	tests/memory/pred_loop_alloc_dispose.c	46	6	signed `int` addition may overflow
+133	assert.failed	leak	tests/memory/pred_loop_alloc_dispose.c	47	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+134	assert.failed	leak	tests/memory/pred_loop_alloc_dispose.c	47	3	an iteration of this loop may end while it still holds a `cell`, which owns an allocation that the loop does not carry to the next iteration
+137	assert.failed	leak	tests/memory/pred_loop_alloc_dispose.c	48	1	`churn` may return while it still owns an allocation that its `ensures` does not hand back
+138	assert.failed	leak	tests/memory/pred_loop_alloc_dispose.c	48	1	`churn` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+143	not.wellformed	internal	tests/memory/pred_loop_alloc_dispose.c	50	5	internal check: well-formedness of the contract of `main`
+143	postcondition.violated	internal	tests/memory/pred_loop_alloc_dispose.c	50	5	internal check: Silicon's own check of the postcondition of `main`
+146	assert.failed	precondition	tests/memory/pred_loop_alloc_dispose.c	52	8	the precondition of `churn` may not hold	tests/memory/pred_loop_alloc_dispose.c:38:this is the requirement of `churn`
+147	call.precondition	internal	tests/memory/pred_loop_alloc_dispose.c	52	8	internal check: Silicon's own check of the precondition of `churn`
+150	assert.failed	missing-return	tests/memory/pred_loop_alloc_dispose.c	54	1	control may reach the end of `main` without returning a value
+152	assert.failed	leak	tests/memory/pred_loop_alloc_dispose.c	54	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+153	assert.failed	leak	tests/memory/pred_loop_alloc_dispose.c	54	1	`main` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+159	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+159	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+160	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+160	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+166	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+166	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+172	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+173	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+178	not.wellformed	internal	tests/memory/pred_loop_alloc_dispose.c	18	14	internal check: well-formedness of the contract of `create_cell (well-formedness)`
+186	not.wellformed	internal	tests/memory/pred_loop_alloc_dispose.c	30	6	internal check: well-formedness of the contract of `cell_dispose (well-formedness)`
+194	not.wellformed	internal	tests/memory/pred_loop_alloc_dispose.c	37	6	internal check: well-formedness of the contract of `churn (well-formedness)`
+202	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+217	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

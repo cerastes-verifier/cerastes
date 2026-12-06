@@ -208,15 +208,30 @@ status 1) on:
   each body line that begins an application of the function itself `termination.failed` (`termination`) and no other body line any entry.  What a
   `pf_` function's `requires` lines may be is decision 0062 item 6's form Min (`pf_requires_problems`); a non-`pf_`, non-prelude function applies only
   prelude functions (the owner's H');
-* the Viper functions of the getters of record 0069 items 8 and 12 (Part B): a top-level `function` whose name starts `pg_` is `pg_<name>__<id>` (`PG_NAME`), bodied, with one EMPTY
-  `decreases` line and no `ensures` (the result's range is the `// cerastes:result` tag, as for `pf_`); its `requires` are those of a `pf_` function (form Min) and, one per
-  instance, `acc(P_<name>__<id>(x), wildcard)` with `P` a predicate declared in the file and `x` a distinct `Ref` formal of the function, no other `acc`, quantifier or `wildcard`; its body
-  is the one line `unfolding acc(P(x), wildcard) in <value>` (the line begins with `unfolding`, so no binder precedes the instance) of one of its instances, the value without a permission,
-  `wildcard`, `old`, quantifier, second `unfolding`, predicate name, application of a `pure` function or of a getter, and reading memory only through the leaves `x.v_<t>` or
-  `loc(member(x, k), 0).v_<t>` that the predicate's own body states for the unfolded `x`; its `__wf` method exists and assumes, per instance, exactly the pure lines of the predicate's block
-  atom at the argument (`lint_getters`; every captured name is looked up in the file, never trusted as text); `assert perm(P(a)) > none` (the framing row of an application) stands as
-  a statement of a method with a body, with the map entry `assert.failed` (`permission`) and a declared predicate and a name of the method; an application of a getter stands where a
-  `pf_` one does but in no `__wf` method, function or prelude function and never in an `invariant` or a `decreases` (`lint_pg_applications`); `HEAP_READ_RE` counts it as a read;
+* the predicates and the getters of records 0069 and 0070 (`lint_predicates`, `lint_getters`, `lint_pg_applications`, `lint_leak_row_placement`; every name a rule captures is looked up in the file, never
+  trusted as text; any other line that names a predicate is refused): a predicate is `predicate P_<name>__<id>(p: Ref) {`, one body line, `}`; the body is ONE block atom's lines about `p` (the six core
+  lines, one `len(block_of(p)) == 1`, per leaf of an integer, `bool` or enumeration member its permissions, flag and range, per link (a pointer to a structure) the same with the pointer's range
+  line), under the guard `p != null ==>` once over the whole body when the predicate is nullable, then at most ONE nested unit `Q(a)` over a link of the block atom (not nullable: `a != null`,
+  `acc(Q(a), write)`, `acc(lvloc(block_of(a)).lv, write)`; nullable: `acc(Q(a), write)` and `a != null ==> acc(lvloc(block_of(a)).lv, write)`, never the unguarded liveness permission), then the value
+  clauses `e1 op e2`, each operand an integer constant or `g(a)` with `g` a getter whose `requires` is exactly one instance of `Q` and `a` the nested instance's argument; the predicates have no cycle
+  but a self-loop.  An instance stands in a method's `requires` or `ensures` of a method with a body as the unit of its kind beside `x != null`/liveness, once per pointer per list, the liveness
+  permissions of the list being exactly its units' and no atom beside an instance; rows of a method's body: `assert perm(P(a)) >= write` (`a` a formal, result, local or `null`), the held row of a
+  nested instance over a link (`assert [(R != null) ==> ]perm(Q(R->m)) >= write`), the framing row `assert perm(P(a)) > none` (map `assert.failed`, `permission`), the row of a value clause at a
+  `fold` (`assert [(R != null) ==> ](g(R->m) op C)` in the run of `assert` rows right before the `fold acc(P(R), write)` of a predicate that has that clause, guarded exactly when `P` is nullable, map
+  `assert.failed`, `fold`), `fold`/`unfold acc(P(a), write)` (a `fold` of `null` too; map `fold.failed`/`unfold.failed`, `internal`); the leak rows `assert forperm x: Ref [P(x)] :: <exemption>`
+  (the exemption `false` or `x == a` over exactly the `ensures` instances of `P`; map `assert.failed`, `leak`) and `assert perm(P(a)) <= write` (one per `ensures` instance `a` of a NULLABLE `P`, at
+  most once, in the run of such rows right before the `forperm` row through `P`; map `assert.failed`, `leak`); every leak row (these two and the token's) stands after the method's one `label l_end`
+  at the top level of its body, the lines between that label and the closing brace being only leak rows.  A getter is a top-level `function pg_<name>__<id>` (`PG_NAME`), bodied, with one `decreases` line
+  (`decreases P(x)` of the instance its body unfolds exactly when the body applies the function itself, otherwise empty), `ensures` lines that are conjunctions of comparisons of `result` and an
+  integer constant (the result's range is the `// cerastes:result` tag, as for `pf_`), `requires` of a `pf_` function (form Min) and, one per instance, `acc(P_<name>__<id>(x), wildcard)` with `P` a
+  predicate declared in the file and `x` a distinct `Ref` formal of the function, no other `acc`, quantifier or `wildcard`; its body is `unfolding acc(P(x), wildcard) in <value>` (the line begins
+  with `unfolding`, so no binder precedes the instance, and the value may continue on the lines that follow, an application of the function itself beginning its line) of one of its instances, the
+  value without a permission, `wildcard`, `old`, quantifier, second `unfolding`, predicate name or application of a `pure` function, applying a getter only as `g(x->m)` over the nested instance of
+  `P`'s body, and reading memory only through the leaves `x.v_<t>` or `loc(member(x, k), 0).v_<t>` that the predicate's own body states for the unfolded `x`, each read and each application over a
+  nullable `P` being the whole then-branch of `(x != null) ? X : d`; its `__wf` method exists and assumes, per instance, exactly the pure lines of
+  the predicate's block atom at the argument (under `x != null ==>` for a nullable `P`, never unconditionally) and, over its nested link's ghost `hv_<i>_m<k>_pre`, the link's range under the same
+  guard and `P`'s value clauses over the application ghosts (`lint_getters`, `getter_nested_wf`); every other `requires` of that method is a range assumption pinned to what the lowering writes: the result's range (its `// cerastes:result lo hi` tag, an enumeration's range when it has none), an integer parameter's range (its own `requires`), a pointer parameter's exact well-formedness (and guarded member lengths), a scalar leaf's ghost `hv_<i>[_m<k>]_pre` in its field type's range (under `x != null ==>` for a nullable predicate), nothing else; an application of a getter stands where a `pf_` one does but in no `__wf` method, function (but a
+  getter's own body, `lint_getters`), predicate (but a value clause) or prelude function and never in an `invariant` or a `decreases` (`lint_pg_applications`); `HEAP_READ_RE` counts it as a read;
 * an empty input set, and a MANIFEST that names a file which is not there.  The
   manifest is the set of files scripts/run_tests.py expects: its first line is
   `# run-id: <id>` (printed by the run), then one file per line.  Fewer files
@@ -327,6 +342,7 @@ PG_NAME = r"pg_[A-Za-z_$][\w$']*__[0-9]+"
 PG_NAME_RE = re.compile(rf"^{PG_NAME}$")
 PG_ANY_RE = re.compile(r"(?<![\w$'.])(?P<name>pg_[\w$']*)\s*\(")
 PFG_NAME_RE = re.compile(rf"^(?:{PF_NAME}|{PG_NAME})$")
+PFG_APP_RE = re.compile(rf"(?<![\w$'.])(?P<name>{PF_NAME}|{PG_NAME})\s*\(")
 TOP_KEYWORDS = ("method", "function", "predicate", "domain", "field", "define", "import")
 
 
@@ -4987,11 +5003,13 @@ _PRED_NESTED_ACC_RE = re.compile(rf"^acc\((?P<q>{PRED_ID})\((?P<arg>.+)\), write
 @dataclasses.dataclass(frozen=True)
 class PredShape:
     """What the rules about OTHER lines need of a declared predicate (record 0070 items 1 and 3): `nullable` (its body starts with the guard `p != null ==>`), `members` (the number of
-    `len(member(p, k)) == 1` facts of a structure's block atom, None for a scalar block) and `nested` (the one nested instance as (predicate, member k, field type), or None)."""
+    `len(member(p, k)) == 1` facts of a structure's block atom, None for a scalar block), `nested` (the one nested instance as (predicate, member k, field type), or None) and `clauses` (its
+    value clauses, each `(lhs, op, rhs)` with an operand `("int", text)` or `("app", getter)`: the argument of an application is the nested instance's, record 0070 item 1)."""
     nullable: bool
     members: int | None
     nested: tuple[str, str, str] | None
     readable: bool = True
+    clauses: tuple[tuple[tuple[str, ...], str, tuple[str, ...]], ...] = ()
 
 
 def _pred_guard(body: str) -> tuple[bool, str] | str:
@@ -5011,6 +5029,78 @@ def _pred_guard(body: str) -> tuple[bool, str] | str:
     return True, inner
 
 
+_CMP_OPS = ("<=", ">=", "==", "!=", "<", ">")
+
+
+def _split_cmp(norm: str) -> tuple[str, str, str] | None:
+    """`norm` (`norm_viper` text) as `lhs op rhs` with exactly one comparison operator outside every parenthesis, or None."""
+    depth = 0
+    found: list[tuple[int, str]] = []
+    i = 0
+    while i < len(norm):
+        ch = norm[i]
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+        elif depth == 0:
+            for op in _CMP_OPS:
+                if norm.startswith(op, i):
+                    if norm.startswith("==>", i):
+                        return None
+                    found.append((i, op))
+                    i += len(op) - 1
+                    break
+        i += 1
+    if len(found) != 1:
+        return None
+    at, op = found[0]
+    lhs, rhs = norm[:at], norm[at + len(op):]
+    return (lhs, op, rhs) if lhs and rhs else None
+
+
+def _clause_operand(text: str, name: str = PG_NAME) -> tuple[str, ...] | None:
+    """An operand of a value clause (record 0070 item 1): `("int", text)` for an integer constant, `("app", getter, argument)` for `pg_...(argument)`; None for anything else."""
+    if re.fullmatch(r"-?(?:0|[1-9][0-9]*)", text):
+        return ("int", text)
+    m = re.match(rf"^(?P<g>{name})\(", text, re.A)
+    if m is not None and _group_end(text, m.end() - 1) == len(text) - 1:
+        return ("app", m.group("g"), text[m.end():-1])
+    return None
+
+
+def parse_value_clause(c: str, name: str = PG_NAME) -> tuple[tuple[str, ...], str, tuple[str, ...]] | None:
+    """A conjunct `e1 op e2` (comparison, each operand an integer constant or an application `pg_...(argument)`) as (lhs, op, rhs) over `norm_viper` text; None when it is not one."""
+    sp = _split_cmp(norm_viper(c))
+    if sp is None:
+        return None
+    lhs, rhs = _clause_operand(sp[0], name), _clause_operand(sp[2], name)
+    return (lhs, sp[1], rhs) if lhs is not None and rhs is not None else None
+
+
+def _pred_value_clause_problem(c: str, q: str, arg: str, getters: dict[str, tuple[tuple[str, ...], str]] | None) -> str | None:
+    """Why the conjunct `c` after a nested unit of `q(arg)` is no value clause of record 0070 item 1, or None: `e1 op e2`, a comparison, each operand an integer constant or `g(arg)` with `g` a getter of
+    the file (looked up) that returns an integer and whose `requires` is exactly one instance of `q`, `arg` the nested instance's argument; at least one application (a clause of constants only
+    is no clause about the nested instance)."""
+    cl = parse_value_clause(c)
+    if cl is None:
+        return (f"the body holds `{_clip_text(c)}` after its nested unit: a value clause is `e1 op e2` with `op` a comparison and each operand an integer constant or `g(p->m)` "
+                "(record 0070 item 1)")
+    apps = [o for o in (cl[0], cl[2]) if o[0] == "app"]
+    if not apps:
+        return f"the value clause `{_clip_text(c)}` applies no getter: a clause compares a getter of the nested instance (record 0070 item 1)"
+    for o in apps:
+        info = (getters or {}).get(o[1])
+        if info is None:
+            return f"the value clause `{_clip_text(c)}` applies `{o[1]}`, which is no getter of this file (record 0070 item 1)"
+        if info[0] != (q,) or info[1] != "Int":
+            return (f"the value clause `{_clip_text(c)}` applies `{o[1]}`, whose `requires` is not exactly one instance of the nested instance's predicate `{q}` or whose result is no integer "
+                    "(record 0070 item 1)")
+        if o[2] != norm_viper(arg):
+            return f"the value clause `{_clip_text(c)}` applies `{o[1]}` to `{_clip_text(o[2])}`, not to the nested instance's argument `{_clip_text(arg)}` (record 0070 item 1)"
+    return None
+
+
 def pred_shape_of(body: str) -> PredShape | None:
     """The shape of a predicate body as far as the other rules need it, read leniently (`pred_body_problem` is the strict reader); None when the body cannot be split."""
     g = _pred_guard(body)
@@ -5027,7 +5117,11 @@ def pred_shape_of(body: str) -> PredShape | None:
         if am is not None and (nm := _PRED_NESTED_ARG_RE.match(am.group("arg"))) is not None:
             nested = (am.group("q"), nm.group("k"), nm.group("t"))
             break
-    return PredShape(nullable, members or None, nested)
+    clauses = []
+    for c in leaves:
+        if nested is not None and "pg_" in c and (cl := parse_value_clause(c)) is not None:
+            clauses.append((cl[0][:2], cl[1], cl[2][:2]))
+    return PredShape(nullable, members or None, nested, True, tuple(clauses))
 
 
 def _ptr_wf_text(v: str) -> str:
@@ -5040,7 +5134,7 @@ def _pred_ptr_range_problem(v: str, rest: str) -> tuple[str | None, int]:
     parts = and_chain(_strip_wrap(rest))
     if parts is None or len(parts) != 2:
         return f"the range line of the link `{_clip_text(v)}` is the pointer's well-formedness and the guarded lengths of its pointee, two conjuncts", 0
-    if norm_viper(_strip_wrap(parts[0])) != norm_viper(_ptr_wf_text(v)):
+    if not _wf_exact(parts[0], v):
         return f"the range line of the link `{_clip_text(v)}` does not start with its well-formedness `{_clip_text(v)} == null || {_clip_text(v)} == loc(block_of(..), offset_of(..)) && 0 <= offset_of(..) <= len(block_of(..))`", 0
     guarded = _split_top(parts[1], "==>")
     if len(guarded) != 2 or norm_viper(_strip_wrap(guarded[0])) != norm_viper(f"{v} != null && offset_of({v}) < len(block_of({v}))"):
@@ -5052,11 +5146,12 @@ def _pred_ptr_range_problem(v: str, rest: str) -> tuple[str | None, int]:
     return None, n
 
 
-def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: str | None = None) -> str | None:
+def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: str | None = None,
+                      getters: dict[str, tuple[tuple[str, ...], str]] | None = None) -> str | None:
     """Why `body` is not a predicate body of record 0070 item 3, or None: ONE block atom's lines about `p` without the liveness permission (record 0047 item 4, record 0069 item 3), under the guard
     `p != null ==>` once over the whole body when the predicate is nullable, and then at most ONE nested unit of a declared predicate `Q` (`preds`, by name; `me` is this predicate): its argument a link
     leaf `loc(member(p, k), 0).v_ptr_struct_...` of the block atom, the unit `Q` has (not nullable: `a != null && acc(Q(a), write) && acc(lvloc(block_of(a)).lv, write)`, nullable: `acc(Q(a), write) &&
-    (a != null ==> acc(lvloc(block_of(a)).lv, write))`), the last lines of the body.  The block atom: the six core lines each once, one `len(block_of(p)) == 1`, one `len(member(p, k)) == 1` per member k
+    (a != null ==> acc(lvloc(block_of(a)).lv, write))`), then the value clauses (`_pred_value_clause_problem`: `getters` is `{name: (the predicates of its `requires` instances, its result type)}`), the last lines of the body.  The block atom: the six core lines each once, one `len(block_of(p)) == 1`, one `len(member(p, k)) == 1` per member k
     that holds a leaf, and per scalar leaf (`p` itself or `loc(member(p, k), 0)`) of an integer field `t` the permissions `acc(v_t)` and `acc(d_t)`, the flag `d_t` and `d_t ==> lo <= v_t <= hi` with the
     range of `t`, and per link leaf of a pointer field `ptr_struct_...` the same with the pointer's range line (`_pred_ptr_range_problem`); each exactly once; nothing else, no operator weaker than `&&` but
     the guard.  A body is ASSUMED where it is unfolded, so a body no block atom has (two lengths, a repeated line, an empty range, a second guard) would give an unfold a contradiction."""
@@ -5094,12 +5189,13 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
                     f"`a != null`, `acc({q}(a), write)` and `acc(lvloc(block_of(a)).lv, write)`") + f" over the link `{_clip_text(arg)}`, never an unguarded liveness permission under a nullable predicate "
                     "(two null instances would hold one cell twice) (record 0070 item 3)")
         after_unit = leaves[start + len(want):]
-        if any(PRED_WORD_RE.search(c) for c in leaves[:start]) or any(PRED_WORD_RE.search(c) and "pg_" not in c for c in after_unit):
+        if any(PRED_WORD_RE.search(c) for c in leaves[:start]) or any(PRED_WORD_RE.search(c) for c in after_unit):
             return "a second nested instance (a tree) is not built (record 0070: M8)"
-        if after_unit:
-            if any("pg_" in c for c in after_unit):
-                return f"the body holds a value clause `{_clip_text(after_unit[0])}` after its nested unit: a value clause is not built yet (record 0070 item 1, M4.5f2 Part B)"
-            return f"the body holds `{_clip_text(after_unit[0])}` after its nested unit: the nested unit is the last line (record 0070 item 3)"
+        for c in after_unit:
+            # the value clauses (record 0070 item 1) are the last lines of the body, each `e1 op e2` over constants and getters of the nested instance
+            why = _pred_value_clause_problem(c, q, arg, getters)
+            if why is not None:
+                return why
         nested = (q, arg)
         leaves = leaves[:start]
     for c in _PRED_CORE:
@@ -5187,6 +5283,41 @@ def _clip_text(s: str, n: int = 90) -> str:
     return s if len(s) <= n else s[:n] + "..."
 
 
+_FOLD_ROW_ARG_RE = re.compile(rf"^loc\(member\((?P<root>{_IDENT}),(?P<k>{_NAT})\),0\)\.v_(?P<t>ptr_struct_[A-Za-z0-9_]+)$", re.A)
+_FOLD_ROW_GUARD_RE = re.compile(rf"^\((?P<g>{_IDENT}) != null\) ==> (?P<r>.+)$", re.A)
+
+
+def fold_value_row(code: str) -> tuple[str | None, str, str, str, tuple[tuple[str, ...], str, tuple[str, ...]]] | None:
+    """The row of a value clause at a `fold` (record 0070 item 6): `assert [(R != null) ==> ](e1 op e2)` where each application in the comparison is of a getter over the link
+    `loc(member(R, k), 0).v_ptr_struct_...` of ONE root `R`; returns (the guard's root or None, R, k, the link's field type, the clause with `("app", getter)` operands), else None (a line that is
+    no such row is judged by the other rules: an application of a getter under `assert` is `(G ? pg(args) : d)`)."""
+    m = re.match(r"^\s*assert\s+(?P<rest>\S.*?)\s*$", code)
+    if m is None:
+        return None
+    rest = m.group("rest")
+    guard = None
+    gm = _FOLD_ROW_GUARD_RE.match(rest)
+    if gm is not None:
+        guard, rest = gm.group("g"), gm.group("r")
+    cl = parse_value_clause(_strip_wrap(rest))
+    if cl is None:
+        return None
+    apps = [o for o in (cl[0], cl[2]) if o[0] == "app"]
+    links = [_FOLD_ROW_ARG_RE.match(o[2]) for o in apps]
+    if not apps or any(lm is None for lm in links):
+        return None
+    shape = {(lm.group("root"), lm.group("k"), lm.group("t")) for lm in links if lm is not None}
+    if len(shape) != 1:
+        return None
+    root, k, t = next(iter(shape))
+    return guard, root, k, t, (cl[0][:2], cl[1], cl[2][:2])
+
+
+def getter_table(src: Source, decls: list[Decl]) -> dict[str, tuple[tuple[str, ...], str]]:
+    """{getter: (the predicates of its `requires` instances in order, its result type)} of each `pg_` function of the file (looked up by the rules that read an application of one)."""
+    return {d.name: (tuple(p for p, _x in getter_instances(src, d)), pf_signature(src, d)[1]) for d in decls if d.kind == "function" and PG_NAME_RE.match(d.name) is not None}
+
+
 def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> frozenset[int]:
     """Record 0069 item 12.  Returns the lines of the predicate bodies and of the leak rows through a predicate, which the free-token rules (`lint_heap_token`) skip: this function reads them."""
     owner: dict[int, Decl] = {}
@@ -5201,17 +5332,13 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
     le_rows: list[int] = []
     body_lines: set[int] = set()
     declared = {d.name for d in decls if d.kind == "predicate"}
-    shapes: dict[str, PredShape] = {}
-    for d in decls:
-        if d.kind == "predicate":
-            body_lines_of = [ln for ln in range(d.line, (d.end_line or d.line) + 1) if src.code[ln - 1].strip()]
-            sh = pred_shape_of(src.code[body_lines_of[-2] - 1].strip()) if len(body_lines_of) == 3 else None
-            shapes[d.name] = sh if sh is not None else PredShape(False, None, None, False)
+    shapes = predicate_shapes(src, decls)
     # the links that a nested instance may stand over: (predicate, member k, field type) of each declared predicate's nested instance (record 0070 item 3)
     nested_edges = {sh.nested for sh in shapes.values() if sh.nested is not None}
     # a `fold` of a predicate that is not nullable writes its rows unguarded, over `null` too (the block atom's null row then fails, record 0070 item 6)
     # (a row names no predicate, so an edge that a predicate that is not nullable also owns may stand unguarded)
     guarded_owners = {sh.nested for sh in shapes.values() if sh.nested is not None and sh.nullable} - {sh.nested for sh in shapes.values() if sh.nested is not None and not sh.nullable}
+    getters = getter_table(src, decls)
     name_cache: dict[int, tuple[set[str], set[str]]] = {}
 
     def names(d: Decl) -> tuple[set[str], set[str]]:
@@ -5252,7 +5379,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
             continue
         classified.update(lines)
         body_lines.add(lines[-2])
-        why = pred_body_problem(src.code[lines[-2] - 1].strip(), shapes, d.name)
+        why = pred_body_problem(src.code[lines[-2] - 1].strip(), shapes, d.name, getters)
         if why is None and shapes[d.name].nested is not None:
             # the predicate graph (an edge per nested instance) has no cycle but a self-loop (record 0070 item 1)
             seen_q: set[str] = set()
@@ -5274,7 +5401,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
         if d is not None and d.kind == "function" and d.name.startswith("pg_"):
             # a getter's two lines (record 0069 item 12): their shapes are classified here, everything else that names a predicate stays unclassified and is refused below; the
             # captured names (the predicate, the formal) are looked up by `lint_getters`, never trusted as text.  No binder can stand before the instance on these shapes (anchored)
-            if PG_INSTANCE_RE.match(code) is not None or PG_BODY_RE.match(code) is not None:
+            if PG_INSTANCE_RE.match(code) is not None or PG_BODY_RE.match(code) is not None or _GETTER_DECREASES_RE.match(code) is not None:
                 classified.add(lineno)
             continue
         if PRED_BINDER_RE.search(code):
@@ -5399,6 +5526,46 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                     add(lineno, "the map entry of the `forperm` row through a predicate is `assert.failed` with the category `leak` (record 0069 item 12)")
             continue
 
+    # the row of a value clause at a `fold` (record 0070 items 1 and 6): `assert [(R != null) ==> ](g(R->m) op C)` in the run of `assert` rows right before the `fold acc(P(R), write)` of a predicate
+    # that has that clause (looked up: its nested instance's link, its clauses), guarded exactly when `P` is nullable; its map entry is `assert.failed` with the category `fold`.  Its presence is
+    # no lint rule (row presence stays with viper_mutate.py)
+    for lineno, code in enumerate(src.code, start=1):
+        row = fold_value_row(code)
+        if row is None:
+            continue
+        guard, root, k, t, clause = row
+        d = owner.get(lineno)
+        what = "the value-clause row of a `fold` (record 0070 item 6)"
+        if d is None or d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+            add(lineno, f"{what} stands in a method with a body that is not a `__wf` method")
+            continue
+        if root != "null" and root not in names(d)[1]:
+            add(lineno, f"{what} is over the link of `{root}`, which is no formal, result or local of the method (or `null`)")
+            continue
+        if guard is not None and guard != root:
+            add(lineno, f"{what}: the guard `{guard} != null ==>` is the link's own `{root} != null ==>`")
+            continue
+        nxt = lineno + 1
+        while nxt <= len(src.code) and (not src.code[nxt - 1].strip() or src.code[nxt - 1].lstrip().startswith("assert ")):
+            nxt += 1
+        fm = PRED_FOLD_RE.match(src.code[nxt - 1]) if nxt <= len(src.code) else None
+        if fm is None or fm.group("kw") != "fold" or fm.group("a") != root or fm.group("pred") not in shapes:
+            add(lineno, f"{what} stands in the run of `assert` rows right before the `fold acc(P({root}), write)` of a predicate (the next line after the run is not that `fold`)")
+            continue
+        sh = shapes[fm.group("pred")]
+        if sh.nested is None or sh.nested[1:] != (k, t) or clause not in sh.clauses:
+            add(lineno, f"{what} is a value clause of `{fm.group('pred')}` over its nested instance's link, as its body states it (the body's clauses are looked up: a row for a clause the predicate "
+                        "does not have is no row of this fold)")
+            continue
+        if sh.nullable and guard is None:
+            add(lineno, f"{what} of the nullable `{fm.group('pred')}` stands under `({root} != null) ==>` (a `fold` of `null` is not an error row)")
+        elif not sh.nullable and guard is not None:
+            add(lineno, f"{what} of `{fm.group('pred')}`, which is not nullable, stands unguarded")
+        if entries is not None:
+            es = by_line.get(lineno, [])
+            if not es or any(e.error_id != "assert.failed" or e.category != "fold" for e in es):
+                add(lineno, "the map entry of the value-clause row of a `fold` is `assert.failed` with the category `fold` (record 0070 item 14)")
+
     # the liveness permissions of a contract list (record 0070 item 3, audit AL): in a `requires` list or an `ensures` list that holds an instance, every conjunct that holds a `.lv` permission is
     # the unit's own liveness conjunct of exactly one instance of the list, exactly once in the list; every conjunct that holds an `acc` is an instance's `acc(P(x), write)` or such a liveness
     # conjunct (an atom of the instance's block beside it would hold a cell twice: an inconsistent contract that Silicon verifies vacuously)
@@ -5489,24 +5656,105 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
     for lineno, code in enumerate(src.code, start=1):
         if PRED_WORD_RE.search(code) and lineno not in classified:
             add(lineno, "a predicate name outside the shapes the encoder writes: its declaration, `acc(P(x), write)` beside `x != null` and the liveness permission in a method's `requires` or "
-                        "`ensures`, `assert perm(P(x)) >= write`, `fold`/`unfold acc(P(x), write)` in a method with a body, and the leak row `assert forperm x: Ref [P(x)] :: <exemption>` "
-                        "(record 0069 item 12)")
+                        "`ensures`, `assert perm(P(x)) >= write`, `fold`/`unfold acc(P(x), write)` in a method with a body, the leak row `assert forperm x: Ref [P(x)] :: <exemption>` "
+                        "and the leak row `assert perm(P(x)) <= write` of a nullable instance (record 0069 item 12, record 0070 item 7)")
     return frozenset(body_lines | forperm_lines)
 
 
 
-def pred_leaf_table(src: Source, d: Decl) -> dict[str, str] | None:
-    """The leaves of the declared predicate `d`'s body, as {leaf text over `p`: field type}: `p` itself (an integer block) or `loc(member(p, k), 0)` per member; None when the body is not one that
-    `pred_body_problem` accepts (that rule reports it)."""
+LOOP_PRED_LEAK_ROW_MESSAGE = "an iteration of this loop may end while it still holds a"
+EXEMPTION_SNAPSHOT_RE = re.compile(r"^\s*exm_[0-9]+ := \S")
+
+
+def lint_leak_row_placement(src: Source, decls: list[Decl], add: Callable[[int, str], None], loop_rows: frozenset[int], entries: list[MapEntry] | None = None) -> None:
+    """Where the leak rows stand (record 0067 item 15, audit A-fix addendum 1): the rows of a method's end (`assert forperm t: Ref [t.tok] :: e`, `assert forperm x: Ref [P(x)] :: e`, `assert perm(P(a)) <=
+    write`) stand in straight-line code after the method's one `label l_end` at the top level of its body: the lines between `label l_end` and the closing brace of the method are only such rows (and the
+    snapshots `exm_<n> := e` of an exemption's ghost variable, which the rows read), and such a row stands nowhere else (a row inside `if (false) { }` or before the label is dead or reached by a subset of
+    the paths).  The row at a loop's back edge stands inside its loop, as the last lines of the body of a `while`: a token row has a map entry whose message is `LOOP_LEAK_ROW_MESSAGE` and a predicate row
+    one that starts `LOOP_PRED_LEAK_ROW_MESSAGE`; neither is read here."""
+    pred_loop_rows = {e.vpr_line for e in entries or [] if e.message.startswith(LOOP_PRED_LEAK_ROW_MESSAGE)}
+    for d in decls:
+        if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+            continue
+        stack: list[int] = []  # the lines of the `{` that open the blocks around the current line
+        enclosing: dict[int, int] = {}
+        for n in range(d.body_line, d.end_line + 1):
+            code = src.code[n - 1]
+            enclosing[n] = stack[-1] if stack else 0
+            for _ in range(code.count("{")):
+                stack.append(n)
+            for _ in range(code.count("}")):
+                if stack:
+                    stack.pop()
+        rows = []
+        for n in range(d.body_line + 1, d.end_line + 1):
+            code = src.code[n - 1]
+            if n in loop_rows or not (FORPERM_LINE_RE.match(code) or PRED_FORPERM_ROW_RE.match(code) or PRED_PERM_LE_ROW_RE.match(code)):
+                continue
+            if n in pred_loop_rows and PRED_FORPERM_ROW_RE.match(code):
+                # the block around the row is a `while` loop: its `{` is on the header's line or, after the `invariant` and `decreases` lines, a line of its own; the nearest `while` above
+                # it with no brace between
+                k = enclosing[n]
+                while k > d.body_line and not re.match(r"^\s*while\b", src.code[k - 1]) and (k == enclosing[n] or ("{" not in src.code[k - 1] and "}" not in src.code[k - 1])):
+                    k -= 1
+                if not (enclosing[n] and re.match(r"^\s*while\b", src.code[k - 1])):
+                    add(n, "the leak row at a loop's back edge stands inside its `while` loop (record 0070 item 11)")
+                continue
+            rows.append(n)
+        labels = [n for n in range(d.body_line + 1, d.end_line + 1) if END_LABEL_RE.match(src.code[n - 1])]
+        if not rows and not labels:
+            continue
+        if len(labels) > 1:
+            if rows:
+                add(rows[0], f"`method {d.name}` has leak rows and {len(labels)} `label l_end` (the rows stand after its one `label l_end`: record 0067 item 15)")
+            continue
+        if not labels:
+            # a method without the label (the emitter always writes it: only the lint's own synthetic programs lack it): the rows stand at the top level of its body, never in a block
+            for n in rows:
+                if enclosing[n] != d.body_line:
+                    add(n, f"a leak row of `method {d.name}`, which has no `label l_end`, stands at the top level of its body, not inside a block (record 0067 item 15)")
+            continue
+        label = labels[0]
+        depth = sum(_brace_net(src.code[n - 1]) for n in range(d.body_line, label))
+        if depth != 1:
+            add(label, f"the `label l_end` of `method {d.name}` is at the top level of its body (inside a block it is reached by a subset of the paths: record 0067 item 15)")
+        for n in rows:
+            if n < label:
+                add(n, "a leak row stands after the method's `label l_end`, never before it (record 0067 item 15)")
+        close = max((n for n in range(label + 1, d.end_line + 1) if src.code[n - 1].strip() == "}"), default=d.end_line)
+        for n in range(label + 1, close):
+            code = src.code[n - 1]
+            if code.strip() and n not in rows and EXEMPTION_SNAPSHOT_RE.match(code) is None:
+                add(n, "between `label l_end` and the closing brace of a method there are only leak rows (`assert forperm ...`, `assert perm(P(a)) <= write`) and the snapshots `exm_<n> := e` of "
+                       "their exemptions, at the top level: nothing else, no block (record 0067 item 15)")
+
+
+def predicate_shapes(src: Source, decls: list[Decl]) -> dict[str, PredShape]:
+    """The `PredShape` of each declared predicate (an unreadable one is `readable=False`): what the rules about other lines need of it (record 0070 items 1 and 3)."""
+    shapes: dict[str, PredShape] = {}
+    for d in decls:
+        if d.kind == "predicate":
+            body_lines_of = [ln for ln in range(d.line, (d.end_line or d.line) + 1) if src.code[ln - 1].strip()]
+            sh = pred_shape_of(src.code[body_lines_of[-2] - 1].strip()) if len(body_lines_of) == 3 else None
+            shapes[d.name] = sh if sh is not None else PredShape(False, None, None, False)
+    return shapes
+
+
+def pred_leaf_table(src: Source, d: Decl, shapes: dict[str, PredShape] | None = None, getters: dict[str, tuple[tuple[str, ...], str]] | None = None) -> dict[str, str] | None:
+    """The leaves of the declared predicate `d`'s body, as {leaf text over `p`: field type}: `p` itself (an integer block) or `loc(member(p, k), 0)` per member (a link leaf has a pointer field type);
+    None when the body is not one that `pred_body_problem` accepts (that rule reports it)."""
     lines = [ln for ln in range(d.line, (d.end_line or d.line) + 1) if src.code[ln - 1].strip()]
     if len(lines) != 3:
         return None
     body = src.code[lines[-2] - 1].strip()
     shape = pred_shape_of(body)
-    if shape is None or shape.nullable or shape.nested is not None or pred_body_problem(body) is not None:
-        return None  # a getter over a nullable predicate or over one with a nested instance is M4.5f2's Part B (record 0070 item 8)
+    if shape is None or pred_body_problem(body, shapes, d.name, getters) is not None:
+        return None
+    g = _pred_guard(body)
+    if isinstance(g, str):
+        return None
     out: dict[str, str] = {}
-    for c in and_chain(body) or []:
+    for c in and_chain(g[1]) or []:
         m = _PRED_ACC_V_RE.match(c)
         if m is not None:
             out[m.group("leaf")] = m.group("t")
@@ -5518,18 +5766,122 @@ def _leaf_over(root: str, leaf: str) -> str:
     return root if leaf == "p" else leaf.replace("member(p, ", f"member({root}, ", 1)
 
 
+_GETTER_DECREASES_RE = re.compile(rf"^\s*decreases\s+(?P<pred>{PRED_ID})\((?P<x>{_IDENT})\)\s*$", re.A)
+
+
+def _getter_ensures_problem(text: str, ret: str) -> str | None:
+    """Why the `ensures` line `text` of a getter is no `ensures(r, C)` of record 0070 item 8, or None: a conjunction of comparisons of `result` and an integer constant (the getter returns an integer)."""
+    if ret != "Int":
+        return f"the getter returns `{ret}`: an `ensures` compares an integer result with integer constants"
+    leaves = and_chain(text)
+    if leaves is None:
+        return "the line mixes `&&` with an operator that binds weaker"
+    for c in leaves:
+        sp = _split_cmp(norm_viper(c))
+        if sp is None or sorted(x == "result" for x in (sp[0], sp[2])) != [False, True] or not all(x == "result" or re.fullmatch(r"-?(?:0|[1-9][0-9]*)", x) for x in (sp[0], sp[2])):
+            return f"`{_clip_text(c)}` is no comparison of `result` and an integer constant"
+    return None
+
+
+def _guarded_unit_problem(e: str, start: int, end: int, x: str, default: str) -> str | None:
+    """Why the text `e[start:end]` (a leaf read or an application over the unfolded `x`) is not the `X` of a guarded unit with `d` = `default` (record 0070 item 8), or None.  The printer writes the unit
+    as `(x != null) ? X : d`: the whole value, with no parenthesis around it (a getter that is a leaf read), or one parenthesized operand, `((x != null) ? X : d)` (a unit inside the user's `E`)."""
+    m = re.search(rf"\(\s*{re.escape(x)}\s*!=\s*null\s*\)\s*\?\s*$", e[:start])
+    if m is None:
+        return f"`{_clip_text(e[start:end])}` is not the then-branch of `({x} != null) ? ... : {default}` (a nullable predicate's instance holds no object where `{x}` is null)"
+    head = e[:m.start()]
+    if not head.strip():
+        ok = re.match(rf"\s*:\s*{re.escape(default)}\s*$", e[end:]) is not None
+    elif head.rstrip().endswith("("):
+        ok = re.match(rf"\s*:\s*{re.escape(default)}\s*\)", e[end:]) is not None
+    else:
+        ok = False
+    if not ok:
+        return (f"`{_clip_text(e[start:end])}` is not the whole then-branch of `({x} != null) ? ... : {default}`, which is the whole value or stands alone in parentheses "
+                f"(`: {default}` right after it)")
+    return None
+
+
+def _wf_exact(text: str, x: str) -> bool:
+    """Whether `text` is exactly the pointer well-formedness `(x == null) || ((x == loc(block_of(x), offset_of(x)) && 0 <= offset_of(x)) && offset_of(x) <= len(block_of(x)))`, read by its
+    structure (a `||` of the null test and a chain of the three facts), not by the text without its parentheses."""
+    parts = _split_top(_strip_wrap(text), "||")
+    if len(parts) != 2 or norm_viper(_strip_wrap(parts[0])) != norm_viper(f"{x} == null"):
+        return False
+    leaves = and_chain(_strip_wrap(parts[1]))
+    want = [f"{x} == loc(block_of({x}), offset_of({x}))", f"0 <= offset_of({x})", f"offset_of({x}) <= len(block_of({x}))"]
+    return leaves is not None and [norm_viper(c) for c in leaves] == [norm_viper(c) for c in want]
+
+
+def _range_of(text: str, v: str) -> tuple[int, int] | None:
+    """(lo, hi) of `text` when it is exactly the two conjuncts `lo <= v` and `v <= hi` with integer literals, else None."""
+    leaves = and_chain(_strip_wrap(text))
+    if leaves is None or len(leaves) != 2:
+        return None
+    lo, hi = _split_cmp(norm_viper(leaves[0])), _split_cmp(norm_viper(leaves[1]))
+    if lo is None or hi is None or lo[1] != "<=" or hi[1] != "<=" or lo[2] != v or hi[0] != v:
+        return None
+    if not re.fullmatch(r"-?(?:0|[1-9][0-9]*)", lo[0]) or not re.fullmatch(r"-?(?:0|[1-9][0-9]*)", hi[2]):
+        return None
+    return int(lo[0]), int(hi[2])
+
+
+def pred_leaf_ranges(src: Source, d: Decl) -> dict[str, tuple[str, tuple[int, int] | None]]:
+    """{leaf text over `p`: (field type, the (lo, hi) of its range line or None)} of the declared predicate `d`'s body (a `bool` and a link have no range line); read from the body, which
+    `pred_body_problem` has accepted."""
+    lines = [ln for ln in range(d.line, (d.end_line or d.line) + 1) if src.code[ln - 1].strip()]
+    out: dict[str, tuple[str, tuple[int, int] | None]] = {}
+    if len(lines) != 3:
+        return out
+    g = _pred_guard(src.code[lines[-2] - 1].strip())
+    if isinstance(g, str):
+        return out
+    for c in and_chain(g[1]) or []:
+        if (m := _PRED_ACC_V_RE.match(c)) is not None:
+            out.setdefault(m.group("leaf"), (m.group("t"), None))
+    for c in and_chain(g[1]) or []:
+        if (m := _PRED_RANGE_RE.match(c)) is not None and m.group("leaf") in out:
+            out[m.group("leaf")] = (m.group("t"), (int(m.group("lo")), int(m.group("hi"))))
+    return out
+
+
 def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
-    """Record 0069 item 12, the getter's Viper function `pg_<name>__<id>` (a G rule, by default deny; every name a rule captures is looked up, never trusted as text).  A `pg_` function
-    is bodied with exactly one `decreases` line, empty, and no `ensures` (the result's range is the `// cerastes:result` tag, 0062 item 6); its `requires` are those of a `pf_` function
+    """Record 0069 item 12 and record 0070 item 8 (Part B), the getter's Viper function `pg_<name>__<id>` (a G rule, by default deny; every name a rule captures is looked up, never trusted as text).  A
+    `pg_` function is bodied with exactly one `decreases` line: empty, or exactly `P(x)` of the instance its body unfolds when (and only when) its body applies the function itself; its `ensures`
+    lines are conjunctions of comparisons of `result` and an integer constant (its result's range is the `// cerastes:result` tag, 0062 item 6); its `requires` are those of a `pf_` function
     (`pf_requires_problems`) and, one per instance, `acc(P(x), wildcard)` with `P` a predicate declared in the file and `x` a distinct `Ref` formal of the function, and no other `acc`,
-    quantifier or `wildcard` (an atom beside an instance is refused by the encoder, so by the lint); its body is the one line `unfolding acc(P(x), wildcard) in <value>` of one of
-    its instances, the value holding no permission, no `old`, no second `unfolding`, no application of a `pure` function or of a getter, no flag or token, and reading memory only through
-    leaves `x.v_<t>` / `loc(member(x, k), 0).v_<t>` of the predicate's own body, over the unfolded `x`; its definition-check method `pg_<name>__<id>__wf` exists and assumes, per instance,
-    exactly the pure lines of the predicate's block atom at the argument (non-null, well-formed, offset 0, the liveness tie, the block's length and one length per member)."""
+    quantifier or `wildcard` (an atom beside an instance is refused by the encoder, so by the lint); its body is `unfolding acc(P(x), wildcard) in <value>` of one of its instances (the value may
+    continue on the lines that follow, an application of the function itself beginning its line), the value holding no permission, no `old`, no second `unfolding`, no application of a `pure`
+    function, no flag or token, applying a getter only as `g(x->m)` over the nested instance of `P`'s body (`g`'s `requires` exactly one instance of the nested predicate, the argument exactly the
+    nested instance's), and reading memory only through leaves `x.v_<t>` / `loc(member(x, k), 0).v_<t>` of the predicate's own body, over the unfolded `x`; over a nullable predicate each such read
+    and each such application is the whole then-branch of `(x != null) ? X : d` (the printer's spelling; the application graph of the getters has no cycle but self-loops); its definition-check method `pg_<name>__<id>__wf` exists
+    and assumes, per instance, exactly the pure lines of the predicate's block atom at the argument (non-null, well-formed, offset 0, the liveness tie, the block's length and one length per member),
+    under the guard `x != null ==>` of a nullable predicate and never unconditionally."""
     predicates = {d.name: d for d in decls if d.kind == "predicate"}
     methods = {d.name: d for d in decls if d.kind == "method"}
     functions = {d.name for d in decls if d.kind == "function"}
     measures = decreases_measures(src)
+    shapes = predicate_shapes(src, decls)
+    getters = getter_table(src, decls)
+    edges: dict[str, set[str]] = {}
+    # a line is `hva_fact_problem`'s (and skipped here) only when it applies a ghost function that a `domain-ok 0061` domain of the file declares: the word `hva_` anywhere else is no ghost
+    hva_fns = [g for g in ghost_function_types(src, decls) if g.startswith("hva_")]
+    hva_app_re = re.compile(r"(?<![\w$'.])(?:" + "|".join(map(re.escape, sorted(hva_fns))) + r")\s*\(") if hva_fns else None
+
+    verdict_lines: set[int] | None = None
+
+    def judged_by_hva(line: int, text: str) -> bool:
+        """Whether the hva rule gave the `requires` at `line` a verdict (so it is judged there and skipped here): the line applies a declared ghost function, `classify_quantified_lines` has a verdict
+        for it (it reads only a line that starts `requires` + whitespace), and the clause is that one physical line (a clause that runs over further lines, or whose keyword is not followed by a
+        space, is read here as a whole and refused by the default deny)."""
+        nonlocal verdict_lines
+        if hva_app_re is None or hva_app_re.search(text) is None:
+            return False
+        if verdict_lines is None:
+            verdict_lines = set(classify_quantified_lines(src, decls).verdicts)
+        m = QUANT_STMT_RE.match(src.code[line - 1])
+        return line in verdict_lines and m is not None and m.group("kw") == "requires" and " ".join(m.group("rest").split()) == " ".join(text.split())
+
     for d in decls:
         if d.kind == "method" and d.name.startswith("pg_") and not d.name.endswith("__wf"):
             add(d.line, f"`method {d.name}`: a name that starts `pg_` is a getter's function or its `__wf` method (record 0069 item 12)")
@@ -5544,15 +5896,39 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
         if not d.has_body:
             add(d.line, f"{what}: a getter has a body (the `unfolding`)")
             continue
-        params = dict(pf_signature(src, d)[0])
+        params, ret = pf_signature(src, d)
+        params = dict(params)
         clauses = clause_texts(src, d)
+        # the body: `unfolding acc(P(x), wildcard) in <value>` on its first line, the value may continue on the lines that follow
+        body = [(n, c.strip()) for n, c in _pf_body_text(src, d) if c.strip()]
+        if body and body[-1][1] == "}":
+            body.pop()
+        elif body and body[-1][1].endswith("}"):
+            add(body[-1][0], f"{what}: the closing brace of the body is on a line of its own")
+        bm = PG_BODY_RE.match(body[0][1]) if body else None
+        value_lines = [body[0][1][bm.start("e"):]] + [c for _n, c in body[1:]] if bm is not None else []
+        e = " ".join(value_lines)
+        own_apps = [(n, m) for n, c in (body if bm is not None else []) for m in PG_ANY_RE.finditer(c) if m.group("name") == d.name]
+        for n, m in own_apps:
+            line_text = dict(body)[n]
+            if line_text[:m.start()].replace("(", "").strip():
+                add(n, f"{what}: an application of `{d.name}` in its own body begins a line of its own (the position map is keyed by line: each such application has its own `termination.failed` entry)")
         decreases = [c for c in clauses if c[0] == "decreases"]
-        if len(decreases) != 1 or measures.get(decreases[0][1], "x") != "":
-            add(d.line, f"{what}: exactly one `decreases` line and it is empty (a getter applies nothing recursive: Silicon checks the termination of a function only where one is present)")
+        if len(decreases) != 1:
+            add(d.line, f"{what}: exactly one `decreases` line (a measure `P(x)` of the instance the body unfolds, or empty)")
+        elif bm is None:
+            pass  # reported with the body below
+        elif own_apps:
+            if norm_viper(measures.get(decreases[0][1], "x")) != norm_viper(f"{bm.group('pred')}({bm.group('x')})"):
+                add(decreases[0][1], f"{what}: its body applies the function itself, so its `decreases` is exactly `{bm.group('pred')}({bm.group('x')})`, the instance the body unfolds (Silicon proves the nested instance smaller)")
+        elif measures.get(decreases[0][1], "x") != "":
+            add(decreases[0][1], f"{what}: its body applies no function of its own kind, so its `decreases` is empty (a measure is only for a getter that applies itself: record 0070 item 8)")
         instances: list[tuple[str, str]] = []
         for kw, line, text in clauses:
             if kw == "ensures":
-                add(line, f"{what}: a getter has no `ensures` (its result's range is the `// cerastes:result` tag of its head: record 0062 item 6)")
+                why = _getter_ensures_problem(text, ret)
+                if why is not None:
+                    add(line, f"{what}: an `ensures` of a getter is a conjunction of comparisons of `result` and an integer constant (record 0070 item 8): {why}")
             elif kw == "requires" and USER_QUANT_RE.search(text) is None:
                 im = PG_INSTANCE_RE.match(f"requires {text.strip()}")
                 if im is not None:
@@ -5571,21 +5947,11 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
                 add(line, f"{what}: a quantified `requires` beside the instance is the encoder's refusal (record 0069 item 8)")
         if not instances:
             add(d.line, f"{what}: a getter holds at least one instance (`requires acc(P(x), wildcard)`)")
-        # the body: one line
-        body = [(n, c.strip()) for n, c in _pf_body_text(src, d) if c.strip()]
-        if body and body[-1][1] == "}":
-            body.pop()
-        elif body and body[-1][1].endswith("}"):
-            add(body[-1][0], f"{what}: the closing brace of the body is on a line of its own")
-        if len(body) != 1:
-            add(d.line, f"{what}: the body is the one line `unfolding acc(P(x), wildcard) in <value>`, found {len(body)} lines")
-            continue
-        n, line = body[0]
-        bm = PG_BODY_RE.match(line)
         if bm is None:
-            add(n, f"{what}: the body is `unfolding acc(P(x), wildcard) in <value>` and begins its line")
+            add(body[0][0] if body else d.line, f"{what}: the body is `unfolding acc(P(x), wildcard) in <value>` and begins its line")
             continue
-        pred, x, e = bm.group("pred"), bm.group("x"), bm.group("e")
+        pred, x = bm.group("pred"), bm.group("x")
+        n = body[0][0]
         if (pred, x) not in instances:
             add(n, f"{what}: the body unfolds `{pred}({x})`, which is no instance of the function's `requires` (an unfolding of an instance the function does not hold)")
             continue
@@ -5600,59 +5966,253 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
         for lm in re.finditer(rf"(?<![\w$'.])let\s+({IDENT})\s*==", e):
             if lm.group(1) in params:
                 add(n, f"{what}: a `let` in the value binds `{lm.group(1)}`, a formal of the function (the name would stand for another object than the unfolded one)")
-        if PF_ANY_RE.search(e) or PG_ANY_RE.search(e) or HVA_APP_START_RE.search(e):
-            add(n, f"{what}: the value applies no `pure` function and no getter (a getter applies no getter; an application of a `pure` function is not built under an unfolding)")
-        table = pred_leaf_table(src, predicates[pred])
+        if PF_ANY_RE.search(e) or HVA_APP_START_RE.search(e):
+            add(n, f"{what}: the value applies no `pure` function (an application of a `pure` function is not built under an unfolding)")
+        table = pred_leaf_table(src, predicates[pred], shapes, getters)
         if table is None:
             add(n, f"{what}: the predicate `{pred}` has no body this rule can read the leaves of")
             continue
+        shape = shapes[pred]
+        # the applications of getters: only `g(x->m)` over the nested instance (record 0070 item 8), `g` a getter whose `requires` is exactly one instance of the nested predicate
+        erest = e
+        for am in sorted(PG_ANY_RE.finditer(e), key=lambda m: -m.start()):
+            gname = am.group("name")
+            end = _group_end(e, am.end() - 1)
+            if end < 0:
+                add(n, f"{what}: the application of `{gname}` is not closed")
+                continue
+            arg = e[am.end():end]
+            ginfo = getters.get(gname)
+            if shape.nested is None:
+                add(n, f"{what}: the value applies the getter `{gname}`, but `{pred}`'s body has no nested instance: a getter applies only to the nested instance's argument (record 0070 item 8)")
+            elif ginfo is None:
+                add(n, f"{what}: the value applies `{gname}`, which is no getter of this file")
+            elif ginfo[0] != (shape.nested[0],):
+                add(n, f"{what}: the value applies `{gname}`, whose `requires` is not exactly one instance of the nested instance's predicate `{shape.nested[0]}` (record 0070 item 8)")
+            elif norm_viper(arg) != norm_viper(f"loc(member({x}, {shape.nested[1]}), 0).v_{shape.nested[2]}"):
+                add(n, f"{what}: the value applies `{gname}` to `{_clip_text(arg)}`, not to the nested instance's argument `loc(member({x}, {shape.nested[1]}), 0).v_{shape.nested[2]}` (record 0070 item 8: the nested instance is the smaller one)")
+            else:
+                edges.setdefault(d.name, set()).add(gname)
+                if shape.nullable:
+                    why = _guarded_unit_problem(e, am.start(), end + 1, x, {"Int": "0", "Bool": "false"}.get(ginfo[1], "0"))
+                    if why is not None:
+                        add(n, f"{what}: {why}")
+            erest = erest[:am.start()] + " " * (end + 1 - am.start()) + erest[end + 1:]
         allowed = {_leaf_over(x, leaf): t for leaf, t in table.items()}
-        for fm in re.finditer(r"\.\s*(?P<f>[A-Za-z_$][\w$']*)", e):
+        for fm in re.finditer(r"\.\s*(?P<f>[A-Za-z_$][\w$']*)", erest):
             f = fm.group("f")
             if not f.startswith("v_"):
                 add(n, f"{what}: the value reads `.{f}`: only the value fields `.v_<t>` of the unfolded object's leaves (never a flag, a token or the liveness cell)")
                 continue
-            before = e[:fm.start()]
+            before = erest[:fm.start()]
             rm = re.search(rf"(?<![\w$'.])(?P<recv>loc\(member\((?P<root>{IDENT}), (?P<k>{_NAT})\), 0\)|(?P<root2>{IDENT}))$", before)
             if rm is None:
                 add(n, f"{what}: the value reads `{(before[-30:] + fm.group(0)).strip()}`, which is no leaf `x.v_<t>` or `loc(member(x, k), 0).v_<t>`")
                 continue
             recv = rm.group("recv")
             if f[2:].startswith("ptr_"):
-                add(n, f"{what}: the value reads the pointer leaf `{recv}.{f}`: a pointer leaf read as a value is not built (record 0070: M8)")
+                add(n, f"{what}: the value reads the pointer leaf `{recv}.{f}`: a pointer leaf read as a value is not built (record 0070: M8); a link stands only as the argument of a getter of the nested instance")
                 continue
             if allowed.get(recv) != f[2:]:
                 add(n, f"{what}: the value reads `{recv}.{f}`, which is no leaf of the predicate `{pred}` over the unfolded `{x}` (the leaves are {sorted(allowed.items())})")
+            elif shape.nullable:
+                why = _guarded_unit_problem(erest, rm.start("recv"), fm.end(), x, "false" if f[2:] == "bool" else "0")
+                if why is not None:
+                    add(n, f"{what}: {why}")
         # the definition-check method
         wf = methods.get(d.name + "__wf")
         if wf is None or not wf.has_body:
             continue  # `lint_pf_wf_methods` reports a missing method
         expected: dict[str, list[str]] = {}
+        guarded_by: dict[str, bool] = {}
         for ipred, ix in instances:
             if ipred not in predicates or params.get(ix) != "Ref":
                 continue
-            itable = pred_leaf_table(src, predicates[ipred])
+            itable = pred_leaf_table(src, predicates[ipred], shapes, getters)
             if itable is None:
                 continue
             members = sorted({int(m.group(1)) for leaf in itable if (m := re.fullmatch(rf"loc\(member\(p, ({_NAT})\), 0\)", leaf)) is not None})
             lines = [f"{ix} != null", _view_wf(ix), f"offset_of({ix}) == 0", f"lvloc(block_of({ix})) == loc(block_of({ix}), (-2))", f"len(block_of({ix})) == 1"]
             lines += [f"len(member({ix}, {k})) == 1" for k in members]
             expected[ix] = sorted(norm_viper(c) for c in lines)
+            guarded_by[ix] = shapes[ipred].nullable
         seen: dict[str, int] = {}
         for kw, line, text in clause_texts(src, wf):
             if kw != "requires" or "lvloc(" not in text:
                 continue
-            leaves = and_chain(text)
+            body_text, gix = text, None
+            # a nullable predicate's pure lines are assumed under its guard, `x != null ==> (lines)`, never unconditionally (record 0070 item 8)
+            parts = _split_top(text, "==>")
+            if len(parts) == 2:
+                gix = next((ix for ix, g in guarded_by.items() if g and norm_viper(f"{ix} != null") == norm_viper(_strip_wrap(parts[0]))), None)
+                if gix is not None:
+                    body_text = parts[1]
+            leaves = and_chain(_strip_wrap(body_text))
             got = sorted(norm_viper(c) for c in leaves) if leaves is not None else None
-            hit = next((ix for ix, want in expected.items() if want == got), None)
+            hit = next((ix for ix, want in expected.items() if want == got and (guarded_by.get(ix, False) == (gix == ix))), None)
             if hit is None:
                 add(line, f"`method {wf.name}`: a `requires` that names the liveness cell is the pure lines of a block atom at an instance's argument (non-null, well-formed, offset 0, the "
-                          "liveness tie, the block's length, one length per member of the predicate's body), exactly those, none other (record 0069 item 12)")
+                          "liveness tie, the block's length, one length per member of the predicate's body), exactly those, none other, under `x != null ==>` for a nullable predicate and "
+                          "unconditional for the others (record 0069 item 12, record 0070 item 8)")
             else:
                 seen[hit] = seen.get(hit, 0) + 1
         for ix in expected:
             if seen.get(ix, 0) != 1:
                 add(wf.line, f"`method {wf.name}` assumes the pure lines of the block atom at `{ix}` {seen.get(ix, 0)} times, once for each instance of the getter (record 0069 item 12)")
+        # every other `requires` of the definition check is a range assumption, pinned to what the lowering writes (default deny, the bounds looked up): the result's range (the signature's
+        # `// cerastes:result` tag, an enumeration's range when it has none), an integer parameter's range (the function's own `requires` of it), a pointer parameter's well-formedness (and
+        # the guarded lengths of its pointee), and the range of each scalar leaf's ghost `hv_<i>[_m<k>]_pre` (the leaf's field type; under the predicate's guard when it is nullable)
+        enum_ranges = {rg for pd in predicates.values() for _lf, (t, rg) in pred_leaf_ranges(src, pd).items() if t.startswith("enum_") and rg is not None}
+        tag = PF_RESULT_TAG_RE.search(src.comments[d.line - 1]) if d.line - 1 < len(src.comments) else None
+        res_ranges = {(int(tag.group(1)), int(tag.group(2)))} if tag is not None else enum_ranges
+        param_names = [n_ for n_, _t in pf_signature(src, d)[0]]
+        own_ranges: dict[str, set[tuple[int, int]]] = {}
+        for kw2, _l2, text2 in clauses:
+            if kw2 == "requires":
+                for pn in param_names:
+                    rg = _range_of(text2, pn) if params.get(pn) == "Int" else None
+                    if rg is not None and (rg in VIEW_STANDARD_RANGES or rg in enum_ranges):
+                        own_ranges.setdefault(pn, set()).add(rg)
+        ghost_rows: dict[str, tuple[str | None, tuple[int, int]]] = {}  # ghost -> (the guard's variable or None, its range)
+        ref_rows: dict[str, int] = {}  # the instance formals -> the number of members of their predicate (0: an integer block)
+        for ipred, ix in instances:
+            if ipred not in predicates or params.get(ix) != "Ref":
+                continue
+            ipos = param_names.index(ix)
+            ref_rows[ix] = len({m.group(1) for leaf in pred_leaf_ranges(src, predicates[ipred]) if (m := re.fullmatch(rf"loc\(member\(p, ({_NAT})\), 0\)", leaf)) is not None})
+            for leaf, (t, rg) in pred_leaf_ranges(src, predicates[ipred]).items():
+                if t.startswith("ptr_") or t == "bool":
+                    continue
+                mm = re.fullmatch(rf"loc\(member\(p, ({_NAT})\), 0\)", leaf)
+                name = f"hv_{ipos}_m{mm.group(1)}_pre" if mm is not None else f"hv_{ipos}_pre"
+                want = VIEW_INT_RANGES.get(t) if not t.startswith("enum_") else rg
+                if want is not None:
+                    ghost_rows[name] = (ix if shapes[ipred].nullable else None, want)
+        wg0 = getter_nested_wf(src, decls, d)
+        for kw, line, text in clause_texts(src, wf):
+            if kw != "requires" or "lvloc(" in text or judged_by_hva(line, text) or (wg0 is not None and re.search(rf"(?<![\w$']){re.escape(wg0['ghost'])}(?![\w$'])", text) is not None):
+                continue
+            parts = _split_top(text, "==>")
+            ok = False
+            if len(parts) == 1:
+                ok = (ret == "Int" and _range_of(text, "res") in res_ranges) or \
+                    any(_range_of(text, pn) in own_ranges.get(pn, set()) for pn in param_names if params.get(pn) == "Int") or \
+                    any((_wf_exact(text, ix) if mem == 0 else _pred_ptr_range_problem(ix, text) == (None, mem)) for ix, mem in ref_rows.items()) or \
+                    any(g is None and _range_of(text, gh) == rg for gh, (g, rg) in ghost_rows.items())
+            elif len(parts) == 2:
+                ok = any(g is not None and norm_viper(_strip_wrap(parts[0])) == norm_viper(f"{g} != null") and _range_of(parts[1], gh) == rg for gh, (g, rg) in ghost_rows.items())
+            if not ok:
+                add(line, f"`method {wf.name}`: a `requires` of a getter's definition check is the range of its result (`// cerastes:result lo hi` of the signature line), of an integer parameter (its own "
+                          "`requires`), of a scalar leaf's ghost `hv_<i>_m<k>_pre` (the leaf's type, under `x != null ==>` for a nullable predicate), a pointer parameter's well-formedness, the pure lines of "
+                          "a block atom, or a fact over an application ghost: exactly those (record 0069 item 12, record 0070 item 8)")
+        wg = getter_nested_wf(src, decls, d)
+        if wg is not None:
+            # the range of the nested link's ghost `hv_<i>_m<k>_pre` (the value the body reads for the application's argument): the link's well-formedness and the lengths of its pointee,
+            # assumed under `x != null ==>` of a nullable predicate and never unconditionally (record 0070 item 8); the lines over the application ghost are `hva_fact_problem`'s
+            for kw, line, text in clause_texts(src, wf):
+                if kw != "requires" or judged_by_hva(line, text) or "lvloc(" in text or re.search(rf"(?<![\w$']){re.escape(wg['ghost'])}(?![\w$'])", text) is None:
+                    continue
+                parts = _split_top(text, "==>")
+                if wg["nullable"] and (len(parts) != 2 or norm_viper(_strip_wrap(parts[0])) != norm_viper(f"{wg['x']} != null")):
+                    add(line, f"`method {wf.name}`: the range of the link's ghost `{wg['ghost']}` is assumed under `{wg['x']} != null ==>`, never unconditionally (record 0070 item 8)")
+                    continue
+                if not wg["nullable"] and len(parts) != 1:
+                    add(line, f"`method {wf.name}`: the range of the link's ghost `{wg['ghost']}` is assumed unconditionally (its predicate is not nullable: record 0070 item 8)")
+                    continue
+                why, n = _pred_ptr_range_problem(wg["ghost"], parts[-1])
+                if why is not None or n != wg["members"]:
+                    add(line, f"`method {wf.name}`: the range of the link's ghost `{wg['ghost']}` is its well-formedness and the guarded lengths of the {wg['members']} members of its pointee "
+                              f"(record 0070 item 8): {why or f'{n} lengths'}")
+
+    # the getter application graph has no cycle but self-loops (record 0070 item 8: each application is over the nested instance, which is smaller, and a getter that applies another getter has an
+    # empty `decreases`: two getters applying each other over one self-nested predicate would each be proved by the other)
+    for g in sorted(edges):
+        seen_g: set[str] = set()
+        stack = [(w, [g, w]) for w in sorted(edges[g]) if w != g]
+        while stack:
+            w, path = stack.pop()
+            if w == g:
+                add(next(dd.line for dd in decls if dd.kind == "function" and dd.name == g), f"`function {g}` is on a cycle of getters ({' -> '.join(path)}): the only cycle among getters is a self-application (record 0070 item 8)")
+                break
+            if w in seen_g:
+                continue
+            seen_g.add(w)
+            stack += [(v, path + [v]) for v in sorted(edges.get(w, ())) if v != w]
+
+
+WF_METHOD_GHOST_RE = re.compile(r"^hv_(?:e?[0-9]+|r|g[0-9]+)(?:_[em][0-9]+)*_(?:pre|post)$")
+WF_GHOST_FORMAL_RE = re.compile(r"^hv_(?:e?[0-9]+)(?:_[em][0-9]+)*_pre$")
+
+
+KEYWORD_GLUED_RE = re.compile(r"^\s*(?P<kw>requires|ensures|invariant|decreases|assert|exhale|inhale|assume)(?=[^\w$'\s])")
+
+
+def lint_keyword_spacing(src: Source, add: Callable[[int, str], None]) -> None:
+    """A clause or statement keyword is followed by whitespace (audit BL re-read: `requires(false && ...)` is a clause to `clause_texts` (`\\b`) and no clause to the quantifier and ghost rules
+    (`QUANT_STMT_RE`, `\\s+`), so a rule that leaves a line to the latter never saw it); the encoder always writes a space."""
+    for n, code in enumerate(src.code, start=1):
+        m = KEYWORD_GLUED_RE.match(code)
+        if m is not None:
+            add(n, f"`{m.group('kw')}` is followed by a space or the end of its line, never by `{code[m.end():m.end() + 1]}` (the encoder writes a space; the rules that read a clause and those that read a statement "
+                   "would otherwise disagree about this line)")
+
+
+def lint_wf_formals(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """The formals of the definition check `<f>__wf` of a `pf_` or `pg_` function (audit BL, issue 1): each is a parameter of the function (name and type), `res` of its result type, or a ghost
+    `hv_<i>[_m<k>]_pre` (`hv_e<i>_pre` for an element) of type `Int`, `Bool` or `Ref`, each once; nothing else (an added formal is a name a `requires` could contradict; a missing one adds no
+    assumption).  For a getter the ghosts are
+    looked up: a scalar leaf of its instance's predicate (`Int`, `Bool` for a `bool`) and the nested link (`Ref`), the names `hv_<i>_m<k>_pre` of `lint_getters`."""
+    funcs = {d.name: d for d in decls if d.kind == "function" and PFG_NAME_RE.match(d.name)}
+    methods = {d.name: d for d in decls if d.kind == "method"}
+    predicates = {d.name: d for d in decls if d.kind == "predicate"}
+    for d in decls:
+        if d.kind != "method" or not d.name.endswith("__wf"):
+            continue
+        if d.name[:-4] in methods:
+            # the definition check of an ordinary method: each formal is a formal or result of the method (name and type) or a ghost `hv_...` (the value read by a load, the element, the global, the result)
+            base = methods[d.name[:-4]]
+            known = set()
+            for part in [*method_formals(src, base), *(f"{n}: {t}" for n, t in method_results(src, base))]:
+                m = re.match(rf"^\s*({IDENT})\s*:\s*(.+?)\s*$", part)
+                if m is not None:
+                    known.add((m.group(1), m.group(2)))
+            for part in method_formals(src, d):
+                m = re.match(rf"^\s*({IDENT})\s*:\s*([A-Za-z]+)\s*$", part)
+                if m is None or ((m.group(1), m.group(2)) not in known and (WF_METHOD_GHOST_RE.match(m.group(1)) is None or m.group(2) not in ("Int", "Bool", "Ref"))):
+                    add(d.line, f"`method {d.name}`: the formal `{part.strip()}` is no formal or result of `{base.name}` and no ghost `hv_...` (an added formal is a name a `requires` could contradict: audit BL)")
+            continue
+        if d.name[:-4] not in funcs:
+            continue
+        f = funcs[d.name[:-4]]
+        params, ret = pf_signature(src, f)
+        formals = []
+        for part in method_formals(src, d):
+            m = re.match(rf"^\s*({IDENT})\s*:\s*([A-Za-z]+)\s*$", part)
+            formals.append((m.group(1), m.group(2)) if m is not None else (part.strip(), ""))
+        what = f"`method {d.name}`"
+        known = set(params) | {("res", ret)}
+        possible: set[tuple[str, str]] | None = None
+        if PG_NAME_RE.match(f.name):
+            possible = set()
+            names = [n for n, _t in params]
+            for ipred, ix in getter_instances(src, f):
+                if ipred in predicates and ix in names:
+                    for leaf, (t, _rg) in pred_leaf_ranges(src, predicates[ipred]).items():
+                        if not t.startswith("ptr_"):
+                            mm = re.fullmatch(rf"loc\(member\(p, ({_NAT})\), 0\)", leaf)
+                            possible.add((f"hv_{names.index(ix)}_m{mm.group(1)}_pre" if mm is not None else f"hv_{names.index(ix)}_pre", "Bool" if t == "bool" else "Int"))
+            wg = getter_nested_wf(src, decls, f)
+            if wg is not None:
+                possible.add((wg["ghost"], "Ref"))
+        seen: set[str] = set()
+        for name, typ in formals:
+            if (name, typ) in known and name not in seen:
+                seen.add(name)
+                continue
+            if name in seen or WF_GHOST_FORMAL_RE.match(name) is None or typ not in ("Int", "Bool", "Ref") or (possible is not None and (name, typ) not in possible):
+                add(d.line, f"{what}: the formal `{name}: {typ}` is no ghost of the definition check of `{f.name}`" +
+                    (" (the ghosts of a getter are `hv_<i>_m<k>_pre` of the scalar leaves and the nested link of its predicate, each with its type)" if possible is not None else " (`hv_<i>[_m<k>]_pre` of type `Int`, `Bool` or `Ref`)"))
+            seen.add(name)
 
 
 def pg_wildcard_rows(src: Source, decls: list[Decl]) -> frozenset[int]:
@@ -5724,6 +6284,8 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
             owner_of[n] = d
     contract_guards: dict[str, list[str]] = {}
     for lineno, code in enumerate(src.code, start=1):
+        if fold_value_row(code) is not None:
+            continue  # the value-clause row of a `fold`: `lint_predicates` reads every such line (record 0070 item 6)
         for m in PG_ANY_RE.finditer(code):
             name = m.group("name")
             if code[:m.start()].rstrip().endswith(("function", "method")):
@@ -5733,6 +6295,10 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
             if PG_NAME_RE.match(name) is None or name not in funcs:
                 add(lineno, f"{where}: the callee is a `pg_<name>__<id>` function of this file")
                 continue
+            if owner is not None and owner.kind == "predicate":
+                continue  # the value clause of a predicate's body: `pred_body_problem` reads it (only `g(p->m)` of the nested instance, record 0070 item 1)
+            if owner is not None and owner.kind == "function" and PG_NAME_RE.match(owner.name) is not None and owner.has_body and lineno >= owner.body_line:
+                continue  # an application in a getter's own body: `lint_getters` reads each one (only `g(x->m)` over the nested instance, record 0070 item 8)
             if owner is None or owner.kind != "method":
                 add(lineno, f"{where}: stands in a method's clause or `assert`, not in a function (a getter applies no getter)")
                 continue
@@ -10395,6 +10961,7 @@ class WfContext:
     method: str = ""  # the `__wf` method's own name without `__wf`: ghost functions are named `hvq_<method>__<formal>_<state>`
     pfs: dict[str, PfInfo] = dataclasses.field(default_factory=dict)  # the `pf_` functions of the file (decision 0062 item 12)
     offset_atoms: list[RangeAtom] = dataclasses.field(default_factory=list)  # the range atoms of the method at an offset (record 0065 item 8): read ONLY by the two keep-fact rules
+    wf_getter: dict | None = None  # the `__wf` method of a getter over a predicate that nests an instance: `getter_nested_wf` (record 0070 item 8), read ONLY by the value-clause assumption
 
     @property
     def names(self) -> frozenset[str]:
@@ -11148,7 +11715,8 @@ def classify_quantified_lines(src: Source, decls: list[Decl]) -> QuantifiedLines
             # the definition check of a `pf_` function (decision 0062 item 9) reads its atoms from the function's own `requires` lines
             base = next((b for b in decls if b.name == d.name[:-len("__wf")] and (b.kind == "method" or PF_NAME_RE.match(b.name))), None)
             ctx = WfContext(ghost_types, frozenset(_formal_names(src, d)), method_atoms(src, base) if base is not None else [], d.name[:-len("__wf")], pfs,
-                            method_offset_atoms(src, base) if base is not None else [])
+                            method_offset_atoms(src, base) if base is not None else [],
+                            getter_nested_wf(src, decls, next((b for b in decls if b.kind == "function" and b.name == d.name[:-len("__wf")] and PG_NAME_RE.match(b.name)), None)))
         for lineno in range(d.line, d.end_line + 1):
             if lineno in domain_lines:
                 continue
@@ -12609,6 +13177,8 @@ def lint_inert_functions(src: Source, decls: list[Decl], add: Callable[[int, str
                 if name == d.name and code[:m.start()].rstrip().endswith("function"):
                     continue
                 if name in functions and not prelude_function_name(name):
+                    if PG_NAME_RE.match(d.name) and PG_NAME_RE.match(name):
+                        continue  # a getter applies a getter over the nested instance (record 0070 item 8): `lint_getters` reads it
                     add(n, f"`function {d.name}` is neither a prelude function nor `pf_<name>__<id>`, so it applies only prelude functions: "
                            f"it applies `{name}` (decision 0062 item 12)")
 
@@ -13000,12 +13570,53 @@ def _callee_quantifier(qtext: str, info: PfInfo, args_raw: list[str], ctx: WfCon
     return norm_viper(_substitute(text, {pname: f"({a})" for pname, a in amap.items()}))
 
 
+def getter_nested_wf(src: Source, decls: list[Decl], getter: Decl | None) -> dict | None:
+    """What the `__wf` method of the getter `getter` assumes about the link of its unfolded predicate's nested instance (record 0070 item 8), all looked up: for a getter whose body unfolds `P(x)` with
+    `P` nesting an instance `Q(x->m)` (member `k`, field type `t`), the ghost `hv_<i>_m<k>_pre` (`i` the index of `x` among the getter's parameters), whether `P` is nullable, the number of members
+    of `Q`'s block atom and `P`'s value clauses; None for any other getter."""
+    if getter is None:
+        return None
+    shapes = predicate_shapes(src, decls)
+    body = [(n, c.strip()) for n, c in _pf_body_text(src, getter) if c.strip()] if getter.has_body else []
+    bm = PG_BODY_RE.match(body[0][1]) if body else None
+    if bm is None or bm.group("pred") not in shapes:
+        return None
+    sh = shapes[bm.group("pred")]
+    names = [n for n, _t in pf_signature(src, getter)[0]]
+    if sh.nested is None or bm.group("x") not in names or sh.nested[0] not in shapes:
+        return None
+    q, k, _t = sh.nested
+    return {"getter": getter.name, "x": bm.group("x"), "ghost": f"hv_{names.index(bm.group('x'))}_m{k}_pre", "nullable": sh.nullable, "members": shapes[q].members, "clauses": sh.clauses}
+
+
+def getter_wf_value_line(text: str, wg: dict) -> bool:
+    """Whether the `requires` text is one of the value clauses of the getter's unfolded predicate over the ghost of its nested link: `[x != null ==> ](e1 op e2)` (the guard exactly when the predicate is
+    nullable), each application `hva_<getter>__<g>_pre(<ghost>)` of an application ghost of `g` (the callee of the clause) at the ghost, each constant the clause's."""
+    parts = _split_top(text.strip(), "==>")
+    if len(parts) != (2 if wg["nullable"] else 1) or (wg["nullable"] and norm_viper(_strip_wrap(parts[0])) != norm_viper(f"{wg['x']} != null")):
+        return False
+    cl = parse_value_clause(_strip_wrap(parts[-1]), r"hva_[\w$']+")
+    if cl is None:
+        return False
+
+    def shape(o: tuple[str, ...]) -> tuple[str, ...] | None:
+        if o[0] == "int":
+            return o
+        m = re.fullmatch(rf"hva_{re.escape(wg['getter'])}__(?P<g>{PG_NAME})_pre", o[1])
+        return ("app", m.group("g")) if m is not None and o[2] == wg["ghost"] else None
+
+    lhs, rhs = shape(cl[0]), shape(cl[2])
+    return lhs is not None and rhs is not None and (lhs, cl[1], rhs) in wg["clauses"]
+
+
 def hva_fact_problem(rest: str, ctx: WfContext) -> str | None:
     """Why the `requires` of an `f__wf` method that holds an application ghost `hva_<method>__<callee>_<pre|post>` is none of decision 0062 item 8's
     facts, or None: (i) the type range of an application (an integer type's bounds, unguarded); (ii) the callee's `ensures` at the arguments, under
     exactly the callee's `requires` that read no memory at those arguments (no guard when it has none); (iii) the keep fact
     `G ==> post(args) == pre(args)` under the guards of a `reads_range` atom of the method and its `ensures` partner and the interval inclusion."""
     text = rest.strip()
+    if ctx.wf_getter is not None and getter_wf_value_line(text, ctx.wf_getter):
+        return None  # the value clauses of the unfolded predicate, assumed under its guard (record 0070 item 8)
     parts = _split_top(text, "==>")
     if len(parts) > 2:
         return "a fact has at most one guard `G ==> `"
@@ -13233,7 +13844,7 @@ def lint_pf_rows(src: Source, decls: list[Decl], by_line: dict[int, list[MapEntr
                     if e.category != "termination":
                         problem(e, f"the entry of a `decreases` measure is `termination`, found `{e.category}`")
         for n, code in _pf_body_text(src, d):
-            own = [m for m in PF_APP_RE.finditer(code) if m.group("name") == d.name]
+            own = [m for m in PFG_APP_RE.finditer(code) if m.group("name") == d.name]
             starts = bool(own) and not code[:own[0].start()].replace("(", "").strip()
             for e in by_line.get(n, []):
                 if not (starts and e.error_id == "termination.failed" and e.category == "termination"):
@@ -14041,6 +14652,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_pf_applications(src, decls, add)
     lint_pg_applications(src, decls, add)
     lint_getters(src, decls, add)
+    lint_wf_formals(src, decls, add)
+    lint_keyword_spacing(src, add)
     lint_inert_functions(src, decls, add)
     lint_prelude_decreases(src, decls, add)
     lint_prelude_closure(src, decls, add)
@@ -14081,6 +14694,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     entries_for_predicates = parse_map(map_text, "")[0] if map_text is not None else None
     predicate_lines = lint_predicates(src, decls, entries_for_predicates, add)
     forperm_lines = lint_heap_token(src, decls, add, loop_rows, predicate_lines)
+    lint_leak_row_placement(src, decls, add, loop_rows, entries_for_predicates)
     view_lines: set[int] = set()
     lint_views(src, decls, add, has_globals, global_facts, view_lines)
     lint_marked_kept_rows(src, decls, add)

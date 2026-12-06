@@ -937,17 +937,17 @@ include::example$annotations/predicate_cell_wrong_value.c[tag=source]
 Each of these is rejected, at the predicate or where the form is written, with a message that names when
 it is planned:
 
-* a predicate whose body is more than `cerastes_owns_block(p)`, the null test `p == NULL || (...)` and
-  one instance of a predicate over a link (xref:memory.adoc#predicates[a list]): a comparison of a
-  getter's value with a constant (M4.5f2, recursive predicates); a value parameter or a second
-  parameter (M4.5f3); any other condition or value, a second instance, a read of memory, or `owns`,
-  `reads`, `live` and ranges (later);
+* a predicate whose body is more than `cerastes_owns_block(p)`, the null test `p == NULL || (...)`, one
+  instance of a predicate over a link (xref:memory.adoc#predicates[a list]) and comparisons of a
+  getter's value over that link with constants (xref:error-messages.adoc#_fold[`fold`]): a value
+  parameter or a second parameter (M4.5f3); any other condition or value, a second instance, a read of
+  memory, or `owns`, `reads`, `live` and ranges (later);
 * an instance, a getter's call or `cerastes_old_value` in a loop invariant, a `fold` or an `unfold` in
-  a function with a loop, a getter's call in a `decreases` or in another getter, and a getter over a
-  predicate with the null test or a nested instance (M4.5f2); `cerastes_unfolding` over a predicate
-  with the null test or a nested instance, a read of a pointer member as a value, an `unfold` of `NULL`
-  itself (write a variable), a getter's call in a `check` or in a pure function that is not a getter,
-  and an ownership annotation beside an instance in one contract (later);
+  a function with a loop, and a getter's call in a `decreases` (M4.5f2); `cerastes_unfolding` over a
+  predicate with the null test or a nested instance, a read of a pointer member as a value, a getter
+  that calls another getter anywhere but on the nested instance, an `unfold` of `NULL` itself (write a
+  variable), a getter's call in a `check` or in a pure function that is not a getter, and an ownership
+  annotation beside an instance in one contract (later);
 * an instance in the contract of a function without a body, under `!`, `||`, `?:` or a condition, a
   fraction of one, and `cerastes_unfolding` anywhere but a getter's body and a contract (later).
 

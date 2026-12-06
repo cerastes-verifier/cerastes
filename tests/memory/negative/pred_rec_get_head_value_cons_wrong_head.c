@@ -1,0 +1,84 @@
+// expect: error postcondition @ L54
+// mode: c23, c++20
+// twin: tests/memory/pred_rec_get_head_value.c
+// Pins: 0070 item 8: `nodes_cons` claims the head of the new list is 0 whatever `value` is (no `main`: its check would follow from the false claim)
+// Pre-registered from record 0070 item 8, before any run; one error: `postcondition` at the `return` of `nodes_cons`
+#include <cerastes.h>
+#include <limits.h>
+#include <stdlib.h>
+
+struct node {
+  struct node *next;
+  int value;
+};
+
+CERASTES_PREDICATE bool nodes(struct node *n);
+
+CERASTES_PURE int nodes_count(struct node *n)
+    CERASTES_REQUIRES(nodes(n))
+    CERASTES_ENSURES(r, 0 <= r && r <= INT_MAX)
+    CERASTES_DECREASES(nodes(n))
+{
+  return cerastes_unfolding(nodes(n), n == NULL ? 0 : 1 + nodes_count(n->next));
+}
+
+CERASTES_PREDICATE bool nodes(struct node *n)
+{
+  return n == NULL || (cerastes_owns_block(n) && nodes(n->next) && nodes_count(n->next) < INT_MAX);
+}
+
+CERASTES_PURE int nodes_head(struct node *n)
+    CERASTES_REQUIRES(nodes(n))
+{
+  return cerastes_unfolding(nodes(n), n == NULL ? 0 : n->value);
+}
+
+struct node *nodes_nil(void)
+    CERASTES_ENSURES(r, nodes(r) && nodes_count(r) == 0)
+{
+  CERASTES_FOLD(nodes(NULL));
+  return NULL;
+}
+
+struct node *nodes_cons(struct node *rest, int value)
+    CERASTES_REQUIRES(nodes(rest) && nodes_count(rest) < INT_MAX)
+    CERASTES_ENSURES(r, nodes(r) && nodes_count(r) == cerastes_old_value(nodes_count(rest)) + 1 && nodes_head(r) == 0)
+{
+  struct node *n = (struct node *)malloc(sizeof(struct node));
+  if (n == NULL) {
+    abort();
+  }
+  n->next = rest;
+  n->value = value;
+  CERASTES_FOLD(nodes(n));
+  return n;  // <- here
+}
+
+struct node *nodes_pop(struct node *n)
+    CERASTES_REQUIRES(nodes(n) && 0 < nodes_count(n))
+    CERASTES_ENSURES(r, nodes(r) && nodes_count(r) == cerastes_old_value(nodes_count(n)) - 1)
+{
+  CERASTES_UNFOLD(nodes(n));
+  struct node *next = n->next;
+  free(n);
+  return next;
+}
+
+void nodes_dispose_empty(struct node *n)
+    CERASTES_REQUIRES(nodes(n) && nodes_count(n) == 0)
+{
+  CERASTES_UNFOLD(nodes(n));
+  if (n != NULL) {
+    abort();
+  }
+}
+
+int nodes_peek(struct node *n)
+    CERASTES_REQUIRES(nodes(n) && 0 < nodes_count(n))
+    CERASTES_ENSURES(r, nodes(n) && nodes_count(n) == cerastes_old_value(nodes_count(n)) && nodes_head(n) == cerastes_old_value(nodes_head(n)) && r == nodes_head(n))
+{
+  CERASTES_UNFOLD(nodes(n));
+  int v = n->value;
+  CERASTES_FOLD(nodes(n));
+  return v;
+}

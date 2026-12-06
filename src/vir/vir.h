@@ -980,8 +980,7 @@ struct Param
 
 // Record 0070 items 1 to 3 (M4.5f2): the body of a read predicate as data (never derived from the parameter's type: trap 1).  The body's block atom stays the predicate's
 // one `requires_` clause (record 0069 item 2); this holds the rest: the guard, the nested instance and the value clauses.  `plain()` is 0069's shape.  The invariants (check.cpp
-// `predicate_rules` states and checks each) are in build/m4.5f2/s1/vir-predicate-body.md; Part A1 builds none of the other shapes (check.cpp refuses them, and every lowering site
-// that a not-yet-built body would reach is an internal error naming the step that builds it).
+// `predicate_rules` states and checks each) are in build/m4.5f2/s1/vir-predicate-body.md.
 struct PredicateBody
 {
     // set by the reader (the encoder's step 2) once the body has been read: an unfilled `pbody` reads as 0069's shape, so a predicate whose data was never filled would silently be taken for
@@ -1001,8 +1000,8 @@ struct PredicateBody
         std::string text;        // its spelling (`nodes(n->next)`) for the rows of a `fold`
     };
     Nested nested;
-    // the value clauses, in source order (item 1; Part B: EMPTY in Part A): `lhs op rhs`, each operand an integer constant or an `Apply` of a getter of `nested.callee` to the link read
-    // `Deref(MemberAddr(Formal 0, nested.member))`, C's conversions already applied
+    // the value clauses, in source order (item 1): `lhs op rhs`, each operand an integer constant or an `Apply` of a getter of `nested.callee` to the link read
+    // `Deref(MemberAddr(Formal 0, nested.member))`, C's conversions (widening only) already applied; `check.cpp` `value_clause_rules` states each rule
     struct ValueClause
     {
         BinaryOp op {BinaryOp::Lt};
@@ -1336,6 +1335,15 @@ Type predicate_block_pointer(const Function& f);
 // The read predicates of `p` that lie on a cycle of the predicate graph (an edge from each predicate to its `pbody.nested.callee`) that is not a self-loop, in `Program::functions()` order
 // (record 0070 item 1: no cycle but a self-loop; each member is refused at its own definition).
 std::vector<const Function*> predicate_cycle_members(const Program& p);
+
+// Record 0070 item 8 (M4.5f2 Part B): the nested form of a getter's value.  `inst` is the instance an `unfolding` opens (a getter's `requires` instance over a parameter `p`).
+// `is_nested_link_read(x, inst)`: `x` is exactly `Deref(MemberAddr(p, m))` for the link `m` of the predicate's nested instance (the read of `p->m`, no conversion around it).
+// `is_nested_application(app, inst)`: `app` is an `Apply` of a getter whose `requires` is exactly one instance (`is_single_instance_getter`), of the predicate that `inst`'s predicate nests, and whose argument for
+// that instance is the link read of `inst`: the application of a getter to the nested instance, the only application a getter's value may hold (and a predicate's value clause).
+bool is_nested_link_read(const Expr& x, const Expr& inst);
+// A getter that a nested application or a value clause may apply (record 0070 items 1 and 8): one parameter, and a `requires` that is exactly one instance over it (no other conjunct, no other clause).
+bool is_single_instance_getter(const Function& g);
+bool is_nested_application(const Expr& app, const Expr& inst);
 // Record 0065 item 10 (question 543, audit round C-e finding S1): the application of a `pure` function `g` to `args` that the checker refuses and the lowering backstops with the same test.  It is an
 // argument that is a pointer-typed element address (an `ElemAddr`: `p + c`, `&p[c]`, `a + c`, `&a[c]`, a matrix row's decay) when a `cerastes_forall` occurs anywhere in a `requires` or an `ensures`
 // of `g` AND either (i) the argument is for a parameter that an atom (a `requires` atom whose base is the formal) or a quantified clause of `g` (a pointer formal among the trailing arguments of a

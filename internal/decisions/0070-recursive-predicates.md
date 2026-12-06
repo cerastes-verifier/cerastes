@@ -216,7 +216,7 @@ stops the session and asks the owner.
 | P88 (d) measures | `CERASTES_DECREASES(nodes(n))` on a getter, `CERASTES_DECREASES(nodes_count(n))` on a loop and on a function: no diagnostic from EDG or the annotation checks (a control draws `spec_call_in_code` in the same run); the encoder refuses each today | Expected | 8, 12 |
 | P88 (e) invariants | an instance is a top-level `eok_land` conjunct of `CERASTES_INVARIANT`; `cerastes_old_value(stack_count(s))` has the `ensures`'s tree (`indirect(cast(call old_value_(call stack_count(var s))))`, the argument a `var` where a contract has a `param`); the encoder refuses both today | Expected | 9, 10 |
 | P88 (f) native builds | `port.md` whole, `-Wall -Wextra -Werror -U__CERASTES__`, clang 21.1.8 and GCC 16.0.1, C and C++20: clean. A parameter named like its predicate is EDG error #109 in C **and C++** (also in the predicate's own body): the ports rename it. `(void)head;` is no use for EDG's #550-D in C++20 (C23 silent): `stack_is_empty` and `stack.c`'s `stack_dispose` need a real read of `head` | Expected; the ports' `head` read is Parts C's and E's | Context |
-| S57 (a) `stack.c` | `s57_a_stack.vpr` verified (10.0 s, 586 lines, no warning); twins one error each at the row: a pop of a possibly empty stack (`null-dereference`), a push without the bound (the `fold` row), a missing `fold nodes` (the nested held row of `fold stack`), a use of `n` after it is folded away, a kept null `nodes` (`leak`), a wrong count (`check`). The plan's literal twins "without the bound" and "without `0 < count`" report a second, genuine error in `f__wf` (the contract's `old + 1` and `old - 1` need the matching `requires` conjunct: no fact (ii) for getters) | Expected; both forms of those twins are filed | 4, 6, 8 |
+| S57 (a) `stack.c` | `s57_a_stack.vpr` verified (10.0 s, 586 lines, no warning); twins one error each at the row: a pop of a possibly empty stack (`null-dereference`), a push without the bound (the `fold` row), a missing `fold nodes` (the nested held row of `fold stack`), a use of `n` after it is folded away, a kept null `nodes` (`leak`), a wrong count (`check`). The plan's literal twins "without the bound" and "without `0 < count`" report a second error in `f__wf`: the contract's `old + 1` may overflow (genuine), while `old - 1` is reported because the definition check does not use the getter's `ensures` (no fact (ii) for getters: a listed false alarm; audit C, 3) | Expected; both forms of those twins are filed | 4, 6, 8 |
 | S57 (b) termination | no `import`; `decreases P_nodes(p)` on the recursive getter and the empty `decreases` of `pg_stack_count` verify; a getter applied to `p` itself fails `termination` at the application | Expected | 8 |
 | S57 (c) facts in a method | `count(h) > 0 ==> h != null` before any `unfold`, and `count(h) == 1 + count(next)` after `unfold` with the value read before it, both proved; an application over an instance is not available after its `unfold` (S57 finding 2) | Expected | 8 |
 | S57 (d) `popn.c`'s loops | in the emitted style (every line `loop()` writes, the invariant's and the measure's obligation lines included), `port.md`'s `popn` as written (the getters' `ensures 0 <= r`) fails on entry at the obligation line of `cerastes_old_value(stack_count(s)) - i` (**D1**: a method knows a getter's value only through its `ensures`, 0062 item 6); with the getters stating `0 <= r && r <= INT_MAX` (proved by Silicon from the value clause) `s57_d_popn.vpr` verifies (9.9 s): holders, the unit in the invariant, `old(pg)`, the measures, both back-edge leak rows, `free(s)` after the loop; six twins one error each at the row. **D2:** a getter application as a measure needs the getter's `0 <= r` (without it `termination` at the `decreases` or the recursive call) | Expected, with D1 and D2 | 10, 12 |
@@ -271,6 +271,43 @@ stops the session and asks the owner.
 - **Mutation** (`viper_mutate.py`, record 0067 item 16) over Part A's twins: the rows a twin can isolate are killed;
   the survivors are a held instance's non-null and liveness rows (implied by the held row), guards that a twin's
   non-null argument makes `true`, and rows after a path's first failing row (`internal/pending/m4.5f2/s1/partA-mutate-owed.md`).
+
+## As built (session 1 continued: Part B, items 1's value clauses, 6's `fold` row, 8 and 14)
+
+- **Session.** Part B ran in session 1 after Commit 1 (the plan had it in session 2), with a new baseline at Commit 1.
+- **Value clauses** (item 1): the reader's step 3 runs after every shape and the graph check; each clause is encoded as
+  a contract's comparison and read back positively: a comparison whose operands are integer constants (an
+  enumerator is refused: audit B, 1) or `g(p->m)` applications of a getter whose `requires` is exactly one instance of
+  the nested predicate, with at least one application; a conversion that cannot fail is allowed, one with an
+  obligation is refused (so `u < -1` on an `unsigned` getter, which item 1's text expected to compare with the
+  converted constant, is refused: M8). A clause names its constants by value in messages (`INT_MAX` reads
+  `2147483647`). A clause over a refused getter refuses its predicate too (two reports: the getter's and the
+  predicate's). The checker requires the same: one parameter, a `requires` of exactly that one instance.
+- **Getters** (item 8): a getter over a nullable or nesting predicate is read; its value may test the instance pointer
+  only as `p == NULL`/`p != NULL`, read the object, or apply a getter on the nested instance; the measure is written
+  (`CERASTES_DECREASES(P(p))`) or implied, and becomes the Viper `decreases P(p)` exactly when the getter applies
+  itself, an empty `decreases` otherwise (the checker and the lint refuse its absence: without the line Silicon checks
+  nothing); the getter's `ensures` is a conjunction of comparisons of `r` and integer constants. Inside the getter the
+  application's guard is the body's (`unfolded_guard`), never the contract's; `pg_…__wf` assumes the block's pure
+  lines, the leaves' ranges and the value clauses under `p != null ==>` for a nullable predicate, and writes a
+  `null-dereference` row for a read or an application where `p` may be null. A getter keeps no keep fact: a contract
+  that needs a getter's value unchanged across a call says so (`nodes_head(n) == cerastes_old_value(nodes_head(n))`).
+- **A getter whose `ensures` fails** has no definitional axiom in Silicon, so every caller that needs its value fails
+  too (genuine errors); the twins of an unproved `ensures` hold only the getter.
+- **Silicon's warning** "Could not resolve expression … during the axiomatisation of function `pg_…`" appears for a
+  getter whose body has a branch no instance reaches (a clause that contradicts the getter's `ensures`, two
+  contradictory clauses, an inverted guard: audit B, 3); both readers accept it for `pf_` only (record 0062 item 11),
+  so such a program is exit 3, never "verified" (a listed limit; S57 (g) found the warning on no correct fixture, so
+  Part W did not run). A predicate whose recursion has no guard is uninhabited: a getter over it may promise anything,
+  and a function requiring its instance verifies vacuously, but no caller can ever hold the instance.
+- **The category `fold`** (item 14): the driver keeps no list of categories (the map's column passes through); the
+  category is in the lowering, `DRIVER_CATEGORIES` and the pinned set, `tests/README.md`, record 0011 (item 10's
+  table and its dated note), `internal/encoding.md` and the pages; the count is now twenty-two.
+- **A pin of this row's own** (`pred_rec_reject_getter_over_nested.c`, written in Commit 1 to pin getters that Part B
+  builds) had its two lifted cases retired in place in Commit 2: the owner's answer to question Q-B1.
+- **Listed limits** (fail closed): the lint refuses the guard a getter with an extra `requires` conjunct or a value
+  parameter gets (`(p != null) && (p == p)`; no test has the form; `check.sh` only); `cerastes_old_value` in a
+  predicate body is refused as `spec_call_in_code`.
 
 ## Consequences
 

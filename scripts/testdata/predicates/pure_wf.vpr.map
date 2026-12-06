@@ -1,0 +1,34 @@
+30	not.wellformed	internal	tests/memory/pure_reads_cell.c	8	19	internal check: well-formedness of the contract of `get`
+31	not.wellformed	internal	tests/memory/pure_reads_cell.c	8	19	internal check: well-formedness of the contract of `get`
+32	not.wellformed	internal	tests/memory/pure_reads_cell.c	8	19	internal check: well-formedness of the contract of `get`
+33	not.wellformed	internal	tests/memory/pure_reads_cell.c	8	19	internal check: well-formedness of the contract of `get`
+34	not.wellformed	internal	tests/memory/pure_reads_cell.c	8	19	internal check: well-formedness of the contract of `get`
+35	not.wellformed	internal	tests/memory/pure_reads_cell.c	8	19	internal check: well-formedness of the contract of `get`
+43	not.wellformed	internal	tests/memory/pure_reads_cell.c	16	7	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+43	postcondition.violated	internal	tests/memory/pure_reads_cell.c	16	7	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+44	not.wellformed	internal	tests/memory/pure_reads_cell.c	16	7	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+44	postcondition.violated	internal	tests/memory/pure_reads_cell.c	16	7	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+49	not.wellformed	internal	tests/memory/pure_reads_cell.c	14	5	internal check: well-formedness of the contract of `use`
+49	postcondition.violated	internal	tests/memory/pure_reads_cell.c	14	5	internal check: Silicon's own check of the postcondition of `use`
+55	call.precondition	internal	tests/memory/pure_reads_cell.c	16	7	internal check: Silicon's own check of the allocation of `x`
+56	assert.failed	permission	tests/memory/pure_reads_cell.c	16	9	writes `x` without owning it: a callee may have kept its object
+60	assert.failed	internal	tests/memory/pure_reads_cell.c	18	21	internal check: an argument of the application of `get` is a value of its parameter's type
+61	assert.failed	precondition	tests/memory/pure_reads_cell.c	18	21	this `check` calls `get`, whose `requires` may not hold: `*q` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/pure_reads_cell.c:9:this is the `reads` of `get`
+62	assert.failed	precondition	tests/memory/pure_reads_cell.c	18	21	this `check` calls `get`, whose `requires` may not hold: `*q` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/pure_reads_cell.c:9:this is the `reads` of `get`
+63	assert.failed	precondition	tests/memory/pure_reads_cell.c	18	21	this `check` calls `get`, whose `requires` may not hold: `*q` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/pure_reads_cell.c:9:this is the `reads` of `get`
+64	assert.failed	null-dereference	tests/memory/pure_reads_cell.c	18	21	in `get(q)`: reads through `q`, which may be null
+66	assert.failed	lifetime	tests/memory/pure_reads_cell.c	18	21	in `get(q)`: uses `q` after the object it points to may have ended
+67	assert.failed[insufficient.permission]	permission	tests/memory/pure_reads_cell.c	18	21	in `get(q)`: reads `q` without owning it: the object it points to may have ended
+68	assert.failed[insufficient.permission]	permission	tests/memory/pure_reads_cell.c	18	21	in `get(q)`: reads `q` without owning it: the object it points to may have ended
+69	assert.failed	uninitialized	tests/memory/pure_reads_cell.c	18	21	in `get(q)`: reads an element of `q` before it is given a value
+70	assert.failed	internal	tests/memory/pure_reads_cell.c	18	21	internal check: the elements an application reads are values of their type
+71	assert.failed	check	tests/memory/pure_reads_cell.c	18	30	this `check` may not hold
+72	assert.failed	null-dereference	tests/memory/pure_reads_cell.c	19	10	dereferences `q`, which may be null
+73	assert.failed	permission	tests/memory/pure_reads_cell.c	19	10	reads `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
+74	assert.failed	uninitialized	tests/memory/pure_reads_cell.c	19	10	`*q` may be read here before it is given a value
+76	assert.failed	lifetime	tests/memory/pure_reads_cell.c	19	3	the address of `x` may still be in use when its lifetime ends
+79	assert.failed	lifetime	tests/memory/pure_reads_cell.c	20	1	the address of `x` may still be in use when its lifetime ends
+81	assert.failed	missing-return	tests/memory/pure_reads_cell.c	20	1	control may reach the end of `use` without returning a value
+87	not.wellformed	internal	tests/memory/pure_reads_cell.c	8	19	internal check: well-formedness of the contract of `get (well-formedness)`
+88	not.wellformed	internal	tests/memory/pure_reads_cell.c	8	19	internal check: well-formedness of the contract of `get (well-formedness)`
+89	not.wellformed	internal	tests/memory/pure_reads_cell.c	8	19	internal check: well-formedness of the contract of `get (well-formedness)`

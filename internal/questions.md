@@ -1420,3 +1420,22 @@ No question went to the owner. Each point below is fail closed; record 0070 stat
   `cerastes_live`); `pred_rec_box_link_unset` and `pred_rec_push_link_unset` gained a second line (`permission` and
   `uninitialized` at the `fold`); `pred_rec_reject_guard_global` `predicate` @ L16 → `unsupported_expression` @ L18;
   `pred_rec_leak_second_null_fold` L33 → L34 and `_result` L48 → L49 (a leak is reported at the closing brace).
+- **Q-B1, answered by the owner during session 1 (2026-12-06): "Retire in place (Recommended)".** The session's own
+  interim pin `tests/memory/negative/pred_rec_reject_getter_over_nested.c`, written in Commit 1 after audit A, pinned
+  a getter over a nullable predicate (L34) and over a predicate that nests an instance (L40) as refused, naming Part
+  B; Part B (record 0070 item 8) builds both, so Commit 2 turns those two cases into comment lines of the same count
+  (no other line moves; L53 and L58 keep their expectations). The plan's Flips did not list the file (invariant 1).
+  Fail closed either way. Lesson: a pin for a form a later part of the same row builds is not written (the plan's
+  rule for value clauses), or it is listed as a Flip when written.
+- **Correction (audit C, session 1):** of the two second errors of S57's twins above, only `old + 1`'s is genuine;
+  `old - 1`'s is the listed false alarm of a getter without fact (ii) (record 0070's facts row S57 (a)).
+- **Settled by the orchestrator in Part B and Part C** (record 0070 silent or the audits' findings; each fail closed;
+  for the owner's review): an enumerator as a value clause's constant is refused (M8: no consumer; C read it as an
+  `int`, C++ refused it in the checker); a clause constant compared through a conversion with an obligation (`u < -1`
+  on an `unsigned` getter) is refused (M8); Silicon's axiomatisation warning on a `pg_` function stays exit 3 (S57 (g)
+  found it on no correct fixture, so Part W did not run; audit B, 3); the lint's Part B fix keeps the owner's "H'"
+  (question 273): a rule that would have refused top-level functions by name was withdrawn, and the routes it aimed at
+  are closed by the getter `__wf` rules instead; a leak row moved to a loop's back edge lints clean exactly as its
+  deletion does (record 0067's row presence, a listed limit); the `stack.c` port checks VeriFast's emptiness proof in
+  `stack_dispose` with `CERASTES_CHECK(head == NULL)` (audit C) and keeps `if (head != NULL) abort();` as the native
+  read of `head`.

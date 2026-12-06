@@ -140,18 +140,6 @@ void define_predicate_body_cases()
            PredBodyKit b {predbody_make(k)};
            predbody_nest(b.P, b.P, 7);
        });
-    rc("predbody_clause_refused", "has a value clause (record 0070 item 1; built by Part B)",
-       [=](Kit& k)
-       {
-           PredBodyKit b {predbody_make(k)};
-           predbody_nest(b.P, b.P);
-           PredicateBody::ValueClause c;
-           c.op = BinaryOp::Lt;
-           c.lhs = k.num(k.i32, "0");
-           c.rhs = k.num(k.i32, "1");
-           c.loc = k.at();
-           b.P->pbody.clauses.push_back(c);
-       });
     rc("predbody_clause_without_nested", "has a value clause but no nested instance to read",
        [=](Kit& k)
        {
@@ -603,18 +591,6 @@ void define_predicate_body_cases()
 
     // ---- lowering: every site written for 0069's predicate is an internal error for another body (the program is refused by check_program; lowered raw) ----
     // trap 1: the Viper predicate is driven by the data
-    ru("predbody_lower_decl_clause", "holds a value clause (record 0070, Part B",
-       [=](Kit& k)
-       {
-           PredBodyKit b {predbody_make(k)};
-           predbody_nest(b.P, b.P);
-           PredicateBody::ValueClause c;
-           c.op = BinaryOp::Lt;
-           c.lhs = k.num(k.i32, "0");
-           c.rhs = k.num(k.i32, "1");
-           c.loc = k.at();
-           b.P->pbody.clauses.push_back(c);
-       });
     ru("predbody_lower_decl_no_block_atom", "has no block atom as its body",
        [=](Kit& k)
        {
@@ -626,72 +602,7 @@ void define_predicate_body_cases()
     // trap 1 and trap 10: `fold` and `unfold` take their rows from the data
     // trap 2: the unit of a nullable predicate's instance
     // trap 5: the leak rows of a function end and of a loop's back edge are written for 0069's predicates
-    // traps 1 and 3: a getter over a guarded or recursive predicate is Part B's
-    const auto getter_over = [=](Kit& k, int mode)
-    {
-        StructType* S {link_struct(k, "cell")};
-        const Type SP {k.ptr(k.st(S))};
-        Function* P {pred_make(k, "cell", SP)};
-        Function* g {getter_make(k, P, SP)};
-        if (mode == 0)
-        {
-            predbody_nullable(P);
-        }
-        else if (mode == 1)
-        {
-            predbody_nest(P, P);
-        }
-        if (mode == 2)
-        {
-            // an application in a function's contract, the predicate guarded
-            predbody_nullable(P);
-            Function* f {k.fn("f", k.vd, {{"c", SP}})};
-            k.req(f, k.land(pred_inst(k, P, k.F(f, 0)),
-                            k.eq(k.b.apply(g, {k.F(f, 0)}, "cell_value(c)", k.at()), k.num(k.i32, "0"))));
-            f->body = k.blk({});
-            k.done(f);
-        }
-        if (mode == 3)
-        {
-            // an application in an `ensures`, the predicate recursive (not nullable: the unit stands), the framing row of the return
-            predbody_nest(P, P);
-            Function* f {k.fn("f", k.vd, {{"c", SP}})};
-            k.req(f, pred_inst(k, P, k.F(f, 0)));
-            k.ens(f, k.land(pred_inst(k, P, k.F(f, 0)),
-                            k.eq(k.b.apply(g, {k.F(f, 0)}, "cell_value(c)", k.at()), k.num(k.i32, "0"))));
-            f->body = k.blk({});
-            k.done(f);
-        }
-    };
-    rh("predbody_lower_getter_guard",
-       "the Viper function of the getter 'cell_value' over the predicate 'cell', whose body is guarded (`p == NULL || ...`) (record 0070, Part B",
-       [=](Kit& k)
-       {
-           getter_over(k, 0);
-       });
-    rh("predbody_lower_getter_nested",
-       "the Viper function of the getter 'cell_value' over the predicate 'cell', whose body nests an instance (record 0070, Part B",
-       [=](Kit& k)
-       {
-           getter_over(k, 1);
-       });
-    rh("predbody_lower_getter_wf", "the `__wf` method of the getter 'cell_value' over the predicate 'cell'",
-       [=](Kit& k)
-       {
-           getter_over(k, 1);
-       });
-    rh("predbody_lower_getter_guard_of_an_application",
-       "the guard of an application of the getter 'cell_value' over the predicate 'cell'",
-       [=](Kit& k)
-       {
-           getter_over(k, 2);
-       });
-    rh("predbody_lower_getter_frame_row",
-       "the framing row of an application of the getter 'cell_value' over the predicate 'cell'",
-       [=](Kit& k)
-       {
-           getter_over(k, 3);
-       });
+    // traps 1 and 3 (a getter over a guarded or recursive predicate, its `__wf` method, the guard and the framing row of an application): built by Part B of M4.5f2 (`getb_*`, selftest_cases51.inc)
 }
 
 } // namespace
