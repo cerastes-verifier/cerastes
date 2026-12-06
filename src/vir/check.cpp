@@ -312,6 +312,19 @@ public:
         }
         application_graph();
         predicate_cycle_rule();
+        // record 0070 item 1 (question 7): a predicate met as the nested callee of a read predicate is read (its body is part of the program)
+        for (bool grew {true}; grew;)
+        {
+            grew = false;
+            for (const Function& f : prog_.functions())
+            {
+                if (f.predicate && named_predicates_.count(&f) != 0U && f.pbody.nested.callee != nullptr &&
+                    named_predicates_.insert(f.pbody.nested.callee).second)
+                {
+                    grew = true;
+                }
+            }
+        }
         for (const Function& f : prog_.functions())
         {
             if (f.predicate && named_predicates_.count(&f) == 0U)
@@ -1236,7 +1249,11 @@ private:
         }
         for (const StructMember& m : pointee.struct_type->members)
         {
-            if (!scalar_type(m.type))
+            // record 0070 item 1: a member may also be a link, a pointer to a structure of the program (a pointer to anything else stays M8)
+            const bool link {m.type.is_ptr() && m.type.pointee != nullptr && m.type.pointee->is_struct() &&
+                             m.type.pointee->struct_type != nullptr &&
+                             structs_.count(m.type.pointee->struct_type) != 0U};
+            if (!scalar_type(m.type) && !link)
             {
                 return false;
             }
@@ -1277,7 +1294,7 @@ private:
         {
             err(f.params[0U].loc,
                 who +
-                    " has a parameter that is not a pointer to a bool, an integer, an enumeration or a structure of those (record 0069 item 1: M4.5f2 for a structure with a pointer member, M8 for an array or structure member)");
+                    " has a parameter that is not a pointer to a bool, an integer, an enumeration or a structure of those (record 0070 item 1: a pointer member that is not a link to a structure, an array or a structure member are M8)");
         }
         if (p.init != InitMarker::None || p.is_restrict || p.not_invalidating)
         {
@@ -1294,7 +1311,7 @@ private:
         {
             err(a.loc,
                 who +
-                    " has a body that is not `cerastes_owns_block(p)` over its parameter (record 0069 item 1: a value clause, a condition or another atom is M4.5f2; `owns`, `reads`, `live` and ranges, M8)");
+                    " has a body that is not `cerastes_owns_block(p)` over its parameter (record 0070 item 1: a value clause is Part B of M4.5f2; any other condition or atom, `owns`, `reads`, `live` and ranges are M8)");
         }
     }
 
@@ -1306,9 +1323,11 @@ private:
     {
         const std::string who {"the predicate '" + f.c_name + "'"};
         const PredicateBody& b {f.pbody};
-        if (b.nullable)
+        if (!b.shaped)
         {
-            err(f.loc, who + " has the guard `p == NULL || (...)` (record 0070 item 1; built by step A2)");
+            err(f.loc,
+                who + " has a body that was never read (record 0070 item 2: the reader sets `PredicateBody::shaped`)");
+            return;
         }
         if (b.has_nested())
         {
@@ -1336,6 +1355,8 @@ private:
                         " nests an instance over a member that is not a pointer (record 0070 item 1: the link `p->m` is a member of the parameter's structure)");
                 structural = false;
             }
+            // `Type::operator==` compares the pointee structure; VIR types carry no qualifier, so a link to a `const` structure reaches this rule as the structure itself: the encoder's reader
+            // refuses a qualified pointee (record 0070 item 1; the pin is a front-end test, not a VIR case)
             else if (structural &&
                      (q.params.size() != 1U || !q.params[0U].type.is_ptr() || q.params[0U].type.pointee == nullptr ||
                       !(*link->pointee == *q.params[0U].type.pointee)))
@@ -1344,7 +1365,6 @@ private:
                             "' over a link that does not point to the structure '" + q.c_name +
                             "' is about (record 0070 item 1)");
             }
-            err(at, who + " nests an instance of '" + q.c_name + "' (record 0070 item 1; built by step A2)");
         }
         if (!b.clauses.empty())
         {
@@ -1424,7 +1444,11 @@ private:
             err(e.loc, "an instance without an argument");
             return;
         }
-        if (statement)
+        if (statement && a->kind == Expr::Kind::Null && fold_instances_.count(&e) != 0U)
+        {
+            // record 0070 item 6 (P88 (c)): a `fold` may take the null pointer constant (an `unfold` of one stays refused: M8); over a predicate that is not nullable the block atom's null row fails
+        }
+        else if (statement)
         {
             const Var* v {a->kind == Expr::Kind::Local ? a->var : nullptr};
             if (v == nullptr)
@@ -4131,6 +4155,10 @@ private:
                     return;
                 }
                 instance_ok_.insert(s.expr);
+                if (s.kind == Stmt::Kind::Fold)
+                {
+                    fold_instances_.insert(s.expr);
+                }
                 expr(*s.expr, Ctx::Body, false);
                 break;
             case Stmt::Kind::Decl:
@@ -7571,6 +7599,8 @@ private:
     // Record 0069 item 4: the Instance nodes that stand where an instance may (the top-level `&&` conjuncts of the contract of a function with a body, and the `expr` of a
     // Fold or an Unfold in one); every other Instance that `expr` meets is refused
     std::set<const Expr*> instance_ok_;
+    // the instances of a `fold` statement (record 0070 item 6: the only instance whose argument may be the null pointer constant)
+    std::set<const Expr*> fold_instances_;
     // Record 0069 item 1 (audit A1, should-fix 1): the predicates some Instance names; a predicate Function that none names is refused (an unread predicate is as before: the encoder
     // makes no Function for it)
     std::set<const Function*> named_predicates_;

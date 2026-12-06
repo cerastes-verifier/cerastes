@@ -7905,7 +7905,8 @@ private:
         return nullptr;
     }
 
-    // The clauses of contracts that came back from `expr` without a node, by position (see `encode_contract`).
+    // The clauses of contracts, and the `fold` and `unfold` statements, that came back without a node, by position (see `encode_contract`, `fold_statement`).  Loop
+    // invariants and `check`s are not covered (Part D).
     std::vector<a_source_position> dropped_clauses_;
     // The end of the run: a clause that was dropped while nothing was reported anywhere is an internal error (decision 0022 item 12), never a silent weakening.
     void check_dropped_clauses()
@@ -8248,8 +8249,13 @@ private:
     struct PredShape
     {
         bool ok {false}; // false: refused, by step 2 or the graph check, and reported at the predicate
-        // The nested instance's predicate (Part A2: the body's `Q(p->m)`, read from step 1 of `Q` only); null in A1, where step 2 refuses every body but the block atom.
+        // The nested instance `Q(p->m)` of the body (record 0070 item 1), read from step 1 of `Q` only: `Q` (null: none), the link `m` (its index in the members of the
+        // parameter's pointee, and its name), the call's position and its spelling.
         a_routine_ptr nested {nullptr};
+        int member {-1};
+        std::string member_name;
+        a_source_position nested_at {};
+        std::string nested_text;
     };
     // step 1's results, filled when step 1 ends
     std::map<a_routine_ptr, PredSig> pred_sig_;
@@ -8274,9 +8280,13 @@ private:
     }
 
     // Item 1's refusal of a predicate, once, at the predicate, tag `predicate`.  Always false.
+    // The rule's text ends with the record that makes it a rule: a text that names `record 0070` is that record's, every other one is decision 0069's (item 1's
+    // declaration rules), so the diagnostic does not cite 0069 for a rule of 0070.
     bool predicate_refused(a_routine_ptr r, const std::string& rule)
     {
-        reject_args(Diag::predicate, r->source_corresp.decl_position, {rname(r), rule});
+        const bool own {rule.find("record 0070") != std::string::npos};
+        reject_args(Diag::predicate, r->source_corresp.decl_position,
+                    {rname(r), own ? rule : rule + " (decision 0069)"});
         return false;
     }
 
@@ -8295,7 +8305,7 @@ private:
                     continue;
                 }
                 *why =
-                    "its body is not exactly one `return` statement (a declaration, a `static_assert` or a second statement: M8)";
+                    "its body is not exactly one `return` statement (a declaration, a `static_assert` or a second statement: M8, record 0070 item 1)";
                 return nullptr;
             }
             if (s->kind == stmk_return)
@@ -8306,7 +8316,8 @@ private:
         }
         if (ret == nullptr || ret->expr == nullptr || ret->variant.return_dynamic_init != nullptr)
         {
-            *why = "its body is not exactly one `return` statement (a `static_assert` or another statement: M8)";
+            *why =
+                "its body is not exactly one `return` statement (a `static_assert` or another statement: M8, record 0070 item 1)";
             return nullptr;
         }
         return ret;
@@ -8483,7 +8494,7 @@ private:
         }
         if (pointee.is_struct() && pointee.struct_type != nullptr)
         {
-            // the forms of M8 first (an array, a structure or a marked member), then the pointer member of M4.5f2
+            // the forms of M8 first (an array, a structure or a marked member), then the pointer members, which must be links
             for (const vir::StructMember& m : pointee.struct_type->members)
             {
                 if (m.type.is_array() || m.type.is_struct())
@@ -8498,13 +8509,14 @@ private:
                                 "` (`owning` or `ref_to_uninit`: M8)");
                 }
             }
-            // Part A2 lifts this for a pointer to a structure (a link, record 0070 item 1); every other pointer member keeps it
+            // A pointer member is a link (record 0070 item 1) when it points to a structure; any other pointer member stays refused
             for (const vir::StructMember& m : pointee.struct_type->members)
             {
-                if (m.type.is_ptr())
+                if (m.type.is_ptr() && (m.type.pointee == nullptr || !m.type.pointee->is_struct()))
                 {
-                    return fail("a block atom on a structure with a pointer member, as a list node's (member `" +
-                                m.name + "`: M4.5f2)");
+                    return fail(
+                        "a block atom on a structure with a pointer member `" + m.name +
+                        "` that is not a pointer to a structure (a pointer to a scalar or to a pointer: M8, record 0070 item 1)");
                 }
             }
         }
@@ -8545,6 +8557,8 @@ private:
         const Expr* atom {b_.atom(vir::AtomKind::OwnsBlock, formal, -1, l)};
         atom_pos_[atom] = decl;
         f->requires_.push_back(vir::Clause {atom, l});
+        f->pbody.nullable =
+            sig.nullable; // known at step 1, so that no reader of this function sees "never null" before step 2 ends
         sig.f = f;
         return true;
     }
@@ -8580,9 +8594,65 @@ private:
         // Record 0070 item 2: the body's data on the VIR function (A1: 0069's shape, `plain()`; A2 sets the guard and the nested instance, Part B the clauses)
         sig->f->pbody = vir::PredicateBody {};
         sig->f->pbody.nullable = sig->nullable;
+        sig->f->pbody.shaped =
+            true; // the flag check.cpp and the lowering read: a predicate whose step 2 did not end is refused there
+        if (sh.nested != nullptr)
+        {
+            vir::PredicateBody::Nested& n {sig->f->pbody.nested};
+            n.callee = pred_sig_.at(sh.nested).f;
+            n.member = sh.member;
+            n.member_name = sh.member_name;
+            n.loc = loc_of(sh.nested_at);
+            n.text = sh.nested_text;
+        }
         return &entry;
     }
 
+    // The conjuncts of the body `B`: a `&&` chain left to right, the front end's own conversions peeled.
+    static void body_conjuncts(an_expr_node_ptr e, std::vector<an_expr_node_ptr>& out)
+    {
+        e = heap_peel(e);
+        if (e != nullptr && e->kind == enk_operation && e->variant.operation.kind == eok_land)
+        {
+            const auto ops {operands_of(e)};
+            if (ops.size() == 2U)
+            {
+                body_conjuncts(ops[0U], out);
+                body_conjuncts(ops[1U], out);
+                return;
+            }
+        }
+        out.push_back(e);
+    }
+
+    static bool is_comparison_node(an_expr_node_ptr e)
+    {
+        if (e == nullptr || e->kind != enk_operation)
+        {
+            return false;
+        }
+        const an_expr_operator_kind k {e->variant.operation.kind};
+        return k == eok_eq || k == eok_ne || k == eok_lt || k == eok_le || k == eok_gt || k == eok_ge;
+    }
+
+    // The index of the member that the field node names in `st`, or -1 (silent: a predicate's body reports at the predicate).
+    static int member_named(const vir::StructType& st, an_expr_node_ptr fnode)
+    {
+        a_field_ptr f {fnode != nullptr && fnode->kind == enk_field ? fnode->variant.field.ptr : nullptr};
+        const char* name {f != nullptr ? f->source_corresp.name : nullptr};
+        for (size_t k {0U}; name != nullptr && k < st.members.size(); ++k)
+        {
+            if (st.members[k].name == name)
+            {
+                return static_cast<int>(k);
+            }
+        }
+        return -1;
+    }
+
+    // Step 2.  Item 1's body, read to its end: `B`, or `p == NULL || (B)` (the guard, read by step 1), `B` being the block atom `cerastes_owns_block(p)`, then at most
+    // one nested instance `Q(p->m)`; everything else is refused here, once, at the predicate, with its home.  A value clause is Part B's (it is a comparison after
+    // the block atom, and is refused naming Part B).  `Q` is read by step 1 only; whether `Q` itself is read, and the cycles, are `check_predicate_graph`'s.
     bool judge_shape(a_routine_ptr r, const PredSig& sig, PredShape& sh)
     {
         auto fail = [&](const std::string& rule)
@@ -8603,45 +8673,147 @@ private:
                                "the guard of the predicate \"" + rname(r) + "\" was read twice, differently");
             return false;
         }
-        an_expr_node_ptr e {guard.rest};
-        if (sig.nullable)
+        std::vector<an_expr_node_ptr> parts;
+        body_conjuncts(guard.rest, parts);
+        const char* const other {
+            "its body holds, besides the block atom `cerastes_owns_block(p)` and one nested instance `Q(p->m)`, a condition, a `?:`, a negation, a second atom, a call "
+            "of another function or a guard that is not `p == NULL || (...)` in exactly that spelling (M8, record 0070 item 1)"};
+        for (size_t i {0U}; i < parts.size(); ++i)
         {
-            // A2 builds the guard; until then it is refused as every condition is
+            an_expr_node_ptr e {parts[i]};
+            if (e == nullptr || e->kind != enk_operation || e->variant.operation.kind != eok_call)
+            {
+                if (i > 0U && is_comparison_node(e))
+                {
+                    return fail(
+                        "its body holds a value clause (a comparison of constants and getter applications over the nested instance: Part B of M4.5f2, record 0070 item 1)");
+                }
+                return fail(other);
+            }
+            const auto ops {operands_of(e)};
+            a_routine_ptr callee {ops.empty() || ops[0U]->kind != enk_routine ? nullptr : ops[0U]->variant.routine.ptr};
+            const SpecFn sf {callee != nullptr ? spec_fn(callee) : SpecFn::none};
+            if (sf == SpecFn::owns || sf == SpecFn::reads || sf == SpecFn::live || sf == SpecFn::owns_range ||
+                sf == SpecFn::reads_range || sf == SpecFn::owns_vlibc_block || sf == SpecFn::zeroed)
+            {
+                return fail(
+                    "its body is \"" + rname(callee) +
+                    "\", not `cerastes_owns_block(p)` (`owns`, `reads`, `live`, a range and `cerastes_owns_vlibc_block` in a body: M8, record 0070 item 1)");
+            }
+            if (callee != nullptr && marked(callee, Annot::predicate))
+            {
+                if (i == 0U)
+                {
+                    return fail(
+                        "its body begins with the predicate \"" + rname(callee) +
+                        "\", not with its block atom `cerastes_owns_block(p)` (an instance with no block atom of its own: M8, record 0070 item 1)");
+                }
+                if (sh.nested != nullptr)
+                {
+                    return fail("its body holds a second nested instance (\"" + rname(callee) +
+                                "\"): a tree, M8, record 0070 item 1");
+                }
+                if (!read_nested_instance(r, sig, e, callee, ops, sh))
+                {
+                    return false;
+                }
+                continue;
+            }
+            if (i > 0U)
+            {
+                return fail(other);
+            }
+            if (sf != SpecFn::owns_block || ops.size() != 2U)
+            {
+                return fail(
+                    "its body is a call that is not `cerastes_owns_block(p)` (a call of another function, or of `cerastes_owns_block` with other arguments: M8, record 0070 item 1)");
+            }
+            if (place_variable(peel_place(ops[1U])) != sig.param || peel_place(ops[1U])->kind != enk_variable)
+            {
+                return fail(
+                    "its block atom is not on its parameter (a block reached through a load or an offset: M8, record 0070 item 1)");
+            }
+        }
+        return true;
+    }
+
+    // The nested instance `Q(p->m)` of the body (call node `e`, callee `Q`, operands `ops`): `p` the predicate's parameter, `m` a link of its pointee, `Q`'s
+    // parameter pointing to the structure `m` points to.  Fills `sh`; false after a report at the predicate.  Reads step 1 of `Q` and nothing more (a self-loop finds
+    // the finished step 1 of `r`; step 2 of no predicate is entered from here).
+    bool read_nested_instance(a_routine_ptr r, const PredSig& sig, an_expr_node_ptr e, a_routine_ptr q,
+                              const std::vector<an_expr_node_ptr>& ops, PredShape& sh)
+    {
+        auto fail = [&](const std::string& rule)
+        {
+            return predicate_refused(r, rule);
+        };
+        const std::string qname {rname(q)};
+        if (ops.size() != 2U)
+        {
+            return fail("its nested instance \"" + qname + "\" has other than one argument (M8, record 0070 item 1)");
+        }
+        an_expr_node_ptr arg {peel_place(ops[1U])};
+        const auto fops {arg != nullptr && arg->kind == enk_operation &&
+                                 arg->variant.operation.kind == eok_points_to_field
+                             ? operands_of(arg)
+                             : std::vector<an_expr_node_ptr> {}};
+        an_expr_node_ptr base {fops.size() == 2U ? peel_place(fops[0U]) : nullptr};
+        const vir::Type& ptype {sig.f->params[0U].type};
+        if (base == nullptr || base->kind != enk_variable || place_variable(base) != sig.param ||
+            ptype.pointee == nullptr || !ptype.pointee->is_struct() || ptype.pointee->struct_type == nullptr)
+        {
             return fail(
-                "its body is not exactly `return cerastes_owns_block(p);` (a value clause or a condition: M4.5f2)");
+                "its nested instance \"" + qname + "\" is not over a link of its own parameter, `" + qname +
+                "(p->m)` (a pointer that is the parameter itself, a local, a global or a loaded pointer: M8, record 0070 item 1)");
         }
-        e = peel_value(e);
-        if (e == nullptr || e->kind != enk_operation || e->variant.operation.kind != eok_call)
+        const vir::StructType& st {*ptype.pointee->struct_type};
+        const int k {member_named(st, fops[1U])};
+        if (k < 0 || !st.members[static_cast<size_t>(k)].type.is_ptr() ||
+            st.members[static_cast<size_t>(k)].type.pointee == nullptr ||
+            !st.members[static_cast<size_t>(k)].type.pointee->is_struct())
         {
             return fail(
-                "its body is not exactly `return cerastes_owns_block(p);` (a value clause or a condition: M4.5f2)");
+                "its nested instance \"" + qname +
+                "\" is not over a member of its parameter's structure that points to a structure (M8, record 0070 item 1)");
         }
-        auto ops {operands_of(e)};
-        a_routine_ptr callee {ops.empty() || ops[0U]->kind != enk_routine ? nullptr : ops[0U]->variant.routine.ptr};
-        const SpecFn sf {callee != nullptr ? spec_fn(callee) : SpecFn::none};
-        if (sf == SpecFn::owns || sf == SpecFn::reads || sf == SpecFn::live || sf == SpecFn::owns_range ||
-            sf == SpecFn::reads_range || sf == SpecFn::owns_vlibc_block || sf == SpecFn::zeroed)
+        const PredSig* qs {predicate_signature(q)};
+        if (qs == nullptr)
         {
-            return fail(
-                "its body is \"" + rname(callee) +
-                "\", not `cerastes_owns_block(p)` (`owns`, `reads`, `live`, a range and `cerastes_owns_vlibc_block` in a body: M8)");
+            return fail("its nested instance names the predicate \"" + qname +
+                        "\", which is not a read predicate (refused at its own definition: record 0070 item 1)");
         }
-        if (callee != nullptr && marked(callee, Annot::predicate))
+        const vir::Type& qtype {qs->f->params[0U].type};
+        if (qtype.pointee == nullptr || *qtype.pointee != *st.members[static_cast<size_t>(k)].type.pointee)
         {
-            // A2: the nested instance `Q(p->m)` is read here (step 1 of `Q`, the link, the pointee), recorded in `sh.nested`
-            return fail("its body names the predicate \"" + rname(callee) +
-                        "\" (a nested or recursive instance: M4.5f2)");
+            return fail("its nested instance \"" + qname + "\" is over a link `" +
+                        st.members[static_cast<size_t>(k)].name +
+                        "` whose structure is not the one the parameter of \"" + qname +
+                        "\" points to (M8, record 0070 item 1)");
         }
-        if (sf != SpecFn::owns_block || ops.size() != 2U)
+        // The VIR type carries no qualifiers: the link's pointee and the nested predicate's parameter's pointee must agree in `const` and `volatile` here, from the IL
+        // types (a `const struct node *` link beside a `struct node *` parameter is another pointee: record 0070 item 1; audit A1 note 10)
+        auto pointee_quals = [](a_type_ptr pointer_type)
         {
-            return fail(
-                "its body is a call that is not `cerastes_owns_block(p)` (a call of another function, or of `cerastes_owns_block` with other arguments: M8)");
-        }
-        if (place_variable(peel_place(ops[1U])) != sig.param || peel_place(ops[1U])->kind != enk_variable)
+            a_type_ptr t {pointer_type != nullptr ? skip_typerefs(pointer_type) : nullptr};
+            return t != nullptr && t->kind == tk_pointer && t->variant.pointer.type != nullptr
+                       ? f_get_type_qualifiers(t->variant.pointer.type, TRUE) & (TQ_CONST | TQ_VOLATILE)
+                       : 0U;
+        };
+        a_field_ptr lf {fops[1U]->kind == enk_field ? fops[1U]->variant.field.ptr : nullptr};
+        a_routine_type_supplement_ptr qx {routine_supplement(q)};
+        if (lf == nullptr || qx == nullptr || qx->param_type_list == nullptr ||
+            pointee_quals(lf->type) != pointee_quals(qx->param_type_list->type))
         {
-            return fail("its block atom is not on its parameter (a block reached through a load or an offset: M8)");
+            return fail("its nested instance \"" + qname + "\" is over a link `" +
+                        st.members[static_cast<size_t>(k)].name +
+                        "` whose pointee differs in `const` or `volatile` from the pointee of the parameter of \"" +
+                        qname + "\" (M8, record 0070 item 1)");
         }
-        sh.nested = nullptr; // A1: the body is the block atom and nothing else
+        sh.nested = q;
+        sh.member = k;
+        sh.member_name = st.members[static_cast<size_t>(k)].name;
+        sh.nested_at = e->position;
+        sh.nested_text = qname + "(" + sig.f->params[0U].name + "->" + sh.member_name + ")";
         return true;
     }
 
@@ -8656,6 +8828,23 @@ private:
             const auto it {pred_shape_.find(r)};
             return it != pred_shape_.end() && it->second.ok ? it->second.nested : nullptr;
         };
+        for (a_routine_ptr r : pred_order_)
+        {
+            // a nested predicate is recorded only after its step 1 finished (`read_nested_instance`): the refusal "at its own definition" below relies on it
+            const auto it {pred_shape_.find(r)};
+            if (it != pred_shape_.end() && it->second.ok && it->second.nested != nullptr)
+            {
+                const auto qs {pred_sig_.find(it->second.nested)};
+                if (qs == pred_sig_.end() || qs->second.f == nullptr)
+                {
+                    lib_internal_error(
+                        r->source_corresp.decl_position,
+                        "the predicate \"" + rname(r) +
+                            "\" records a nested predicate whose signature was not read (record 0070 item 1)");
+                    it->second.ok = false;
+                }
+            }
+        }
         std::vector<a_routine_ptr> members;
         for (a_routine_ptr r : pred_order_)
         {
@@ -8848,6 +9037,16 @@ private:
         if (pf == nullptr)
         {
             return nullptr; // reported at the predicate
+        }
+        if (getter_requires && !pf->pbody.plain())
+        {
+            // A getter over a nullable predicate or one that nests an instance reads its value under the guard and over the nested unit: Part B of M4.5f2 (item 8)
+            reject(Diag::unsupported_annotation, e->position,
+                   "an instance of the predicate \"" + name +
+                       "\" in the `requires` of a getter, though the predicate " +
+                       (pf->pbody.nullable ? "is nullable (its guard `p == NULL || (...)`)" : "nests an instance") +
+                       " (a getter over such a predicate: Part B of M4.5f2, record 0070 item 8)");
+            return nullptr;
         }
         if (contract_has_marker(cx_.routine, *cx_.fn))
         {
@@ -10022,7 +10221,7 @@ private:
         return out;
     }
 
-    // The first read in `x` that is not a scalar leaf of the object that the pointer parameter `root` points to (`Deref(Formal root)` or `Deref(MemberAddr(Formal
+    // The first read in `x` that is not a scalar leaf (a pointer leaf is none) of the object that the pointer parameter `root` points to (`Deref(Formal root)` or `Deref(MemberAddr(Formal
     // root))`): the only reads a getter has under its instance (item 8; P87 (e)), or an application of a function that reads through its own atoms.
     static const Expr* getter_foreign_read(const Expr* x, int root)
     {
@@ -10032,6 +10231,10 @@ private:
         }
         if (x->kind == Expr::Kind::Deref)
         {
+            if (x->type.is_ptr())
+            {
+                return x; // a pointer leaf read as a value (record 0070 item 8: a link is read only as the nested instance's argument, which Part B builds)
+            }
             const Expr* base {x->a};
             while (base != nullptr && base->kind == Expr::Kind::MemberAddr)
             {
@@ -10102,6 +10305,16 @@ private:
         {
             return nullptr; // reported at the predicate
         }
+        // Reached by a getter whose body unfolds another predicate than its `requires` holds (a getter's `requires` over a non-plain predicate was refused in
+        // `predicate_use`, and a direct form in `direct_form`, before this): the predicate named here is not the one the getter holds, a refusal that would
+        // otherwise come later, from the `held` test below
+        if (!pf->pbody.plain())
+        {
+            return refuse(
+                pf->pbody.nullable
+                    ? "unfolds a nullable predicate (a guard `p == NULL || (...)`: a getter over it is Part B of M4.5f2; the direct form over it is M8, record 0070 item 8)"
+                    : "unfolds a predicate that nests an instance (a getter over it: Part B of M4.5f2, record 0070 item 8)");
+        }
         const Expr* arg {expr(peel_place(iops[1U]))};
         if (arg == nullptr)
         {
@@ -10141,7 +10354,7 @@ private:
         {
             reject(
                 Diag::unsupported_annotation, site,
-                "a read in the value of `cerastes_unfolding` of anything but a scalar leaf of the object its instance unfolds (`p->m`, `*p`), or the application of a function that reads through its own atoms (M4.5f2, decision 0069 item 8)");
+                "a read in the value of `cerastes_unfolding` of anything but a scalar leaf of the object its instance unfolds (`p->m`, `*p`: a pointer leaf, a link, is read as a value nowhere, and as the nested instance's argument only in Part B of M4.5f2), or the application of a function that reads through its own atoms (M8, record 0070 item 8)");
             return nullptr;
         }
         return b_.unfolding(inst, x, "cerastes_unfolding(" + text + ", ...)", loc_of(site));
@@ -10176,6 +10389,33 @@ private:
             if (callee == nullptr || spec_fn(callee) != SpecFn::unfolding_c)
             {
                 call_node = nullptr;
+            }
+        }
+        if (call_node == nullptr && top != nullptr && top->kind == enk_operation &&
+            top->variant.operation.kind == eok_bool_cast && top->compiler_generated)
+        {
+            // A `bool` getter whose expression the front end converts to `bool` (a comparison or a pointer, in C): that conversion is not read.  The value under it
+            // is read as any getter's, so that what is wrong in it (a pointer leaf read as a value, a loaded read: record 0070 item 8) is refused with its own text;
+            // when it is fine, the conversion itself is the refusal.
+            const auto inner {operands_of(top)};
+            const auto parts {inner.size() == 1U && inner[0U] != nullptr && inner[0U]->kind == enk_operation &&
+                                      inner[0U]->variant.operation.kind == eok_comma
+                                  ? operands_of(inner[0U])
+                                  : std::vector<an_expr_node_ptr> {}};
+            a_routine_ptr unf {parts.size() == 2U && peel_value(parts[0U]) != nullptr
+                                   ? direct_callee(peel_value(parts[0U]))
+                                   : nullptr};
+            if (unf != nullptr && spec_fn(unf) == SpecFn::unfolding_c)
+            {
+                if (unfolding_body(f, peel_value(parts[0U]), parts[1U], site, false) == nullptr)
+                {
+                    return nullptr; // reported, with its own text
+                }
+                reject_args(
+                    Diag::pure_function, site,
+                    {name,
+                     "its value is converted to `bool` by the front end (an `int` or a pointer value returned by a `bool` getter, in C a comparison too), a conversion that a getter's value does not read (a `bool` getter whose value is not a `bool` expression: M8, decision 0069 item 8)"});
+                return nullptr;
             }
         }
         if (call_node == nullptr)
@@ -10425,6 +10665,13 @@ private:
         if (pf == nullptr)
         {
             return nullptr; // reported at the predicate
+        }
+        if (!pf->pbody.plain())
+        {
+            return refuse(
+                pf->pbody.nullable
+                    ? "over a nullable predicate (a guard `p == NULL || (...)`: M8, record 0070 item 8)"
+                    : "over a predicate that nests an instance (the direct form over it: M8, record 0070 item 8)");
         }
         VType rt;
         if (!value_type(ops[1U]->type, ops[1U]->position, &rt, true))
@@ -24993,7 +25240,9 @@ private:
         vir::Function* pf {predicate_function(callee)};
         if (pf == nullptr)
         {
-            return; // reported at the predicate
+            // reported at the predicate; recorded, so that the end of the run fails closed if it was not (`check_dropped_clauses`)
+            dropped_clauses_.push_back(s->position);
+            return;
         }
         const auto ops {operands_of(peel_value(arg))};
         if (ops.size() != 2U)
@@ -25002,22 +25251,39 @@ private:
             return;
         }
         an_expr_node_ptr av {peel_place(ops[1U])};
-        a_variable_ptr v {av != nullptr && av->kind == enk_variable ? av->variant.variable.ptr : nullptr};
-        if (v == nullptr || !instance_call_argument_ok(av))
+        const Expr* p {nullptr};
+        if (av != nullptr && heap_is_null(av))
         {
-            refuse(
-                "over something that is not a pointer variable that no marker names and whose address is not taken (a marked or `owning` pointer: M8; a loaded pointer: M4.5f2)");
-            return;
+            // the null pointer constant (P88 (c): an `enk_constant` 0 of the pointer type, NULL, 0 and `nullptr` alike) is a `fold`'s argument (record 0070 item 6); an
+            // `unfold` of it unfolds nothing
+            if (k != Annot::fold)
+            {
+                refuse("over the null pointer constant (an `unfold` of no object: M8)");
+                return;
+            }
+            p = b_.null_const(pf->params[0U].type, loc_of(av->position));
+            b_.text(p, "NULL");
         }
-        const Expr* p {expr(av)};
-        if (p == nullptr)
+        else
         {
-            return;
-        }
-        if (p->kind != Expr::Kind::Local || !p->type.is_ptr())
-        {
-            refuse("over something that is not a pointer variable (M4.5f2)");
-            return;
+            a_variable_ptr v {av != nullptr && av->kind == enk_variable ? av->variant.variable.ptr : nullptr};
+            if (v == nullptr || !instance_call_argument_ok(av))
+            {
+                refuse(
+                    "over something that is not a pointer variable that no marker names and whose address is not taken, or, for a `fold`, the null pointer constant (a marked or `owning` pointer, a loaded pointer: M8)");
+                return;
+            }
+            p = expr(av);
+            if (p == nullptr)
+            {
+                dropped_clauses_.push_back(s->position);
+                return;
+            }
+            if (p->kind != Expr::Kind::Local || !p->type.is_ptr())
+            {
+                refuse("over something that is not a pointer variable (M8)");
+                return;
+            }
         }
         if (cx_.first_fold.seq == 0U)
         {

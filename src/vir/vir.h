@@ -984,6 +984,9 @@ struct Param
 // that a not-yet-built body would reach is an internal error naming the step that builds it).
 struct PredicateBody
 {
+    // set by the reader (the encoder's step 2) once the body has been read: an unfilled `pbody` reads as 0069's shape, so a predicate whose data was never filled would silently be taken for
+    // one.  check_program and every lowering site refuse a predicate whose flag is unset (audit A1, finding 1)
+    bool shaped {false};
     // the guard `p == NULL || (...)` (item 1): the predicate is NULLABLE; its body holds nothing for `p == NULL`
     bool nullable {false};
     // at most one nested instance `Q(p->m)` (item 1); `callee == nullptr`: none

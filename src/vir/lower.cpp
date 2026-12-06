@@ -9283,7 +9283,8 @@ private:
     void block_rows(const E& p, const Type& pt, const std::string& text, BlockMode mode, bool dealloc,
                     const std::function<void(const char*, E, const std::string&)>& add, const std::string& who_needs,
                     bool at_return, Allocator want = Allocator::Platform, const std::string& routine = std::string(),
-                    const ArrRowSink* adda = nullptr, bool loop_site = false, bool skip_live = false)
+                    const ArrRowSink* adda = nullptr, bool loop_site = false, bool skip_live = false,
+                    bool skip_null = false)
     {
         const Type& t {*pt.pointee};
         // Record 0065 item 17: for an array-allocated type, S2 (`free`: the range rows below, in place of `len == 1` and the cell rows, trap T1) and S3 (a call of an uncounted `owns_block`
@@ -9302,7 +9303,8 @@ private:
         const std::string whole {
             at_return ? "returns without owning the whole allocation " + pl + " points to, which its contract promises"
                       : who_needs + " to own the whole allocation " + pl + " points to, without owning it"};
-        if (!dealloc)
+        // `skip_null`: the null test is not a row (a `fold` of a nullable predicate stands under `a != null ==>`, where the row would read `a != null ==> a != null`; record 0070 item 6)
+        if (!dealloc && !skip_null)
         {
             add("permission", low::bin(low::BinOp::Ne, p, low::null_()), whole);
         }
@@ -9556,24 +9558,52 @@ private:
                                predicate_shape_text(pred) + " (record 0070, " + step + " gives this site its rule)");
         return false;
     }
-    // The same for a site that depends on the instance's nullability only (the unit and the rows of an instance in a contract, an invariant, a call or a return: trap 2): a nullable
-    // predicate's instance may be NULL, which the unit written for a non-null one would hold twice (`acc(lvloc(block_of(null)).lv)`), an infeasible state.  Never an unguarded `acc`.
-    bool instance_nullability_built(const Function& pred, const SrcLoc& at, const std::string& site)
+    // A site that has no rule for a value clause yet (record 0070 item 1; Part B writes them)
+    bool predicate_clauses_built(const Function& pred, const SrcLoc& at, const std::string& site)
     {
-        if (!pred.pbody.nullable)
+        if (pred.pbody.clauses.empty())
         {
             return true;
         }
-        internal_error(
-            at,
-            site + " over the nullable predicate '" + pred.c_name +
-                "', whose instance may be null (record 0070, step A3 gives this site its rule: the unit with the liveness guarded by `a != null ==>`, never an unguarded `acc`)");
+        internal_error(at, site + " over the predicate '" + pred.c_name +
+                               "', whose body holds a value clause (record 0070, Part B gives this site its rule)");
         return false;
     }
 
-    // The Viper predicate of a read predicate (item 3): the block atom's lines as a method's `requires` writes them (unmarked, `Plain`), over the parameter `p`, WITHOUT the
-    // liveness cell.  Driven by the predicate's data (record 0070 item 2): the block is the one its block atom names, and a body that is not 0069's (a guard, a nested instance, a value
-    // clause) is an internal error until step A2 writes its lines
+    // The unit of an instance `Q(a)`, wherever it stands (a contract, a predicate's body, an invariant: record 0070 item 3): for a predicate that is not nullable `a != null && acc(Q(a), write) &&
+    // acc(lvloc(block_of(a)).lv, write)` (0069 item 4's line); for a nullable one `acc(Q(a), write) && (a != null ==> acc(lvloc(block_of(a)).lv, write))`, never an unguarded liveness `acc` (two null
+    // instances would hold one cell twice, an infeasible state: trap 2)
+    E instance_unit(const Function& q, const E& a)
+    {
+        const E held {low::pred_acc(method_name(q), a, low::write_perm())};
+        const E live {low::acc(live_cell(a), "lv", low::write_perm())};
+        if (q.pbody.nullable)
+        {
+            return low::and_(held, low::implies(low::bin(low::BinOp::Ne, a, low::null_()), live));
+        }
+        return low::and_(low::and_(low::bin(low::BinOp::Ne, a, low::null_()), held), live);
+    }
+
+    // The value of the link `p->m` of the predicate `pred`'s body over the pointer `p`: the pointer leaf `m` of the block `p` points to (record 0070 item 3)
+    E link_leaf(const Function& pred, const E& p)
+    {
+        const Type pt {predicate_block_pointer(pred)};
+        for (const Cell& c : block_cells(p, pt, "p"))
+        {
+            if (c.path.size() == 1U && c.path[0U] == pred.pbody.nested.member)
+            {
+                return cell_value(c.recv, c.type);
+            }
+        }
+        internal_error(pred.pbody.nested.loc.known() ? pred.pbody.nested.loc : pred.loc,
+                       "the link of the nested instance of the predicate '" + pred.c_name +
+                           "' is not a leaf of its block (record 0070 item 3)");
+        return low::null_();
+    }
+
+    // The Viper predicate of a read predicate (record 0069 item 3, 0070 item 3): the block atom's lines as a method's `requires` writes them (unmarked, `Plain`), over the parameter `p`,
+    // WITHOUT the liveness cell, then the nested instance's unit over the link leaf, all under `p != null ==>` when the predicate is nullable.  Driven by the predicate's data (record 0070 item
+    // 2): the block is the one its block atom names; a value clause is an internal error until Part B
     void predicate_decl(const Function& f)
     {
         if (predicate_block_atom(f) == nullptr)
@@ -9582,7 +9612,15 @@ private:
                            "the predicate '" + f.c_name + "' has no block atom as its body (record 0069 item 2)");
             return;
         }
-        if (!predicate_shape_built(f, f.loc, "the Viper predicate", "step A2"))
+        if (!f.pbody.shaped)
+        {
+            internal_error(
+                f.loc,
+                "the predicate '" + f.c_name +
+                    "' has a body that was never read (record 0070 item 2: the reader sets `PredicateBody::shaped`)");
+            return;
+        }
+        if (!predicate_clauses_built(f, f.loc, "the Viper predicate"))
         {
             return;
         }
@@ -9590,7 +9628,17 @@ private:
         d.name = method_name(f);
         d.comment = "C/C++ predicate `" + f.c_name + "`";
         const Type pt {predicate_block_pointer(f)};
-        d.body = block_conj(low::var("p"), pt, "p", BlockMode::Plain, nullptr, false, nullptr, false, false);
+        const E p {low::var("p")};
+        E body {block_conj(p, pt, "p", BlockMode::Plain, nullptr, false, nullptr, false, false)};
+        if (f.pbody.has_nested())
+        {
+            body = low::and_(body, instance_unit(*f.pbody.nested.callee, link_leaf(f, p)));
+        }
+        if (f.pbody.nullable)
+        {
+            body = low::implies(low::bin(low::BinOp::Ne, p, low::null_()), body);
+        }
+        d.body = std::move(body);
         out_.predicates.push_back(std::move(d));
     }
 
@@ -9610,23 +9658,19 @@ private:
             internal_error(e.loc, "an instance without a predicate reached lowering (record 0069 item 2)");
             return {low::bool_lit(true), {}};
         }
-        // trap 2 (record 0070 item 3): a nullable callee's unit is not `a != null && ...`; until step A3 it is an internal error in every mode
-        if (!instance_nullability_built(*e.callee, e.loc, "an instance in a contract"))
-        {
-            return {low::bool_lit(true), {}};
-        }
         if (cmode_ == CMode::Call || cmode_ == CMode::Ret)
         {
             return {low::bool_lit(true), {}};
         }
         const LV a {lower(*e.a, env, guard, gdep, full)};
-        const E nn {low::bin(low::BinOp::Ne, a.e, low::null_())};
         if (cmode_ == CMode::Wf)
         {
-            return {nn, a.dep};
+            // record 0070 item 4: `a != null` only when the predicate is not nullable (a nullable instance may be null: nothing to assume)
+            return {e.callee->pbody.nullable ? low::bool_lit(true) : low::bin(low::BinOp::Ne, a.e, low::null_()),
+                    a.dep};
         }
-        const E held {low::pred_acc(method_name(*e.callee), a.e, low::write_perm())};
-        return {low::and_(low::and_(nn, held), low::acc(live_cell(a.e), "lv", low::write_perm())), a.dep};
+        // trap 2 (record 0070 item 3): the unit is `instance_unit`'s, never an unguarded liveness `acc` for a nullable predicate
+        return {instance_unit(*e.callee, a.e), a.dep};
     }
 
     // `unfolding P(p) in E` (record 0069 item 8): the whole value of a getter.  The reads of `E` are the object the instance names, framed by the unfolded body (no framing chain, no row:
@@ -9691,8 +9735,14 @@ private:
                                              : "calls `" + callee_name + "`, which needs `" + i.text + "`"};
             row(low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(*i.pred), i.ptr), low::write_perm()),
                 at_return ? who + ", but this function does not hold it" : who + ", which this function does not hold");
-            row(low::bin(low::BinOp::Ne, i.ptr, low::null_()), who + ", but the pointer may be null");
-            row(low::bin(low::BinOp::Eq, live_perm(i.ptr), low::write_perm()),
+            // record 0070 item 4: held; non-null (not for a nullable predicate); liveness (`a != null ==>` for a nullable one)
+            const E nn {low::bin(low::BinOp::Ne, i.ptr, low::null_())};
+            if (!i.pred->pbody.nullable)
+            {
+                row(nn, who + ", but the pointer may be null");
+            }
+            const E whole {low::bin(low::BinOp::Eq, live_perm(i.ptr), low::write_perm())};
+            row(i.pred->pbody.nullable ? low::implies(nn, whole) : whole,
                 who + ", but this function does not hold the whole liveness cell of its allocation");
         }
         for (size_t i {0U}; i < is.size(); ++i)
@@ -9718,12 +9768,6 @@ private:
             if (site.in_ensures || site.instance->a == nullptr || site.instance->a->kind != Expr::Kind::Formal)
             {
                 continue;
-            }
-            // trap 2 and trap 5: the rows of a call (held, non-null, live, pairwise distinct) are written for an instance that is never null; a nullable callee's wait for step A3
-            if (!instance_nullability_built(*site.instance->callee, e.loc,
-                                            "the rows of a call (held, non-null, liveness)"))
-            {
-                return;
             }
             const size_t k {static_cast<size_t>(site.instance->a->index)};
             if (k >= cenv.formals.size() || cenv.formals[k] == nullptr || k >= e.args.size())
@@ -9773,12 +9817,6 @@ private:
             {
                 continue;
             }
-            // trap 2 and trap 5: the rows at a return, as at a call
-            if (!instance_nullability_built(*site.instance->callee, at,
-                                            "the rows of a return (held, non-null, liveness)"))
-            {
-                return;
-            }
             E ptr;
             if (site.instance->a->kind == Expr::Kind::Result)
             {
@@ -9802,13 +9840,25 @@ private:
         {
             return;
         }
+        // the rows of one instance are two (a nullable predicate: held, liveness) or three; the note names the clause of the instance a row belongs to
+        std::vector<size_t> first_row;
+        size_t rows_before {0U};
+        for (const InstRow& i : is)
+        {
+            first_row.push_back(rows_before);
+            rows_before += i.pred->pbody.nullable ? 2U : 3U;
+        }
         size_t row_no {0U};
         instance_rows(is, true, f.c_name,
                       [&](const E& cond, const std::string& message)
                       {
                           low::Meta m {meta("permission", at, message)};
                           // the note names the clause of the instance the row belongs to (pair rows: the last one)
-                          const size_t k {std::min(row_no / 3U, clauses.size() - 1U)};
+                          size_t k {0U};
+                          while (k + 1U < first_row.size() && first_row[k + 1U] <= row_no)
+                          {
+                              ++k;
+                          }
                           ++row_no;
                           const Clause& cl {f.ensures_[static_cast<size_t>(clauses[k])]};
                           if (cl.loc.known())
@@ -9891,33 +9941,80 @@ private:
     {
         const Expr& inst {*s.expr};
         const bool fold {s.kind == Stmt::Kind::Fold};
-        // Record 0070 items 2 and 6 (trap 1 and trap 10): the rows come from the predicate's data, never from the argument's type.  A body that is not 0069's (the guard's `a != null ==>`,
-        // the nested instance's held, non-null and liveness rows, the value clauses' `fold` rows) has its rows from step A4; until then an internal error
-        if (!predicate_shape_built(*inst.callee, s.loc, fold ? "a `fold`" : "an `unfold`", "step A4"))
+        if (inst.callee == nullptr || inst.a == nullptr)
+        {
+            internal_error(
+                s.loc,
+                "a `fold` or an `unfold` without a predicate or an argument reached lowering (record 0069 item 6)");
+            return;
+        }
+        const Function& pred {*inst.callee};
+        // Record 0070 items 2 and 6 (trap 1 and trap 10): the rows come from the predicate's data, never from the argument's type; a value clause has its `fold` row from Part B
+        if (!predicate_clauses_built(pred, s.loc, fold ? "a `fold`" : "an `unfold`"))
         {
             return;
         }
         const LV a {full_expr(*inst.a, out, false)};
-        const std::string text {instance_text(inst, inst.a->c_text)};
+        std::string arg_text {inst.a->c_text};
+        if (arg_text.empty())
+        {
+            // a constant pointer has no spelling of its own (question 3): the null constant of a `fold`
+            const Expr* x {inst.a};
+            while (x != nullptr && (x->kind == Expr::Kind::Convert || x->kind == Expr::Kind::ReportAt))
+            {
+                x = x->a;
+            }
+            arg_text = x != nullptr && x->kind == Expr::Kind::Null ? "NULL" : std::string();
+        }
+        const std::string text {instance_text(inst, arg_text)};
         if (!fold)
         {
-            emit_assert(out,
-                        low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(*inst.callee), a.e), low::write_perm()),
+            emit_assert(out, low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(pred), a.e), low::write_perm()),
                         meta("permission", s.loc, "unfolds `" + text + "`, which this function does not hold"));
         }
         else
         {
+            // item 6: every row under `a != null ==>` when the predicate is nullable, in the body's order: the block atom's rows (a nullable predicate's first row, the null test, would read
+            // `a != null ==> a != null`: omitted, question 1), then the nested instance's rows
+            const bool nullable {pred.pbody.nullable};
+            const E guard {nullable ? low::bin(low::BinOp::Ne, a.e, low::null_()) : E {}};
+            const auto row = [&](const char* category, E cond, const std::string& message)
+            {
+                emit_assert(out, nullable ? low::implies(guard, std::move(cond)) : std::move(cond),
+                            meta(category, s.loc, message));
+            };
             block_rows(
-                a.e, predicate_block_pointer(*inst.callee), inst.a->c_text, BlockMode::Plain, false,
+                a.e, predicate_block_pointer(pred), inst.a->c_text, BlockMode::Plain, false,
                 [&](const char* category, E cond, const std::string& message)
                 {
-                    emit_assert(out, std::move(cond), meta(category, s.loc, message));
+                    row(category, std::move(cond), message);
                 },
-                "folds `" + text + "`, which needs", false, Allocator::Platform, std::string(), nullptr, false, true);
+                "folds `" + text + "`, which needs", false, Allocator::Platform, std::string(), nullptr, false, true,
+                nullable);
+            if (pred.pbody.has_nested())
+            {
+                const Function& q {*pred.pbody.nested.callee};
+                const E leaf {link_leaf(pred, a.e)};
+                const std::string link {(arg_text.empty() ? std::string("a pointer") : arg_text) + "->" +
+                                        pred.pbody.nested.member_name};
+                const std::string nested {q.c_name + "(" + link + ")"};
+                row("permission", low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(q), leaf), low::write_perm()),
+                    "folds `" + text + "` without holding `" + nested + "`");
+                const E nn {low::bin(low::BinOp::Ne, leaf, low::null_())};
+                if (!q.pbody.nullable)
+                {
+                    row("permission", nn,
+                        "folds `" + text + "` while `" + link + "` may be null, which `" + nested + "` does not allow");
+                }
+                const E whole {low::bin(low::BinOp::Eq, live_perm(leaf), low::write_perm())};
+                row("permission", q.pbody.nullable ? low::implies(nn, whole) : whole,
+                    "folds `" + text + "`, which needs `" + nested +
+                        "`, but this function does not hold the whole liveness cell of its allocation");
+            }
         }
         low::LStmt l;
         l.kind = fold ? low::LStmt::Kind::Fold : low::LStmt::Kind::Unfold;
-        l.expr = low::pred_acc(method_name(*inst.callee), a.e, low::write_perm());
+        l.expr = low::pred_acc(method_name(pred), a.e, low::write_perm());
         l.check.viper_id = fold ? "fold.failed" : "unfold.failed";
         l.check.meta =
             meta("internal", s.loc,
@@ -15703,6 +15800,14 @@ private:
                 }
                 return {low::bin(BinOp::And, a.e, b.e), dep};
             case BinaryOp::LOr:
+                // record 0069 item 4 (audit A1, finding 2): an instance is a resource, not an atom; under `||` it would be a Viper `||` over the unit.  check_program refuses it
+                if (contains_instance(e.a) || contains_instance(e.b))
+                {
+                    internal_error(
+                        e.loc,
+                        "an instance of a read predicate under `||` reached an expression lowering (record 0069 item 4: refused by check_program)");
+                    return {low::bool_lit(true), dep};
+                }
                 // Viper refuses `acc` under `||`: `a || atom` is `!a ==> atom` (decision 0037 item 5).
                 if (cmode_ == CMode::Method && has_atom(*e.b))
                 {
@@ -21234,8 +21339,8 @@ private:
             {
                 continue;
             }
-            // record 0070 item 7 (trap 5): the leak rows over a predicate whose instance may be null or that nests another are step A3's; the rows below are 0069's
-            if (!predicate_shape_built(pf, at, "the leak row of a function end or a loop's back edge", "step A3"))
+            // record 0070 item 7 (trap 5): the rows below are written for every predicate of the program; a value clause has no row of its own here
+            if (!predicate_clauses_built(pf, at, "the leak row of a function end or a loop's back edge"))
             {
                 continue;
             }
@@ -21243,6 +21348,7 @@ private:
             if (env != nullptr)
             {
                 E any;
+                std::vector<E> handed;
                 for (const InstanceSite& site : contract_instances(f))
                 {
                     if (!site.in_ensures || site.instance->callee != &pf || site.instance->a == nullptr)
@@ -21268,6 +21374,22 @@ private:
                     }
                     const E same {low::bin(low::BinOp::Eq, low::var("x"), ptr)};
                     any = any == nullptr ? same : low::bin(low::BinOp::Or, any, same);
+                    handed.push_back(ptr);
+                }
+                // record 0070 item 7 (audit A, finding 1): the exemption `x == ptr` frees EVERY unit of `P(ptr)`, and a predicate instance may be held more than once (Viper allows more than `write`);
+                // for a nullable predicate nothing else separates a second unit of `P(null)` from the one the `ensures` hands back (a non-nullable instance's liveness cell makes a second unit
+                // impossible, its rows stay as they were).  So the units over the handed-back pointer beyond one are a leak too
+                if (pf.pbody.nullable)
+                {
+                    for (const E& ptr : handed)
+                    {
+                        emit_assert(
+                            out, low::bin(low::BinOp::Le, low::perm_of_pred(method_name(pf), ptr), low::write_perm()),
+                            meta(
+                                "leak", at,
+                                "`" + f.c_name + "` may return while it still holds a second `" + pf.c_name +
+                                    "` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)"));
+                    }
                 }
                 if (any != nullptr)
                 {
@@ -21276,12 +21398,20 @@ private:
             }
             emit_assert(
                 out, low::for_perm_pred(method_name(pf), exemption),
-                meta("leak", at,
-                     env != nullptr
-                         ? "`" + f.c_name + "` may return while it still holds a `" + pf.c_name +
-                               "`, which owns an allocation that its `ensures` does not hand back"
-                         : "an iteration of this loop may end while it still holds a `" + pf.c_name +
-                               "`, which owns an allocation that the loop does not carry to the next iteration"));
+                meta(
+                    "leak", at,
+                    pf.pbody.nullable
+                        // record 0070 item 7 (question 4): a nullable predicate's instance may be a null one, which owns nothing but is still a held resource
+                        ? (env != nullptr
+                               ? "`" + f.c_name + "` may return while it still holds a `" + pf.c_name +
+                                     "` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)"
+                               : "an iteration of this loop may end while it still holds a `" + pf.c_name +
+                                     "` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)")
+                        : env != nullptr
+                              ? "`" + f.c_name + "` may return while it still holds a `" + pf.c_name +
+                                    "`, which owns an allocation that its `ensures` does not hand back"
+                              : "an iteration of this loop may end while it still holds a `" + pf.c_name +
+                                    "`, which owns an allocation that the loop does not carry to the next iteration"));
         }
     }
 

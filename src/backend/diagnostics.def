@@ -143,10 +143,10 @@ CERASTES_DIAG(call_in_annotation, error,
 // A `pure` function that cannot be read as a Viper function (decision 0062 item 3): the first argument is the function, the second the rule it breaks.
 CERASTES_DIAG(pure_function, error,
               "\"%s\" cannot be read as a pure function: %s (decision 0062)")
-// A `predicate` that a contract, a `fold`, an `unfold` or a `cerastes_unfolding` names and that cannot be read as a resource (decision 0069 item 1): the first argument
-// is the predicate, the second the rule it breaks (with the home of the form it uses).
+// A `predicate` that a contract, a `fold`, an `unfold` or a `cerastes_unfolding` names and that cannot be read as a resource (decisions 0069 and 0070, item 1): the first argument
+// is the predicate, the second the rule it breaks (with the home of the form it uses and the record that makes it a rule).
 CERASTES_DIAG(predicate, error,
-              "\"%s\" cannot be read as a predicate: %s (decision 0069)")
+              "\"%s\" cannot be read as a predicate: %s")
 CERASTES_DIAG(system_header_pragma_in_verify, error,
               "a \"#pragma ... system_header\" is not allowed in a file that \"cerastes verify\" checks: it would "
               "make the rest of the file a system header, which is never verified (decision 0011 item 4)")

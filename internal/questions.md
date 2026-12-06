@@ -1403,3 +1403,20 @@ No question went to the owner. Each point below is fail closed; record 0070 stat
 - **S57's twins "push without the bound" and "pop without `0 < count`"** report two genuine errors each (the second in
   the contract's definition check, which has no fact (ii) for getters): both forms are kept as fixtures, and the ports'
   twins carry two `expect:` lines (an expectation correction of the plan's "one error each").
+- **Settled by the orchestrator during the session** (record 0070 is silent; each is fail closed; listed for the
+  owner's review). The lowering's questions Q1 to Q8: a nullable `fold` writes no null row; the nested `fold` rows'
+  texts follow the call rows', a null constant is spelled `NULL`; row order held, non-null, liveness, pairs; the pair
+  row covers every instance of a list (two null instances stay the M8 false alarm); a predicate met only as a nested
+  callee is read; a link leaf is written as a block atom's pointer leaf today. The first run of Part A's tests: the
+  strict pair row stands at a function's own return, so a function taking two instances that means two lists states
+  `a != b`; twins must not use `cerastes_live(p)` while `*p` is folded (a listed false alarm); an unset link at a
+  `fold` reports two genuine errors (no flag guard on the nested rows); a guard over a global is refused first by the
+  rule that a predicate reads no global. After audit A: a second instance of `P(null)` beside a handed-back one is a
+  `leak` (a new row `perm(P(a)) <= write` at the return), and a pointer leaf read as a value under
+  `cerastes_unfolding` is refused at the read (M8). After the advisor's review before Commit 1: the direct form over a
+  predicate that nests an instance is homed M8 (no consumer in the row), not Part B.
+- **Question-160 corrections of Part A's new tests** (each after its first run): `pred_rec_call_liveness_not_whole_nodes`
+  L83 → L88, `_stack` L114 → L119, `pred_rec_fold_nested_liveness_nodes` L47 → L66 (redesigned without
+  `cerastes_live`); `pred_rec_box_link_unset` and `pred_rec_push_link_unset` gained a second line (`permission` and
+  `uninitialized` at the `fold`); `pred_rec_reject_guard_global` `predicate` @ L16 → `unsupported_expression` @ L18;
+  `pred_rec_leak_second_null_fold` L33 → L34 and `_result` L48 → L49 (a leak is reported at the closing brace).

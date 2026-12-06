@@ -4909,6 +4909,8 @@ PRED_PERM_NONE_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<
 # `unfolding acc(P(x), wildcard) in <value>`, on one line that BEGINS with `unfolding`, so that no binder stands before the instance's name
 PG_INSTANCE_RE = re.compile(rf"^\s*requires\s+acc\((?P<pred>{PRED_ID})\((?P<x>{_IDENT})\), wildcard\)\s*$", re.A)
 PG_BODY_RE = re.compile(rf"^\s*unfolding acc\((?P<pred>{PRED_ID})\((?P<x>{_IDENT})\), wildcard\) in (?P<e>\S.*)$", re.A)
+# the leak row of a nullable instance that an `ensures` hands back (record 0070 item 7, audit A finding 1): its units beyond one are a leak, `assert perm(P(a)) <= write`, before the `forperm` row of `P`
+PRED_PERM_LE_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\)\) <= write\s*$", re.A)
 PRED_FOLD_RE = re.compile(rf"^\s*(?P<kw>fold|unfold) acc\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\), write\)\s*$", re.A)
 # a binder on a line that names a predicate: a `let` or a quantifier scopes over the rest of the line and can make a name stand for anything (audit A12r: `let x == (a) in ... acc(P(x), write)`)
 PRED_BINDER_RE = re.compile(r"(?<![\w$'])(?:let|forall|exists)(?![\w$'])")
@@ -4929,6 +4931,10 @@ _PRED_ACC_V_RE = re.compile(rf"^acc\({_PRED_LEAF}\.v_(?P<t>[A-Za-z0-9_]+)\)$")
 _PRED_ACC_D_RE = re.compile(rf"^acc\({_PRED_LEAF}\.d_(?P<t>[A-Za-z0-9_]+)\)$")
 _PRED_FLAG_RE = re.compile(rf"^{_PRED_LEAF}\.d_(?P<t>[A-Za-z0-9_]+)$")
 _PRED_RANGE_RE = re.compile(rf"^{_PRED_LEAF}\.d_(?P<t>[A-Za-z0-9_]+) ==> \(\(\(?(?P<lo>0|-?[1-9][0-9]*)\)? <= (?P=leaf)\.v_(?P=t)\) && \((?P=leaf)\.v_(?P=t) <= (?P<hi>{_NAT})\)\)$")
+# the held row of a nested instance (record 0070 item 6): `assert perm(Q(x->m)) >= write`, under `(x != null) ==> (...)` for the fold of a nullable predicate, `x` a name or `null`
+_PRED_LINK_ARG = rf"(?P<link>loc\(member\((?P<root>{_IDENT}), (?P<k>{_NAT})\), 0\)\.v_(?P<t>ptr_struct_[A-Za-z0-9_]+))"
+PRED_PERM_LINK_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\({_PRED_LINK_ARG}\)\) >= write\s*$", re.A)
+PRED_PERM_LINK_GUARDED_RE = re.compile(rf"^\s*assert \((?P<g>{_IDENT}) != null\) ==> \(perm\((?P<pred>{PRED_ID})\({_PRED_LINK_ARG}\)\) >= write\)\s*$", re.A)
 _WEAK_OPS = ("==>", "||", "?")
 
 
@@ -4971,20 +4977,138 @@ def _pred_leaf_range_ok(t: str, lo: int, hi: int) -> bool:
     return t in VIEW_INT_RANGES and (lo, hi) == VIEW_INT_RANGES[t]
 
 
-def pred_body_problem(body: str) -> str | None:
-    """Why `body` is not ONE block atom's lines about `p` without the liveness permission (record 0047 item 4, record 0069 item 3), or None: the six core lines each once, one
-    `len(block_of(p)) == 1`, one `len(member(p, k)) == 1` per member k that holds a leaf, and per scalar leaf (`p` itself or `loc(member(p, k), 0)`) of an integer field `t` the
-    permissions `acc(v_t)` and `acc(d_t)`, the flag `d_t` and `d_t ==> lo <= v_t <= hi` with the range of `t`, each exactly once; nothing else, no operator weaker than `&&`.  A body is
-    ASSUMED where it is unfolded, so a body no block atom has (two lengths, a repeated line, an empty range) would give an unfold a contradiction."""
-    leaves = and_chain(body)
+_PRED_PTR_T = r"ptr_struct_[A-Za-z0-9_]+"
+# a link leaf's range line (record 0070 item 3: a pointer leaf as an ordinary block atom writes it): `d_ptr_T ==> (WF(v) && (GUARD ==> lens of the pointee))`
+_PRED_PTR_IMPL_RE = re.compile(rf"^{_PRED_LEAF}\.d_(?P<t>ptr_[A-Za-z0-9_]+) ==> (?P<rest>.+)$", re.S)
+_PRED_NESTED_ARG_RE = re.compile(rf"^loc\(member\(p, (?P<k>{_NAT})\), 0\)\.v_(?P<t>{_PRED_PTR_T})$")
+_PRED_NESTED_ACC_RE = re.compile(rf"^acc\((?P<q>{PRED_ID})\((?P<arg>.+)\), write\)$", re.A)
+
+
+@dataclasses.dataclass(frozen=True)
+class PredShape:
+    """What the rules about OTHER lines need of a declared predicate (record 0070 items 1 and 3): `nullable` (its body starts with the guard `p != null ==>`), `members` (the number of
+    `len(member(p, k)) == 1` facts of a structure's block atom, None for a scalar block) and `nested` (the one nested instance as (predicate, member k, field type), or None)."""
+    nullable: bool
+    members: int | None
+    nested: tuple[str, str, str] | None
+    readable: bool = True
+
+
+def _pred_guard(body: str) -> tuple[bool, str] | str:
+    """The guard of a predicate body (record 0070 item 3): `(nullable, the text under the guard)`, or the reason.  A body that holds an `==>` outside every parenthesis is `p != null ==> (B)`,
+    exactly: its antecedent is `p != null`, its consequent has no further guard (a second guard is a weaker operator in `and_chain`)."""
+    text = body.strip()
+    if "<==>" in text:
+        return "the body holds `<==>`"
+    parts = _split_top(text, "==>")
+    if len(parts) == 1:
+        return False, text
+    if len(parts) != 2 or norm_viper(_strip_wrap(parts[0])) != "p!=null":
+        return "the body holds an `==>` that is not the guard `p != null ==> (...)`, once, over the whole body (record 0070 item 3)"
+    inner = _strip_wrap(parts[1])
+    if len(_split_top(inner, "==>")) != 1:
+        return "the body holds a second guard: the guard `p != null ==> (...)` stands once, over the whole body (record 0070 item 3)"
+    return True, inner
+
+
+def pred_shape_of(body: str) -> PredShape | None:
+    """The shape of a predicate body as far as the other rules need it, read leniently (`pred_body_problem` is the strict reader); None when the body cannot be split."""
+    g = _pred_guard(body)
+    if isinstance(g, str):
+        return None
+    nullable, inner = g
+    leaves = and_chain(inner)
     if leaves is None:
+        return None
+    members = sum(1 for c in leaves if _PRED_LEN_MEMBER_RE.match(c))
+    nested = None
+    for c in leaves:
+        am = _PRED_NESTED_ACC_RE.match(c)
+        if am is not None and (nm := _PRED_NESTED_ARG_RE.match(am.group("arg"))) is not None:
+            nested = (am.group("q"), nm.group("k"), nm.group("t"))
+            break
+    return PredShape(nullable, members or None, nested)
+
+
+def _ptr_wf_text(v: str) -> str:
+    return f"({v} == null) || ((({v} == loc(block_of({v}), offset_of({v}))) && (0 <= offset_of({v}))) && (offset_of({v}) <= len(block_of({v}))))"
+
+
+def _pred_ptr_range_problem(v: str, rest: str) -> tuple[str | None, int]:
+    """The range line under a link leaf's flag (record 0070 item 3): `d ==> (WF(v) && ((v != null && offset_of(v) < len(block_of(v))) ==> lens))` with `v` the link's value, WF the pointer's
+    well-formedness (null, or a location inside a block) and `lens` one `len(member(v, k)) == 1` for each member k = 0 .. n-1 of the pointee in order.  Returns (the reason or None, n)."""
+    parts = and_chain(_strip_wrap(rest))
+    if parts is None or len(parts) != 2:
+        return f"the range line of the link `{_clip_text(v)}` is the pointer's well-formedness and the guarded lengths of its pointee, two conjuncts", 0
+    if norm_viper(_strip_wrap(parts[0])) != norm_viper(_ptr_wf_text(v)):
+        return f"the range line of the link `{_clip_text(v)}` does not start with its well-formedness `{_clip_text(v)} == null || {_clip_text(v)} == loc(block_of(..), offset_of(..)) && 0 <= offset_of(..) <= len(block_of(..))`", 0
+    guarded = _split_top(parts[1], "==>")
+    if len(guarded) != 2 or norm_viper(_strip_wrap(guarded[0])) != norm_viper(f"{v} != null && offset_of({v}) < len(block_of({v}))"):
+        return f"the range line of the link `{_clip_text(v)}` has no guard `v != null && offset_of(v) < len(block_of(v)) ==> (lengths)`", 0
+    lens = and_chain(_strip_wrap(guarded[1]))
+    n = len(lens or [])
+    if not lens or [norm_viper(c) for c in lens] != [norm_viper(f"len(member({v}, {k})) == 1") for k in range(n)]:
+        return f"the lengths under the guard of the link `{_clip_text(v)}` are `len(member(v, k)) == 1` for k = 0, 1, ... in order, each once", 0
+    return None, n
+
+
+def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: str | None = None) -> str | None:
+    """Why `body` is not a predicate body of record 0070 item 3, or None: ONE block atom's lines about `p` without the liveness permission (record 0047 item 4, record 0069 item 3), under the guard
+    `p != null ==>` once over the whole body when the predicate is nullable, and then at most ONE nested unit of a declared predicate `Q` (`preds`, by name; `me` is this predicate): its argument a link
+    leaf `loc(member(p, k), 0).v_ptr_struct_...` of the block atom, the unit `Q` has (not nullable: `a != null && acc(Q(a), write) && acc(lvloc(block_of(a)).lv, write)`, nullable: `acc(Q(a), write) &&
+    (a != null ==> acc(lvloc(block_of(a)).lv, write))`), the last lines of the body.  The block atom: the six core lines each once, one `len(block_of(p)) == 1`, one `len(member(p, k)) == 1` per member k
+    that holds a leaf, and per scalar leaf (`p` itself or `loc(member(p, k), 0)`) of an integer field `t` the permissions `acc(v_t)` and `acc(d_t)`, the flag `d_t` and `d_t ==> lo <= v_t <= hi` with the
+    range of `t`, and per link leaf of a pointer field `ptr_struct_...` the same with the pointer's range line (`_pred_ptr_range_problem`); each exactly once; nothing else, no operator weaker than `&&` but
+    the guard.  A body is ASSUMED where it is unfolded, so a body no block atom has (two lengths, a repeated line, an empty range, a second guard) would give an unfold a contradiction."""
+    g = _pred_guard(body)
+    if isinstance(g, str):
+        return g
+    _nullable, inner = g
+    leaves = and_chain(inner)
+    if leaves is None or (len(leaves) == 1 and _weak_at_top(inner)):
         return "the body mixes `&&` with an operator that binds weaker (`==>`, `||`, `?:`) at one level: its conjuncts cannot be read apart"
+    nested: tuple[str, str] | None = None
+    named = [i for i, c in enumerate(leaves) if PRED_WORD_RE.search(c)]
+    if named:
+        first = named[0]
+        am = _PRED_NESTED_ACC_RE.match(leaves[first])
+        if am is None:
+            return f"the body holds `{_clip_text(leaves[first])}`, which names a predicate and is no `acc(Q(p->m), write)` (record 0070 item 3)"
+        q, arg = am.group("q"), am.group("arg")
+        qs = (preds or {}).get(q)
+        if qs is None:
+            return f"the nested instance is of `{q}`, which is no predicate of this file (record 0070 item 1)"
+        if (nm := _PRED_NESTED_ARG_RE.match(arg)) is None:
+            return f"the nested instance `{q}({_clip_text(arg)})` is not over a link leaf `loc(member(p, k), 0).v_ptr_struct_...` of the block atom (record 0070 item 1)"
+        if not qs.readable:
+            return f"the nested instance is of `{q}`, whose body is refused (reported at `{q}`)"
+        if qs.members is None:
+            return f"the nested instance is of `{q}`, a predicate over a scalar block: its argument `{_clip_text(arg)}` points to a structure"
+        live = f"acc(lvloc(block_of({arg})).lv, write)"
+        if qs.nullable:
+            start, want = first, [f"acc({q}({arg}), write)", f"({arg} != null) ==> {live}"]
+        else:
+            start, want = first - 1, [f"{arg} != null", f"acc({q}({arg}), write)", live]
+        if start < 0 or [norm_viper(c) for c in leaves[start:start + len(want)]] != [norm_viper(c) for c in want]:
+            return (f"the nested unit of `{q}` is " + (f"`acc({q}(a), write)` and `a != null ==> acc(lvloc(block_of(a)).lv, write)`" if qs.nullable else
+                    f"`a != null`, `acc({q}(a), write)` and `acc(lvloc(block_of(a)).lv, write)`") + f" over the link `{_clip_text(arg)}`, never an unguarded liveness permission under a nullable predicate "
+                    "(two null instances would hold one cell twice) (record 0070 item 3)")
+        after_unit = leaves[start + len(want):]
+        if any(PRED_WORD_RE.search(c) for c in leaves[:start]) or any(PRED_WORD_RE.search(c) and "pg_" not in c for c in after_unit):
+            return "a second nested instance (a tree) is not built (record 0070: M8)"
+        if after_unit:
+            if any("pg_" in c for c in after_unit):
+                return f"the body holds a value clause `{_clip_text(after_unit[0])}` after its nested unit: a value clause is not built yet (record 0070 item 1, M4.5f2 Part B)"
+            return f"the body holds `{_clip_text(after_unit[0])}` after its nested unit: the nested unit is the last line (record 0070 item 3)"
+        nested = (q, arg)
+        leaves = leaves[:start]
     for c in _PRED_CORE:
         if leaves.count(c) != 1:
             return f"the body holds `{_clip_text(c)}` {leaves.count(c)} times: a block atom has each of its core lines once"
     block_lens: list[int] = []
     member_lens: dict[str, list[int]] = {}
     seen: dict[str, dict[tuple[str, str], int]] = {"v": {}, "d": {}, "flag": {}, "range": {}}
+    ptr_lens: dict[tuple[str, str], int] = {}
     for c in leaves:
         if c in _PRED_CORE:
             continue
@@ -5005,6 +5129,13 @@ def pred_body_problem(body: str) -> str | None:
             if not _pred_leaf_range_ok(t, int(m.group("lo")), int(m.group("hi"))):
                 return f"the range of `{_clip_text(c)}` is not the range of the integer field `{t}` (an unfold would assume a range that its value does not have)"
             seen["range"][(m.group("leaf"), t)] = seen["range"].get((m.group("leaf"), t), 0) + 1
+        elif (m := _PRED_PTR_IMPL_RE.match(c)) is not None and m.group("t").startswith("ptr_struct_") and m.group("leaf") != "p":
+            leaf, t = m.group("leaf"), m.group("t")
+            why, n = _pred_ptr_range_problem(f"{leaf}.v_{t}", m.group("rest"))
+            if why is not None:
+                return why
+            ptr_lens[(leaf, t)] = n
+            seen["range"][(leaf, t)] = seen["range"].get((leaf, t), 0) + 1
         else:
             return f"the body holds `{_clip_text(c)}`, which is no line of a block atom about `p` (record 0069 item 3): a predicate body is assumed where it is unfolded"
     if block_lens != [1]:
@@ -5016,8 +5147,9 @@ def pred_body_problem(body: str) -> str | None:
         return "a leaf with two field types"
     for leaf, t in cells:
         if t.startswith("ptr_struct_"):
-            # a pointer to a structure is the link of record 0070 item 1, which Commit 1 of M4.5f2 lifts: this text waits for that commit
-            return f"the leaf `{leaf}` has the field type `{t}`: a pointer member is no leaf of a predicate (M4.5f2)"
+            if leaf == "p":
+                return f"the leaf `p` has the field type `{t}`: a predicate over a pointer to a pointer is not built (record 0070: M8)"
+            continue
         if t.startswith("ptr_"):
             # any other pointer member (to an integer, a `bool`, an enumeration, a pointer) stays refused: record 0070's "Not built" list names M8
             return f"the leaf `{leaf}` has the field type `{t}`: a pointer member that is not a pointer to a structure is no leaf of a predicate (M8)"
@@ -5038,6 +5170,16 @@ def pred_body_problem(body: str) -> str | None:
         ks = {m.group(1) for m in members if m is not None}
         if set(member_lens) != ks or any(v != [1] for v in member_lens.values()):
             return f"the `len(member(p, k)) == 1` facts are for the members {sorted(member_lens)}, the leaves are of the members {sorted(ks)}"
+    if nested is not None:
+        q, arg = nested
+        nm = _PRED_NESTED_ARG_RE.match(arg)
+        key = (f"loc(member(p, {nm.group('k')}), 0)", nm.group("t"))
+        if key not in ptr_lens:
+            return f"the nested instance `{q}({_clip_text(arg)})` is over a leaf that is no link of the block atom (a pointer leaf `{key[0]}.v_{key[1]}` with its range line)"
+        qmembers = (preds or {})[q].members
+        if ptr_lens[key] != qmembers:
+            return (f"the link `{_clip_text(arg)}` states the lengths of {ptr_lens[key]} members of its pointee, and `{q}`'s block atom has {qmembers}: the link's pointee is `{q}`'s "
+                    "parameter's pointee (record 0070 item 1)")
     return None
 
 
@@ -5056,8 +5198,20 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
         by_line.setdefault(e.vpr_line, []).append(e)
     classified: set[int] = set()
     forperm_lines: set[int] = set()
+    le_rows: list[int] = []
     body_lines: set[int] = set()
     declared = {d.name for d in decls if d.kind == "predicate"}
+    shapes: dict[str, PredShape] = {}
+    for d in decls:
+        if d.kind == "predicate":
+            body_lines_of = [ln for ln in range(d.line, (d.end_line or d.line) + 1) if src.code[ln - 1].strip()]
+            sh = pred_shape_of(src.code[body_lines_of[-2] - 1].strip()) if len(body_lines_of) == 3 else None
+            shapes[d.name] = sh if sh is not None else PredShape(False, None, None, False)
+    # the links that a nested instance may stand over: (predicate, member k, field type) of each declared predicate's nested instance (record 0070 item 3)
+    nested_edges = {sh.nested for sh in shapes.values() if sh.nested is not None}
+    # a `fold` of a predicate that is not nullable writes its rows unguarded, over `null` too (the block atom's null row then fails, record 0070 item 6)
+    # (a row names no predicate, so an edge that a predicate that is not nullable also owns may stand unguarded)
+    guarded_owners = {sh.nested for sh in shapes.values() if sh.nested is not None and sh.nullable} - {sh.nested for sh in shapes.values() if sh.nested is not None and not sh.nullable}
     name_cache: dict[int, tuple[set[str], set[str]]] = {}
 
     def names(d: Decl) -> tuple[set[str], set[str]]:
@@ -5098,7 +5252,16 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
             continue
         classified.update(lines)
         body_lines.add(lines[-2])
-        why = pred_body_problem(src.code[lines[-2] - 1].strip())
+        why = pred_body_problem(src.code[lines[-2] - 1].strip(), shapes, d.name)
+        if why is None and shapes[d.name].nested is not None:
+            # the predicate graph (an edge per nested instance) has no cycle but a self-loop (record 0070 item 1)
+            seen_q: set[str] = set()
+            q = shapes[d.name].nested[0]
+            while q != d.name and q not in seen_q and q in shapes and shapes[q].nested is not None:
+                seen_q.add(q)
+                q = shapes[q].nested[0]
+            if q == d.name and shapes[d.name].nested[0] != d.name:
+                why = "it is on a cycle of nested instances through other predicates: mutual recursion among predicates is not built (record 0070: M8)"
         if why is not None:
             add(lines[-2], f"`predicate {d.name}`: {why}")
 
@@ -5147,8 +5310,16 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                             problem = f"the instance `{pred}({x})` is of `{x}`, which is no formal or result of the method (an instance is of a parameter or a result, never of a name the clause binds)"
                             break
                 if problem is None:
+                    normed = [norm_viper(c) for c in leaves]
                     for pred, x in inst:
-                        if f"{x} != null" not in leaves or f"acc(lvloc(block_of({x})).lv, write)" not in leaves:
+                        live = f"acc(lvloc(block_of({x})).lv, write)"
+                        if shapes[pred].nullable:
+                            # the unit of a nullable predicate (record 0070 item 3): the liveness permission only under `x != null ==>`; an unguarded one is trap 2 (two null instances would hold one cell twice)
+                            if normed.count(norm_viper(f"({x} != null) ==> {live}")) != 1 or norm_viper(live) in normed:
+                                problem = (f"`acc({pred}({x}), write)` of a nullable predicate stands with `{x} != null ==> acc(lvloc(block_of({x})).lv, write)` beside it, once, and no liveness permission "
+                                           "that is not under that guard")
+                                break
+                        elif f"{x} != null" not in leaves or live not in leaves:
                             problem = f"`acc({pred}({x}), write)` stands without `{x} != null` and `acc(lvloc(block_of({x})).lv, write)` beside it"
                             break
                 if problem is None and any(PRED_WORD_RE.search(c) and PRED_ACC_RE.match(c) is None for c in leaves):
@@ -5161,6 +5332,20 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
             elif problem is not None:
                 add(lineno, f"an instance of a predicate in a clause: {problem} (record 0069 item 12)")
                 classified.add(lineno)
+            continue
+        lm = PRED_PERM_LINK_ROW_RE.match(code) or PRED_PERM_LINK_GUARDED_RE.match(code)
+        if lm is not None and d is not None and d.kind == "method" and not d.name.endswith("__wf"):
+            classified.add(lineno)
+            root, pred = lm.group("root"), lm.group("pred")
+            guard = lm.groupdict().get("g")
+            if pred not in declared or (pred, lm.group("k"), lm.group("t")) not in nested_edges:
+                add(lineno, f"`perm({pred}({_clip_text(lm.group('link'))}))`: the nested instance of a declared predicate over its link leaf `loc(member(x, k), 0).v_ptr_struct_...` (record 0070 item 6)")
+            elif root != "null" and root not in names(d)[1]:
+                add(lineno, f"`perm({pred}(...))`: the link of `{root}`, which is no formal, result or local of the method (record 0070 item 6)")
+            elif root == "null" and guard is None and (pred, lm.group("k"), lm.group("t")) in guarded_owners:
+                add(lineno, "the held row of a nested instance of a nullable predicate over a link of `null` stands under the guard `(null != null) ==>` (record 0070 item 6)")
+            elif guard is not None and guard != root:
+                add(lineno, f"the guard `{guard} != null ==>` of a held row is the link's own `{root} != null ==>` (record 0070 item 6)")
             continue
         pm = PRED_PERM_ROW_RE.match(code)
         if pm is not None and d is not None and d.kind == "method" and not d.name.endswith("__wf"):
@@ -5181,11 +5366,22 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                     if not es or any(e.error_id != "assert.failed" or e.category != "permission" for e in es):
                         add(lineno, "the map entry of the framing row `assert perm(P(a)) > none` is `assert.failed` with the category `permission` (record 0069 item 12)")
             continue
+        le = PRED_PERM_LE_ROW_RE.match(code)
+        if le is not None and d is not None and d.kind == "method" and d.has_body and not d.name.endswith("__wf"):
+            classified.add(lineno)
+            le_rows.append(lineno)
+            if entries is not None:
+                es = by_line.get(lineno, [])
+                if not es or any(e.category != "leak" or e.error_id != "assert.failed" for e in es):
+                    add(lineno, "the map entry of the row `assert perm(P(a)) <= write` is `assert.failed` with the category `leak` (record 0070 item 7)")
+            continue
         fm = PRED_FOLD_RE.match(code)
         if fm is not None:
             classified.add(lineno)
-            if d is not None and d.kind == "method" and (fm.group("pred") not in declared or fm.group("a") not in names(d)[1]):
-                add(lineno, f"`{fm.group('kw')} acc({fm.group('pred')}({fm.group('a')}), write)`: a declared predicate of a formal, a result or a local (record 0069 item 12)")
+            if d is not None and d.kind == "method" and fm.group("a") == "null" and fm.group("kw") == "unfold":
+                add(lineno, "`unfold` of a null constant is not built (record 0070: M8); only a `fold` takes `null`")
+            elif d is not None and d.kind == "method" and (fm.group("pred") not in declared or (fm.group("a") not in names(d)[1] and not (fm.group("a") == "null" and fm.group("kw") == "fold"))):
+                add(lineno, f"`{fm.group('kw')} acc({fm.group('pred')}({fm.group('a')}), write)`: a declared predicate of a formal, a result or a local (record 0069 item 12), or `null` for a `fold` (record 0070 item 6)")
             if d is None or d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
                 add(lineno, f"`{fm.group('kw')}` only as a statement of a method with a body that is not a `__wf` method (record 0069 item 12)")
             if entries is not None:
@@ -5202,6 +5398,73 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 if not es or any(e.category != "leak" or e.error_id != "assert.failed" for e in es):
                     add(lineno, "the map entry of the `forperm` row through a predicate is `assert.failed` with the category `leak` (record 0069 item 12)")
             continue
+
+    # the liveness permissions of a contract list (record 0070 item 3, audit AL): in a `requires` list or an `ensures` list that holds an instance, every conjunct that holds a `.lv` permission is
+    # the unit's own liveness conjunct of exactly one instance of the list, exactly once in the list; every conjunct that holds an `acc` is an instance's `acc(P(x), write)` or such a liveness
+    # conjunct (an atom of the instance's block beside it would hold a cell twice: an inconsistent contract that Silicon verifies vacuously)
+    for d in decls:
+        if d.kind != "method" or d.name.endswith("__wf") or not d.has_body:
+            continue
+        for kw in ("requires", "ensures"):
+            clauses = [(line, text) for k, line, text in clause_texts(src, d) if k == kw]
+            parsed = [(line, text, and_chain(text)) for line, text in clauses]
+            insts = [(am.group("pred"), am.group("x")) for _l, _t, ls in parsed for c in (ls or []) if (am := PRED_ACC_RE.match(c)) is not None and am.group("pred") in declared]
+            if not insts:
+                continue
+            want: dict[str, int] = {}
+            for pred, x in insts:
+                live = f"acc(lvloc(block_of({x})).lv, write)"
+                key = norm_viper(f"({x} != null) ==> {live}" if shapes[pred].nullable else live)
+                want[key] = want.get(key, 0) + 1
+            have: dict[str, list[int]] = {}
+            for line, text, ls in parsed:
+                if ls is None:
+                    if re.search(r"(?<![\w$'.])acc(?![\w$'])|\.lv(?![\w$'])", text):
+                        add(line, f"a `{kw}` of a method that holds an instance mixes `&&` with an operator that binds weaker around an `acc` or a liveness permission (record 0070 item 3)")
+                    continue
+                for c in ls:
+                    nc = norm_viper(c)
+                    if re.search(r"\.lv(?![\w$'])", c):
+                        if nc not in want:
+                            add(line, f"a liveness permission in the `{kw}` of a method that holds an instance that is no unit's own `acc(lvloc(block_of(x)).lv, write)` (under `x != null ==>` for a nullable "
+                                      "predicate), exactly (record 0070 item 3)")
+                        else:
+                            have.setdefault(nc, []).append(line)
+                    elif re.search(r"(?<![\w$'.])acc(?![\w$'])", c) and PRED_ACC_RE.match(c) is None:
+                        add(line, f"an atom beside an instance in the `{kw}` of a method: `{_clip_text(c)}` (an instance holds its block's cells: record 0070 item 3, record 0069 item 4)")
+            for key, n in want.items():
+                lines = have.get(key, [])
+                if len(lines) != n:
+                    add(lines[0] if lines else d.line, f"the unit's liveness permission `{key}` stands {len(lines)} times in the `{kw}` of the method, once for each instance it belongs to ({n}) (record 0070 item 3)")
+
+    # the rows `assert perm(P(a)) <= write` (record 0070 item 7): one per `ensures` instance `(P, a)` of a NULLABLE predicate, at most once (its presence is no lint rule), `a` a formal or result of the method (looked up), each in the
+    # run of such rows of its predicate that stands right before the `forperm` row of that predicate
+    expected_le: dict[tuple[int, str, str], int] = {}
+    for dd in decls:
+        if dd.kind == "method" and dd.has_body and not dd.name.endswith("__wf"):
+            for pred, x in sorted(ensures_instances.get(dd.name, set())):
+                if shapes[pred].nullable:
+                    expected_le[(dd.line, pred, x)] = 0
+    for lineno in le_rows:
+        lm2 = PRED_PERM_LE_ROW_RE.match(src.code[lineno - 1])
+        assert lm2 is not None
+        pred, a, d = lm2.group("pred"), lm2.group("a"), owner[lineno]
+        key = (d.line, pred, a)
+        if pred not in declared or not shapes[pred].nullable:
+            add(lineno, f"`assert perm({pred}({a})) <= write` is the leak row of a nullable predicate of this file (record 0070 item 7)")
+        elif a not in names(d)[0] or key not in expected_le:
+            add(lineno, f"`assert perm({pred}({a})) <= write`: `{a}` is no formal or result of the method that its `ensures` holds an instance of `{pred}` over (record 0070 item 7)")
+        else:
+            expected_le[key] += 1
+            nxt = lineno + 1
+            while nxt <= len(src.code) and (m3 := PRED_PERM_LE_ROW_RE.match(src.code[nxt - 1])) is not None and m3.group("pred") == pred:
+                nxt += 1
+            fp = PRED_FORPERM_ROW_RE.match(src.code[nxt - 1]) if nxt <= len(src.code) else None
+            if fp is None or fp.group("pred") != pred:
+                add(lineno, f"`assert perm({pred}({a})) <= write` stands in the run of such rows right before the `forperm` row through `{pred}` (record 0070 item 7)")
+    for (dline, pred, x), n in expected_le.items():
+        if n > 1:
+            add(dline, f"the `ensures` of this method hands back a nullable instance `{pred}({x})`, and its leak row `assert perm({pred}({x})) <= write` stands {n} times, at most once (record 0070 item 7)")
 
     # the leak rows' exemptions: `false`, or exactly the `ensures` instances of that predicate
     for lineno in sorted(forperm_lines):
@@ -5239,8 +5502,9 @@ def pred_leaf_table(src: Source, d: Decl) -> dict[str, str] | None:
     if len(lines) != 3:
         return None
     body = src.code[lines[-2] - 1].strip()
-    if pred_body_problem(body) is not None:
-        return None
+    shape = pred_shape_of(body)
+    if shape is None or shape.nullable or shape.nested is not None or pred_body_problem(body) is not None:
+        return None  # a getter over a nullable predicate or over one with a nested instance is M4.5f2's Part B (record 0070 item 8)
     out: dict[str, str] = {}
     for c in and_chain(body) or []:
         m = _PRED_ACC_V_RE.match(c)
@@ -5354,6 +5618,9 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
                 add(n, f"{what}: the value reads `{(before[-30:] + fm.group(0)).strip()}`, which is no leaf `x.v_<t>` or `loc(member(x, k), 0).v_<t>`")
                 continue
             recv = rm.group("recv")
+            if f[2:].startswith("ptr_"):
+                add(n, f"{what}: the value reads the pointer leaf `{recv}.{f}`: a pointer leaf read as a value is not built (record 0070: M8)")
+                continue
             if allowed.get(recv) != f[2:]:
                 add(n, f"{what}: the value reads `{recv}.{f}`, which is no leaf of the predicate `{pred}` over the unfolded `{x}` (the leaves are {sorted(allowed.items())})")
         # the definition-check method

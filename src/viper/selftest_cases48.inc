@@ -8,6 +8,7 @@ Function* pred_make(Kit& k, const std::string& name, Type pointer)
 {
     Function* p {k.fn(name, Type::bool_type(), {{"p", pointer}})};
     p->predicate = true;
+    p->pbody.shaped = true;
     k.req(p, k.b.atom(AtomKind::OwnsBlock, k.F(p, 0), -1, k.at()));
     k.done(p);
     return p;
@@ -372,12 +373,13 @@ void define_predicate_cases()
            f->body = k.blk({});
            k.done(f);
        });
-    rc("pred_fold_of_a_non_variable", "is not a pointer variable",
+    // record 0070 item 6: a `fold` may take the null pointer constant (the cases `predbody_a4_*`); an `unfold` of one stays refused (M8)
+    rc("pred_unfold_of_the_null_constant", "is not a pointer variable",
        [=](Kit& k)
        {
            Function* p {pred_make(k, "cell", PI(k))};
            Function* f {k.fn("f", k.vd, {})};
-           f->body = k.blk({k.b.fold_stmt(pred_inst(k, p, k.nul(PI(k))), k.at())});
+           f->body = k.blk({k.b.unfold_stmt(pred_inst(k, p, k.nul(PI(k))), k.at())});
            k.done(f);
        });
     rc("pred_fold_of_owning_local", "is address-taken, owning or marked",

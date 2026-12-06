@@ -2748,15 +2748,29 @@ What holding an instance means:
   that holds it; `cerastes_old_value(cell_value(c))` is its value on entry. A function's contract says
   what it does to the value: a caller knows nothing else (xref:annotations.adoc#getters[Getters]).
 
-What a predicate over heap objects cannot do yet: a structure with a pointer member (a list node: M4.5f2,
-recursive predicates), a predicate whose body says more than `cerastes_owns_block(p)`, an instance in a
-loop invariant (M4.5f2), an instance beside an ownership annotation in one contract (later), and an
-instance in the contract of a function without a body (the contract manifest, planned with the concepts).
+A predicate can also own a list. Its parameter points to a structure with a pointer member to a
+structure of the same kind (a link), and its body is `n == NULL || (...)`, written exactly so: either
+the pointer is null and the predicate owns nothing, or it owns the node and, through an instance of a
+predicate over the link, the rest of the list. An instance of such a predicate may be over a null
+pointer, so `nodes(r)` in an `ensures` hands back a list that may be empty. Folding `nodes(n)` checks
+that the function owns the node and holds `nodes(n->next)`; unfolding it gives both back, and the
+function can then test `n`, read and write the node and free it:
 
 [source,c]
 ----
-include::example$memory/predicate_list_node_rejected.c[tag=source]
+include::example$memory/predicate_list_node.c[tag=source]
 ----
+
+An instance over a null pointer is still an instance: a function that ends holding one that its
+`ensures` does not hand back is a `leak`, so `nodes_pop` folds the empty list again before it returns
+it.
+
+What a predicate over heap objects cannot do yet: values inside a list predicate (a length and its
+bound) and getters over such a predicate, an instance in a loop invariant, and a `fold` or `unfold` in
+a function with a loop (M4.5f2, recursive predicates); a second link with its own instance (a tree), a
+condition other than the null test, and an instance beside an ownership annotation in one contract
+(later); and an instance in the contract of a function without a body (the contract manifest, planned
+with the concepts).
 
 [#not-yet]
 == What is not supported yet

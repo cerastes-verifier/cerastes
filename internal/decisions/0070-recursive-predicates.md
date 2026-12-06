@@ -193,7 +193,8 @@ over the walking pointer in a loop invariant.
   `cerastes_old_value` in a `check`; `cerastes_old_value` in a `requires`, a `decreases`, a `pure` function's contract;
   a getter application inside a measure's arithmetic, or (outside `cerastes_old_value`) in an invariant that does not
   hold its instance; a getter whose value applies a function that is no getter, or a getter anywhere but on the nested
-  instance; a pointer leaf read as a value; the direct form over a nullable predicate or applying a getter; fact (ii)
+  instance; a pointer leaf read as a value; the direct form over a nullable predicate, over a predicate that nests an
+  instance (no consumer: added in session 1) or applying a getter; fact (ii)
   for a getter; a call of an instance-holding function inside an expression or with a loaded argument; a predicate
   loop beside another carrier of heap memory (item 11); mutual recursion among `pure` functions and a `pure` function
   reached through its own contract (0062 item 10); an instance in a `do … while (0)` invariant; the `-D` route of
@@ -222,6 +223,54 @@ stops the session and asks the owner.
 | S57 (e) `nodes_get_sum` | the method's `decreases (G ? pg(p) : 0)` and the recursive call after `unfold` verify (7.8 s); a call on `n` itself and a constant measure fail `termination` at the call | Expected | 12 |
 | S57 (f) feasibility | 21 `assert false` fail after every contract and invariant of (a), (d), (e), null, non-null and two instances; two null instances are feasible; the unguarded liveness line makes `assert false` verify (trap 2) | Expected | 3, 4 |
 | S57 (g) the warning of 0062 item 11 | printed on no fixture (29 files) | Expected: both readers stay `pf_`-only, their refusal tests kept; no Part W | 8 |
+
+## As built (session 1: Part R, Part A1, Part A: items 1 to 7 and item 13's Part A rules)
+
+- **Status line.** Items 1 to 7 are built for bodies without value clauses; a value clause is refused at the predicate
+  naming Part B of M4.5f2, and getters and the direct form over a predicate that is nullable or nests are refused
+  naming Part B (the direct form over a nullable predicate: M8, item 8).
+- **The reader** (Commit 1a, behaviour-neutral, then Part A): three steps — signature (step 1: today's declaration rules,
+  links, `nullable`), shape (step 2: the body; a nested `Q` is consulted through its step 1 only, so a self-loop and
+  `P → Q → P` never re-enter step 2), value clauses (step 3, Part B). No placeholder: a map entry exists only once its
+  step has finished, a step entered twice is an internal error. The graph check runs after every shape: each member of
+  a cycle other than a self-loop, and each predicate whose nested predicate is refused, is refused at its own
+  definition, once. A predicate met only as a nested callee is read. `PredicateBody::shaped` is set by step 2, and the
+  checker and the lowering refuse a predicate without it (an unfilled body never reads as 0069's shape: audit A1).
+  A contract clause or a `fold` that the encoder drops without a report is an internal error at the end of the run
+  (the self-test hook `drop_contract_clause`, record 0011 item 13); loop invariants and `check` get the same backstop
+  in Part D.
+- **"Exactly this spelling"** is decided on the IL: `p == NULL`, `p == 0`, `p == nullptr` and `p == (T *)0` are one
+  node (P88 (c)) and all are the guard; the right operand must be parenthesised; `NULL == p`, `!p`, an unparenthesised
+  operand, the whole return value parenthesised, a guard over a global or a link are refused (a guard over a global is
+  refused first by the rule that a predicate reads no global, `unsupported_expression`). Also read, harmlessly: a
+  nullable body with nothing nested, a nested instance over a second link, and a recursion without the guard (an
+  uninhabited predicate: no instance can ever be folded).
+- **A link whose pointee's qualifiers differ from `Q`'s parameter's** is refused (M8); no program reaches the rule
+  (EDG's discretionary error #167 first), so it has no pin.
+- **A pointer leaf read as a value** under `cerastes_unfolding` (a getter's body, the direct form) is refused at the
+  read (`unsupported_annotation`, M8; audit A, 2): with links admitted, a 0069-shape predicate over a structure with a
+  link was readable.
+- **Rows** (answers to the lowering's questions, Q1 to Q8): a nullable `fold` writes no null row (`block_rows`'
+  `skip_null`; under the guard it checks nothing); the nested rows' texts follow the call rows', a null constant is
+  spelled `NULL`; at a call and a return the order is held, non-null, liveness, then the pairs, and a nullable
+  instance has no non-null row and a guarded liveness row; the pair row covers every instance of the list (two null
+  instances at one call stay the M8 false alarm, and a function taking two instances that means two lists states
+  `a != b`); a link leaf is written as a block atom writes a pointer leaf today. A nested `fold` row whose link has no
+  value fails beside the flag row (two genuine errors at the `fold`, no flag guard).
+- **Leaks of null instances** (audit A, 1): for each `ensures` instance of a nullable predicate a row `perm(P(a)) <=
+  write`, category `leak`, stands at the return before the `forperm` row, since Viper holds more than `write` of
+  `P(null)` and the exemption `x == a` would hide a second unit. Part D writes the same row per invariant instance at a
+  back edge.
+- **The lint** (record 0067; Part A's G rules): the body (the guard once, the link leaf's lines, one nested unit,
+  last), the unit in a contract (per clause list, every liveness permission is exactly one unit's own, once, and no
+  other permission stands beside an instance: audit AL's blocking finding), the nested held row (a null root
+  unguarded only for an edge a non-nullable predicate owns), `fold` of `null`, `unfold` of `null` refused. Row presence
+  and order stay with `viper_mutate.py`. Listed limits: `&& false` in an instance-holding contract is not refused
+  (Silicon is the backstop); a nested predicate is matched to its link by member count; a held row is not tied to its
+  `fold`.
+- **Mutation** (`viper_mutate.py`, record 0067 item 16) over Part A's twins: the rows a twin can isolate are killed;
+  the survivors are a held instance's non-null and liveness rows (implied by the held row), guards that a twin's
+  non-null argument makes `true`, and rows after a path's first failing row (`internal/pending/m4.5f2/s1/partA-mutate-owed.md`).
 
 ## Consequences
 

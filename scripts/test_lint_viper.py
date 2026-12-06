@@ -21946,7 +21946,7 @@ class PredicateRuleTests(unittest.TestCase):
         self.refused(self.mutate(body, f"  ({body.strip()}) && false"), "no line of a block atom about `p`")
         self.refused(self.mutate(body, f"  ({body.strip()}) && (p.v_int == 0)"), "no line of a block atom about `p`")
         self.refused(self.mutate(body, f"  ({body.strip()}) && acc(lvloc(block_of(p)).lv)"), "no line of a block atom about `p`")
-        self.refused(self.mutate(body, f"  ({body.strip()}) && acc({self.PRED}(p), write)"), "no line of a block atom about `p`")
+        self.refused(self.mutate(body, f"  ({body.strip()}) && acc({self.PRED}(p), write)"), "is not over a link leaf `loc(member(p, k), 0).v_ptr_struct_...` of the block atom")
         self.refused(self.mutate(body, f"  ({body.strip()}) && (len(member(p, 0)) == q)"), "no line of a block atom about `p`")
 
     def test_a_predicate_body_that_lacks_a_core_line(self):
@@ -22115,7 +22115,7 @@ class PredicateRuleTests(unittest.TestCase):
                 ("a leaf element beyond the first", body.strip().replace("loc(member(p, 0), 0)", "loc(member(p, 0), 1)"), "one per member"),
                 ("a missing member length", body.strip().replace(" && (len(member(p, 0)) == 1)", ""), "len(member(p, k))"),
                 ("a block length of two", body.strip().replace("len(block_of(p)) == 1", "len(block_of(p)) == 2"), "len(block_of(p))"),
-                ("an unparenthesised guard", f"({body.strip()}) && p.d_int ==> true", "binds weaker"),
+                ("an unparenthesised guard", f"({body.strip()}) && p.d_int ==> true", "an `==>` that is not the guard `p != null ==> (...)`"),
                 ("an unparenthesised disjunction", f"({body.strip()}) && true || false", "binds weaker"),
                 ("a conditional", f"({body.strip()}) && (true ? true : false)", "no line of a block atom")):
             with self.subTest(what):
@@ -22744,11 +22744,6 @@ class PredicateLeafTypeTests(unittest.TestCase):
         self.assertIsNotNone(rng)
         self.refused("getter_enum", rng.group(0), "", "`range` line")
 
-    def test_a_pointer_member_is_no_leaf(self):
-        text, m = self.load("getter_bool")
-        problems = self.lint(text.replace("v_bool", "v_ptr_struct_0_x").replace("d_bool", "d_ptr_struct_0_x"), m)
-        self.assertTrue(any("`predicate P_flag__1`: the leaf `loc(member(p, 0), 0)` has the field type `ptr_struct_0_x`: a pointer member is no leaf of a predicate (M4.5f2)" in x for x in problems), problems[:3])
-
     def test_a_pointer_member_that_is_no_pointer_to_a_structure_names_m8(self):
         # record 0070's "Not built" list (M4.5f2 Part R): a pointer member that is not a pointer to a structure stays refused and names its home, M8; the `ptr_struct_` text above waits for Commit 1
         text, m = self.load("getter_bool")
@@ -22757,6 +22752,472 @@ class PredicateLeafTypeTests(unittest.TestCase):
             want = f"`predicate P_flag__1`: the leaf `loc(member(p, 0), 0)` has the field type `{suffix}`: a pointer member that is not a pointer to a structure is no leaf of a predicate (M8)"
             self.assertTrue(any(want in x for x in problems), (suffix, problems[:3]))
             self.assertFalse(any("(M4.5f2)" in x for x in problems), (suffix, problems[:3]))
+
+
+class RecursivePredicateTests(unittest.TestCase):
+    """Record 0070 items 1, 3, 4 and 6 (M4.5f2 Part A), the lint's G rules for a nullable predicate, a link leaf, one nested unit, the unit of a nullable instance in a contract, the held row of a
+    nested instance and `fold` over `null`.  scripts/testdata/predicates/pred_rec_stack.vpr is S57 (a)'s stack.vpr (build/m4.5f2/s1/s57) without its getters and its value clause, hand-written in the
+    style the record gives, with a synthetic position map (until the lowering's own output replaces it): the nullable `P_nodes__0` (a self link, one nested unit), `P_stack__1` (a plain atom with one
+    link and the nested unit of `nodes`), `stack.c`'s functions, and `nodes_keep` (a nullable unit in a `requires` and an `ensures`).  Each twin changes one thing and must be refused for that reason."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    NODES = "P_nodes__0"
+    STACK = "P_stack__1"
+    LINK = "loc(member(p, 0), 0).v_ptr_struct_0_node"
+
+    def setUp(self):
+        self.text = (self.DATA / "pred_rec_stack.vpr").read_text()
+        self.map = (self.DATA / "pred_rec_stack.vpr.map").read_text()
+        self.lines = self.text.split("\n")
+
+    def lint(self, text=None, map_text=None):
+        return lv.lint_vpr(self.text if text is None else text, self.map if map_text is None else map_text, "t.vpr", "t.vpr.map")
+
+    def mutate(self, old, new, count=1, text=None):
+        text = self.text if text is None else text
+        self.assertGreaterEqual(text.count(old), count, old)
+        return text.replace(old, new, count)
+
+    def refused(self, text=None, fragment="", map_text=None):
+        problems = self.lint(text, map_text)
+        self.assertTrue(any(fragment in p for p in problems), (fragment, problems[:5]))
+        return problems
+
+    def line_of(self, needle, nth=1):
+        return [i for i, l in enumerate(self.lines, start=1) if needle in l][nth - 1]
+
+    def body(self, name):
+        i = next(k for k, l in enumerate(self.lines) if l.startswith(f"predicate {name}("))
+        return self.lines[i + 1]
+
+    def with_body(self, name, new, text=None):
+        old = self.body(name)
+        return self.mutate(old, new, 1, text)
+
+    def map_with_field(self, vpr_line, column, value):
+        out = []
+        for l in self.map.split("\n"):
+            f = l.split("\t")
+            if f[0] == str(vpr_line):
+                f[column] = value
+            out.append("\t".join(f))
+        return "\n".join(out)
+
+    def test_the_fixture_is_clean(self):
+        self.assertEqual(self.lint(), [])
+
+    # the body: the guard, once, over the whole body
+    def test_the_guard_is_exactly_p_not_null_and_stands_once(self):
+        nodes = self.body(self.NODES)
+        self.assertTrue(nodes.startswith("  (p != null) ==> ("))
+        inner = nodes[len("  (p != null) ==> "):]
+        self.refused(self.with_body(self.NODES, f"  (p != null) ==> ((p != null) ==> {inner})"), "a second guard")
+        for what, head in (("another variable", "(q != null)"), ("a negation", "(p == null)"), ("a true guard", "true"), ("an equivalent spelling", "(null != p)")):
+            with self.subTest(what):
+                self.refused(self.with_body(self.NODES, f"  {head} ==> {inner}"), "not the guard `p != null ==> (...)`")
+        self.refused(self.with_body(self.NODES, f"  (p != null) <==> {inner}"), "`<==>`")
+        # a guard that holds only a part of the body is an `==>` in a conjunction: the conjuncts cannot be read apart
+        self.refused(self.with_body(self.NODES, f"  (p != null) ==> (true) && {inner}"), "")
+        self.refused(self.with_body(self.NODES, f"  {inner} || (p == null)"), f"`predicate {self.NODES}`: the body mixes `&&` with an operator that binds weaker")
+
+    def test_a_guard_loses_its_nullability_everywhere_it_is_read(self):
+        # without the guard `P_nodes__0` is a predicate that is not nullable: the nested unit of `stack` and the unit in `nodes_keep` are then not its units (trap 2's twin from the other side)
+        nodes = self.body(self.NODES)
+        unguarded = "  " + nodes[len("  (p != null) ==> "):]
+        text = self.with_body(self.NODES, unguarded)
+        problems = self.refused(text, f"`predicate {self.STACK}`: the nested unit of `{self.NODES}` is")
+        self.assertTrue(any("of a nullable predicate" not in p and "an instance of a predicate in a clause" in p for p in problems), problems[:6])
+
+    def test_a_link_leaf_is_an_ordinary_pointer_leaf(self):
+        nodes = self.body(self.NODES)
+        v = self.LINK
+        # a link leaf that lacks a line of its block atom (its permissions, its flag), or has one twice
+        for drop, frag in ((f" && (acc({v}))", "exactly once each"), (f" && (acc({v.replace('.v_', '.d_')}))", "exactly once each"), (f" && ({v.replace('.v_', '.d_')})", "exactly once each")):
+            with self.subTest(drop):
+                self.assertIn(drop, nodes)
+                self.refused(self.with_body(self.NODES, nodes.replace(drop, "", 1)), f"`predicate {self.NODES}`: the leaves with their")
+                self.refused(self.with_body(self.NODES, nodes.replace(drop, drop + drop, 1)), f"`predicate {self.NODES}`: the leaves with their")
+        stack = self.body(self.STACK)
+        # a body whose only leaf lost its permission has no leaf
+        self.refused(self.with_body(self.STACK, stack.replace(f" && (acc({v}))", "", 1)), "holds no leaf of the block")
+
+    def test_a_link_leafs_range_line_is_the_pointers_well_formedness_and_the_lengths_of_the_pointee(self):
+        stack = self.body(self.STACK)
+        v = self.LINK
+        wf = f"(({v} == null) || ((({v} == loc(block_of({v}), offset_of({v}))) && (0 <= offset_of({v}))) && (offset_of({v}) <= len(block_of({v})))))"
+        self.assertIn(wf, stack)
+        pair = f"((len(member({v}, 0)) == 1) && (len(member({v}, 1)) == 1))"
+        guard = f"((({v} != null) && (offset_of({v}) < len(block_of({v})))) ==> {pair})"
+        self.assertIn(guard, stack)
+        frag_lens = "`len(member(v, k)) == 1` for k = 0, 1, ..."
+        for what, new, frag in (
+                ("no well-formedness", stack.replace(wf, "true", 1), "does not start with its well-formedness"),
+                ("a weaker well-formedness", stack.replace(f"({v} == null) ||", "", 1), "the guarded lengths of its pointee, two conjuncts"),
+                ("no guard", stack.replace(guard, pair, 1), "the guarded lengths of its pointee, two conjuncts"),
+                ("another guard", stack.replace(f"(offset_of({v}) < len(block_of({v})))) ==> {pair}", f"(offset_of({v}) <= len(block_of({v})))) ==> {pair}", 1), "has no guard"),
+                ("lengths in another order", stack.replace(pair, f"((len(member({v}, 1)) == 1) && (len(member({v}, 0)) == 1))", 1), frag_lens),
+                ("a length of 2", stack.replace(f"len(member({v}, 1)) == 1", f"len(member({v}, 1)) == 2", 1), frag_lens),
+                ("a length twice", stack.replace(pair, f"((len(member({v}, 0)) == 1) && (len(member({v}, 0)) == 1))", 1), frag_lens),
+                ("no length", stack.replace(pair, "true", 1), frag_lens),
+                ("a third conjunct", stack.replace(f"(({v} != null) && (offset_of({v}) < len(block_of({v})))) ==> {pair})", f"(({v} != null) && (offset_of({v}) < len(block_of({v})))) ==> {pair}) && true", 1),
+                 "two conjuncts")):
+            with self.subTest(what):
+                self.assertNotEqual(new, stack)
+                self.refused(self.with_body(self.STACK, new), frag)
+
+    def test_the_lengths_of_a_link_are_those_of_the_nested_predicates_block_atom(self):
+        # a link that states the lengths of 1 or 3 members of a pointee whose predicate's block atom has 2 (and the same for `nodes`' own self link)
+        v = self.LINK
+        pair = f"((len(member({v}, 0)) == 1) && (len(member({v}, 1)) == 1))"
+        for name in (self.STACK, self.NODES):
+            body = self.body(name)
+            self.assertIn(pair, body)
+            self.refused(self.with_body(name, body.replace(pair, f"(len(member({v}, 0)) == 1)", 1)), f"states the lengths of 1 members of its pointee, and `{self.NODES}`'s block atom has 2")
+            self.refused(self.with_body(name, body.replace(pair, f"((len(member({v}, 0)) == 1) && (len(member({v}, 1)) == 1) && (len(member({v}, 2)) == 1))", 1)),
+                         f"states the lengths of 3 members of its pointee, and `{self.NODES}`'s block atom has 2")
+
+    def test_a_pointer_member_is_a_link_only_when_it_points_to_a_structure(self):
+        # the leaf of a pointer to a structure is a link (record 0070 item 1); any other pointer member stays no leaf of a predicate (M8)
+        nodes = self.body(self.NODES)
+        other = nodes.replace("ptr_struct_0_node", "ptr_int")
+        self.assertNotEqual(other, nodes)
+        # (the nested instance over that leaf is refused first; the body without one, `ptr_int` as a plain leaf, is `test_a_pointer_member_that_is_no_pointer_to_a_structure_names_m8`)
+        self.refused(self.with_body(self.NODES, other), f"`predicate {self.NODES}`: the nested instance `{self.NODES}(loc(member(p, 0), 0).v_ptr_int)` is not over a link leaf")
+
+    def test_a_pointer_to_a_pointer_is_no_link(self):
+        # the leaf `p` itself with a pointer field type: a predicate over a pointer to a pointer
+        text = self.with_body(self.STACK, self.body(self.STACK).replace("loc(member(p, 0), 0).", "p."))
+        self.refused(text, f"`predicate {self.STACK}`")
+
+    # the nested unit
+    def nested_unit(self, name=None):
+        name = name or self.NODES
+        return f"acc({name}({self.LINK}), write) && (({self.LINK} != null) ==> acc(lvloc(block_of({self.LINK})).lv, write))"
+
+    def test_the_nested_unit_of_a_nullable_predicate_guards_its_liveness(self):
+        stack = self.body(self.STACK)
+        unit = self.nested_unit()
+        self.assertIn(unit, stack)
+        live = f"acc(lvloc(block_of({self.LINK})).lv, write)"
+        guarded = f"(({self.LINK} != null) ==> {live})"
+        self.assertIn(guarded, stack)
+        frag = "never an unguarded liveness permission under a nullable predicate"
+        # trap 2: the unguarded liveness permission
+        self.refused(self.with_body(self.STACK, stack.replace(guarded, live, 1)), frag)
+        # the non-null line and an unguarded permission (the unit of a predicate that is not nullable)
+        self.refused(self.with_body(self.STACK, stack.replace(unit, f"({self.LINK} != null) && acc({self.NODES}({self.LINK}), write) && {live}", 1)), frag)
+        # a guard of another pointer, a guard that is not a non-null test, the liveness permission missing, twice
+        self.refused(self.with_body(self.STACK, stack.replace(f"(({self.LINK} != null) ==>", "((p != null) ==>", 1)), frag)
+        self.refused(self.with_body(self.STACK, stack.replace(guarded, "true", 1)), frag)
+        self.refused(self.with_body(self.STACK, stack.replace(f" && {guarded}", "", 1)), frag)
+        self.refused(self.with_body(self.STACK, stack.replace(unit, f"{unit} && {guarded}", 1)), "after its nested unit")
+        # the permission of the instance alone
+        self.refused(self.with_body(self.STACK, stack.replace(f"acc({self.NODES}({self.LINK}), write) && {guarded}", f"acc({self.NODES}({self.LINK}), write)", 1)), frag)
+        # the wrong amount
+        self.refused(self.with_body(self.STACK, stack.replace(f"acc({self.NODES}({self.LINK}), write)", f"acc({self.NODES}({self.LINK}), wildcard)", 1)), "")
+
+    def test_the_nested_unit_stands_over_a_link_of_the_block_atom(self):
+        stack = self.body(self.STACK)
+        arg = self.LINK
+        for what, other in (("a member that is no pointer", "loc(member(p, 1), 0).v_int"), ("the parameter itself", "p"), ("a leaf of another instance", "loc(member(q, 0), 0).v_ptr_struct_0_node"),
+                            ("an element past the leaf", "loc(member(p, 0), 1).v_ptr_struct_0_node"), ("a second spelling of the member", "loc(member(p, 00), 0).v_ptr_struct_0_node"),
+                            ("a flag", "loc(member(p, 0), 0).d_ptr_struct_0_node"), ("a loaded pointer", f"loc(member({arg}, 0), 0).v_ptr_struct_0_node")):
+            with self.subTest(what):
+                self.refused(self.with_body(self.STACK, stack.replace(f"acc({self.NODES}({arg})", f"acc({self.NODES}({other})").replace(f"acc(lvloc(block_of({arg}))", f"acc(lvloc(block_of({other}))")),
+                             f"`predicate {self.STACK}`")
+
+    def test_a_nested_instance_is_of_a_declared_predicate(self):
+        stack = self.body(self.STACK)
+        self.refused(self.with_body(self.STACK, stack.replace(f"acc({self.NODES}(", "acc(P_nope__9(")), "is no predicate of this file")
+        self.refused(self.with_body(self.STACK, stack.replace(f"acc({self.NODES}(", "acc(P_nodes__00(")), "is no predicate of this file")
+
+    def test_the_nested_unit_is_the_last_line_of_the_body(self):
+        stack = self.body(self.STACK)
+        unit = self.nested_unit()
+        # a block-atom line after the unit
+        text = self.with_body(self.STACK, f"({stack}) && (loc(member(p, 0), 0).d_ptr_struct_0_node)")
+        self.refused(text, "after its nested unit")
+
+    def test_a_second_nested_instance_is_a_tree(self):
+        stack = self.body(self.STACK)
+        unit = self.nested_unit()
+        self.refused(self.with_body(self.STACK, f"({stack}) && ({unit})"), "a second nested instance (a tree)")
+        self.refused(self.with_body(self.STACK, f"({stack}) && ({self.nested_unit(self.STACK)})"), "a second nested instance (a tree)")
+
+    def test_a_value_clause_is_not_built_yet(self):
+        clause = f"pg_nodes_count__2({self.LINK}) < 2147483647"
+        stack, nodes = self.body(self.STACK), self.body(self.NODES)
+        self.refused(self.with_body(self.STACK, f"({stack}) && ({clause})"), "a value clause")
+        self.assertTrue(nodes.endswith(")"))
+        self.refused(self.with_body(self.NODES, nodes[:-1] + f" && ({clause}))"), "a value clause")
+        # before the unit it is no line of a block atom
+        self.refused(self.with_body(self.STACK, stack.replace(" && (acc(P_nodes", f" && ({clause}) && (acc(P_nodes", 1) if " && (acc(P_nodes" in stack else f"({clause}) && ({stack})"), f"`predicate {self.STACK}`")
+
+    def with_predicates(self, *decls):
+        """The fixture with whole predicate declarations (text without the trailing blank line) put before `predicate stack`, and its map shifted by their lines."""
+        block = "".join(d + "\n\n" for d in decls)
+        at = "// C/C++ predicate `stack`"
+        text = self.text.replace(at, block + at, 1)
+        shift = block.count("\n")
+        first = self.line_of(at)
+        rows = []
+        for l in self.map.split("\n"):
+            f = l.split("\t")
+            if len(f) > 1 and int(f[0]) >= first:
+                f[0] = str(int(f[0]) + shift)
+            rows.append("\t".join(f))
+        return text, "\n".join(rows)
+
+    def test_a_predicate_that_nests_itself_through_another_is_refused(self):
+        # `a` nests `b` and `b` nests `a` (each the body of `nodes`): mutual recursion is not built; each is refused at its own definition
+        nodes = self.body(self.NODES)
+        decls = [f"// C/C++ predicate `m{n}`\npredicate {me}(p: Ref) {{\n{nodes.replace(self.NODES, other)}\n}}" for me, other, n in (("P_a__30", "P_b__31", 30), ("P_b__31", "P_a__30", 31))]
+        text, map_text = self.with_predicates(*decls)
+        problems = self.lint(text, map_text)
+        self.assertTrue(any("mutual recursion among predicates is not built" in p and "P_a__30" in p for p in problems), problems[:4])
+        self.assertTrue(any("mutual recursion among predicates is not built" in p and "P_b__31" in p for p in problems), problems[:4])
+        # the self loop is the one cycle there is, and a chain without a cycle is fine: `a` nests `nodes`
+        text, map_text = self.with_predicates(f"// C/C++ predicate `a`\npredicate P_a__30(p: Ref) {{\n{nodes.replace(f'acc({self.NODES}(', 'acc(P_nodes__0(')}\n}}")
+        self.assertEqual(self.lint(text, map_text), [])
+
+    def test_the_nested_unit_of_a_predicate_that_is_not_nullable(self):
+        # `outer` has one link to a `stack`: the unit of a predicate that is not nullable stands (`a != null && acc(Q(a), write) && acc(lvloc(block_of(a)).lv, write)`)
+        v = self.LINK
+        stack = self.body(self.STACK)
+        pair = f"((len(member({v}, 0)) == 1) && (len(member({v}, 1)) == 1))"
+        live = f"acc(lvloc(block_of({v})).lv, write)"
+        nullable_unit = self.nested_unit()
+        plain = f"(({v} != null) && acc({self.STACK}({v}), write) && {live})"
+        outer = stack.replace(pair, f"(len(member({v}, 0)) == 1)", 1).replace(f"({nullable_unit})", plain, 1)
+        self.assertNotEqual(outer, stack)
+
+        def predicate(body, name="P_outer__30"):
+            return f"// C/C++ predicate `outer`\npredicate {name}(p: Ref) {{\n{body}\n}}"
+        text, map_text = self.with_predicates(predicate(outer))
+        self.assertEqual(self.lint(text, map_text), [])
+        frag = f"the nested unit of `{self.STACK}` is `a != null`, `acc({self.STACK}(a), write)` and `acc(lvloc(block_of(a)).lv, write)`"
+        for what, bad in (("no non-null line", outer.replace(f"({v} != null) && acc({self.STACK}", f"acc({self.STACK}", 1)),
+                          ("a guarded liveness (the nullable unit)", outer.replace(plain, f"(acc({self.STACK}({v}), write) && (({v} != null) ==> {live}))", 1)),
+                          ("no liveness", outer.replace(f" && {live}", "", 1)),
+                          ("the lines in another order", outer.replace(plain, f"(acc({self.STACK}({v}), write) && ({v} != null) && {live})", 1)),
+                          ("the non-null test of another pointer", outer.replace(f"(({v} != null) && acc", "((p != null) && acc", 1))):
+            with self.subTest(what):
+                self.assertNotEqual(bad, outer)
+                text, map_text = self.with_predicates(predicate(bad))
+                self.refused(text, frag, map_text)
+        # the pointee of the link has 1 member and `stack`'s block atom has 1: a pair of lengths is a link to a `nodes`
+        text, map_text = self.with_predicates(predicate(stack.replace(f"({nullable_unit})", plain, 1)))
+        self.refused(text, f"states the lengths of 2 members of its pointee, and `{self.STACK}`'s block atom has 1", map_text)
+
+    # the unit of an instance in a contract
+    def keep(self):
+        return next(i for i, l in enumerate(self.lines, start=1) if l.startswith("method f_nodes_keep__20("))
+
+    def test_the_unit_of_a_nullable_instance(self):
+        unit = "acc(P_nodes__0(p_n__0), write) && ((p_n__0 != null) ==> acc(lvloc(block_of(p_n__0)).lv, write))"
+        for kw in ("requires", "ensures"):
+            line = f"  {kw} {unit}"
+            self.assertIn(line, self.text)
+            with self.subTest(kw):
+                frag = "of a nullable predicate stands with `p_n__0 != null ==> acc(lvloc(block_of(p_n__0)).lv, write)` beside it"
+                # trap 2: an unguarded liveness permission, alone and beside the guarded one
+                self.refused(self.mutate(line, f"  {kw} acc(P_nodes__0(p_n__0), write) && acc(lvloc(block_of(p_n__0)).lv, write)"), frag)
+                self.refused(self.mutate(line, f"  {kw} {unit} && acc(lvloc(block_of(p_n__0)).lv, write)"), frag)
+                # the non-null line and the unguarded permission: the unit of a predicate that is not nullable
+                self.refused(self.mutate(line, f"  {kw} (p_n__0 != null) && acc(P_nodes__0(p_n__0), write) && acc(lvloc(block_of(p_n__0)).lv, write)"), frag)
+                # no liveness at all, a guard of another pointer, a guard that is not a non-null test, the guarded line twice
+                self.refused(self.mutate(line, f"  {kw} acc(P_nodes__0(p_n__0), write)"), frag)
+                self.refused(self.mutate(line, f"  {kw} acc(P_nodes__0(p_n__0), write) && ((q != null) ==> acc(lvloc(block_of(p_n__0)).lv, write))"), frag)
+                self.refused(self.mutate(line, f"  {kw} acc(P_nodes__0(p_n__0), write) && ((p_n__0 == null) ==> acc(lvloc(block_of(p_n__0)).lv, write))"), frag)
+                self.refused(self.mutate(line, f"  {kw} {unit} && ((p_n__0 != null) ==> acc(lvloc(block_of(p_n__0)).lv, write))"), "the same instance twice" if False else frag)
+                # the guarded line under a weaker operator at the top of the clause
+                self.refused(self.mutate(line, f"  {kw} true ==> ({unit})"), "a predicate name that is no `acc(P(x), write)` conjunct")
+
+    def test_every_liveness_permission_of_an_instance_holding_contract_is_a_units_own(self):
+        # audit AL (the blocking issue): per method and per clause list that holds an instance, every conjunct with a `.lv` permission is the unit's own liveness conjunct of exactly one instance,
+        # exactly once in the list, and no atom of the instance's block stands beside it; each spelling below made Silicon verify a must-fail program or passed the lint
+        unit = "acc(P_nodes__0(p_n__0), write) && ((p_n__0 != null) ==> acc(lvloc(block_of(p_n__0)).lv, write))"
+        guarded = "((p_n__0 != null) ==> acc(lvloc(block_of(p_n__0)).lv, write))"
+        for kw in ("requires", "ensures"):
+            line = f"  {kw} {unit}"
+            self.assertIn(line, self.text)
+            with self.subTest(kw):
+                # the liveness permission of the unit without its amount, beside the unit on the same line
+                self.refused(self.mutate(line, f"{line} && acc(lvloc(block_of(p_n__0)).lv)"), "a liveness permission in the `" + kw + "` of a method that holds an instance that is no unit's own")
+                # the exact text on another line of the same list, and the unit's own conjunct twice
+                self.refused(self.mutate(line, f"{line}\n  {kw} acc(lvloc(block_of(p_n__0)).lv, write)"), "a liveness permission in the `" + kw + "`")
+                self.refused(self.mutate(line, f"{line}\n  {kw} {guarded}"), "stands 2 times")
+                # the block atom beside the unit (a cell of the block held twice)
+                for atom in ("acc(loc(block_of(p_n__0), (-1)).tok)", "acc(loc(member(p_n__0, 1), 0).v_int)", "acc(loc(member(p_n__0, 1), 0).d_int)", "acc(loc(member(p_n__0, 0), 0).v_ptr_struct_0_node)"):
+                    with self.subTest(atom):
+                        self.refused(self.mutate(line, f"{line} && {atom}"), "an atom beside an instance")
+                        self.refused(self.mutate(line, f"{line}\n  {kw} {atom}"), "an atom beside an instance")
+                # the other spellings of the guarded liveness conjunct (each refused; the unit's line itself has no other liveness conjunct)
+                live = "acc(lvloc(block_of(p_n__0)).lv, write)"
+                for what, bad in (("a guard on null", f"((p_n__0 == null) ==> {live})"), ("a true guard", f"(true ==> {live})"), ("a guard that is always true", f"((p_n__0 != null || true) ==> {live})"),
+                                  ("a conditional", f"((p_n__0 != null) ? {live} : true)"), ("a fraction", "((p_n__0 != null) ==> acc(lvloc(block_of(p_n__0)).lv, 1 / 1))"),
+                                  ("the cell by its slot", "((p_n__0 != null) ==> acc(loc(block_of(p_n__0), (-2)).lv, write))"),
+                                  ("the cell of a member", "((p_n__0 != null) ==> acc(lvloc(member(p_n__0, 0)).lv, write))"),
+                                  ("the cell of another block", "((p_n__0 != null) ==> acc(lvloc(block_of(loc(block_of(p_n__0), 0))).lv, write))"),
+                                  ("no amount", "((p_n__0 != null) ==> acc(lvloc(block_of(p_n__0)).lv))"), ("a wildcard", "((p_n__0 != null) ==> acc(lvloc(block_of(p_n__0)).lv, wildcard))")):
+                    with self.subTest(what):
+                        self.refused(self.mutate(line, line.replace(guarded, bad)), "")
+                        self.refused(self.mutate(line, f"  {kw} acc(P_nodes__0(p_n__0), write)\n  {kw} {bad}"), "")
+        # a weaker operator around the permission, on a line of its own in the list
+        self.refused(self.mutate(f"  requires {unit}", f"  requires {unit}\n  requires true ==> acc(lvloc(block_of(p_n__0)).lv, write)"), "a liveness permission in the `requires`")
+
+    def test_the_unit_of_a_predicate_that_is_not_nullable_has_its_liveness_once(self):
+        old = "ensures (res != null) && acc(P_stack__1(res), write) && acc(lvloc(block_of(res)).lv, write)"
+        self.assertIn(old, self.text)
+        live = "acc(lvloc(block_of(res)).lv, write)"
+        self.refused(self.mutate(old, f"{old} && {live}"), "stands 2 times")
+        self.refused(self.mutate(old, f"{old}\n  ensures {live}"), "stands 2 times")
+        self.refused(self.mutate(old, old.replace(live, "acc(lvloc(block_of(res)).lv)")), "a liveness permission in the `ensures`")
+        self.refused(self.mutate(old, f"{old} && acc(loc(member(res, 0), 0).v_ptr_struct_0_node)"), "an atom beside an instance")
+        # a user's pure conjunct beside the unit stays (nothing in it holds a permission)
+        self.assertEqual(self.lint(self.mutate(old, f"{old} && res != null")), [])
+
+    def test_a_malformed_nested_predicate_is_not_also_a_scalar_block_at_the_outer_one(self):
+        # audit AL note 5: `nodes` with a malformed guard is refused at `nodes`, and `stack`, which nests it, says so instead of "a predicate over a scalar block"
+        nodes = self.body(self.NODES)
+        text = self.with_body(self.NODES, "  (p == null) ==> " + nodes[len("  (p != null) ==> "):])
+        problems = self.lint(text)
+        self.assertTrue(any(f"`predicate {self.NODES}`" in p and "not the guard" in p for p in problems), problems[:4])
+        self.assertTrue(any(f"`predicate {self.STACK}`" in p for p in problems), problems[:4])
+        self.assertFalse(any("a predicate over a scalar block" in p for p in problems), problems[:6])
+
+    def test_the_unit_of_an_instance_that_is_not_nullable_is_not_the_guarded_one(self):
+        # `stack` is not nullable: `a != null && acc(Q(a), write) && acc(lvloc(block_of(a)).lv, write)` stays the unit; the guarded form is a nullable predicate's
+        old = "ensures (res != null) && acc(P_stack__1(res), write) && acc(lvloc(block_of(res)).lv, write)"
+        self.assertIn(old, self.text)
+        self.refused(self.mutate(old, "ensures acc(P_stack__1(res), write) && ((res != null) ==> acc(lvloc(block_of(res)).lv, write))"), "stands without `res != null`")
+
+    def test_the_name_of_a_nullable_instance_is_looked_up(self):
+        line = "  requires acc(P_nodes__0(p_n__0), write) && ((p_n__0 != null) ==> acc(lvloc(block_of(p_n__0)).lv, write))"
+        self.refused(self.mutate(line, "  requires acc(P_nodes__0(zz), write) && ((zz != null) ==> acc(lvloc(block_of(zz)).lv, write))"), "which is no formal or result of the method")
+        self.refused(self.mutate(line, "  requires acc(P_nope__9(p_n__0), write) && ((p_n__0 != null) ==> acc(lvloc(block_of(p_n__0)).lv, write))"), "is no predicate of this file")
+        # `P_nodes__00` is no second spelling of `P_nodes__0`
+        self.refused(self.mutate(line, "  requires acc(P_nodes__00(p_n__0), write) && ((p_n__0 != null) ==> acc(lvloc(block_of(p_n__0)).lv, write))"), "is no predicate of this file")
+
+    # `fold` over `null`, and the held row of a nested instance
+    def test_fold_takes_the_null_constant_and_unfold_does_not(self):
+        fold = "  fold acc(P_nodes__0(null), write)"
+        self.assertIn(fold, self.text)
+        self.refused(self.mutate(fold, "  unfold acc(P_nodes__0(null), write)"), "`unfold` of a null constant is not built")
+        self.refused(self.mutate(fold, "  fold acc(P_nope__9(null), write)"), "a declared predicate of a formal, a result or a local")
+        self.refused(self.mutate(fold, "  fold acc(P_nodes__0(nul), write)"), "a declared predicate of a formal, a result or a local")
+        self.refused(self.mutate(fold, "  fold acc(P_nodes__0(null), wildcard)"), "a predicate name outside the shapes")
+        self.refused(self.mutate(fold, "  fold acc(P_nodes__0(null), 1 / 2)"), "a predicate name outside the shapes")
+        self.refused(self.mutate(fold, "  fold acc(P_nodes__0((null)), write)"), "a predicate name outside the shapes")
+        self.refused(self.mutate(fold, "  fold acc(P_nodes__0(zz), write)"), "a declared predicate of a formal, a result or a local")
+
+    def test_fold_of_null_has_its_map_entry(self):
+        n = self.line_of("  fold acc(P_nodes__0(null), write)")
+        self.refused(map_text=self.map_with_field(n, 2, "permission"), fragment="the map entry of a `fold` line is `fold.failed` with the category `internal`")
+        self.refused(map_text="\n".join(l for l in self.map.split("\n") if not l.startswith(f"{n}\t")), fragment="the map entry of a `fold` line is")
+
+    def test_fold_of_null_is_a_statement_of_a_method_with_a_body(self):
+        wf = "method f_stack_dispose__7__wf(p_s__0: Ref) // cerastes:struct-types p_s__0=struct_1_stack\n"
+        start = self.text.index(wf)
+        brace = self.text.index("{\n", start) + 2
+        text = self.text[:brace] + "  fold acc(P_nodes__0(null), write)\n" + self.text[brace:]
+        self.refused(text, "only as a statement of a method with a body that is not a `__wf` method")
+
+    def held_row(self):
+        return "  assert perm(P_nodes__0(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)) >= write"
+
+    def test_the_held_row_of_a_nested_instance(self):
+        row = self.held_row()
+        self.assertIn(row, self.text)
+        frag = "the nested instance of a declared predicate over its link leaf"
+        # the predicate, the member and the type must be a nested instance of a declared predicate
+        self.refused(self.mutate(row, row.replace("P_nodes__0", "P_stack__1")), frag)
+        self.refused(self.mutate(row, row.replace("P_nodes__0", "P_nope__9")), frag)
+        self.refused(self.mutate(row, row.replace("member(v_s__0, 0)", "member(v_s__0, 1)")), frag)
+        self.refused(self.mutate(row, row.replace("v_ptr_struct_0_node", "v_ptr_struct_9_other")), frag)
+        # the name is looked up: a local, a formal or a result of the method
+        self.refused(self.mutate(row, row.replace("v_s__0", "zz")), "which is no formal, result or local of the method")
+        # the amounts and the operators stay the held row's
+        for bad in ("  assert perm(P_nodes__0(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)) >= none", "  assert perm(P_nodes__0(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)) > write",
+                    "  assert perm(P_nodes__0(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)) >= write || true", "  assert perm(P_nodes__0(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)) > none",
+                    "  assert perm(P_nodes__0(loc(member(v_s__0, 00), 0).v_ptr_struct_0_node)) >= write", "  assert perm(P_nodes__0(loc(member(v_s__0, 0), 1).v_ptr_struct_0_node)) >= write",
+                    "  assert perm(P_nodes__0(loc(member(v_s__0, 0), 0).d_ptr_struct_0_node)) >= write"):
+            with self.subTest(bad):
+                self.refused(self.mutate(row, bad), "a predicate name outside the shapes")
+
+    def test_the_held_row_of_a_nested_instance_stands_in_a_method_with_a_body_only(self):
+        wf = "method f_stack_dispose__7__wf(p_s__0: Ref) // cerastes:struct-types p_s__0=struct_1_stack\n"
+        start = self.text.index(wf)
+        brace = self.text.index("{\n", start) + 2
+        text = self.text[:brace] + "  assert perm(P_nodes__0(loc(member(p_s__0, 0), 0).v_ptr_struct_0_node)) >= write\n" + self.text[brace:]
+        self.refused(text, "a predicate name outside the shapes")
+
+    def test_the_guarded_held_row_of_the_fold_of_a_nullable_predicate(self):
+        row = "  assert (v_n__2 != null) ==> (perm(P_nodes__0(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node)) >= write)"
+        self.assertIn(row, self.text)
+        self.refused(self.mutate(row, row.replace("(v_n__2 != null) ==>", "(v_s__0 != null) ==>")), "the guard `v_s__0 != null ==>` of a held row is the link's own `v_n__2 != null ==>`")
+        self.refused(self.mutate(row, row.replace("(v_n__2 != null) ==>", "(zz != null) ==>")), "the guard `zz != null ==>`")
+        self.refused(self.mutate(row, row.replace("(v_n__2 != null) ==>", "(v_n__2 == null) ==>")), "a predicate name outside the shapes")
+        self.refused(self.mutate(row, row.replace("(v_n__2 != null) ==>", "false ==>")), "a predicate name outside the shapes")
+        # the guard around a row over `null` is the null one (`(null != null) ==>`): without it the row is unguarded over a constant that holds nothing
+        null_row = "  assert (null != null) ==> (perm(P_nodes__0(loc(member(null, 0), 0).v_ptr_struct_0_node)) >= write)"
+        self.assertIn(null_row, self.text)
+        # the fold of a predicate that is not nullable writes its rows unguarded, over `null` too (the emitted `predbody_a4_fold_null_not_nullable`): `stack` is not nullable and owns this edge too
+        unguarded = "  assert perm(P_nodes__0(loc(member(null, 0), 0).v_ptr_struct_0_node)) >= write"
+        stack_row = "  assert perm(P_nodes__0(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)) >= write"
+        self.assertEqual(self.lint(self.mutate(stack_row, unguarded)), [])
+        # an edge that only nullable predicates own: the row over `null` stands under its guard.  `a` (nullable) nests `b`, a copy of `nodes` that nests `nodes`: only `a` owns the edge to `b`
+        nodes = self.body(self.NODES)
+        decls = [f"// C/C++ predicate `b`\npredicate P_b__31(p: Ref) {{\n{nodes}\n}}", f"// C/C++ predicate `a`\npredicate P_a__30(p: Ref) {{\n{nodes.replace(self.NODES, 'P_b__31')}\n}}"]
+        text, map_text = self.with_predicates(*decls)
+        row_b = "  assert (null != null) ==> (perm(P_b__31(loc(member(null, 0), 0).v_ptr_struct_0_node)) >= write)"
+        self.assertEqual(self.lint(text.replace(null_row, row_b, 1), map_text), [])
+        self.refused(text.replace(null_row, row_b.replace("(null != null) ==> (", "").rstrip(")"), 1), "stands under the guard `(null != null) ==>`", map_text)
+
+
+    def test_the_leak_row_of_a_nullable_instance_that_the_ensures_hands_back(self):
+        # record 0070 item 7: for each nullable instance the `ensures` hands back, the units beyond one are a leak: `assert perm(P(a)) <= write`, `leak`, no guard, in the run right before the `forperm` row
+        row = "  assert perm(P_nodes__0(p_n__0)) <= write"
+        forperm = "  assert forperm x: Ref [P_nodes__0(x)] :: x == p_n__0"
+        self.assertIn(f"{row}\n{forperm}", self.text)
+        n = self.line_of(row)
+        # a row that is no such row
+        for what, bad, frag in (("a predicate that is not nullable", "  assert perm(P_stack__1(p_n__0)) <= write", "is the leak row of a nullable predicate"),
+                                ("an undeclared predicate", "  assert perm(P_nope__9(p_n__0)) <= write", "is the leak row of a nullable predicate"),
+                                ("a name that is no formal or result", "  assert perm(P_nodes__0(zz)) <= write", "is no formal or result of the method"),
+                                ("a pointer that is not the ensures instance's", "  assert perm(P_nodes__0(null)) <= write", "is no formal or result of the method")):
+            with self.subTest(what):
+                self.refused(self.mutate(row, bad), frag)
+        for what, bad in (("a guard", "  assert (p_n__0 != null) ==> (perm(P_nodes__0(p_n__0)) <= write)"), ("a smaller amount", "  assert perm(P_nodes__0(p_n__0)) <= none"),
+                          ("a strict bound", "  assert perm(P_nodes__0(p_n__0)) < write"), ("a disjunction", "  assert perm(P_nodes__0(p_n__0)) <= write || true"),
+                          ("a wildcard", "  assert perm(P_nodes__0(p_n__0)) <= wildcard"), ("a second spelling", "  assert perm(P_nodes__0((p_n__0))) <= write")):
+            with self.subTest(what):
+                self.refused(self.mutate(row, bad), "a predicate name outside the shapes")
+        # not right before its `forperm` row; with another statement between; twice
+        self.refused(self.mutate(f"{row}\n{forperm}", f"{forperm}\n{row}"), "stands in the run of such rows right before the `forperm` row")
+        self.refused(self.mutate(f"{row}\n{forperm}", f"{row}\n  assert true\n{forperm}"), "stands in the run of such rows right before the `forperm` row")
+        self.refused(self.mutate(f"{row}\n{forperm}", f"{row}\n{row}\n{forperm}"), "stands 2 times")
+        # its map entry is a leak row
+        self.refused(map_text=self.map_with_field(n, 2, "permission"), fragment="the map entry of the row `assert perm(P(a)) <= write` is `assert.failed` with the category `leak`")
+        # only in a method with a body that is no `__wf` method
+        wf = "method f_stack_dispose__7__wf(p_s__0: Ref) // cerastes:struct-types p_s__0=struct_1_stack\n"
+        start = self.text.index(wf)
+        brace = self.text.index("{\n", start) + 2
+        self.refused(self.text[:brace] + row.replace("p_n__0", "p_s__0") + "\n" + self.text[brace:], "a predicate name outside the shapes")
+
+    def test_the_leak_row_exempts_the_nullable_instances_the_ensures_hands_back(self):
+        # nodes_keep hands back `p_n__0` (a nullable instance): the exemption is exactly it, `false` is sound, any other is refused
+        row = "  assert forperm x: Ref [P_nodes__0(x)] :: x == p_n__0"
+        self.assertIn(row, self.text)
+        self.assertEqual(self.lint(self.mutate(row, "  assert forperm x: Ref [P_nodes__0(x)] :: false")), [])
+        self.refused(self.mutate(row, "  assert forperm x: Ref [P_nodes__0(x)] :: x == null"), "the leak row through `P_nodes__0` names null")
+        self.refused(self.mutate(row, "  assert forperm x: Ref [P_nodes__0(x)] :: true"), "")
+        # create_stack hands back `stack` only: `nodes` is exempt nowhere
+        end = self.line_of("assert forperm x: Ref [P_nodes__0(x)] :: false", 1)
+        lines = list(self.lines)
+        lines[end - 1] = "  assert forperm x: Ref [P_nodes__0(x)] :: x == res"
+        self.refused("\n".join(lines), "the exemption of a leak row through `P_nodes__0`")
+
 
 
 _TOKEN_CHECK_WAS = lv.TOKEN_CHECK
