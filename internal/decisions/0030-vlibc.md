@@ -53,7 +53,9 @@ any implementation.
      directory as the first `--sys_include` (a `-I` directory is searched after the system directories for `<…>`, so it
      cannot replace `<stdlib.h>`). The shim starts with its own include guard and `#include_next <stdlib.h>` (which works
      in both modes; in C++ through libc++'s wrapper), then redeclares the functions with their contracts. Declaring them
-     *after* the system header keeps the system declaration first, needs no `extern "C"` in C++ (before it, EDG's #337),
+     *after* the system header keeps the system declaration first, needs no `extern "C"` in C++ (before it, EDG's #337; **amended 2026-12-06 by vlibc `1636715`: it needs one after all, as a
+     redeclaration made while libc++ 18 or 20's `<math.h>` includes `<stdlib.h>` inside its own `extern "C++"` takes C++
+     linkage and meets #337, question 170, so the shim's redeclarations are inside `extern "C"`**),
      and is accepted: a declaration without a contract followed by one with a contract is not a mismatch, and
      `cerastes verify` applies the later declaration's contract (P55 measured `abs` and `exit`). `<vlibc/stdlib.h>` is the
      same header reached through `-I`. Every C++ program that includes a standard header (`<vector>`, `<string>`, …)

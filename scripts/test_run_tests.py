@@ -16615,37 +16615,22 @@ int f(int x)
 """
     GUARD_DEFINES = "#define _STDLIB_H_\n#define _STDLIB_H\n#define _LIBCPP_STDLIB_H\n"
 
-    def test_vlibcs_contracts_are_rejected_when_the_platforms_header_is_skipped_in_cpp(self):
-        # decision 0046 item 4 (audit round 2, B1): with the platform's guards defined (the SDK's `_STDLIB_H_`,
-        # glibc's `_STDLIB_H`, libc++'s `_LIBCPP_STDLIB_H`) vlibc's declarations come first with C++ linkage, which
-        # is not the library's `exit`: every library contract without C linkage is rejected, called or not, at its
-        # own line of the ACTIVE vlibc's header (the harness cannot name a line of a header outside the repository,
-        # so this is a driver test, not an `expect:` test).  Twin: the same program without the three #defines
-        # verifies, since the call of exit ends the path and the ensures relies on it.
-        header = Path(self.env.get("CERASTES_VLIBC_DIR") or REAL_ROOT / "third_party" / "vlibc") / "include" / "vlibc" / "stdlib.h"
-        lines = header.read_text().splitlines()
-        # decision 0047: the malloc family's contracts too (vlibc's <stdlib.h> takes size_t and NULL from <stddef.h>, so
-        # they are declared, with C++ linkage, when the platform's header is skipped); `void *` or `void*` (vlibc 44cb520,
-        # pointers on the type); vlibc's own vlibc_ functions have C linkage (extern "C", decision 0050) and are not here
-        want = [next(i for i, l in enumerate(lines, 1) if re.match(rf"void ?\*? ?{name}\(", l))
-                for name in ("abort", "exit", "malloc", "calloc", "free")]
-        src = self.tmp / "guard_skipped.cpp"
-        src.write_text(self.GUARD_SKIPPED % {"defines": self.GUARD_DEFINES})
-        run = subprocess.run([self.env["CERASTES_VERIFY"], "verify", str(src), rt.VERIFY_STD_OPTIONS["c++20"]],
-                             capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
-        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
-        self.assertEqual(run.stdout, "")
-        found = re.findall(r'^"([^"]*vlibc/stdlib\.h)", line (\d+): error #cerastes-annotation_reserved_library: ',
-                           run.stderr, re.M)
-        self.assertEqual([int(n) for _, n in found], want, run.stderr)
-        self.assertEqual(run.stderr.count("error #"), len(want), run.stderr)
-        # twin
-        ok = self.tmp / "guard_not_skipped.cpp"
-        ok.write_text(self.GUARD_SKIPPED % {"defines": ""})
-        run = subprocess.run([self.env["CERASTES_VERIFY"], "verify", str(ok), rt.VERIFY_STD_OPTIONS["c++20"]],
-                             capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
-        self.assertEqual((run.returncode, run.stderr), (0, ""), run.stdout)
-        self.assertIn(": verified (", run.stdout)
+    def test_vlibcs_contracts_hold_when_the_platforms_header_is_skipped_in_cpp(self):
+        # decision 0046 item 4 (audit round 2, B1) as amended by vlibc 1636715 (cerastes question 170): with the platform's
+        # guards defined (the SDK's `_STDLIB_H_`, glibc's `_STDLIB_H`, libc++'s `_LIBCPP_STDLIB_H`) vlibc's declarations come
+        # first.  They used to take C++ linkage, which is not the library's `exit`, so every library contract was rejected
+        # (annotation_reserved_library); vlibc's shim now declares them inside `extern "C"` (libc++ 18 and 20 include
+        # <stdlib.h> from <math.h> inside an `extern "C++"` block, EDG #337), so they are the library's wherever the shim
+        # is reached and the program verifies, as it does without the #defines (the twin: the call of exit ends the path
+        # and the ensures relies on it).  The test pins that both give the same result and that no rejection comes back.
+        for name, defines in (("guard_skipped.cpp", self.GUARD_DEFINES), ("guard_not_skipped.cpp", "")):
+            with self.subTest(name):
+                src = self.tmp / name
+                src.write_text(self.GUARD_SKIPPED % {"defines": defines})
+                run = subprocess.run([self.env["CERASTES_VERIFY"], "verify", str(src), rt.VERIFY_STD_OPTIONS["c++20"]],
+                                     capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+                self.assertEqual((run.returncode, run.stderr), (0, ""), run.stdout)
+                self.assertIn(": verified (", run.stdout)
 
     def test_a_weak_pragma_on_a_library_body_is_rejected(self):
         # decision 0046 item 8 (audit round 2, S2): only a library routine without a body is exempt from the
