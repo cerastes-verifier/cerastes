@@ -11,9 +11,12 @@ pointers to such pointers (<<pointers-to-pointers>>): in local variables, as
 parameters and as results, with contracts that say which objects
 a function may read or write (<<contracts>>), in loops (<<loops>>) and across
 jumps (<<leaving>>); arrays of scalars as locals, globals, `static` locals,
-structure members and C compound literals (<<arrays>>, <<array-members>>), and arrays of structures as
-locals, globals, `static` locals and structure members (<<arrays-of-structures>>); global and `static` local variables
-(<<globals>>, <<static-locals>>); and memory from `malloc`, `calloc` and `free` (<<heap>>).
+structure members and C compound literals (<<arrays>>, <<array-members>>), arrays of structures as
+locals, globals, `static` locals and structure members (<<arrays-of-structures>>) and arrays of arrays
+(<<arrays-of-arrays>>); ranges and facts about every element in contracts (<<ranges>>, <<quantifiers>>);
+pointer arithmetic (<<pointer-arithmetic>>); global and `static` local variables
+(<<globals>>, <<static-locals>>); memory from `malloc`, `calloc` and `free`, arrays on the heap
+included (<<heap>>, <<heap-arrays>>); and predicates that own one allocation as a unit (<<predicates>>).
 <<not-yet>> lists what is still rejected.
 
 == Objects whose address is taken
