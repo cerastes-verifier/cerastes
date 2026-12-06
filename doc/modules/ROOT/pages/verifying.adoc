@@ -114,9 +114,13 @@ specification: no code calls them, and a call of one of them in executable code 
 rejected. A pure function that an annotation calls, or that carries a `requires`, an
 `ensures` or a `decreases`, is checked on its own: every operation of its body, its
 `ensures` and its termination, each reported in the function, and it counts among the
-functions verified (xref:annotations.adoc#pure-functions[Pure functions]). Its calls in
-annotations are checked where they stand. The body of a pure function that nothing calls
-and that has no contract, and of a predicate, is not verified.
+functions verified (xref:annotations.adoc#pure-functions[Pure functions]); so is a getter, the
+pure function that reads a value inside a predicate (xref:annotations.adoc#getters[Getters]). Its
+calls in annotations are checked where they stand. The body of a pure function that nothing calls
+and that has no contract is not verified. A predicate that owns one allocation has nothing to verify
+in its body (`return cerastes_owns_block(p);`): what it means is checked where its instances are
+used, folded and unfolded (xref:annotations.adoc#predicates[Predicates]); the body of a predicate that
+nothing names is not read.
 
 [#vlibc]
 == The C library: vlibc
@@ -1363,10 +1367,12 @@ The constructs that are rejected in this version are:
 ----
 include::example$verifying/enum_arithmetic_rejected.c[tag=source]
 ----
-* *Annotations:* a call of a predicate, a call of a pure function in the positions
-  xref:annotations.adoc#pure-calls[Calling a pure function] lists as rejected, a pure function
-  that breaks the rules of xref:annotations.adoc#pure-functions[Pure functions] (mutual
-  recursion among them), `fold` and `unfold`, every
+* *Annotations:* a predicate other than one that owns one allocation, and the uses of
+  predicates, `fold`, `unfold`, getters, `cerastes_unfolding` and `cerastes_old_value` that
+  xref:annotations.adoc#predicates-not-yet[What predicates do not do yet] lists, a call of a pure
+  function in the positions xref:annotations.adoc#pure-calls[Calling a pure function] lists as
+  rejected, a pure function that breaks the rules of
+  xref:annotations.adoc#pure-functions[Pure functions] (mutual recursion among them), every
   `cerastes::forall` (write `cerastes_forall`), and the forms and positions of `forall` that
   xref:annotations.adoc#forall[forall] lists as rejected: a quantifier inside another, under `!`, on
   the left of `||`, in a measure, and an `E` whose index or reads it does not accept yet.

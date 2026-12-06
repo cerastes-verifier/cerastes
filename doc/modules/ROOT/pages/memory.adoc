@@ -2713,6 +2713,48 @@ include::example$memory/block_guard_changed.c[tag=source]
 A guard may also read a global or `cerastes_old`. The caller must hold what the
 guard reads (here `*q`), like any contract read.
 
+[#predicates]
+== An allocation as one unit: predicates
+
+A predicate whose body is `cerastes_owns_block(p)` names the ownership of one allocation, the one `p`
+points to the start of (<<heap>>), as a unit that functions hand to each other
+(xref:annotations.adoc#predicates[Predicates]). VeriFast's `cell.c` is the model: a structure on the
+heap, a predicate `cell(c)` that owns it, and functions that take it and give it back.
+
+[source,c]
+----
+include::example$annotations/predicate_cell.c[tags=predicate;getter]
+----
+
+What holding an instance means:
+
+* *The members are out of reach.* While `cell(c)` is folded, the function holds `*c` only as the
+  unit: a read or a write of `c->x` is `permission`, and a `free(c)` is `invalid-free` (unfold it
+  first). `CERASTES_UNFOLD(cell(c))` gives the members back, with the values they had when it was
+  folded; `CERASTES_FOLD(cell(c))` takes them again, and checks that the function owns every member and
+  that each has a value.
+* *The allocation stays alive.* The pointer itself may be passed, compared with null and returned
+  while the instance is folded: the allocation's lifetime is held beside the instance, and it ends only
+  at `free`.
+* *Two instances are two allocations.* A call that needs `cell(a)` and `cell(b)` gets two different
+  allocations (`cell_swap(c, c)` is `permission`). (A `check` that compares the two pointers is still a
+  `pointer-comparison` false alarm: the facts it needs are inside the instances.)
+* *An instance is never lost.* One that a function still holds at its end, and that its `ensures` does
+  not hand back, is a `leak`.
+* *Its values are named by getters.* `cell_value(c)` reads `c->x` inside the instance, in a contract
+  that holds it; `cerastes_old_value(cell_value(c))` is its value on entry. A function's contract says
+  what it does to the value: a caller knows nothing else (xref:annotations.adoc#getters[Getters]).
+
+What a predicate over heap objects cannot do yet: a structure with a pointer member (a list node: M4.5f2,
+recursive predicates), a predicate whose body says more than `cerastes_owns_block(p)`, an instance in a
+loop invariant or beside an ownership annotation in one contract (M4.5f2), and an instance in the
+contract of a function without a body (the contract manifest, planned with the concepts).
+
+[source,c]
+----
+include::example$memory/predicate_list_node_rejected.c[tag=source]
+----
+
 [#not-yet]
 == What is not supported yet
 
@@ -2767,7 +2809,8 @@ These are rejected with a diagnostic, never approximated
   own contract reaches again; a pure function that returns a pointer or a structure, reads a
   global or reads through a pointer loaded from memory; `owns`, `owns_range`, `live` or a
   conditional atom in its `requires`, and any atom in its `ensures`; `cerastes_forall` naming a
-  function that has a contract; predicates, `fold` and `unfold`;
+  function that has a contract; predicates other than one allocation's, and the uses of
+  predicates that <<predicates>> lists as not supported yet;
 * the structure features listed in <<structures>>;
 * `owns`, `reads` and `live` in a `do … while (0)` invariant or a measure, and of
   a global itself in an invariant (`cerastes_owns(g)`: the loop holds it

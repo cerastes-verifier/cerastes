@@ -422,6 +422,26 @@ element's value on entry (`cerastes_old(a[k])`) of a range the function's
 `requires` does not give values to (a `CERASTES_MUST_INIT` parameter) is reported
 at the invariant: "this loop invariant reads the entry value of `a[k]`, which the
 function's `requires` does not initialize".
+A `fold` of a predicate needs every member of the object to have a value: "folds
+`cell(c)`, which needs `c->x` to have a value; it may not have one here"
+(xref:annotations.adoc#predicates[Predicates]):
+
+[source,c]
+----
+include::example$error-messages/uninitialized_fold_error.c[tag=source]
+----
+
+[source,console]
+----
+uninitialized_fold_error.c:23: error: uninitialized: folds `cell(c)`, which needs `c->x` to have a value; it may not have one here
+----
+
+*How to fix it.* Give `c->x` a value before the `fold`:
+
+[source,c]
+----
+include::example$error-messages/uninitialized_fold_fixed.c[tag=source]
+----
 
 [source,c]
 ----
@@ -624,8 +644,40 @@ right is missing:
 * at a loop invariant's `owns`, `reads` or `live` when the loop starts without
   what it names, or when two of its `owns` may name one object, and at the
   closing brace of the loop's body when an iteration ends without it.
+* at a call or a `return` whose contract holds an instance of a predicate
+  (xref:annotations.adoc#predicates[Predicates]) that the function does not hold:
+  "calls `cell_set`, which needs `cell(c)`, which this function does not hold" (it was
+  disposed of, or unfolded and not folded again), at a `return` "promises `cell(r)` on
+  return, but this function does not hold it", and where the allocation's lifetime is not
+  whole ("… does not hold the whole liveness cell of its allocation"); at an `unfold` of an
+  instance the function does not hold ("unfolds `cell(c)`, which this function does not
+  hold"); at a `fold` of an object the function does not own ("folds `cell(c)`, which needs
+  to own the whole allocation `c` points to, without owning it");
+  and at a contract that calls a getter without holding its instance in that state
+  ("the contract of `f` calls `cell_value(c)` without holding `cell(c)`{empty}", also at the
+  calls of `f`).
 
 A pure function's body may read only what its `requires` reads (`cerastes_reads`, `cerastes_reads_range`): another read is reported at the read, in the function. A call of a pure function needs the place of the call to own what the callee reads: a contract must own or read the callee's range, a loop must hold it, and a `check` must have it; otherwise the call is a `permission` error at the call.
+
+A predicate's instance is a unit: once it is handed to a function that disposes of it, or
+unfolded, the caller no longer holds it, and a call that needs it is reported:
+
+[source,c]
+----
+include::example$error-messages/permission_predicate_error.c[tag=source]
+----
+
+[source,console]
+----
+permission_predicate_error.c:48: error: permission: calls `cell_set`, which needs `cell(c)`, which this function does not hold
+----
+
+*How to fix it.* Use the instance before it is given away, or fold it again first:
+
+[source,c]
+----
+include::example$error-messages/permission_predicate_fixed.c[tag=source]
+----
 
 A local variable exists only until its block ends; a pointer to it is then
 *dangling*, and reading or writing through it is undefined behaviour in C and
@@ -1025,6 +1077,26 @@ caller the allocation the function returns
 [source,c]
 ----
 include::example$error-messages/leak_fixed.c[tag=source]
+----
+
+*A predicate.* An instance of a predicate (xref:annotations.adoc#predicates[Predicates]) owns an
+allocation, so one that a function still holds when it returns, and that its `ensures` does not hand
+back, is a leak too; the message names the function, `f` "may return while it still holds a `cell`, which
+owns an allocation that its `ensures` does not hand back". Unfold it and free the allocation, or hand it back:
+
+[source,c]
+----
+include::example$error-messages/leak_predicate_error.c[tag=source]
+----
+
+[source,console]
+----
+leak_predicate_error.c:48: error: leak: `keep_for_later` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+----
+
+[source,c]
+----
+include::example$error-messages/leak_predicate_fixed.c[tag=source]
 ----
 
 *An owning local.* A local marked `cerastes::owning` (xref:memory.adoc#owning-locals[Owning locals])

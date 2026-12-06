@@ -8,15 +8,16 @@ that exist today, where each may be written, and what each means.
 ====
 `cerastes verify` (xref:verifying.adoc[Verifying a program]) checks `requires`,
 `ensures`, `invariant`, `decreases` and `check`, the specification functions that
-xref:memory.adoc[Memory and ownership] describes, and pure functions and the calls of
-them in annotations (<<pure-functions>>). Predicates, `fold` and `unfold` are parsed,
-type-checked and placed on the function or statement they belong to, and the mistakes
-listed under <<not-allowed>> are rejected, but nothing checks what they mean yet: in a
-program that `cerastes verify` verifies, a `fold` or `unfold` statement is rejected
-(`cerastes-unsupported_statement`), and so is a call in an annotation of anything but
-`cerastes::old`, a specification function or a pure function
-(`cerastes-call_in_annotation`), a predicate included. The rest of this page states what
-they will mean, so that you can write them now.
+xref:memory.adoc[Memory and ownership] describes, pure functions and the calls of
+them in annotations (<<pure-functions>>), and predicates that own one allocation, with
+`fold`, `unfold` and the getters that read the values inside them (<<predicates>>).
+Other predicates (a condition over values, a list) are parsed, type-checked and placed
+on the function or statement they belong to, and the mistakes listed under
+<<not-allowed>> are rejected, but `cerastes verify` rejects them where they are named
+(`cerastes-predicate`), and a call in an annotation of anything but `cerastes::old`, a
+specification function, a pure function or an instance of a predicate is
+`cerastes-call_in_annotation`. The rest of this page states what each annotation means,
+and says where `cerastes verify` does not read it yet.
 ====
 
 Everything on this page is a test. Each example is compiled by cerastes's
@@ -805,7 +806,154 @@ include::example$annotations/predicates.cpp[tag=pure]
 A predicate returns `bool`, cannot also be `pure`, and has no `requires` or
 `ensures`. A pure function does not return `void`, and may have a contract. The
 body of either is ordinary pass:[C++] and may use the specification functions
-below.
+below. The front end accepts any such body; what `cerastes verify` reads today is
+narrower, and the sections below say exactly what.
+
+[#predicates]
+=== Predicates in cerastes verify
+
+`cerastes verify` *reads* a predicate when a contract, a `fold`, an `unfold` or a
+`cerastes_unfolding` names it. A predicate it reads owns one allocation: its body is exactly
+`return cerastes_owns_block(p);` over its one parameter `p`, a pointer to `bool`, an integer, an
+enumeration, or a structure whose every member is one of those
+(xref:memory.adoc#heap[Allocated memory]). It is defined in a file that `cerastes verify` verifies,
+and is not a member, a template, a lambda, variadic, `constexpr` or `consteval`. Any other predicate
+that is named is `cerastes-predicate`, at the predicate, and the message says which rule it breaks
+(a predicate over values, such as `in_range` above, is one: <<predicates-not-yet>>).
+
+[source,c]
+----
+include::example$annotations/predicate_cell.c[tag=predicate]
+----
+
+*An instance in a contract.* `cell(c)` written as a conjunct of the `requires` or the `ensures` of a
+function with a body is an _instance_: the function receives, or hands back, the whole allocation as
+one unit, which no one can read or write until it is unfolded. Its argument is a pointer parameter
+(in an `ensures`, its value on entry) or the result's name. In a contract that holds an instance,
+every ownership annotation is an instance, a pointer is the argument of at most one instance in the
+`requires` and one in the `ensures`, and neither the function, its parameters nor its result carries
+a marker or `owning`. An instance under `!`, `||`, `?:` or a condition, or in the contract of a
+function without a body, is rejected (`cerastes-unsupported_annotation`).
+
+At a call, the caller must hold each instance of the callee's `requires` (`permission`: "calls
+`cell_set`, which needs `cell(c)`, which this function does not hold"), its pointer must not be null, its allocation must not
+have ended, and two instances of one `requires` must be of different allocations; at a `return` (or
+the closing brace), the same for the `ensures`. A call of a function whose contract holds an instance
+stands alone: it is the whole of an expression statement, the initializer of a local or the right
+side of an assignment to one (a local whose address is not taken), or the operand of a `return`; its
+arguments are constants or variables. Anything else is `cerastes-unsupported_expression`.
+
+*fold and unfold.* `CERASTES_UNFOLD(cell(c));` gives up the instance and gives the function what its
+body owns: every member of `*c`, which it may now read and write. `CERASTES_FOLD(cell(c));` gives that
+back in exchange for the instance, and checks first what the body asks for: the function owns the
+whole object (`permission`: "folds `cell(c)`, which needs to own the whole allocation `c` points to,
+without owning it"), and each member has a value (`uninitialized`: "folds `cell(c)`, which needs `c->x`
+to have a value; it may not have one here"). Unfolding an instance that the function does not hold is
+`permission` ("unfolds `cell(c)`, which this function does not hold"). The argument is a pointer
+variable whose address is not taken and that carries no marker, and the function holds no loop. (The
+contracts below state the value with the getter `cell_value`, which <<getters>> introduces.)
+
+[source,c]
+----
+include::example$annotations/predicate_cell.c[tags=fold;unfold]
+----
+
+*Leaks.* An instance that a function still holds when it returns, and that its `ensures` does not
+hand back, is a `leak`, as an allocation is: "… may return while it still holds a `cell`, which owns
+an allocation that its `ensures` does not hand back". To free the allocation, unfold it first:
+
+[source,c]
+----
+include::example$annotations/predicate_cell.c[tag=dispose]
+----
+
+[#getters]
+=== Values inside a predicate: getters
+
+The value stored in an allocation that a predicate owns is named by a _getter_: a pure function
+whose `requires` holds instances, each over one of its parameters, and whose body is exactly
+`return cerastes_unfolding(cell(c), E);`, where `cell(c)` is one of those instances and `E` reads
+members of `*c` (`c->x`, `*c`) with what a pure function's body may hold otherwise. A getter calls no
+other getter. `cerastes_unfolding(P, E)` is the value of `E` read inside the instance `P`; an ordinary
+compiler sees `(E)` (xref:ordinary-compilers.adoc[Building annotated code with ordinary compilers]).
+
+[source,c]
+----
+include::example$annotations/predicate_cell.c[tag=getter]
+----
+
+A getter is called in the `requires` and the `ensures` of a function with a body. The function must
+hold the getter's instance in that state, from an instance of the same clause list written before the
+call (to its left, or in an earlier clause): in a `requires`, one of the function's `requires`; in an
+`ensures`, one of its `ensures`. Otherwise the call is `permission` ("the contract of `f` calls
+`cell_value(c)` without holding `cell(c)`{empty}"), and so is a caller that calls the function without
+holding it. A getter is checked like any pure function that `cerastes verify` reads
+(<<pure-functions>>): every operation of `E`, at the operation.
+
+A caller knows a value only through the contracts of what it calls: here `main` learns `cell_value(c) == 5`
+from the `ensures` of `cell_set`, and its `check` rests on that.
+
+[source,c]
+----
+include::example$annotations/predicate_cell.c[tag=main]
+----
+
+*Entry values.* `cerastes_old_value(e)` in an `ensures` is the value of `e` when the function was
+entered, for `e` a call of a getter whose arguments are parameters (and not the result), or a direct
+form (below). Its instance is the one of the `requires`. Nothing that a function does not say in its
+`ensures` is known to its caller: a function that keeps a value unchanged says so with
+`cerastes_old_value`.
+
+[source,c]
+----
+include::example$annotations/predicate_cell.c[tag=old_value]
+----
+
+*The direct form.* `cerastes_unfolding(cell(c), c->x)` may also stand as a value in a `requires` or
+an `ensures` of a function with a body, for an instance `cell(c)` of the same contract; it means what a
+getter with that body would mean, with the same rules.
+
+[source,c]
+----
+include::example$annotations/predicate_direct_form.c[tag=direct]
+----
+
+What a mistake looks like: a `cell_set` that forgets its last `fold`, and one whose `ensures` states
+the wrong value.
+
+[source,c]
+----
+include::example$annotations/predicate_cell_missing_fold.c[tag=source]
+----
+
+[source,c]
+----
+include::example$annotations/predicate_cell_wrong_value.c[tag=source]
+----
+
+[#predicates-not-yet]
+=== What predicates do not do yet
+
+Each of these is rejected, at the predicate or where the form is written, with a message that names when
+it is planned:
+
+* a predicate whose body is more than `cerastes_owns_block(p)`: a condition, a value, a second
+  parameter, another predicate, a read of memory, or a structure with a pointer member such as a list
+  node (M4.5f2, recursive predicates), or `owns`, `reads`, `live` and ranges (later);
+* an instance, a getter's call or `cerastes_old_value` in a loop invariant, a `fold` or an `unfold` in
+  a function with a loop, a getter's call in a `check`, a `decreases` or a pure function, and an
+  ownership annotation beside an instance in one contract (M4.5f2);
+* an instance in the contract of a function without a body, under `!`, `||`, `?:` or a condition, a
+  fraction of one, and `cerastes_unfolding` anywhere but a getter's body and a contract (later).
+
+[source,c]
+----
+include::example$annotations/predicate_in_range_rejected.c[tag=predicate]
+----
+
+Some correct programs are reported (false alarms): comparing two pointers whose instances are held
+(`pointer-comparison`: the facts about the two allocations are inside the instances), `cerastes_live(p)` while `*p` is folded, a loop whose body uses an instance held outside
+it, and a getter called before the instance it reads in clause order.
 
 [#pure-functions]
 === Pure functions in cerastes verify
@@ -827,7 +975,7 @@ A pure function that `cerastes verify` reads:
 * is defined in a file that it verifies (a call of a pure function with no body in the program is rejected: the
   contract manifest of a later milestone lifts it);
 * returns `bool`, an integer type or an enumeration, and takes parameters of those types or pointers to them (or
-  to pointers);
+  to pointers), and, in a getter, pointers to structures that are the arguments of its instances (<<getters>>);
 * has a body that is exactly one `return` statement, around which braces and block-scope static assertions may
   stand (each assertion is checked as in any function);
 * returns an expression that may hold what an annotation may hold, element reads `p[i]` and `*p` through its
@@ -842,7 +990,8 @@ are each rejected with the diagnostic that the same construct has in an annotati
 
 *Its contract.* A `requires` holds value clauses that read no memory, `cerastes_reads(*p)` and
 `cerastes_reads_range(p, n)` on the function's own pointer parameters (each a conjunct of its own, with no
-condition), `cerastes_forall` clauses, and calls of other pure functions that read no memory. An `ensures(r, …)` holds value clauses over
+condition), `cerastes_forall` clauses, calls of other pure functions that read no memory, and, in a getter, its
+instances (<<getters>>). An `ensures(r, …)` holds value clauses over
 the parameters, the result and the elements its `requires` reads; it holds no ownership annotation and no `old` (a
 pure function has one state). A `decreases` is as on any function, and reads no memory and calls nothing.
 
@@ -891,11 +1040,9 @@ annotation, in an element's index, as a trailing argument of `cerastes_forall`, 
 function that `cerastes_forall` names. A call of a pure function from code is
 `cerastes-spec_call_in_code` (<<not-allowed>>).
 
-`fold(e)` and `unfold(e)` are statements. Their argument is a call to a
-predicate: `fold` records that the predicate's condition holds and may be used
-as a unit, and `unfold` exchanges the unit for the condition it stands for.
-Their effect is not checked yet, and `cerastes verify` rejects them; their
-placement and argument are checked by the front end.
+`fold(e)` and `unfold(e)` are statements, and their argument is a call of a predicate: what
+`cerastes verify` makes of them is <<predicates>>. The front end checks their placement and their
+argument in any program:
 
 [source,cpp]
 ----
