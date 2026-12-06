@@ -1192,8 +1192,8 @@ What `f` must be, for `cerastes verify`:
   verify` reads (a prototype first is fine), whose body is exactly one `return E;` and whose
   result is `bool`. It has no `requires`, `ensures` or `decreases` (such a function is a pure
   function that `cerastes verify` reads on its own, <<pure-functions>>, and naming it here is
-  `cerastes-unsupported_annotation`: a call under the quantifier comes with pointer
-  arithmetic), and it is not a member function, a template or variadic. It is named as `f` or `&f`; a cast, a function pointer,
+  `cerastes-unsupported_annotation`: a quantifier inlines its body and knows nothing of a
+  contract), and it is not a member function, a template or variadic. It is named as `f` or `&f`; a cast, a function pointer,
   a lambda, `*f`, a comma or a `?:` is not accepted.
 * Its first parameter has an integer type other than `bool` and the enumerations. Every
   other parameter is a `bool`, an integer, an enumeration, or a pointer to one of those or to

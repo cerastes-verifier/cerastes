@@ -49,11 +49,17 @@ dialect that was changed behind its back.
 | `-I<dir>`, `-I <dir>`
 | Add `<dir>` to the user include path.
 
-| `-D<name>[=<value>]`, `-U<name>`
-| Define or undefine a macro. `+__CERASTES__+` is defined by the tool and cannot be
-  defined or undefined. The names the annotations depend on
-  (`+__has_cpp_attribute+`, `+__has_c_attribute+`, `cerastes`, `requires`,
-  `+CERASTES_H+` and every `CERASTES_*` macro) are refused too.
+| `-D<name>[=<value>]`
+| Define a macro. `-U` is refused: undefining a predefined macro such as
+  `+__cplusplus+` could make `<cerastes.h>` drop every contract.
+  `+__CERASTES__+` is defined by the tool and cannot be defined. A reserved
+  identifier (two underscores anywhere, or an underscore and a capital letter,
+  so every predefined macro, `+__has_cpp_attribute+` among them) and the names
+  the annotations depend on (`cerastes`, `requires`, `ensures`, `invariant`,
+  `check`, `fold`, `unfold`, `predicate`, `pure`, `old`, `owns`, `reads`,
+  `forall`, `owns_range`, `reads_range`, `owns_block`, `cerastes_forall`,
+  `cerastes_unfolding`, `cerastes_old_value`, `+CERASTES_H+` and every
+  `CERASTES_*` macro) are refused too.
 
 | `--std=pass:[c++20]`, `--std=c23`
 | The language mode. The default is `c23` for a `.c` file and `pass:[c++20]` for
@@ -156,7 +162,7 @@ that they do not return (`CERASTES_ENSURES(false)`), and `malloc`, `calloc` and
 `free`, whose contracts say what an allocation is and that `free` takes the
 whole of one (xref:memory.adoc#heap[Allocated memory]). Every other function of
 the C library has no contract yet, and a call of one is rejected
-(`call_without_contract`); `realloc` gets its contract with pointer arithmetic.
+(`call_without_contract`); `realloc` gets its contract in a later milestone.
 
 These contracts are *trusted*: cerastes verifies the calls against them, never
 the functions, which in your build are the platform's, and stay so.
@@ -207,7 +213,7 @@ midpoint_overflow.cpp:10: error: overflow: signed `int` addition may overflow
 
 The file is written as you gave it on the command line (or as the include
 resolved, for a header), the line is the line of the C or pass:[C++] source,
-and the category is one of twenty names that
+and the category is one of twenty-one names that
 xref:error-messages.adoc[Error messages] explains. Errors are sorted by file,
 then line, then category, and each is printed once. A program with errors
 exits with status 1.

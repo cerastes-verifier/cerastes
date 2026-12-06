@@ -5,26 +5,46 @@ Contracts are written as `[[cerastes::...]]` attributes. The EDG front end
 parses them, and the program is encoded into Viper and verified with Silicon
 and Z3. Errors are reported against the C/C++ source.
 
-Status: toolchain, test harness and EDG front-end integration (milestones M0
-to M1.5); nothing is verified yet. See `plan.md` for the roadmap and
-`internal/status.md` for where things stand.
+Status: in development. `cerastes verify` checks C23 and C++20 programs that
+use integers, control flow, calls with contracts, pointers and ownership, C
+structures, the heap (`malloc`, `calloc` and `free`), arrays and pointer
+arithmetic, quantifiers, pure functions and predicates. Classes and templates,
+the project's aim, are not verified yet. The Overview page of the user
+documentation says what is covered; `plan.md` is the roadmap and
+`internal/status.md` says where things stand.
 
 User documentation: https://cerastes.dev/cerastes/doc/ (source in `doc/`;
 build it locally with `scripts/build_docs.sh`).
 
-## Getting started (macOS on Apple silicon)
+## Getting started
+
+cerastes is built from source on macOS on Apple silicon or on x86-64 Linux
+(checked on Ubuntu 26.04). `scripts/bootstrap.sh` stops with an error on any
+other system. Windows is not supported yet: a clone checks out there, but
+nothing builds.
+
+On macOS, bootstrap installs what is missing with Homebrew; it needs Homebrew
+and the Xcode Command Line Tools. On Linux it installs nothing and only checks
+for its prerequisites, so install them first. On Ubuntu 26.04:
+
+```sh
+sudo apt-get install --no-install-recommends git curl unzip cmake ninja-build \
+  python3 nodejs npm shellcheck openjdk-17-jdk-headless \
+  clang-21 libc++-21-dev libc++abi-21-dev gcc-16 g++-16
+```
+
+Then, on either system:
 
 ```sh
 git clone https://github.com/cerastes-verifier/cerastes
 cd cerastes
-scripts/bootstrap.sh   # Homebrew prerequisites, submodules, EDG + Silicon builds, pinned Z3
-scripts/check.sh       # build, lint, harness self-test, tests
+scripts/bootstrap.sh   # prerequisites, submodules, EDG + Silicon builds, pinned tools
+scripts/check.sh       # build, lint, harness self-test, tests (the full suite takes hours)
 ```
 
-Bootstrap needs Homebrew and the Xcode Command Line Tools. It is idempotent.
-The tool versions it pins are listed in `internal/decisions/0001-toolchain-pins.md`.
-x86-64 Linux (Ubuntu 26.04) is supported too: the packages to install first are
-on the Installation page of the user docs.
+Bootstrap is idempotent. The tool versions it pins are listed in
+`internal/decisions/0001-toolchain-pins.md`; the Installation page of the user
+docs has the details for each platform.
 
 ## License
 

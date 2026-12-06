@@ -634,8 +634,8 @@ diagnostic. A contract cannot yet name part of an array
 member (`+cerastes_owns_range(p->data, n)+`) or pass it to a quantifier or a
 `pure` function.
 
-Not supported yet, each rejected with a diagnostic: unions, bit-fields, arrays of
-arrays as members, `const`, `volatile` and `_Atomic` members, anonymous members, members
+Not supported yet, each rejected with a diagnostic: unions, bit-fields,
+`const`, `volatile` and `_Atomic` members, anonymous members, members
 that are `void *` or pointers to functions, `packed` structures, structures
 from system headers (such as `FILE`), structures defined inside a function, and
 in pass:[C++] every class feature beyond a C structure (member functions,
@@ -1070,7 +1070,7 @@ include::example$memory/range_fill_loop.c[tag=source]
 A function that assigns its range parameter (`p = &p[1];`) gives its loops no range
 to carry, so a read through that parameter inside a loop is reported as
 xref:error-messages.adoc#_lifetime[`lifetime`] although the program is correct: a
-known limit, lifted with pointer arithmetic. A range written in a loop invariant
+known limit, for a later milestone. A range written in a loop invariant
 (`CERASTES_INVARIANT(cerastes_owns_range(q, m))`) is not supported yet.
 
 The markers of <<initialization>> apply to a range as to one object:
@@ -1349,14 +1349,14 @@ include::example$memory/forall_two_arrays.c[tag=source]
 
 Such a fact over two reads is used where the program mentions an element of each: after
 `p[i] == q[i]` and `q[i] >= 0`, `p[2] >= 0` follows once the program also reads `q[2]`, and
-is reported as not proved otherwise (a known limit, lifted with pointer arithmetic). In a
+is reported as not proved otherwise (a known limit, for a later milestone). In a
 `check`, a quantifier over a local array or a range is checked element by element: every
 element must be readable (`permission`), within a local array's bound, and have a value,
 before the fact itself (xref:error-messages.adoc#_check[`check`]). In a loop invariant and a
 `check` a quantifier stands as a conjunct of the clause, it does not dereference an array
 argument or compare pointer arguments, and over two reads it computes only with the first;
 in a `check` it reads only elements at the quantified index, of a type that is not a pointer
-(known limits; the positions in a later milestone, the rest with pointer arithmetic).
+(known limits, for a later milestone).
 
 Every check of the body of `f` (an overflow, a division, an element read without permission) is
 made for every value of the index and reported at the `forall`, with a note at the line of
@@ -1580,7 +1580,7 @@ alone, because cerastes does not yet know that no object has more than
 `PTRDIFF_MAX` elements.
 
 Rejected in annotations: these forms in a termination measure
-(`CERASTES_DECREASES(q - p)`: later in this milestone) and in a `pure`
+(`CERASTES_DECREASES(q - p)`: a later milestone) and in a `pure`
 function's body or its own contract; inside an index, a count or an argument
 of `cerastes_forall` (`p[q - p]`, `cerastes_owns_range(p, q - p)`: give the
 value a parameter of its own); an ordering or a difference of two addresses the
@@ -1972,8 +1972,8 @@ cerastes proves that every allocation is tested against null before it is used,
 that only what was allocated is freed, and only once, and that nothing allocated
 is forgotten (a _leak_).
 
-*One object per allocation.* In this version an allocation holds one object: its
-size must be `sizeof(T)` (`sizeof *p` is the same), and its result must be
+*One object per allocation.* An allocation of one object has the size
+`sizeof(T)` (`sizeof *p` is the same), and its result must be
 converted at once to `T *`: in an initializer or assignment
 (`int *p = malloc(sizeof *p);`, C), a `return`, an argument, or a cast
 (`(int *)malloc(sizeof(int))`, which pass:[C++] needs). The object then has

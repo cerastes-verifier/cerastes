@@ -69,7 +69,7 @@ configuration together with the back end and the driver.
 |The self-test generator of VIR and the Viper emitter.
 
 |`build/tools`
-|The downloaded tools: Z3 and, on Linux, sbt.
+|The downloaded tools: Z3, clang-format and, on Linux, sbt; on Linux also the `pass:[clang++-libc++]` wrapper the scrape uses.
 
 |`build/env.sh`
 |The pinned tool locations, written by `bootstrap.sh`.

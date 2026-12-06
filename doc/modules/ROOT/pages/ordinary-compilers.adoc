@@ -164,9 +164,9 @@ include::example$ordinary-compilers/empty_body.cpp[tag=braces]
 
 In C23 the macros work as well, because a `[[namespace::name]]` attribute is
 valid C23 and may follow a function declarator. Build with `-std=c23`. The
-specification functions in `namespace cerastes` are pass:[C++] only for now, so
-a C program uses the macros, and predicates written in C, but not `owns` and
-the others.
+specification functions in `namespace cerastes` are pass:[C++] only, so a C
+program uses the macros, predicates written in C, and the C spellings of the
+specification functions: `cerastes_owns` and the others.
 
 [source,c]
 ----

@@ -72,7 +72,7 @@ errors are in a header.
 == Must-fail twins
 
 Every encoding rule has at least one test that must verify and one that must fail for the right reason at the right
-line (invariant 2). In `tests/annotations/`, `tests/scalar/` and `tests/memory/` the harness enforces it: a test under
+line (invariant 2). In `tests/annotations/`, `tests/scalar/`, `tests/memory/` and `tests/vlibc/` the harness enforces it: a test under
 that area's `negative/` directory names its positive test with `twin:`, and a positive test that no negative test names
 is a header error unless it says why with `twin-exempt:`. See "Twins" in `tests/README.md`.
 
@@ -267,7 +267,7 @@ files are checked out with LF on every platform (`.gitattributes`).
 === Adding a toolchain
 
 A toolchain is one `[[profile]]` table in `scripts/ci_toolchains.toml`. The comment at the top of that file lists the
-fields. Here is a Linux profile:
+fields. Here is a Linux profile from that file, without its exclusion:
 
 [source,text]
 ----
@@ -275,7 +275,7 @@ fields. Here is a Linux profile:
 name = "ubuntu-26.04-clang20-gcc15"
 platform = "linux"
 runner = "ubuntu-26.04"
-cadence = "dispatch"
+cadence = "nightly"
 jobs = 4
 ubuntu_version = "26.04"
 glibc = "2.43"
