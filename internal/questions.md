@@ -1575,8 +1575,8 @@ every question was fail closed. The plan is `.claude/plans/m4-5f4-recursive-owni
 **Told to the owner, not asked:** the two-chunk fix is in this row as Part T, with the spike's fallback (above); the
 estimate is three sessions (the row said 2 (3)); the loop measure is the highest risk and its spike has no fallback.
 
-**Settled by the planner with the advisor** (two advisor reviews; a third call timed out) **and after one cold read
-by a fresh agent** (`internal/pending/m4.5f4/planning/cold-read.md`), for the owner's review; each fail closed:
+**Settled by the planner with the advisor** (three advisor reviews, the last after the commit; a first call timed
+out) **and after one cold read by a fresh agent** (`internal/pending/m4.5f4/planning/cold-read.md`), for the owner's review; each fail closed:
 - **The design** (the plan's §2, record 0071's rule text): the list predicate is a `PredicateBody` the reader fills
   with no C definition (nullable, self-nested, no value clause); record 0055's closure clause for a list leaf is one
   instance over the loaded member beside an unguarded `owns_block` site over a parameter or the result (0069 item

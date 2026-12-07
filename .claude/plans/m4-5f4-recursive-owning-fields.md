@@ -28,8 +28,8 @@ planning of M4.5f4"; every option of every question was fail closed):
 **Sessions: three** (the row said 2 (3); a fourth is reported the moment it is foreseen). The lint was about half of
 M4.5f2's diff and gains eight default-deny shapes here.
 
-Record **0071 (Recursive owning fields)** is filed by session 1 from §2 before code (invariant 6); from then on the
-record wins over this plan. Surveys behind this plan, verbatim: `internal/pending/m4.5f4/planning/` (`predicates.md`:
+Record **0071 (Recursive owning fields)**, or the next free number if another session has taken 0071 by then, is
+filed by session 1 from §2 before code (invariant 6); from then on the record wins over this plan. Surveys behind this plan, verbatim: `internal/pending/m4.5f4/planning/` (`predicates.md`:
 the predicate code as built and its traps; `owning.md`: the owning-field code as built, its unbounded traversals and
 its top-level-token rows; `silicon.md`: instance measures, exhale modes, the two-chunk limit, sizes; `port.md`: the
 consumer program; `cold-read.md`: a fresh agent's attack on this plan's draft: its blocking item and its should-fix
@@ -44,7 +44,7 @@ among list instances stay, since they are 0070's rows as built).
   the same worktree, `M4.5f4, session <n>, from Part <X>` as the handoff says.
 - **Worktree** `.claude/worktrees/m4.5f4`, branch `m4.5f4`; no submodules and no build yet (Step 0). Session
   directory `build/m4.5f4/s<n>` (state log, `<role>-state.md`, `<role>-report-<k>.md`).
-- **Read at start (about 105 KB):** this plan; `internal/handoff.md`; record 0070 items 3 to 7 and 10 to 12 and its
+- **Read at start (about 102 KB):** this plan; `internal/handoff.md`; record 0070 items 3 to 7 and 10 to 12 and its
   "As built (session 2: Part D…)" section (17 KB); record 0055 items 2 to 4 and 11 (16 KB); record 0069 items 4 to 7
   (6 KB); `predicates.md` sections 4 and 12, `owning.md` sections 2 and 11, `silicon.md` section 6 (13 KB). Nothing
   else at start.

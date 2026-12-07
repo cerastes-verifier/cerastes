@@ -31,7 +31,7 @@ tutorial section) and the row's close. Its §2 is the rule text of record 0071 (
 items and the tables of probe P89 and spike S58). Nothing in `src/`, `tests/` or `scripts/` changed; nothing was
 built or run; no worktree was made (the `git worktree add` is in the owner's start command).
 
-**What you need to do:** push `main` (this planning's one commit), then start session 1 with the handoff's two
+**What you need to do:** push `main` (this planning's two commits), then start session 1 with the handoff's two
 commands (handoff §2). No question is open.
 
 **Decided with the owner** (`internal/questions.md`, the last block): Q-S2-1 (inline) the two-chunk limit is fixed in
@@ -54,15 +54,17 @@ declare a predicate (the driver, the harness and the mutation tool alike).
 
 **How it was checked.** Three read-only surveys (the predicate code as built with its traps; the owning-field code
 as built with its unbounded traversals and its top-level-token rows; the pinned Silicon and silver, the two-chunk
-limit and the sizes of M4.5f1 and M4.5f2), two advisor reviews (a third call timed out) and one cold read of the
-draft by a fresh agent; the planner read in the source the claims the design rests on (the contract reader's order,
+limit and the sizes of M4.5f1 and M4.5f2), three advisor reviews (the last after the commit; a first call timed
+out) and one cold read of the draft by a fresh agent; the planner read in the source the claims the design rests on (the contract reader's order,
 `close_leaf`, the predicate loop's rules in the reader, the settle step, the checker and the lowering, `held_keys`,
 the loop's closure sites, `stmt_holds_fold`, Silicon's retry for the exhale mode, the harness's Silicon command).
 **The cold read found no way for a wrong program to verify under the rule text, and one blocking defect of the
 draft, fixed before approval:** the harness and `viper_mutate.py` start Silicon themselves, so Part T's option must
 reach all three. Its ten should-fix items were taken (two of them, narrowings for want of a consumer, went to the
 owner: question 561). The advisor then found that the loop rule guarding the fold on demand landed two commits after
-the fold (now the same step). The reports are `internal/pending/m4.5f4/planning/` (five files; each header says what
+the fold (now the same step), and had the planner count Silicon's starters (three: the driver, `run_tests.py`,
+`viper_mutate.py`) and read the two pins of an atom in a loop's measure (encoder rejections, so probe P89 (c) is
+not a certain stop). The reports are `internal/pending/m4.5f4/planning/` (five files; each header says what
 the plan did with it).
 
 **Documents.** `plan.md` (43.5 KB): M4.5f4's row and estimate, the new row M4.5f5 (2 (3), sized at its own planning),

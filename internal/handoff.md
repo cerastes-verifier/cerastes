@@ -9,12 +9,13 @@ settled question) and in git. A session adds nothing here but its own state, ste
 owner on 2026-12-07, three sessions. It makes `struct node { CERASTES_OWNING struct node *next; int value; };` verify:
 the rest of the list is one instance of a predicate cerastes writes itself, on record 0070's machinery; `fold` and
 `unfold` are inserted (and may be written), a loop over such a list takes the list as its measure, and the
-two-chunk limit is fixed in its Part T. Record **0071** is filed by session 1 from the plan's §2, before code.
+two-chunk limit is fixed in its Part T. Record **0071** (or the next free number at its filing) is filed by session
+1 from the plan's §2, before code.
 Trees, mutual ownership cycles and a node with an owned payload are the new row **M4.5f5**, right after it.
 
 ## 1. State
 
-- **Git.** `main` = `origin/main` (`c67516cc`, M4.5f2's close, pushed by the owner) plus this planning's one commit
+- **Git.** `main` = `origin/main` (`c67516cc`, M4.5f2's close, pushed by the owner) plus this planning's two commits
   (documents only; **not pushed**). The branch `m4.5f2` is merged and can go; its worktree is kept (§2, step 4).
 - **Built.** Nothing by this planning (nothing in `src/`, `tests/` or `scripts/` changed; nothing was built or run;
   no worktree was made). The tree is M4.5f2's close: records 0069 and 0070 accepted (predicates, recursive
@@ -34,7 +35,7 @@ Trees, mutual ownership cycles and a node with an owned payload are the new row 
 
 ## 2. Owner steps
 
-1. **Push.** `git -C /home/mborland/Documents/cerastes/cerastes push origin main` (this planning's commit).
+1. **Push.** `git -C /home/mborland/Documents/cerastes/cerastes push origin main` (this planning's two commits).
 2. **Start M4.5f4, session 1:**
    `git -C /home/mborland/Documents/cerastes/cerastes worktree add .claude/worktrees/m4.5f4 -b m4.5f4 main`, then
    `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4 && claude --agent orchestrator --model opus --effort xhigh`
@@ -48,7 +49,7 @@ Trees, mutual ownership cycles and a node with an owned payload are the new row 
 
 ## 3. The next session's first steps
 
-- An execution session: the plan's §0 (the worktree and Step 0, the reading list of about 105 KB, the machine
+- An execution session: the plan's §0 (the worktree and Step 0, the reading list of about 102 KB, the machine
   shares, the advisor's checkpoints). The plan's §2 is record 0071's rule text; its tables for probe P89 and spike
   S58 decide what is built. **Spike S58 (m), the list as a loop's measure, runs first and has no fallback:** the
   pinned Silicon has no passing test of a predicate instance as a loop's measure.
