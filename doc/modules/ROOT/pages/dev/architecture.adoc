@@ -87,7 +87,7 @@ The first is the walker's listing, the second EDG's own dump. What each IL fact 
 
 VIR is the small verification IR that the encoder builds ({gh}/src/vir/vir.h[`src/vir/vir.h`]). It is independent of
 EDG: `src/vir` and `src/viper` include no EDG header and do not link `edg_config`. Its types are `bool`, the
-integer types (a value is a mathematical integer in the range of its C type), pointers and structures, and every node
+integer types (a value is a mathematical integer in the range of its C type), pointers, structures and arrays, and every node
 carries the source position it came from, so an obligation can be reported at the right line.
 
 * `check.cpp` type-checks a program and fails closed: an operand type that is not exactly what an operation requires
@@ -129,10 +129,12 @@ A check of the permission to a whole range of array elements is a _marked range 
 missing permission is told apart from a failure Silicon should never report.
 
 The permission atoms over a range of elements (`owns_range` and `reads_range`, decision
-{gh}/internal/decisions/0060-ranges-in-contracts.md[0060]) are the one place a contract holds a quantifier: each atom is one
+{gh}/internal/decisions/0060-ranges-in-contracts.md[0060]) are one place a contract holds a quantifier: each atom is one
 `forall k` per field over the slots of the pointer's block (`+offset_of(p) <= k < offset_of(p) + n+`, guarded by the atom's own
 guard), and a call, a return and a framed element read have their own explicit rows, so Silicon's check of the quantified
-permission never fails first. The lint admits exactly these shapes and the quantifiers below, and no other `forall`.
+permission never fails first. The lint admits a `forall` only in shapes it pins: these, the marked rows and loop conjuncts of
+decision 0059, the trusted allocation methods and typed views, and the quantifiers below (`lint_quantified_rows` in
+`scripts/lint_viper.py`).
 
 A range atom may be based at an offset (decision {gh}/internal/decisions/0065-pointer-arithmetic-and-heap-arrays.md[0065], items 8 and 9: `+owns_range(p + k, n)+`,
 `+owns_range(&p[k], n)+`, and `+owns(p[i])+` as the range of one element). The base stays the bare pointer parameter and the offset
@@ -189,7 +191,8 @@ those two rows are the only ones a user sees from it, and the position map says 
 contract, so that Viper's check of the contract can never fail on it, and a row at each application (the permission to the places the callee
 reads, then the pure lines and value clauses of its `requires`) says what the guard assumed. In a well-formedness method an application is a ghost
 function `+hva_<method>__<callee>_<pre|post>+` of the method's domain, related to the callee's `ensures` and to the value it had on entry by assumed facts
-the lint pins. The prelude's functions print an empty `decreases` line in a program that holds a `+pf_+` function, and nowhere else.
+the lint pins. The prelude's functions print an empty `decreases` line in a program that holds a `+pf_+` function or a getter's `+pg_+`
+function (decision {gh}/internal/decisions/0069-predicates.md[0069], item 8), and nowhere else.
 
 In a `check` the rows come first: the permission to the places the callee reads, then the callee's pure lines and value clauses as `precondition`
 rows, then the bound of a named array and the flag that every element read has a value, and only then the fact itself, so that a missing permission

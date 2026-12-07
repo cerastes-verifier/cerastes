@@ -34,7 +34,8 @@ self-test case, and goes further than `inhale`: its docstring lists the rules, a
   no failure can be reported without a source position;
 * termination: every method and loop needs a `decreases` clause, and the unchecked forms (`decreases *`, backward
   `goto`, labels that carry invariants) are refused;
-* `wildcard` permission amounts, which Silicon chooses, are refused.
+* `wildcard` permission amounts, which Silicon chooses, are refused, but for the exact lines of `pure` functions and
+  getters that their own rules admit (below).
 * a row group rooted at a formal, a result or a global is read under the structure type that the head line of its method
   names in a `// cerastes:struct-types <ref>=<type> ...` comment (the lowering writes it from the type of the formal, result
   or global; a Viper `function` gets none). A missing entry, an entry for a name the head does not declare, a root named twice
@@ -91,13 +92,21 @@ A read `pure` function adds two more things Silicon is asked to accept, argued i
 {gh}/internal/decisions/0062-pure-functions.md[0062]. First, its Viper function has a definitional axiom that Silicon emits only for a function that
 verified; the lint requires a `decreases` line on every `+pf_+` function (with none Silicon checks nothing, and a recursive function that
 never decreases would verify), a `+pf_<name>__<id>__wf+` method that holds the definition check, and a body, an `ensures` and a
-`requires` of the exact shapes the encoding specification lists (the permission is `wildcard` in those lines and nowhere else). Second, the
+`requires` of the exact shapes the encoding specification lists (the permission is `wildcard` in those lines, and otherwise only in a getter's, below). Second, the
 facts a well-formedness method assumes about an application's ghost function are assumptions: the result's type range, the callee's `ensures`
 at the arguments (only under the callee's own precondition, because an `ensures` outside it may be false and would make every later row
 vacuous: the lint refuses the unguarded form), and the keep fact for a `reads` atom that comes back (only under both atoms' guards and the
 inclusion of the callee's interval). The driver accepts exactly one Silicon warning, `Could not resolve expression ... during the axiomatisation of function`
 for a `+pf_+` function and before the verdict: it is printed when no explored path evaluates an expression, and the replacement symbol is used only inside
 the definitional axiom, whose value never depends on it for an argument that satisfies the `requires` (the argument, with its source, is in the decision).
+
+A _getter_, a `pure` function whose `requires` holds an instance of a predicate, is a Viper function `+pg_<name>__<id>+`
+(decision {gh}/internal/decisions/0069-predicates.md[0069], item 8). Its `requires` holds `acc(P(x), wildcard)` for each
+instance and its body is `unfolding acc(P(x), wildcard) in E`, so `wildcard` stands in those lines too. Its definition-check
+method `+pg_<name>__<id>__wf+` assumes, for each instance, the pure lines of the predicate's block (non-null, shape, offset 0,
+lengths) and each leaf's type range: assumptions like those of a `+pf_+` function's, whose exact shapes the lint pins
+(`lint_getters`). The driver's one accepted Silicon warning is for `+pf_+` names only, so the same warning on a getter is a tool
+failure.
 
 == Trusted contracts
 
@@ -139,6 +148,7 @@ The decision records name the audit rounds a change went through and what each f
 
 == Where the arguments are
 
-`plan.md` describes a directory `internal/soundness/` for the arguments the encoder relies on. It does not exist yet.
+`plan.md` plans one argument as a file of `internal/soundness/` (`prototype-correspondence.md`, for the templates
+milestone); that directory does not exist yet.
 Today an argument lives in the decision record of the rule it justifies, and in section 3 of
 {gh}/internal/encoding.md[`internal/encoding.md`] for integer lowering.

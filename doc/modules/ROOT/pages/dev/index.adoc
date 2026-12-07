@@ -82,15 +82,17 @@ Each rule has one home. Read it there.
 |The session log: what each finished session did and where the next one starts.
 |===
 
-`plan.md` also describes a directory of soundness arguments, `internal/soundness/`. It does not exist yet; see
+`plan.md` plans one soundness argument as a file of its own, `internal/soundness/prototype-correspondence.md`, for
+the templates milestone. That directory does not exist yet; see
 xref:dev/soundness.adoc[Soundness] for where the arguments are kept today.
 
 == How work is organised
 
 The roadmap is cut into milestones, and a milestone that does not fit one working session is split into sessions.
-Each session starts from `CLAUDE.md`, the milestone's section of `plan.md`, the session log and the decision records,
-and ends with `scripts/check.sh` green and the log updated, so that the next session can start from the repository
-alone ({gh}/plan.md[`plan.md`], "Session protocol").
+A planning session writes each session's plan to `.claude/plans/`; an execution session starts from `CLAUDE.md`, its
+plan, the handoff (`internal/handoff.md`) and the decision records the plan names, and ends with `scripts/check.sh`
+green and the session log and the handoff updated, so that the next session can start from the repository alone
+({gh}/plan.md[`plan.md`], "Session protocol").
 
 Two habits matter to anyone changing the verifier:
 

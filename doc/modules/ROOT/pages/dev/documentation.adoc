@@ -59,8 +59,11 @@ the code itself. It holds one line, an include of a tagged region of a test file
 the form `include::example$installation/hello.cpp[tag=hello]`, inside a `[source,cpp]` block. The example file has an
 `// expect:` header like any test, then `// tag::hello[]` and `// end::hello[]` comment lines around the part the
 page shows, so the header never appears on the page. `scripts/run_tests.py` runs the examples by default, so a page
-cannot show code that does not verify as claimed. `.c` examples of the tutorial and of this guide's directory run in both
-language modes and compile with ordinary compilers, like the scalar tests (see xref:dev/testing.adoc[Testing]).
+cannot show code that does not verify as claimed. The `.c` examples of the tutorial and of most reference pages run in
+both language modes (or say why not with `// c-only:`), and the ones that verify also compile with ordinary compilers,
+like the scalar tests; the directories are listed in `scripts/run_tests.py` (`DUAL_MODE_DIRS`, `NATIVE_POLICY_DIRS`; see
+xref:dev/testing.adoc[Testing]). The harness checks each error's category and line, not its message, so the program
+output a page shows is copied from a run and checked by review.
 
 Two checks guard this, and they complement each other because a line reader cannot know every AsciiDoc form:
 

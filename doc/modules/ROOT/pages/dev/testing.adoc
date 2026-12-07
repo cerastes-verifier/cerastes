@@ -235,10 +235,11 @@ does. Every test must give the same outcome on every profile, unless the profile
 
 Which profiles run depends on the trigger. A profile's `cadence` field is `every`, `nightly` or `dispatch`:
 
-* Pull requests and pushes to `main` run the `every` profiles, the two references, in the PR tier (decision
+* Pull requests and pushes to `main` run the `every` profiles: the two references, in the PR tier (decision
   {gh}/internal/decisions/0016-ci.md[0016], item 14). Tests that reach Silicon run only if they changed relative to the
   base, are documentation examples, or fall in a fixed one-in-eight sample; everything else runs. You can rehearse it
   with `CERASTES_CHECK_BASE=main scripts/check.sh`, which ends with `check.sh: green in the PR tier (not the full check)`.
+  The Windows checkout job below is an `every` profile too.
 * The nightly run (07:00 UTC) runs the full check on the `every` and `nightly` profiles.
 * A manual dispatch runs the full check. With an empty `profiles` input it runs the same profiles as the nightly run;
   `all` runs every profile; a list of names (separated by commas or spaces) runs exactly those.
