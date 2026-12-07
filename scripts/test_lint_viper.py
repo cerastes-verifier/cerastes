@@ -23394,7 +23394,7 @@ class LeakRowPlacementTests(unittest.TestCase):
         row = "    assert forperm x: Ref [P_cell__1(x)] :: false"
         self.assertEqual(text.count(row), 1)
         # the block around the row is no `while` (an `if` with the same body), or the row stands after the loop's closing brace
-        loop_start = "  while (((v_i__1 < v_n__0) ? 1 : 0) != 0)"
+        loop_start = "  while (v_i__1 < v_n__0)"
         self.refused("pred_loop_leak.vpr", loop_start, loop_start.replace("while", "if", 1), "stands inside its `while` loop")
         text2 = text.replace(row + "\n  }\n  label l_end", "  }\n" + row + "\n  label l_end", 1)
         n = text.split("\n").index(row) + 1
@@ -23607,10 +23607,11 @@ class PredicateLoopTests(unittest.TestCase):
     FOLD = "pred_loop_fold_only.vpr"
     OLD = "pred_loop_old_value.vpr"
     LEN = "pred_loop_len_measure.vpr"
+    OVF = "pred_loop_popn_overflow.vpr"
     UNIT_S = "    invariant ((v_s__0 != null) && acc(P_stack__3(v_s__0), write)) && acc(lvloc(block_of(v_s__0)).lv, write)"
     UNIT_N = "    invariant acc(P_nodes__1(v_n__1), write) && ((v_n__1 != null) ==> acc(lvloc(block_of(v_n__1)).lv, write))"
     RANGE_S = "    invariant ((-2147483648) <= v_i__2) && (v_i__2 <= 2147483647)"
-    RANGE_N = "    invariant (v_n__1 == null) || (((v_n__1 == loc(block_of(v_n__1), offset_of(v_n__1))) && (0 <= offset_of(v_n__1))) && (offset_of(v_n__1) <= len(block_of(v_n__1))))"
+    RANGE_N = "    invariant ((v_n__1 == null) || (((v_n__1 == loc(block_of(v_n__1), offset_of(v_n__1))) && (0 <= offset_of(v_n__1))) && (offset_of(v_n__1) <= len(block_of(v_n__1))))) && (((v_n__1 != null) && (offset_of(v_n__1) < len(block_of(v_n__1)))) ==> ((len(member(v_n__1, 0)) == 1) && (len(member(v_n__1, 1)) == 1)))"
     TOK = "    assert forperm t: Ref [t.tok] :: false"
     ROW_STACK = "    assert forperm x: Ref [P_stack__3(x)] :: x == v_s__0"
     ROW_NODES_P = "    assert forperm x: Ref [P_nodes__1(x)] :: false"
@@ -23618,7 +23619,7 @@ class PredicateLoopTests(unittest.TestCase):
     LE = "    assert perm(P_nodes__1(v_n__1)) <= write"
     APP_S = "((v_s__0 == v_s__0) ? pg_stack_count__2(v_s__0) : 0)"
     OLD_S = "old((p_s__0 == p_s__0) ? pg_stack_count__2(p_s__0) : 0)"
-    FRAME_S_EDGE = "    assert ((((0 <= v_i__2) ? 1 : 0) != 0) && (((v_i__2 <= v_n__1) ? 1 : 0) != 0)) ==> (perm(P_stack__3(v_s__0)) > none)"
+    FRAME_S_EDGE = "    assert ((0 <= v_i__2) && (v_i__2 <= v_n__1)) ==> (perm(P_stack__3(v_s__0)) > none)"
     FRAME_S_ENTRY = "  " + FRAME_S_EDGE.strip()
     MEASURE_D = "    decreases (v_n__1 == v_n__1) ? pg_nodes_count__0(v_n__1) : 0"
     MEASURE_SUM = "  decreases (p_n__0 == p_n__0) ? pg_nodes_count__0(p_n__0) : 0"
@@ -23729,7 +23730,7 @@ class PredicateLoopTests(unittest.TestCase):
         """popn's unit line moved below the last `invariant` line of the loop (every application of the invariant is then written before the unit it is over)."""
         def f(text, mp):
             lines = text.split("\n")
-            head = next(i for i, l in enumerate(lines) if l.startswith("  while (((v_i__2 < v_n__1)"))
+            head = next(i for i, l in enumerate(lines) if l.startswith("  while (v_i__2 < v_n__1)"))
             inv = [i for i in range(head + 1, len(lines)) if lines[i].startswith("    invariant")]
             unit = lines[inv[1]]
             assert unit == cls.UNIT_S
@@ -23779,6 +23780,10 @@ class PredicateLoopTests(unittest.TestCase):
         add("U18", P, "the `decreases` line of popn's loop gone: the loop is unread", S("    decreases v_n__1 - v_i__2", blank), "a `while` the lint cannot read")
         add("U20", P, "a second predicate-named conjunct on the unit line", S(cls.UNIT_S, cls.UNIT_S + " && acc(P_nodes__1(v_n__1), write)"), u)
         add("U21", P, "the unit line's map entry in the category `overflow`", cls.entry(cls.UNIT_S, 2, "overflow"), "the map entries of the unit of an instance")
+        add("U22", P, "the nullable unit's liveness regrouped: `n != (null ==> acc(..))` (audit DL note 2)", S(cls.UNIT_N, "    invariant acc(P_nodes__1(v_n__1), write) && (v_n__1 != (null ==> acc(lvloc(block_of(v_n__1)).lv, write)))"), u)
+        add("U23", P, "the nullable unit's guard without its parentheses", S(cls.UNIT_N, "    invariant acc(P_nodes__1(v_n__1), write) && (v_n__1 != null ==> acc(lvloc(block_of(v_n__1)).lv, write))"), u)
+        add("U24", P, "the non-nullable unit's non-null leaf regrouped", S(cls.UNIT_S, "    invariant (v_s__0 != (null && acc(P_stack__3(v_s__0), write))) && acc(lvloc(block_of(v_s__0)).lv, write)"), u)
+        add("U25", P, "the non-nullable unit's liveness leaf in a different spelling of the permission", S(cls.UNIT_S, "    invariant ((v_s__0 != null) && acc(P_stack__3(v_s__0), write)) && acc(lvloc(block_of(v_s__0)).lv, write + none)"), u)
         # V: the instance's block held once
         v = "a predicate loop carries nothing but its holders"
         add("V1", P, "a second liveness permission line", S(cls.RANGE_S, "    invariant acc(lvloc(block_of(v_s__0)).lv, write)"), v)
@@ -23864,6 +23869,20 @@ class PredicateLoopTests(unittest.TestCase):
         add("M10b", P, "no framing row at dispose's back edge (the measure's)", S(cls.FRAME_N_EDGE, blank, 0), "that ends the loop body")
         add("M11", P, "the `__wf` row of the sum's measure guard dropped", S("  assert p_n__0 == p_n__0", blank, 0), "has no row `prior ==>")
         add("M12", P, "a measure that applies the getter twice", S(cls.MEASURE_SUM, "  decreases ((p_n__0 == p_n__0) ? pg_nodes_count__0(p_n__0) : 0), ((p_n__0 == p_n__0) ? pg_nodes_count__0(p_n__0) : 0) + 1"), mm)
+        # W: a framing row whose prior applies a getter (record 0070 item 10: the second clause of an invariant that does arithmetic over the getter's value; M4.5f2 session 2, edg-backend report 6).  The
+        # fixture OVF is the emission of pred_loop_popn_invariant_overflow.c: the entry and back-edge runs hold the clause's own row `assert (prior && (app + n >= 0)) ==> (perm(P(s)) > none)` right
+        # after the first row of the same instance; the widened rule admits exactly an application over an instance whose own framing row stands earlier in the run, and nothing else that reads the heap
+        w = "stands immediately before it"
+        wt = "((v_s__0 == v_s__0) ? pg_stack_count__2(v_s__0) : 0) + v_n__1) >= 0)) ==> (perm(P_stack__3(v_s__0)) > none)"
+        add("W1", cls.OVF, "the entry run's first framing row gone: the second row's application has no earlier row", S(cls.FRAME_S_ENTRY, "  assert true", 0), w)
+        add("W2", cls.OVF, "the back edge's first framing row gone", S(cls.FRAME_S_EDGE, blank, 0), w)
+        add("W3", cls.OVF, "a field read in the second row's prior", S(">= 0)) ==> (perm(P_stack__3(v_s__0)) > none)", ">= 0) && (loc(member(v_s__0, 0), 0).v_ptr_struct_0_node != null)) ==> (perm(P_stack__3(v_s__0)) > none)", 0), "reads no heap and names no predicate")
+        add("W3b", cls.OVF, "a field read in the back edge's second row's prior", S(">= 0)) ==> (perm(P_stack__3(v_s__0)) > none)", ">= 0) && (loc(member(v_s__0, 0), 0).v_ptr_struct_0_node != null)) ==> (perm(P_stack__3(v_s__0)) > none)", 1), "reads no heap and names no predicate")
+        add("W4", cls.OVF, "the second row's application over the entry formal, whose framing row is not in the run", S(wt, wt.replace("v_s__0", "p_s__0", 3).replace("(perm(P_stack__3(p_s__0)) > none)", "(perm(P_stack__3(v_s__0)) > none)"), 0), w)
+        add("W5", cls.OVF, "the second row's application unguarded", S(wt, "pg_stack_count__2(v_s__0) + v_n__1) >= 0)) ==> (perm(P_stack__3(v_s__0)) > none)", 0), "stands unguarded")
+        add("W6", cls.OVF, "a statement between the entry run's two framing rows", cls.splice(cls.FRAME_S_ENTRY, [cls.FRAME_S_ENTRY, "  v_i__2 := v_i__2"], 0), w)
+        add("W7", cls.OVF, "the plain framing row before a clause's own row becomes a guarded one (only a framing row's prior reads the guarded rows)", S("    assert perm(P_stack__3(v_s__0)) > none", "    assert true ==> (perm(P_stack__3(v_s__0)) > none)", 0), w)
+        add("W8", cls.OVF, "the second row's application with the default `1`", S(wt, wt.replace(": 0)", ": 1)", 1), 0), "has the default")
         return m
 
     def load(self, name):
@@ -23873,7 +23892,7 @@ class PredicateLoopTests(unittest.TestCase):
         return lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map")
 
     def test_the_fixtures_are_clean(self):
-        for name in (self.POPN, self.NESTED, self.FOLD, self.OLD, self.LEN):
+        for name in (self.POPN, self.NESTED, self.FOLD, self.OLD, self.LEN, self.OVF):
             self.assertEqual(self.problems(*self.load(name)), [], name)
 
     def test_each_mutant_is_refused_with_its_reason(self):
@@ -23899,7 +23918,7 @@ class PredicateLoopTests(unittest.TestCase):
         probs = self.problems(text.replace(line, "    invariant forall k: Int :: { loc(block_of(v_i__1), k) } (0 <= k) ==> true", 1), mp)
         self.assertFalse(any("stands inside its `while` loop" in p for p in probs), probs[:3])
         # (and the rule still refuses a row that is in no loop's body)
-        loop_start = "  while (((v_i__1 < v_n__0) ? 1 : 0) != 0)"
+        loop_start = "  while (v_i__1 < v_n__0)"
         self.assertIn(loop_start, text)
         self.assertTrue(any("stands inside its `while` loop" in p for p in self.problems(text.replace(loop_start, loop_start.replace("while", "if", 1), 1), mp)))
 
@@ -23931,6 +23950,187 @@ class PredicateLoopTests(unittest.TestCase):
         for name in ("pred_loop_leak.vpr", "leak_exm.vpr"):
             text, mp = (self.DATA / name).read_text(), (self.DATA / (name + ".map")).read_text()
             self.assertEqual(self.problems(text, mp), [], name)
+
+
+class LoopRowPresenceTests(unittest.TestCase):
+    """The leak rows at the back edge of a loop that calls an allocator (PO, audit DL's blocking finding, M4.5f2 session 2: `lint_loop_row_presence`): a loop whose body calls a method whose `ensures` hands back
+    an instance or a block holds, in its own block, one token row first and one `forperm` row per declared predicate, with `leak` entries of one C position, and after the first row only rows and `assert`
+    lines; a `while` the lint cannot read in such a method is refused.  Fixtures: pred_loop_leak (`churn`: an ordinary loop that calls `create_cell`, whose `ensures` hands back an instance) and pred_loop_popn
+    (a predicate loop whose body calls `stack_pop`).  `MUTANTS` is the table that `build/m4.5f2/s2/lint-draft/gen_corpus_po.py` writes to `build/m4.5f2/s2/lint-corpus/PO/` for audit DL: (id, fixture, what it
+    changes, the function over (text, map), the fragment of the refusal)."""
+
+    DATA = PredicateLoopTests.DATA
+    LEAK = "pred_loop_leak.vpr"
+    POPN = "pred_loop_popn.vpr"
+    TOK = "    assert forperm t: Ref [t.tok] :: false"
+    ROW = "    assert forperm x: Ref [P_cell__1(x)] :: false"
+    CALL = "    t__0 := f_create_cell__0()"
+    STEP = "    v_i__1 := v_i__1 + 1"
+    HEAD = "  while (v_i__1 < v_n__0)"
+    BLANK = "    assert true"
+    END_MSG = "`churn` may return while it still owns an allocation that its `ensures` does not hand back"
+
+    @staticmethod
+    def before(old_line, new_lines, n=0):
+        """`new_lines` are inserted before the `n`-th line that equals `old_line`; the map's later lines shift, the old line keeps its entry."""
+        def f(text, mp):
+            lines = text.split("\n")
+            i = [k for k, l in enumerate(lines) if l == old_line][n]
+            rows = []
+            for r in mp.split("\n"):
+                c = r.split("\t")
+                if len(c) > 1 and c[0].isdigit() and int(c[0]) > i:
+                    c[0] = str(int(c[0]) + len(new_lines))
+                rows.append("\t".join(c))
+            return "\n".join(lines[:i] + new_lines + lines[i:]), "\n".join(rows)
+        return f
+
+    @staticmethod
+    def after(old_line, new_lines, n=0):
+        """`new_lines` are inserted after the `n`-th line that equals `old_line`; the map's later lines shift."""
+        def f(text, mp):
+            lines = text.split("\n")
+            i = [k for k, l in enumerate(lines) if l == old_line][n] + 1
+            rows = []
+            for r in mp.split("\n"):
+                c = r.split("\t")
+                if len(c) > 1 and c[0].isdigit() and int(c[0]) > i:
+                    c[0] = str(int(c[0]) + len(new_lines))
+                rows.append("\t".join(c))
+            return "\n".join(lines[:i] + new_lines + lines[i:]), "\n".join(rows)
+        return f
+
+    @staticmethod
+    def reorder(order_of):
+        """The lines are permuted (`order_of(lines)` lists, for each new line, the 0-based index of the old one); each line keeps its map entries."""
+        def f(text, mp):
+            lines = text.split("\n")
+            order = order_of(lines)
+            assert sorted(order) == list(range(len(lines)))
+            where = {old + 1: new + 1 for new, old in enumerate(order)}
+            rows = []
+            for r in mp.split("\n"):
+                c = r.split("\t")
+                if len(c) > 1 and c[0].isdigit():
+                    c[0] = str(where[int(c[0])])
+                rows.append("\t".join(c))
+            return "\n".join(lines[i] for i in order), "\n".join(rows)
+        return f
+
+    @staticmethod
+    def chain(*fns):
+        def f(text, mp):
+            for fn in fns:
+                text, mp = fn(text, mp)
+            return text, mp
+        return f
+
+    @classmethod
+    def churn_loop(cls, lines):
+        """(head, open, rows) 0-based: the `while` of `churn`, the `{` of its body, the lines of its two back-edge rows."""
+        m = next(i for i, l in enumerate(lines) if l.startswith("method f_churn__3("))
+        head = next(i for i in range(m, len(lines)) if lines[i] == cls.HEAD)
+        op = next(i for i in range(head, len(lines)) if lines[i] == "  {")
+        tok = next(i for i in range(op, len(lines)) if lines[i] == cls.TOK)
+        return head, op, [tok, tok + 1]
+
+    @classmethod
+    def rows_to(cls, where):
+        """The two back-edge rows of `churn`'s loop move to the first lines of the body (`first`), or after the loop's `}` (`after`)."""
+        def order_of(lines):
+            head, op, rows = cls.churn_loop(lines)
+            rest = [i for i in range(len(lines)) if i not in rows]
+            at = rest.index(op) + 1 if where == "first" else rest.index(rows[1] + 1) + 1
+            return rest[:at] + rows + rest[at:]
+        return cls.reorder(order_of)
+
+    @classmethod
+    def swap_rows(cls):
+        def order_of(lines):
+            head, op, rows = cls.churn_loop(lines)
+            order = list(range(len(lines)))
+            order[rows[0]], order[rows[1]] = order[rows[1]], order[rows[0]]
+            return order
+        return cls.reorder(order_of)
+
+    @classmethod
+    def mutants(cls):
+        T = PredicateLoopTests
+        S, B, A = T.sub, cls.before, cls.after
+        L, P = cls.LEAK, cls.POPN
+        m = []
+        why = "the body of this loop calls"
+        tok0 = "holds 0 token leak rows"
+        tok2 = "holds 2 token leak rows"
+        pred0 = "holds 0 rows `assert forperm x: Ref [P_cell__1(x)]"
+        close = "back edge holds"
+
+        def add(mid, fx, what, fn, frag):
+            m.append((mid, fx, what, fn, frag))
+        add("PO1", L, "both back-edge rows of churn's loop deleted (audit DL, ord_del_both)", cls.chain(S(cls.TOK, cls.BLANK), S(cls.ROW, cls.BLANK)), tok0)
+        add("PO2", L, "the token row alone deleted", S(cls.TOK, cls.BLANK), tok0)
+        add("PO3", L, "the predicate row alone deleted", S(cls.ROW, cls.BLANK), pred0)
+        add("PO4", L, "the two rows moved to the first lines of the body (audit DL, AL_rows_first_in_body)", cls.rows_to("first"), "after the leak rows of a loop's back edge there are only `assert` lines")
+        add("PO5", L, "the predicate row replaced by a second token row", S(cls.ROW, cls.TOK), tok2)
+        add("PO6", L, "the token row replaced by a second predicate row", S(cls.TOK, cls.ROW), tok0)
+        add("PO7", L, "both rows inside an `if (true)` block of the body", cls.chain(A(cls.STEP, ["    if (true) {"]), A(cls.ROW, ["    }"])), tok0)
+        add("PO8", L, "the predicate row before the token row", cls.swap_rows(), "the token row is the first row")
+        add("PO9", L, "the predicate row exempts a local", S(cls.ROW, "    assert forperm x: Ref [P_cell__1(x)] :: x == v_c__2"), "has the exemption `false`")
+        add("PO10", L, "a `<= write` row after the rows", A(cls.ROW, ["    assert perm(P_cell__1(v_c__2)) <= write"]), "an ordinary loop's back edge holds no `assert perm(P(a)) <= write` row")
+        add("PO11", L, "the token row with an end row's message", T.message(cls.TOK, cls.END_MSG), "the map entries of its back-edge rows")
+        add("PO12", L, "the token row's entry in the category `permission`", T.entry(cls.TOK, 2, "permission"), "the map entries of its back-edge rows")
+        add("PO13", L, "the predicate row at another C column", T.position(cls.ROW, "9"), "one C position")
+        add("PO14", L, "a statement after the rows", A(cls.ROW, ["    v_i__1 := v_i__1"]), "after the leak rows of a loop's back edge there are only `assert` lines")
+        add("PO15", L, "a statement between the rows", A(cls.TOK, ["    v_i__1 := v_i__1"]), "between the leak rows of a loop's back edge there are only leak rows")
+        add("PO16", L, "the two rows moved after the loop's closing brace", cls.rows_to("after"), tok0)
+        add("PO17", L, "the call moved into a hand-written inner loop without rows; the outer rows stay", cls.chain(B(cls.CALL, ["    while (true)", "    {"]), A(cls.CALL, ["    }"])), tok0)
+        add("PO18", L, "the call stays; the rows move into an empty inner loop at the end of the body", cls.chain(S(cls.TOK, cls.BLANK), S(cls.ROW, cls.BLANK), A(cls.STEP, ["    while (true)", "    {", cls.TOK, cls.ROW, "    }"])), tok0)
+        add("PO19", L, "the call in a `while` whose `{` is on its line (the lint cannot read it)", cls.chain(B(cls.CALL, ["    while (true) {"]), A(cls.CALL, ["    }"])), "which calls a method whose `ensures` hands back an instance or a block: a loop it does not read")
+        add("PO20", L, "the rows deleted and the callee's `ensures` hands back a block's token only (`.tok`)", cls.chain(S(cls.TOK, cls.BLANK), S(cls.ROW, cls.BLANK), S("  ensures ((res != null) && acc(P_cell__1(res), write)) && acc(lvloc(block_of(res)).lv, write)", "  ensures acc(loc(block_of(res), (-1)).tok)")), tok0)
+        add("PO21", L, "the token row deleted; the callee `create_cell` hands back an instance (`acc(P(res), write)`), no `.tok`", S(cls.TOK, cls.BLANK), tok0)
+        add("PO22", P, "popn's call of `stack_pop` in a hand-written inner loop without rows (outer rows stay)", cls.chain(B("    t__0 := f_stack_pop__9(v_s__0)", ["    while (true)", "    {"]), A("    t__0 := f_stack_pop__9(v_s__0)", ["    }"])), tok0)
+        return m
+
+    def load(self, name):
+        return (self.DATA / name).read_text(), (self.DATA / (name + ".map")).read_text()
+
+    def problems(self, text, mp):
+        return lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map")
+
+    def test_the_fixtures_are_clean(self):
+        for name in (self.LEAK, self.POPN):
+            self.assertEqual(self.problems(*self.load(name)), [], name)
+
+    def test_each_mutant_is_refused_with_its_reason(self):
+        wrong = []
+        for mid, name, what, fn, frag in self.mutants():
+            text, mp = fn(*self.load(name))
+            probs = self.problems(text, mp)
+            if not any(frag in p for p in probs):
+                wrong.append((mid, what, frag, probs[:2]))
+        self.assertEqual(wrong, [])
+
+    def test_a_loop_without_the_call_needs_no_rows(self):
+        # the call before the loop (no call in its body) and no rows at its back edge: no PO refusal; a callee whose `ensures` hands back nothing: none either
+        S = PredicateLoopTests.sub
+        text, mp = S(self.CALL, self.BLANK)(*self.load(self.LEAK))
+        text, mp = S(self.TOK, self.BLANK)(text, mp)
+        text, mp = S(self.ROW, self.BLANK)(text, mp)
+        self.assertFalse(any("back edge holds" in p or "cannot read" in p for p in self.problems(text, mp)))
+        text, mp = S("  ensures ((res != null) && acc(P_cell__1(res), write)) && acc(lvloc(block_of(res)).lv, write)", "  ensures true")(*self.load(self.LEAK))
+        text, mp = S(self.TOK, self.BLANK)(text, mp)
+        text, mp = S(self.ROW, self.BLANK)(text, mp)
+        self.assertFalse(any("back edge holds" in p for p in self.problems(text, mp)))
+
+    def test_the_rows_stand_last_in_a_loop_that_calls_nothing_too(self):
+        # the encoder's other loops that hold rows (a written `owns_block` site) have the call-free body: the rows are still the last statements of the body
+        S = PredicateLoopTests.sub
+        text, mp = S(self.CALL, self.BLANK)(*self.load(self.LEAK))
+        self.assertFalse(any("back edge" in p for p in self.problems(text, mp)))
+        t2, m2 = self.after(self.ROW, ["    v_i__1 := v_i__1"])(text, mp)
+        self.assertTrue(any("after the leak rows of a loop's back edge" in p for p in self.problems(t2, m2)))
+        t3, m3 = self.after(self.ROW, ["    assert true"])(text, mp)
+        self.assertFalse(any("after the leak rows" in p for p in self.problems(t3, m3)))
 
 
 class GetterWfRangeTests(unittest.TestCase):

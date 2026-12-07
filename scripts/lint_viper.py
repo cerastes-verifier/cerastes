@@ -5493,7 +5493,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 add(lineno, "`assert prior ==> (perm(P(a)) > none)` only as a statement of a method with a body that is not a `__wf` method (record 0070 item 10)")
             elif gm.group("pred") not in declared or gm.group("a") not in names(d)[1]:
                 add(lineno, f"`perm({gm.group('pred')}({gm.group('a')})) > none`: a declared predicate of a formal, a result or a local (record 0070 item 10)")
-            elif not _heap_free(gm.group("g")) or "==>" in gm.group("g") or PRED_WORD_RE.search(gm.group("g")):
+            elif not _heap_free(_without_getter_applications(gm.group("g"))) or "==>" in gm.group("g") or PRED_WORD_RE.search(gm.group("g")):
                 add(lineno, "the prior of a framing row `assert prior ==> (perm(P(a)) > none)` is a condition that reads no heap and names no predicate (record 0070 item 10)")
             continue
         nm = PRED_PERM_NONE_ROW_RE.match(code)
@@ -5822,6 +5822,119 @@ def lint_leak_row_presence(src: Source, decls: list[Decl], entries: list[MapEntr
 
 
 # ---------------------------------------------------------------------------
+# PO: the leak rows at the back edge of a loop whose body calls an allocator (audit DL's finding; record 0067 item 16's backstop closed by a G rule).  Mirrors lower.cpp: a loop gets the token
+# row and, per declared predicate, the `forperm` row at its back edge when `heap_ && (loop_may_allocate(s) || !wbs.empty() || pred_loop)`; `loop_may_allocate` is true when the loop calls
+# (condition, step and body, nested loops included) a function whose `ensures` holds an instance (`acc(P(x), write)`) or a block site (`.tok`).  The lint reads the same from the text: a method
+# of the file whose `ensures` holds `acc(P(..))` or a `.tok`, called in the loop.  (The `wbs` and `pred_loop` arms are not readable from a call: a written `owns_block` site's loop is a
+# survivor for `viper_mutate.py`; a predicate loop keeps the rules of `lint_predicate_loops`.)
+# ---------------------------------------------------------------------------
+
+GRANT_TOK_RE = re.compile(r"\.tok(?![\w$'])")
+GRANT_ACC_PRED_RE = re.compile(rf"(?<![\w$'.])acc\s*\(\s*{PRED_ID}\s*\(", re.A)
+WHILE_WORD_RE = re.compile(r"(?<![\w$'])while(?![\w$'])")
+ASSERT_STATEMENT_RE = re.compile(r"^\s*assert\s")
+
+
+def granting_methods(src: Source, decls: list[Decl]) -> set[str]:
+    """The methods of the file whose `ensures` hands the caller an instance (`acc(P(..), ..)`) or a block's token (`.tok`): `lower.cpp`'s `contract_instances(c)` and `blocks_of(c)` with `in_ensures`."""
+    out: set[str] = set()
+    for d in decls:
+        if d.kind == "method":
+            for kw, _line, text in clause_texts(src, d):
+                if kw == "ensures" and (GRANT_TOK_RE.search(text) or GRANT_ACC_PRED_RE.search(text)):
+                    out.add(d.name)
+    return out
+
+
+def lint_loop_row_presence(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> None:
+    """The presence and the place of a loop's back-edge leak rows (PO, audit DL's blocking finding: an ordinary loop's rows were neither required nor required last; a deleted pair verifies a
+    program that leaks an allocation per iteration).  In every method with a body that is not a `__wf` method, for every `while` the lint reads (`viper_loops`):
+      * when the body (nested blocks and loops included) calls a method of the file whose `ensures` hands back an instance or a token (`granting_methods`) and the loop is no predicate loop
+        (those keep `lint_predicate_loops`'s rules): in the loop's own block exactly one token row, first of the run, then exactly one `forperm x: Ref [P(x)] :: false` row per declared predicate,
+        no `<= write` row; the map entries of the rows are `leak` entries of one C position, the token row's message `an iteration of this loop may end while it still owns an allocation ...`
+        and the predicate rows' `... still holds a ...`;
+      * whenever a loop holds a row in its own block (the encoder's `wbs` loops too): between the first and the last row only rows and the exemptions' snapshots, after the last row only `assert`
+        lines (the written sites' checks and the framings; no statement, call, block or jump runs after the check);
+      * a `while` the lint cannot read in a method that calls a granting method is refused (it could hold the call unseen).
+    Measured on the emitted corpus of M4.5f2 session 2 (8810 files): every loop that calls a granting method holds its rows (281), the rows of the 357 ordinary loops that hold any are one token row
+    first, one position, then only `assert` lines."""
+    granting = granting_methods(src, decls)
+    shapes = predicate_shapes(src, decls)
+    declared = sorted(shapes)
+    by_line: dict[int, list[MapEntry]] = {}
+    for e in entries or []:
+        by_line.setdefault(e.vpr_line, []).append(e)
+    call_re = re.compile(r"(?<![\w$'])(?:" + "|".join(re.escape(g) for g in sorted(granting)) + r")\s*\(") if granting else None
+    for d in decls:
+        if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+            continue
+        blocks = method_blocks(src, d)
+        loops = viper_loops(src, d)
+        heads = {lp.head for lp in loops}
+        calls = [n for n in range(d.body_line + 1, d.end_line + 1) if call_re is not None and call_re.search(src.code[n - 1])]
+        if calls:
+            for n in range(d.body_line + 1, d.end_line + 1):
+                words = len(WHILE_WORD_RE.findall(src.code[n - 1]))
+                if words and (n not in heads or words != 1 or not re.match(r"^\s*while\s*\(", src.code[n - 1])):
+                    add(n, f"a `while` the lint cannot read in `method {d.name}`, which calls a method whose `ensures` hands back an instance or a block: a loop it does not read could hold the call "
+                           "without the leak rows at its back edge (record 0067 item 16, audit DL)")
+        for lp in loops:
+            own = [n for n in range(lp.open + 1, lp.close) if blocks.get(n) == lp.open and (FORPERM_LINE_RE.match(src.code[n - 1]) or PRED_FORPERM_ROW_RE.match(src.code[n - 1])
+                                                                                          or PRED_PERM_LE_ROW_RE.match(src.code[n - 1]))]
+            if own:
+                for n in range(own[0] + 1, own[-1]):
+                    c = src.code[n - 1]
+                    if c.strip() and n not in own and EXEMPTION_SNAPSHOT_RE.match(c) is None:
+                        add(n, "between the leak rows of a loop's back edge there are only leak rows (record 0067 item 16, audit DL)")
+                        break
+                for n in range(own[-1] + 1, lp.close):
+                    c = src.code[n - 1]
+                    if c.strip() and EXEMPTION_SNAPSHOT_RE.match(c) is None and ASSERT_STATEMENT_RE.match(c) is None:
+                        add(n, "after the leak rows of a loop's back edge there are only `assert` lines (the written sites' checks and the framings): a statement after them runs after the check (record 0067 item 16, audit DL)")
+                        break
+            body_calls = [n for n in calls if lp.open < n < lp.close]
+            if not body_calls or is_predicate_loop(src, d, lp, shapes):
+                continue
+            toks = [n for n in own if FORPERM_LINE_RE.match(src.code[n - 1])]
+            preds: dict[str, list[int]] = {}
+            others: list[int] = []
+            for n in own:
+                pm = PRED_FORPERM_ROW_RE.match(src.code[n - 1])
+                if pm is not None:
+                    preds.setdefault(pm.group("pred"), []).append(n)
+                elif PRED_PERM_LE_ROW_RE.match(src.code[n - 1]):
+                    others.append(n)
+            call = body_calls[0]
+            why = f"the body of this loop calls (line {call}) a method whose `ensures` hands back an instance or a block"
+            if len(toks) != 1:
+                add(toks[1] if len(toks) > 1 else lp.close, f"{why}: its back edge holds {len(toks)} token leak rows `assert forperm t: Ref [t.tok] :: ...` in the loop's own block (exactly one: an iteration may end "
+                                                           "holding what the call returned, and no row reports it; record 0067 item 16, audit DL)")
+            elif own[0] != toks[0]:
+                add(toks[0], f"{why}: the token row is the first row of the loop's closing run (the encoder writes it before the predicate rows)")
+            for pred in declared:
+                rows = preds.get(pred, [])
+                if len(rows) != 1:
+                    add(rows[1] if len(rows) > 1 else lp.close, f"{why}: its back edge holds {len(rows)} rows `assert forperm x: Ref [{pred}(x)] :: ...` in the loop's own block (exactly one per declared predicate: record 0067 item 16, audit DL)")
+                elif PRED_FORPERM_ROW_RE.match(src.code[rows[0] - 1]).group("ex") != "false":
+                    add(rows[0], f"{why}: an ordinary loop's row through `{pred}` has the exemption `false` (nothing in it carries an instance: record 0070 item 11)")
+            for n in others:
+                add(n, f"{why}: an ordinary loop's back edge holds no `assert perm(P(a)) <= write` row (only a predicate loop's nullable unit has one: record 0070 item 7)")
+            for n in own:
+                if PRED_FORPERM_ROW_RE.match(src.code[n - 1]) and PRED_FORPERM_ROW_RE.match(src.code[n - 1]).group("pred") not in shapes:
+                    add(n, f"{why}: a back-edge row through `{PRED_FORPERM_ROW_RE.match(src.code[n - 1]).group('pred')}`, which is no predicate of this file")
+            if entries is not None:
+                for n in own:
+                    es = by_line.get(n, [])
+                    tok_row = FORPERM_LINE_RE.match(src.code[n - 1]) is not None
+                    want = LOOP_LEAK_ROW_MESSAGE if tok_row else LOOP_PRED_LEAK_ROW_MESSAGE
+                    if not es or any(not e.message.startswith(want) or e.category != "leak" for e in es):
+                        add(n, f"{why}: the map entries of its back-edge rows are `leak` entries whose message starts `{want}` (record 0067 item 16, audit DL)")
+                pos = {(e.file, e.line, e.column) for n in own for e in by_line.get(n, [])}
+                if len(pos) > 1:
+                    add(own[0], "the rows of one loop's back edge point at one C position (the loop's), not several (invariant 7)")
+
+
+# ---------------------------------------------------------------------------
 # Predicates in loops and measures (record 0070 items 9 to 13, M4.5f2 Part D).  G rules, default deny: the unit of an instance in a loop's `invariant`, the leak rows
 # at a predicate loop's back edge (the exemption over the loop's own instance variables: record 0067 item 15 (a) AMENDED), a getter application in an `invariant` (after the
 # unit it is over) and alone in a `decreases`, and `old((G ? pg(args) : d))` in an `invariant`.  A predicate loop is a `while` whose invariant holds an instance or that holds
@@ -5869,7 +5982,10 @@ def unit_instances(rest: str, shapes: dict[str, PredShape]) -> list[tuple[str, s
             want += [f"acc({pred}({x}), write)", f"({x} != null) ==> {live}"]
         else:
             want += [f"{x} != null", f"acc({pred}({x}), write)", live]
-    return insts if [norm_viper(c) for c in leaves] == [norm_viper(w) for w in want] else None
+    # each leaf is anchored as `PRED_ACC_RE` anchors the instance's: its text, whitespace aside, is the printer's spelling, so that a regrouped unit (`x != (null ==> acc(..))`, audit DL note 2) is no
+    # unit; `norm_viper` would erase the grouping and compare a regrouped leaf equal
+    squash = lambda t: re.sub(r"\s+", " ", t.strip())
+    return insts if [squash(c) for c in leaves] == [squash(w) for w in want] else None
 
 
 def loop_units(src: Source, d: Decl, loop: ViperLoop, shapes: dict[str, PredShape]) -> list[tuple[str, str, int]]:
@@ -6906,7 +7022,10 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
             elif kw == "assert":
                 run: set[tuple[str, str]] = set()
                 k = lineno - 1
-                while k >= 1 and (fm := PRED_PERM_NONE_ROW_RE.match(src.code[k - 1])) is not None:
+                # a framing row `assert prior ==> (perm(P(a)) > none)` whose prior applies a getter (the evaluation guard of a later clause of an invariant holds the earlier application: record 0070
+                # item 10) stands in the run of framing rows (either spelling) that holds the instance's own earlier row; any other `assert` is read against the plain rows only
+                in_prior = PRED_PERM_NONE_GUARDED_RE.match(code) is not None
+                while k >= 1 and (fm := PRED_PERM_NONE_ROW_RE.match(src.code[k - 1]) or (PRED_PERM_NONE_GUARDED_RE.match(src.code[k - 1]) if in_prior else None)) is not None:
                     run.add((fm.group("pred"), fm.group("a")))
                     k -= 1
                 for (pred, _x), a in zip(instances, inst_args):
@@ -9283,6 +9402,32 @@ INT_BOUND_RE = re.compile(r"^\(*\s*-?\s*\d+\s*\)*$")
 
 def _squash(text: str) -> str:
     return "".join(text.split())
+
+
+def _without_getter_applications(text: str) -> str:
+    """`text` with each application `(G ? pg(args) : d)` of a getter replaced by `0` (record 0070 item 10: the prior of a framing row may hold the applications that an earlier clause of the
+    invariant made; `lint_pg_applications` reads each application's form, its guard and the framing row of its instance before the row).  An application that is not exactly that form stays in the
+    text, which then reads the heap."""
+    cur = text
+    for m in reversed(list(PG_ANY_RE.finditer(text))):
+        end = _group_end(text, m.end() - 1)
+        before = text[:m.start()].rstrip()
+        if end < 0 or not before.endswith("?"):
+            continue
+        depth, o = 0, -1
+        for i in range(len(before) - 2, -1, -1):
+            if before[i] == ")":
+                depth += 1
+            elif before[i] == "(":
+                if depth == 0:
+                    o = i
+                    break
+                depth -= 1
+        tail = re.match(r"\s*:\s*[\w]+\s*\)", text[end + 1:])
+        if o < 0 or tail is None or _group_end(text, o) != end + tail.end():
+            continue
+        cur = cur[:o] + "0" + cur[end + 1 + tail.end():]
+    return cur
 
 
 def _heap_free(text: str) -> bool:
@@ -15212,6 +15357,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     forperm_lines = lint_heap_token(src, decls, add, loop_rows, predicate_lines)
     lint_leak_row_placement(src, decls, add, loop_rows, entries_for_predicates)
     lint_leak_row_presence(src, decls, entries_for_predicates, add)
+    lint_loop_row_presence(src, decls, entries_for_predicates, add)
     view_lines: set[int] = set()
     lint_views(src, decls, add, has_globals, global_facts, view_lines)
     lint_marked_kept_rows(src, decls, add)

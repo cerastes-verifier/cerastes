@@ -8,16 +8,16 @@
 48	call.precondition	internal	tests/memory/pred_loop_alloc_dispose.c	23	10	internal check: Silicon's own check of the precondition of `abort`
 50	assert.failed	null-dereference	tests/memory/pred_loop_alloc_dispose.c	25	8	dereferences `c`, which may be null
 52	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	25	8	writes `c->x` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
-55	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	26	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
-56	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	26	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
-57	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	26	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
-58	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	26	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
-59	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	26	25	the liveness cell of a block is at slot -2
-60	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	26	25	the lengths of a block
-61	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	26	25	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
-62	assert.failed	uninitialized	tests/memory/pred_loop_alloc_dispose.c	26	25	folds `cell(c)`, which needs `c->x` to have a value; it may not have one here
-63	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	26	25	the range of the value under its flag
-64	fold.failed	internal	tests/memory/pred_loop_alloc_dispose.c	26	25	internal check: Viper's own fold of `cell(c)`
+55	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	26	3	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+56	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	26	3	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+57	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	26	3	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+58	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	26	3	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+59	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	26	3	the liveness cell of a block is at slot -2
+60	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	26	3	the lengths of a block
+61	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	26	3	folds `cell(c)`, which needs to own the whole allocation `c` points to, without owning it
+62	assert.failed	uninitialized	tests/memory/pred_loop_alloc_dispose.c	26	3	folds `cell(c)`, which needs `c->x` to have a value; it may not have one here
+63	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	26	3	the range of the value under its flag
+64	fold.failed	internal	tests/memory/pred_loop_alloc_dispose.c	26	3	internal check: Viper's own fold of `cell(c)`
 65	assert.failed	lifetime	tests/memory/pred_loop_alloc_dispose.c	27	10	uses `c` after the object it points to may have ended
 67	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	27	3	returns `c`, which may point outside the structures this function holds
 68	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	27	3	promises `cell(r)` on return, but this function does not hold it	tests/memory/pred_loop_alloc_dispose.c:19:this is the postcondition
@@ -29,8 +29,8 @@
 76	assert.failed	leak	tests/memory/pred_loop_alloc_dispose.c	28	1	`create_cell` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
 81	not.wellformed	internal	tests/memory/pred_loop_alloc_dispose.c	30	6	internal check: well-formedness of the contract of `cell_dispose`
 82	not.wellformed	internal	tests/memory/pred_loop_alloc_dispose.c	31	5	internal check: well-formedness of the contract of `cell_dispose`
-87	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	33	27	unfolds `cell(c)`, which this function does not hold
-88	unfold.failed	internal	tests/memory/pred_loop_alloc_dispose.c	33	27	internal check: Viper's own unfold of `cell(c)`
+87	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	33	3	unfolds `cell(c)`, which this function does not hold
+88	unfold.failed	internal	tests/memory/pred_loop_alloc_dispose.c	33	3	internal check: Viper's own unfold of `cell(c)`
 89	assert.failed	permission	tests/memory/pred_loop_alloc_dispose.c	34	7	passes `c`, which may point outside the structures this function holds
 90	assert.failed	internal	tests/memory/pred_loop_alloc_dispose.c	34	7	frees `c`, which may not point to an allocation
 91	assert.failed	invalid-free	tests/memory/pred_loop_alloc_dispose.c	34	7	frees `c`, which may already be freed or may not be an allocation (a local, a global or a member)
@@ -45,8 +45,8 @@
 101	assert.failed	leak	tests/memory/pred_loop_alloc_dispose.c	35	1	`cell_dispose` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
 106	not.wellformed	internal	tests/memory/pred_loop_alloc_dispose.c	37	6	internal check: well-formedness of the contract of `churn`
 107	not.wellformed	internal	tests/memory/pred_loop_alloc_dispose.c	38	5	internal check: well-formedness of the contract of `churn`
-117	invariant.not.established	internal	tests/memory/pred_loop_alloc_dispose.c	43	3	internal check: automatic range invariant of `i`
-117	invariant.not.preserved	internal	tests/memory/pred_loop_alloc_dispose.c	43	3	internal check: automatic range invariant of `i`
+117	invariant.not.established	internal	tests/memory/pred_loop_alloc_dispose.c	41	3	internal check: automatic range invariant of `i`
+117	invariant.not.preserved	internal	tests/memory/pred_loop_alloc_dispose.c	41	3	internal check: automatic range invariant of `i`
 118	invariant.not.established	invariant-entry	tests/memory/pred_loop_alloc_dispose.c	41	3	this loop invariant may not hold on entry
 118	invariant.not.preserved	invariant-preserved	tests/memory/pred_loop_alloc_dispose.c	41	3	this loop invariant may not be preserved by an iteration
 119	invariant.not.established	overflow	tests/memory/pred_loop_alloc_dispose.c	42	24	signed `int` subtraction may overflow

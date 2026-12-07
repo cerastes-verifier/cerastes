@@ -44,7 +44,7 @@ method f_create_cell__0() returns (res: Ref) // cerastes:struct-types res=struct
   assert (t__0 != null) ==> (perm(lvloc(block_of(t__0)).lv) > none)
   v_c__0 := t__0
   assert (v_c__0 != null) ==> (perm(lvloc(block_of(v_c__0)).lv) > none)
-  if (((v_c__0 == null) ? 1 : 0) != 0) {
+  if (v_c__0 == null) {
     f_abort__6()
   }
   assert v_c__0 != null
@@ -104,7 +104,7 @@ method f_cell_dispose__2(p_c__0: Ref) // cerastes:struct-types p_c__0=struct_0_c
 // C/C++ function `churn`
 method f_churn__3(p_n__0: Int)
   requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)
-  requires ((0 <= p_n__0) ? 1 : 0) != 0
+  requires 0 <= p_n__0
   decreases
 {
   var v_n__0: Int
@@ -113,10 +113,10 @@ method f_churn__3(p_n__0: Int)
   var t__0: Ref
   v_n__0 := p_n__0
   v_i__1 := 0
-  while (((v_i__1 < v_n__0) ? 1 : 0) != 0)
+  while (v_i__1 < v_n__0)
     invariant ((-2147483648) <= v_i__1) && (v_i__1 <= 2147483647)
-    invariant (((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= v_n__0) ? 1 : 0) != 0)) ? 1 : 0) != 0
-    invariant ((((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= v_n__0) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (!(((v_n__0 - v_i__1) < (-2147483648)) || (2147483647 < (v_n__0 - v_i__1))))
+    invariant (0 <= v_i__1) && (v_i__1 <= v_n__0)
+    invariant ((0 <= v_i__1) && (v_i__1 <= v_n__0)) ==> (!(((v_n__0 - v_i__1) < (-2147483648)) || (2147483647 < (v_n__0 - v_i__1))))
     decreases v_n__0 - v_i__1
   {
     t__0 := f_create_cell__0()
@@ -143,7 +143,7 @@ method f_main__4() returns (res: Int)
   ensures ((-2147483648) <= res) && (res <= 2147483647)
   decreases
 {
-  assert ((0 <= 3) ? 1 : 0) != 0
+  assert 0 <= 3
   f_churn__3(3)
   res := 0
   goto l_end
@@ -154,7 +154,7 @@ method f_main__4() returns (res: Int)
 }
 
 // C/C++ function `malloc`
-// cerastes:trusted-contract vlibc: malloc returns NULL or the start of a new allocation of size bytes, its contents indeterminate (C23 7.24.3.6); typed view: one struct cell (4 bytes), decision 0047
+// cerastes:trusted-contract vlibc: malloc returns NULL or the start of a new allocation of size bytes, its contents indeterminate (C23 7.24.3.6); typed view: one cell (4 bytes), decision 0047
 method f_malloc__5() returns (res: Ref) // cerastes:struct-types res=struct_0_cell
   ensures ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> (len(member(res, 0)) == 1))
   ensures (!(res == null)) ==> (((((((((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) == 0)) && acc(loc(block_of(res), (-1)).tok)) && loc(block_of(res), (-1)).tok) && (lvloc(block_of(res)) == loc(block_of(res), (-2)))) && acc(lvloc(block_of(res)).lv)) && ((len(block_of(res)) == 1) && (len(member(res, 0)) == 1))) && acc(loc(member(res, 0), 0).v_int)) && acc(loc(member(res, 0), 0).d_int)) && (loc(member(res, 0), 0).d_int ==> (((-2147483648) <= loc(member(res, 0), 0).v_int) && (loc(member(res, 0), 0).v_int <= 2147483647))))
@@ -167,7 +167,7 @@ method f_abort__6()
   decreases _
 
 // C/C++ function `free`
-// cerastes:trusted-contract vlibc: free ends the allocation ptr is the start of; free(NULL) does nothing (C23 7.24.3.3); typed view: one struct cell (4 bytes), decision 0047
+// cerastes:trusted-contract vlibc: free ends the allocation ptr is the start of; free(NULL) does nothing (C23 7.24.3.3); typed view: one cell (4 bytes), decision 0047
 method f_free__7(p_ptr__0: Ref) // cerastes:struct-types p_ptr__0=struct_0_cell
   requires ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))) && (((p_ptr__0 != null) && (offset_of(p_ptr__0) < len(block_of(p_ptr__0)))) ==> (len(member(p_ptr__0, 0)) == 1))
   requires (!(p_ptr__0 == null)) ==> (((((((((((p_ptr__0 != null) && ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0)))))) && (offset_of(p_ptr__0) == 0)) && acc(loc(block_of(p_ptr__0), (-1)).tok)) && loc(block_of(p_ptr__0), (-1)).tok) && (lvloc(block_of(p_ptr__0)) == loc(block_of(p_ptr__0), (-2)))) && acc(lvloc(block_of(p_ptr__0)).lv)) && ((len(block_of(p_ptr__0)) == 1) && (len(member(p_ptr__0, 0)) == 1))) && acc(loc(member(p_ptr__0, 0), 0).v_int)) && acc(loc(member(p_ptr__0, 0), 0).d_int)) && (loc(member(p_ptr__0, 0), 0).d_int ==> (((-2147483648) <= loc(member(p_ptr__0, 0), 0).v_int) && (loc(member(p_ptr__0, 0), 0).v_int <= 2147483647))))

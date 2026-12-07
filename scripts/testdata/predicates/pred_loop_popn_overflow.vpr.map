@@ -1,0 +1,304 @@
+43	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	17	19	internal check: well-formedness of the contract of `nodes_count`
+44	postcondition.violated	postcondition	tests/memory/negative/pred_loop_popn_invariant_overflow.c	22	3	`nodes_count` may return a value that its postcondition does not allow	tests/memory/negative/pred_loop_popn_invariant_overflow.c:19:this is the postcondition
+44	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	17	19	internal check: well-formedness of the contract of `nodes_count`
+45	termination.failed	termination	tests/memory/negative/pred_loop_popn_invariant_overflow.c	22	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+48	termination.failed	termination	tests/memory/negative/pred_loop_popn_invariant_overflow.c	22	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	tests/memory/negative/pred_loop_popn_invariant_overflow.c:20:this is the measure
+53	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	39	19	internal check: well-formedness of the contract of `stack_count`
+54	postcondition.violated	postcondition	tests/memory/negative/pred_loop_popn_invariant_overflow.c	43	3	`stack_count` may return a value that its postcondition does not allow	tests/memory/negative/pred_loop_popn_invariant_overflow.c:41:this is the postcondition
+54	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	39	19	internal check: well-formedness of the contract of `stack_count`
+62	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	46	15	internal check: well-formedness of the contract of `create_stack`
+62	postcondition.violated	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	46	15	internal check: Silicon's own check of the postcondition of `create_stack`
+63	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	47	5	internal check: well-formedness of the contract of `create_stack`
+63	postcondition.violated	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	47	5	internal check: Silicon's own check of the postcondition of `create_stack`
+69	call.precondition	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	49	43	internal check: Silicon's own check of the precondition of `malloc`
+70	assert.failed	lifetime	tests/memory/negative/pred_loop_popn_invariant_overflow.c	49	43	uses the pointer after the object it points to may have ended
+72	assert.failed	lifetime	tests/memory/negative/pred_loop_popn_invariant_overflow.c	50	7	uses `s` after the object it points to may have ended
+74	call.precondition	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	51	10	internal check: Silicon's own check of the precondition of `abort`
+76	assert.failed	null-dereference	tests/memory/negative/pred_loop_popn_invariant_overflow.c	53	11	dereferences `s`, which may be null
+78	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	53	11	writes `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+81	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	54	3	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+82	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	54	3	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+83	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	54	3	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+84	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	54	3	the liveness cell of a block is at slot -2
+85	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	54	3	the lengths of a block
+86	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	54	3	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+87	assert.failed	uninitialized	tests/memory/negative/pred_loop_popn_invariant_overflow.c	54	3	folds `nodes(NULL)`, which needs `NULL->next` to have a value; it may not have one here
+88	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	54	3	the range of the value under its flag
+89	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	54	3	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+90	assert.failed	uninitialized	tests/memory/negative/pred_loop_popn_invariant_overflow.c	54	3	folds `nodes(NULL)`, which needs `NULL->value` to have a value; it may not have one here
+91	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	54	3	the range of the value under its flag
+92	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	54	3	folds `nodes(NULL)` without holding `nodes(NULL->next)`
+93	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	54	3	folds `nodes(NULL)`, which needs `nodes(NULL->next)`, but this function does not hold the whole liveness cell of its allocation
+94	assert.failed	fold	tests/memory/negative/pred_loop_popn_invariant_overflow.c	54	3	folds `nodes(NULL)` while `nodes_count(NULL->next) < 2147483647` may not hold	tests/memory/negative/pred_loop_popn_invariant_overflow.c:27:this is a value clause of `nodes`
+95	fold.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	54	3	internal check: Viper's own fold of `nodes(NULL)`
+96	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	55	3	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+97	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	55	3	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+98	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	55	3	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+99	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	55	3	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+100	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	55	3	the liveness cell of a block is at slot -2
+101	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	55	3	the lengths of a block
+102	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	55	3	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+103	assert.failed	uninitialized	tests/memory/negative/pred_loop_popn_invariant_overflow.c	55	3	folds `stack(s)`, which needs `s->head` to have a value; it may not have one here
+104	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	55	3	the range of the value under its flag
+105	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	55	3	folds `stack(s)` without holding `nodes(s->head)`
+106	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	55	3	folds `stack(s)`, which needs `nodes(s->head)`, but this function does not hold the whole liveness cell of its allocation
+107	fold.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	55	3	internal check: Viper's own fold of `stack(s)`
+108	assert.failed	lifetime	tests/memory/negative/pred_loop_popn_invariant_overflow.c	56	10	uses `s` after the object it points to may have ended
+110	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	56	3	returns `s`, which may point outside the structures this function holds
+111	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	56	3	promises `stack(r)` on return, but this function does not hold it	tests/memory/negative/pred_loop_popn_invariant_overflow.c:47:this is the postcondition
+112	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	56	3	promises `stack(r)` on return, but the pointer may be null	tests/memory/negative/pred_loop_popn_invariant_overflow.c:47:this is the postcondition
+113	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	56	3	promises `stack(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_loop_popn_invariant_overflow.c:47:this is the postcondition
+114	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	56	3	internal check: the pointer a function returns is well-formed
+115	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	56	3	the `ensures` of `create_stack` calls `stack_count(...)` without holding `stack(r)`	tests/memory/negative/pred_loop_popn_invariant_overflow.c:47:this is the postcondition
+116	assert.failed	postcondition	tests/memory/negative/pred_loop_popn_invariant_overflow.c	56	3	the postcondition of `create_stack` may not hold	tests/memory/negative/pred_loop_popn_invariant_overflow.c:47:this is the postcondition
+118	assert.failed	missing-return	tests/memory/negative/pred_loop_popn_invariant_overflow.c	57	1	control may reach the end of `create_stack` without returning a value
+120	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	57	1	`create_stack` may return while it still owns an allocation that its `ensures` does not hand back
+121	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	57	1	`create_stack` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+122	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	57	1	`create_stack` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+127	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	59	6	internal check: well-formedness of the contract of `stack_push`
+128	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	59	6	internal check: well-formedness of the contract of `stack_push`
+129	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	60	5	internal check: well-formedness of the contract of `stack_push`
+130	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	61	5	internal check: well-formedness of the contract of `stack_push`
+130	postcondition.violated	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	61	5	internal check: Silicon's own check of the postcondition of `stack_push`
+143	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	63	3	unfolds `stack(s)`, which this function does not hold
+144	unfold.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	63	3	internal check: Viper's own unfold of `stack(s)`
+145	call.precondition	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	64	41	internal check: Silicon's own check of the precondition of `malloc`
+146	assert.failed	lifetime	tests/memory/negative/pred_loop_popn_invariant_overflow.c	64	41	uses the pointer after the object it points to may have ended
+148	assert.failed	lifetime	tests/memory/negative/pred_loop_popn_invariant_overflow.c	65	7	uses `n` after the object it points to may have ended
+150	call.precondition	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	66	10	internal check: Silicon's own check of the precondition of `abort`
+152	assert.failed	null-dereference	tests/memory/negative/pred_loop_popn_invariant_overflow.c	68	11	dereferences `n`, which may be null
+153	assert.failed	null-dereference	tests/memory/negative/pred_loop_popn_invariant_overflow.c	68	14	dereferences `s`, which may be null
+154	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	68	14	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+155	assert.failed	uninitialized	tests/memory/negative/pred_loop_popn_invariant_overflow.c	68	14	`s->head` may be read here before it is given a value
+157	assert.failed	lifetime	tests/memory/negative/pred_loop_popn_invariant_overflow.c	68	14	uses `s->head` after the object it points to may have ended
+159	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	68	11	writes `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+162	assert.failed	null-dereference	tests/memory/negative/pred_loop_popn_invariant_overflow.c	69	12	dereferences `n`, which may be null
+164	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	69	12	writes `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+167	assert.failed	null-dereference	tests/memory/negative/pred_loop_popn_invariant_overflow.c	70	11	dereferences `s`, which may be null
+168	assert.failed	lifetime	tests/memory/negative/pred_loop_popn_invariant_overflow.c	70	13	uses `n` after the object it points to may have ended
+170	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	70	11	writes `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+173	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	71	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+174	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	71	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+175	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	71	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+176	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	71	3	the liveness cell of a block is at slot -2
+177	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	71	3	the lengths of a block
+178	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	71	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+179	assert.failed	uninitialized	tests/memory/negative/pred_loop_popn_invariant_overflow.c	71	3	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+180	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	71	3	the range of the value under its flag
+181	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	71	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+182	assert.failed	uninitialized	tests/memory/negative/pred_loop_popn_invariant_overflow.c	71	3	folds `nodes(n)`, which needs `n->value` to have a value; it may not have one here
+183	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	71	3	the range of the value under its flag
+184	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	71	3	folds `nodes(n)` without holding `nodes(n->next)`
+185	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	71	3	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+186	assert.failed	fold	tests/memory/negative/pred_loop_popn_invariant_overflow.c	71	3	folds `nodes(n)` while `nodes_count(n->next) < 2147483647` may not hold	tests/memory/negative/pred_loop_popn_invariant_overflow.c:27:this is a value clause of `nodes`
+187	fold.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	71	3	internal check: Viper's own fold of `nodes(n)`
+188	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	72	3	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+189	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	72	3	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+190	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	72	3	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+191	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	72	3	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+192	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	72	3	the liveness cell of a block is at slot -2
+193	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	72	3	the lengths of a block
+194	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	72	3	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+195	assert.failed	uninitialized	tests/memory/negative/pred_loop_popn_invariant_overflow.c	72	3	folds `stack(s)`, which needs `s->head` to have a value; it may not have one here
+196	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	72	3	the range of the value under its flag
+197	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	72	3	folds `stack(s)` without holding `nodes(s->head)`
+198	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	72	3	folds `stack(s)`, which needs `nodes(s->head)`, but this function does not hold the whole liveness cell of its allocation
+199	fold.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	72	3	internal check: Viper's own fold of `stack(s)`
+200	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	73	1	promises `stack(s)` on return, but this function does not hold it	tests/memory/negative/pred_loop_popn_invariant_overflow.c:61:this is the postcondition
+201	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	73	1	promises `stack(s)` on return, but the pointer may be null	tests/memory/negative/pred_loop_popn_invariant_overflow.c:61:this is the postcondition
+202	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	73	1	promises `stack(s)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_loop_popn_invariant_overflow.c:61:this is the postcondition
+203	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	73	1	the `ensures` of `stack_push` calls `stack_count(s)` without holding `stack(s)`	tests/memory/negative/pred_loop_popn_invariant_overflow.c:61:this is the postcondition
+204	assert.failed	postcondition	tests/memory/negative/pred_loop_popn_invariant_overflow.c	73	1	the postcondition of `stack_push` may not hold	tests/memory/negative/pred_loop_popn_invariant_overflow.c:61:this is the postcondition
+206	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	73	1	`stack_push` may return while it still owns an allocation that its `ensures` does not hand back
+207	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	73	1	`stack_push` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+208	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	73	1	`stack_push` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+213	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	75	5	internal check: well-formedness of the contract of `stack_pop`
+214	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	76	5	internal check: well-formedness of the contract of `stack_pop`
+215	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	75	5	internal check: well-formedness of the contract of `stack_pop`
+215	postcondition.violated	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	75	5	internal check: Silicon's own check of the postcondition of `stack_pop`
+216	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	77	5	internal check: well-formedness of the contract of `stack_pop`
+216	postcondition.violated	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	77	5	internal check: Silicon's own check of the postcondition of `stack_pop`
+226	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	79	3	unfolds `stack(s)`, which this function does not hold
+227	unfold.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	79	3	internal check: Viper's own unfold of `stack(s)`
+228	assert.failed	null-dereference	tests/memory/negative/pred_loop_popn_invariant_overflow.c	80	24	dereferences `s`, which may be null
+229	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	80	24	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+230	assert.failed	uninitialized	tests/memory/negative/pred_loop_popn_invariant_overflow.c	80	24	`s->head` may be read here before it is given a value
+232	assert.failed	lifetime	tests/memory/negative/pred_loop_popn_invariant_overflow.c	80	24	uses `s->head` after the object it points to may have ended
+234	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	81	3	unfolds `nodes(head)`, which this function does not hold
+235	unfold.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	81	3	internal check: Viper's own unfold of `nodes(head)`
+236	assert.failed	null-dereference	tests/memory/negative/pred_loop_popn_invariant_overflow.c	82	20	dereferences `head`, which may be null
+237	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	82	20	reads `head->value` without owning it: the object it points to may have ended, or `head` may be one past the end of its object
+238	assert.failed	uninitialized	tests/memory/negative/pred_loop_popn_invariant_overflow.c	82	20	`head->value` may be read here before it is given a value
+240	assert.failed	null-dereference	tests/memory/negative/pred_loop_popn_invariant_overflow.c	83	11	dereferences `s`, which may be null
+241	assert.failed	null-dereference	tests/memory/negative/pred_loop_popn_invariant_overflow.c	83	17	dereferences `head`, which may be null
+242	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	83	17	reads `head->next` without owning it: the object it points to may have ended, or `head` may be one past the end of its object
+243	assert.failed	uninitialized	tests/memory/negative/pred_loop_popn_invariant_overflow.c	83	17	`head->next` may be read here before it is given a value
+245	assert.failed	lifetime	tests/memory/negative/pred_loop_popn_invariant_overflow.c	83	17	uses `head->next` after the object it points to may have ended
+247	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	83	11	writes `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+250	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	84	7	passes `head`, which may point outside the structures this function holds
+251	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	84	7	frees `head`, which may not point to an allocation
+252	assert.failed	invalid-free	tests/memory/negative/pred_loop_popn_invariant_overflow.c	84	7	frees `head`, which may already be freed or may not be an allocation (a local, a global or a member)
+253	assert.failed	invalid-free	tests/memory/negative/pred_loop_popn_invariant_overflow.c	84	7	frees `head`, which may not be the start of an allocation
+254	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	84	7	the liveness cell of a block is at slot -2
+255	assert.failed	invalid-free	tests/memory/negative/pred_loop_popn_invariant_overflow.c	84	7	frees `head` while a pointer to it may still be in use elsewhere
+256	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	84	7	the lengths of a block
+257	assert.failed	invalid-free	tests/memory/negative/pred_loop_popn_invariant_overflow.c	84	7	frees `head` without owning all of it: `head->next` is not owned here
+258	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	84	7	the range of the value under its flag
+259	assert.failed	invalid-free	tests/memory/negative/pred_loop_popn_invariant_overflow.c	84	7	frees `head` without owning all of it: `head->value` is not owned here
+260	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	84	7	the range of the value under its flag
+261	call.precondition	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	84	7	internal check: Silicon's own check of the precondition of `free`
+262	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	85	3	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+263	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	85	3	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+264	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	85	3	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+265	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	85	3	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+266	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	85	3	the liveness cell of a block is at slot -2
+267	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	85	3	the lengths of a block
+268	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	85	3	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+269	assert.failed	uninitialized	tests/memory/negative/pred_loop_popn_invariant_overflow.c	85	3	folds `stack(s)`, which needs `s->head` to have a value; it may not have one here
+270	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	85	3	the range of the value under its flag
+271	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	85	3	folds `stack(s)` without holding `nodes(s->head)`
+272	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	85	3	folds `stack(s)`, which needs `nodes(s->head)`, but this function does not hold the whole liveness cell of its allocation
+273	fold.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	85	3	internal check: Viper's own fold of `stack(s)`
+275	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	86	3	promises `stack(s)` on return, but this function does not hold it	tests/memory/negative/pred_loop_popn_invariant_overflow.c:77:this is the postcondition
+276	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	86	3	promises `stack(s)` on return, but the pointer may be null	tests/memory/negative/pred_loop_popn_invariant_overflow.c:77:this is the postcondition
+277	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	86	3	promises `stack(s)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_loop_popn_invariant_overflow.c:77:this is the postcondition
+278	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	86	3	the `ensures` of `stack_pop` calls `stack_count(s)` without holding `stack(s)`	tests/memory/negative/pred_loop_popn_invariant_overflow.c:77:this is the postcondition
+279	assert.failed	postcondition	tests/memory/negative/pred_loop_popn_invariant_overflow.c	86	3	the postcondition of `stack_pop` may not hold	tests/memory/negative/pred_loop_popn_invariant_overflow.c:77:this is the postcondition
+281	assert.failed	missing-return	tests/memory/negative/pred_loop_popn_invariant_overflow.c	87	1	control may reach the end of `stack_pop` without returning a value
+283	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	87	1	`stack_pop` may return while it still owns an allocation that its `ensures` does not hand back
+284	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	87	1	`stack_pop` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+285	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	87	1	`stack_pop` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+290	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	89	6	internal check: well-formedness of the contract of `stack_dispose_empty`
+291	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	90	5	internal check: well-formedness of the contract of `stack_dispose_empty`
+298	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	92	3	unfolds `stack(s)`, which this function does not hold
+299	unfold.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	92	3	internal check: Viper's own unfold of `stack(s)`
+300	assert.failed	null-dereference	tests/memory/negative/pred_loop_popn_invariant_overflow.c	93	24	dereferences `s`, which may be null
+301	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	93	24	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+302	assert.failed	uninitialized	tests/memory/negative/pred_loop_popn_invariant_overflow.c	93	24	`s->head` may be read here before it is given a value
+304	assert.failed	lifetime	tests/memory/negative/pred_loop_popn_invariant_overflow.c	93	24	uses `s->head` after the object it points to may have ended
+306	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	94	3	unfolds `nodes(head)`, which this function does not hold
+307	unfold.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	94	3	internal check: Viper's own unfold of `nodes(head)`
+308	assert.failed	lifetime	tests/memory/negative/pred_loop_popn_invariant_overflow.c	95	7	uses `head` after the object it points to may have ended
+310	call.precondition	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	96	10	internal check: Silicon's own check of the precondition of `abort`
+312	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	98	7	passes `s`, which may point outside the structures this function holds
+313	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	98	7	frees `s`, which may not point to an allocation
+314	assert.failed	invalid-free	tests/memory/negative/pred_loop_popn_invariant_overflow.c	98	7	frees `s`, which may already be freed or may not be an allocation (a local, a global or a member)
+315	assert.failed	invalid-free	tests/memory/negative/pred_loop_popn_invariant_overflow.c	98	7	frees `s`, which may not be the start of an allocation
+316	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	98	7	the liveness cell of a block is at slot -2
+317	assert.failed	invalid-free	tests/memory/negative/pred_loop_popn_invariant_overflow.c	98	7	frees `s` while a pointer to it may still be in use elsewhere
+318	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	98	7	the lengths of a block
+319	assert.failed	invalid-free	tests/memory/negative/pred_loop_popn_invariant_overflow.c	98	7	frees `s` without owning all of it: `s->head` is not owned here
+320	assert.failed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	98	7	the range of the value under its flag
+321	call.precondition	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	98	7	internal check: Silicon's own check of the precondition of `free`
+323	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	99	1	`stack_dispose_empty` may return while it still owns an allocation that its `ensures` does not hand back
+324	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	99	1	`stack_dispose_empty` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+325	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	99	1	`stack_dispose_empty` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+330	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	101	6	internal check: well-formedness of the contract of `stack_popn`
+331	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	101	6	internal check: well-formedness of the contract of `stack_popn`
+332	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	102	5	internal check: well-formedness of the contract of `stack_popn`
+333	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	103	5	internal check: well-formedness of the contract of `stack_popn`
+333	postcondition.violated	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	103	5	internal check: Silicon's own check of the postcondition of `stack_popn`
+343	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	27	this loop's invariant needs `stack(s)`, which the function does not hold when the loop begins
+344	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	27	this loop's invariant needs `stack(s)`, but the pointer may be null when the loop begins
+345	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	27	this loop's invariant needs `stack(s)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+346	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	65	this loop invariant calls `stack_count(s)` without holding `stack(s)`
+347	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	92	this loop invariant calls `stack_count(s)` without holding `stack(s)`
+349	invariant.not.established	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	3	internal check: automatic range invariant of `i`
+349	invariant.not.preserved	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	3	internal check: automatic range invariant of `i`
+350	invariant.not.established	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	27	internal check: the unit of `stack(s)` in this loop invariant
+350	invariant.not.preserved	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	27	internal check: the unit of `stack(s)` in this loop invariant
+351	invariant.not.established	overflow	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	69	signed `int` addition may overflow
+351	invariant.not.preserved	overflow	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	69	signed `int` addition may overflow
+352	invariant.not.established	overflow	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	134	signed `int` subtraction may overflow
+352	invariant.not.preserved	overflow	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	134	signed `int` subtraction may overflow
+353	invariant.not.established	invariant-entry	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	3	this loop invariant may not hold on entry
+353	invariant.not.preserved	invariant-preserved	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	3	this loop invariant may not be preserved by an iteration
+354	invariant.not.established	overflow	tests/memory/negative/pred_loop_popn_invariant_overflow.c	107	24	signed `int` subtraction may overflow
+354	invariant.not.preserved	overflow	tests/memory/negative/pred_loop_popn_invariant_overflow.c	107	24	signed `int` subtraction may overflow
+355	termination.failed	termination	tests/memory/negative/pred_loop_popn_invariant_overflow.c	107	3	the measure of this loop may not decrease, or may not be bounded below by zero
+357	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	109	14	passes `s`, which may point outside the structures this function holds
+358	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	109	14	calls `stack_pop`, which needs `stack(s)`, which this function does not hold
+359	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	109	14	calls `stack_pop`, which needs `stack(s)`, but the pointer may be null
+360	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	109	14	calls `stack_pop`, which needs `stack(s)`, but this function does not hold the whole liveness cell of its allocation
+361	assert.failed	lifetime	tests/memory/negative/pred_loop_popn_invariant_overflow.c	109	15	uses `s` after the object it points to may have ended
+362	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	109	14	the `requires` of `stack_pop` calls `stack_count(s)` without holding `stack(s)`	tests/memory/negative/pred_loop_popn_invariant_overflow.c:76:this is the requirement of `stack_pop`
+363	assert.failed	precondition	tests/memory/negative/pred_loop_popn_invariant_overflow.c	109	14	the precondition of `stack_pop` may not hold	tests/memory/negative/pred_loop_popn_invariant_overflow.c:76:this is the requirement of `stack_pop`
+364	call.precondition	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	109	14	internal check: Silicon's own check of the precondition of `stack_pop`
+365	assert.failed	overflow	tests/memory/negative/pred_loop_popn_invariant_overflow.c	110	6	signed `int` addition may overflow
+367	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	111	3	this loop's invariant needs `stack(s)`, which the function does not hold when an iteration ends	tests/memory/negative/pred_loop_popn_invariant_overflow.c:106:this is the loop invariant
+368	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	111	3	this loop's invariant needs `stack(s)`, but the pointer may be null when an iteration ends	tests/memory/negative/pred_loop_popn_invariant_overflow.c:106:this is the loop invariant
+369	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	111	3	this loop's invariant needs `stack(s)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/negative/pred_loop_popn_invariant_overflow.c:106:this is the loop invariant
+370	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	65	this loop invariant calls `stack_count(s)` without holding `stack(s)`
+371	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	106	92	this loop invariant calls `stack_count(s)` without holding `stack(s)`
+372	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	111	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+373	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	111	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+374	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	111	3	an iteration of this loop may end while it still holds a `stack`, which owns an allocation that the loop does not carry to the next iteration
+376	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	112	1	promises `stack(s)` on return, but this function does not hold it	tests/memory/negative/pred_loop_popn_invariant_overflow.c:103:this is the postcondition
+377	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	112	1	promises `stack(s)` on return, but the pointer may be null	tests/memory/negative/pred_loop_popn_invariant_overflow.c:103:this is the postcondition
+378	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	112	1	promises `stack(s)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_loop_popn_invariant_overflow.c:103:this is the postcondition
+379	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	112	1	the `ensures` of `stack_popn` calls `stack_count(s)` without holding `stack(s)`	tests/memory/negative/pred_loop_popn_invariant_overflow.c:103:this is the postcondition
+380	assert.failed	postcondition	tests/memory/negative/pred_loop_popn_invariant_overflow.c	112	1	the postcondition of `stack_popn` may not hold	tests/memory/negative/pred_loop_popn_invariant_overflow.c:103:this is the postcondition
+382	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	112	1	`stack_popn` may return while it still owns an allocation that its `ensures` does not hand back
+383	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	112	1	`stack_popn` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+384	assert.failed	leak	tests/memory/negative/pred_loop_popn_invariant_overflow.c	112	1	`stack_popn` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+390	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+390	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+391	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+391	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+397	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+397	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+403	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+403	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+404	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+404	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+410	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+411	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+417	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+418	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+428	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+429	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+430	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+431	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+432	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+433	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+436	assert.failed	null-dereference	tests/memory/negative/pred_loop_popn_invariant_overflow.c	22	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+437	assert.failed	overflow	tests/memory/negative/pred_loop_popn_invariant_overflow.c	22	57	signed `int` addition may overflow
+447	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	39	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+448	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	39	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+449	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	39	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+450	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	39	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+451	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	39	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+464	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	46	15	internal check: well-formedness of the contract of `create_stack (well-formedness)`
+465	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	46	15	internal check: well-formedness of the contract of `create_stack (well-formedness)`
+468	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	47	48	the contract of `create_stack` calls `stack_count(...)` without holding `stack(r)`
+479	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	59	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+480	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	59	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+481	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	59	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+482	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	59	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+485	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	60	46	the contract of `stack_push` calls `stack_count(s)` without holding `stack(s)`
+486	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	61	45	the contract of `stack_push` calls `stack_count(s)` without holding `stack(s)`
+487	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	61	82	the contract of `stack_push` calls `stack_count(s)` without holding `stack(s)`
+488	assert.failed	overflow	tests/memory/negative/pred_loop_popn_invariant_overflow.c	61	87	signed `int` addition may overflow
+499	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	75	5	internal check: well-formedness of the contract of `stack_pop (well-formedness)`
+500	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	75	5	internal check: well-formedness of the contract of `stack_pop (well-formedness)`
+501	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	75	5	internal check: well-formedness of the contract of `stack_pop (well-formedness)`
+502	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	75	5	internal check: well-formedness of the contract of `stack_pop (well-formedness)`
+505	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	76	50	the contract of `stack_pop` calls `stack_count(s)` without holding `stack(s)`
+506	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	77	48	the contract of `stack_pop` calls `stack_count(s)` without holding `stack(s)`
+507	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	77	85	the contract of `stack_pop` calls `stack_count(s)` without holding `stack(s)`
+508	assert.failed	overflow	tests/memory/negative/pred_loop_popn_invariant_overflow.c	77	90	signed `int` subtraction may overflow
+518	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	89	6	internal check: well-formedness of the contract of `stack_dispose_empty (well-formedness)`
+519	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	89	6	internal check: well-formedness of the contract of `stack_dispose_empty (well-formedness)`
+522	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	90	46	the contract of `stack_dispose_empty` calls `stack_count(s)` without holding `stack(s)`
+533	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	101	6	internal check: well-formedness of the contract of `stack_popn (well-formedness)`
+534	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	101	6	internal check: well-formedness of the contract of `stack_popn (well-formedness)`
+535	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	101	6	internal check: well-formedness of the contract of `stack_popn (well-formedness)`
+536	not.wellformed	internal	tests/memory/negative/pred_loop_popn_invariant_overflow.c	101	6	internal check: well-formedness of the contract of `stack_popn (well-formedness)`
+539	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	102	61	the contract of `stack_popn` calls `stack_count(s)` without holding `stack(s)`
+540	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	103	45	the contract of `stack_popn` calls `stack_count(s)` without holding `stack(s)`
+541	assert.failed	permission	tests/memory/negative/pred_loop_popn_invariant_overflow.c	103	82	the contract of `stack_popn` calls `stack_count(s)` without holding `stack(s)`
+542	assert.failed	overflow	tests/memory/negative/pred_loop_popn_invariant_overflow.c	103	87	signed `int` subtraction may overflow
+547	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+562	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+570	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+578	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
