@@ -1488,3 +1488,118 @@ No question went to the owner. Each point below is fail closed; record 0070 stat
 - **A fact corrected:** `tests/memory/verifast/stack.c`'s header said VeriFast verifies `stack.c` "with its default
   options"; VeriFast's `testsuite.mysh` (lines 438 to 446 at 0fb63506) verifies `stack.c`, `sum.c` and `popn.c` with
   `-disable_overflow_check`.
+
+## The planning of M4.5f4 (2026-12-07): the owner's answers to M4.5f2 session 2's two questions, and questions 555 to 561
+
+**Q-S2-1, answered by the owner on 2026-12-07 (inline in the handoff: "M4.5f4 and if it's too large a row of its
+own.").** As asked (M4.5f2 session 2's close): *The two-chunk limit: where should its fix live?* Not a soundness
+matter: fail closed, never a wrong "verified". *Facts:* when a function holds two or more instances of one predicate
+(say `nodes(a)` and `nodes(b)`) and a held row fails because of a user error (a loop invariant names `nodes(c)` for a
+`c` the function does not hold; or the same at a call or a `fold`, session 1's rows), Silicon goes on under the
+failed row's assumption, "the function holds `nodes(c)`", which with two candidates is a disjunction it cannot use;
+the run then reports the user's `permission` error and also an `internal` error, and exits 3 instead of 1. An ending
+assert (`if (!row) { assert false }`) does not help (tried in session 2 and reverted: the surviving path assumes the
+same). A correct program with that aliasing (`n = c ? a : b` before a loop over `nodes(n)`) may exit 3 too (not
+probed). A fix needs case splits over which held instance a pointer names, at loop entries, back edges, calls and
+folds, and it changes the Viper of the row's committed tests. *Options:* (a) keep it a listed limit with home M8;
+(b) give it to M4.5f4, which reworks the same rows for its synthesized predicate; (c) a row of its own now.
+**Recommended: (b)**, or (a) if its planning finds the cost out of proportion. *As planned:* the planning sized it
+as small. The pinned Silicon has `--exhaleMode=2` (greedy first; a consume that fails is tried again with its more
+complete exhale), which resolves the disjunction with no case split and no change of emitted Viper; M4.5f4's Part T
+passes it for Viper files that declare a predicate, from the driver, the harness and the mutation tool alike. That
+it fixes the exit 3 is from reading Silicon's source: spike S58 (e) tests it, and if it fails, or if any existing
+outcome changes, the fix is not built there and becomes a row of its own (S12).
+
+**Q-S2-2, answered by the owner on 2026-12-07 (inline: "Follow recommendation").** As asked: *The lint's two
+remaining admissions (audit DL's re-read): build them now or with the lint's freeze?* Not a soundness matter for
+`cerastes verify`: the lint guards against encoder bugs, and cerastes's own output never has either form. (B) a loop
+whose invariant carries a written block site's token and that calls no allocating method is not required to hold
+its back-edge leak rows; (A) the token row's exemption may name any pointer at a method's end and at a back edge.
+*Options:* (a) build both in the lint's freeze row S9; (b) a short lint session before M4.5f4's planning; (c) list
+them as accepted admissions. **Recommended and chosen: (a).** They are in `internal/notes/s9.md` with the auditor's
+closing recipes and the four mutants under `internal/pending/m4.5f2/s2/dl-mutants/`.
+
+**Asked at the planning of M4.5f4 (the question dialog, 2026-12-07).** None is a soundness matter: every option of
+every question was fail closed. The plan is `.claude/plans/m4-5f4-recursive-owning-fields.md`.
+
+- **555. The consumer, and where its loop may live.** M4.5f4's consumer is a stack whose ownership is stated on the
+  fields (`struct node { CERASTES_OWNING struct node *next; int value; }; struct stack { CERASTES_OWNING struct node
+  *head; };` with create, push, pop, dispose, main). Record 0070 item 11 as built refuses a predicate loop in a
+  function whose `requires` holds any atom, and `stack_dispose`'s `requires` holds the block of `s`. *Options:* (1,
+  recommended) the loop lives in a helper `nodes_dispose(struct node *n)`, M4.5f2's loop rule unchanged; (2) the
+  loop inside `stack_dispose` too: the loop rule relaxed so that a block the function's `requires` gives, and the
+  loop never names, stays outside the loop (about 3 more hours and one more audit item); (3) no header structure,
+  only functions over `struct node *`. **The owner: "Loop inside stack_dispose too".**
+- **556. Who writes the folds.** With an `owning` field that points back to its own structure, the rest of the list
+  is one instance of a predicate cerastes writes itself; a function needs it unfolded to touch a node and folded to
+  hand the list on. An inserted fold or unfold is always sound; the options differ in which correct programs are
+  rejected. *Options:* (1, recommended) inserted only: an `unfold` before a statement that dereferences a node
+  pointer variable, a `fold` at a hand-over (call, return, loop entry, back edge) one node deep, deeper a
+  `permission` error (M8), no new spelling; (2) written only, in a new spelling such as
+  `CERASTES_UNFOLD(cerastes_owns_block(n))`; (3) both, the written spelling being the way past the one-node limit
+  (about half a session more). **The owner: "Both".**
+- **557. The measure of a loop over such a list.** Every loop needs a `decreases` (record 0013) and a list owned
+  through fields has no length to name; either way Silicon checks that the list behind `n` gets shorter. *Options:*
+  (1, recommended, following the owner's answer to question 551) implied or written: with no `decreases`, a loop
+  whose invariant holds one such list takes it as its measure, and it may be written as the invariant's own clause,
+  `CERASTES_DECREASES(n == NULL || cerastes_owns_block(n))`; (2) implied only; (3) written only. **The owner:
+  "Implied or written".**
+- **558. Which cycles of `owning` fields are accepted.** *Options:* (1, recommended) the self-cycle only (a list;
+  the node's other members integers), with two structures that own each other, a node with two such fields (a
+  tree) and a node with another owning field (an owned payload) staying rejected, home M8; (2) also an owned payload
+  (about half a session more); (3) also mutual cycles and trees (needs mutual recursion among predicates and two
+  nested instances, both M8 today: at least two more sessions, "I would make it a row of its own"). **The owner:
+  "Also mutual cycles and trees".**
+- **559. Where trees and mutual cycles go** (asked at once, on 558's answer; "Against depth", rule 3: the list part
+  alone was by then 3 sessions, likely 3 to 4). *Options:* (1, recommended) a new flat row M4.5f5 "Owning trees and
+  mutual cycles" between M4.5f4 and M4.5f3, planned at its own planning on the code M4.5f4 lands; (2) the same row
+  after the critical path, any time before M4.8 (the owner's rule of 2026-12-01 that breadth runs after it); (3)
+  inside M4.5f4, designed now (five or more sessions, the plan over its 40 KB budget). **The owner: "New row right
+  after M4.5f4".**
+- **560. The owned payload** (`struct node { CERASTES_OWNING struct node *next; CERASTES_OWNING char *name; int
+  value; }`: the synthesized predicate needs an ordinary closure clause in its body). *Options:* (1, recommended)
+  with trees and mutual cycles, in M4.5f5; (2) in M4.5f4 (about half a session more); (3) M8. **The owner: "With
+  trees and mutual cycles".**
+- **561. Two narrowings the cold read proposed, asked again rather than dropped.** The cold read of the plan's draft
+  found no consumer for (1) the fold on demand at a loop's entry and back edge (question 556 had listed "call,
+  return, loop entry, back edge"; every dispose loop already holds its list folded there, and a fold at an inner
+  loop's entry could run inside an enclosing ordinary loop, which needs one more rule) and (2) question 555's
+  relaxed loop rule for loops over a predicate the user wrote (`stack_dispose` needs it only for a list owned
+  through fields). *Options:* narrow both (recommended); also fold at a loop's entry and back edge (about 2 more
+  hours, one more audit item); also relax for user predicates (about 1 more hour, one self-test expectation
+  changes); build both as first approved (about 3 more hours in Part C, two more audit items). **The owner: "Build
+  both as first approved".** As planned: a loop whose invariants hold a list instance counts as holding a `fold`,
+  so every enclosing loop is a predicate loop (record 0071 item 8 in the plan); the relaxed rule covers any
+  predicate loop (item 11; the self-test case `pl_carrier_requires_block_atom` is split: Flip F6).
+
+**Told to the owner, not asked:** the two-chunk fix is in this row as Part T, with the spike's fallback (above); the
+estimate is three sessions (the row said 2 (3)); the loop measure is the highest risk and its spike has no fallback.
+
+**Settled by the planner with the advisor** (two advisor reviews; a third call timed out) **and after one cold read
+by a fresh agent** (`internal/pending/m4.5f4/planning/cold-read.md`), for the owner's review; each fail closed:
+- **The design** (the plan's §2, record 0071's rule text): the list predicate is a `PredicateBody` the reader fills
+  with no C definition (nullable, self-nested, no value clause); record 0055's closure clause for a list leaf is one
+  instance over the loaded member beside an unguarded `owns_block` site over a parameter or the result (0069 item
+  4's "every atom is an instance" amended for it only, with a separation row against every block site of the clause
+  list); `v == NULL || cerastes_owns_block(v)` over a node variable is the folded instance in an invariant and in a
+  parameter's `requires` or `ensures`; the inserted `unfold` is a VIR statement, so every rule keyed on a `fold`
+  statement sees it; a null instance is folded wherever a hand-over needs one and is exempt from the leak rows.
+- **Narrowest forms, each with its home in the plan's §1:** a named object of a structure that holds a list, an
+  `owning` variable, parameter or function over one, and a copy of one are refused (M8), which keeps every
+  owner-walking traversal away from a list leaf; a list leaf covered by anything but the one site form is refused
+  (M8); the instance over the result and a function's measure over a list go to M4.5f5; no getter or length over
+  such a list (M8); the written `fold`/`unfold` spelling is `cerastes_owns_block(v)` over a variable, the written
+  measure the invariant's own clause.
+- **Listed limits, not rejections:** a dereference through a loaded pointer, in a `switch`'s condition or as
+  `&v->m` gets no `unfold` (an ordinary `permission` error; a local or a written `unfold` mends it); more than one
+  node open at a hand-over needs a written `fold`; a loop that walks a list and keeps it reports `leak` (segments:
+  M4.5f3); two empty lists at one call (the pair row's false alarm, as for record 0070).
+- **Part T's reach:** `--exhaleMode=2` only for Viper files that declare a predicate (not for every unit, which
+  would put all 21,000 tests at risk of a changed outcome; that wider experiment is a note for M4.8), in the driver,
+  `run_tests.py`'s `silicon_command` and `viper_mutate.py` alike (the cold read's blocking item: the harness and the
+  mutation tool start Silicon themselves).
+- **Inside the row:** a form that a later part builds is refused, without a pin, until that part lands (M4.5f2's
+  Q-B1); Part A lifts the field's refusal last, so any prefix of it can be committed.
+- **A suspected defect, not fixed:** `close_source` returns when it merges a written clause (`encode.cpp:7476-7494`),
+  which would drop the closure clauses of the same atom's other owning members (inferred by a survey, fail closed);
+  Part A probes it and pins what it finds for M4.8 (`internal/notes/standing.md`).

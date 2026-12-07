@@ -165,3 +165,11 @@ The bracketed origin of each note is kept. Read the block your session needs; no
   as M5's.) [S6]
 - **`examples/dev/`** is in the policy lists but has no files: the developer guide quotes test headers in `text` blocks
   (0049 item 5). [S6]
+- **A suspected defect of the closure pass, inferred by a survey, not run** (fail closed): `close_source` returns
+  when it merges a clause the user wrote (`src/backend/encode.cpp:7476-7494`), which would drop the closure clauses
+  of the same atom's other owning members (two owning fields and one written clause: the other field's clause is
+  missing, so the callee lacks its block or the caller's leak row reports it). M4.5f4's Part A probes it (step A2)
+  and pins what it finds for M4.8. Also from that survey: record 0055's text still names M4.5f2 as the home of
+  recursive fields (M4.5f4's Flip F2 amends it), its item 7 says a three-level chain carries one level of closure in
+  a loop (as built, record 0056 item 7: any depth), and its "covered atoms" are added in the VIR and lowered to
+  `true`, not dropped. [the planning of M4.5f4; `internal/pending/m4.5f4/planning/owning.md`, section 11]

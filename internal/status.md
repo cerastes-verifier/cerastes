@@ -21,6 +21,82 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## The planning of M4.5f4 (2026-12-07; a planning session, documents only): the plan approved (three sessions); questions 555 to 561; the new row M4.5f5; the handoff, `plan.md` and the notes cleaned to budget; M4.5f4 session 1 is next
+
+**Outcome.** `.claude/plans/m4-5f4-recursive-owning-fields.md` (38.8 KB), approved by the owner in plan mode. It plans
+M4.5f4 as **three sessions** against the row's 2 (3): (1) probes P89 and spikes S58, record 0071 filed, Part T (the
+two-chunk limit), Part A (the field, the predicate cerastes writes, contracts); (2) Part B (the inserted `unfold` and
+the written `fold`/`unfold`), Part C (loops and the measure); (3) Part D (the consumer as a test, the pages, a
+tutorial section) and the row's close. Its §2 is the rule text of record 0071 (Recursive owning fields; fourteen
+items and the tables of probe P89 and spike S58). Nothing in `src/`, `tests/` or `scripts/` changed; nothing was
+built or run; no worktree was made (the `git worktree add` is in the owner's start command).
+
+**What you need to do:** push `main` (this planning's one commit), then start session 1 with the handoff's two
+commands (handoff §2). No question is open.
+
+**Decided with the owner** (`internal/questions.md`, the last block): Q-S2-1 (inline) the two-chunk limit is fixed in
+M4.5f4, or in a row of its own if too large; Q-S2-2 (inline) the lint's two admissions go to S9; 555 the consumer is
+a stack with a header, and the loop that frees the nodes may also stand inside `stack_dispose`; 556 `fold` and
+`unfold` are both inserted and written; 557 a loop's measure over such a list is implied or written; 558 to 560
+trees, mutual ownership cycles and a node with an owned payload are wanted, as the new flat row **M4.5f5** right
+after M4.5f4; 561 (asked again after the cold read proposed two narrowings) "Build both as first approved": the fold
+at a loop's entry and back edge, and the relaxed loop rule for a user's predicate too.
+
+**The design in short** (the plan's §2): a structure with one `owning` member that points to its own type is a list
+node; the reader writes its predicate as VIR data with no C definition (record 0070's shape: nullable, nesting
+itself); record 0055's closure clause for such a member is one instance over the loaded member beside its unguarded
+`owns_block` site, with a separation row; `v == NULL || cerastes_owns_block(v)` over a node variable is that
+instance folded, in an invariant and over a parameter; the reader inserts an `unfold` (a VIR statement, so every loop
+rule sees it) before a statement that dereferences a node variable, and the lowering folds on demand at a hand-over,
+one node deep; a null instance is made on demand and is exempt from the leak rows; a loop over such a list takes the
+list as its measure (Viper's predicate-instance measure); Silicon runs with `--exhaleMode=2` for Viper files that
+declare a predicate (the driver, the harness and the mutation tool alike).
+
+**How it was checked.** Three read-only surveys (the predicate code as built with its traps; the owning-field code
+as built with its unbounded traversals and its top-level-token rows; the pinned Silicon and silver, the two-chunk
+limit and the sizes of M4.5f1 and M4.5f2), two advisor reviews (a third call timed out) and one cold read of the
+draft by a fresh agent; the planner read in the source the claims the design rests on (the contract reader's order,
+`close_leaf`, the predicate loop's rules in the reader, the settle step, the checker and the lowering, `held_keys`,
+the loop's closure sites, `stmt_holds_fold`, Silicon's retry for the exhale mode, the harness's Silicon command).
+**The cold read found no way for a wrong program to verify under the rule text, and one blocking defect of the
+draft, fixed before approval:** the harness and `viper_mutate.py` start Silicon themselves, so Part T's option must
+reach all three. Its ten should-fix items were taken (two of them, narrowings for want of a consumer, went to the
+owner: question 561). The advisor then found that the loop rule guarding the fold on demand landed two commits after
+the fold (now the same step). The reports are `internal/pending/m4.5f4/planning/` (five files; each header says what
+the plan did with it).
+
+**Documents.** `plan.md` (43.5 KB): M4.5f4's row and estimate, the new row M4.5f5 (2 (3), sized at its own planning),
+the rows renumbered. `internal/notes/`: `m4.5f.md` rewritten for M4.5f5 and M4.5f3; blocks added to `m8.md`,
+`m4.8.md` (the exhale mode for every unit, an experiment) and `standing.md` (a suspected defect of `close_source`,
+inferred, fail closed: Part A probes it); `s9.md` (Q-S2-2's answer); the index. `internal/questions.md`: Q-S2-1,
+Q-S2-2 and 555 to 561 as asked and answered, and what the planner settled with the advisor. `internal/handoff.md`
+rewritten: 130 lines.
+
+**Budgets, measured (`wc -c`, `wc -l`):** the plan 38.8 KB; the handoff 130 lines (11.1 KB); `plan.md` 43.5 KB; **the
+orchestrator's start-up reading about 102 KB** (the plan 38.8, the handoff 11.1, the items the plan names of records
+0070 17, 0055 16 and 0069 6, and the survey sections it names 13).
+
+**Deviations and surprises.** The owner chose the widest option three times (the loop inside `stack_dispose`, both
+kinds of folds, trees and mutual cycles), so the row is three sessions and a new row follows it. Every design claim
+rests on reading, not on a run: S58 is the test. Its row (m), the list as a loop's measure, has no fallback: the
+pinned silver has no passing test of a predicate instance as a loop's measure, and cerastes's loop shape runs the
+plugin's check at every back edge. That `--exhaleMode=2` removes the two-chunk limit's exit 3 is inferred from
+Silicon's source (S58 (e) tests it; its fallback is the row S12). A survey inferred a defect in `close_source`
+(noted, not confirmed). The first advisor call timed out.
+
+**Not done:** record 0071 is not filed (session 1 files it from the plan's §2, after P89 and S58); no probe or spike
+ran; the box was not reached; the worktree `.claude/worktrees/m4.5f4` is not made.
+
+**Cleanup.** This workstation: no container and no process of the session (its four agents, three surveys and the
+cold read, ended); nothing written outside the repository but the plan-mode file under `~/.claude/plans/`; the
+worktrees and `refs/tmp/` left as found. The box: not reached.
+
+**Sessions:** M4.5f4 has used 0 of its planned 3. **The exact first step of the next session:** the owner pushes
+`main`, then runs `git -C /home/mborland/Documents/cerastes/cerastes worktree add .claude/worktrees/m4.5f4 -b m4.5f4 main`
+and `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4 && claude --agent orchestrator --model opus --effort xhigh`
+with the first message `M4.5f4, session 1, from Step 0 (.claude/plans/m4-5f4-recursive-owning-fields.md)`. Its start-up
+reading is the plan's §0 list.
+
 ## M4.5f2, session 2 (2026-12-07): predicates in loops and measures, `sum.c` and `popn.c`, M4's acceptance test and the tutorial chapter committed; the row M4.5f2 DONE (record 0070 accepted); the full check GREEN (on the box, long tier); 2 of 4 sessions used
 
 **Outcome.** Branch `m4.5f2` (worktree `.claude/worktrees/m4.5f2`), not merged, not pushed: the vlibc pin back to

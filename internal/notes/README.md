@@ -15,7 +15,7 @@ to the handoff.
 | `m4.5e2.md` | M4.5e2's sessions (the row closed on 2026-12-05; kept for its notes on Parts C and D) |
 | `m4.5e1f.md` | M4.5e1f Range call rows |
 | `m4.5f1.md` | M4.5f1's session 2 (the row closed on 2026-12-06; kept for its history) |
-| `m4.5f.md` | M4.5f4 (recursive owning fields) and M4.5f3 (lemmas, ghost sequences); M4.5f2 is planned: `.claude/plans/m4-5f2-recursive-predicates.md` |
+| `m4.5f.md` | M4.5f5 (owning trees and mutual cycles) and M4.5f3 (lemmas, ghost sequences); M4.5f2 is done and M4.5f4 is planned: `.claude/plans/m4-5f4-recursive-owning-fields.md` |
 | `m4.6.md`, `m4.7.md` | M4.6 Chars and strings, M4.7 Function pointers |
 | `s10.md` | S10 Security evaluation |
 | `m4.8.md` | M4.8 C parity close-out: its full list of internal errors, false alarms and deferred forms |
