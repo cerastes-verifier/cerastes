@@ -1,0 +1,233 @@
+= Predicates and a linked list
+
+A linked list has as many nodes as the program puts in it, so no contract can name them
+one by one. A _predicate_ names them all at once: `nodes(n)` owns the node `n` points to and,
+through itself, the rest of the list. A function hands a list to another as one unit, opens
+it with `unfold` to work on a node, and closes it again with `fold`. This chapter builds a
+list step by step, the way VeriFast's tutorial does, and shows what each mistake reports.
+xref:annotations.adoc#predicates[Predicates] and xref:memory.adoc#predicates[Lists] have the
+rules in full.
+
+== A predicate over one object
+
+Start with one object. `cell(c)` owns the allocation `c` points to: its body is exactly
+`cerastes_owns_block(c)`. A contract that holds `cell(c)` holds the whole object as a unit;
+a _getter_ such as `cell_value(c)` names a value inside it.
+
+[source,c]
+----
+include::example$tutorial/lists_cell.c[tag=source]
+----
+
+[source,console]
+----
+lists_cell.c: verified (6 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+While the instance is folded, the members are out of reach. `cell_set` unfolds it first,
+which gives it `c->x` to write, and folds it again before it returns, since its `ensures`
+promises `cell(c)`. `cell_get` keeps the value unchanged and says so with
+`cerastes_old_value(cell_value(c))`, the value when it was entered: a caller knows only
+what the contracts say. `cell_free` unfolds the instance and frees the object. A write
+while the instance is folded is reported:
+
+[source,c]
+----
+include::example$tutorial/lists_cell_write_folded_error.c[tag=source]
+----
+
+[source,console]
+----
+lists_cell_write_folded_error.c:40: error: permission: writes `c->x` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+----
+
+== A list
+
+A node holds a link to the next one. The predicate `nodes(n)` says: either `n` is null and
+the list is empty, or the function owns the node and, through `nodes(n->next)`, the rest of
+the list. The null test is written exactly `n == NULL || (...)`, and the instance of the rest
+is over the link.
+
+[source,c]
+----
+include::example$tutorial/lists_nodes.c[tag=source]
+----
+
+[source,console]
+----
+lists_nodes.c: verified (4 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+The empty list is an instance too: `list_new` folds `nodes(NULL)`, which asks for nothing.
+`list_push` allocates a node, links it in front of `n` and folds `nodes(m)`, which needs the
+node and `nodes(n)`, the list it was given. `list_free_empty` unfolds the empty list: an
+instance, even over a null pointer, must not be left behind when a function returns. A
+`list_push` that forgets its `fold` returns a node without the instance its `ensures`
+promises:
+
+[source,c]
+----
+include::example$tutorial/lists_nodes_no_fold_error.c[tag=source]
+----
+
+[source,console]
+----
+lists_nodes_no_fold_error.c:38: error: permission: promises `nodes(r)` on return, but this function does not hold it
+lists_nodes_no_fold_error.c:30: note: this is the postcondition
+----
+
+== Its length
+
+The length of a list is a getter that applies itself to the next node:
+`n == NULL ? 0 : 1 + nodes_count(n->next)`. It ends, because a list that an instance holds is
+finite; `CERASTES_DECREASES(nodes(n))` says so (it may also be left out). Its `ensures`
+gives its bounds, `0 <= r && r <= INT_MAX`: a caller learns them only from it.
+
+The `1 + ...` is a C `int` addition, and cerastes checks it for overflow. So the predicate
+bounds the rest of the list: `nodes_count(n->next) < INT_MAX` is a comparison in its body,
+and every `fold` of `nodes` checks it. `list_push` asks for `nodes_count(n) < INT_MAX`,
+and promises a length one greater. `list_free` frees the list by recursion over it, and its
+measure is the length.
+
+[source,c]
+----
+include::example$tutorial/lists_count.c[tag=source]
+----
+
+[source,console]
+----
+lists_count.c: verified (5 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+Without the bound in the `requires` of `list_push`, two things fail: the promise
+`cerastes_old_value(nodes_count(n)) + 1` may overflow, and the `fold` may build a list whose
+length no longer fits:
+
+[source,c]
+----
+include::example$tutorial/lists_count_no_bound_error.c[tag=source]
+----
+
+[source,console]
+----
+lists_count_no_bound_error.c:40: error: overflow: signed `int` addition may overflow
+lists_count_no_bound_error.c:48: error: fold: folds `nodes(m)` while `nodes_count(m->next) < 2147483647` may not hold
+lists_count_no_bound_error.c:28: note: this is a value clause of `nodes`
+----
+
+== Taking a node off
+
+`list_pop` needs a list that is not empty: `0 < nodes_count(n)`. From that, the getter's
+definition tells cerastes that `n` is not null, so the unfold gives it the node, which it
+reads and frees; the rest of the list is the result, one shorter.
+
+[source,c]
+----
+include::example$tutorial/lists_pop.c[tag=source]
+----
+
+[source,console]
+----
+lists_pop.c: verified (6 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+With only `0 <= nodes_count(n)`, the list may be empty, and the read of the first node is
+reported:
+
+[source,c]
+----
+include::example$tutorial/lists_pop_empty_error.c[tag=source]
+----
+
+[source,console]
+----
+lists_pop_empty_error.c:56: error: null-dereference: dereferences `n`, which may be null
+----
+
+A promise such as `cerastes_old_value(nodes_count(n)) - 1` is checked for overflow over
+every value the `requires` allows; the getter's own bounds do not reach that check, so the
+`requires` states the lower bound itself.
+
+== A loop that disposes of the list
+
+A loop can walk the list. Its invariant holds the instance over the walking pointer,
+`nodes(n)`, and its measure is the length, `nodes_count(n)`. Each iteration unfolds the first
+node, frees it and moves on: the next node's instance is what the invariant needs for the
+next iteration. After the loop, `n` is null, and the empty list's instance is unfolded.
+
+[source,c]
+----
+include::example$tutorial/lists_dispose_loop.c[tag=source]
+----
+
+[source,console]
+----
+lists_dispose_loop.c: verified (5 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+A loop whose invariant holds an instance carries that instance and nothing else: every
+pointer it uses from outside must be the argument of one of its instances
+(xref:annotations.adoc#predicates-in-loops[Predicates in loops]). An iteration that drops the
+node it unfolded, without freeing it, is a leak at the end of the iteration:
+
+[source,c]
+----
+include::example$tutorial/lists_dispose_loop_leak_error.c[tag=source]
+----
+
+[source,console]
+----
+lists_dispose_loop_leak_error.c:60: error: leak: an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+----
+
+And a loop that reads the node without unfolding the instance first has no right to it:
+
+[source,c]
+----
+include::example$tutorial/lists_dispose_loop_no_unfold_error.c[tag=source]
+----
+
+[source,console]
+----
+lists_dispose_loop_no_unfold_error.c:57: error: permission: reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+----
+
+== A recursion over the list
+
+The sum of the values recurses on the next node after the `unfold`, and folds the list again
+before it returns. Its measure is the length; its result is a `long long`, bounded by the
+length times the range of `int`, which the recursion's own addition needs. The contract bounds the
+result; it does not say that the result is the sum of the values (that needs a predicate that
+carries the values, which a later version adds).
+
+[source,c]
+----
+include::example$tutorial/lists_sum.c[tag=source]
+----
+
+[source,console]
+----
+lists_sum.c: verified (6 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+A recursion that calls itself on the same node does not get smaller, and is reported at the
+call:
+
+[source,c]
+----
+include::example$tutorial/lists_sum_same_argument_error.c[tag=source]
+----
+
+[source,console]
+----
+lists_sum_same_argument_error.c:59: error: termination: the recursion through this call to `list_sum` may not terminate: its measure may not decrease, or may not be bounded below by zero
+lists_sum_same_argument_error.c:55: note: this is the measure of `list_sum`
+----
+
+== What is next
+
+A predicate has one parameter and at most one instance of the rest; a list segment (two
+pointer parameters) and a tree (two nested instances) are not supported yet, nor is a loop over instances
+that also uses another object it owns (xref:annotations.adoc#predicates-not-yet[What predicates
+do not do yet]). The ports of VeriFast's `stack.c`, `sum.c` and `popn.c` among the tests
+(`tests/memory/verifast/`) put these pieces together: a stack whose header owns its list.

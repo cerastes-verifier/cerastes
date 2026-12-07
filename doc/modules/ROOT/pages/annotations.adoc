@@ -812,11 +812,16 @@ narrower, and the sections below say exactly what.
 [#predicates]
 === Predicates in cerastes verify
 
-`cerastes verify` *reads* a predicate when a contract, a `fold`, an `unfold` or a
-`cerastes_unfolding` names it. A predicate it reads owns one allocation: its body is exactly
-`return cerastes_owns_block(p);` over its one parameter `p`, a pointer to `bool`, an integer, an
-enumeration, or a structure whose every member is one of those
-(xref:memory.adoc#heap[Allocated memory]). It is defined in a file that `cerastes verify` verifies,
+`cerastes verify` *reads* a predicate when a contract, a loop invariant, a `fold`, an `unfold` or a
+`cerastes_unfolding` names it. A predicate it reads owns one allocation and, through an instance of a
+predicate over a link, perhaps the rest of a list (xref:memory.adoc#predicates[Lists]). Its one
+parameter `p` points to a `bool`, an integer, an enumeration, or a structure whose members are those
+or pointers to a structure (_links_). Its body is `return B;`, or `return p == NULL || (B);` for a
+predicate that may hold nothing (the null test written exactly so, the right operand in parentheses;
+`0` and `nullptr` are the same null pointer). `B` is `cerastes_owns_block(p)`, then at most one
+instance of a predicate over a link, `Q(p->m)` (the predicate itself, or one whose body does not lead
+back to it), then comparisons of a getter's value over that link with integer constants
+(`nodes_count(n->next) < INT_MAX`, <<getters>>), all joined by `&&`. It is defined in a file that `cerastes verify` verifies,
 and is not a member, a template, a lambda, variadic, `constexpr` or `consteval`. Any other predicate
 that is named is `cerastes-predicate`, at the predicate, and the message says which rule it breaks
 (a predicate over values, such as `in_range` above, is one: <<predicates-not-yet>>).
@@ -829,7 +834,8 @@ include::example$annotations/predicate_cell.c[tag=predicate]
 *An instance in a contract.* `cell(c)` written as a conjunct of the `requires` or the `ensures` of a
 function with a body is an _instance_: the function receives, or hands back, the whole allocation as
 one unit, which no one can read or write until it is unfolded. Its argument is a pointer parameter
-(in an `ensures`, its value on entry) or the result's name. In a contract that holds an instance,
+(in an `ensures`, its value on entry) or the result's name. An instance of a predicate with the null
+test may be over a null pointer: it then holds nothing, and is still an instance. In a contract that holds an instance,
 every ownership annotation is an instance, a pointer is the argument of at most one instance in the
 `requires` and one in the `ensures`, and neither the function, its parameters nor its result carries
 a marker or `owning`. An instance under `!`, `||`, `?:` or a condition, or in the contract of a
@@ -848,9 +854,12 @@ body owns: every member of `*c`, which it may now read and write. `CERASTES_FOLD
 back in exchange for the instance, and checks first what the body asks for: the function owns the
 whole object (`permission`: "folds `cell(c)`, which needs to own the whole allocation `c` points to,
 without owning it"), and each member has a value (`uninitialized`: "folds `cell(c)`, which needs `c->x`
-to have a value; it may not have one here"). Unfolding an instance that the function does not hold is
+to have a value; it may not have one here"). For a predicate that nests an instance, the `fold` also
+needs that instance (`permission`: "folds `nodes(n)` without holding `nodes(n->next)`{empty}") and checks each
+comparison of the body (`fold`: "folds `nodes(n)` while `nodes_count(n->next) < 2147483647` may not
+hold"); when `n` is null, a predicate with the null test asks for nothing. Unfolding an instance that the function does not hold is
 `permission` ("unfolds `cell(c)`, which this function does not hold"). The argument is a pointer
-variable whose address is not taken and that carries no marker. Both may stand inside a loop; a loop
+variable whose address is not taken and that carries no marker, or, for a `fold`, `NULL`. Both may stand inside a loop; a loop
 whose invariant holds an instance, or that folds or unfolds, carries only its instances (see
 xref:memory.adoc#predicates[lists]). (The contracts below state the value with the getter `cell_value`,
 which <<getters>> introduces.)
@@ -875,14 +884,25 @@ include::example$annotations/predicate_cell.c[tag=dispose]
 The value stored in an allocation that a predicate owns is named by a _getter_: a pure function
 whose `requires` holds instances, each over one of its parameters, and whose body is exactly
 `return cerastes_unfolding(cell(c), E);`, where `cell(c)` is one of those instances and `E` reads
-members of `*c` (`c->x`, `*c`) with what a pure function's body may hold otherwise. A getter calls no
-other getter. `cerastes_unfolding(P, E)` is the value of `E` read inside the instance `P`; an ordinary
+members of `*c` (`c->x`, `*c`) with what a pure function's body may hold otherwise.
+`cerastes_unfolding(P, E)` is the value of `E` read inside the instance `P`; an ordinary
 compiler sees `(E)` (xref:ordinary-compilers.adoc[Building annotated code with ordinary compilers]).
 
 [source,c]
 ----
 include::example$annotations/predicate_cell.c[tag=getter]
 ----
+
+*Getters over a list.* Over a predicate that nests an instance, `E` may also test the pointer
+(`n == NULL`, `n != NULL`) and apply a getter, itself included, to the link of the nested instance and
+to nothing else: `cerastes_unfolding(nodes(n), n == NULL ? 0 : 1 + nodes_count(n->next))`. A getter that
+applies itself ends because a list that an instance holds is finite; it may say so with
+`CERASTES_DECREASES(nodes(n))`, the instance it unfolds, or leave the measure implied, and it takes no
+other measure. A getter may have an `ensures` that compares its result with constants
+(`CERASTES_ENSURES(r, 0 <= r && r <= INT_MAX)`), checked at its `return` (`postcondition`): a caller
+learns a getter's bounds only through its `ensures`, so a getter whose value is used in arithmetic or as a
+measure states its bounds. A read of the node where the pointer may be null is `null-dereference`
+("reads `n->next` under `nodes(n)`, which holds no object when `n` is null").
 
 A getter is called in the `requires` and the `ensures` of a function with a body. The function must
 hold the getter's instance in that state, from an instance of the same clause list written before the
@@ -933,6 +953,32 @@ include::example$annotations/predicate_cell_missing_fold.c[tag=source]
 include::example$annotations/predicate_cell_wrong_value.c[tag=source]
 ----
 
+[#predicates-in-loops]
+=== Predicates in loops
+
+A loop invariant (`CERASTES_INVARIANT` of a `while` or a `for`) may hold an instance as a conjunct at its
+top level, `nodes(n) && ...`, over a pointer variable that the loop may assign; a pointer is the
+argument of at most one instance of the loop. The function must hold the instance when the loop begins
+(`permission`: "this loop's invariant needs `nodes(n)`, which the function does not hold when the loop
+begins"), and every iteration must end holding it ("... when an iteration ends", reported at the closing
+brace of the loop's body); two instances of one invariant must be of different allocations. After an
+instance, the same invariant may apply a getter to it (`stack_count(s) == ...`), and it may name
+`cerastes_old_value(stack_count(s))`, the value when the function was entered, for a parameter that the
+function never assigns and whose instance its `requires` holds. A loop's `decreases` may be a getter's
+value over an instance of its invariant (`CERASTES_DECREASES(nodes_count(n))`), and a function's over an
+instance of its `requires`; the getter must state `0 <= r` in its `ensures`, or the measure is reported
+(`termination`).
+
+A loop whose invariant holds an instance, or that folds or unfolds, carries its instances and nothing
+else: each pointer variable that it uses and that is declared outside it must be the argument of one of
+its instances, and it is rejected (`cerastes-unsupported_statement`, at the loop) when the function's
+`requires` or the loop's invariant also holds an ownership annotation, when the function has an owner,
+a local whose address is taken, or a structure or array local, and, in `main`, when the program has a
+global variable. What an iteration drops is a `leak` at the end of the iteration ("an iteration of this
+loop may end while it still holds a `nodes` ..."). A loop that does none of this is verified as before,
+even in a function that folds: an instance held outside it stays outside it, so a call in its body that
+needs the instance is `permission`.
+
 [#predicates-not-yet]
 === What predicates do not do yet
 
@@ -952,7 +998,7 @@ it is planned:
   or the loop's invariant holds an ownership annotation, while the function has an owner, a local whose
   address is taken, or a structure or array local, or, in `main`, while the program has a global
   variable (later);
-* `cerastes_unfolding` over a
+* the direct form `cerastes_unfolding` in a contract over a
   predicate with the null test or a nested instance, a read of a pointer member as a value, a getter
   that calls another getter anywhere but on the nested instance, an `unfold` of `NULL` itself (write a
   variable), a getter's call in a `check` or in a pure function that is not a getter, and an ownership

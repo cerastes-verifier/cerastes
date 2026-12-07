@@ -358,6 +358,8 @@ The measure must get smaller from one iteration to the next (for a function, fro
 
 A pure function that calls itself is checked the same way: a recursive call whose measure may not decrease, or may be negative, is reported at the call, with a note at the function's measure.
 
+A getter's value as a measure (`CERASTES_DECREASES(nodes_count(n))`, xref:annotations.adoc#predicates-in-loops[Predicates in loops]) is known to be at least zero only through the getter's `ensures`: a getter that does not state `0 <= r` makes the measure reported here, though the loop or the recursion ends. A recursion over a list must call itself on the next node, after the `unfold`: a call on the same node is reported.
+
 [source,cpp]
 ----
 include::example$error-messages/termination_error.cpp[tag=source]
@@ -537,6 +539,12 @@ include::example$error-messages/null_dereference_error.c[tag=source]
 null_dereference_error.c:14: error: null-dereference: dereferences `p`, which may be null
 ----
 
+In a getter over a predicate with a null test, a read of the node, or a getter's
+application to its link, where the pointer may be null is reported at the read:
+"reads `n->next` under `nodes(n)`, which holds no object when `n` is null"
+(xref:annotations.adoc#getters[Getters]); test the pointer first,
+`n == NULL ? 0 : 1 + nodes_count(n->next)`.
+
 *How to fix it.* Test the pointer on every path that reaches the dereference.
 cerastes follows the paths of the program, so a test anywhere before the use is
 enough, as long as the pointer does not change in between:
@@ -653,9 +661,17 @@ right is missing:
   instance the function does not hold ("unfolds `cell(c)`, which this function does not
   hold"); at a `fold` of an object the function does not own ("folds `cell(c)`, which needs
   to own the whole allocation `c` points to, without owning it");
-  and at a contract that calls a getter without holding its instance in that state
+  at a `fold` of a predicate that nests an instance the function does not hold ("folds
+  `nodes(n)` without holding `nodes(n->next)`{empty}");
+  at a contract that calls a getter without holding its instance in that state
   ("the contract of `f` calls `cell_value(c)` without holding `cell(c)`{empty}", also at the
-  calls of `f`).
+  calls of `f`); and at a loop whose invariant holds an instance that the function does
+  not hold when the loop begins ("this loop's invariant needs `nodes(n)`, which the
+  function does not hold when the loop begins", at the invariant) or that an iteration
+  does not hold at its end ("... when an iteration ends", at the closing brace of the
+  loop's body), and at a loop invariant that calls a getter without holding its instance
+  ("this loop invariant calls `stack_count(s)` without holding `stack(s)`{empty}")
+  (xref:annotations.adoc#predicates-in-loops[Predicates in loops]).
 
 A pure function's body may read only what its `requires` reads (`cerastes_reads`, `cerastes_reads_range`): another read is reported at the read, in the function. A call of a pure function needs the place of the call to own what the callee reads: a contract must own or read the callee's range, a loop must hold it, and a `check` must have it; otherwise the call is a `permission` error at the call.
 
@@ -1082,7 +1098,14 @@ include::example$error-messages/leak_fixed.c[tag=source]
 *A predicate.* An instance of a predicate (xref:annotations.adoc#predicates[Predicates]) owns an
 allocation, so one that a function still holds when it returns, and that its `ensures` does not hand
 back, is a leak too; the message names the function, `f` "may return while it still holds a `cell`, which
-owns an allocation that its `ensures` does not hand back". Unfold it and free the allocation, or hand it back:
+owns an allocation that its `ensures` does not hand back". An instance over a null pointer counts too, so
+a function that ends holding an empty list's instance unfolds it (or hands it back). An iteration of a
+loop whose invariant holds instances (xref:annotations.adoc#predicates-in-loops[Predicates in loops])
+that ends holding an instance its invariant does not carry, or an allocation it unfolded and did not
+free, is reported at the loop body's closing brace: "an iteration of this loop may end while it still
+holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too:
+unfold it)" (for a predicate without the null test: "... still holds a `cell`, which owns an allocation
+that the loop does not carry to the next iteration"). Unfold it and free the allocation, or hand it back:
 
 [source,c]
 ----

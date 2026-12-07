@@ -2846,7 +2846,7 @@ These are rejected with a diagnostic, never approximated
   already);
 * a structure that owns itself through its owning members (`struct node { struct
   node *next CERASTES_OWNING; }`, or two structures that own each other: a list,
-  planned with recursive predicates), an owning member that is not a pointer to an object, and a function without a
+  planned with recursive owning fields, M4.5f4; a list over a predicate works now, <<predicates>>), an owning member that is not a pointer to an object, and a function without a
   body in the file that hands over a new structure whose owning members hold
   blocks, other than a pointer with `cerastes_owns(*r)` whose structure owns one
   block (<<owning-fields>>);

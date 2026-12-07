@@ -123,9 +123,10 @@ rejected. A pure function that an annotation calls, or that carries a `requires`
 functions verified (xref:annotations.adoc#pure-functions[Pure functions]); so is a getter, the
 pure function that reads a value inside a predicate (xref:annotations.adoc#getters[Getters]). Its
 calls in annotations are checked where they stand. The body of a pure function that nothing calls
-and that has no contract is not verified. A predicate that owns one allocation has nothing to verify
-in its body (`return cerastes_owns_block(p);`): what it means is checked where its instances are
-used, folded and unfolded (xref:annotations.adoc#predicates[Predicates]); the body of a predicate that
+and that has no contract is not verified. A predicate has nothing to verify in its body (its block
+atom, its null test, the instance over its link and its comparisons hold no operation that can fail):
+what it means is checked where its instances are used, folded and unfolded, in contracts, statements
+and loop invariants (xref:annotations.adoc#predicates[Predicates]); the body of a predicate that
 nothing names is not read.
 
 [#vlibc]
@@ -1373,7 +1374,8 @@ The constructs that are rejected in this version are:
 ----
 include::example$verifying/enum_arithmetic_rejected.c[tag=source]
 ----
-* *Annotations:* a predicate other than one that owns one allocation, and the uses of
+* *Annotations:* a predicate whose body is not one of the forms
+  xref:annotations.adoc#predicates[Predicates] lists, and the uses of
   predicates, `fold`, `unfold`, getters, `cerastes_unfolding` and `cerastes_old_value` that
   xref:annotations.adoc#predicates-not-yet[What predicates do not do yet] lists, a call of a pure
   function in the positions xref:annotations.adoc#pure-calls[Calling a pure function] lists as

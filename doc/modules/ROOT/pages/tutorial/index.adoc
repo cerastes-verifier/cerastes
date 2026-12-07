@@ -92,8 +92,11 @@ text says. The messages in the output blocks are copied from a run.
   contracts, facts about every element with `cerastes_forall`, the exact sum of an
   array with a recursive pure function, a pointer that walks an array, a loop that
   changes every element in place, and an array on the heap.
+. xref:tutorial/lists.adoc[Predicates and a linked list]: a predicate that owns an
+  object, a recursive one that owns a whole list, its length, a loop that disposes
+  of it and a recursion over it.
 
-Predicates over linked structures and pass:[C++] templates are
+Trees, list segments and pass:[C++] templates are
 not supported yet; each gets its chapter in the version that supports it. Until
 then, cerastes rejects them with a diagnostic rather than verifying them
 partly (xref:verifying.adoc#not-supported[What is not supported yet]).

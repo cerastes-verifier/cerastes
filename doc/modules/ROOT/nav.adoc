@@ -11,6 +11,7 @@
 * xref:tutorial/structures.adoc[Structures]
 * xref:tutorial/heap.adoc[The heap]
 * xref:tutorial/arrays.adoc[Arrays and quantifiers]
+* xref:tutorial/lists.adoc[Predicates and a linked list]
 
 .Reference
 * xref:annotations.adoc[Annotations]
