@@ -4,7 +4,7 @@
 # The toolchains CI runs (decision 0053), read by scripts/ci_profile.py, which validates every field.
 # One [[profile]] per toolchain:
 #   name          the job name's suffix, the artifact's, and CERASTES_CI_PROFILE
-#   platform      macos, linux or windows (scripts/ci.sh, scripts/ci-linux.sh or scripts/ci-mingw64.sh sets the
+#   platform      macos, linux or windows (scripts/ci.sh, scripts/ci-linux.sh or scripts/ci-wsl.sh sets the
 #                 runner up)
 #   runner        a GitHub label; ci_profile.py knows each one's OS version
 #   cadence       every (pull requests, pushes to main, the nightly run, dispatches), nightly (the nightly run
@@ -16,12 +16,12 @@
 #   build         clang, or gcc (Linux only): the compiler that builds EDG and cerastes (decision 0053 item 10)
 #   macOS only:   macos_major, clt_major (the Command Line Tools), sdk_major
 #   Linux only:   ubuntu_version, glibc (exact: one per Ubuntu release)
-#   Windows only: windows_build (the build `uname -s` names); no compiler fields and no exclusions (stage 1 of
-#                 decision 0068 builds nothing and runs no test)
+#   Windows only: linux_profile, the Linux profile whose toolchain, build and exclusions the job uses inside
+#                 WSL 2 (decision 0072); no compiler fields and no exclusions of its own
 #   exclusions    [[profile.exclusions]] tables: test, optional mode (c23 or c++20), reason.  An excluded test
 #                 still runs and must fail; one that passes fails the run (decision 0053 item 7).  The `every`
 #                 profiles carry none.  The macOS and Linux `every` profiles are the two references; a Windows
-#                 profile is never one (it runs no test, decision 0068 item 4).
+#                 profile is never one (it runs a slice of the tests under its Linux profile, decision 0072).
 # The jobs assert these majors and record the exact builds (decision 0053 item 1).  A new toolchain starts as
 # `dispatch` and becomes `nightly` once a full check on it is green.  The two references (`every`) are pinned
 # in the harness self-test too: changing one is a reviewed change of both files.
@@ -151,15 +151,15 @@ sdk_major = 26
 gcc_major = 15
 build = "clang"
 
-# ---- Windows through MSYS2's MINGW64 (decision 0068) ---------------------------------------------------------
-# Stage 1: the checkout (Git for Windows refuses a path Windows cannot hold), scripts/check_paths.py --worktree and
-# every script parsed by MSYS2's bash.  Nothing is built and no test runs, so the profile names no compiler.  At
-# `every` from PR #42 (owner, 2026-12-04: "get the CI green for this new configuration"): a few minutes, and the only
-# run that guards the checkout the contributor's clone failed on.
+# ---- Windows through WSL 2 (decision 0072) -------------------------------------------------------------------
+# Ubuntu 26.04 under WSL 2 on GitHub's Windows runner: the runner's checkout (Git for Windows refuses a path Windows
+# cannot hold), then a clone inside the distribution, built with the toolchain of ubuntu-26.04, and the examples of
+# the installation page and of the tutorial verified there.  It replaced 0068's MSYS2 MINGW64 job, whose environment setup-msys2
+# deprecates.  At `dispatch` until a dispatch of it is green, as the rule above says.
 [[profile]]
-name = "windows-mingw64"
+name = "windows-wsl2"
 platform = "windows"
 runner = "windows-2025"
-cadence = "every"
+cadence = "dispatch"
 jobs = 4
-windows_build = 26100
+linux_profile = "ubuntu-26.04"

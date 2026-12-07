@@ -217,7 +217,7 @@ with `--strict-new`. So a neutral change shows as "0 allowed, 0 unexpected", and
 {gh}/.github/workflows/ci.yml[`.github/workflows/ci.yml`] runs one job per toolchain profile (decision
 {gh}/internal/decisions/0053-ci-toolchain-profiles.md[0053]). The profiles are listed in
 {gh}/scripts/ci_toolchains.toml[`scripts/ci_toolchains.toml`]. Each macOS and Linux job runs a setup script for its
-profile, then `scripts/check.sh`:
+profile, then `scripts/check.sh` (the Windows job is described further down):
 
 * `scripts/ci.sh <profile>` on macOS;
 * `scripts/ci-linux.sh <profile>` on x86-64 Linux (decision {gh}/internal/decisions/0031-linux-ci.md[0031]).
@@ -239,18 +239,35 @@ Which profiles run depends on the trigger. A profile's `cadence` field is `every
   {gh}/internal/decisions/0016-ci.md[0016], item 14). Tests that reach Silicon run only if they changed relative to the
   base, are documentation examples, or fall in a fixed one-in-eight sample; everything else runs. You can rehearse it
   with `CERASTES_CHECK_BASE=main scripts/check.sh`, which ends with `check.sh: green in the PR tier (not the full check)`.
-  The Windows checkout job below is an `every` profile too.
 * The nightly run (07:00 UTC) runs the full check on the `every` and `nightly` profiles.
 * A manual dispatch runs the full check. With an empty `profiles` input it runs the same profiles as the nightly run;
   `all` runs every profile; a list of names (separated by commas or spaces) runs exactly those.
 
-The Windows job (decision {gh}/internal/decisions/0068-windows-mingw64-checkout.md[0068]) runs no `check.sh`: cerastes
-does not build on Windows yet. It checks out the repository with Git for Windows, which refuses any path that Windows
-cannot hold, so the checkout is its first check. Then `scripts/ci-mingw64.sh <profile>` runs under MSYS2's MINGW64. It
-checks the runner, checks the work tree with `scripts/check_paths.py --worktree` (every file present, LF where the
-index has LF, every submodule at its pin), and parses every shell script with MSYS2's bash. Its one profile,
-`windows-mingw64`, has no compiler fields. It runs at `every`, on every pull request and push, beside the two
-references, but it is not a reference itself: it runs no test.
+The Windows job (decision {gh}/internal/decisions/0072-windows-wsl2.md[0072]) runs cerastes in Ubuntu 26.04 under
+WSL 2 on GitHub's `windows-2025` runner. It replaced an MSYS2 MINGW64 job (decision
+{gh}/internal/decisions/0068-windows-mingw64-checkout.md[0068]) when `setup-msys2` deprecated that environment.
+It runs a slice of the tests and not `scripts/check.sh`, because the full check would not fit in GitHub's six-hour
+limit inside WSL. Its steps:
+
+. The repository is checked out with Git for Windows, which refuses any path that Windows cannot hold, so the checkout
+  is the job's first check.
+. `Vampire/setup-wsl` installs Ubuntu 26.04 under WSL 2. Every later `run` step runs in it as root, from the checkout
+  (under `/mnt/d`). A Windows variable reaches WSL only when the job's `WSLENV` names it.
+. `scripts/ci-wsl.sh <profile>` runs in WSL:
+** it checks that the kernel is WSL 2's;
+** it installs what GitHub's Ubuntu image has and a new distribution lacks;
+** it clones the commit inside the distribution, because the Windows checkout's submodules may have CRLF line endings
+   and its symbolic links are text files, and checks the clone with `scripts/check_paths.py --worktree`;
+** in the clone, it runs `scripts/ci-linux.sh` with the profile's `linux_profile` (the toolchain, its checks and the
+   build of the Linux job);
+** it verifies the examples of the installation page (`installation/hello.cpp`, `verifying/midpoint.cpp` and
+   `verifying/midpoint_overflow.cpp`) and every tutorial example with `scripts/run_tests.py`, under that Linux
+   profile's exclusions, and lints the Viper they leave.
+. A last step copies the evidence out of the distribution and uploads it.
+
+Its one profile, `windows-wsl2`, names `ubuntu-26.04` as its `linux_profile` and has no compiler fields of its own. It
+is not a reference. It runs at `dispatch` until a dispatch of it is green:
+`gh workflow run ci.yml --ref <branch> -f profiles=windows-wsl2`.
 
 `scripts/check_paths.py`, in the lint step of `check.sh`, makes sure every tracked path can be checked out on every
 platform. It refuses these, the submodules' paths included:

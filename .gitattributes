@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # Text files are checked out with LF line endings on every platform, whatever core.autocrlf says (decision 0068):
-# on Windows (MSYS2's MINGW64) the shell scripts must run under bash, and the goldens and doc examples are compared
-# byte for byte.  Git detects binary files itself and leaves them alone.
+# a checkout made by Git for Windows (the first step of CI's Windows job, decision 0072) must give bash scripts it can
+# run, and the goldens and doc examples are compared byte for byte.  Git detects binary files itself and leaves them
+# alone.
 * text=auto eol=lf

@@ -4,6 +4,8 @@
   `internal/pending/m4.5e1e2f/audit-probes/LW/w/._.' invalid path`. In a new worktree fix these paths that would make
   this invalid and add a MinGW64 run to CI. This gives us pseudo availability on windows platforms which rounds out our
   support for now." Stage 1 (items 1 to 6) is built. Stages 2 and 3 (item 7) are not, and are an open owner question.
+  **Items 4 to 7 are superseded by 0072 (2026-12-07):** setup-msys2 deprecated MINGW64, and the Windows job became
+  a WSL 2 run. Items 1 to 3 (the paths, `.gitattributes`, `check_paths.py`) stand.
 - **Milestone:** a side session (2026-12-04), between M4.5e2 sessions 4 and 5, on the branch `windows-mingw64`.
 - **Amends:** 0053 (a third platform, `windows`, whose profiles have no compiler fields and no exclusions; item 8's
   ci.yml guard gets a third job and its one `shell` line), 0016 (a CI job that does not run `check.sh`), and the M8
