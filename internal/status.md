@@ -21,6 +21,67 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5f2, session 1 (2026-12-06): record 0070 filed; recursive predicate bodies, recursive getters, value clauses and the category `fold`, and the port of `stack.c` committed (the plan's sessions 1 and 2: Commits R, 1a, 1, 2, 3); the full check GREEN (on the box, long tier); 1 of 4 sessions used, the row likely to close in 3
+
+**Outcome.** Branch `m4.5f2` (worktree `.claude/worktrees/m4.5f2`), seven commits on `main`'s `07aac9d9` and the close, not merged:
+record 0070 filed with probe P88 and spike S57 (`5a57fc04`); Commit R, the homes of what the row does not build
+(`9586685c`); S57's 30 fixtures as tests (`0e904520`); Commit 1a, the reader in three steps and the body as VIR data,
+behaviour-neutral (`a20f3180`); Commit 1, recursive bodies (the guard, a link, one nested instance), nullable
+instances, `fold` rows from the body, the null `fold` (`c20c8ffc`); Commit 2, value clauses, the category `fold`,
+recursive getters with their measure and `ensures` (`56a8ff51`); Commit 3, the port of VeriFast's `stack.c` (`1712b267`).
+The plan put Parts B and C in session 2; Commit 1 came at about 3 hours, so the session went on (deviation D6).
+**The full check is green** on `1712b267` (the box, `CERASTES_LONG=1`, 48 jobs, 2026-12-06 22:51Z to 2026-12-07 00:23Z): tests 20,830 passed, 0 failed, 12 skipped; `lint_viper` 8,706 files clean; the VIR self-test 4,227 + 870 cases, 0 problems; the harness self-test 1,304 tests and the lint's 1,875 pass.
+
+**What the owner should know.** No wrong program that verifies is known. One question went to the owner (Q-B1: two
+`expect:` lines of the session's own interim pin, which Part B lifts, retired in place: "Retire in place"). Settled
+without the owner, for review (`internal/questions.md`, the session's blocks): S57's D1/D2 (a getter's value is known
+to a method only through its `ensures`, so the ports' getters state `0 <= r && r <= INT_MAX`); where a predicate cycle
+is reported; the null `fold` over a non-nullable predicate; the rulings on Part A's first run; the direct form over a
+nesting predicate and an enumerator in a value clause homed M8; Part W not run (Silicon's axiomatisation warning on a
+`pg_` function stays exit 3); the lint's name rule withdrawn to keep the owner's "H'" (question 273).
+
+**Audits** (reports `build/m4.5f2/s1/auditor-report-*.md`, their substance in record 0070's As built sections,
+`internal/pending/m4.5f2/s1/README.md` and `internal/notes/s9.md`): AR, A1, A, B, C found nothing blocking; their
+should-fix items were taken (a second null instance is now a `leak`; a pointer leaf read as a value is refused; an
+unfilled body never reads as 0069's shape; the checker's backstop matches the reader; `stack_dispose` checks
+VeriFast's emptiness proof). The lint's audits found three blocking routes in a row (an extra liveness permission
+beside an instance; a getter `__wf` `requires` naming `hva_`; the same spelled `requires(`), each fixed and re-read,
+the last by a sweep of every earlier mutant corpus (5,927 spelling variants: no new route). **Three listed lint
+admissions still let a hand-edited file verify a must-fail test** (a moved or deleted leak row; a contradiction in a
+method's own `requires`; `requires false` in an `f__wf`); cerastes's own output never has them (handoff §8, `s9.md`).
+
+**Expectation corrections** (question 160, all on new tests, listed in `internal/questions.md`): Part A's liveness
+twins redesigned (L83→L88, L114→L119, L47→L66), two link-unset twins gained a second line, a guard-over-a-global pin
+follows the tool, two leak twins moved to the closing brace (L33→L34, L48→L49); Part B's mutual-getter pin follows the
+tool (function lines); the `stack.c` dispose twin moved L109→L110. Twins that drop a `requires` bound report two
+errors (only `old + 1`'s is genuine; `old - 1`'s is the listed false alarm of no fact (ii)).
+
+**Deviations** (D1 to D13, `internal/pending/m4.5f2/s1/deviations.md`): among them Parts B and C in this session; the
+direct form over a nesting predicate and an enumerator in a clause homed M8; four message texts in Commit 1 unread by
+an auditor (string literals only, checked); the lint's name rule withdrawn; the audits' mutant corpora not kept.
+
+**Tests run** (each once unless stated): the baseline twice (07aac9d9, c20c8ffc); P88, S57 (30 fixtures, then filed and
+run); every part's joined proof on its snapshot (regeneration byte-identical for every existing program, the
+rejection record differing only by new pins and retired ones, the VIR self-test 0 problems, the lint clean, the docs
+build clean); Part A 170 runs, Part B 162, Part C 24; `viper_mutate.py` on Parts A and B (survivors listed in
+`internal/pending/m4.5f2/s1/partA-mutate-owed.md`, `partB-mutate-owed.md`); `test_run_tests.py` once whole (five
+doc failures, then the five alone after the page section); the full check once, green (above).
+
+**Sessions:** 1 of 4 used; Parts D, E (the plan's session 3) and F (session 4) remain: likely 2 more. The start-up
+reading measured 93.3 KB (the plan said about 95), done 4 minutes after the start.
+
+**Cleanup** (2026-12-07 00:24Z):
+- *The box* (`clang4.cpp.al`): container `cerastes-f2-check` removed (none kept); the two bundles under `/tmp` and the
+  lane's logs removed; the lane `~/cerastes-e1e2/base` left at `1712b267` (the next bundle starts there); no process of
+  ours; zombies 0 before and after (0 of `matt`); 478 GB free before, 459 GB after (other users' containers ran meanwhile).
+- *This workstation:* the audit worktrees (`m4.5f2-r`, `-a1`, `-a`, `-b`) removed; the seven snapshot refs
+  `refs/tmp/f2-s1-*` deleted (`refs/tmp/e2-s4-frz4` and `refs/tmp/f1-s1-freeze` kept); `build/m4.5f2/s1/` cut from 6.5 GB
+  to 9.7 MB (reports, state files and generators kept for session 2); the scratchpad and two clang crash dumps in
+  `/tmp` deleted; no process of ours; zombies 1 before and after (a 9-hour-old child of `speech-dispatcher`, not ours);
+  184 GB free before the cleanup, 191 GB after.
+
+**The next session:** M4.5f2 session 2, from Part D, in the same worktree (handoff §2 and §3).
+
 ## The planning of M4.5f2 (2026-12-06; a planning session, documents only): the plan approved (four sessions); questions 549 to 554; the new row M4.5f4; the handoff, `plan.md` and the notes cleaned to budget; M4.5f2 session 1 is next
 
 **Outcome.** `.claude/plans/m4-5f2-recursive-predicates.md` (40.9 KB), approved by the owner in plan mode. It plans
@@ -722,6 +783,7 @@ The commit is documents and scripts only, and no pin moved. Sessions used for M4
 
 | Session | Date | Branch, merge | Records | Outcome |
 |---|---|---|---|---|
+| M4.5f2, session 1: recursive bodies, value clauses and the category `fold`, recursive getters, `stack.c` (the plan's sessions 1 and 2) | 2026-12-06 | `m4.5f2` (not merged; nothing pushed) | 0070 filed (0011 items 10 and 13 amended) | Commits R, 1a, 1, 2, 3; the full check green (20,830 tests); 1 of 4 sessions |
 | The re-plan of 2026-12-04 (planning; documents only) | 2026-12-04 | `main` (fast-forwarded into `m4.5e2-s3`; nothing pushed) | 0067 filed; 0065 items 1, 10, 25 amended | the consumer rule; M4.5e3 and M4.5e4 to M8; the lint by record 0067; session, cleanup and document rules; the handoff 2,579 to 142 lines, `plan.md` 80 to 38 KB; `.claude/plans/m4-5e2-remaining.md` for sessions 4 and 5 |
 | M4.5e2, session 3: Part C (pointer arithmetic in annotations), built and audited, NOT committed | 2026-12-03/04 | `m4.5e2-s3` (documents only on the branch; the tree is the local ref `refs/tmp/e2-wt09`; nothing pushed) | 0065 items 1 and 7 to 11 amended and "As built" (not accepted: the part is not committed) | `p + i`, `q - p` and orderings in contracts, loop invariants and checks; a range atom at an offset; an atom on one element; a quantifier's and a `pure` application's argument at a constant offset; three audit rounds and three re-reads; the commit and the full check wait on the owner's question 532 (the lint's reserved rules) and on one open finding (record 0065 item 10) |
 | M4.5e2, session 2: question 343's explicit row (Part X, Flips X), spike S52 | 2026-12-03 | `m4.5e2-s2` (not merged; nothing pushed) | 0065 accepted for item 11 as built; items 1, 7 to 10 and 14 amended (the edges of Part C, S52's facts); 0064 and 0028 amended | an explicit `permission` row before a call that passes a structure pointer and before a `return` of one ("passes `&p[n]`, which may point outside the structures this function holds"), where an internal error was before; the Viper of 425 existing test files changed by additions only, every outcome unchanged; spike S52 run, all five rows as expected; one audit round and a closing read, no wrong program verifies; the lint unchanged and clean; the full check green (19,050 passed, 0 failed, long tier); **Part C not started: moved whole to session 3** (its encoder half and tests prepared off the branch, unaudited); 2 of 5 sessions; questions 487 to 505 settled with the advisor, 499 and 501 new for the owner, 453, 454, 460 and 462 still open |

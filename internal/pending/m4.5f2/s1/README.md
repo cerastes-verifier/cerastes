@@ -25,3 +25,12 @@
   (~30626, check.cpp ~1743); MIXED, split by Commit 4 — a measure applying a function (~9871), a getter in a `check` or
   a loop invariant (~9911, ~10805, check.cpp ~1515; the `check` half is M8). History comments (selftest_cases50.inc,
   check.cpp ~1318/~1380, lower.cpp ~9525/~31205, vir.h) are justified.
+- **Owed to Part D** (from the lowering's and the reader's state files): the back edge's leak rows need the
+  `perm(P(a)) <= write` row per invariant instance of a nullable predicate (as the return has, audit A 1); the
+  reader's silent-drop backstop (`dropped_clauses_`) covers `encode_contract` and `fold_statement`, not yet loop
+  invariants and `check` (audit A1, 3); the MIXED texts above that name Commit 4; `encode.cpp` ~8597's text (audit AR,
+  note 2). Session 1's reports and audit reports are under `build/m4.5f2/s1/` (git-ignored, kept until the row closes).
+- **Leak-row placement and presence** (audit BL, 2; the sweep): a leak end row moved to a loop's back edge with the
+  loop row's map message lints clean, like its deletion, and a must-fail test then verifies. Part D writes the back
+  edge's leak rows and their lint rule, so it is where a presence rule (after `label l_end`: the token row and one
+  `forperm` row per declared predicate; at a back edge: the loop's rows) is built, with twins.
