@@ -1,0 +1,545 @@
+43	not.wellformed	internal	popn.c	10	19	internal check: well-formedness of the contract of `nodes_count`
+44	postcondition.violated	postcondition	popn.c	15	3	`nodes_count` may return a value that its postcondition does not allow	popn.c:12:this is the postcondition
+44	not.wellformed	internal	popn.c	10	19	internal check: well-formedness of the contract of `nodes_count`
+45	termination.failed	termination	popn.c	15	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+48	termination.failed	termination	popn.c	15	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	popn.c:13:this is the measure
+53	not.wellformed	internal	popn.c	28	19	internal check: well-formedness of the contract of `stack_count`
+54	postcondition.violated	postcondition	popn.c	32	3	`stack_count` may return a value that its postcondition does not allow	popn.c:30:this is the postcondition
+54	not.wellformed	internal	popn.c	28	19	internal check: well-formedness of the contract of `stack_count`
+62	not.wellformed	internal	popn.c	35	15	internal check: well-formedness of the contract of `create_stack`
+62	postcondition.violated	internal	popn.c	35	15	internal check: Silicon's own check of the postcondition of `create_stack`
+63	not.wellformed	internal	popn.c	36	5	internal check: well-formedness of the contract of `create_stack`
+63	postcondition.violated	internal	popn.c	36	5	internal check: Silicon's own check of the postcondition of `create_stack`
+69	call.precondition	internal	popn.c	38	43	internal check: Silicon's own check of the precondition of `malloc`
+70	assert.failed	lifetime	popn.c	38	43	uses the pointer after the object it points to may have ended
+72	assert.failed	lifetime	popn.c	39	7	uses `s` after the object it points to may have ended
+74	call.precondition	internal	popn.c	39	25	internal check: Silicon's own check of the precondition of `abort`
+76	assert.failed	null-dereference	popn.c	40	11	dereferences `s`, which may be null
+78	assert.failed	permission	popn.c	40	11	writes `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+81	assert.failed	internal	popn.c	41	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+82	assert.failed	permission	popn.c	41	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+83	assert.failed	permission	popn.c	41	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+84	assert.failed	internal	popn.c	41	29	the liveness cell of a block is at slot -2
+85	assert.failed	internal	popn.c	41	29	the lengths of a block
+86	assert.failed	permission	popn.c	41	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+87	assert.failed	uninitialized	popn.c	41	29	folds `nodes(NULL)`, which needs `NULL->next` to have a value; it may not have one here
+88	assert.failed	internal	popn.c	41	29	the range of the value under its flag
+89	assert.failed	permission	popn.c	41	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+90	assert.failed	uninitialized	popn.c	41	29	folds `nodes(NULL)`, which needs `NULL->value` to have a value; it may not have one here
+91	assert.failed	internal	popn.c	41	29	the range of the value under its flag
+92	assert.failed	permission	popn.c	41	29	folds `nodes(NULL)` without holding `nodes(NULL->next)`
+93	assert.failed	permission	popn.c	41	29	folds `nodes(NULL)`, which needs `nodes(NULL->next)`, but this function does not hold the whole liveness cell of its allocation
+94	assert.failed	fold	popn.c	41	29	folds `nodes(NULL)` while `nodes_count(NULL->next) < 2147483647` may not hold	popn.c:20:this is a value clause of `nodes`
+95	fold.failed	internal	popn.c	41	29	internal check: Viper's own fold of `nodes(NULL)`
+96	assert.failed	permission	popn.c	42	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+97	assert.failed	internal	popn.c	42	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+98	assert.failed	permission	popn.c	42	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+99	assert.failed	permission	popn.c	42	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+100	assert.failed	internal	popn.c	42	26	the liveness cell of a block is at slot -2
+101	assert.failed	internal	popn.c	42	26	the lengths of a block
+102	assert.failed	permission	popn.c	42	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+103	assert.failed	uninitialized	popn.c	42	26	folds `stack(s)`, which needs `s->head` to have a value; it may not have one here
+104	assert.failed	internal	popn.c	42	26	the range of the value under its flag
+105	assert.failed	permission	popn.c	42	26	folds `stack(s)` without holding `nodes(s->head)`
+106	assert.failed	permission	popn.c	42	26	folds `stack(s)`, which needs `nodes(s->head)`, but this function does not hold the whole liveness cell of its allocation
+107	fold.failed	internal	popn.c	42	26	internal check: Viper's own fold of `stack(s)`
+108	assert.failed	lifetime	popn.c	43	10	uses `s` after the object it points to may have ended
+110	assert.failed	permission	popn.c	43	3	returns `s`, which may point outside the structures this function holds
+111	assert.failed	permission	popn.c	43	3	promises `stack(r)` on return, but this function does not hold it	popn.c:36:this is the postcondition
+112	assert.failed	permission	popn.c	43	3	promises `stack(r)` on return, but the pointer may be null	popn.c:36:this is the postcondition
+113	assert.failed	permission	popn.c	43	3	promises `stack(r)` on return, but this function does not hold the whole liveness cell of its allocation	popn.c:36:this is the postcondition
+114	assert.failed	internal	popn.c	43	3	internal check: the pointer a function returns is well-formed
+115	assert.failed	permission	popn.c	43	3	the `ensures` of `create_stack` calls `stack_count(...)` without holding `stack(r)`	popn.c:36:this is the postcondition
+116	assert.failed	postcondition	popn.c	43	3	the postcondition of `create_stack` may not hold	popn.c:36:this is the postcondition
+118	assert.failed	missing-return	popn.c	44	1	control may reach the end of `create_stack` without returning a value
+120	assert.failed	leak	popn.c	44	1	`create_stack` may return while it still owns an allocation that its `ensures` does not hand back
+121	assert.failed	leak	popn.c	44	1	`create_stack` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+122	assert.failed	leak	popn.c	44	1	`create_stack` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+127	not.wellformed	internal	popn.c	46	6	internal check: well-formedness of the contract of `stack_push`
+128	not.wellformed	internal	popn.c	46	6	internal check: well-formedness of the contract of `stack_push`
+129	not.wellformed	internal	popn.c	47	5	internal check: well-formedness of the contract of `stack_push`
+130	not.wellformed	internal	popn.c	48	5	internal check: well-formedness of the contract of `stack_push`
+130	postcondition.violated	internal	popn.c	48	5	internal check: Silicon's own check of the postcondition of `stack_push`
+143	assert.failed	permission	popn.c	50	28	unfolds `stack(s)`, which this function does not hold
+144	unfold.failed	internal	popn.c	50	28	internal check: Viper's own unfold of `stack(s)`
+145	call.precondition	internal	popn.c	51	41	internal check: Silicon's own check of the precondition of `malloc`
+146	assert.failed	lifetime	popn.c	51	41	uses the pointer after the object it points to may have ended
+148	assert.failed	lifetime	popn.c	52	7	uses `n` after the object it points to may have ended
+150	call.precondition	internal	popn.c	52	25	internal check: Silicon's own check of the precondition of `abort`
+152	assert.failed	null-dereference	popn.c	53	11	dereferences `n`, which may be null
+153	assert.failed	null-dereference	popn.c	53	14	dereferences `s`, which may be null
+154	assert.failed	permission	popn.c	53	14	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+155	assert.failed	uninitialized	popn.c	53	14	`s->head` may be read here before it is given a value
+157	assert.failed	lifetime	popn.c	53	14	uses `s->head` after the object it points to may have ended
+159	assert.failed	permission	popn.c	53	11	writes `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+162	assert.failed	null-dereference	popn.c	54	12	dereferences `n`, which may be null
+164	assert.failed	permission	popn.c	54	12	writes `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+167	assert.failed	null-dereference	popn.c	55	11	dereferences `s`, which may be null
+168	assert.failed	lifetime	popn.c	55	13	uses `n` after the object it points to may have ended
+170	assert.failed	permission	popn.c	55	11	writes `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+173	assert.failed	internal	popn.c	56	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+174	assert.failed	permission	popn.c	56	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+175	assert.failed	permission	popn.c	56	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+176	assert.failed	internal	popn.c	56	26	the liveness cell of a block is at slot -2
+177	assert.failed	internal	popn.c	56	26	the lengths of a block
+178	assert.failed	permission	popn.c	56	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+179	assert.failed	uninitialized	popn.c	56	26	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+180	assert.failed	internal	popn.c	56	26	the range of the value under its flag
+181	assert.failed	permission	popn.c	56	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+182	assert.failed	uninitialized	popn.c	56	26	folds `nodes(n)`, which needs `n->value` to have a value; it may not have one here
+183	assert.failed	internal	popn.c	56	26	the range of the value under its flag
+184	assert.failed	permission	popn.c	56	26	folds `nodes(n)` without holding `nodes(n->next)`
+185	assert.failed	permission	popn.c	56	26	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+186	assert.failed	fold	popn.c	56	26	folds `nodes(n)` while `nodes_count(n->next) < 2147483647` may not hold	popn.c:20:this is a value clause of `nodes`
+187	fold.failed	internal	popn.c	56	26	internal check: Viper's own fold of `nodes(n)`
+188	assert.failed	permission	popn.c	57	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+189	assert.failed	internal	popn.c	57	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+190	assert.failed	permission	popn.c	57	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+191	assert.failed	permission	popn.c	57	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+192	assert.failed	internal	popn.c	57	26	the liveness cell of a block is at slot -2
+193	assert.failed	internal	popn.c	57	26	the lengths of a block
+194	assert.failed	permission	popn.c	57	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+195	assert.failed	uninitialized	popn.c	57	26	folds `stack(s)`, which needs `s->head` to have a value; it may not have one here
+196	assert.failed	internal	popn.c	57	26	the range of the value under its flag
+197	assert.failed	permission	popn.c	57	26	folds `stack(s)` without holding `nodes(s->head)`
+198	assert.failed	permission	popn.c	57	26	folds `stack(s)`, which needs `nodes(s->head)`, but this function does not hold the whole liveness cell of its allocation
+199	fold.failed	internal	popn.c	57	26	internal check: Viper's own fold of `stack(s)`
+200	assert.failed	permission	popn.c	58	1	promises `stack(s)` on return, but this function does not hold it	popn.c:48:this is the postcondition
+201	assert.failed	permission	popn.c	58	1	promises `stack(s)` on return, but the pointer may be null	popn.c:48:this is the postcondition
+202	assert.failed	permission	popn.c	58	1	promises `stack(s)` on return, but this function does not hold the whole liveness cell of its allocation	popn.c:48:this is the postcondition
+203	assert.failed	permission	popn.c	58	1	the `ensures` of `stack_push` calls `stack_count(s)` without holding `stack(s)`	popn.c:48:this is the postcondition
+204	assert.failed	postcondition	popn.c	58	1	the postcondition of `stack_push` may not hold	popn.c:48:this is the postcondition
+206	assert.failed	leak	popn.c	58	1	`stack_push` may return while it still owns an allocation that its `ensures` does not hand back
+207	assert.failed	leak	popn.c	58	1	`stack_push` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+208	assert.failed	leak	popn.c	58	1	`stack_push` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+213	not.wellformed	internal	popn.c	60	5	internal check: well-formedness of the contract of `stack_pop`
+214	not.wellformed	internal	popn.c	61	5	internal check: well-formedness of the contract of `stack_pop`
+215	not.wellformed	internal	popn.c	60	5	internal check: well-formedness of the contract of `stack_pop`
+215	postcondition.violated	internal	popn.c	60	5	internal check: Silicon's own check of the postcondition of `stack_pop`
+216	not.wellformed	internal	popn.c	62	5	internal check: well-formedness of the contract of `stack_pop`
+216	postcondition.violated	internal	popn.c	62	5	internal check: Silicon's own check of the postcondition of `stack_pop`
+226	assert.failed	permission	popn.c	64	28	unfolds `stack(s)`, which this function does not hold
+227	unfold.failed	internal	popn.c	64	28	internal check: Viper's own unfold of `stack(s)`
+228	assert.failed	null-dereference	popn.c	65	24	dereferences `s`, which may be null
+229	assert.failed	permission	popn.c	65	24	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+230	assert.failed	uninitialized	popn.c	65	24	`s->head` may be read here before it is given a value
+232	assert.failed	lifetime	popn.c	65	24	uses `s->head` after the object it points to may have ended
+234	assert.failed	permission	popn.c	66	31	unfolds `nodes(head)`, which this function does not hold
+235	unfold.failed	internal	popn.c	66	31	internal check: Viper's own unfold of `nodes(head)`
+236	assert.failed	null-dereference	popn.c	67	20	dereferences `head`, which may be null
+237	assert.failed	permission	popn.c	67	20	reads `head->value` without owning it: the object it points to may have ended, or `head` may be one past the end of its object
+238	assert.failed	uninitialized	popn.c	67	20	`head->value` may be read here before it is given a value
+240	assert.failed	null-dereference	popn.c	68	11	dereferences `s`, which may be null
+241	assert.failed	null-dereference	popn.c	68	17	dereferences `head`, which may be null
+242	assert.failed	permission	popn.c	68	17	reads `head->next` without owning it: the object it points to may have ended, or `head` may be one past the end of its object
+243	assert.failed	uninitialized	popn.c	68	17	`head->next` may be read here before it is given a value
+245	assert.failed	lifetime	popn.c	68	17	uses `head->next` after the object it points to may have ended
+247	assert.failed	permission	popn.c	68	11	writes `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+250	assert.failed	permission	popn.c	69	7	passes `head`, which may point outside the structures this function holds
+251	assert.failed	internal	popn.c	69	7	frees `head`, which may not point to an allocation
+252	assert.failed	invalid-free	popn.c	69	7	frees `head`, which may already be freed or may not be an allocation (a local, a global or a member)
+253	assert.failed	invalid-free	popn.c	69	7	frees `head`, which may not be the start of an allocation
+254	assert.failed	internal	popn.c	69	7	the liveness cell of a block is at slot -2
+255	assert.failed	invalid-free	popn.c	69	7	frees `head` while a pointer to it may still be in use elsewhere
+256	assert.failed	internal	popn.c	69	7	the lengths of a block
+257	assert.failed	invalid-free	popn.c	69	7	frees `head` without owning all of it: `head->next` is not owned here
+258	assert.failed	internal	popn.c	69	7	the range of the value under its flag
+259	assert.failed	invalid-free	popn.c	69	7	frees `head` without owning all of it: `head->value` is not owned here
+260	assert.failed	internal	popn.c	69	7	the range of the value under its flag
+261	call.precondition	internal	popn.c	69	7	internal check: Silicon's own check of the precondition of `free`
+262	assert.failed	permission	popn.c	70	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+263	assert.failed	internal	popn.c	70	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+264	assert.failed	permission	popn.c	70	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+265	assert.failed	permission	popn.c	70	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+266	assert.failed	internal	popn.c	70	26	the liveness cell of a block is at slot -2
+267	assert.failed	internal	popn.c	70	26	the lengths of a block
+268	assert.failed	permission	popn.c	70	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+269	assert.failed	uninitialized	popn.c	70	26	folds `stack(s)`, which needs `s->head` to have a value; it may not have one here
+270	assert.failed	internal	popn.c	70	26	the range of the value under its flag
+271	assert.failed	permission	popn.c	70	26	folds `stack(s)` without holding `nodes(s->head)`
+272	assert.failed	permission	popn.c	70	26	folds `stack(s)`, which needs `nodes(s->head)`, but this function does not hold the whole liveness cell of its allocation
+273	fold.failed	internal	popn.c	70	26	internal check: Viper's own fold of `stack(s)`
+275	assert.failed	permission	popn.c	71	3	promises `stack(s)` on return, but this function does not hold it	popn.c:62:this is the postcondition
+276	assert.failed	permission	popn.c	71	3	promises `stack(s)` on return, but the pointer may be null	popn.c:62:this is the postcondition
+277	assert.failed	permission	popn.c	71	3	promises `stack(s)` on return, but this function does not hold the whole liveness cell of its allocation	popn.c:62:this is the postcondition
+278	assert.failed	permission	popn.c	71	3	the `ensures` of `stack_pop` calls `stack_count(s)` without holding `stack(s)`	popn.c:62:this is the postcondition
+279	assert.failed	postcondition	popn.c	71	3	the postcondition of `stack_pop` may not hold	popn.c:62:this is the postcondition
+281	assert.failed	missing-return	popn.c	72	1	control may reach the end of `stack_pop` without returning a value
+283	assert.failed	leak	popn.c	72	1	`stack_pop` may return while it still owns an allocation that its `ensures` does not hand back
+284	assert.failed	leak	popn.c	72	1	`stack_pop` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+285	assert.failed	leak	popn.c	72	1	`stack_pop` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+290	not.wellformed	internal	popn.c	74	6	internal check: well-formedness of the contract of `stack_popn`
+291	not.wellformed	internal	popn.c	74	6	internal check: well-formedness of the contract of `stack_popn`
+292	not.wellformed	internal	popn.c	75	5	internal check: well-formedness of the contract of `stack_popn`
+293	not.wellformed	internal	popn.c	76	5	internal check: well-formedness of the contract of `stack_popn`
+293	postcondition.violated	internal	popn.c	76	5	internal check: Silicon's own check of the postcondition of `stack_popn`
+303	assert.failed	permission	popn.c	79	27	this loop's invariant needs `stack(s)`, which the function does not hold when the loop begins
+304	assert.failed	permission	popn.c	79	27	this loop's invariant needs `stack(s)`, but the pointer may be null when the loop begins
+305	assert.failed	permission	popn.c	79	27	this loop's invariant needs `stack(s)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+306	assert.failed	permission	popn.c	79	65	this loop invariant calls `stack_count(s)` without holding `stack(s)`
+308	invariant.not.established	internal	popn.c	81	3	internal check: automatic range invariant of `i`
+308	invariant.not.preserved	internal	popn.c	81	3	internal check: automatic range invariant of `i`
+309	invariant.not.established	internal	popn.c	79	27	internal check: the unit of `stack(s)` in this loop invariant
+309	invariant.not.preserved	internal	popn.c	79	27	internal check: the unit of `stack(s)` in this loop invariant
+310	invariant.not.established	overflow	popn.c	79	107	signed `int` subtraction may overflow
+310	invariant.not.preserved	overflow	popn.c	79	107	signed `int` subtraction may overflow
+311	invariant.not.established	invariant-entry	popn.c	79	3	this loop invariant may not hold on entry
+311	invariant.not.preserved	invariant-preserved	popn.c	79	3	this loop invariant may not be preserved by an iteration
+312	invariant.not.established	overflow	popn.c	80	24	signed `int` subtraction may overflow
+312	invariant.not.preserved	overflow	popn.c	80	24	signed `int` subtraction may overflow
+313	termination.failed	termination	popn.c	80	3	the measure of this loop may not decrease, or may not be bounded below by zero
+315	assert.failed	permission	popn.c	82	14	passes `s`, which may point outside the structures this function holds
+316	assert.failed	permission	popn.c	82	14	calls `stack_pop`, which needs `stack(s)`, which this function does not hold
+317	assert.failed	permission	popn.c	82	14	calls `stack_pop`, which needs `stack(s)`, but the pointer may be null
+318	assert.failed	permission	popn.c	82	14	calls `stack_pop`, which needs `stack(s)`, but this function does not hold the whole liveness cell of its allocation
+319	assert.failed	lifetime	popn.c	82	15	uses `s` after the object it points to may have ended
+320	assert.failed	permission	popn.c	82	14	the `requires` of `stack_pop` calls `stack_count(s)` without holding `stack(s)`	popn.c:61:this is the requirement of `stack_pop`
+321	assert.failed	precondition	popn.c	82	14	the precondition of `stack_pop` may not hold	popn.c:61:this is the requirement of `stack_pop`
+322	call.precondition	internal	popn.c	82	14	internal check: Silicon's own check of the precondition of `stack_pop`
+323	assert.failed	overflow	popn.c	83	6	signed `int` addition may overflow
+325	assert.failed	permission	popn.c	79	27	this loop's invariant needs `stack(s)`, which the function does not hold when an iteration ends
+326	assert.failed	permission	popn.c	79	27	this loop's invariant needs `stack(s)`, but the pointer may be null when an iteration ends
+327	assert.failed	permission	popn.c	79	27	this loop's invariant needs `stack(s)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends
+328	assert.failed	permission	popn.c	79	65	this loop invariant calls `stack_count(s)` without holding `stack(s)`
+329	assert.failed	leak	popn.c	84	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+330	assert.failed	leak	popn.c	84	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+331	assert.failed	leak	popn.c	84	3	an iteration of this loop may end while it still holds a `stack`, which owns an allocation that the loop does not carry to the next iteration
+333	assert.failed	permission	popn.c	85	1	promises `stack(s)` on return, but this function does not hold it	popn.c:76:this is the postcondition
+334	assert.failed	permission	popn.c	85	1	promises `stack(s)` on return, but the pointer may be null	popn.c:76:this is the postcondition
+335	assert.failed	permission	popn.c	85	1	promises `stack(s)` on return, but this function does not hold the whole liveness cell of its allocation	popn.c:76:this is the postcondition
+336	assert.failed	permission	popn.c	85	1	the `ensures` of `stack_popn` calls `stack_count(s)` without holding `stack(s)`	popn.c:76:this is the postcondition
+337	assert.failed	postcondition	popn.c	85	1	the postcondition of `stack_popn` may not hold	popn.c:76:this is the postcondition
+339	assert.failed	leak	popn.c	85	1	`stack_popn` may return while it still owns an allocation that its `ensures` does not hand back
+340	assert.failed	leak	popn.c	85	1	`stack_popn` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+341	assert.failed	leak	popn.c	85	1	`stack_popn` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+346	not.wellformed	internal	popn.c	87	6	internal check: well-formedness of the contract of `stack_dispose`
+347	not.wellformed	internal	popn.c	88	5	internal check: well-formedness of the contract of `stack_dispose`
+356	assert.failed	permission	popn.c	90	28	unfolds `stack(s)`, which this function does not hold
+357	unfold.failed	internal	popn.c	90	28	internal check: Viper's own unfold of `stack(s)`
+358	assert.failed	null-dereference	popn.c	91	21	dereferences `s`, which may be null
+359	assert.failed	permission	popn.c	91	21	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+360	assert.failed	uninitialized	popn.c	91	21	`s->head` may be read here before it is given a value
+362	assert.failed	lifetime	popn.c	91	21	uses `s->head` after the object it points to may have ended
+364	assert.failed	permission	popn.c	92	27	this loop's invariant needs `nodes(n)`, which the function does not hold when the loop begins
+365	assert.failed	permission	popn.c	92	27	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+366	assert.failed	permission	popn.c	93	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+368	invariant.not.established	internal	popn.c	94	3	internal check: the loop keeps `n` well-formed
+368	invariant.not.preserved	internal	popn.c	94	3	internal check: the loop keeps `n` well-formed
+369	invariant.not.established	internal	popn.c	92	27	internal check: the unit of `nodes(n)` in this loop invariant
+369	invariant.not.preserved	internal	popn.c	92	27	internal check: the unit of `nodes(n)` in this loop invariant
+370	termination.failed	termination	popn.c	93	3	the measure of this loop may not decrease, or may not be bounded below by zero
+372	assert.failed	lifetime	popn.c	94	10	uses `n` after the object it points to may have ended
+376	assert.failed	permission	popn.c	95	30	unfolds `nodes(n)`, which this function does not hold
+377	unfold.failed	internal	popn.c	95	30	internal check: Viper's own unfold of `nodes(n)`
+378	assert.failed	null-dereference	popn.c	96	26	dereferences `n`, which may be null
+379	assert.failed	permission	popn.c	96	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+380	assert.failed	uninitialized	popn.c	96	26	`n->next` may be read here before it is given a value
+382	assert.failed	lifetime	popn.c	96	26	uses `n->next` after the object it points to may have ended
+384	assert.failed	permission	popn.c	97	9	passes `n`, which may point outside the structures this function holds
+385	assert.failed	internal	popn.c	97	9	frees `n`, which may not point to an allocation
+386	assert.failed	invalid-free	popn.c	97	9	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+387	assert.failed	invalid-free	popn.c	97	9	frees `n`, which may not be the start of an allocation
+388	assert.failed	internal	popn.c	97	9	the liveness cell of a block is at slot -2
+389	assert.failed	invalid-free	popn.c	97	9	frees `n` while a pointer to it may still be in use elsewhere
+390	assert.failed	internal	popn.c	97	9	the lengths of a block
+391	assert.failed	invalid-free	popn.c	97	9	frees `n` without owning all of it: `n->next` is not owned here
+392	assert.failed	internal	popn.c	97	9	the range of the value under its flag
+393	assert.failed	invalid-free	popn.c	97	9	frees `n` without owning all of it: `n->value` is not owned here
+394	assert.failed	internal	popn.c	97	9	the range of the value under its flag
+395	call.precondition	internal	popn.c	97	9	internal check: Silicon's own check of the precondition of `free`
+396	assert.failed	lifetime	popn.c	98	9	uses `next` after the object it points to may have ended
+398	assert.failed	permission	popn.c	92	27	this loop's invariant needs `nodes(n)`, which the function does not hold when an iteration ends
+399	assert.failed	permission	popn.c	92	27	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends
+400	assert.failed	permission	popn.c	93	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+401	assert.failed	leak	popn.c	99	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+402	assert.failed	leak	popn.c	99	3	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+403	assert.failed	leak	popn.c	99	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+404	assert.failed	leak	popn.c	99	3	an iteration of this loop may end while it still holds a `stack`, which owns an allocation that the loop does not carry to the next iteration
+407	assert.failed	permission	popn.c	100	28	unfolds `nodes(n)`, which this function does not hold
+408	unfold.failed	internal	popn.c	100	28	internal check: Viper's own unfold of `nodes(n)`
+409	assert.failed	permission	popn.c	101	7	passes `s`, which may point outside the structures this function holds
+410	assert.failed	internal	popn.c	101	7	frees `s`, which may not point to an allocation
+411	assert.failed	invalid-free	popn.c	101	7	frees `s`, which may already be freed or may not be an allocation (a local, a global or a member)
+412	assert.failed	invalid-free	popn.c	101	7	frees `s`, which may not be the start of an allocation
+413	assert.failed	internal	popn.c	101	7	the liveness cell of a block is at slot -2
+414	assert.failed	invalid-free	popn.c	101	7	frees `s` while a pointer to it may still be in use elsewhere
+415	assert.failed	internal	popn.c	101	7	the lengths of a block
+416	assert.failed	invalid-free	popn.c	101	7	frees `s` without owning all of it: `s->head` is not owned here
+417	assert.failed	internal	popn.c	101	7	the range of the value under its flag
+418	call.precondition	internal	popn.c	101	7	internal check: Silicon's own check of the precondition of `free`
+420	assert.failed	leak	popn.c	102	1	`stack_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+421	assert.failed	leak	popn.c	102	1	`stack_dispose` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+422	assert.failed	leak	popn.c	102	1	`stack_dispose` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+427	not.wellformed	internal	popn.c	106	5	internal check: well-formedness of the contract of `main`
+427	postcondition.violated	internal	popn.c	106	5	internal check: Silicon's own check of the postcondition of `main`
+434	call.precondition	internal	popn.c	108	33	internal check: Silicon's own check of the precondition of `create_stack`
+435	assert.failed	lifetime	popn.c	108	33	uses the pointer after the object it points to may have ended
+437	assert.failed	permission	popn.c	109	13	passes `s`, which may point outside the structures this function holds
+438	assert.failed	permission	popn.c	109	13	calls `stack_push`, which needs `stack(s)`, which this function does not hold
+439	assert.failed	permission	popn.c	109	13	calls `stack_push`, which needs `stack(s)`, but the pointer may be null
+440	assert.failed	permission	popn.c	109	13	calls `stack_push`, which needs `stack(s)`, but this function does not hold the whole liveness cell of its allocation
+441	assert.failed	lifetime	popn.c	109	14	uses `s` after the object it points to may have ended
+442	assert.failed	permission	popn.c	109	13	the `requires` of `stack_push` calls `stack_count(s)` without holding `stack(s)`	popn.c:47:this is the requirement of `stack_push`
+443	assert.failed	precondition	popn.c	109	13	the precondition of `stack_push` may not hold	popn.c:47:this is the requirement of `stack_push`
+444	call.precondition	internal	popn.c	109	13	internal check: Silicon's own check of the precondition of `stack_push`
+445	assert.failed	permission	popn.c	110	13	passes `s`, which may point outside the structures this function holds
+446	assert.failed	permission	popn.c	110	13	calls `stack_push`, which needs `stack(s)`, which this function does not hold
+447	assert.failed	permission	popn.c	110	13	calls `stack_push`, which needs `stack(s)`, but the pointer may be null
+448	assert.failed	permission	popn.c	110	13	calls `stack_push`, which needs `stack(s)`, but this function does not hold the whole liveness cell of its allocation
+449	assert.failed	lifetime	popn.c	110	14	uses `s` after the object it points to may have ended
+450	assert.failed	permission	popn.c	110	13	the `requires` of `stack_push` calls `stack_count(s)` without holding `stack(s)`	popn.c:47:this is the requirement of `stack_push`
+451	assert.failed	precondition	popn.c	110	13	the precondition of `stack_push` may not hold	popn.c:47:this is the requirement of `stack_push`
+452	call.precondition	internal	popn.c	110	13	internal check: Silicon's own check of the precondition of `stack_push`
+453	assert.failed	permission	popn.c	111	12	passes `s`, which may point outside the structures this function holds
+454	assert.failed	permission	popn.c	111	12	calls `stack_pop`, which needs `stack(s)`, which this function does not hold
+455	assert.failed	permission	popn.c	111	12	calls `stack_pop`, which needs `stack(s)`, but the pointer may be null
+456	assert.failed	permission	popn.c	111	12	calls `stack_pop`, which needs `stack(s)`, but this function does not hold the whole liveness cell of its allocation
+457	assert.failed	lifetime	popn.c	111	13	uses `s` after the object it points to may have ended
+458	assert.failed	permission	popn.c	111	12	the `requires` of `stack_pop` calls `stack_count(s)` without holding `stack(s)`	popn.c:61:this is the requirement of `stack_pop`
+459	assert.failed	precondition	popn.c	111	12	the precondition of `stack_pop` may not hold	popn.c:61:this is the requirement of `stack_pop`
+460	call.precondition	internal	popn.c	111	12	internal check: Silicon's own check of the precondition of `stack_pop`
+461	assert.failed	permission	popn.c	112	12	passes `s`, which may point outside the structures this function holds
+462	assert.failed	permission	popn.c	112	12	calls `stack_pop`, which needs `stack(s)`, which this function does not hold
+463	assert.failed	permission	popn.c	112	12	calls `stack_pop`, which needs `stack(s)`, but the pointer may be null
+464	assert.failed	permission	popn.c	112	12	calls `stack_pop`, which needs `stack(s)`, but this function does not hold the whole liveness cell of its allocation
+465	assert.failed	lifetime	popn.c	112	13	uses `s` after the object it points to may have ended
+466	assert.failed	permission	popn.c	112	12	the `requires` of `stack_pop` calls `stack_count(s)` without holding `stack(s)`	popn.c:61:this is the requirement of `stack_pop`
+467	assert.failed	precondition	popn.c	112	12	the precondition of `stack_pop` may not hold	popn.c:61:this is the requirement of `stack_pop`
+468	call.precondition	internal	popn.c	112	12	internal check: Silicon's own check of the precondition of `stack_pop`
+469	assert.failed	permission	popn.c	113	16	passes `s`, which may point outside the structures this function holds
+470	assert.failed	permission	popn.c	113	16	calls `stack_dispose`, which needs `stack(s)`, which this function does not hold
+471	assert.failed	permission	popn.c	113	16	calls `stack_dispose`, which needs `stack(s)`, but the pointer may be null
+472	assert.failed	permission	popn.c	113	16	calls `stack_dispose`, which needs `stack(s)`, but this function does not hold the whole liveness cell of its allocation
+473	assert.failed	lifetime	popn.c	113	17	uses `s` after the object it points to may have ended
+474	call.precondition	internal	popn.c	113	16	internal check: Silicon's own check of the precondition of `stack_dispose`
+477	assert.failed	missing-return	popn.c	115	1	control may reach the end of `main` without returning a value
+479	assert.failed	leak	popn.c	115	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+480	assert.failed	leak	popn.c	115	1	`main` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+481	assert.failed	leak	popn.c	115	1	`main` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+486	not.wellformed	internal	popn.c	117	6	internal check: well-formedness of the contract of `stack_is_empty`
+487	not.wellformed	internal	popn.c	118	5	internal check: well-formedness of the contract of `stack_is_empty`
+488	not.wellformed	internal	popn.c	119	5	internal check: well-formedness of the contract of `stack_is_empty`
+488	postcondition.violated	internal	popn.c	119	5	internal check: Silicon's own check of the postcondition of `stack_is_empty`
+497	assert.failed	permission	popn.c	121	28	unfolds `stack(s)`, which this function does not hold
+498	unfold.failed	internal	popn.c	121	28	internal check: Viper's own unfold of `stack(s)`
+499	assert.failed	null-dereference	popn.c	122	24	dereferences `s`, which may be null
+500	assert.failed	permission	popn.c	122	24	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+501	assert.failed	uninitialized	popn.c	122	24	`s->head` may be read here before it is given a value
+503	assert.failed	lifetime	popn.c	122	24	uses `s->head` after the object it points to may have ended
+505	assert.failed	lifetime	popn.c	123	9	uses `head` after the object it points to may have ended
+506	assert.failed	permission	popn.c	124	31	unfolds `nodes(head)`, which this function does not hold
+507	unfold.failed	internal	popn.c	124	31	internal check: Viper's own unfold of `nodes(head)`
+508	assert.failed	null-dereference	popn.c	125	18	dereferences `s`, which may be null
+509	assert.failed	permission	popn.c	125	18	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+510	assert.failed	uninitialized	popn.c	125	18	`s->head` may be read here before it is given a value
+512	assert.failed	lifetime	popn.c	125	18	uses `s->head` after the object it points to may have ended
+514	assert.failed	internal	popn.c	126	29	folds `nodes(head)`, which needs to own the whole allocation `head` points to, without owning it
+515	assert.failed	permission	popn.c	126	29	folds `nodes(head)`, which needs to own the whole allocation `head` points to, without owning it
+516	assert.failed	permission	popn.c	126	29	folds `nodes(head)`, which needs to own the whole allocation `head` points to, without owning it
+517	assert.failed	internal	popn.c	126	29	the liveness cell of a block is at slot -2
+518	assert.failed	internal	popn.c	126	29	the lengths of a block
+519	assert.failed	permission	popn.c	126	29	folds `nodes(head)`, which needs to own the whole allocation `head` points to, without owning it
+520	assert.failed	uninitialized	popn.c	126	29	folds `nodes(head)`, which needs `head->next` to have a value; it may not have one here
+521	assert.failed	internal	popn.c	126	29	the range of the value under its flag
+522	assert.failed	permission	popn.c	126	29	folds `nodes(head)`, which needs to own the whole allocation `head` points to, without owning it
+523	assert.failed	uninitialized	popn.c	126	29	folds `nodes(head)`, which needs `head->value` to have a value; it may not have one here
+524	assert.failed	internal	popn.c	126	29	the range of the value under its flag
+525	assert.failed	permission	popn.c	126	29	folds `nodes(head)` without holding `nodes(head->next)`
+526	assert.failed	permission	popn.c	126	29	folds `nodes(head)`, which needs `nodes(head->next)`, but this function does not hold the whole liveness cell of its allocation
+527	assert.failed	fold	popn.c	126	29	folds `nodes(head)` while `nodes_count(head->next) < 2147483647` may not hold	popn.c:20:this is a value clause of `nodes`
+528	fold.failed	internal	popn.c	126	29	internal check: Viper's own fold of `nodes(head)`
+529	assert.failed	permission	popn.c	127	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+530	assert.failed	internal	popn.c	127	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+531	assert.failed	permission	popn.c	127	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+532	assert.failed	permission	popn.c	127	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+533	assert.failed	internal	popn.c	127	26	the liveness cell of a block is at slot -2
+534	assert.failed	internal	popn.c	127	26	the lengths of a block
+535	assert.failed	permission	popn.c	127	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+536	assert.failed	uninitialized	popn.c	127	26	folds `stack(s)`, which needs `s->head` to have a value; it may not have one here
+537	assert.failed	internal	popn.c	127	26	the range of the value under its flag
+538	assert.failed	permission	popn.c	127	26	folds `stack(s)` without holding `nodes(s->head)`
+539	assert.failed	permission	popn.c	127	26	folds `stack(s)`, which needs `nodes(s->head)`, but this function does not hold the whole liveness cell of its allocation
+540	fold.failed	internal	popn.c	127	26	internal check: Viper's own fold of `stack(s)`
+542	assert.failed	permission	popn.c	128	3	promises `stack(s)` on return, but this function does not hold it	popn.c:119:this is the postcondition
+543	assert.failed	permission	popn.c	128	3	promises `stack(s)` on return, but the pointer may be null	popn.c:119:this is the postcondition
+544	assert.failed	permission	popn.c	128	3	promises `stack(s)` on return, but this function does not hold the whole liveness cell of its allocation	popn.c:119:this is the postcondition
+545	assert.failed	permission	popn.c	128	3	the `ensures` of `stack_is_empty` calls `stack_count(s)` without holding `stack(s)`	popn.c:119:this is the postcondition
+546	assert.failed	permission	popn.c	128	3	the `ensures` of `stack_is_empty` calls `stack_count(s)` without holding `stack(s)`	popn.c:119:this is the postcondition
+547	assert.failed	postcondition	popn.c	128	3	the postcondition of `stack_is_empty` may not hold	popn.c:119:this is the postcondition
+549	assert.failed	missing-return	popn.c	129	1	control may reach the end of `stack_is_empty` without returning a value
+551	assert.failed	leak	popn.c	129	1	`stack_is_empty` may return while it still owns an allocation that its `ensures` does not hand back
+552	assert.failed	leak	popn.c	129	1	`stack_is_empty` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+553	assert.failed	leak	popn.c	129	1	`stack_is_empty` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+558	not.wellformed	internal	popn.c	131	11	internal check: well-formedness of the contract of `nodes_get_sum`
+559	not.wellformed	internal	popn.c	132	5	internal check: well-formedness of the contract of `nodes_get_sum`
+560	not.wellformed	internal	popn.c	131	11	internal check: well-formedness of the contract of `nodes_get_sum`
+560	postcondition.violated	internal	popn.c	131	11	internal check: Silicon's own check of the postcondition of `nodes_get_sum`
+561	not.wellformed	internal	popn.c	133	5	internal check: well-formedness of the contract of `nodes_get_sum`
+561	postcondition.violated	internal	popn.c	133	5	internal check: Silicon's own check of the postcondition of `nodes_get_sum`
+562	termination.failed	termination	popn.c	135	5	the measure of `nodes_get_sum` may not decrease at a recursive call, or may not be bounded below by zero
+571	assert.failed	permission	popn.c	138	28	unfolds `nodes(n)`, which this function does not hold
+572	unfold.failed	internal	popn.c	138	28	internal check: Viper's own unfold of `nodes(n)`
+573	assert.failed	lifetime	popn.c	139	7	uses `n` after the object it points to may have ended
+575	assert.failed	null-dereference	popn.c	140	26	dereferences `n`, which may be null
+576	assert.failed	permission	popn.c	140	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+577	assert.failed	uninitialized	popn.c	140	26	`n->next` may be read here before it is given a value
+579	assert.failed	lifetime	popn.c	140	26	uses `n->next` after the object it points to may have ended
+581	assert.failed	permission	popn.c	141	27	passes `next`, which may point outside the structures this function holds
+582	assert.failed	permission	popn.c	141	27	calls `nodes_get_sum`, which needs `nodes(next)`, which this function does not hold
+583	assert.failed	permission	popn.c	141	27	calls `nodes_get_sum`, which needs `nodes(next)`, but this function does not hold the whole liveness cell of its allocation
+584	assert.failed	lifetime	popn.c	141	28	uses `next` after the object it points to may have ended
+585	call.precondition	internal	popn.c	141	27	internal check: Silicon's own check of the precondition of `nodes_get_sum`
+585	termination.failed	termination	popn.c	141	27	the recursion through this call to `nodes_get_sum` may not terminate: its measure may not decrease, or may not be bounded below by zero	popn.c:135:this is the measure of `nodes_get_sum`
+587	assert.failed	null-dereference	popn.c	142	16	dereferences `n`, which may be null
+588	assert.failed	permission	popn.c	142	16	reads `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+589	assert.failed	uninitialized	popn.c	142	16	`n->value` may be read here before it is given a value
+590	assert.failed	overflow	popn.c	142	12	signed `long long` addition may overflow
+593	assert.failed	internal	popn.c	144	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+594	assert.failed	permission	popn.c	144	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+595	assert.failed	permission	popn.c	144	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+596	assert.failed	internal	popn.c	144	26	the liveness cell of a block is at slot -2
+597	assert.failed	internal	popn.c	144	26	the lengths of a block
+598	assert.failed	permission	popn.c	144	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+599	assert.failed	uninitialized	popn.c	144	26	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+600	assert.failed	internal	popn.c	144	26	the range of the value under its flag
+601	assert.failed	permission	popn.c	144	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+602	assert.failed	uninitialized	popn.c	144	26	folds `nodes(n)`, which needs `n->value` to have a value; it may not have one here
+603	assert.failed	internal	popn.c	144	26	the range of the value under its flag
+604	assert.failed	permission	popn.c	144	26	folds `nodes(n)` without holding `nodes(n->next)`
+605	assert.failed	permission	popn.c	144	26	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+606	assert.failed	fold	popn.c	144	26	folds `nodes(n)` while `nodes_count(n->next) < 2147483647` may not hold	popn.c:20:this is a value clause of `nodes`
+607	fold.failed	internal	popn.c	144	26	internal check: Viper's own fold of `nodes(n)`
+609	assert.failed	permission	popn.c	145	3	promises `nodes(n)` on return, but this function does not hold it	popn.c:133:this is the postcondition
+610	assert.failed	permission	popn.c	145	3	promises `nodes(n)` on return, but this function does not hold the whole liveness cell of its allocation	popn.c:133:this is the postcondition
+611	assert.failed	permission	popn.c	145	3	the `ensures` of `nodes_get_sum` calls `nodes_count(n)` without holding `nodes(n)`	popn.c:133:this is the postcondition
+612	assert.failed	permission	popn.c	145	3	the `ensures` of `nodes_get_sum` calls `nodes_count(n)` without holding `nodes(n)`	popn.c:133:this is the postcondition
+613	assert.failed	permission	popn.c	145	3	the `ensures` of `nodes_get_sum` calls `nodes_count(n)` without holding `nodes(n)`	popn.c:133:this is the postcondition
+614	assert.failed	postcondition	popn.c	145	3	the postcondition of `nodes_get_sum` may not hold	popn.c:133:this is the postcondition
+616	assert.failed	missing-return	popn.c	146	1	control may reach the end of `nodes_get_sum` without returning a value
+618	assert.failed	leak	popn.c	146	1	`nodes_get_sum` may return while it still owns an allocation that its `ensures` does not hand back
+619	assert.failed	leak	popn.c	146	1	`nodes_get_sum` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+620	assert.failed	leak	popn.c	146	1	`nodes_get_sum` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+621	assert.failed	leak	popn.c	146	1	`nodes_get_sum` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+626	not.wellformed	internal	popn.c	148	11	internal check: well-formedness of the contract of `stack_get_sum`
+627	not.wellformed	internal	popn.c	149	5	internal check: well-formedness of the contract of `stack_get_sum`
+628	not.wellformed	internal	popn.c	148	11	internal check: well-formedness of the contract of `stack_get_sum`
+628	postcondition.violated	internal	popn.c	148	11	internal check: Silicon's own check of the postcondition of `stack_get_sum`
+629	not.wellformed	internal	popn.c	150	5	internal check: well-formedness of the contract of `stack_get_sum`
+629	postcondition.violated	internal	popn.c	150	5	internal check: Silicon's own check of the postcondition of `stack_get_sum`
+638	assert.failed	permission	popn.c	152	28	unfolds `stack(s)`, which this function does not hold
+639	unfold.failed	internal	popn.c	152	28	internal check: Viper's own unfold of `stack(s)`
+640	assert.failed	null-dereference	popn.c	153	24	dereferences `s`, which may be null
+641	assert.failed	permission	popn.c	153	24	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+642	assert.failed	uninitialized	popn.c	153	24	`s->head` may be read here before it is given a value
+644	assert.failed	lifetime	popn.c	153	24	uses `s->head` after the object it points to may have ended
+646	assert.failed	permission	popn.c	154	35	passes `head`, which may point outside the structures this function holds
+647	assert.failed	permission	popn.c	154	35	calls `nodes_get_sum`, which needs `nodes(head)`, which this function does not hold
+648	assert.failed	permission	popn.c	154	35	calls `nodes_get_sum`, which needs `nodes(head)`, but this function does not hold the whole liveness cell of its allocation
+649	assert.failed	lifetime	popn.c	154	36	uses `head` after the object it points to may have ended
+650	call.precondition	internal	popn.c	154	35	internal check: Silicon's own check of the precondition of `nodes_get_sum`
+650	termination.failed	termination	popn.c	154	35	the recursion through this call to `nodes_get_sum` may not terminate: its measure may not decrease, or may not be bounded below by zero	popn.c:135:this is the measure of `nodes_get_sum`
+652	assert.failed	permission	popn.c	155	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+653	assert.failed	internal	popn.c	155	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+654	assert.failed	permission	popn.c	155	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+655	assert.failed	permission	popn.c	155	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+656	assert.failed	internal	popn.c	155	26	the liveness cell of a block is at slot -2
+657	assert.failed	internal	popn.c	155	26	the lengths of a block
+658	assert.failed	permission	popn.c	155	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+659	assert.failed	uninitialized	popn.c	155	26	folds `stack(s)`, which needs `s->head` to have a value; it may not have one here
+660	assert.failed	internal	popn.c	155	26	the range of the value under its flag
+661	assert.failed	permission	popn.c	155	26	folds `stack(s)` without holding `nodes(s->head)`
+662	assert.failed	permission	popn.c	155	26	folds `stack(s)`, which needs `nodes(s->head)`, but this function does not hold the whole liveness cell of its allocation
+663	fold.failed	internal	popn.c	155	26	internal check: Viper's own fold of `stack(s)`
+665	assert.failed	permission	popn.c	156	3	promises `stack(s)` on return, but this function does not hold it	popn.c:150:this is the postcondition
+666	assert.failed	permission	popn.c	156	3	promises `stack(s)` on return, but the pointer may be null	popn.c:150:this is the postcondition
+667	assert.failed	permission	popn.c	156	3	promises `stack(s)` on return, but this function does not hold the whole liveness cell of its allocation	popn.c:150:this is the postcondition
+668	assert.failed	permission	popn.c	156	3	the `ensures` of `stack_get_sum` calls `stack_count(s)` without holding `stack(s)`	popn.c:150:this is the postcondition
+669	assert.failed	postcondition	popn.c	156	3	the postcondition of `stack_get_sum` may not hold	popn.c:150:this is the postcondition
+671	assert.failed	missing-return	popn.c	157	1	control may reach the end of `stack_get_sum` without returning a value
+673	assert.failed	leak	popn.c	157	1	`stack_get_sum` may return while it still owns an allocation that its `ensures` does not hand back
+674	assert.failed	leak	popn.c	157	1	`stack_get_sum` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+675	assert.failed	leak	popn.c	157	1	`stack_get_sum` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+681	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+681	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+682	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+682	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+688	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+688	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+694	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+694	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+695	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+695	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+701	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+702	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+708	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+709	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+719	not.wellformed	internal	popn.c	10	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+720	not.wellformed	internal	popn.c	10	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+721	not.wellformed	internal	popn.c	10	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+722	not.wellformed	internal	popn.c	10	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+723	not.wellformed	internal	popn.c	10	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+724	not.wellformed	internal	popn.c	10	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+727	assert.failed	null-dereference	popn.c	15	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+728	assert.failed	overflow	popn.c	15	57	signed `int` addition may overflow
+738	not.wellformed	internal	popn.c	28	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+739	not.wellformed	internal	popn.c	28	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+740	not.wellformed	internal	popn.c	28	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+741	not.wellformed	internal	popn.c	28	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+742	not.wellformed	internal	popn.c	28	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+755	not.wellformed	internal	popn.c	35	15	internal check: well-formedness of the contract of `create_stack (well-formedness)`
+756	not.wellformed	internal	popn.c	35	15	internal check: well-formedness of the contract of `create_stack (well-formedness)`
+759	assert.failed	permission	popn.c	36	48	the contract of `create_stack` calls `stack_count(...)` without holding `stack(r)`
+770	not.wellformed	internal	popn.c	46	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+771	not.wellformed	internal	popn.c	46	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+772	not.wellformed	internal	popn.c	46	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+773	not.wellformed	internal	popn.c	46	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+776	assert.failed	permission	popn.c	47	46	the contract of `stack_push` calls `stack_count(s)` without holding `stack(s)`
+777	assert.failed	permission	popn.c	48	45	the contract of `stack_push` calls `stack_count(s)` without holding `stack(s)`
+778	assert.failed	permission	popn.c	48	82	the contract of `stack_push` calls `stack_count(s)` without holding `stack(s)`
+779	assert.failed	overflow	popn.c	48	87	signed `int` addition may overflow
+790	not.wellformed	internal	popn.c	60	5	internal check: well-formedness of the contract of `stack_pop (well-formedness)`
+791	not.wellformed	internal	popn.c	60	5	internal check: well-formedness of the contract of `stack_pop (well-formedness)`
+792	not.wellformed	internal	popn.c	60	5	internal check: well-formedness of the contract of `stack_pop (well-formedness)`
+793	not.wellformed	internal	popn.c	60	5	internal check: well-formedness of the contract of `stack_pop (well-formedness)`
+796	assert.failed	permission	popn.c	61	50	the contract of `stack_pop` calls `stack_count(s)` without holding `stack(s)`
+797	assert.failed	permission	popn.c	62	48	the contract of `stack_pop` calls `stack_count(s)` without holding `stack(s)`
+798	assert.failed	permission	popn.c	62	85	the contract of `stack_pop` calls `stack_count(s)` without holding `stack(s)`
+799	assert.failed	overflow	popn.c	62	90	signed `int` subtraction may overflow
+810	not.wellformed	internal	popn.c	74	6	internal check: well-formedness of the contract of `stack_popn (well-formedness)`
+811	not.wellformed	internal	popn.c	74	6	internal check: well-formedness of the contract of `stack_popn (well-formedness)`
+812	not.wellformed	internal	popn.c	74	6	internal check: well-formedness of the contract of `stack_popn (well-formedness)`
+813	not.wellformed	internal	popn.c	74	6	internal check: well-formedness of the contract of `stack_popn (well-formedness)`
+816	assert.failed	permission	popn.c	75	61	the contract of `stack_popn` calls `stack_count(s)` without holding `stack(s)`
+817	assert.failed	permission	popn.c	76	45	the contract of `stack_popn` calls `stack_count(s)` without holding `stack(s)`
+818	assert.failed	permission	popn.c	76	82	the contract of `stack_popn` calls `stack_count(s)` without holding `stack(s)`
+819	assert.failed	overflow	popn.c	76	87	signed `int` subtraction may overflow
+824	not.wellformed	internal	popn.c	87	6	internal check: well-formedness of the contract of `stack_dispose (well-formedness)`
+838	not.wellformed	internal	popn.c	117	6	internal check: well-formedness of the contract of `stack_is_empty (well-formedness)`
+839	not.wellformed	internal	popn.c	117	6	internal check: well-formedness of the contract of `stack_is_empty (well-formedness)`
+840	not.wellformed	internal	popn.c	117	6	internal check: well-formedness of the contract of `stack_is_empty (well-formedness)`
+843	assert.failed	permission	popn.c	119	48	the contract of `stack_is_empty` calls `stack_count(s)` without holding `stack(s)`
+844	assert.failed	permission	popn.c	119	85	the contract of `stack_is_empty` calls `stack_count(s)` without holding `stack(s)`
+845	assert.failed	permission	popn.c	119	110	the contract of `stack_is_empty` calls `stack_count(s)` without holding `stack(s)`
+856	not.wellformed	internal	popn.c	131	11	internal check: well-formedness of the contract of `nodes_get_sum (well-formedness)`
+857	not.wellformed	internal	popn.c	131	11	internal check: well-formedness of the contract of `nodes_get_sum (well-formedness)`
+858	not.wellformed	internal	popn.c	131	11	internal check: well-formedness of the contract of `nodes_get_sum (well-formedness)`
+859	not.wellformed	internal	popn.c	131	11	internal check: well-formedness of the contract of `nodes_get_sum (well-formedness)`
+862	assert.failed	permission	popn.c	133	48	the contract of `nodes_get_sum` calls `nodes_count(n)` without holding `nodes(n)`
+863	assert.failed	permission	popn.c	133	85	the contract of `nodes_get_sum` calls `nodes_count(n)` without holding `nodes(n)`
+864	assert.failed	overflow	popn.c	133	5	negating the smallest value of `int` overflows
+865	assert.failed	overflow	popn.c	133	5	signed `int` subtraction may overflow
+866	assert.failed	permission	popn.c	134	60	the contract of `nodes_get_sum` calls `nodes_count(n)` without holding `nodes(n)`
+867	assert.failed	overflow	popn.c	134	47	signed `long long` multiplication may overflow
+868	assert.failed	permission	popn.c	134	109	the contract of `nodes_get_sum` calls `nodes_count(n)` without holding `nodes(n)`
+869	assert.failed	overflow	popn.c	134	96	signed `long long` multiplication may overflow
+870	assert.failed	permission	popn.c	135	35	the contract of `nodes_get_sum` calls `nodes_count(n)` without holding `nodes(n)`
+881	not.wellformed	internal	popn.c	148	11	internal check: well-formedness of the contract of `stack_get_sum (well-formedness)`
+882	not.wellformed	internal	popn.c	148	11	internal check: well-formedness of the contract of `stack_get_sum (well-formedness)`
+883	not.wellformed	internal	popn.c	148	11	internal check: well-formedness of the contract of `stack_get_sum (well-formedness)`
+884	not.wellformed	internal	popn.c	148	11	internal check: well-formedness of the contract of `stack_get_sum (well-formedness)`
+887	assert.failed	permission	popn.c	150	48	the contract of `stack_get_sum` calls `stack_count(s)` without holding `stack(s)`
+888	assert.failed	permission	popn.c	150	85	the contract of `stack_get_sum` calls `stack_count(s)` without holding `stack(s)`
+893	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+908	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+916	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+924	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

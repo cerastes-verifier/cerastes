@@ -850,8 +850,10 @@ whole object (`permission`: "folds `cell(c)`, which needs to own the whole alloc
 without owning it"), and each member has a value (`uninitialized`: "folds `cell(c)`, which needs `c->x`
 to have a value; it may not have one here"). Unfolding an instance that the function does not hold is
 `permission` ("unfolds `cell(c)`, which this function does not hold"). The argument is a pointer
-variable whose address is not taken and that carries no marker, and the function holds no loop. (The
-contracts below state the value with the getter `cell_value`, which <<getters>> introduces.)
+variable whose address is not taken and that carries no marker. Both may stand inside a loop; a loop
+whose invariant holds an instance, or that folds or unfolds, carries only its instances (see
+xref:memory.adoc#predicates[lists]). (The contracts below state the value with the getter `cell_value`,
+which <<getters>> introduces.)
 
 [source,c]
 ----
@@ -942,8 +944,15 @@ it is planned:
   getter's value over that link with constants (xref:error-messages.adoc#_fold[`fold`]): a value
   parameter or a second parameter (M4.5f3); any other condition or value, a second instance, a read of
   memory, or `owns`, `reads`, `live` and ranges (later);
-* an instance, a getter's call or `cerastes_old_value` in a loop invariant, a `fold` or an `unfold` in
-  a function with a loop, and a getter's call in a `decreases` (M4.5f2); `cerastes_unfolding` over a
+* in a loop: an instance in the invariant of a `do ... while`, a getter's call in an invariant that is
+  not over an instance written before it in the same invariant, a getter's call inside the arithmetic of
+  a `decreases`, `cerastes_old_value` over a parameter the function assigns or whose instance its
+  `requires` does not hold, and a loop whose invariant holds an instance, or that folds or unfolds,
+  while it also uses a pointer variable that is no instance's argument, while the function's `requires`
+  or the loop's invariant holds an ownership annotation, while the function has an owner, a local whose
+  address is taken, or a structure or array local, or, in `main`, while the program has a global
+  variable (later);
+* `cerastes_unfolding` over a
   predicate with the null test or a nested instance, a read of a pointer member as a value, a getter
   that calls another getter anywhere but on the nested instance, an `unfold` of `NULL` itself (write a
   variable), a getter's call in a `check` or in a pure function that is not a getter, and an ownership

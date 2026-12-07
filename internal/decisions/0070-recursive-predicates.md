@@ -309,6 +309,93 @@ stops the session and asks the owner.
   parameter gets (`(p != null) && (p == p)`; no test has the form; `check.sh` only); `cerastes_old_value` in a
   predicate body is refused as `spec_call_in_code`.
 
+## As built (session 2: Part D, items 9 to 13)
+
+- **Session.** Part D ran in session 2 (the plan had it in session 3), from a baseline at `690e0012` (the vlibc pin moved
+  back to 1636715 at the owner's word, the session's first commit). The VIR the reader builds was written down before
+  code (`build/m4.5f2/s2/vir-part-d.md`): no new `Expr` or `Stmt` kind, six shared accessors in `vir.h`
+  (`loop_instances`, `stmt_holds_fold`, `is_predicate_loop`, `loop_holders`, `instance_before`, `loop_used_locals`) so
+  that the reader, the checker and the lowering decide "predicate loop" and "candidate pointer variable" with one code.
+- **The reader** (positive identification). An instance in an invariant: a top-level `&&` conjunct of a `while` or `for`
+  invariant over a bare pointer variable (unmarked, address not taken, not owning) of the predicate parameter's type,
+  at most one per variable per loop. A getter application in an invariant: each instance argument a variable over
+  which an earlier instance of the same loop's invariants stands, in reading order (else `unsupported_annotation` at
+  the argument). A measure `g(a)`: a whole component; for a loop over an instance of its invariants, for a function
+  over a bare parameter whose instance the `requires` holds. `cerastes_old_value` in an invariant: its arguments are
+  the formals (Viper's `old` freezes the heap, not locals), each a parameter the function never assigns (settled after
+  the body) whose instance the `requires` holds. `fold` and `unfold` may stand anywhere in a function with loops.
+- **A predicate loop's refusals** (`unsupported_statement` at the loop keyword, in both modes; home M8; `check.cpp`'s
+  `predicate_loop_rules` backstops each, the lowering raises an internal error): a `do ... while (cond)` of predicate
+  shape (no consumer: item 10 names `while` and `for`); a permission or block atom in the function's `requires`
+  (stricter than "a place the loop would carry": fail closed, no consumer); a permission atom in the loop's
+  invariants; an owner (an `owning` local or a structure local with an `owning` member anywhere in the function, an
+  `owning` global or a structure global with an `owning` member anywhere in the program, settled at the end of the
+  run); a pointer variable declared before the loop and used in it that is not an instance's argument; and (audit D,
+  item 1: no consumer, so refused rather than recorded) any address-taken local of the function, wherever declared (a
+  structure or array local, a parameter whose address is taken, a compound literal), and, in the program's entry
+  function, any global of the program. So a predicate loop carries nothing but its holders; **item 11's "the places
+  left are cells of open scopes" is amended accordingly**. Each rule of the reader is a superset of what the
+  lowering would carry, the checker states the same rules on the VIR, and the lowering's carriers are internal errors.
+- **An instance in a `do ... while (0)` invariant** keeps today's refusal (`call_in_annotation`, home M8).
+- **The lowering.** Each invariant instance is its own Viper `invariant` line, the unit of item 3, before every user
+  line (Silicon's checks of it map to `internal`); the user clause is lowered without its instance conjuncts. The rows
+  of item 10 stand before the loop and at the back edge; the back-edge rows are reported at the loop body's closing
+  brace with a note at the invariant conjunct. A holder that the loop assigns keeps the structure's shape invariant
+  (without it the loop head lost the shape). Order at the back edge: the unit rows, the framing rows of the
+  invariant's getter applications (`perm(P(a)) > none`, under the application's evaluation guard), the token row
+  (exemption `false`; written for every predicate loop), then per read predicate in program order the `perm(P(a)) <=
+  write` row of each nullable instance and the `forperm` row with the exemption `x == a` over the invariant's
+  instances. An application's value is `(G ? pg(a) : d)` with `G` the earlier instances in view; a measure is
+  `decreases (G ? pg(a) : 0)`; an old value is `old((G ? pg(p) : d))` over the formals with every `requires` instance
+  in view. `writes_in` records nothing for a `fold` or an `unfold`. A read of memory in a predicate loop's invariant or
+  measure has no place to frame it and is a `permission` row at the read on entry.
+- **Against S57** (`popn.c` of `port.md` emitted and compared line by line with `s57_d_popn.vpr` and `s57_e_sum.vpr`):
+  the same lines, except that the framing row is under the application's evaluation guard, the `forperm` rows follow
+  the program's predicate order, and the nullable dispose loop gains its `perm <= write` row (owed by audit A item 1).
+- **The silent-drop backstop** (record 0011 item 13) covers loop invariants, loop measures and `check` clauses (hooks
+  `drop_invariant_clause`, `drop_check_clause`).
+- **The lint** (item 13; record 0067; whole-line positive identification, default deny): the unit of an instance in
+  an `invariant` (its own line, nullable or not, one per pointer per loop, its two Silicon checks mapped `internal`);
+  in a loop that holds an instance, every `acc`, `.lv`, `.tok` or `perm` conjunct of its invariants is a unit's own; a
+  `while` the lint cannot read, in a method that names a predicate, is refused; a predicate loop's closing run at the
+  back edge: exactly one token row with the exemption `false`, per declared predicate exactly one `forperm` row with
+  `false` or `x == a` over exactly that loop's instances, one `perm(P(a)) <= write` row per nullable instance right before
+  its predicate's row, nothing after the first row but rows, the loop's message and category `leak` on each (**0067
+  item 15 (a) amended**); a `pg_` application in an `invariant` over an instance of the same loop written before it,
+  under `old(...)` over the formals with a `requires` instance as its guard, and alone in a `decreases` as `G ? pg(a) :
+  0` (a method's over a bare formal with the `__wf` row `prior ==> G`, a loop's over its unit); the framing rows `[prior
+  ==>] perm(P(a)) > none` before the loop and at the end of the body. **The leak-row presence rule** (the owner's answer
+  of 2026-12-07, outside item 13's list): in a file that declares `field tok` or a predicate, every bodied method other
+  than a `__wf` has exactly one `label l_end` at its body's top level, after it the token row once, one `forperm` row per
+  declared predicate and one `perm(P(a)) <= write` row per nullable `ensures` instance; an end row carrying a loop's
+  message is refused. Audit DL (`build/m4.5f2/s2/auditor-report-DL.md`): the rules as built held against 160 hand-made
+  variants and the corpus (103 mutants); it found the back-edge rows of an ordinary loop not required (also through a
+  hand-written inner loop inside a predicate loop): built after Commit 4, in its own commit. Listed limits:
+  the entry and back-edge held, non-null, liveness and pair rows are no lint rule (Silicon's own invariant checks back
+  them, with the category `internal`; `viper_mutate.py` keeps their presence); the framing rows' prior is any heap-free
+  condition (Silicon's own precondition check of the getter stands behind it); the order of rows across declared
+  predicates is not read; a getter's `__wf` `requires` over a global (`len(GB_g()) == 1 && ...`) is refused (no test has
+  a global and a getter).
+- **Listed false alarms** (fail closed): an obligation over a getter's value in an invariant needs the getter's
+  `0 <= r && r <= INT_MAX` (S57 D1); a getter measure needs the getter's `0 <= r` (D2; `termination`); two null
+  instances of one predicate in one invariant (the pair row, `permission`).
+- **A listed limit (fail closed; audit D, item 2):** when the function holds two or more instances of one predicate and
+  a unit row of a loop fails (a user error), Silicon goes on under the failed row's assumption, a disjunction over the
+  instances it holds, which it cannot use for the invariant's own check: the run reports the user's `permission` row
+  and an `internal` error (exit 3), never "verified". An ending assert does not help (the surviving path assumes the
+  same). The same class stands at a call's and a `fold`'s held row (session 1's rows, unchanged: changing them would
+  change committed Viper).
+- **Audits** (`build/m4.5f2/s2/auditor-report-D*.md`, git-ignored, kept until the row closes). Audit D (snapshot
+  `d51f3982`): no blocking finding; 90 feasibility runs (a false `check` at the start and end of every loop body and after
+  every loop of the positive tests, both modes) all reported; the leak rows met every drop it probed (a raw `malloc`,
+  `continue`, `break`, `return`, a fold in a `switch`, an ordinary loop calling an allocating function). Should-fix 1
+  (cells and globals carried) refused as above; 2 listed above; 3 and 4 (self-test cases for `writes_in`'s silence and
+  for the backstop texts) added. Re-read (`6a654750`): no blocking; the reader missed two rules whose facts are
+  completed after the loop is read (a `static` local's implicit atoms, an `owning` local declared after the loop), so
+  they are judged in the settle steps now (second re-read, `bbf8affe`: clean). The two-chunk limit has no test (it
+  exits 3); the self-test's `cur_forall_` half of the instance-position backstop is unreachable (`expr()` refuses an
+  instance in a quantifier body first) and kept.
+
 ## Consequences
 
 - A linked list is a resource: `nodes(n)` holds the list from `n` to its end, `stack(s)` the header and its list; a

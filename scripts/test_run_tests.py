@@ -16735,6 +16735,13 @@ int g(int n) CERASTES_REQUIRES(n >= 0 && n < 100) CERASTES_ENSURES(r, r == n)
   return i;
 }
 """
+ONE_CHECK = """#include <cerastes.h>
+int h(int x) CERASTES_REQUIRES(x >= 0 && x < 100) CERASTES_ENSURES(r, r == x)
+{
+  CERASTES_CHECK(x >= 0);
+  return x;
+}
+"""
 ONE_FOLDED_CONSTANT = """#include <cerastes.h>
 signed char k(void) CERASTES_ENSURES(r, r == 100) { signed char c = 100; return c; }
 """
@@ -16823,6 +16830,7 @@ class RealDriverTests(unittest.TestCase):
         (cls.tmp / "decl.cpp").write_text("int f(int x);\n")
         (cls.tmp / "one.cpp").write_text(ONE_FUNCTION)
         (cls.tmp / "loop.cpp").write_text(ONE_LOOP)
+        (cls.tmp / "check.cpp").write_text(ONE_CHECK)
         (cls.tmp / "fold.cpp").write_text(ONE_FOLDED_CONSTANT)
         (cls.tmp / "named.cpp").write_text(ONE_NAMED_CONSTANTS)
         (cls.tmp / "cases.cpp").write_text(ONE_CASE_EXPRESSIONS)
@@ -16830,7 +16838,7 @@ class RealDriverTests(unittest.TestCase):
 
     def setUp(self):
         self.cwd = Path(tempfile.mkdtemp(dir=self.tmp))
-        for name in ("decl.cpp", "one.cpp", "loop.cpp", "fold.cpp", "named.cpp", "cases.cpp", "enums.cpp"):
+        for name in ("decl.cpp", "one.cpp", "loop.cpp", "check.cpp", "fold.cpp", "named.cpp", "cases.cpp", "enums.cpp"):
             shutil.copy(self.tmp / name, self.cwd / name)
 
     def run_driver(self, *args, timeout=300):
@@ -16859,7 +16867,7 @@ class RealDriverTests(unittest.TestCase):
         self.assertRegex(run.stdout, r"\Aone\.cpp: verified \(1 function; one translation unit: ")
         self.assertEqual(run.stdout.count("\n"), 1)
         self.assertEqual(sorted(p.name for p in self.cwd.iterdir()),
-                         ["cases.cpp", "decl.cpp", "enums.cpp", "fold.cpp", "loop.cpp", "named.cpp", "one.cpp"])
+                         ["cases.cpp", "check.cpp", "decl.cpp", "enums.cpp", "fold.cpp", "loop.cpp", "named.cpp", "one.cpp"])
 
     def test_a_declarations_only_file_has_nothing_to_verify(self):
         # twin of the test above: no function with a body is exit 2, never "verified (0 functions)"
@@ -16898,7 +16906,9 @@ class RealDriverTests(unittest.TestCase):
                               ("constant_without_expr", "loop.cpp"),
                               ("perturb_folded", "named.cpp"), ("perturb_folded", "cases.cpp"),
                               ("perturb_folded", "enums.cpp"),
-                              ("drop_contract_clause", "one.cpp"), ("drop_contract_clause", "loop.cpp")):
+                              ("drop_contract_clause", "one.cpp"), ("drop_contract_clause", "loop.cpp"),
+                              ("drop_invariant_clause", "loop.cpp"), ("drop_invariant_clause", "one.cpp"),
+                              ("drop_check_clause", "check.cpp"), ("drop_check_clause", "one.cpp")):
             with self.subTest(hook, program=program):
                 run = self.run_driver("verify", program, f"--cerastes_verify_selftest={hook}")
                 self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
@@ -16914,6 +16924,31 @@ class RealDriverTests(unittest.TestCase):
         self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
         self.assertEqual(run.stdout, "")
         self.assertIn("a contract clause was dropped and nothing was reported", run.stderr)
+        self.assertIn("cerastes: error: internal inconsistency in the encoder", run.stderr)
+
+    def test_the_dropped_loop_invariant_is_an_internal_inconsistency_exit_3(self):
+        # record 0070 item 13 (as above, for a loop invariant): `drop_invariant_clause` makes the encoder lose every
+        # loop invariant without reporting it; the end of the run fails closed. The twin is the same program without
+        # the hook, which verifies
+        twin = self.run_driver("verify", "loop.cpp")
+        self.assertEqual((twin.returncode, twin.stderr), (0, ""), twin.stdout)
+        run = self.run_driver("verify", "loop.cpp", "--cerastes_verify_selftest=drop_invariant_clause")
+        self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
+        self.assertEqual(run.stdout, "")
+        self.assertIn("a loop invariant was dropped and nothing was reported", run.stderr)
+        self.assertIn("loop.cpp", run.stderr)
+        self.assertIn("cerastes: error: internal inconsistency in the encoder", run.stderr)
+
+    def test_the_dropped_check_clause_is_an_internal_inconsistency_exit_3(self):
+        # record 0070 item 13 (as above, for a `check`): `drop_check_clause` makes the encoder lose every `check`
+        # without reporting it; the end of the run fails closed. The twin is the same program without the hook
+        twin = self.run_driver("verify", "check.cpp")
+        self.assertEqual((twin.returncode, twin.stderr), (0, ""), twin.stdout)
+        run = self.run_driver("verify", "check.cpp", "--cerastes_verify_selftest=drop_check_clause")
+        self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
+        self.assertEqual(run.stdout, "")
+        self.assertIn("a `check` clause was dropped and nothing was reported", run.stderr)
+        self.assertIn("check.cpp", run.stderr)
         self.assertIn("cerastes: error: internal inconsistency in the encoder", run.stderr)
 
     def test_the_weakened_invariant_is_reported_with_its_line(self):
@@ -17188,7 +17223,7 @@ class RealDriverTests(unittest.TestCase):
         run = self.run_driver("verify", "one.cpp", "--keep-vpr")
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertEqual(sorted(p.name for p in self.cwd.iterdir()),
-                         ["cases.cpp", "decl.cpp", "enums.cpp", "fold.cpp", "loop.cpp", "named.cpp", "one.cpp", "one.vpr", "one.vpr.map"])
+                         ["cases.cpp", "check.cpp", "decl.cpp", "enums.cpp", "fold.cpp", "loop.cpp", "named.cpp", "one.cpp", "one.vpr", "one.vpr.map"])
 
     def test_refused_options_are_exit_2_with_one_line(self):
         cases = [

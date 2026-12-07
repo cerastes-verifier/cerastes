@@ -444,14 +444,14 @@ struct Expr
 {
     enum class Kind
     {
-        Const,     // `value`: a decimal integer (Int type; must lie in the type's range) or "true"/"false" (Bool)
-        Local,     // `var`: a local, a parameter's local copy, or (read by `invariant`/`check`) the same
-        Formal,    // `index`: parameter `index` as passed in (its ENTRY value); contracts only
-        Result,    // the function's result; `ensures` only
-        Old,       // `a`: the value of `a` on entry; `ensures` only; `a` must not mention Result or Local
-        Unary,     // `uop`, `a`
-        Binary,    // `bop`, `a`, `b`
-        Cond,      // `a` ? `b` : `c` (a: Bool; b, c: same type); b and c are evaluated conditionally
+        Const,  // `value`: a decimal integer (Int type; must lie in the type's range) or "true"/"false" (Bool)
+        Local,  // `var`: a local, a parameter's local copy, or (read by `invariant`/`check`) the same
+        Formal, // `index`: parameter `index` as passed in (its ENTRY value); contracts only, and the argument of the getter under `OldValue` in a loop invariant (record 0070 item 9)
+        Result, // the function's result; `ensures` only
+        Old,    // `a`: the value of `a` on entry; `ensures` only; `a` must not mention Result or Local
+        Unary,  // `uop`, `a`
+        Binary, // `bop`, `a`, `b`
+        Cond,   // `a` ? `b` : `c` (a: Bool; b, c: same type); b and c are evaluated conditionally
         Convert,   // `a` (Int) converted to Int type `type`; `explicit_cast` says whether the program wrote it
         ToBool,    // `a` (Int) != 0, a Bool
         BoolToInt, // `a` (Bool) as 0 or 1 of Int type `type`
@@ -615,7 +615,7 @@ struct Expr
         // whole `pure_body` of a getter (a `pure` function whose `requires` holds an instance: `is_getter`); the direct form `cerastes_unfolding(P(a), E)` of a contract is an `Apply` of a
         // synthesized getter (`Function::direct_form`), never an `Unfolding` in a contract.  `c_text`: the site's spelling.  `reads_heap` is true for it.
         Unfolding,
-        // `cerastes_old_value(a)`: `a` is an `Apply` of a getter whose arguments are bare `Formal`s; the value of the application in the state at entry.  `ensures` only.  A node of its own so
+        // `cerastes_old_value(a)`: `a` is an `Apply` of a getter whose arguments are bare `Formal`s; the value of the application in the state at entry.  `ensures` and a loop invariant (item 9) only.  A node of its own so
         // that an `Apply` under `Old` stays refused (record 0062 items 4 and 5).  `type` is `a->type`; `c_text`: the site's spelling.  `reads_heap` is true for it.
         OldValue
     };
@@ -739,8 +739,8 @@ struct Stmt
         ArrayCopy,
         // ---- fold and unfold of a read predicate's instance (record 0069 items 2 and 6; appended, M4.5f1 Part A) ----
         // `expr` is the `Expr::Kind::Instance` (so `stmt_touches` and `writes_in`, which look at `expr`, see it) over a pointer variable (a `Local` that is not
-        // address-taken, not marked, not owning).  `Fold`: the block's atom the predicate stands for becomes the instance; `Unfold`: the converse.  Allowed in a function
-        // with a statement body and no loop (check_program); the rows are the lowering's (record 0069 item 6).
+        // address-taken, not marked, not owning).  `Fold`: the block's atom the predicate stands for becomes the instance; `Unfold`: the converse.  Allowed anywhere in a function
+        // with a statement body, loops included (record 0070 item 11: a loop that holds one is a predicate loop); the rows are the lowering's (record 0069 item 6).
         Fold,
         Unfold
     };
@@ -1324,6 +1324,33 @@ std::vector<InstanceSite> contract_instances(const Function& f);
 // Whether an Instance node occurs anywhere in `e` / in a clause of `f`'s contract (a position check, not an enumeration of sites).
 bool contains_instance(const Expr* e);
 bool holds_instance(const Function& f);
+// Record 0070 items 10 and 11 (M4.5f2 Part D): the instances of a LOOP's invariants.  An instance conjunct is the clause itself or an operand of a top-level `&&` chain of a clause of
+// `loop.invariants` (the position `contract_instances` lists for a contract), in clause order and then left to right.  `check_program` refuses an instance anywhere else in an invariant.
+struct LoopInstance
+{
+    const Expr* instance {nullptr}; // the Instance node
+    int clause {0};                 // the index in Stmt::invariants
+};
+std::vector<LoopInstance> loop_instances(const Stmt& loop);
+// A `Fold` or an `Unfold` anywhere in `s` (then and else bodies, loop bodies and steps, blocks, a switch's body).  Null: false.
+bool stmt_holds_fold(const Stmt* s);
+// Record 0070 item 11: a PREDICATE LOOP is a `While` loop (not a `do ... while (0)`, which is straight-line code) whose invariants contain an instance IN ANY POSITION (a misplaced one is
+// refused by check_program; the lowering never has to guess for an accepted program) or whose body or step holds a `fold` or an `unfold`.
+bool is_predicate_loop(const Stmt& loop);
+// The pointer variables that are the argument of an instance conjunct of `loop` (a `Local`; the HOLDERS of a predicate loop), in `loop_instances` order.  An argument that is no `Local` is skipped
+// (check_program refuses it).
+std::vector<const Var*> loop_holders(const Stmt& loop);
+// Whether `inst` is evaluated before `app` in `loop`'s invariants: an earlier clause, or an earlier node of the same clause in the left-to-right walk Viper inhales a conjunction in.
+// False when either is not in the invariants.
+bool instance_before(const Stmt& loop, const Expr* inst, const Expr* app);
+// Whether the node `x` is met before the node `y` in a left-to-right walk of `root` (false when either is not in `root`).
+bool met_before(const Expr* root, const Expr* x, const Expr* y);
+// The ids of the variables a statement or an expression names (every node with a `var`, a declaration's variable included): the set `loop_places` and check_program's backstop read, so they never disagree on
+// which pointer variables a loop uses.
+void collect_local_uses(const Stmt* s, std::set<int>& out);
+void collect_local_uses_expr(const Expr* e, std::set<int>& out);
+// Whether the structure (or a structure it holds by value) has an `owning` member: a variable of it is an owner of the lowering (decision 0055).
+bool struct_has_owning_member(const StructType& st);
 // Record 0069 item 8 (M4.5f1 Part B): a GETTER is a `pure` function whose contract holds an instance (the encoder builds it: the `requires` are instances over distinct pointer parameters, the
 // `pure_body` an `Expr::Kind::Unfolding`).  Its Viper function is `pg_<name>__<id>` (`pg_unf__<id>` when `direct_form`), not `pf_...`.
 bool is_getter(const Function& f);
@@ -1646,7 +1673,7 @@ public:
     // `unfolding instance in value` (record 0069 item 8): an `Unfolding` of `value`'s type; `instance` an `Instance` over a `Formal`.  The whole `pure_body` of a getter, nowhere else.  `text` is the
     // site's spelling.  An ill-placed one is built as is and refused by check_program.
     const Expr* unfolding(const Expr* instance, const Expr* value, std::string text, SrcLoc loc);
-    // `cerastes_old_value(apply)` (record 0069 item 10): an `OldValue` of `apply`'s type; `apply` an `Apply` of a getter over bare `Formal`s.  `ensures` only.  An ill-placed one is built as is.
+    // `cerastes_old_value(apply)` (record 0069 item 10, record 0070 item 9): an `OldValue` of `apply`'s type; `apply` an `Apply` of a getter over bare `Formal`s.  `ensures` and a loop invariant only.  An ill-placed one is built as is.
     const Expr* old_value(const Expr* apply, std::string text, SrcLoc loc);
     // `a.m[index]` (decision 0063 items 4 and 13): element `index` of the array member `member` of the struct value `a`; type = the array member's element type (an
     // ill-typed `a`, a member that is no array or an index out of range is built with `a`'s type and rejected by check_program).  c_text: `a`'s followed by `.m[`, the

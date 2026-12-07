@@ -217,6 +217,8 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
 
 *2026-12-06, amended by 0070 (M4.5f2): item 10 — a new category, `fold` (a `fold` may not satisfy a value clause of its predicate; reported at the `fold`, with a note at the clause), "twenty-two" in all. Item 13 — the self-test hook `drop_contract_clause`.*
 
+*2026-12-07, amended by 0070 (M4.5f2 Part D): item 13 — the self-test hooks `drop_invariant_clause` and `drop_check_clause`: the encoder loses every loop invariant (and loop measure), resp. every `check` clause, without a report, and the run must fail closed (`internal_inconsistency`, exit 3) through the same silent-drop backstop that `drop_contract_clause` exercises for contracts and `fold`/`unfold`.*
+
 *2026-11-12, amended by 0060 (M4.5e1b): item 10 — `permission`, `uninitialized`, `postcondition` and `unsequenced` gain the messages of ranges in contracts (0060 items 5, 8, 9, 11, 12); no new category.*
 
 *2026-11-24, amended by 0061 (M4.5e1c): item 4 — the body of a `pure` function that `cerastes_forall` names is read as part of that annotation; items 7 and 10 — `forall_function` and `forall_argument_mismatch` are new tags, and an obligation inside `f` is reported at the `forall` with a note at `f` (0061 items 3, 4, 7).*

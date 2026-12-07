@@ -331,6 +331,7 @@ method f_stack_dispose__7(p_s__0: Ref) // cerastes:struct-types p_s__0=struct_1_
   assert false
   label l_end
   assert forperm t: Ref [t.tok] :: false
+  assert forperm x: Ref [P_stack__1(x)] :: false
   assert forperm x: Ref [P_nodes__0(x)] :: false
 }
 

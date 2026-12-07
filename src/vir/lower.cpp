@@ -6260,6 +6260,10 @@ private:
     std::vector<const WAtom*> active_w_; // the written atoms of the loops being lowered, outermost first
     std::vector<InvRead> inv_reads_;
     std::string inv_what_ {"invariant"}; // "invariant" or "measure": the word of the messages
+    // record 0070 items 10 and 12 (Part D): the predicate loop whose invariants or measure are being lowered (`instance_in_view` reads its instances), and the framing rows of the getter
+    // applications met in them (`perm(P(a)) > none`, asserted at the loop's entry and back edge with the loop's other framings)
+    const Stmt* inv_loop_stmt_ {nullptr};
+    std::vector<Framing> inv_inst_rows_;
     // Record 0065 item 14 (D3): the `Old` node being lowered in a loop invariant under a quantifier's binder asks `fq_loop_read` for the read's ENTRY value (set by the `Old` case, taken and cleared by
     // `fq_loop_read`)
     bool fq_old_ {false};
@@ -9758,16 +9762,18 @@ private:
     // method's contract and at a return it is `old((G ? pg(args) : d))`, in `f__wf` the ghost `hva_..._pre` of the application.
     LV old_value_node(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
-        if (cmode_ != CMode::Method && cmode_ != CMode::Ret && cmode_ != CMode::Wf)
+        if (cmode_ != CMode::Method && cmode_ != CMode::Ret && cmode_ != CMode::Wf && cmode_ != CMode::Inv)
         {
             internal_error(
                 e.loc,
-                "a `cerastes_old_value` reached an expression lowering of a position that refuses it (record 0069 item 10)");
+                "a `cerastes_old_value` reached an expression lowering of a position that refuses it (record 0069 item 10, record 0070 item 9)");
             return {inv_dummy(e.type), {}};
         }
         const bool saved {cold_};
         cold_ = true;
-        LV v {lower(*e.a, env, guard, gdep, full)};
+        // record 0070 item 9: in a loop's invariant the arguments are the parameters' entry values (`Formal`), which only a contract's environment binds; Viper's `old` freezes the heap, not variables
+        const Env in_loop {cmode_ == CMode::Inv ? contract_env() : Env {}};
+        LV v {lower(*e.a, cmode_ == CMode::Inv ? in_loop : env, guard, gdep, full)};
         cold_ = saved;
         if (cmode_ != CMode::Wf)
         {
@@ -9784,35 +9790,52 @@ private:
         E ptr;
         std::string text;
     };
-    void instance_rows(const std::vector<InstRow>& is, bool at_return, const std::string& callee_name,
+    // Where the rows stand: at a call, at a return, before a loop (its invariant's instances must be held when it begins) or at its back edge (record 0070 item 10)
+    enum class InstMode
+    {
+        Call,
+        Return,
+        LoopEntry,
+        LoopEdge
+    };
+    void instance_rows(const std::vector<InstRow>& is, InstMode mode, const std::string& callee_name,
                        const std::function<void(const E&, const std::string&)>& row)
     {
-        // each row's text reads as one sentence (audit A, should-fix 5); a return passes nothing, it hands back what its contract promises
+        // each row's text reads as one sentence (audit A, should-fix 5); a return passes nothing, it hands back what its contract promises; a loop's invariant needs what it holds
+        const bool at_return {mode == InstMode::Return};
+        const bool at_loop {mode == InstMode::LoopEntry || mode == InstMode::LoopEdge};
+        const std::string when {mode == InstMode::LoopEntry ? " when the loop begins" : " when an iteration ends"};
         for (const InstRow& i : is)
         {
-            const std::string who {at_return ? "promises `" + i.text + "` on return"
-                                             : "calls `" + callee_name + "`, which needs `" + i.text + "`"};
+            const std::string who {at_loop     ? "this loop's invariant needs `" + i.text + "`"
+                                   : at_return ? "promises `" + i.text + "` on return"
+                                               : "calls `" + callee_name + "`, which needs `" + i.text + "`"};
             row(low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(*i.pred), i.ptr), low::write_perm()),
-                at_return ? who + ", but this function does not hold it" : who + ", which this function does not hold");
+                at_loop     ? who + ", which the function does not hold" + when
+                : at_return ? who + ", but this function does not hold it"
+                            : who + ", which this function does not hold");
             // record 0070 item 4: held; non-null (not for a nullable predicate); liveness (`a != null ==>` for a nullable one)
             const E nn {low::bin(low::BinOp::Ne, i.ptr, low::null_())};
             if (!i.pred->pbody.nullable)
             {
-                row(nn, who + ", but the pointer may be null");
+                row(nn, who + ", but the pointer may be null" + (at_loop ? when : std::string()));
             }
             const E whole {low::bin(low::BinOp::Eq, live_perm(i.ptr), low::write_perm())};
             row(i.pred->pbody.nullable ? low::implies(nn, whole) : whole,
-                who + ", but this function does not hold the whole liveness cell of its allocation");
+                who + ", but this function does not hold the whole liveness cell of its allocation" +
+                    (at_loop ? when : std::string()));
         }
         for (size_t i {0U}; i < is.size(); ++i)
         {
             for (size_t j {i + 1U}; j < is.size(); ++j)
             {
                 row(low::bin(low::BinOp::Ne, is[i].ptr, is[j].ptr),
-                    at_return ? "promises `" + is[i].text + "` and `" + is[j].text +
-                                    "` on return, but they may be for the same object"
-                              : "passes the same pointer for `" + is[i].text + "` and `" + is[j].text + "` to `" +
-                                    callee_name + "`, which needs both, but they may be the same object");
+                    at_loop     ? "this loop's invariant needs `" + is[i].text + "` and `" + is[j].text +
+                                      "`, but they may be for the same object" + when
+                    : at_return ? "promises `" + is[i].text + "` and `" + is[j].text +
+                                      "` on return, but they may be for the same object"
+                                : "passes the same pointer for `" + is[i].text + "` and `" + is[j].text + "` to `" +
+                                      callee_name + "`, which needs both, but they may be the same object");
             }
         }
     }
@@ -9857,7 +9880,7 @@ private:
         {
             adep = join(adep, a.dep);
         }
-        instance_rows(is, false, callee.c_name,
+        instance_rows(is, InstMode::Call, callee.c_name,
                       [&](const E& cond, const std::string& message)
                       {
                           obl(full, nullptr, adep, cond, {}, meta("permission", e.loc, message), &pre.ex);
@@ -9908,7 +9931,7 @@ private:
             rows_before += i.pred->pbody.nullable ? 2U : 3U;
         }
         size_t row_no {0U};
-        instance_rows(is, true, f.c_name,
+        instance_rows(is, InstMode::Return, f.c_name,
                       [&](const E& cond, const std::string& message)
                       {
                           low::Meta m {meta("permission", at, message)};
@@ -21410,7 +21433,8 @@ private:
 
     // Record 0069 item 7: `forperm t [t.tok]` sees only top-level tokens, so a token inside a folded instance is invisible to it.  For each read predicate a second row: no instance of
     // it is held that the `ensures` does not hand back (the disjunction of `x == a` over the `ensures` instances of that predicate), or, with `env` null (a loop's back edge), none at all.
-    void predicate_leak_rows(const Function& f, const SrcLoc& at, std::vector<low::LStmt>& out, const Env* env)
+    void predicate_leak_rows(const Function& f, const SrcLoc& at, std::vector<low::LStmt>& out, const Env* env,
+                             const std::vector<InstRow>* loop_carried = nullptr)
     {
         for (const Function& pf : prog_.functions())
         {
@@ -21420,6 +21444,34 @@ private:
             }
             // record 0070 item 7 (trap 5): the rows below are written for every predicate of the program; a value clause has no row of its own here (it is checked at a `fold`)
             E exemption {low::bool_lit(false)};
+            if (env == nullptr && loop_carried != nullptr)
+            {
+                // record 0070 item 11: at a predicate loop's back edge the exemption is `x == a` over the instances of `pf` the loop's invariants carry (the variables' current values), or `false`; a nullable
+                // predicate's instance is held once at most (audit A, finding 1: Viper holds more than `write` of `P(null)`, and the exemption would hide a second unit)
+                E any;
+                for (const InstRow& c : *loop_carried)
+                {
+                    if (c.pred != &pf)
+                    {
+                        continue;
+                    }
+                    const E same {low::bin(low::BinOp::Eq, low::var("x"), c.ptr)};
+                    any = any == nullptr ? same : low::bin(low::BinOp::Or, any, same);
+                    if (pf.pbody.nullable)
+                    {
+                        emit_assert(
+                            out, low::bin(low::BinOp::Le, low::perm_of_pred(method_name(pf), c.ptr), low::write_perm()),
+                            meta(
+                                "leak", at,
+                                "an iteration of this loop may end while it still holds a second `" + pf.c_name +
+                                    "` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)"));
+                    }
+                }
+                if (any != nullptr)
+                {
+                    exemption = any;
+                }
+            }
             if (env != nullptr)
             {
                 E any;
@@ -22753,13 +22805,10 @@ private:
             case Stmt::Kind::Goto:
             case Stmt::Kind::Label:
                 break;
-            // record 0069 item 6 (audit A, should-fix 6): `writes_in` is read for a loop's body and, through `need_lb`, for the whole body of a function that has a loop with a place reached through
-            // a load.  A function that folds or unfolds holds no loop (check_program refuses it), so no accepted program reaches this: an internal error, pinned by the case `pred_writes_in_unreachable`
+            // record 0070 item 11 (M4.5f2 Part D): neither `fold` nor `unfold` writes a cell (the instance and the block's cells are one resource, never a store the loop's places must
+            // reach), so `writes_in` records nothing for them, here and where `need_lb` reads a whole body: a function that folds may hold loops
             case Stmt::Kind::Fold:
             case Stmt::Kind::Unfold:
-                internal_error(
-                    s->loc,
-                    "a `fold` or an `unfold` reached the writes of a loop or of a function body, which check_program refuses (record 0069 item 6: a function that folds holds no loop)");
                 break;
             default:
                 writes_in_expr(s->expr, w);
@@ -23407,6 +23456,17 @@ private:
         {
             std::set<int> used;
             collect_local_uses(loop, used);
+            // record 0070 item 11: in a predicate loop a pointer variable is a HOLDER (case splits only, as an owning local is) exactly when it is the argument of an instance of the loop's invariants:
+            // the unit holds its block's liveness cell and token, which a snapshot would count twice.  Any other candidate is refused before lowering (the reader, then check_program)
+            const bool pred_loop {is_predicate_loop(*loop)};
+            std::set<int> holder_ids;
+            if (pred_loop)
+            {
+                for (const Var* hv : loop_holders(*loop))
+                {
+                    holder_ids.insert(hv->id);
+                }
+            }
             for (const auto& vp : f.locals())
             {
                 const Var& v {*vp};
@@ -23435,6 +23495,27 @@ private:
                 // written site names, is a holder, and its cells' case splits against the place are the holders' own)
                 if (used.count(v.id) == 0U || loop_owner_ids_.count(v.id) != 0U || wsite_vars_.count(v.id) != 0U)
                 {
+                    const Type& ht {*v.type.pointee};
+                    const E h {low::var(var_name(v))};
+                    heap_holders_.push_back(HeapHolder {h,
+                                                        ht,
+                                                        ht.is_struct()
+                                                            ? obj_cells(h, *ht.struct_type, v.name, true)
+                                                            : std::vector<Cell> {Cell {h, ht, "*" + v.name, {}, ""}},
+                                                        {}});
+                    holder_arrays(heap_holders_.back(), v.name);
+                    continue;
+                }
+                if (pred_loop)
+                {
+                    if (holder_ids.count(v.id) == 0U)
+                    {
+                        internal_error(
+                            loop->loc,
+                            "a predicate loop uses the pointer variable '" + v.name +
+                                "', which is no instance's argument in its invariant and would get a heap place (record 0070 item 11: refused before lowering)");
+                        continue;
+                    }
                     const Type& ht {*v.type.pointee};
                     const E h {low::var(var_name(v))};
                     heap_holders_.push_back(HeapHolder {h,
@@ -24685,6 +24766,10 @@ private:
         cur_loop_ = loop_number;
         LoopWrites writes;
         writes_in(&s, writes);
+        // record 0070 items 10 and 11: a predicate loop carries the units of its invariant's instances, each a Viper `invariant` line of its own, and nothing else of the heap
+        const bool pred_loop {is_predicate_loop(s)};
+        const std::vector<LoopInstance> pinst {pred_loop ? loop_instances(s) : std::vector<LoopInstance> {}};
+        std::vector<InstRow> unit_rows;
         std::vector<int> atom_params;
         // Decision 0052 item 3 (Loops): the owning locals of the enclosing scopes that this loop carries
         // Decision 0054 item 4: the written `owns_block` sites of the invariant, and the owners and places they take over
@@ -25280,6 +25365,52 @@ private:
         std::vector<WArr> wars {std::move(wars_)};
         wars_.clear();
         resolve_written_arrays(wars, places);
+        if (pred_loop)
+        {
+            // record 0070 item 11 (amended, session 2): a predicate loop carries nothing but its holders.  Everything below is refused before lowering (the reader, then check_program: a parameter's
+            // atom, an atom of the invariants, an owner, a cell local anywhere in the function, a global in the entry function); a place that survives to here is an internal error
+            std::string carrier;
+            if (!owners.empty())
+            {
+                carrier = "an owner";
+            }
+            else if (!bsites.empty() || !wats.empty() || !wars.empty())
+            {
+                carrier = "a written site of its invariants";
+            }
+            else if (!ranges.empty() || !harrs.empty())
+            {
+                carrier = "a range or the array part of a heap block";
+            }
+            else if (!arrays.empty())
+            {
+                carrier = "an array or a structure's array leaf (a local's or a global's)";
+            }
+            for (const Place& pl : places)
+            {
+                if (pl.cell)
+                {
+                    carrier = "a cell of an open scope";
+                }
+                else if (key_is_global(pl.param))
+                {
+                    carrier = "a global";
+                }
+                else
+                {
+                    carrier = "a place of a parameter, a load or a heap block";
+                }
+            }
+            for (int k : atom_params)
+            {
+                carrier = key_is_global(k) ? "a global" : "a parameter's atom";
+            }
+            if (!carrier.empty())
+            {
+                internal_error(s.loc, "a predicate loop would carry " + carrier +
+                                          " beside its instances (record 0070 item 11: refused before lowering)");
+            }
+        }
         // Decision 0052 item 3 (Loops): the loop already carries an owner's whole block (its invariant clauses come
         // before the user's); a written atom on the owner would
         // hold the same permissions twice, so it is an error at the loop, not an automatic invariant that cannot hold
@@ -25427,7 +25558,15 @@ private:
                 {
                     continue;
                 }
-                E wf {wf_expr(low::var(var_name(v)))};
+                // record 0070 item 11: a holder (the argument of an instance of a predicate loop) is kept well-formed WITH its structure's shape (`WF_S`): the loop's unit says what the pointer owns, not
+                // that its value is a pointer to a structure of this type, which a use after the loop (a store of the pointer, a `return`, a call) reads
+                const bool holder_wf {pred_loop && v.type.pointee != nullptr && v.type.pointee->is_struct() &&
+                                      std::find_if(pinst.begin(), pinst.end(),
+                                                   [&](const LoopInstance& li)
+                                                   {
+                                                       return li.instance->a != nullptr && li.instance->a->var == &v;
+                                                   }) != pinst.end()};
+                E wf {holder_wf ? wf_expr(low::var(var_name(v)), &v.type) : wf_expr(low::var(var_name(v)))};
                 low::LInvariant inv;
                 inv.expr =
                     fn_.flagged.count(id) != 0U ? low::implies(low::var(flag_name(v)), std::move(wf)) : std::move(wf);
@@ -26236,10 +26375,52 @@ private:
         inv_harrs_ = &harrs;
         // record 0061 item 9: a clause that holds a quantifier is written as one invariant line per top-level conjunct (as `push_clauses` splits a contract clause), so each user
         // quantifier is a line of its own and the quantifiers of a later line's prior are earlier lines; a clause with none is as written
+        const Stmt* saved_inv_loop {inv_loop_stmt_};
+        inv_loop_stmt_ = &s;
+        inv_inst_rows_.clear();
+        // record 0070 item 10: each instance conjunct is the unit, a Viper `invariant` line of its own before every user line (an `acc` can sit in no C-boolean line, and `prior` never holds one); the
+        // user clause is the clause without its instance conjuncts.  Its own Viper checks are `internal`: the rows at the entry and the back edge are the user-facing ones
+        for (const LoopInstance& li : pinst)
+        {
+            Full ufull;
+            LV ua;
+            {
+                CtxSave save(*this);
+                cmode_ = CMode::Inv;
+                cf_ = fn_.f;
+                inv_reads_.clear();
+                inv_what_ = "invariant";
+                ua = lower(*li.instance->a, body_env(), nullptr, {}, ufull);
+            }
+            inv_reads_.clear();
+            pure_full(ufull, *li.instance->a, "a loop invariant");
+            for (Obl& o : ufull.obls)
+            {
+                w.invariants.push_back(obligation_clause(o.guard, o));
+            }
+            low::LInvariant unit;
+            unit.expr = instance_unit(*li.instance->callee, ua.e);
+            for (const char* id : {"invariant.not.established", "invariant.not.preserved"})
+            {
+                low::Meta m;
+                m.category = "internal";
+                m.loc = li.instance->loc;
+                m.message = "internal check: the unit of `" + instance_text(*li.instance, li.instance->a->c_text) +
+                            "` in this loop invariant";
+                unit.checks.push_back(low::Check {id, std::move(m)});
+            }
+            w.invariants.push_back(std::move(unit));
+            unit_rows.push_back(
+                InstRow {li.instance->callee, ua.e, instance_text(*li.instance, li.instance->a->c_text)});
+        }
         std::vector<Clause> user_invariants;
         for (const Clause& c : s.invariants)
         {
-            split_invariant(c, c.expr, user_invariants);
+            const Expr* residual {pred_loop ? strip_instances(c.expr) : c.expr};
+            if (residual != nullptr)
+            {
+                split_invariant(c, residual, user_invariants);
+            }
         }
         for (const Clause& c : user_invariants)
         {
@@ -26258,6 +26439,11 @@ private:
                 framings.push_back(Framing {framing_condition(r, prior), inv_framing_meta(r, c, "invariant")});
             }
             inv_reads_.clear();
+            for (Framing& f : inv_inst_rows_)
+            {
+                framings.push_back(std::move(f));
+            }
+            inv_inst_rows_.clear();
             pure_full(full, *c.expr, "a loop invariant");
             for (Obl& o : full.obls)
             {
@@ -26299,6 +26485,11 @@ private:
                 framings.push_back(Framing {framing_condition(r, prior), inv_framing_meta(r, c, "measure")});
             }
             inv_reads_.clear();
+            for (Framing& f : inv_inst_rows_)
+            {
+                framings.push_back(std::move(f));
+            }
+            inv_inst_rows_.clear();
             pure_full(mfull, *c.expr, "a loop measure");
             for (Obl& o : mfull.obls)
             {
@@ -26310,6 +26501,7 @@ private:
         inv_ranges_ = saved_ranges;
         inv_arrays_ = saved_arrays;
         inv_harrs_ = saved_harrs;
+        inv_loop_stmt_ = saved_inv_loop;
         if (!s.measure.empty())
         {
             low::Meta m;
@@ -26367,6 +26559,11 @@ private:
         }
 
         // The framing of the invariants and the measure, asserted right after the snapshots (decision 0038 item 6).
+        if (pred_loop)
+        {
+            // record 0070 item 10: the rows of the instances the loop's invariant needs, before the loop's own framings (a getter's `perm(P(a)) > none` follows them)
+            loop_unit_rows(pinst, unit_rows, InstMode::LoopEntry, entry);
+        }
         for (const Framing& f : framings)
         {
             emit_assert(entry, f.cond, f.meta);
@@ -26620,7 +26817,18 @@ private:
         // One `leak` row at the end of the body, where the fall-through and every `continue` have landed (`l_cont__` is inside the body): exempt exactly the tokens the
         // invariant carries.  Only a loop whose body can make a token has the row (a call of a function with an `ensures` block site: a view, an owning function).
         // Audit round 2 (Part B): a written `owns_block` site is keyed on the current value, so a body that repoints or nulls its pointer drops the old token at the invariant's exhale; the row stands whenever the loop has one
-        if (heap_ && (loop_may_allocate(s) || !wbs.empty()))
+        if (pred_loop)
+        {
+            // record 0070 items 10 and 11: the unit rows, then the framings (a getter's `perm(P(a)) > none`), then the leak rows (S57's order; an ordinary loop keeps its framings last)
+            loop_unit_rows(pinst, unit_rows, InstMode::LoopEdge, w.then_body,
+                           s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc);
+            for (const Framing& f : framings)
+            {
+                emit_assert(w.then_body, f.cond, f.meta);
+            }
+            framings.clear();
+        }
+        if (heap_ && (loop_may_allocate(s) || !wbs.empty() || pred_loop))
         {
             std::vector<low::LStmt> hoisted;
             const E exemption {loop_token_exemption(places, owners, wbs, &hoisted)};
@@ -26631,11 +26839,12 @@ private:
                     "leak", s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc,
                     "an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration"));
         }
-        if (heap_ && loop_may_allocate(s))
+        if (heap_ && (loop_may_allocate(s) || pred_loop))
         {
-            // record 0069 item 7: a body that calls a function whose `ensures` holds an instance may end an iteration holding one that nothing carries to the next
+            // record 0069 item 7: a body that calls a function whose `ensures` holds an instance may end an iteration holding one that nothing carries to the next; record 0070 item 11: a predicate loop
+            // ends no iteration holding an instance but the ones its invariant carries
             predicate_leak_rows(*fn_.f, s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc,
-                                w.then_body, nullptr);
+                                w.then_body, nullptr, pred_loop ? &unit_rows : nullptr);
         }
         if (!wats.empty())
         {
@@ -26974,54 +27183,6 @@ private:
     std::vector<LoopOwner>
         loop_owner_list_; // every owner the loop being lowered carries: loop_places guards its heap places against them
     // The locals (Var ids) a statement or expression reads or writes by name.
-    static void collect_local_uses_expr(const Expr* e, std::set<int>& out)
-    {
-        if (e == nullptr)
-        {
-            return;
-        }
-        if (e->var != nullptr)
-        {
-            out.insert(e->var->id);
-        }
-        for (const Expr* x : {e->a, e->b, e->c})
-        {
-            collect_local_uses_expr(x, out);
-        }
-        for (const Expr* x : e->args)
-        {
-            collect_local_uses_expr(x, out);
-        }
-    }
-    static void collect_local_uses(const Stmt* s, std::set<int>& out)
-    {
-        if (s == nullptr)
-        {
-            return;
-        }
-        if (s->var != nullptr)
-        {
-            out.insert(s->var->id);
-        }
-        collect_local_uses_expr(s->expr, out);
-        collect_local_uses_expr(s->addr, out);
-        for (const Clause& c : s->invariants)
-        {
-            collect_local_uses_expr(c.expr, out);
-        }
-        for (const Clause& c : s->measure)
-        {
-            collect_local_uses_expr(c.expr, out);
-        }
-        collect_local_uses(s->then_body, out);
-        collect_local_uses(s->else_body, out);
-        collect_local_uses(s->body, out);
-        collect_local_uses(s->step, out);
-        for (const Stmt* c : s->stmts)
-        {
-            collect_local_uses(c, out);
-        }
-    }
     // The globals a statement or expression names (a `GlobalAddr` node).
     static void collect_global_uses_expr(const Expr* e, std::set<int>& out)
     {
@@ -30860,37 +31021,73 @@ private:
         return false;
     }
 
-    // Whether the node `x` is met before the node `y` in a left-to-right walk of `root`, the order Viper inhales a conjunction in (false when either is not in `root`)
-    static bool met_before(const Expr* root, const Expr* x, const Expr* y)
+    // record 0070 item 10: `e` without its instance conjuncts (the operands of its top-level `&&` chain that are instances); null when nothing is left.  The nodes that stay are shared, so an application
+    // keeps the identity `instance_before` asks about; only the `&&` spine is rebuilt
+    const Expr* strip_instances(const Expr* e)
     {
-        int ix {-1};
-        int iy {-1};
-        int n {0};
-        const std::function<void(const Expr*)> walk {[&](const Expr* e)
-                                                     {
-                                                         if (e == nullptr)
-                                                         {
-                                                             return;
-                                                         }
-                                                         if (e == x)
-                                                         {
-                                                             ix = n;
-                                                         }
-                                                         if (e == y)
-                                                         {
-                                                             iy = n;
-                                                         }
-                                                         ++n;
-                                                         walk(e->a);
-                                                         walk(e->b);
-                                                         walk(e->c);
-                                                         for (const Expr* a : e->args)
-                                                         {
-                                                             walk(a);
-                                                         }
-                                                     }};
-        walk(root);
-        return ix >= 0 && iy >= 0 && ix < iy;
+        if (e == nullptr || e->kind == Expr::Kind::Instance)
+        {
+            return nullptr;
+        }
+        if (e->kind != Expr::Kind::Binary || e->bop != BinaryOp::LAnd)
+        {
+            return e;
+        }
+        const Expr* a {strip_instances(e->a)};
+        const Expr* b {strip_instances(e->b)};
+        if (a == nullptr || b == nullptr)
+        {
+            return a != nullptr ? a : b;
+        }
+        if (a == e->a && b == e->b)
+        {
+            return e;
+        }
+        fq_arena_.push_back(*e);
+        Expr* n {&fq_arena_.back()};
+        n->a = a;
+        n->b = b;
+        return n;
+    }
+
+    // The rows of a predicate loop's instances before the loop (`InstMode::LoopEntry`) and at its back edge (`LoopEdge`), record 0070 item 10: held, non-null (not a nullable predicate's), the whole liveness
+    // cell, then `a != b` per pair, each `permission` at the instance's own conjunct (a pair row: the later one).  The rows are plain asserts, as the call and fold rows are (audit D item 2, decided by the orchestrator: an ending form `if (!(row)) { assert false }` was tried and does not change the path that goes on, which
+    // assumes the row's condition either way; with two or more chunks of the predicate held and a pointer the function knows nothing about, the unit line's own check then reports `internal` behind the user's error: a listed fail-closed limit)
+    void loop_unit_rows(const std::vector<LoopInstance>& instances, const std::vector<InstRow>& rows, InstMode mode,
+                        std::vector<low::LStmt>& out, const SrcLoc& edge = SrcLoc {})
+    {
+        std::vector<size_t> first_row;
+        size_t rows_before {0U};
+        for (const InstRow& i : rows)
+        {
+            first_row.push_back(rows_before);
+            rows_before += i.pred->pbody.nullable ? 2U : 3U;
+        }
+        size_t row_no {0U};
+        instance_rows(rows, mode, std::string(),
+                      [&](const E& cond, const std::string& message)
+                      {
+                          size_t k {0U};
+                          while (k + 1U < first_row.size() && first_row[k + 1U] <= row_no)
+                          {
+                              ++k;
+                          }
+                          ++row_no;
+                          // before the loop the row stands at the instance's own conjunct; at the back edge, where the other rows of a loop stand (the body's closing brace), with a note at the conjunct
+                          if (mode == InstMode::LoopEdge && edge.known())
+                          {
+                              low::Meta m {meta("permission", edge, message)};
+                              if (instances[k].instance->loc.known())
+                              {
+                                  m.has_note = true;
+                                  m.note_loc = instances[k].instance->loc;
+                                  m.note_text = "this is the loop invariant";
+                              }
+                              emit_assert(out, cond, std::move(m));
+                              return;
+                          }
+                          emit_assert(out, cond, meta("permission", instances[k].instance->loc, message));
+                      });
     }
 
     // Record 0069 item 8: the guard of ONE instance of a getter at an application `app` whose argument for the instance's parameter is `arg`: the disjunction, over the instances of the
@@ -30902,6 +31099,23 @@ private:
     {
         const bool want_ensures {cens_ && !cold_};
         E any;
+        if (cmode_ == CMode::Inv && !cold_ && inv_loop_stmt_ != nullptr)
+        {
+            // record 0070 items 10 and 12: in a loop's invariant, the instances of this loop's invariants written before the application (the unit lines are inhaled first); in its measure all of them
+            for (const LoopInstance& li : loop_instances(*inv_loop_stmt_))
+            {
+                if (li.instance->callee != &pred || li.instance->a == nullptr ||
+                    (inv_what_ != "measure" && !instance_before(*inv_loop_stmt_, li.instance, &app)))
+                {
+                    continue;
+                }
+                Full scratch;
+                const E p {lower(*li.instance->a, env, nullptr, Deps {}, scratch).e};
+                const E eq {low::bin(low::BinOp::Eq, arg, p)};
+                any = any ? low::bin(low::BinOp::Or, any, eq) : eq;
+            }
+            return any ? any : low::bool_lit(false);
+        }
         if (cf_ == nullptr)
         {
             return low::bool_lit(false);
@@ -30914,7 +31128,12 @@ private:
                 continue;
             }
             bool in_view {cold_};
-            if (!cold_ && cclause_ >= 0 && static_cast<size_t>(cclause_) < clauses.size())
+            if (!cold_ && !want_ensures && cclause_ >= 0 && static_cast<size_t>(cclause_) >= clauses.size())
+            {
+                // record 0070 item 12: past the last `requires` clause (a function's measure): every instance of the `requires` is in view
+                in_view = true;
+            }
+            else if (!cold_ && cclause_ >= 0 && static_cast<size_t>(cclause_) < clauses.size())
             {
                 // the clause being lowered: an instance of an earlier clause is in view, one of this clause when it comes first in it, one of a later clause never
                 in_view = site.clause < cclause_ ||
@@ -31297,9 +31516,9 @@ private:
             adep = join(adep, v.dep);
         }
         if (is_getter(g) && cmode_ != CMode::Method && cmode_ != CMode::Wf && cmode_ != CMode::Call &&
-            cmode_ != CMode::Ret)
+            cmode_ != CMode::Ret && cmode_ != CMode::Inv)
         {
-            // record 0069 item 8: a getter is applied in the contract of a function with a body, and at its calls and returns; a `check` is M8's; a loop invariant and a measure are M4.5f2's (record 0070 items 10 and 12), lowered by the commits that lift them
+            // record 0069 item 8: a getter is applied in the contract of a function with a body, and at its calls and returns, in the invariant and the measure of a predicate loop (`apply_inv_getter`, record 0070 items 10 and 12) and as a function's measure; a `check` is M8's
             internal_error(
                 e.loc,
                 "an application of a getter reached an expression lowering of a position that refuses it (record 0069 item 8)");
@@ -31424,6 +31643,45 @@ private:
         r.root = lower(*r.root_expr, env, nullptr, gdep, scratch).e;
         return r;
     }
+    // A getter applied in a loop's invariant or measure (record 0070 items 10 and 12), over an instance this loop's invariants hold (check_program: written before the application in an invariant, any in
+    // a measure), or under `cerastes_old_value` (`cold_`: every instance of the `requires`, no row owed).  The value is `(G ? pg(args) : d)`, `G` the instance being in view; the framing row
+    // `perm(P(a)) > none` goes with the loop's framings, so it is asserted at the entry and at the back edge, after the unit rows and before the leak rows.
+    LV apply_inv_getter(const Expr& e, const Function& g, const std::vector<E>& args, const Deps& adep, const Env& env,
+                        const E& guard, const Deps& gdep, Full& full)
+    {
+        const std::vector<ApplyConj> conj {apply_conjuncts(g, args, env, true, &e)};
+        for (const ApplyConj& c : conj)
+        {
+            if (c.kind == ApplyConj::Kind::InstFrame)
+            {
+                if (c.cond != nullptr && c.cond->kind == low::LExpr::Kind::BoolLit && !c.cond->bool_value)
+                {
+                    // the guard would be false: the value is the dummy `d`, and `g(a) == 0` would hold of nothing the loop holds.  check_program refuses an application with no instance in view
+                    internal_error(
+                        e.loc,
+                        "an application of a getter in a loop invariant or measure with no instance of its invariant in view (record 0070 items 10 and 12: refused before lowering)");
+                }
+                if (!cold_)
+                {
+                    E cond {low::bin(low::BinOp::Gt, low::perm_of_pred(method_name(*c.inst->callee), args[c.arg]),
+                                     low::no_perm())};
+                    if (guard != nullptr)
+                    {
+                        cond = low::implies(guard, cond);
+                    }
+                    inv_inst_rows_.push_back(Framing {cond, apply_row_meta(c, e, g)});
+                }
+            }
+            else if (c.kind == ApplyConj::Kind::Value)
+            {
+                obl(full, guard, gdep, c.cond, adep, apply_row_meta(c, e, g));
+            }
+        }
+        const E gd {apply_guard(conj)};
+        const E call {low::fn(method_name(g), args)};
+        return {gd ? low::ite(gd, call, inv_dummy(e.type)) : call, adep};
+    }
+
     // An application in a loop invariant (item 7, M4.5e1d part D).  The framing of each callee atom is an `InvRead` (its interval inside one place the loop holds: asserted at entry and at the back edge
     // like a read's); the rows are obligation clauses before the user's line (the callee's pure lines and value clauses, a named array's bound, the flags over the interval in 0061's binder form under the
     // framing); the value is `(G ? pf(args) : d)`, G the callee's lines at the arguments, its quantified clauses and the framing.
@@ -31431,6 +31689,10 @@ private:
                  const E& guard, const Deps& gdep, Full& full)
     {
         using low::BinOp;
+        if (is_getter(g))
+        {
+            return apply_inv_getter(e, g, args, adep, env, guard, gdep, full);
+        }
         std::vector<ApplyConj> conj {apply_conjuncts(g, args, Env {}, false)};
         Env aenv;
         aenv.formals = args;

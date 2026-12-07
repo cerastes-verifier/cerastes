@@ -1525,6 +1525,7 @@ private:
     // The argument of an instance: a bare pointer parameter (its entry value in an `ensures`) or the result in a contract, a pointer variable in a fold or an unfold
     void instance_argument(const Expr& e, Ctx ctx, bool statement)
     {
+        const bool loop_inv {ctx == Ctx::Annot && in_invariant_ && inv_loop_ != nullptr};
         const Expr* a {e.a};
         if (a == nullptr)
         {
@@ -1535,19 +1536,24 @@ private:
         {
             // record 0070 item 6 (P88 (c)): a `fold` may take the null pointer constant (an `unfold` of one stays refused: M8); over a predicate that is not nullable the block atom's null row fails
         }
-        else if (statement)
+        else if (statement || loop_inv)
         {
             const Var* v {a->kind == Expr::Kind::Local ? a->var : nullptr};
             if (v == nullptr)
             {
-                err(e.loc, "the argument of a `fold` or an `unfold` is not a pointer variable (record 0069 item 6)");
+                err(e.loc,
+                    loop_inv
+                        ? "the argument of an instance in a loop invariant is not a pointer variable (record 0070 item 10)"
+                        : "the argument of a `fold` or an `unfold` is not a pointer variable (record 0069 item 6)");
                 return;
             }
             if (!pointer_var_unmarked(*v))
             {
                 err(e.loc,
                     "the argument '" + v->name +
-                        "' of a `fold` or an `unfold` is address-taken, owning or marked (record 0069 item 6: M8)");
+                        (loop_inv
+                             ? "' of an instance in a loop invariant is address-taken, owning or marked (record 0070 item 10: M8)"
+                             : "' of a `fold` or an `unfold` is address-taken, owning or marked (record 0069 item 6: M8)"));
             }
         }
         else if (a->kind == Expr::Kind::Formal)
@@ -1598,20 +1604,23 @@ private:
         if (instance_ok_.count(&e) == 0U)
         {
             err(e.loc,
-                "an instance of a predicate outside a top-level `&&` conjunct of the `requires` or `ensures` of a function with a statement body, and outside a `fold` or an `unfold` "
-                "(record 0069 item 4: under `!`, `||`, `?:` or a guard, in a `check`, a loop invariant, a measure or code, or in the contract of a function with no body: M8; a loop invariant or a `check`: M4.5f2)");
+                "an instance of a predicate outside a top-level `&&` conjunct of the `requires` or `ensures` of a function with a statement body or of the invariant of a `while` or `for` loop, "
+                "and outside a `fold` or an `unfold` (record 0069 item 4, record 0070 item 10: under `!`, `||`, `?:` or a guard, in a `check`, a measure, the invariant of a `do` loop or code, or in the contract of a function with no body: M8)");
             return;
         }
         const bool statement {ctx == Ctx::Body};
-        if (!statement && ctx != Ctx::Requires && ctx != Ctx::Ensures)
+        const bool loop_inv {ctx == Ctx::Annot && in_invariant_ && inv_loop_ != nullptr};
+        if (!statement && !loop_inv && ctx != Ctx::Requires && ctx != Ctx::Ensures)
         {
             err(e.loc,
                 "an instance in a context that is neither a contract nor a `fold` or an `unfold` (record 0069 item 4)");
             return;
         }
-        if (old_depth_ > 0)
+        // (the `cur_forall_` half is a backstop: `expr()` refuses an instance in a quantifier body before this function runs)
+        if (old_depth_ > 0 || (loop_inv && cur_forall_ != nullptr))
         {
-            err(e.loc, "an instance under `old` (record 0069 item 4)");
+            err(e.loc,
+                "an instance under `old` or under a quantifier's binder (record 0069 item 4, record 0070 item 10)");
             return;
         }
         if (e.a != nullptr)
@@ -1793,9 +1802,11 @@ private:
     // Record 0069 item 10: `cerastes_old_value(g(args))` stands in the `ensures` of a function with a body; `g` is a getter and every argument a bare parameter
     void old_value_node(const Expr& e, Ctx ctx)
     {
-        if (ctx != Ctx::Ensures || fn_ == nullptr || !fn_->verified())
+        const bool loop_inv {ctx == Ctx::Annot && in_invariant_ && inv_loop_ != nullptr};
+        if ((ctx != Ctx::Ensures && !loop_inv) || fn_ == nullptr || !fn_->verified())
         {
-            err(e.loc, "`cerastes_old_value` outside the `ensures` of a function with a body (record 0069 item 10)");
+            err(e.loc,
+                "`cerastes_old_value` outside the `ensures` of a function with a body (record 0069 item 10; the invariant of a `while` or `for` loop: record 0070 item 9; any other position is M8)");
             return;
         }
         if (old_depth_ > 0 || in_old_value_ || cur_forall_ != nullptr)
@@ -1821,6 +1832,46 @@ private:
                 err(e.loc,
                     "an argument of the application under `cerastes_old_value` is not a bare parameter (record 0069 item 10)");
                 return;
+            }
+        }
+        if (loop_inv)
+        {
+            // record 0070 item 9: the entry value of a parameter the function never assigns, of a getter whose instance the function's `requires` holds over that very parameter (so the application's guard is
+            // never false and no framing row is owed)
+            for (const Expr* a : e.a->args)
+            {
+                const size_t k {static_cast<size_t>(a->index)};
+                const Var* copy {k < fn_->params.size() ? fn_->param_var(static_cast<int>(k)) : nullptr};
+                if (a->index < 0 || k >= fn_->params.size() || assigned_params(*fn_).count(a->index) != 0U ||
+                    (copy != nullptr && copy->address_taken))
+                {
+                    err(e.loc,
+                        "`cerastes_old_value` in a loop invariant of a parameter that the function assigns or takes the address of (record 0070 item 9: 0065 item 14's rule; M8)");
+                    return;
+                }
+            }
+            for (const InstanceSite& need : contract_instances(*e.a->callee))
+            {
+                if (need.in_ensures || need.instance->a == nullptr || need.instance->a->kind != Expr::Kind::Formal ||
+                    static_cast<size_t>(need.instance->a->index) >= e.a->args.size())
+                {
+                    continue;
+                }
+                const Expr* arg {e.a->args[static_cast<size_t>(need.instance->a->index)]};
+                bool held {false};
+                for (const InstanceSite& have : contract_instances(*fn_))
+                {
+                    held = held || (!have.in_ensures && have.instance->callee == need.instance->callee &&
+                                    have.instance->a != nullptr && have.instance->a->kind == Expr::Kind::Formal &&
+                                    have.instance->a->index == arg->index);
+                }
+                if (!held)
+                {
+                    err(e.loc, "`cerastes_old_value` in a loop invariant of the getter '" + e.a->callee->c_name +
+                                   "', whose instance the `requires` of '" + fn_->c_name +
+                                   "' does not hold over that parameter (record 0070 item 9)");
+                    return;
+                }
             }
         }
         in_old_value_ = true;
@@ -1871,47 +1922,6 @@ private:
                     "an argument of the call of '" + e.callee->c_name +
                         "', whose contract holds an instance, is neither a constant nor an unmarked variable that is not address-taken (record 0069 item 4: M8)");
             }
-        }
-    }
-
-    // Record 0069 item 6: a function that folds or unfolds holds no loop (a `do ... while (0)` is straight-line code): the loop's places would have to learn the cells an `unfold` gives
-    void fold_loop_rule(const Function& f)
-    {
-        if (f.body == nullptr)
-        {
-            return;
-        }
-        const Stmt* first {nullptr};
-        bool loop {false};
-        std::function<void(const Stmt*)> walk {
-            [&](const Stmt* s)
-            {
-                if (s == nullptr)
-                {
-                    return;
-                }
-                if ((s->kind == Stmt::Kind::Fold || s->kind == Stmt::Kind::Unfold) && first == nullptr)
-                {
-                    first = s;
-                }
-                if (s->kind == Stmt::Kind::While && s->form != LoopForm::DoOnce)
-                {
-                    loop = true;
-                }
-                walk(s->then_body);
-                walk(s->else_body);
-                walk(s->body);
-                walk(s->step);
-                for (const Stmt* c : s->stmts)
-                {
-                    walk(c);
-                }
-            }};
-        walk(f.body);
-        if (first != nullptr && loop)
-        {
-            err(first->loc, "a `fold` or an `unfold` in the function '" + f.c_name +
-                                "', which holds a loop (record 0069 item 6: M4.5f2)");
         }
     }
 
@@ -2253,6 +2263,7 @@ private:
             {
                 continue; // record 0070 item 8: a getter's measure is the instance it unfolds (`getter_measure_rules`, from `unfolding_node`)
             }
+            getter_measure_rules(c, nullptr);
             measure(c, Ctx::Requires, "decreases", /*memory_ok=*/true);
         }
         if (is_getter(f))
@@ -2267,7 +2278,6 @@ private:
         }
         atoms(f);
         instance_rules(f);
-        fold_loop_rule(f);
         if (f.pure)
         {
             pure_contract_rules(f);
@@ -4487,6 +4497,19 @@ private:
                             "a `do ... while` loop lowered as running once whose condition is not a constant zero (decision 0014 item 5)");
                     }
                 }
+                if (!once)
+                {
+                    // record 0070 items 10 and 11: the instances that stand as conjuncts of this loop's invariants are the positions `instance_node` admits
+                    inv_loop_ = &s;
+                    for (const LoopInstance& li : loop_instances(s))
+                    {
+                        instance_ok_.insert(li.instance);
+                    }
+                    if (is_predicate_loop(s))
+                    {
+                        predicate_loop_rules(s);
+                    }
+                }
                 for (const Clause& c : s.invariants)
                 {
                     if (c.expr == nullptr)
@@ -4523,9 +4546,11 @@ private:
                 for (const Clause& c : s.measure)
                 {
                     in_loop_measure_ = true;
+                    getter_measure_rules(c, once ? nullptr : &s);
                     measure(c, Ctx::Annot, "decreases", /*memory_ok=*/true);
                     in_loop_measure_ = false;
                 }
+                inv_loop_ = nullptr;
                 targets_.push_back(Target {s.jump_id, true});
                 scoped(s.body);
                 targets_.pop_back();
@@ -5045,7 +5070,9 @@ private:
                 }
                 break;
             case Expr::Kind::Formal:
-                if (ctx != Ctx::Requires && ctx != Ctx::Ensures)
+                // record 0070 item 9: the argument of the getter under `cerastes_old_value` in a loop invariant is the parameter's entry value
+                if (ctx != Ctx::Requires && ctx != Ctx::Ensures &&
+                    !(ctx == Ctx::Annot && in_invariant_ && in_old_value_))
                 {
                     err(e.loc, "a formal parameter outside a contract");
                     break;
@@ -7362,11 +7389,15 @@ private:
     void apply(const Expr& e, Ctx ctx)
     {
         const bool in_check {ctx == Ctx::Annot && (in_check_ || in_invariant_ || in_once_invariant_)};
-        const bool in_pure {apply_ok_ && (ctx == Ctx::Requires || ctx == Ctx::Ensures)};
-        if (!in_check && !in_pure)
+        // record 0070 item 12: the getter application that is the whole of a loop's or a function's measure (`getter_measure_rules` said so)
+        const bool measure_getter {measure_getters_.count(&e) != 0U};
+        const bool fn_measure {measure_getter && ctx == Ctx::Requires};
+        const bool loop_measure {measure_getter && ctx == Ctx::Annot && in_loop_measure_};
+        const bool in_pure {(apply_ok_ || fn_measure) && (ctx == Ctx::Requires || ctx == Ctx::Ensures)};
+        if (!in_check && !in_pure && !loop_measure)
         {
             err(e.loc,
-                "an application of a `pure` function outside a `check`, a loop invariant, a `requires` and an `ensures` and the body of a `pure` function (record 0062 item 4: a measure, a guard and code never)");
+                "an application of a `pure` function outside a `check`, a loop invariant, a `requires` and an `ensures` and the body of a `pure` function (record 0062 item 4: a guard and code never; a measure never but the application of a getter alone, record 0070 item 12)");
             return;
         }
         if (cur_forall_ != nullptr)
@@ -7395,12 +7426,22 @@ private:
         const bool getter {is_getter(g)};
         // record 0070 item 8: the application on the nested instance of the instance a getter's value opens is the one application that stands in a getter's value
         const bool nested {getter && unfolded_inst_ != nullptr && is_nested_application(e, *unfolded_inst_)};
-        if (getter && !nested && (!in_pure || fn_ == nullptr || !fn_->verified()))
+        // record 0070 item 10: a getter in the invariant of a `while` or `for` loop, over an instance of that invariant written before it
+        const bool inv_getter {getter && ctx == Ctx::Annot && in_invariant_ && inv_loop_ != nullptr && fn_ != nullptr &&
+                               fn_->verified()};
+        if (getter && !nested && !loop_measure && !inv_getter && (!in_pure || fn_ == nullptr || !fn_->verified()))
         {
             err(e.loc,
                 "an application of the getter '" + g.c_name +
-                    "' outside the `requires` and `ensures` of a function with a body (record 0069 item 8, record 0070 item 8: a `check`, the body of a `pure` function that is no getter and a function with no body are M8; a loop invariant and a measure are M4.5f2 Part D; in a getter's value only the application on the nested instance stands)");
+                    "' outside the `requires` and `ensures` of a function with a body, the invariant of a `while` or `for` loop and a measure that is the application alone (record 0069 item 8, record 0070 items 8, 10 and 12: a `check`, the body of a `pure` function that is no getter, a function with no body and a getter inside a measure's arithmetic are M8; in a getter's value only the application on the nested instance stands)");
             return;
+        }
+        if (inv_getter && !in_old_value_)
+        {
+            if (!invariant_getter_rules(e, g))
+            {
+                return;
+            }
         }
         if (e.args.size() != g.params.size())
         {
@@ -7516,10 +7557,14 @@ private:
                 const bool result_ok {getter && root->kind == Expr::Kind::Result && ctx == Ctx::Ensures &&
                                       !in_old_value_ && a == root};
                 const bool link_arg {nested && is_nested_link_read(*a, *unfolded_inst_)};
+                const bool old_inv {in_old_value_ && ctx == Ctx::Annot && root->kind == Expr::Kind::Formal &&
+                                    a == root};
                 const bool ok {
-                    in_pure ? ((root->kind == Expr::Kind::Formal && (!getter || a == root)) || result_ok || link_arg)
-                            : ((root->kind == Expr::Kind::Local && root->var != nullptr && !root->var->address_taken) ||
-                               array_of_named(root) != nullptr)};
+                    old_inv ? true
+                    : in_pure
+                        ? ((root->kind == Expr::Kind::Formal && (!getter || a == root)) || result_ok || link_arg)
+                        : ((root->kind == Expr::Kind::Local && root->var != nullptr && !root->var->address_taken) ||
+                           array_of_named(root) != nullptr)};
                 if (!ok)
                 {
                     err(a->loc,
@@ -7552,6 +7597,236 @@ private:
                         "(q, ...)`; in a `check` or an invariant a pointer variable `q`: `const int *q = b; " +
                         g.c_name + "(..., q, ...)`)");
             }
+        }
+    }
+
+    // Record 0070 item 10: an application of a getter in the invariant of the loop `inv_loop_`: for each instance of the getter's `requires` the argument is a pointer variable (a `Local`, no
+    // wrapper) that an instance of the same predicate in this loop's invariants holds, written before the application (the unit is inhaled first, so the application reads it)
+    bool invariant_getter_rules(const Expr& e, const Function& g)
+    {
+        for (const InstanceSite& need : contract_instances(g))
+        {
+            if (need.in_ensures || need.instance->a == nullptr || need.instance->a->kind != Expr::Kind::Formal ||
+                static_cast<size_t>(need.instance->a->index) >= e.args.size())
+            {
+                continue;
+            }
+            const Expr* a {e.args[static_cast<size_t>(need.instance->a->index)]};
+            bool held {false};
+            for (const LoopInstance& li : loop_instances(*inv_loop_))
+            {
+                held = held || (a != nullptr && a->kind == Expr::Kind::Local && a->var != nullptr &&
+                                li.instance->callee == need.instance->callee && li.instance->a != nullptr &&
+                                li.instance->a->kind == Expr::Kind::Local && li.instance->a->var == a->var &&
+                                instance_before(*inv_loop_, li.instance, &e));
+            }
+            if (!held)
+            {
+                err(e.loc, "an application of the getter '" + g.c_name +
+                               "' in a loop invariant over a pointer variable that no instance of '" +
+                               need.instance->callee->c_name +
+                               "' written before it in this invariant holds (record 0070 item 10: M8)");
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Record 0070 item 12: a component of a measure that is exactly the application of a getter (nothing around it).  A loop's: over a pointer variable that an instance of the loop's invariant holds;
+    // a function's: over a bare parameter that its `requires` holds an instance of, which the function never assigns.  The application is then admitted by `apply`.
+    void getter_measure_rules(const Clause& c, const Stmt* loop)
+    {
+        if (c.expr == nullptr || c.expr->kind != Expr::Kind::Apply || c.expr->callee == nullptr ||
+            !is_getter(*c.expr->callee) || fn_ == nullptr || !fn_->verified())
+        {
+            return;
+        }
+        const Expr& e {*c.expr};
+        for (const InstanceSite& need : contract_instances(*e.callee))
+        {
+            if (need.in_ensures || need.instance->a == nullptr || need.instance->a->kind != Expr::Kind::Formal ||
+                static_cast<size_t>(need.instance->a->index) >= e.args.size() ||
+                e.args[static_cast<size_t>(need.instance->a->index)] == nullptr)
+            {
+                continue;
+            }
+            const Expr* a {e.args[static_cast<size_t>(need.instance->a->index)]};
+            bool held {false};
+            if (loop != nullptr)
+            {
+                for (const LoopInstance& li : loop_instances(*loop))
+                {
+                    held = held || (a->kind == Expr::Kind::Local && a->var != nullptr &&
+                                    li.instance->callee == need.instance->callee && li.instance->a != nullptr &&
+                                    li.instance->a->kind == Expr::Kind::Local && li.instance->a->var == a->var);
+                }
+            }
+            else if (a->kind == Expr::Kind::Formal && assigned_params(*fn_).count(a->index) == 0U)
+            {
+                for (const InstanceSite& have : contract_instances(*fn_))
+                {
+                    held = held || (!have.in_ensures && have.instance->callee == need.instance->callee &&
+                                    have.instance->a != nullptr && have.instance->a->kind == Expr::Kind::Formal &&
+                                    have.instance->a->index == a->index);
+                }
+            }
+            if (!held)
+            {
+                return; // not admitted: `apply` refuses the application with its text
+            }
+        }
+        measure_getters_.insert(&e);
+    }
+
+    // Record 0070 item 11: what a predicate loop (`is_predicate_loop`) may hold.  Positive identification: the form is `while`/`for`; every pointer variable the loop uses and that is declared
+    // before it is the argument of an instance of its invariants (a HOLDER: no snapshot, no place of its own); nothing else the loop could carry (a parameter's atom, an atom of its invariants,
+    // an owner, no cell local anywhere in the function and, in the entry function, no global variable in the program) exists: nothing else is carried (record 0070 item 11 as amended in session 2).
+    void predicate_loop_rules(const Stmt& s)
+    {
+        if (s.form != LoopForm::While)
+        {
+            err(s.loc,
+                "a `do ... while` loop whose invariant holds an instance, or that holds a `fold` or an `unfold` (record 0070 item 10: `while` and `for` loops; M8)");
+            return;
+        }
+        std::set<int> held;
+        for (const Var* v : loop_holders(s))
+        {
+            if (!held.insert(v->id).second)
+            {
+                err(s.loc,
+                    "a pointer variable '" + v->name +
+                        "' that is the argument of two instances of one loop's invariants (record 0070 item 10: the liveness cell would be held twice)");
+            }
+        }
+        std::set<int> used;
+        collect_local_uses(&s, used);
+        std::set<int> declared;
+        const std::function<void(const Stmt*)> decls {[&](const Stmt* x)
+                                                      {
+                                                          if (x == nullptr)
+                                                          {
+                                                              return;
+                                                          }
+                                                          if (x->kind == Stmt::Kind::Decl && x->var != nullptr)
+                                                          {
+                                                              declared.insert(x->var->id);
+                                                          }
+                                                          for (const Stmt* c :
+                                                               {x->then_body, x->else_body, x->body, x->step})
+                                                          {
+                                                              decls(c);
+                                                          }
+                                                          for (const Stmt* c : x->stmts)
+                                                          {
+                                                              decls(c);
+                                                          }
+                                                      }};
+        decls(s.body);
+        decls(s.step);
+        for (const auto& vp : fn_->locals())
+        {
+            const Var& v {*vp};
+            if (used.count(v.id) == 0U || declared.count(v.id) != 0U || !v.type.is_ptr() || v.type.pointee == nullptr ||
+                v.type.pointee->is_void() || v.address_taken || v.compound_literal || held.count(v.id) != 0U)
+            {
+                continue;
+            }
+            err(s.loc,
+                "the pointer variable '" + v.name +
+                    "' is used in a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, and is not the argument of an instance of its invariant (record 0070 item 11: M8)");
+        }
+        for (const AtomSite& site : contract_atoms(*fn_))
+        {
+            if (!site.in_ensures)
+            {
+                err(s.loc,
+                    "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, in a function whose `requires` holds a permission atom, which the loop would carry beside the instance (record 0070 item 11: M8)");
+                break;
+            }
+        }
+        for (const AtomSite& site : contract_block_atoms(*fn_))
+        {
+            if (!site.in_ensures)
+            {
+                err(s.loc,
+                    "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, in a function whose `requires` holds a block atom, which the loop would carry beside the instance (record 0070 item 11: M8)");
+                break;
+            }
+        }
+        const std::function<bool(const Expr*)> has_atom {[&](const Expr* x)
+                                                         {
+                                                             if (x == nullptr)
+                                                             {
+                                                                 return false;
+                                                             }
+                                                             if (x->kind == Expr::Kind::Atom)
+                                                             {
+                                                                 return true;
+                                                             }
+                                                             for (const Expr* y : {x->a, x->b, x->c})
+                                                             {
+                                                                 if (has_atom(y))
+                                                                 {
+                                                                     return true;
+                                                                 }
+                                                             }
+                                                             for (const Expr* y : x->args)
+                                                             {
+                                                                 if (has_atom(y))
+                                                                 {
+                                                                     return true;
+                                                                 }
+                                                             }
+                                                             return false;
+                                                         }};
+        for (const Clause& c : s.invariants)
+        {
+            if (has_atom(c.expr))
+            {
+                err(c.loc,
+                    "a permission atom in the invariant of a loop whose invariant holds an instance, or that holds a `fold` or an `unfold` (record 0070 item 11: no other carrier of heap memory; M8)");
+            }
+        }
+        // Record 0070 item 11 (amended, M4.5f2 session 2, audit D item 1): a predicate loop carries nothing but its holders, so no CELL of an open scope is beside it: the rule is a superset of what
+        // `loop_places` would carry, stated on the VIR so that the reader mirrors it exactly: the function has a local with `address_taken` (a cell: an address-taken variable, a structure or an
+        // array local, which check_program requires to be marked, and an address-taken parameter's copy), declared anywhere in it; or it is the entry function and the program has a global
+        // variable of any kind (the entry function holds every global from `program_start`: a place of the loop)
+        for (const auto& vp : fn_->locals())
+        {
+            if (vp->address_taken)
+            {
+                err(s.loc,
+                    "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, in a function with the cell local '" +
+                        vp->name +
+                        "' (an address-taken variable, a structure or array local, or an address-taken parameter), which the loop would carry beside the instance (record 0070 item 11: M8)");
+                break;
+            }
+        }
+        if (fn_ == prog_.entry() && !prog_.globals().empty())
+        {
+            err(s.loc,
+                "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, in the entry function of a program with the global variable '" +
+                    prog_.globals().front().c_name +
+                    "', which the loop would carry beside the instance (record 0070 item 11: M8)");
+        }
+        bool owner {false};
+        for (const auto& vp : fn_->locals())
+        {
+            owner = owner || vp->owning ||
+                    (vp->type.is_struct() && vp->type.struct_type != nullptr &&
+                     struct_has_owning_member(*vp->type.struct_type));
+        }
+        for (const Global& g : prog_.globals())
+        {
+            owner =
+                owner || g.owning ||
+                (g.type.is_struct() && g.type.struct_type != nullptr && struct_has_owning_member(*g.type.struct_type));
+        }
+        if (owner)
+        {
+            err(s.loc,
+                "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, in a program with an `owning` local or global, which the loop would carry beside the instance (record 0070 item 11: M8)");
         }
     }
 
@@ -7782,6 +8057,9 @@ private:
     bool apply_ok_ {false};
     // Record 0069 item 10: the application under a `cerastes_old_value` is being checked (its arguments are bare parameters; the result is not among them)
     bool in_old_value_ {false};
+    // record 0070 items 10 to 12 (Part D): the loop whose invariants or measure are being walked, and the getter applications that stand alone as a measure (a loop's or a function's)
+    const Stmt* inv_loop_ {nullptr};
+    std::set<const Expr*> measure_getters_;
     // record 0061 (M4.5e1c part B): the quantifier whose body is being checked, the quantifiers at a positive position of a contract clause
     const Expr* cur_forall_ {nullptr};
     std::set<const Expr*> forall_ok_;

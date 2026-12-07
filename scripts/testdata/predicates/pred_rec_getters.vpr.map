@@ -198,101 +198,102 @@
 331	assert.failed	internal	t.c	1	3	a row
 333	assert.failed	leak	t.c	1	3	may leak a predicate instance
 334	assert.failed	leak	t.c	1	3	may leak a predicate instance
-339	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-346	call.precondition	internal	t.c	1	3	internal check: the precondition of a call
-347	assert.failed	internal	t.c	1	3	a row
-349	assert.failed	internal	t.c	1	3	a row
+335	assert.failed	leak	t.c	1	3	may leak a predicate instance
+340	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+347	call.precondition	internal	t.c	1	3	internal check: the precondition of a call
+348	assert.failed	internal	t.c	1	3	a row
 350	assert.failed	internal	t.c	1	3	a row
 351	assert.failed	internal	t.c	1	3	a row
 352	assert.failed	internal	t.c	1	3	a row
-353	assert.failed	permission	t.c	1	3	no permission to read the value
-354	assert.failed	internal	t.c	1	3	a row
+353	assert.failed	internal	t.c	1	3	a row
+354	assert.failed	permission	t.c	1	3	no permission to read the value
 355	assert.failed	internal	t.c	1	3	a row
 356	assert.failed	internal	t.c	1	3	a row
-357	call.precondition	internal	t.c	1	3	internal check: the precondition of a call
-358	assert.failed	internal	t.c	1	3	a row
+357	assert.failed	internal	t.c	1	3	a row
+358	call.precondition	internal	t.c	1	3	internal check: the precondition of a call
 359	assert.failed	internal	t.c	1	3	a row
 360	assert.failed	internal	t.c	1	3	a row
 361	assert.failed	internal	t.c	1	3	a row
-362	assert.failed	permission	t.c	1	3	no permission to read the value
-363	assert.failed	internal	t.c	1	3	a row
+362	assert.failed	internal	t.c	1	3	a row
+363	assert.failed	permission	t.c	1	3	no permission to read the value
 364	assert.failed	internal	t.c	1	3	a row
 365	assert.failed	internal	t.c	1	3	a row
-366	call.precondition	internal	t.c	1	3	internal check: the precondition of a call
-367	assert.failed	internal	t.c	1	3	a row
+366	assert.failed	internal	t.c	1	3	a row
+367	call.precondition	internal	t.c	1	3	internal check: the precondition of a call
 368	assert.failed	internal	t.c	1	3	a row
 369	assert.failed	internal	t.c	1	3	a row
 370	assert.failed	internal	t.c	1	3	a row
-371	assert.failed	permission	t.c	1	3	no permission to read the value
-372	assert.failed	internal	t.c	1	3	a row
+371	assert.failed	internal	t.c	1	3	a row
+372	assert.failed	permission	t.c	1	3	no permission to read the value
 373	assert.failed	internal	t.c	1	3	a row
-374	call.precondition	internal	t.c	1	3	internal check: the precondition of a call
-375	assert.failed	internal	t.c	1	3	a row
+374	assert.failed	internal	t.c	1	3	a row
+375	call.precondition	internal	t.c	1	3	internal check: the precondition of a call
 376	assert.failed	internal	t.c	1	3	a row
 377	assert.failed	internal	t.c	1	3	a row
 378	assert.failed	internal	t.c	1	3	a row
-379	assert.failed	permission	t.c	1	3	no permission to read the value
-380	assert.failed	internal	t.c	1	3	a row
+379	assert.failed	internal	t.c	1	3	a row
+380	assert.failed	permission	t.c	1	3	no permission to read the value
 381	assert.failed	internal	t.c	1	3	a row
-382	call.precondition	internal	t.c	1	3	internal check: the precondition of a call
-383	assert.failed	internal	t.c	1	3	a row
+382	assert.failed	internal	t.c	1	3	a row
+383	call.precondition	internal	t.c	1	3	internal check: the precondition of a call
 384	assert.failed	internal	t.c	1	3	a row
 385	assert.failed	internal	t.c	1	3	a row
 386	assert.failed	internal	t.c	1	3	a row
-387	assert.failed	permission	t.c	1	3	no permission to read the value
-388	assert.failed	internal	t.c	1	3	a row
+387	assert.failed	internal	t.c	1	3	a row
+388	assert.failed	permission	t.c	1	3	no permission to read the value
 389	assert.failed	internal	t.c	1	3	a row
-390	call.precondition	internal	t.c	1	3	internal check: the precondition of a call
-393	assert.failed	internal	t.c	1	3	a row
-395	assert.failed	leak	t.c	1	3	may leak a predicate instance
+390	assert.failed	internal	t.c	1	3	a row
+391	call.precondition	internal	t.c	1	3	internal check: the precondition of a call
+394	assert.failed	internal	t.c	1	3	a row
 396	assert.failed	leak	t.c	1	3	may leak a predicate instance
 397	assert.failed	leak	t.c	1	3	may leak a predicate instance
-403	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+398	assert.failed	leak	t.c	1	3	may leak a predicate instance
 404	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-410	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+405	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 411	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-417	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-423	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+412	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+418	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 424	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-430	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+425	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 431	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-436	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-444	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-459	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-467	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-480	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+432	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+437	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+445	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+460	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+468	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 481	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 482	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 483	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 484	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 485	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-488	assert.failed	internal	t.c	1	3	a row
+486	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 489	assert.failed	internal	t.c	1	3	a row
-499	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+490	assert.failed	internal	t.c	1	3	a row
 500	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 501	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 502	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 503	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-516	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+504	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 517	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-520	assert.failed	internal	t.c	1	3	a row
-531	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+518	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+521	assert.failed	internal	t.c	1	3	a row
 532	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 533	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 534	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-537	assert.failed	internal	t.c	1	3	a row
+535	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 538	assert.failed	internal	t.c	1	3	a row
 539	assert.failed	internal	t.c	1	3	a row
 540	assert.failed	internal	t.c	1	3	a row
-551	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+541	assert.failed	internal	t.c	1	3	a row
 552	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 553	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 554	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-557	assert.failed	internal	t.c	1	3	a row
+555	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
 558	assert.failed	internal	t.c	1	3	a row
 559	assert.failed	internal	t.c	1	3	a row
 560	assert.failed	internal	t.c	1	3	a row
-570	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+561	assert.failed	internal	t.c	1	3	a row
 571	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
-574	assert.failed	internal	t.c	1	3	a row
-579	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+572	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract
+575	assert.failed	internal	t.c	1	3	a row
+580	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract

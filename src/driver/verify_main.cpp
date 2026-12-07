@@ -107,6 +107,8 @@ int refuse(const std::string& message)
 // bodies (neither records nor encodes them), so that the cross-check of decision 0025 item 5 reports them (exit status 2);
 // force_base_sets: every full expression takes the base sets (today's, decision 0026 item 2 step 2) instead of the exact ones, so the Viper of a
 // program can be compared with the one before exact sets (no change in the verdict, only in how many false alarms remain);
+// drop_contract_clause, drop_invariant_clause, drop_check_clause: the encoder loses every contract clause, every loop invariant or every `check` (it comes back without
+// a node and without a report), so that the end of the run fails closed (exit status 3, record 0070 item 13's backstop);
 // library_fixture: the harness's fixture directory (scripts/testdata/library_fixture/include, compiled in) becomes a second library
 // directory (decision 0046 item 10), put first on the front end's system include path so that `#include <name.h>` finds its
 // headers; no other directory can be given library trust.  Refused when the directory does not exist.  The one hook that injects no
@@ -115,8 +117,8 @@ bool is_hook(const std::string& h)
 {
     if (h == "library_fixture" || h == "drop_assert" || h == "weaken_invariant" || h == "constant_without_expr" ||
         h == "perturb_folded" || h == "perturb_fixed_order" || h == "force_base_sets" ||
-        h == "drop_block_static_assertion" || h == "drop_contract_clause" || h == "silicon_timeout" || h == "abort" ||
-        h == "internal_error")
+        h == "drop_block_static_assertion" || h == "drop_contract_clause" || h == "drop_invariant_clause" ||
+        h == "drop_check_clause" || h == "silicon_timeout" || h == "abort" || h == "internal_error")
     {
         return true;
     }

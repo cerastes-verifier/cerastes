@@ -177,17 +177,7 @@ void define_predicate_cases()
        });
 
     // ---- `fold` and `unfold` (item 6) ----
-    rc("pred_fold_in_loop_function", "which holds a loop",
-       [=](Kit& k)
-       {
-           Function* p {pred_make(k, "cell", k.ptr(k.i32))};
-           Function* f {k.fn("f", k.vd, {{"c", k.ptr(k.i32)}})};
-           Var* i {k.local(f, "i", k.i32)};
-           f->body = k.blk({k.decl(i, k.num(k.i32, "0")), k.b.fold_stmt(pred_inst(k, p, k.pn(f->param_var(0))), k.at()),
-                            k.whl(k.lt(k.v(i), k.num(k.i32, "3")), {}, {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))},
-                                  k.blk({k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))});
-           k.done(f);
-       });
+    // (the case `pred_fold_in_loop_function` is retired: record 0070 items 6 and 11 let a function that folds hold loops; its program is the `lc` case `pl_fold_in_ordinary_loop_function`)
     rc("pred_fold_address_taken_variable", "is address-taken, owning or marked",
        [=](Kit& k)
        {
@@ -504,21 +494,9 @@ void define_predicate_cases()
            k.done(f);
        });
 
-    // `writes_in` over a function that folds is unreachable for an accepted program (audit A, should-fix 6): check_program refuses a loop beside a fold, and lowering run on that
-    // program anyway (a `Raw` case) reaches the internal error through a loop place reached by a load, whose snapshot reads the whole body's writes (`need_lb`)
-    ru("pred_writes_in_unreachable", "which check_program refuses (record 0069 item 6",
-       [=](Kit& k)
-       {
-           Function* P {pred_make(k, "cell", PI(k))};
-           Function* f {k.fn("f", k.vd, {{"pp", k.ptr(PI(k))}, {"c", PI(k)}})};
-           k.req(f, k.b.atom(AtomKind::Reads, k.deref(k.F(f, 0)), 0, k.at()));
-           k.ens(f, k.b.atom(AtomKind::Reads, k.deref(k.F(f, 0)), 0, k.at()));
-           Var* i {k.local(f, "i", k.i32)};
-           f->body = k.blk({k.decl(i, k.num(k.i32, "0")), k.b.fold_stmt(pred_inst(k, P, k.pn(f->param_var(1))), k.at()),
-                            k.whl(k.lt(k.v(i), k.num(k.i32, "3")), {}, {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))},
-                                  k.blk({k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))});
-           k.done(f);
-       });
+    // (the case `pred_writes_in_unreachable` is retired: `writes_in` records nothing for a `fold` or an `unfold` since record 0070 item 11.  Its replacement is the `lc` case `pl_writes_in_silent` of
+    // selftest_cases52.inc: a function with an atom through a load, a block it allocates, folds, unfolds and frees, and an ordinary loop, so that `need_lb` reads a whole body that holds a `fold` and an
+    // `unfold`.  Not the same program: the old one held the instance-less `fold` of a parameter and only `lowered`; the new one verifies)
 
     // ---- lowering of instances, `fold` and `unfold` (record 0069 items 3 to 6; steps A2 and A3): cell.c over a one-member structure ----
     // modes: 0 verifies; 1 a use after the dispose (the call's first row); 2 a write through the folded instance (no unfold); 3 a fold before the member has a value;

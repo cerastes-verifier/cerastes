@@ -1,11 +1,11 @@
 // expect: rejected cerastes-unsupported_annotation @ L35
-// expect: rejected cerastes-unsupported_annotation @ L45
+// retired in Commit 4 (F3, record 0070 item 9): the case at L45 (`in_invariant`) is built, `cerastes_old_value` in a loop invariant; its lines are comment lines of the same count
 // expect: rejected cerastes-unsupported_annotation @ L53
 // expect: rejected cerastes-unsupported_annotation @ L60
 // expect: rejected cerastes-unsupported_annotation @ L67
 // mode: c23, c++20
 // twin: tests/memory/pred_get_basic.c
-// Pins: 0069 item 10 (home M8, except the loop invariant, which M4.5f2 Part D lifts by record 0070 item 9): `cerastes_old_value` in a `requires`, in a loop invariant, over a plain parameter, over a call of a non-getter `pure` function, and naming the result
+// Pins: 0069 item 10 (home M8; four refusals remain: the case `in_invariant` was retired IN PLACE in Commit 4, F3, because record 0070 item 9 builds `cerastes_old_value` in a loop invariant, so its `expect:` line and its function are comment lines and no other line moves): `cerastes_old_value` in a `requires`, over a plain parameter, over a call of a non-getter `pure` function, and naming the result
 // Pre-registered from record 0069 item 10, before any run; five refusals at the clause (the tag and the lines are question-160 candidates)
 #include <cerastes.h>
 #include <stdlib.h>
@@ -37,17 +37,17 @@ void in_requires(struct cell *c)
 {
 }
 
-void in_invariant(struct cell *c, int n)
-    CERASTES_REQUIRES(cell(c) && 0 <= n)
-    CERASTES_ENSURES(cell(c))
-{
-  int i = 0;
-  CERASTES_INVARIANT(0 <= i && i <= n && cerastes_old_value(cell_value(c)) == cerastes_old_value(cell_value(c)))  // <- here2
-  CERASTES_DECREASES(n - i)
-  while (i < n) {
-    i++;
-  }
-}
+// void in_invariant(struct cell *c, int n)
+//     CERASTES_REQUIRES(cell(c) && 0 <= n)
+//     CERASTES_ENSURES(cell(c))
+// {
+//   int i = 0;
+//   CERASTES_INVARIANT(0 <= i && i <= n && cerastes_old_value(cell_value(c)) == cerastes_old_value(cell_value(c)))  // <- here2
+//   CERASTES_DECREASES(n - i)
+//   while (i < n) {
+//     i++;
+//   }
+// }
 
 int plain_parameter(int n)
     CERASTES_ENSURES(r, r == cerastes_old_value(n))  // <- here3

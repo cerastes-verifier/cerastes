@@ -2771,12 +2771,18 @@ so it ends, because a list that an instance holds is finite. The predicate's bod
 with a constant, `nodes_count(n->next) < INT_MAX`, so that the length never overflows, and every `fold`
 checks the comparison (xref:error-messages.adoc#_fold[`fold`]).
 
-What a predicate over heap objects cannot do yet: an instance in a loop invariant, and a `fold` or
-`unfold` in a function with a loop (M4.5f2, recursive predicates); a second link with its own instance (a
+A loop may walk a list: its invariant may hold an instance over the walking pointer (`nodes(n)`) and
+apply a getter to it after the instance, its `decreases` may be a getter's value over that instance
+(`nodes_count(n)`), and its body may fold and unfold. Such a loop carries its instances and nothing else:
+every pointer variable it uses from outside it is an instance's argument, and its function has no owner
+and no local in memory (a local whose address is taken, a structure or an array); in `main`, the program
+has no global variable.
+
+What a predicate over heap objects cannot do yet: a second link with its own instance (a
 tree), a condition other than the null test, a value in the body other than a comparison of a getter's
-value over the link with a constant, and an instance beside an ownership annotation in one contract
-(later); and an instance in the contract of a function without a body (the contract manifest, planned
-with the concepts).
+value over the link with a constant, an instance beside an ownership annotation in one contract, and a
+loop over instances that also uses another owned object (later); and an instance in the contract of a
+function without a body (the contract manifest, planned with the concepts).
 
 [#not-yet]
 == What is not supported yet

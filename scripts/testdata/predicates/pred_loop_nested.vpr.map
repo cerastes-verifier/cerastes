@@ -1,0 +1,92 @@
+38	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_value`
+47	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `malloc`
+47	postcondition.violated	internal	t.c	21	3	internal check: Silicon's own check of the postcondition of `malloc`
+48	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `malloc`
+48	postcondition.violated	internal	t.c	28	3	internal check: Silicon's own check of the postcondition of `malloc`
+54	not.wellformed	internal	t.c	30	3	internal check: well-formedness of the contract of `free`
+55	not.wellformed	internal	t.c	38	3	internal check: well-formedness of the contract of `free`
+61	not.wellformed	internal	t.c	40	3	internal check: well-formedness of the contract of `abort`
+61	postcondition.violated	internal	t.c	40	3	internal check: Silicon's own check of the postcondition of `abort`
+66	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `main`
+66	postcondition.violated	internal	t.c	41	3	internal check: Silicon's own check of the postcondition of `main`
+71	assert.failed	missing-return	t.c	45	3	control may reach the end of `main` without returning a value
+73	assert.failed	leak	t.c	45	3	`main` may return while it still owns an allocation that its `ensures` does not hand back
+74	assert.failed	leak	t.c	45	3	`main` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+89	invariant.not.established	internal	t.c	130	3	internal check: automatic range invariant of `i`
+89	invariant.not.preserved	internal	t.c	130	3	internal check: automatic range invariant of `i`
+90	invariant.not.established	invariant-entry	t.c	96	3	this loop invariant may not hold on entry
+90	invariant.not.preserved	invariant-preserved	t.c	96	3	this loop invariant may not be preserved by an iteration
+91	invariant.not.established	overflow	t.c	99	3	signed `int` subtraction may overflow
+91	invariant.not.preserved	overflow	t.c	99	3	signed `int` subtraction may overflow
+92	termination.failed	termination	t.c	100	3	the measure of this loop may not decrease, or may not be bounded below by zero
+94	call.precondition	internal	t.c	101	3	internal check: Silicon's own check of the precondition of `malloc`
+95	assert.failed	lifetime	t.c	101	3	uses the pointer after the object it points to may have ended
+97	assert.failed	lifetime	t.c	103	3	uses `t` after the object it points to may have ended
+99	call.precondition	internal	t.c	106	3	internal check: Silicon's own check of the precondition of `abort`
+101	assert.failed	null-dereference	t.c	113	3	dereferences `t`, which may be null
+103	assert.failed	permission	t.c	113	3	writes `t->x` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+106	assert.failed	permission	t.c	116	3	folds `cell(t)`, which needs to own the whole allocation `t` points to, without owning it
+107	assert.failed	internal	t.c	116	3	folds `cell(t)`, which needs to own the whole allocation `t` points to, without owning it
+108	assert.failed	permission	t.c	116	3	folds `cell(t)`, which needs to own the whole allocation `t` points to, without owning it
+109	assert.failed	permission	t.c	116	3	folds `cell(t)`, which needs to own the whole allocation `t` points to, without owning it
+110	assert.failed	internal	t.c	116	3	the liveness cell of a block is at slot -2
+111	assert.failed	internal	t.c	116	3	the lengths of a block
+112	assert.failed	permission	t.c	116	3	folds `cell(t)`, which needs to own the whole allocation `t` points to, without owning it
+113	assert.failed	uninitialized	t.c	116	3	folds `cell(t)`, which needs `t->x` to have a value; it may not have one here
+114	assert.failed	internal	t.c	116	3	the range of the value under its flag
+115	fold.failed	internal	t.c	116	3	internal check: Viper's own fold of `cell(t)`
+117	assert.failed	permission	t.c	54	3	this loop's invariant needs `cell(t)`, which the function does not hold when the loop begins
+118	assert.failed	permission	t.c	54	3	this loop's invariant needs `cell(t)`, but the pointer may be null when the loop begins
+119	assert.failed	permission	t.c	54	3	this loop's invariant needs `cell(t)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+121	invariant.not.established	internal	t.c	83	3	internal check: automatic range invariant of `j`
+121	invariant.not.preserved	internal	t.c	83	3	internal check: automatic range invariant of `j`
+122	invariant.not.established	internal	t.c	54	3	internal check: the unit of `cell(t)` in this loop invariant
+122	invariant.not.preserved	internal	t.c	54	3	internal check: the unit of `cell(t)` in this loop invariant
+123	invariant.not.established	invariant-entry	t.c	63	3	this loop invariant may not hold on entry
+123	invariant.not.preserved	invariant-preserved	t.c	63	3	this loop invariant may not be preserved by an iteration
+124	invariant.not.established	overflow	t.c	66	3	signed `int` subtraction may overflow
+124	invariant.not.preserved	overflow	t.c	66	3	signed `int` subtraction may overflow
+125	termination.failed	termination	t.c	67	3	the measure of this loop may not decrease, or may not be bounded below by zero
+127	assert.failed	permission	t.c	70	3	unfolds `cell(t)`, which this function does not hold
+128	unfold.failed	internal	t.c	70	3	internal check: Viper's own unfold of `cell(t)`
+129	assert.failed	null-dereference	t.c	74	3	dereferences `t`, which may be null
+131	assert.failed	permission	t.c	74	3	writes `t->x` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+134	assert.failed	permission	t.c	77	3	folds `cell(t)`, which needs to own the whole allocation `t` points to, without owning it
+135	assert.failed	internal	t.c	77	3	folds `cell(t)`, which needs to own the whole allocation `t` points to, without owning it
+136	assert.failed	permission	t.c	77	3	folds `cell(t)`, which needs to own the whole allocation `t` points to, without owning it
+137	assert.failed	permission	t.c	77	3	folds `cell(t)`, which needs to own the whole allocation `t` points to, without owning it
+138	assert.failed	internal	t.c	77	3	the liveness cell of a block is at slot -2
+139	assert.failed	internal	t.c	77	3	the lengths of a block
+140	assert.failed	permission	t.c	77	3	folds `cell(t)`, which needs to own the whole allocation `t` points to, without owning it
+141	assert.failed	uninitialized	t.c	77	3	folds `cell(t)`, which needs `t->x` to have a value; it may not have one here
+142	assert.failed	internal	t.c	77	3	the range of the value under its flag
+143	fold.failed	internal	t.c	77	3	internal check: Viper's own fold of `cell(t)`
+144	assert.failed	overflow	t.c	80	3	signed `int` addition may overflow
+146	assert.failed	permission	t.c	83	3	this loop's invariant needs `cell(t)`, which the function does not hold when an iteration ends	t.c:54:this is the loop invariant
+147	assert.failed	permission	t.c	83	3	this loop's invariant needs `cell(t)`, but the pointer may be null when an iteration ends	t.c:54:this is the loop invariant
+148	assert.failed	permission	t.c	83	3	this loop's invariant needs `cell(t)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	t.c:54:this is the loop invariant
+149	assert.failed	leak	t.c	83	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+150	assert.failed	leak	t.c	83	3	an iteration of this loop may end while it still holds a `cell`, which owns an allocation that the loop does not carry to the next iteration
+152	assert.failed	permission	t.c	121	3	unfolds `cell(t)`, which this function does not hold
+153	unfold.failed	internal	t.c	121	3	internal check: Viper's own unfold of `cell(t)`
+154	assert.failed	permission	t.c	123	3	passes `t`, which may point outside the structures this function holds
+155	assert.failed	internal	t.c	123	3	frees `t`, which may not point to an allocation
+156	assert.failed	invalid-free	t.c	123	3	frees `t`, which may already be freed or may not be an allocation (a local, a global or a member)
+157	assert.failed	invalid-free	t.c	123	3	frees `t`, which may not be the start of an allocation
+158	assert.failed	internal	t.c	123	3	the liveness cell of a block is at slot -2
+159	assert.failed	invalid-free	t.c	123	3	frees `t` while a pointer to it may still be in use elsewhere
+160	assert.failed	internal	t.c	123	3	the lengths of a block
+161	assert.failed	invalid-free	t.c	123	3	frees `t` without owning all of it: `t->x` is not owned here
+162	assert.failed	internal	t.c	123	3	the range of the value under its flag
+163	call.precondition	internal	t.c	123	3	internal check: Silicon's own check of the precondition of `free`
+164	assert.failed	overflow	t.c	127	3	signed `int` addition may overflow
+166	assert.failed	leak	t.c	130	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+167	assert.failed	leak	t.c	130	3	an iteration of this loop may end while it still holds a `cell`, which owns an allocation that the loop does not carry to the next iteration
+170	assert.failed	leak	t.c	132	3	`f` may return while it still owns an allocation that its `ensures` does not hand back
+171	assert.failed	leak	t.c	132	3	`f` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+176	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_value (well-formedness)`
+177	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_value (well-formedness)`
+178	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_value (well-formedness)`
+179	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_value (well-formedness)`
+187	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+195	not.wellformed	internal	t.c	30	3	internal check: well-formedness of the contract of `free (well-formedness)`

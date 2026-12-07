@@ -1,0 +1,40 @@
+38	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_value`
+47	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `malloc`
+47	postcondition.violated	internal	t.c	21	3	internal check: Silicon's own check of the postcondition of `malloc`
+48	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `malloc`
+48	postcondition.violated	internal	t.c	28	3	internal check: Silicon's own check of the postcondition of `malloc`
+54	not.wellformed	internal	t.c	30	3	internal check: well-formedness of the contract of `free`
+55	not.wellformed	internal	t.c	38	3	internal check: well-formedness of the contract of `free`
+61	not.wellformed	internal	t.c	40	3	internal check: well-formedness of the contract of `abort`
+61	postcondition.violated	internal	t.c	40	3	internal check: Silicon's own check of the postcondition of `abort`
+66	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `main`
+66	postcondition.violated	internal	t.c	41	3	internal check: Silicon's own check of the postcondition of `main`
+71	assert.failed	missing-return	t.c	45	3	control may reach the end of `main` without returning a value
+73	assert.failed	leak	t.c	45	3	`main` may return while it still owns an allocation that its `ensures` does not hand back
+74	assert.failed	leak	t.c	45	3	`main` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+79	not.wellformed	internal	t.c	46	3	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	t.c	56	3	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `f`
+81	postcondition.violated	internal	t.c	59	3	internal check: Silicon's own check of the postcondition of `f`
+89	invariant.not.established	internal	t.c	80	3	internal check: automatic range invariant of `i`
+89	invariant.not.preserved	internal	t.c	80	3	internal check: automatic range invariant of `i`
+90	invariant.not.established	invariant-entry	t.c	70	3	this loop invariant may not hold on entry
+90	invariant.not.preserved	invariant-preserved	t.c	70	3	this loop invariant may not be preserved by an iteration
+91	invariant.not.established	overflow	t.c	73	3	signed `int` subtraction may overflow
+91	invariant.not.preserved	overflow	t.c	73	3	signed `int` subtraction may overflow
+92	termination.failed	termination	t.c	74	3	the measure of this loop may not decrease, or may not be bounded below by zero
+94	assert.failed	overflow	t.c	77	3	signed `int` addition may overflow
+97	assert.failed	permission	t.c	82	3	promises `cell(a pointer)` on return, but this function does not hold it	t.c:59:this is the postcondition
+98	assert.failed	permission	t.c	82	3	promises `cell(a pointer)` on return, but the pointer may be null	t.c:59:this is the postcondition
+99	assert.failed	permission	t.c	82	3	promises `cell(a pointer)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:59:this is the postcondition
+101	assert.failed	leak	t.c	82	3	`f` may return while it still owns an allocation that its `ensures` does not hand back
+102	assert.failed	leak	t.c	82	3	`f` may return while it still holds a `cell`, which owns an allocation that its `ensures` does not hand back
+107	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_value (well-formedness)`
+108	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_value (well-formedness)`
+109	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_value (well-formedness)`
+110	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_value (well-formedness)`
+118	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+126	not.wellformed	internal	t.c	30	3	internal check: well-formedness of the contract of `free (well-formedness)`
+139	not.wellformed	internal	t.c	46	3	internal check: well-formedness of the contract of `f (well-formedness)`
+140	not.wellformed	internal	t.c	46	3	internal check: well-formedness of the contract of `f (well-formedness)`
+143	assert.failed	permission	t.c	52	3	the contract of `f` calls `cell_value(c)` without holding `cell(a pointer)`

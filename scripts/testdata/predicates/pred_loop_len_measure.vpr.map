@@ -1,0 +1,81 @@
+45	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count`
+46	postcondition.violated	postcondition	t.c	47	3	`nodes_count` may return a value that its postcondition does not allow	t.c:30:this is the postcondition
+46	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count`
+47	termination.failed	termination	t.c	47	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+50	termination.failed	termination	t.c	37	3	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	t.c:33:this is the measure
+55	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count`
+56	postcondition.violated	postcondition	t.c	68	3	`stack_count` may return a value that its postcondition does not allow	t.c:61:this is the postcondition
+56	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count`
+64	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `main`
+64	postcondition.violated	internal	t.c	76	3	internal check: Silicon's own check of the postcondition of `main`
+69	assert.failed	missing-return	t.c	80	3	control may reach the end of `main` without returning a value
+71	assert.failed	leak	t.c	80	3	`main` may return while it still owns an allocation that its `ensures` does not hand back
+72	assert.failed	leak	t.c	80	3	`main` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+73	assert.failed	leak	t.c	80	3	`main` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+78	not.wellformed	internal	t.c	81	3	internal check: well-formedness of the contract of `nodes_len`
+79	not.wellformed	internal	t.c	85	3	internal check: well-formedness of the contract of `nodes_len`
+80	not.wellformed	internal	t.c	81	3	internal check: well-formedness of the contract of `nodes_len`
+80	postcondition.violated	internal	t.c	81	3	internal check: Silicon's own check of the postcondition of `nodes_len`
+81	not.wellformed	internal	t.c	100	3	internal check: well-formedness of the contract of `nodes_len`
+81	postcondition.violated	internal	t.c	100	3	internal check: Silicon's own check of the postcondition of `nodes_len`
+82	termination.failed	termination	t.c	103	3	the measure of `nodes_len` may not decrease at a recursive call, or may not be bounded below by zero
+91	assert.failed	permission	t.c	110	3	unfolds `nodes(n)`, which this function does not hold
+92	unfold.failed	internal	t.c	110	3	internal check: Viper's own unfold of `nodes(n)`
+93	assert.failed	lifetime	t.c	111	3	uses `n` after the object it points to may have ended
+95	assert.failed	null-dereference	t.c	116	3	dereferences `n`, which may be null
+96	assert.failed	permission	t.c	116	3	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+97	assert.failed	uninitialized	t.c	116	3	`n->next` may be read here before it is given a value
+99	assert.failed	lifetime	t.c	116	3	uses `n->next` after the object it points to may have ended
+101	assert.failed	permission	t.c	119	3	passes `next`, which may point outside the structures this function holds
+102	assert.failed	permission	t.c	119	3	calls `nodes_len`, which needs `nodes(next)`, which this function does not hold
+103	assert.failed	permission	t.c	119	3	calls `nodes_len`, which needs `nodes(next)`, but this function does not hold the whole liveness cell of its allocation
+104	assert.failed	lifetime	t.c	118	3	uses `next` after the object it points to may have ended
+105	call.precondition	internal	t.c	119	3	internal check: Silicon's own check of the precondition of `nodes_len`
+105	termination.failed	termination	t.c	119	3	the recursion through this call to `nodes_len` may not terminate: its measure may not decrease, or may not be bounded below by zero	t.c:103:this is the measure of `nodes_len`
+107	assert.failed	overflow	t.c	123	3	signed `int` addition may overflow
+110	assert.failed	internal	t.c	129	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+111	assert.failed	permission	t.c	129	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+112	assert.failed	permission	t.c	129	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+113	assert.failed	internal	t.c	129	3	the liveness cell of a block is at slot -2
+114	assert.failed	internal	t.c	129	3	the lengths of a block
+115	assert.failed	permission	t.c	129	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+116	assert.failed	uninitialized	t.c	129	3	folds `nodes(n)`, which needs `n->x` to have a value; it may not have one here
+117	assert.failed	internal	t.c	129	3	the range of the value under its flag
+118	assert.failed	permission	t.c	129	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+119	assert.failed	uninitialized	t.c	129	3	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+120	assert.failed	internal	t.c	129	3	the range of the value under its flag
+121	assert.failed	permission	t.c	129	3	folds `nodes(n)` without holding `nodes(n->next)`
+122	assert.failed	permission	t.c	129	3	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+123	assert.failed	fold	t.c	129	3	folds `nodes(n)` while `nodes_count(n->next) < 2147483647` may not hold	t.c:75:this is a value clause of `nodes`
+124	fold.failed	internal	t.c	129	3	internal check: Viper's own fold of `nodes(n)`
+126	assert.failed	permission	t.c	131	3	promises `nodes(a pointer)` on return, but this function does not hold it	t.c:100:this is the postcondition
+127	assert.failed	permission	t.c	131	3	promises `nodes(a pointer)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:100:this is the postcondition
+128	assert.failed	permission	t.c	131	3	the `ensures` of `nodes_len` calls `nodes_count(n)` without holding `nodes(a pointer)`	t.c:100:this is the postcondition
+129	assert.failed	permission	t.c	131	3	the `ensures` of `nodes_len` calls `nodes_count(n)` without holding `nodes(a pointer)`	t.c:100:this is the postcondition
+130	assert.failed	postcondition	t.c	131	3	the postcondition of `nodes_len` may not hold	t.c:100:this is the postcondition
+132	assert.failed	missing-return	t.c	133	3	control may reach the end of `nodes_len` without returning a value
+134	assert.failed	leak	t.c	133	3	`nodes_len` may return while it still owns an allocation that its `ensures` does not hand back
+135	assert.failed	leak	t.c	133	3	`nodes_len` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+136	assert.failed	leak	t.c	133	3	`nodes_len` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+137	assert.failed	leak	t.c	133	3	`nodes_len` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+147	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+148	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+149	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+150	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+151	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+152	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+155	assert.failed	null-dereference	t.c	37	3	reads a member under `nodes(a pointer)`, which holds no object when the pointer is null
+156	assert.failed	overflow	t.c	39	3	signed `int` addition may overflow
+166	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+167	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+168	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+169	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+170	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+184	not.wellformed	internal	t.c	81	3	internal check: well-formedness of the contract of `nodes_len (well-formedness)`
+185	not.wellformed	internal	t.c	81	3	internal check: well-formedness of the contract of `nodes_len (well-formedness)`
+186	not.wellformed	internal	t.c	81	3	internal check: well-formedness of the contract of `nodes_len (well-formedness)`
+187	not.wellformed	internal	t.c	81	3	internal check: well-formedness of the contract of `nodes_len (well-formedness)`
+190	assert.failed	permission	t.c	90	3	the contract of `nodes_len` calls `nodes_count(n)` without holding `nodes(a pointer)`
+191	assert.failed	permission	t.c	94	3	the contract of `nodes_len` calls `nodes_count(n)` without holding `nodes(a pointer)`
+192	assert.failed	permission	t.c	96	3	the contract of `nodes_len` calls `nodes_count(n)` without holding `nodes(a pointer)`
+193	assert.failed	permission	t.c	102	3	the contract of `nodes_len` calls `nodes_count(n)` without holding `nodes(a pointer)`

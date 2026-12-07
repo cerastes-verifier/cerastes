@@ -2422,6 +2422,243 @@ bool holds_instance(const Function& f)
     return false;
 }
 
+std::vector<LoopInstance> loop_instances(const Stmt& loop)
+{
+    std::vector<LoopInstance> out;
+    for (size_t k {0U}; k < loop.invariants.size(); ++k)
+    {
+        std::vector<InstanceSite> sites;
+        collect_instances(loop.invariants[k].expr, false, static_cast<int>(k), sites);
+        for (const InstanceSite& site : sites)
+        {
+            out.push_back(LoopInstance {site.instance, site.clause});
+        }
+    }
+    return out;
+}
+
+bool stmt_holds_fold(const Stmt* s)
+{
+    if (s == nullptr)
+    {
+        return false;
+    }
+    if (s->kind == Stmt::Kind::Fold || s->kind == Stmt::Kind::Unfold)
+    {
+        return true;
+    }
+    for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
+    {
+        if (stmt_holds_fold(c))
+        {
+            return true;
+        }
+    }
+    for (const Stmt* c : s->stmts)
+    {
+        if (stmt_holds_fold(c))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool is_predicate_loop(const Stmt& loop)
+{
+    if (loop.kind != Stmt::Kind::While || loop.form == LoopForm::DoOnce)
+    {
+        return false;
+    }
+    for (const Clause& c : loop.invariants)
+    {
+        if (contains_instance(c.expr))
+        {
+            return true;
+        }
+    }
+    return stmt_holds_fold(loop.body) || stmt_holds_fold(loop.step);
+}
+
+std::vector<const Var*> loop_holders(const Stmt& loop)
+{
+    std::vector<const Var*> out;
+    for (const LoopInstance& i : loop_instances(loop))
+    {
+        if (i.instance->a != nullptr && i.instance->a->kind == Expr::Kind::Local && i.instance->a->var != nullptr)
+        {
+            out.push_back(i.instance->a->var);
+        }
+    }
+    return out;
+}
+
+bool met_before(const Expr* root, const Expr* x, const Expr* y)
+{
+    int ix {-1};
+    int iy {-1};
+    int n {0};
+    const std::function<void(const Expr*)> walk {[&](const Expr* e)
+                                                 {
+                                                     if (e == nullptr)
+                                                     {
+                                                         return;
+                                                     }
+                                                     if (e == x)
+                                                     {
+                                                         ix = n;
+                                                     }
+                                                     if (e == y)
+                                                     {
+                                                         iy = n;
+                                                     }
+                                                     ++n;
+                                                     walk(e->a);
+                                                     walk(e->b);
+                                                     walk(e->c);
+                                                     for (const Expr* a : e->args)
+                                                     {
+                                                         walk(a);
+                                                     }
+                                                 }};
+    walk(root);
+    return ix >= 0 && iy >= 0 && ix < iy;
+}
+
+bool instance_before(const Stmt& loop, const Expr* inst, const Expr* app)
+{
+    int ci {-1};
+    int ca {-1};
+    for (size_t k {0U}; k < loop.invariants.size(); ++k)
+    {
+        const Expr* root {loop.invariants[k].expr};
+        const std::function<bool(const Expr*, const Expr*)> has {[&](const Expr* e, const Expr* t)
+                                                                 {
+                                                                     if (e == nullptr)
+                                                                     {
+                                                                         return false;
+                                                                     }
+                                                                     if (e == t)
+                                                                     {
+                                                                         return true;
+                                                                     }
+                                                                     for (const Expr* x : {e->a, e->b, e->c})
+                                                                     {
+                                                                         if (has(x, t))
+                                                                         {
+                                                                             return true;
+                                                                         }
+                                                                     }
+                                                                     for (const Expr* x : e->args)
+                                                                     {
+                                                                         if (has(x, t))
+                                                                         {
+                                                                             return true;
+                                                                         }
+                                                                     }
+                                                                     return false;
+                                                                 }};
+        if (ci < 0 && has(root, inst))
+        {
+            ci = static_cast<int>(k);
+        }
+        if (ca < 0 && has(root, app))
+        {
+            ca = static_cast<int>(k);
+        }
+    }
+    if (ci < 0 || ca < 0)
+    {
+        return false;
+    }
+    if (ci != ca)
+    {
+        return ci < ca;
+    }
+    return met_before(loop.invariants[static_cast<size_t>(ci)].expr, inst, app);
+}
+
+void collect_local_uses_expr(const Expr* e, std::set<int>& out)
+{
+    if (e == nullptr)
+    {
+        return;
+    }
+    if (e->var != nullptr)
+    {
+        out.insert(e->var->id);
+    }
+    for (const Expr* x : {e->a, e->b, e->c})
+    {
+        collect_local_uses_expr(x, out);
+    }
+    for (const Expr* x : e->args)
+    {
+        collect_local_uses_expr(x, out);
+    }
+}
+
+void collect_local_uses(const Stmt* s, std::set<int>& out)
+{
+    if (s == nullptr)
+    {
+        return;
+    }
+    if (s->var != nullptr)
+    {
+        out.insert(s->var->id);
+    }
+    collect_local_uses_expr(s->expr, out);
+    collect_local_uses_expr(s->addr, out);
+    for (const Clause& c : s->invariants)
+    {
+        collect_local_uses_expr(c.expr, out);
+    }
+    for (const Clause& c : s->measure)
+    {
+        collect_local_uses_expr(c.expr, out);
+    }
+    collect_local_uses(s->then_body, out);
+    collect_local_uses(s->else_body, out);
+    collect_local_uses(s->body, out);
+    collect_local_uses(s->step, out);
+    for (const Stmt* c : s->stmts)
+    {
+        collect_local_uses(c, out);
+    }
+}
+
+bool struct_has_owning_member(const StructType& st)
+{
+    std::set<const StructType*> seen;
+    const std::function<bool(const StructType&)> walk {
+        [&](const StructType& t)
+        {
+            if (!seen.insert(&t).second)
+            {
+                return false;
+            }
+            for (const StructMember& m : t.members)
+            {
+                if (m.owning)
+                {
+                    return true;
+                }
+                const Type* ty {&m.type};
+                while (ty->is_array() && ty->element != nullptr)
+                {
+                    ty = ty->element;
+                }
+                if (ty->is_struct() && ty->struct_type != nullptr && walk(*ty->struct_type))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }};
+    return walk(st);
+}
+
 bool is_getter(const Function& f)
 {
     return f.pure && holds_instance(f);

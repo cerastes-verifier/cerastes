@@ -5333,6 +5333,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
     body_lines: set[int] = set()
     declared = {d.name for d in decls if d.kind == "predicate"}
     shapes = predicate_shapes(src, decls)
+    unit_lines = predicate_unit_lines(src, decls, shapes)  # the unit of an instance in a loop's `invariant` (Part D): `lint_predicate_loops` judges it
+    judged_loop_rows = loop_row_lines(src, decls, shapes)  # the back-edge rows of a predicate loop: `lint_predicate_loops` judges them
     # the links that a nested instance may stand over: (predicate, member k, field type) of each declared predicate's nested instance (record 0070 item 3)
     nested_edges = {sh.nested for sh in shapes.values() if sh.nested is not None}
     # a `fold` of a predicate that is not nullable writes its rows unguarded, over `null` too (the block atom's null row then fails, record 0070 item 6)
@@ -5408,6 +5410,9 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
             add(lineno, "a `let` or a quantifier on a line that names a predicate: a binder scopes over the rest of the line and can make a name stand for an instance it is not (record 0069 item 12)")
             classified.add(lineno)
             continue
+        if lineno in unit_lines:
+            classified.add(lineno)
+            continue
         if cm is not None and d is not None and d.kind == "method" and not d.name.endswith("__wf"):
             leaves = and_chain(cm.group("body"))
             problem = None
@@ -5479,6 +5484,17 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
             classified.add(lineno)
             if pm.group("pred") not in declared or (pm.group("a") != "null" and pm.group("a") not in names(d)[1]):
                 add(lineno, f"`perm({pm.group('pred')}({pm.group('a')}))`: a declared predicate of a formal, a result, a local or `null` (record 0069 item 12)")
+            continue
+        gm = PRED_PERM_NONE_GUARDED_RE.match(code)
+        if gm is not None:
+            # the framing row of a getter application in a loop's invariant, under the prior of its clause (record 0070 item 10): `assert prior ==> (perm(P(a)) > none)`, `prior` a condition that reads no heap
+            classified.add(lineno)
+            if d is None or d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+                add(lineno, "`assert prior ==> (perm(P(a)) > none)` only as a statement of a method with a body that is not a `__wf` method (record 0070 item 10)")
+            elif gm.group("pred") not in declared or gm.group("a") not in names(d)[1]:
+                add(lineno, f"`perm({gm.group('pred')}({gm.group('a')})) > none`: a declared predicate of a formal, a result or a local (record 0070 item 10)")
+            elif not _heap_free(gm.group("g")) or "==>" in gm.group("g") or PRED_WORD_RE.search(gm.group("g")):
+                add(lineno, "the prior of a framing row `assert prior ==> (perm(P(a)) > none)` is a condition that reads no heap and names no predicate (record 0070 item 10)")
             continue
         nm = PRED_PERM_NONE_ROW_RE.match(code)
         if nm is not None:
@@ -5613,6 +5629,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 if shapes[pred].nullable:
                     expected_le[(dd.line, pred, x)] = 0
     for lineno in le_rows:
+        if lineno in judged_loop_rows:
+            continue  # a back-edge row of a predicate loop: `lint_predicate_loops`
         lm2 = PRED_PERM_LE_ROW_RE.match(src.code[lineno - 1])
         assert lm2 is not None
         pred, a, d = lm2.group("pred"), lm2.group("a"), owner[lineno]
@@ -5635,6 +5653,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
 
     # the leak rows' exemptions: `false`, or exactly the `ensures` instances of that predicate
     for lineno in sorted(forperm_lines):
+        if lineno in judged_loop_rows:
+            continue  # a back-edge row of a predicate loop: `lint_predicate_loops` (its exemption is over the loop's instances)
         rm = PRED_FORPERM_ROW_RE.match(src.code[lineno - 1])
         assert rm is not None
         ex = rm.group("ex")
@@ -5657,7 +5677,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
         if PRED_WORD_RE.search(code) and lineno not in classified:
             add(lineno, "a predicate name outside the shapes the encoder writes: its declaration, `acc(P(x), write)` beside `x != null` and the liveness permission in a method's `requires` or "
                         "`ensures`, `assert perm(P(x)) >= write`, `fold`/`unfold acc(P(x), write)` in a method with a body, the leak row `assert forperm x: Ref [P(x)] :: <exemption>` "
-                        "and the leak row `assert perm(P(x)) <= write` of a nullable instance (record 0069 item 12, record 0070 item 7)")
+                        "and the leak row `assert perm(P(x)) <= write` of a nullable instance, the unit of an instance in a loop's `invariant` and the framing row `assert prior ==> (perm(P(x)) > none)` "
+                        "(record 0069 item 12, record 0070 items 7 and 10)")
     return frozenset(body_lines | forperm_lines)
 
 
@@ -5691,13 +5712,9 @@ def lint_leak_row_placement(src: Source, decls: list[Decl], add: Callable[[int, 
             code = src.code[n - 1]
             if n in loop_rows or not (FORPERM_LINE_RE.match(code) or PRED_FORPERM_ROW_RE.match(code) or PRED_PERM_LE_ROW_RE.match(code)):
                 continue
-            if n in pred_loop_rows and PRED_FORPERM_ROW_RE.match(code):
-                # the block around the row is a `while` loop: its `{` is on the header's line or, after the `invariant` and `decreases` lines, a line of its own; the nearest `while` above
-                # it with no brace between
-                k = enclosing[n]
-                while k > d.body_line and not re.match(r"^\s*while\b", src.code[k - 1]) and (k == enclosing[n] or ("{" not in src.code[k - 1] and "}" not in src.code[k - 1])):
-                    k -= 1
-                if not (enclosing[n] and re.match(r"^\s*while\b", src.code[k - 1])):
+            if n in pred_loop_rows and (PRED_FORPERM_ROW_RE.match(code) or PRED_PERM_LE_ROW_RE.match(code)):
+                # the block around the row is the body of a `while` loop read by `viper_loops` (its `invariant` lines may hold braces: a quantifier's trigger `{ loc(...) }`)
+                if not any(lp.open == enclosing[n] for lp in viper_loops(src, d)):
                     add(n, "the leak row at a loop's back edge stands inside its `while` loop (record 0070 item 11)")
                 continue
             rows.append(n)
@@ -5727,6 +5744,477 @@ def lint_leak_row_placement(src: Source, decls: list[Decl], add: Callable[[int, 
             if code.strip() and n not in rows and EXEMPTION_SNAPSHOT_RE.match(code) is None:
                 add(n, "between `label l_end` and the closing brace of a method there are only leak rows (`assert forperm ...`, `assert perm(P(a)) <= write`) and the snapshots `exm_<n> := e` of "
                        "their exemptions, at the top level: nothing else, no block (record 0067 item 15)")
+
+
+LOOP_ROW_MESSAGE_START = "an iteration of this loop may end while it still"
+
+
+def lint_leak_row_presence(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> None:
+    """The presence of the leak rows at a method's end (record 0067 item 16's backstop closed by a G rule; owner's answer of M4.5f2 session 2; `lint_leak_row_placement` says where a row that is
+    there may stand, this says which rows must be there).  Viper never reports a permission that a method leaves behind: the rows `assert forperm t: Ref [t.tok] :: e`, `assert forperm x: Ref [P(x)]
+    :: e` and `assert perm(P(a)) <= write` are the whole leak check, so a deleted row verifies a leaking program.  In every method with a body that is not a `__wf` method, in the run after its
+    one `label l_end` (at the top level of the body: a row in a block is no row of the method, `lint_leak_row_placement` refuses it too):
+      * exactly one `label l_end`, at the top level of the body (a deleted label with its rows is the deletion this rule exists for);
+      * exactly one token row when the file declares `field tok`;
+      * for each declared predicate `P` exactly one `forperm x: Ref [P(x)]` row;
+      * for each nullable instance `(P, a)` that the method's `ensures` holds exactly one `assert perm(P(a)) <= write` row;
+      * none of those rows has a map entry that is a loop's (`an iteration of this loop may end ...`: a loop's row on an end position).
+    The order of the rows is not read (record 0070 notes: it stays with `viper_mutate.py`).  Measured on the base regeneration of M4.5f2 session 2 (8706 files, 18548 methods): exact."""
+    has_tok = any(d.kind == "field" and d.name == "tok" for d in decls)
+    declared = sorted(d.name for d in decls if d.kind == "predicate")
+    if not has_tok and not declared:
+        return
+    shapes = predicate_shapes(src, decls)
+    by_line: dict[int, list[MapEntry]] = {}
+    for e in entries or []:
+        by_line.setdefault(e.vpr_line, []).append(e)
+    for d in decls:
+        if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+            continue
+        stack: list[int] = []
+        enclosing: dict[int, int] = {}
+        for n in range(d.body_line, d.end_line + 1):
+            code = src.code[n - 1]
+            enclosing[n] = stack[-1] if stack else 0
+            for _ in range(code.count("{")):
+                stack.append(n)
+            for _ in range(code.count("}")):
+                if stack:
+                    stack.pop()
+        labels = [n for n in range(d.body_line + 1, d.end_line + 1) if END_LABEL_RE.match(src.code[n - 1])]
+        if len(labels) != 1 or enclosing[labels[0]] != d.body_line:
+            add(d.line, f"`method {d.name}` has {len(labels)} `label l_end` at the top level of its body (a method with a body has exactly one, and its leak rows stand after it: "
+                        "record 0067 item 16, the presence of the leak rows; the emitter writes it in every method)")
+            continue
+        token_rows: list[int] = []
+        pred_rows: dict[str, list[int]] = {}
+        le_rows: dict[tuple[str, str], list[int]] = {}
+        for n in range(labels[0] + 1, d.end_line):
+            if enclosing[n] != d.body_line:
+                continue
+            code = src.code[n - 1]
+            if FORPERM_LINE_RE.match(code):
+                token_rows.append(n)
+            elif (pm := PRED_FORPERM_ROW_RE.match(code)) is not None:
+                pred_rows.setdefault(pm.group("pred"), []).append(n)
+            elif (lm := PRED_PERM_LE_ROW_RE.match(code)) is not None:
+                le_rows.setdefault((lm.group("pred"), lm.group("a")), []).append(n)
+            else:
+                continue
+            if any(e.message.startswith(LOOP_ROW_MESSAGE_START) for e in by_line.get(n, [])):
+                add(n, "a leak row at the end of a method carries a loop's map message (`an iteration of this loop may end ...`): the end rows say `f may return while it still ...` "
+                       "(record 0067 item 16)")
+        where = labels[0]
+        if has_tok and len(token_rows) != 1:
+            add(token_rows[1] if len(token_rows) > 1 else where, f"`method {d.name}` has {len(token_rows)} token leak rows `assert forperm t: Ref [t.tok] :: ...` after its `label l_end` "
+                f"(a method of a file with `field tok` has exactly one: a missing row leaks silently, record 0067 item 16)")
+        for pred in declared:
+            rows = pred_rows.get(pred, [])
+            if len(rows) != 1:
+                add(rows[1] if len(rows) > 1 else where, f"`method {d.name}` has {len(rows)} leak rows `assert forperm x: Ref [{pred}(x)] :: ...` after its `label l_end` (exactly one per declared predicate: "
+                    "a missing row leaks silently, record 0067 item 16)")
+        want_le = {(pred, a) for pred, a in contract_instance_pointers(src, d, ("ensures",)) if pred in shapes and shapes[pred].nullable}
+        for key in sorted(want_le | set(le_rows)):
+            rows = le_rows.get(key, [])
+            if key in want_le and len(rows) != 1:
+                add(rows[1] if len(rows) > 1 else where, f"`method {d.name}` has {len(rows)} rows `assert perm({key[0]}({key[1]})) <= write` after its `label l_end`: its `ensures` hands back that nullable "
+                    "instance, and the row (exactly one) is what reports a second unit of it (record 0070 item 7, record 0067 item 16)")
+
+
+# ---------------------------------------------------------------------------
+# Predicates in loops and measures (record 0070 items 9 to 13, M4.5f2 Part D).  G rules, default deny: the unit of an instance in a loop's `invariant`, the leak rows
+# at a predicate loop's back edge (the exemption over the loop's own instance variables: record 0067 item 15 (a) AMENDED), a getter application in an `invariant` (after the
+# unit it is over) and alone in a `decreases`, and `old((G ? pg(args) : d))` in an `invariant`.  A predicate loop is a `while` whose invariant holds an instance or that holds
+# a `fold` or an `unfold` anywhere inside it (item 11).
+# ---------------------------------------------------------------------------
+
+PRED_PERM_NONE_GUARDED_RE = re.compile(rf"^\s*assert (?P<g>\S.*?) ==> \(perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\)\) > none\)\s*$", re.A)
+UNIT_LINE_ENTRY_IDS = ("invariant.not.established", "invariant.not.preserved")
+ACC_OR_PERM_RE = re.compile(r"(?<![\w$'.])acc\s*\(|(?<![\w$'])\.lv(?![\w$'])|(?<![\w$'])\.tok(?![\w$'])|(?<![\w$'])(?:perm|forperm)(?![\w$'])")
+
+
+def method_blocks(src: Source, d: Decl) -> dict[int, int]:
+    """For each line of the method `d`'s body, the line of the `{` of the block around it (the body's own `{` for a top-level line, 0 outside)."""
+    stack: list[int] = []
+    out: dict[int, int] = {}
+    for n in range(d.body_line, d.end_line + 1):
+        code = src.code[n - 1]
+        out[n] = stack[-1] if stack else 0
+        for _ in range(code.count("{")):
+            stack.append(n)
+        for _ in range(code.count("}")):
+            if stack:
+                stack.pop()
+    return out
+
+
+def unit_instances(rest: str, shapes: dict[str, PredShape]) -> list[tuple[str, str]] | None:
+    """The instances `(P, x)` of an `invariant` line that is exactly the unit of one or more instances, in order, or None when it is not (record 0070 items 3 and 10): the leaves of its `&&`
+    chain are, for each instance in turn, `x != null` (not for a nullable predicate), `acc(P(x), write)` and the liveness permission (`acc(lvloc(block_of(x)).lv, write)`, or
+    `(x != null) ==> acc(lvloc(block_of(x)).lv, write)` for a nullable predicate), and nothing else."""
+    leaves = and_chain(rest)
+    if leaves is None:
+        return None
+    insts = []
+    for c in leaves:
+        am = PRED_ACC_RE.match(c)
+        if am is not None:
+            insts.append((am.group("pred"), am.group("x")))
+    if not insts or any(p not in shapes for p, _x in insts):
+        return None
+    want: list[str] = []
+    for pred, x in insts:
+        live = f"acc(lvloc(block_of({x})).lv, write)"
+        if shapes[pred].nullable:
+            want += [f"acc({pred}({x}), write)", f"({x} != null) ==> {live}"]
+        else:
+            want += [f"{x} != null", f"acc({pred}({x}), write)", live]
+    return insts if [norm_viper(c) for c in leaves] == [norm_viper(w) for w in want] else None
+
+
+def loop_units(src: Source, d: Decl, loop: ViperLoop, shapes: dict[str, PredShape]) -> list[tuple[str, str, int]]:
+    """The well-formed unit lines of `loop`: `(P, x, line)` per instance."""
+    out = []
+    for n, rest in loop.invariants:
+        if PRED_WORD_RE.search(rest):
+            insts = unit_instances(rest, shapes)
+            if insts is not None:
+                out += [(p, x, n) for p, x in insts]
+    return out
+
+
+def loop_decreases_lines(src: Source, d: Decl, loop: ViperLoop) -> list[int]:
+    return [n for n in range(loop.head + 1, loop.open) if DECREASES_LINE_RE.match(src.code[n - 1])]
+
+
+def loop_has_fold(src: Source, loop: ViperLoop) -> bool:
+    return any(PRED_FOLD_RE.match(src.code[n - 1]) is not None for n in range(loop.open + 1, loop.close))
+
+
+def predicate_unit_lines(src: Source, decls: list[Decl], shapes: dict[str, PredShape]) -> set[int]:
+    """The lines that are the unit of an instance in the `invariant` of a loop of a method with a body (not `__wf`): `lint_predicates` does not refuse them as lines that name a predicate."""
+    out: set[int] = set()
+    for d in decls:
+        if d.kind == "method" and d.has_body and not d.name.endswith("__wf"):
+            for loop in viper_loops(src, d):
+                for n, rest in loop.invariants:
+                    if PRED_WORD_RE.search(rest) and unit_instances(rest, shapes) is not None:
+                        out.add(n)
+    return out
+
+
+def is_predicate_loop(src: Source, d: Decl, loop: ViperLoop, shapes: dict[str, PredShape]) -> bool:
+    """Record 0070 item 11: the invariant holds an instance, or a `fold` or an `unfold` stands anywhere inside the loop (nested loops included)."""
+    return bool(loop_units(src, d, loop, shapes)) or loop_has_fold(src, loop)
+
+
+def loop_row_lines(src: Source, decls: list[Decl], shapes: dict[str, PredShape]) -> set[int]:
+    """The predicate leak rows (`forperm x [P(x)]`, `perm(P(a)) <= write`) whose innermost loop is a predicate loop: `lint_predicate_loops` judges them (never as an end row)."""
+    out: set[int] = set()
+    for d in decls:
+        if d.kind == "method" and d.has_body and not d.name.endswith("__wf"):
+            loops = viper_loops(src, d)
+            for n in range(d.body_line + 1, d.end_line + 1):
+                c = src.code[n - 1]
+                if PRED_FORPERM_ROW_RE.match(c) or PRED_PERM_LE_ROW_RE.match(c):
+                    inside = [lp for lp in loops if lp.open < n < lp.close]
+                    if inside and is_predicate_loop(src, d, max(inside, key=lambda lp: lp.open), shapes):
+                        out.add(n)
+    return out
+
+
+def _run_back(src: Source, end: int, floor: int) -> list[int]:
+    """The lines of the maximal run of `assert` lines (blank lines skipped) that ends at line `end`, not below `floor`."""
+    out = []
+    n = end
+    while n > floor:
+        c = src.code[n - 1]
+        if not c.strip():
+            n -= 1
+            continue
+        if not re.match(r"^\s*assert\b", c):
+            break
+        out.append(n)
+        n -= 1
+    return out
+
+
+def _app_args(src: Source, funcs: dict[str, Decl], code: str) -> list[tuple[int, str, list[tuple[str, str]]]]:
+    """Per application of a getter of the file on the line `code` that is not under `old(`: `(start, name, [(P, argument)])`, one pair per instance of the getter."""
+    out = []
+    for m in PG_ANY_RE.finditer(code):
+        name = m.group("name")
+        if name not in funcs or code[:m.start()].rstrip().endswith(("function", "method")):
+            continue
+        end = _group_end(code, m.end() - 1)
+        if end < 0:
+            continue
+        enclosing = []
+        depth = 0
+        for i in range(m.start() - 1, -1, -1):
+            if code[i] == ")":
+                depth += 1
+            elif code[i] == "(":
+                if depth == 0:
+                    enclosing.append(i)
+                else:
+                    depth -= 1
+        if any(re.search(r"(?<![\w$'.])old\s*$", code[:i]) is not None for i in enclosing):
+            continue
+        getter = funcs[name]
+        params = [n for n, _t in pf_signature(src, getter)[0]]
+        args = _split_args(code[m.end():end])
+        pairs = [(p, _strip_wrap(args[params.index(x)].strip())) for p, x in getter_instances(src, getter) if x in params and params.index(x) < len(args)]
+        out.append((m.start(), name, pairs))
+    return out
+
+
+def measure_application_problem(src: Source, decls: list[Decl], funcs: dict[str, Decl], owner: Decl, lineno: int) -> tuple[str | None, str | None]:
+    """Record 0070 item 12: a getter application in the `decreases` line `lineno` of the method `owner` (the method's own measure, before its `{`, or a `while`'s, between its last `invariant`
+    and its `{`): each top-level item of the measure that applies a getter is exactly one `G ? pg(a) : 0` (no arithmetic around it, the default `0`, an `Int` getter, `G` never `false`);
+    for a method the arguments are formals of the method and `G` names instances of its `requires`; for a loop `G` names instances of the loop's `invariant`.  Returns (the reason or None, the guard
+    text for the `__wf` row `prior ==> G` of a method's measure)."""
+    if not owner.has_body:
+        return "a measure applies a getter only in a method with a body", None
+    shapes = predicate_shapes(src, decls)
+    loop = None
+    if lineno >= owner.body_line:
+        loop = next((lp for lp in viper_loops(src, owner) if lp.head < lineno < lp.open), None)
+        if loop is None:
+            return "stands in the `decreases` of a method or of a `while` loop, nowhere else", None
+    measure = decreases_measures(src).get(lineno, "")
+    last = None
+    for item in _top_level_items(measure):
+        if not PG_ANY_RE.search(item):
+            continue
+        item = item.strip()
+        if len(PG_ANY_RE.findall(item)) != 1:
+            return "a measure item applies one getter, once", None
+        parts = _split_top(item, "?")
+        rest = _split_top(parts[1], ":") if len(parts) == 2 else []
+        if len(parts) != 2 or len(rest) != 2 or rest[1].strip() != "0":
+            return "a getter application in a measure is exactly `G ? pg(args) : 0`, alone as the item (no arithmetic around it)", None
+        call = rest[0].strip()
+        cm = re.match(rf"^(?P<name>{PG_NAME})\(", call)
+        if cm is None or _group_end(call, cm.end() - 1) != len(call) - 1 or cm.group("name") not in funcs:
+            return "the callee of a measure's application is a `pg_<name>__<id>` function of this file, called once", None
+        getter = funcs[cm.group("name")]
+        params, ret = pf_signature(src, getter)
+        if ret != "Int":
+            return f"a getter used as a measure returns `Int` (this one returns `{ret}`)", None
+        args = _split_args(call[cm.end():-1])
+        if len(args) != len(params):
+            return f"it takes {len(params)} arguments, found {len(args)}", None
+        instances = getter_instances(src, getter)
+        names_of = [n for n, _t in params]
+        inst_args = [args[names_of.index(x)] for _p, x in instances if x in names_of]
+        if len(inst_args) != len(instances):
+            return "the getter's instances are over its parameters", None
+        formals = set(_formal_names(src, owner))
+        if loop is None:
+            held = contract_instance_pointers(src, owner, ("requires",))
+            if not all(re.fullmatch(_IDENT, _strip_wrap(a.strip())) and _strip_wrap(a.strip()) in formals for a in inst_args):
+                return "in a method's measure every instance argument is a bare formal of the method (record 0070 item 12)", None
+        else:
+            held = {(p, x) for p, x, _l in loop_units(src, owner, loop, shapes)}
+        why = getter_guard_problem(parts[0], instances, inst_args, lambda pred, ptr: (pred, ptr) in held)
+        if why is not None:
+            return why, None
+        g = _strip_wrap(parts[0].strip())
+        gparts = _split_top(g, "&&") if len(instances) > 1 else [g]
+        if any(_strip_wrap(x.strip()) == "false" for x in gparts):
+            return "the guard of a measure's application names an instance of the method's `requires` or the loop's `invariant`, never `false` (record 0070 item 12)", None
+        last = norm_viper(g)
+    return None, last
+
+
+def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> None:
+    """Record 0070 items 10, 11, 12 and 13 (M4.5f2 Part D), the rules that read a loop whole:
+      * the unit of an instance in an `invariant` (`unit_instances`: exactly its conjuncts), its pointer a formal, result or local of the method, one instance per pointer in a loop, its map
+        entries `invariant.not.established`/`invariant.not.preserved` with the category `internal`;
+      * in a loop that holds an instance every conjunct that holds an `acc`, a liveness or token slot or a `perm` is a unit's own (a predicate loop carries nothing but its holders: no cell of
+        an open scope, no place; audit D): the instance's block is held once;
+      * a `while` the lint cannot read (`viper_loops` skips it) in a method that names a predicate is refused;
+      * the back edge of a predicate loop, in the loop's own block: after the first leak row only leak rows; exactly one token row (exemption `false`) and, per declared predicate, exactly one
+        `forperm x [P(x)]` row (`false` or `x == a` over exactly the loop's instances of `P`) with, right before it, one `perm(P(a)) <= write` per nullable instance of the loop; the map
+        entries of all of them say `an iteration of this loop may end while it still ...`, category `leak`, one C position for the run;
+      * a row that carries a loop's message stands directly in a loop's block (any loop);
+      * the framing row `perm(P(a)) > none` (guarded by a heap-free prior or not) of each instance a getter application of the invariant or of the loop's measure is over stands in the run of
+        `assert` rows right before the `while` and in the run that ends the loop body."""
+    shapes = predicate_shapes(src, decls)
+    declared = sorted(shapes)
+    funcs = {d.name: d for d in decls if d.kind == "function"}
+    by_line: dict[int, list[MapEntry]] = {}
+    for e in entries or []:
+        by_line.setdefault(e.vpr_line, []).append(e)
+    msg_tok = {n for n, es in by_line.items() if any(e.message.startswith(LOOP_LEAK_ROW_MESSAGE) for e in es)}
+    msg_pred = {n for n, es in by_line.items() if any(e.message.startswith(LOOP_PRED_LEAK_ROW_MESSAGE) for e in es)}
+    for d in decls:
+        if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+            continue
+        blocks = method_blocks(src, d)
+        loops = viper_loops(src, d)
+        head = set(_formal_names(src, d)) | {n for n, _t in method_results(src, d)}
+        locals_ = set(head)
+        for ln in range(d.line, d.end_line + 1):
+            if (vm := re.match(rf"^\s*var\s+({_IDENT})\s*:", src.code[ln - 1])) is not None:
+                locals_.add(vm.group(1))
+        locals_.discard("x")
+        named = any(PRED_WORD_RE.search(src.code[n - 1]) for n in range(d.line, d.end_line + 1))
+        read_heads = {lp.head for lp in loops}
+        if named:
+            for n in range(d.body_line + 1, d.end_line + 1):
+                if re.match(r"^\s*while\b", src.code[n - 1]) and n not in read_heads:
+                    add(n, "a `while` the lint cannot read (its `invariant` and `decreases` lines are one per line, its `{` alone on the next line) in a method that names a predicate: a loop it does not read "
+                           "could hold an instance or a leak row unseen (record 0070 item 13)")
+        for loop in loops:
+            units = loop_units(src, d, loop, shapes)
+            unit_line_set = {n for _p, _x, n in units}
+            pred_loop = bool(units) or loop_has_fold(src, loop)
+            # (U) the unit lines
+            for n, rest in loop.invariants:
+                if not PRED_WORD_RE.search(rest):
+                    continue
+                if PRED_BINDER_RE.search(rest):
+                    continue  # refused by `lint_predicates` (a binder on a line that names a predicate)
+                insts = unit_instances(rest, shapes)
+                if insts is None:
+                    add(n, "an `invariant` line that names a predicate is exactly the unit of an instance: `x != null && acc(P(x), write) && acc(lvloc(block_of(x)).lv, write)`, or for a nullable "
+                           "predicate `acc(P(x), write) && ((x != null) ==> acc(lvloc(block_of(x)).lv, write))`, nothing else on the line (record 0070 items 3 and 10)")
+                    continue
+                for pred, x in insts:
+                    if x not in locals_:
+                        add(n, f"the instance `{pred}({x})` of an invariant is of `{x}`, which is no formal, result or local of the method (record 0070 item 10)")
+                if entries is not None:
+                    es = by_line.get(n, [])
+                    if not es or any(e.error_id not in UNIT_LINE_ENTRY_IDS or e.category != "internal" for e in es):
+                        add(n, "the map entries of the unit of an instance in an `invariant` are `invariant.not.established` and `invariant.not.preserved` with the category `internal` "
+                               "(the rows before the loop and at its back edge say the user-facing reasons: record 0070 item 10)")
+            seen_x: dict[str, int] = {}
+            for pred, x, n in units:
+                if x in seen_x:
+                    add(n, f"`{x}` is the argument of two instances of one loop (record 0070 item 10: at most one instance of a loop per pointer)")
+                seen_x[x] = n
+            # (V) the instance's block is held once
+            if units:
+                args = {x for _p, x, _n in units}
+                for n, rest in loop.invariants:
+                    if n in unit_line_set:
+                        continue
+                    leaves = and_chain(rest)
+                    for c in leaves if leaves is not None else [rest.strip()]:
+                        if not ACC_OR_PERM_RE.search(c):
+                            continue
+                        add(n, f"`{_clip_text(c)}` in the `invariant` of a loop that holds an instance: the instance holds its block's cells and a predicate loop carries nothing but its holders, so no other "
+                               "permission, liveness cell, token or `perm` stands in its invariant (record 0070 item 11 as the audit of Part D settled it: a cell of an open scope is M8)")
+            # (L, T, X, E, PL) the back edge
+            if not pred_loop:
+                continue
+            contained = [inner for inner in loops if inner is not loop and loop.open < inner.open and inner.close < loop.close]
+            rows: list[tuple[int, str]] = []
+            for n in range(loop.open + 1, loop.close):
+                c = src.code[n - 1]
+                kind = "tok" if FORPERM_LINE_RE.match(c) else "pred" if PRED_FORPERM_ROW_RE.match(c) else "le" if PRED_PERM_LE_ROW_RE.match(c) else None
+                if kind is None or any(inner.open < n < inner.close for inner in contained):
+                    continue  # (a row of a nested loop is that loop's)
+                if blocks.get(n) != loop.open:
+                    add(n, "a leak row of a predicate loop stands directly in the loop's own block, never in a block inside it (record 0070 item 11)")
+                    continue
+                if kind != "tok":
+                    rm = PRED_FORPERM_ROW_RE.match(c) or PRED_PERM_LE_ROW_RE.match(c)
+                    if rm.group("pred") not in shapes:
+                        add(n, f"a back-edge leak row through `{rm.group('pred')}`, which is no predicate of this file (record 0070 item 11)")
+                        continue
+                rows.append((n, kind))
+            if rows:
+                row_set = {n for n, _k in rows}
+                for n in range(rows[0][0] + 1, loop.close):
+                    c = src.code[n - 1]
+                    if c.strip() and n not in row_set and EXEMPTION_SNAPSHOT_RE.match(c) is None:
+                        add(n, "after the first leak row of a predicate loop's back edge there are only leak rows (record 0070 item 11, record 0067 item 15): a statement after them runs after the check")
+                        break
+            toks = [n for n, k in rows if k == "tok"]
+            if len(toks) != 1:
+                add(toks[1] if len(toks) > 1 else loop.close, f"the back edge of this predicate loop has {len(toks)} token leak rows `assert forperm t: Ref [t.tok] :: false` (exactly one: record 0070 item 11)")
+            for n in toks:
+                m = FORPERM_LINE_RE.match(src.code[n - 1])
+                if _strip_wrap(m.group("body").strip()) != "false":
+                    add(n, "the token row of a predicate loop's back edge has the exemption `false`: nothing in a predicate loop carries a token (record 0070 item 11)")
+                if entries is not None and not any(e.message.startswith(LOOP_LEAK_ROW_MESSAGE) for e in by_line.get(n, [])):
+                    add(n, "the token row of a loop's back edge says `an iteration of this loop may end while it still owns an allocation ...` (record 0070 item 11)")
+            for pred in declared:
+                prs = [n for n, k in rows if k == "pred" and PRED_FORPERM_ROW_RE.match(src.code[n - 1]).group("pred") == pred]
+                if len(prs) != 1:
+                    add(prs[1] if len(prs) > 1 else loop.close, f"the back edge of this predicate loop has {len(prs)} rows `assert forperm x: Ref [{pred}(x)] :: ...` (exactly one per declared predicate: record 0070 item 11)")
+                    continue
+                n = prs[0]
+                ex = PRED_FORPERM_ROW_RE.match(src.code[n - 1]).group("ex")
+                want = {x for p, x, _l in units if p == pred}
+                if ex != "false":
+                    terms = re.findall(rf"x == ({_IDENT})", ex)
+                    if set(terms) != want or len(terms) != len(want):
+                        add(n, f"the exemption of the back-edge row through `{pred}` is `false` or `x == a` over exactly the instances of `{pred}` that this loop's invariant holds "
+                               f"({', '.join(sorted(want)) or 'none'}), once each, not {', '.join(terms)} (record 0070 item 11, record 0067 item 15 (a) amended)")
+                if entries is not None and not any(e.message.startswith(LOOP_PRED_LEAK_ROW_MESSAGE) for e in by_line.get(n, [])):
+                    add(n, "the predicate row of a loop's back edge says `an iteration of this loop may end while it still holds a ...` (record 0070 item 11)")
+                les = [(l, PRED_PERM_LE_ROW_RE.match(src.code[l - 1]).group("a")) for l, k in rows if k == "le" and PRED_PERM_LE_ROW_RE.match(src.code[l - 1]).group("pred") == pred]
+                need = sorted(want) if shapes[pred].nullable else []
+                got = sorted(a for _l, a in les)
+                if got != need:
+                    add(les[0][0] if les else n, f"the back edge of this predicate loop has the rows `assert perm({pred}(a)) <= write` for {', '.join(got) or 'no pointer'}: one for each instance of the nullable "
+                                                 f"`{pred}` that the loop's invariant holds ({', '.join(need) or 'none: `' + pred + '` is not nullable or the loop holds no instance of it'}), once each (record 0070 item 7)")
+                k = n - 1
+                while k >= 1 and (lm := PRED_PERM_LE_ROW_RE.match(src.code[k - 1])) is not None and lm.group("pred") == pred:
+                    k -= 1
+                run_start = k + 1
+                for l, _a in les:
+                    if not (run_start <= l < n):
+                        add(l, f"the row `assert perm({pred}(a)) <= write` stands in the run of such rows right before the `forperm` row through `{pred}` (record 0070 item 7)")
+                    if entries is not None and not any(e.message.startswith(LOOP_PRED_LEAK_ROW_MESSAGE) for e in by_line.get(l, [])):
+                        add(l, "the `<= write` row of a loop's back edge says `an iteration of this loop may end while it still holds a ...` (record 0070 item 11)")
+            allrows = [n for n, _k in rows]
+            if entries is not None and allrows:
+                pos = {(e.file, e.line, e.column) for n in allrows for e in by_line.get(n, [])}
+                if len(pos) > 1:
+                    add(allrows[0], "the rows of one loop's back edge point at one C position (the loop's), not several (invariant 7)")
+            # (F) the framing rows
+            need_rows: set[tuple[str, str]] = set()
+            for n, rest in loop.invariants:
+                for _s, _name, pairs in _app_args(src, funcs, src.code[n - 1]):
+                    need_rows.update(pairs)
+            for n in loop_decreases_lines(src, d, loop):
+                for _s, _name, pairs in _app_args(src, funcs, src.code[n - 1]):
+                    need_rows.update(pairs)
+
+            def framing_rows(lines: list[int]) -> set[tuple[str, str]]:
+                have: set[tuple[str, str]] = set()
+                for l in lines:
+                    c = src.code[l - 1]
+                    fm = PRED_PERM_NONE_ROW_RE.match(c) or PRED_PERM_NONE_GUARDED_RE.match(c)
+                    if fm is not None:
+                        have.add((fm.group("pred"), fm.group("a")))
+                return have
+            if need_rows:
+                entry_have = framing_rows(_run_back(src, loop.head - 1, d.body_line))
+                edge_have = framing_rows(_run_back(src, loop.close - 1, loop.open))
+                for pred, a in sorted(need_rows):
+                    if (pred, a) not in entry_have:
+                        add(loop.head, f"the framing row `assert perm({pred}({a})) > none` of the getter application over `{a}` stands in the run of `assert` rows right before the `while` (record 0070 item 10)")
+                    if (pred, a) not in edge_have:
+                        add(loop.close, f"the framing row `assert perm({pred}({a})) > none` of the getter application over `{a}` stands in the run of `assert` rows that ends the loop body (record 0070 item 10)")
+        # (T) a row that carries a loop's message stands directly in a loop's block
+        for n in range(d.body_line + 1, d.end_line + 1):
+            if (n in msg_tok and FORPERM_LINE_RE.match(src.code[n - 1])) or (n in msg_pred and (PRED_FORPERM_ROW_RE.match(src.code[n - 1]) or PRED_PERM_LE_ROW_RE.match(src.code[n - 1]))):
+                if not any(loop.open < n < loop.close and blocks.get(n) == loop.open for loop in loops):
+                    add(n, "a leak row with a loop's map message (`an iteration of this loop may end ...`) stands directly in the body of a `while` of the method (record 0070 item 11)")
+    # the framing rows themselves: their map entries
+    if entries is not None:
+        for n, code in enumerate(src.code, start=1):
+            if PRED_PERM_NONE_GUARDED_RE.match(code):
+                es = by_line.get(n, [])
+                if not es or any(e.error_id != "assert.failed" or e.category != "permission" for e in es):
+                    add(n, "the map entry of the framing row `assert prior ==> (perm(P(a)) > none)` is `assert.failed` with the category `permission` (record 0070 item 10)")
+
 
 
 def predicate_shapes(src: Source, decls: list[Decl]) -> dict[str, PredShape]:
@@ -6283,6 +6771,8 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
         for n in range(d.line, d.end_line + 1):
             owner_of[n] = d
     contract_guards: dict[str, list[str]] = {}
+    measure_done: set[int] = set()
+    shapes_here = predicate_shapes(src, decls)
     for lineno, code in enumerate(src.code, start=1):
         if fold_value_row(code) is not None:
             continue  # the value-clause row of a `fold`: `lint_predicates` reads every such line (record 0070 item 6)
@@ -6303,16 +6793,28 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
                 add(lineno, f"{where}: stands in a method's clause or `assert`, not in a function (a getter applies no getter)")
                 continue
             if lineno in decreases_lines:
-                add(lineno, f"{where}: stands in no `decreases`")
+                if lineno not in measure_done:
+                    measure_done.add(lineno)
+                    why, guard_text = measure_application_problem(src, decls, funcs, owner, lineno)
+                    if why is not None:
+                        add(lineno, f"{where}: {why}")
+                    elif guard_text is not None and lineno < owner.body_line:
+                        contract_guards.setdefault(owner.name, []).append(guard_text)
                 continue
             if owner.name.endswith("__wf"):
                 add(lineno, f"{where}: stands in no `__wf` method")
                 continue
-            km = re.match(r"^\s*(requires|ensures|assert)\b", code)
+            km = re.match(r"^\s*(requires|ensures|assert|invariant)\b", code)
             if km is None:
-                add(lineno, f"{where}: stands in a method's `requires`, `ensures` or `assert` (never an `invariant`), on the line of its keyword")
+                add(lineno, f"{where}: stands in a method's `requires`, `ensures`, `assert` or loop `invariant`, on the line of its keyword")
                 continue
             kw = km.group(1)
+            loop_here = None
+            if kw == "invariant":
+                loop_here = next((lp for lp in viper_loops(src, owner) if any(n == lineno for n, _r in lp.invariants)), None)
+                if loop_here is None or not owner.has_body:
+                    add(lineno, f"{where}: an `invariant` of a `while` loop of a method with a body (record 0070 item 10)")
+                    continue
             if kw != "assert" and not owner.has_body:
                 add(lineno, f"{where}: stands in the contract of a method with a body (a bodiless contract has no instance behind it)")
                 continue
@@ -6372,7 +6874,11 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
             if len(inst_args) != len(instances):
                 continue  # `lint_getters` reports the getter
             # the instances the guard reads: the `requires` list for a `requires` and under `old`, the `ensures` list for an `ensures` (the application's state)
-            held = contract_instance_pointers(src, owner, ("requires",) if kw == "requires" or under_old else ("ensures",))
+            if kw == "invariant" and not under_old:
+                # item 10: over an instance of the same invariant written before it
+                held = {(p, x) for p, x, l in loop_units(src, owner, loop_here, shapes_here) if l < lineno}
+            else:
+                held = contract_instance_pointers(src, owner, ("requires",) if kw == "requires" or under_old else ("ensures",))
             head = set(_formal_names(src, owner)) | {n for n, _t in method_results(src, owner)}
             locals_ = set(head)
             for ln in range(owner.line, (owner.end_line or owner.line) + 1):
@@ -6383,10 +6889,19 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
             else:
                 ok = lambda pred, ptr: (pred, ptr) in held
             why = getter_guard_problem(code[o + 1:q], instances, inst_args, ok)
+            if why is None and kw == "invariant":
+                gtext = _strip_wrap(code[o + 1:q].strip())
+                gparts = _split_top(gtext, "&&") if len(instances) > 1 else [gtext]
+                if any(_strip_wrap(g.strip()) == "false" for g in gparts):
+                    why = "in an `invariant` the guard names an instance, never `false` (a `false` guard makes the application the constant `d`: record 0070 items 9 and 10)"
+                elif under_old and not all(re.fullmatch(_IDENT, _strip_wrap(a.strip())) and _strip_wrap(a.strip()) in set(_formal_names(src, owner)) for a in inst_args):
+                    why = "under `old` in an `invariant` every argument is a formal of the method, never a local (the entry value of a local is no entry value: record 0070 item 9)"
             if why is not None:
                 add(lineno, f"{where}: {why}")
                 continue
-            if kw == "assert" and under_old:
+            if kw == "invariant":
+                pass  # the framing rows stand before the `while` and at the end of the loop body: `lint_predicate_loops`
+            elif kw == "assert" and under_old:
                 pass  # an application under `old` has no framing row: its framing is the `requires`, which the `prior ==> G` row of `__wf` shows
             elif kw == "assert":
                 run: set[tuple[str, str]] = set()
@@ -14693,8 +15208,10 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
                           if e.message.startswith(LOOP_LEAK_ROW_MESSAGE))
     entries_for_predicates = parse_map(map_text, "")[0] if map_text is not None else None
     predicate_lines = lint_predicates(src, decls, entries_for_predicates, add)
+    lint_predicate_loops(src, decls, entries_for_predicates, add)
     forperm_lines = lint_heap_token(src, decls, add, loop_rows, predicate_lines)
     lint_leak_row_placement(src, decls, add, loop_rows, entries_for_predicates)
+    lint_leak_row_presence(src, decls, entries_for_predicates, add)
     view_lines: set[int] = set()
     lint_views(src, decls, add, has_globals, global_facts, view_lines)
     lint_marked_kept_rows(src, decls, add)

@@ -690,7 +690,7 @@ void define_getter_cases()
        {
            apply_program(k, 4);
        });
-    rc("get_apply_in_a_loop_invariant", "outside the `requires` and `ensures` of a function with a body",
+    rc("get_apply_in_a_loop_invariant", "written before it in this invariant holds",
        [=](Kit& k)
        {
            apply_program(k, 5);
@@ -826,25 +826,7 @@ void define_getter_cases()
        {
            old_program(k, 7);
        });
-    ru("get_old_value_in_a_loop_invariant_reaches_lowering", "`cerastes_old_value` reached an expression lowering",
-       [=](Kit& k)
-       {
-           StructType* S {k.strukt("cell", {{"x", k.i32}})};
-           const Type SP {k.ptr(k.st(S))};
-           Function* P {pred_make(k, "cell", SP)};
-           Function* g {getter_make(k, P, SP)};
-           Function* f {k.fn("f", k.vd, {{"c", SP}})};
-           Var* i {k.local(f, "i", k.i32)};
-           k.req(f, pred_inst(k, P, k.F(f, 0)));
-           k.ens(f, pred_inst(k, P, k.F(f, 0)));
-           const Expr* ov {k.b.old_value(k.b.apply(g, {k.F(f, 0)}, "cell_value(c)", k.at()),
-                                         "cerastes_old_value(cell_value(c))", k.at())};
-           f->body = k.blk(
-               {k.decl(i, k.num(k.i32, "0")),
-                k.whl(k.lt(k.v(i), k.num(k.i32, "3")), {k.cl(k.eq(ov, k.num(k.i32, "0")))},
-                      {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))}, k.blk({k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))});
-           k.done(f);
-       });
+    // (the case `get_old_value_in_a_loop_invariant_reaches_lowering` is retired: record 0070 item 9 admits `cerastes_old_value` in a loop invariant; its program is `pl_old_value_ordinary_loop`)
     rc("get_a_getter_applies_a_getter", "applies the getter",
        [=](Kit& k)
        {
