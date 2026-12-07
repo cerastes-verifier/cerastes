@@ -564,6 +564,14 @@ private:
             r.diag = Diag::unsupported_declaration;
             r.name += " (a `const` struct by value: const objects come with M4.6, decision 0044 item 3)";
         }
+        else if (r.ok && type_holds_list(r.t))
+        {
+            // record 0071 item 3: a by-value parameter or result that holds a list is M8 (reported at the function head)
+            r.ok = false;
+            r.diag = Diag::unsupported_declaration;
+            r.name +=
+                " (a structure by value that holds a list, an `owning` member that points to its own structure: M8, record 0071 item 3)";
+        }
         else if (r.ok && value_depth_closed(r.t))
         {
             r.ok = false;
@@ -682,6 +690,13 @@ private:
         {
             r.ok = false;
             r.name += " (a `const` struct global: const objects come with M4.6, decision 0044 item 8)";
+        }
+        else if (r.ok && type_holds_list(r.t))
+        {
+            r.ok = false;
+            r.diag = Diag::unsupported_declaration;
+            r.name +=
+                " (a global or `static` local that holds a list, an `owning` member that points to its own structure: M8, record 0071 item 3)";
         }
         if (!r.ok && r.diag == Diag::unsupported_type)
         {
@@ -5694,6 +5709,16 @@ private:
                         reported_types->insert(k);
                         bad = true;
                     }
+                    else if (kind == Annot::owning && edg_struct_holds_list(pe))
+                    {
+                        // record 0071 item 3: `owning` on a parameter that points to a list node or a structure that holds a list is M8
+                        reject(
+                            Diag::unsupported_annotation, ns[0U]->position,
+                            "\"" + an + "\" on parameter " + pname +
+                                " (a pointer to a structure that holds a list, an `owning` member that points to its own structure: M8, record 0071 item 3)");
+                        reported_types->insert(k);
+                        bad = true;
+                    }
                     else if (kind != Annot::not_invalidating && edg_type_has_aggregate_array(pe))
                     {
                         // decision 0064 item 15 (question 348): a pointee with an array member of scalars takes the marker (Part D); an array member of structures or arrays is M8's (decision 0064 item 15)
@@ -6498,6 +6523,15 @@ private:
                        marker(a) + " on a function declared not to return (it has no result)");
                 return;
             }
+            if (a == owning && pointer_to_list_holder(return_type(r)))
+            {
+                // record 0071 item 3: a function whose result owns a list node, or a structure that holds a list, is M8
+                reject(
+                    Diag::unsupported_annotation, a->position,
+                    marker(a) +
+                        " on a function that returns a pointer to a structure that holds a list, an `owning` member that points to its own structure (M8, record 0071 item 3)");
+                return;
+            }
             if (pointer_to_aggregate_array_struct(return_type(r)))
             {
                 // decision 0064 item 15 (question 348): only an array member of structures or arrays stays rejected
@@ -7079,6 +7113,155 @@ private:
         return out;
     }
 
+    // ---- recursive owning fields: the list node and its predicate (record 0071, M4.5f4 step A2) ----------------------------------------
+    // The list predicate cerastes wrote for a list node (item 2), by the structure; null for any other structure.
+    std::map<const vir::StructType*, vir::Function*> list_preds_;
+    // Whether `st` is a list node: it has an owning member that points to itself (`vir::self_owning_member`; struct_info accepts that member only for a structure that
+    // is a list node under item 1, and gives it its predicate).
+    const vir::Function* list_pred_of(const vir::StructType* st) const
+    {
+        const auto it {list_preds_.find(st)};
+        return it != list_preds_.end() ? it->second : nullptr;
+    }
+    // Whether an object of `st` holds a list (item 3): `st` is a list node, or an owning leaf of it points to a structure that holds one.
+    // This is the reader's definition and it is recursive through owning leaves (a holder of a holder of a list holds one).  vir::type_holds_list (vir.cpp) and lower.cpp's
+    // holds_list look one level only (a list node, or an owning leaf that points to one), plus by-value members; they are the backstop of check.cpp and the lowering, whose
+    // callers see only what this reader let through.  So a deeper holder (`holder` owns `stack` owns `node`) is refused here, by the reader alone: the reader is the one
+    // that refuses the deeper holders, and no later layer needs the deeper definition (Audit A, N3).
+    static bool holds_list(const vir::StructType& st, std::set<const vir::StructType*>& seen)
+    {
+        if (!seen.insert(&st).second)
+        {
+            return false;
+        }
+        if (vir::self_owning_member(st) != nullptr)
+        {
+            return true;
+        }
+        for (const OwnLeaf& lf : owning_leaves(st))
+        {
+            if (lf.type.pointee != nullptr && lf.type.pointee->is_struct() && lf.type.pointee->struct_type != nullptr &&
+                holds_list(*lf.type.pointee->struct_type, seen))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    static bool holds_list(const vir::StructType& st)
+    {
+        std::set<const vir::StructType*> seen;
+        return holds_list(st, seen);
+    }
+    // Whether an object of VIR type `t` holds a list: a structure that does, or an array of them (item 3: a named object that holds a list is M8).
+    static bool type_holds_list(const vir::Type& t)
+    {
+        if (t.is_struct() && t.struct_type != nullptr)
+        {
+            return holds_list(*t.struct_type);
+        }
+        return t.is_array() && t.element != nullptr && type_holds_list(*t.element);
+    }
+    // The same for the front end's type of a structure `pe` (a pointee), read through struct_info.
+    bool edg_struct_holds_list(a_type_ptr pe)
+    {
+        pe = pe != nullptr ? skip_typerefs(pe) : nullptr;
+        if (!is_struct_kind(pe))
+        {
+            return false;
+        }
+        const StructInfo& si {struct_info(pe)};
+        return si.ok && si.type.is_struct() && si.type.struct_type != nullptr && holds_list(*si.type.struct_type);
+    }
+    // Whether `t` is a pointer to a structure that holds a list (the pointee of an `owning` variable, parameter or function, item 3).
+    bool pointer_to_list_holder(a_type_ptr t)
+    {
+        t = t != nullptr ? skip_typerefs(t) : nullptr;
+        return t != nullptr && t->kind == tk_pointer && !t->variant.pointer.is_reference &&
+               t->variant.pointer.type != nullptr && edg_struct_holds_list(t->variant.pointer.type);
+    }
+    // Item 1: why a structure whose owning member `self` points to itself is not a list node because of its other members, or empty.  Every other member is a scalar or
+    // a pointer to a structure (a link, `prev`), the members a read predicate's pointee may hold (record 0070 item 1; judge_signature); an array, a structure by value, a
+    // pointer to anything but a structure and a `ref_to_uninit` member (the owning member itself included) are not.  Named by the front end's types, so that it needs no
+    // member to have been added.
+    static std::string list_shape_refusal(a_field_ptr first, a_field_ptr self, a_type_ptr)
+    {
+        for (a_field_ptr g {first}; g != nullptr; g = g->next)
+        {
+            const std::string name {g->source_corresp.name != nullptr ? g->source_corresp.name : "?"};
+            const a_type_ptr gu {g->type != nullptr ? skip_typerefs(g->type) : nullptr};
+            if (gu == nullptr)
+            {
+                return "member `" + name + "`, a type this version cannot read";
+            }
+            if (!marker_nodes(g->source_corresp.attributes, Annot::ref_to_uninit).empty())
+            {
+                return "member `" + name + "`, which is `ref_to_uninit`";
+            }
+            if (g == self)
+            {
+                continue;
+            }
+            if (gu->kind == tk_array)
+            {
+                return "member `" + name + "`, an array";
+            }
+            if (is_struct_kind(gu))
+            {
+                return "member `" + name + "`, a structure by value";
+            }
+            if (gu->kind == tk_pointer)
+            {
+                const a_type_ptr pe {gu->variant.pointer.type != nullptr ? skip_typerefs(gu->variant.pointer.type)
+                                                                         : nullptr};
+                if (gu->variant.pointer.is_reference || !is_struct_kind(pe))
+                {
+                    return "member `" + name + "`, a pointer that is not a pointer to a structure";
+                }
+            }
+        }
+        return "";
+    }
+    // Item 2: the predicate `PL_<tag>`: one parameter `p` of type `S *`, its block atom, shaped, nullable, nested instance of itself over the owning member `member` (index
+    // in `st`), no value clause.  Added when struct_info accepts a list node, which is before any routine is encoded (declaration_level_checks runs first), so no id of an
+    // existing program moves (predicates.md section 12, trap 11).
+    void add_list_predicate(vir::StructType* st, const std::string& tag, const std::string& spelled, int member,
+                            const a_source_position& at)
+    {
+        const SrcLoc l {loc_of(at)};
+        vir::Function* f {prog_.add_function(tag.empty() ? spelled : tag, vir::Type::bool_type(), l, l)};
+        f->predicate = true;
+        f->list_predicate = true;
+        const vir::Type pt {prog_.pointer_to(vir::Type::structure(st))};
+        const int k {f->add_param("p", pt, l)};
+        f->params[static_cast<size_t>(k)].c_type_name = spelled + " *";
+        const_cast<vir::Var*>(f->param_var(k))->c_type_name = spelled + " *";
+        const Expr* formal {b_.formal(*f, k, l)};
+        b_.text(formal, "p");
+        const Expr* atom {b_.atom(vir::AtomKind::OwnsBlock, formal, -1, l)};
+        atom_pos_[atom] = at;
+        f->requires_.push_back(vir::Clause {atom, l});
+        f->pbody.nullable = true;
+        f->pbody.shaped = true;
+        vir::PredicateBody::Nested& n {f->pbody.nested};
+        n.callee = f;
+        n.member = member;
+        n.member_name = st->members[static_cast<size_t>(member)].name;
+        n.loc = l;
+        n.text = "the list `p->" + n.member_name + "` owns";
+        list_preds_[st] = f;
+    }
+
+    // The list node a leaf of pointer type `ptype` points to (record 0071 item 4: the leaf is a list leaf), else null.
+    static const vir::StructType* list_node_of(const vir::Type& ptype)
+    {
+        return ptype.is_ptr() && ptype.pointee != nullptr && ptype.pointee->is_struct() &&
+                       ptype.pointee->struct_type != nullptr &&
+                       vir::self_owning_member(*ptype.pointee->struct_type) != nullptr
+                   ? ptype.pointee->struct_type
+                   : nullptr;
+    }
+
     // The name of the member at `path` of `st`.
     static std::string leaf_name(const vir::StructType& st, const std::vector<int>& path)
     {
@@ -7375,6 +7558,8 @@ private:
         const std::vector<vir::PlaceKey>* taken {
             nullptr}; // the `requires` places, for the partner rule of an `ensures` (null: no such rule)
         bool bodiless {false};
+        a_routine_ptr r {
+            nullptr}; // the routine whose contract it is (a function's contract only), for the marker rule of a list instance (record 0071 item 4)
     };
     // The block sites the pass added, with the covering atom each stands for (`owns(*p)`): finish_atoms words its messages about them.
     std::map<const Expr*, std::string> closure_source_;
@@ -7408,8 +7593,20 @@ private:
         };
         const Expr* a {src->atom->a};
         const bool block {src->atom->atom == vir::AtomKind::OwnsBlock};
-        if (a->type.pointee == nullptr || (env.contract && closure_marked(*f, *src)))
+        if (a->type.pointee == nullptr)
         {
+            return;
+        }
+        if (env.contract && closure_marked(*f, *src))
+        {
+            // a marked site closes nothing; over a structure that holds a list that would leave the site without its list instance (record 0071 item 4)
+            if (a->type.pointee->is_struct() && a->type.pointee->struct_type != nullptr &&
+                holds_list(*a->type.pointee->struct_type))
+            {
+                reject(
+                    Diag::unsupported_annotation, pos_of(src->atom),
+                    "a marked `cerastes_owns_block` site (`ref_to_uninit` or `must_init`) over a structure that holds a list (M8, record 0071 item 4: a list is covered only by an unguarded plain site, and a marker or `restrict` on a pointer of such a contract is refused)");
+            }
             return;
         }
         const SrcLoc l {src->clause >= 0 && static_cast<size_t>(src->clause) < env.clauses->size()
@@ -7423,6 +7620,9 @@ private:
             vir::Type ptype;
             std::string member;  // the member's name
             bool marked {false}; // the leaf is `ref_to_uninit` too: its closure stops at its own clause
+            // record 0071 item 4: the list node the leaf points to (the leaf is a LIST LEAF; its clause is the list instance over it), else null; `depth` its path's length
+            const vir::StructType* list {nullptr};
+            size_t depth {1U};
         };
         std::vector<Cover> covers;
         const vir::Type& pointee {*a->type.pointee};
@@ -7435,7 +7635,8 @@ private:
                                         {
                                             return leaf_read(clone_place(a, *f, l), path, l);
                                         },
-                                        lf.type, leaf_name(*pointee.struct_type, lf.path), lf.marked});
+                                        lf.type, leaf_name(*pointee.struct_type, lf.path), lf.marked, nullptr,
+                                        lf.path.size()});
             }
         }
         else if (!block && a->kind == Expr::Kind::MemberAddr && a->a != nullptr && a->a->type.is_ptr() &&
@@ -7452,17 +7653,124 @@ private:
                        pointee, a->a->type.pointee->struct_type->members[static_cast<size_t>(a->index)].name,
                        a->a->type.pointee->struct_type->members[static_cast<size_t>(a->index)].ref_to_uninit});
         }
+        // record 0071 item 4: a list leaf is covered only by an unguarded plain `owns_block` site over a parameter or, in an `ensures`, the result, in the contract of a
+        // function with a body that has no marker, and its clause is the list instance over the leaf (one level: a member of the structure the site points to)
+        bool lists {false};
+        for (Cover& cv : covers)
+        {
+            if (cv.marked && cv.ptype.is_ptr() && cv.ptype.pointee != nullptr && cv.ptype.pointee->is_struct() &&
+                cv.ptype.pointee->struct_type != nullptr && holds_list(*cv.ptype.pointee->struct_type))
+            {
+                // Audit A round 2, S1: struct_info refuses a marked owning member to a list holder, but it reads the pointee as far as that has been built, which depends on the order of
+                // the declarations (a pointee that points back to the structure being built); here every type is complete.  A marked leaf closes nothing below it, so it would leave
+                // the list without its instance
+                reject(
+                    Diag::unsupported_annotation, pos,
+                    "the block of `" + cv.member +
+                        "` is a `ref_to_uninit` owning member that points to a structure that holds a list (M8, record 0071 item 4)");
+                return;
+            }
+            cv.list = cv.marked ? nullptr : list_node_of(cv.ptype);
+            lists = lists || cv.list != nullptr;
+            if (cv.list == nullptr && !cv.marked && cv.ptype.is_ptr() && cv.ptype.pointee != nullptr &&
+                cv.ptype.pointee->is_struct() && cv.ptype.pointee->struct_type != nullptr &&
+                holds_list(*cv.ptype.pointee->struct_type))
+            {
+                reject(
+                    Diag::unsupported_annotation, pos,
+                    "the block of `" + cv.member +
+                        "` is closed over a structure that holds a list (a list below the first owning member: M8, record 0071 item 4)");
+                return;
+            }
+        }
+        if (lists)
+        {
+            std::string why;
+            if (!env.contract)
+            {
+                why = "the site is in a loop invariant";
+            }
+            else if (!block)
+            {
+                why = "the atom is `owns`, not a plain `cerastes_owns_block` site";
+            }
+            else if (!src->guards.empty())
+            {
+                why = "the site is guarded";
+            }
+            else if (!(a->kind == Expr::Kind::Formal || (env.ensures && a->kind == Expr::Kind::Result)))
+            {
+                why =
+                    "the site is not over a parameter or, in an `ensures`, the result (a site through a load or a global)";
+            }
+            else if (env.bodiless || env.r == nullptr || f->pure)
+            {
+                why = "the function has no body in a verified file of this unit (the contract manifest, M6)";
+            }
+            else if (contract_has_marker(env.r, *f))
+            {
+                why =
+                    "the function has an `owning`, `ref_to_uninit`, `must_init`, `not_invalidating` or `restrict` pointer or result (record 0069 item 4)";
+            }
+            else
+            {
+                for (const Cover& cv : covers)
+                {
+                    if (cv.list != nullptr && cv.depth != 1U)
+                    {
+                        why = "the list is in a by-value member (`" + cv.member + "`)";
+                    }
+                }
+            }
+            if (!why.empty() && !env.contract)
+            {
+                reject(
+                    Diag::unsupported_annotation, pos,
+                    "a block site over a structure that holds a list in a loop invariant is built in Part B (record 0071 items 5 and 10)");
+                return;
+            }
+            if (!why.empty())
+            {
+                reject(
+                    Diag::unsupported_annotation, pos,
+                    "an atom over a structure that holds a list is refused: " + why +
+                        " (M8, record 0071 item 4: a list is covered only by an unguarded plain `cerastes_owns_block` site over a parameter or the result, in the contract of a function with a body)");
+                return;
+            }
+        }
+        // the clause of a leaf: `L == NULL || owns_block(L)` and what closes below it, or for a list leaf the list instance over it (`*site`: a stand-in for the leaf's block,
+        // never placed in a clause, which stands for the leaf's place)
+        auto leaf_clause = [&](const Cover& cv, const Expr** site) -> const Expr*
+        {
+            if (cv.list == nullptr)
+            {
+                return close_leaf(cv.make, cv.ptype, pos, l, site, cv.marked);
+            }
+            const Expr* arg {cv.make()};
+            if (site != nullptr)
+            {
+                *site = b_.atom(vir::AtomKind::OwnsBlock, cv.make(), -1, l);
+            }
+            std::string spelled {arg->c_text};
+            if (spelled.empty())
+            {
+                const std::string at {val_text(*src->atom->a)};
+                spelled = (at.empty() ? std::string("r") : at) + "->" + cv.member;
+                b_.text(arg, spelled);
+            }
+            return b_.instance(list_pred_of(cv.list), arg, spelled, l);
+        };
         // the number of blocks the closure of this atom gives (a clause's own block and those of its nested leaves), for the rule of a bodiless fresh result
         size_t given_blocks {0U};
         for (const Cover& cv : covers)
         {
-            given_blocks += block_sites_in(close_leaf(cv.make, cv.ptype, pos, l, nullptr, cv.marked));
+            given_blocks += block_sites_in(leaf_clause(cv, nullptr));
         }
         std::vector<const Expr*> add;
         for (const Cover& cv : covers)
         {
             const Expr* site {nullptr};
-            const Expr* clause {close_leaf(cv.make, cv.ptype, pos, l, &site, cv.marked)};
+            const Expr* clause {leaf_clause(cv, &site)};
             const vir::PlaceKey pk {vir::atom_place(*site)};
             // the leaf's and the atom's spelling for messages; a place without one (the result of an `owning` function) is named by its member
             const std::string field {cv.make()->c_text.empty() ? cv.member : cv.make()->c_text};
@@ -7471,6 +7779,12 @@ private:
                                       (at.empty() ? std::string("the result") : at) + ")"};
             if (!pk.valid())
             {
+                if (lists)
+                {
+                    reject(
+                        Diag::unsupported_annotation, pos,
+                        "a `cerastes_owns_block` site over a structure that holds a list whose leaf has no place a permission can be given on (M8, record 0071 item 4)");
+                }
                 return;
             }
             closure_source_[site] = source;
@@ -7482,6 +7796,33 @@ private:
                 {
                     written = &b;
                 }
+            }
+            if (written != nullptr && cv.list != nullptr)
+            {
+                reject(Diag::unsupported_annotation, pos_of(written->atom),
+                       "a block site on the owning field `" + field + "` beside `" + source +
+                           "`, which already includes the list `" + field +
+                           "` owns (a block site written on a list is not built: M8, record 0071 item 4)");
+                return;
+            }
+            if (written != nullptr && lists)
+            {
+                // owning.md section 11 item 4: merging a written clause returns and would drop the list instance of a sibling leaf, silently; refused (the whole-object merge is M4.8)
+                reject(
+                    Diag::unsupported_annotation, pos_of(written->atom),
+                    "a block site on the owning field `" + field + "` beside `" + source +
+                        "`, which also covers a list: merging a written clause with the closure of a structure that holds a list is not built (M4.8, record 0071 item 4)");
+                return;
+            }
+            if (lists && cv.list == nullptr)
+            {
+                // Audit A, SF3: an owning leaf that is not a list beside a list leaf, under a site no clause names (a written clause is refused above): the closure would
+                // hold its block atom beside the list instance, which check.cpp's instance_rules refuses with a message that names no home
+                reject(
+                    Diag::unsupported_annotation, pos,
+                    "`" + source + "` covers the owning field `" + field +
+                        "`, which is not a list, beside a list: the closure would hold a block atom beside the list instance (merging them is not built: M4.8, record 0071 item 4)");
+                return;
             }
             if (written != nullptr)
             {
@@ -7610,6 +7951,7 @@ private:
             env.added = &added;
             env.taken = &taken;
             env.bodiless = bodiless;
+            env.r = r;
             for (const vir::AtomSite* src : sources)
             {
                 close_source(src, env);
@@ -7617,6 +7959,27 @@ private:
             if (list == 0)
             {
                 taken.insert(taken.end(), added.begin(), added.end());
+            }
+        }
+        // record 0071 item 4: a list instance stands beside the block sites of its clause list and nothing else: a permission atom (`owns`, `reads`, `live`, a range) or a
+        // user's instance beside it stays refused (0069 item 4's rule, amended for the list instance only)
+        if (vir::holds_list_instance(*f))
+        {
+            for (const vir::AtomSite& st : vir::contract_atoms(*f))
+            {
+                reject_loc(
+                    Diag::unsupported_annotation, st.atom->loc,
+                    "a permission atom (`owns`, `reads`, `live` or a range) beside a list that a `cerastes_owns_block` site owns in one contract (the list's unit holds the liveness cell: M8, record 0071 item 4)");
+            }
+            for (const vir::InstanceSite& st : vir::contract_instances(*f))
+            {
+                if (st.instance != nullptr && st.instance->callee != nullptr &&
+                    !vir::is_list_predicate(*st.instance->callee))
+                {
+                    reject_loc(
+                        Diag::unsupported_annotation, st.instance->loc,
+                        "an instance of a predicate beside a list that a `cerastes_owns_block` site owns in one contract (M8, record 0071 item 4: a user's instance stays beside no other atom)");
+                }
             }
         }
     }
@@ -7970,6 +8333,102 @@ private:
         }
     }
 
+    // ---- record 0071 item 5: the instance written as a site ----------------------------------------------------------------------------
+    static const Expr* peel_truth(const Expr* e)
+    {
+        while (e != nullptr && (e->kind == Expr::Kind::ToBool || e->kind == Expr::Kind::BoolToInt))
+        {
+            e = e->a;
+        }
+        return e;
+    }
+    // The pointer `v` of `v == NULL || cerastes_owns_block(v)` (exactly this spelling, `v` on the left, C's wrapping accepted), or null.
+    static const Expr* list_site_pointer(const Expr* conj)
+    {
+        const Expr* c {peel_truth(conj)};
+        if (c == nullptr || c->kind != Expr::Kind::Binary || c->bop != vir::BinaryOp::LOr)
+        {
+            return nullptr;
+        }
+        const Expr* g {peel_truth(c->a)};
+        const Expr* at {peel_truth(c->b)};
+        if (g == nullptr || g->kind != Expr::Kind::Binary || g->bop != vir::BinaryOp::Eq || at == nullptr ||
+            at->kind != Expr::Kind::Atom || at->atom != vir::AtomKind::OwnsBlock || at->a == nullptr)
+        {
+            return nullptr;
+        }
+        // exactly `v == <null constant>` (P88 (c): NULL, 0, nullptr and `(T *)0` are one node); `NULL == v` is not this spelling (record 0070's "Exactly this spelling")
+        const Expr* l {g->a};
+        const Expr* r {g->b};
+        if (r == nullptr || r->kind != Expr::Kind::Null || l == nullptr ||
+            (l->kind != Expr::Kind::Formal && l->kind != Expr::Kind::Result) || !same_tree(l, at->a))
+        {
+            return nullptr;
+        }
+        return l;
+    }
+    // `e`, a clause of `r`'s contract (`k`: `requires` or `ensures`), with each top-level `&&` conjunct that is such a site over a list node replaced by the list instance
+    // over the parameter; null after a report.  Positive identification: the conjunct is the whole spelling; it is admitted only in the contract of a function with a body
+    // (a `pure` function keeps the atom rules, which refuse it), with no marker, never under `old` (an `old(...)` node is no conjunct of this shape, and the clause is read
+    // with `old_depth` zero), over a parameter that no other instance of the list names; over the result it is M4.5f5.
+    const Expr* convert_list_sites(const Expr* e, Annot k, a_routine_ptr r, vir::Function* f,
+                                   const a_source_position& at)
+    {
+        if (e != nullptr && e->kind == Expr::Kind::Binary && e->bop == vir::BinaryOp::LAnd)
+        {
+            const Expr* x {convert_list_sites(e->a, k, r, f, at)};
+            const Expr* y {x != nullptr ? convert_list_sites(e->b, k, r, f, at) : nullptr};
+            if (x == nullptr || y == nullptr)
+            {
+                return nullptr;
+            }
+            return x == e->a && y == e->b ? e : b_.binary(vir::BinaryOp::LAnd, x, y, e->loc);
+        }
+        const Expr* v {list_site_pointer(e)};
+        if (v == nullptr || list_node_of(v->type) == nullptr)
+        {
+            return e;
+        }
+        auto refuse = [&](const std::string& what)
+        {
+            reject(Diag::unsupported_annotation, at,
+                   "`" + (v->c_text.empty() ? std::string("p") : v->c_text) + " == NULL || cerastes_owns_block(" +
+                       (v->c_text.empty() ? std::string("p") : v->c_text) + ")` over a list node is refused: " + what +
+                       " (record 0071 item 5)");
+            return static_cast<const Expr*>(nullptr);
+        };
+        if (v->kind == Expr::Kind::Result)
+        {
+            return refuse("it is over the result (M4.5f5)");
+        }
+        if (verified_body(r) == nullptr || f->pure)
+        {
+            return refuse(
+                "the function has no body in a verified file of this unit, or is `pure` (a getter over a list: M8)");
+        }
+        if (contract_has_marker(r, *f))
+        {
+            return refuse(
+                "the function has an `owning`, `ref_to_uninit`, `must_init`, `not_invalidating` or `restrict` pointer or result (M8)");
+        }
+        if (cx_.old_depth > 0)
+        {
+            return refuse("it is under `old` (an instance is held in the state its clause reads: M8)");
+        }
+        if (!cx_.instance_args[cx_.instance_list].insert(v->index).second)
+        {
+            return refuse(
+                "another instance of the same list names this pointer (the liveness cell would be held twice: M8, a fraction of an instance)");
+        }
+        if (!cx_.instance_seen)
+        {
+            cx_.instance_seen = true;
+            cx_.first_instance = at;
+        }
+        const std::string text {v->c_text.empty() ? std::string("?") : v->c_text};
+        return b_.instance(list_pred_of(list_node_of(v->type)), v, text, e->loc);
+    }
+
     void encode_contract(a_routine_ptr r, vir::Function* f)
     {
         const size_t rejected_start {rejected_.size()};
@@ -8059,6 +8518,12 @@ private:
                 // A clause without a node is a clause that was reported.  Reported where is not known here (a predicate's refusal is the predicate's own, and a
                 // second use of it adds none), so the run records the clause and `check_dropped_clauses` makes the end of it fail closed when nothing was reported
                 // at all (record 0070 item 1, trap 6): a clause is never dropped silently.
+                drop_clause(arg->position);
+                continue;
+            }
+            // record 0071 item 5: `v == NULL || cerastes_owns_block(v)` over a pointer parameter to a list node is the list instance over `v` (before the atom rules)
+            if (c = convert_list_sites(c, k, r, f, a->position); c == nullptr)
+            {
                 drop_clause(arg->position);
                 continue;
             }
@@ -21278,6 +21743,16 @@ private:
                 r.skip = r.bad = true;
                 continue;
             }
+            if (k == Annot::owning && edg_struct_holds_list(pe))
+            {
+                // record 0071 item 3: a pointer to a list node is a borrower of the list; a variable that owns one is M8
+                reject(
+                    Diag::unsupported_annotation, at,
+                    "\"" + an + "\" on `" + name +
+                        "` (a pointer to a structure that holds a list, an `owning` member that points to its own structure: M8, record 0071 item 3)");
+                r.skip = r.bad = true;
+                continue;
+            }
             if (storage)
             {
                 if (is_const_object(v))
@@ -21832,6 +22307,15 @@ private:
             {
                 reject_type(vt, n->position);
             }
+            return false;
+        }
+        if (holds_list(*vt.t.struct_type))
+        {
+            // record 0071 item 3: a struct value of a structure that holds a list (a copy, a compound literal, a temporary, a value passed or returned) is M8
+            reject(
+                Diag::unsupported_expression, n->position,
+                "a copy of an object of the type " + vt.name +
+                    ", which holds a list (a struct value, a compound literal or a temporary of a structure whose `owning` member points to its own structure: M8, record 0071 item 3)");
             return false;
         }
         *out = vt.t;
@@ -26719,6 +27203,16 @@ private:
                 cx_.rejected_vars.insert(v);
                 continue;
             }
+            if (type_holds_list(vt.t))
+            {
+                // record 0071 item 3: a named object that holds a list is M8 (no code that walks owners by name meets a list leaf)
+                reject(
+                    Diag::unsupported_declaration, at,
+                    "a local of the type " + vt.name +
+                        ", which holds a list (an `owning` member that points to its own structure): a named object that holds a list is M8 (record 0071 item 3)");
+                cx_.rejected_vars.insert(v);
+                continue;
+            }
             if (vt.t.is_struct())
             {
                 // Decision 0043 item 4: a struct local is a block of its struct type (always a cell).  A `const` one waits for M4.6; an initializer is expanded
@@ -27979,6 +28473,15 @@ private:
         {
             reject(Diag::unsupported_expression, at,
                    "a struct copy whose two sides are not of one verified struct type");
+            return;
+        }
+        if (holds_list(*dest->type.pointee->struct_type))
+        {
+            // record 0071 item 3: a copy of an object that holds a list would own the list twice (M8)
+            reject(
+                Diag::unsupported_expression, at,
+                "a copy of an object of the type " + dest->type.pointee->str() +
+                    ", which holds a list (an `owning` member that points to its own structure): M8, record 0071 item 3");
             return;
         }
         if (value_depth_closed(*src->type.pointee))
@@ -34371,6 +34874,20 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
     bool non_public {false};
     // the first member that is an array or a by-value structure holding one (question 293's report)
     a_source_position first_aggregate_array_at {};
+    // record 0071 item 1: some owning member of `t` points to `t` itself; the index of the accepted one in `st` (-1: none)
+    bool self_owner_declared {false};
+    int list_member {-1};
+    for (a_field_ptr g {cs.field_list}; g != nullptr; g = g->next)
+    {
+        if (owning_field(g))
+        {
+            const a_type_ptr gp {skip_typerefs(g->type)};
+            if (gp->variant.pointer.type != nullptr && skip_typerefs(gp->variant.pointer.type) == t)
+            {
+                self_owner_declared = true;
+            }
+        }
+    }
     for (a_field_ptr f {cs.field_list}; f != nullptr; f = f->next)
     {
         const a_source_position fp {f->source_corresp.decl_position.seq != 0U ? f->source_corresp.decl_position : p};
@@ -34649,6 +35166,17 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
                     }
                     continue;
                 }
+                // record 0071 item 1: a by-value member closes a cycle of ownership when its structure reaches this one (the reader checks by-value members too, since
+                // `check.cpp`'s backstop no longer refuses a cycle that closes there once it accepts a list node)
+                if (std::set<a_type_ptr> reach; owning_reaches(u, t, f, reach))
+                {
+                    reject(
+                        Diag::unsupported_annotation, fp,
+                        who + " makes `" + spelled + "` own itself through `" + render_type(u) +
+                            "` (a cycle of ownership); recursive ownership beyond a list is M4.5f5 (record 0071 item 1)");
+                    ok = false;
+                    continue;
+                }
                 if (first_aggregate_array_at.seq == 0U && vir_type_has_aggregate_array(mt.t))
                 {
                     first_aggregate_array_at = fp;
@@ -34709,17 +35237,54 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
             // declared no later than `f`.
             a_type_ptr pu {skip_typerefs(skip_typerefs(f->type)->variant.pointer.type)};
             std::set<a_type_ptr> seen;
-            if (is_struct_kind(pu) && (pu == t || owning_reaches(pu, t, f, seen)))
+            // record 0071 item 1 (lifted with step A3): a structure with an owning member that points to itself is a list node when that is its one owning member and
+            // every other member is a scalar or a pointer to a structure; every other shape is refused at the owning member that breaks it
+            if (is_struct_kind(pu) && (pu == t || self_owner_declared))
+            {
+                const a_source_position at {own[0U]->position};
+                std::string why;
+                const char* home {"M4.5f5"};
+                if (pu != t)
+                {
+                    why = "another owning member beside the one that points to its own structure `" + spelled +
+                          "` (an owned payload)";
+                }
+                else if (list_member >= 0)
+                {
+                    why = "a second owning member of `" + spelled + "` that points to its own structure (a tree)";
+                }
+                else if (const std::string shape {list_shape_refusal(cs.field_list, f, t)}; !shape.empty())
+                {
+                    home = "M8";
+                    why = "`" + spelled + "` is not a list node because of " + shape;
+                }
+                if (!why.empty())
+                {
+                    refuse_owning(at, why + "; " + home + ", record 0071 item 1");
+                    continue;
+                }
+                list_member = static_cast<int>(st->members.size());
+            }
+            else if (is_struct_kind(pu) && (pu == t || owning_reaches(pu, t, f, seen)))
             {
                 const std::string fn {fname};
-                reject(Diag::unsupported_annotation,
-                       marker_nodes(f->source_corresp.attributes, Annot::owning)[0U]->position,
-                       pu == t
-                           ? "owning field `" + fn + "` of `" + spelled + "` makes `" + spelled +
-                                 "` own itself; recursive ownership is M4.5f4 (decision 0055 item 2)"
-                           : "owning field `" + fn + "` of `" + spelled + "` closes a cycle of ownership through `" +
-                                 render_type(pu) + "`; recursive ownership is M4.5f4 (decision 0055 item 2)");
+                reject(
+                    Diag::unsupported_annotation,
+                    marker_nodes(f->source_corresp.attributes, Annot::owning)[0U]->position,
+                    "owning field `" + fn + "` of `" + spelled + "` makes `" + spelled + "` own itself through `" +
+                        render_type(pu) +
+                        "` (a cycle of ownership); recursive ownership beyond a list is M4.5f5 (record 0071 item 1)");
                 ok = false;
+                continue;
+            }
+            // record 0071 item 4 (Audit A, SF2): a marked owning member whose pointee holds a list.  close_source gives a marked leaf no list instance (its closure is its own
+            // clause and closes nothing below it), so any source would cover the list with nothing; refused at the member, at its marker
+            if (ref_member && mt.t.is_ptr() && mt.t.pointee != nullptr && mt.t.pointee->is_struct() &&
+                mt.t.pointee->struct_type != nullptr && holds_list(*mt.t.pointee->struct_type))
+            {
+                refuse_ref(
+                    ref[0U]->position,
+                    "an `owning` member that points to a structure that holds a list: a marked leaf is covered by its own clause, which closes nothing below it, so it would leave the list without its instance; M8, record 0071 item 4");
                 continue;
             }
         }
@@ -34762,6 +35327,10 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
     if (ok)
     {
         si.silent = false;
+        if (list_member >= 0)
+        {
+            add_list_predicate(st, tag, spelled, list_member, p);
+        }
     }
     else
     {

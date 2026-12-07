@@ -1337,6 +1337,12 @@ bool is_list_predicate(const Function& f);
 bool holds_list_instance(const Function& f);
 bool stmt_holds_inserted_fold(const Stmt* s);
 const StructMember* self_owning_member(const StructType& st);
+// Record 0071 item 4 (step A3): the root of a LIST instance over a loaded owning leaf, `Deref(MemberAddr(root, m))` with `root` a `Formal` or the `Result` and `m` an owning member of the
+// structure `root` points to whose type is the instance's argument type; null for anything else (a bare `Formal` or `Result` argument included)
+const Expr* list_leaf_root(const Expr& instance);
+// Record 0071 item 3 (step A3): whether `t` is, or points to, a structure that holds a list: a list node, a structure with an owning member that points to one, or one holding such a structure by value.  A
+// named object of such a type and an `owning` pointer to one are M8 (the reader refuses them; check_program backs it)
+bool type_holds_list(const Type& t);
 // Record 0070 items 10 and 11 (M4.5f2 Part D): the instances of a LOOP's invariants.  An instance conjunct is the clause itself or an operand of a top-level `&&` chain of a clause of
 // `loop.invariants` (the position `contract_instances` lists for a contract), in clause order and then left to right.  `check_program` refuses an instance anywhere else in an invariant.
 struct LoopInstance

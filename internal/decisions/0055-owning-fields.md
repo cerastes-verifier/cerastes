@@ -91,6 +91,9 @@ keeps raw storage out of the profile. cerastes checks raw storage (0047).
      M4.5f2"): `struct node { struct node *next [[owning]]; }`, and two structures that own each other. `check.cpp`
      has a backstop modelled on `contains_by_value`, so a cycle that reaches the lowering is an internal error (exit 3),
      never a non-terminating closure.
+     *Amended 2026-12-07 (record 0071 item 1, M4.5f4):* a **list node** (exactly one owning member, whose pointee is
+     the structure itself) is accepted, its list closed as one instance of the list predicate; every other cycle
+     stays rejected at the member that closes it, naming M4.5f5 (the message keeps "makes … own itself").
 
 3. **The closure of an atom** (generalizes 0054 item 5's deep atom).
    - **Which atoms close.** Every atom that gives `write` permission to an owning leaf's cell:
@@ -354,7 +357,8 @@ keeps raw storage out of the profile. cerastes checks raw storage (0047).
 10. **Categories:** none new. `leak` and `permission` gain the messages of items 3–6.
 
 11. **Still rejected** (fail closed; one pin each, naming the session):
-    - recursive owning fields (M4.5f2);
+    - recursive owning fields (M4.5f2; *amended 2026-12-07:* a list node is built by M4.5f4, record 0071; trees,
+      payloads and mutual cycles are M4.5f5);
     - a bodiless initializer of a structure with an owning field (item 3; M6);
     - `owning(n)` on a field (M4.5e1);
     - `ref_to_uninit` on a field (EDG's #1835; d2b2c);
@@ -392,6 +396,7 @@ keeps raw storage out of the profile. cerastes checks raw storage (0047).
 - Struct locals, globals and `static` locals with owning fields are owners in memory, with 0052's and 0054's rows.
 - P4417R0's `[[owner]]` positions each have a cerastes spelling (item 8).
 - **Left for M4.5d2b2c:** `cerastes::not_invalidating`, `--strict-owner`, `ref_to_uninit` on a field, and this
-  session's cuts 1 and 2 if taken. Recursive owning fields are M4.5f2's.
+  session's cuts 1 and 2 if taken. Recursive owning fields are M4.5f2's. *Amended 2026-12-07:* a list owned through
+  its `next` field is M4.5f4's (record 0071), trees and mutual ownership M4.5f5's.
 
 *2026-11-26, amended by 0064 (M4.5e1e2, Part D): items 2, 3, 5 and 7 — an `owning` member may stand beside an array member of scalars, and an owner (a parameter, a result, a local, a global, a member) may point at a structure with one (0064 item 15; question 293): owner sites pass over the array leaf, which is never an owner, the closure of an atom holds the array leaf's lines, and the loop carriers take the block's array parts. An element structure or an array member of aggregates beside or under an owner stays rejected (M4.8; question 348).*

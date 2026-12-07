@@ -535,7 +535,11 @@ declaration or after its name, on each declarator that owns. These are
   a pointer to a `const` or `volatile` object, a bit-field, a union's member;
 * `owning(n)`, and the attribute twice on one member;
 * a structure that owns itself through its owning members, directly or through
-  another structure (reported at the member that closes the cycle);
+  another structure, unless it is a list node: exactly one owning member, which
+  points to the structure itself, and every other member an integer, an
+  enumeration, a `bool` or a pointer to a structure (reported at the member that
+  closes the cycle; trees, owned payloads and structures that own each other are
+  planned, M4.5f5);
 * a non-null initializer of an owning member of a global or `static` local
   structure.
 

@@ -2441,6 +2441,69 @@ bool holds_list_instance(const Function& f)
     return false;
 }
 
+namespace {
+// Whether `st` holds a list (record 0071 item 3): it is a list node, or an owning member of it points to one, or a by-value member (or the element of an array member) does, to a depth of 16.  This is ONE
+// level through owning members, where the reader's own definition (encode.cpp `holds_list`) is recursive through them: a holder of a holder of a list (`holder` owns `stack` owns `node`) is refused by
+// the reader alone, and never reaches `check_program`.  That is enough here because this is the checker's backstop for what the reader let through (a named object, an `owning` pointer, a result of
+// a structure that holds a list), not a second definition of the refusal: the reader refuses every form this tests, and more (audit A, N3)
+bool struct_holds_list(const StructType& st, int depth)
+{
+    if (self_owning_member(st) != nullptr)
+    {
+        return true;
+    }
+    for (const StructMember& m : st.members)
+    {
+        if (m.owning && m.type.is_ptr() && m.type.pointee != nullptr && m.type.pointee->is_struct() &&
+            m.type.pointee->struct_type != nullptr && self_owning_member(*m.type.pointee->struct_type) != nullptr)
+        {
+            return true;
+        }
+        const Type* by_value {m.type.is_array() ? m.type.element : &m.type};
+        if (depth < 16 && by_value != nullptr && by_value->is_struct() && by_value->struct_type != nullptr &&
+            struct_holds_list(*by_value->struct_type, depth + 1))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+} // namespace
+
+// A pointer, an array or a structure whose structure holds a list, at `struct_holds_list`'s depth (one level through owning members: the reader's recursive definition is the one that refuses a deeper holder)
+bool type_holds_list(const Type& t)
+{
+    if (t.is_ptr() && t.pointee != nullptr)
+    {
+        return type_holds_list(*t.pointee);
+    }
+    if (t.is_array() && t.element != nullptr)
+    {
+        return type_holds_list(*t.element);
+    }
+    return t.is_struct() && t.struct_type != nullptr && struct_holds_list(*t.struct_type, 0);
+}
+
+const Expr* list_leaf_root(const Expr& inst)
+{
+    const Expr* a {inst.a};
+    if (inst.callee == nullptr || !is_list_predicate(*inst.callee) || a == nullptr || a->kind != Expr::Kind::Deref ||
+        a->a == nullptr || a->a->kind != Expr::Kind::MemberAddr || a->a->a == nullptr ||
+        (a->a->a->kind != Expr::Kind::Formal && a->a->a->kind != Expr::Kind::Result))
+    {
+        return nullptr;
+    }
+    const Expr* root {a->a->a};
+    if (!root->type.is_ptr() || root->type.pointee == nullptr || !root->type.pointee->is_struct() ||
+        root->type.pointee->struct_type == nullptr || a->a->index < 0 ||
+        static_cast<size_t>(a->a->index) >= root->type.pointee->struct_type->members.size())
+    {
+        return nullptr;
+    }
+    const StructMember& m {root->type.pointee->struct_type->members[static_cast<size_t>(a->a->index)]};
+    return m.owning && m.type == a->type ? root : nullptr;
+}
+
 bool stmt_holds_inserted_fold(const Stmt* s)
 {
     if (s == nullptr)
@@ -2496,11 +2559,47 @@ std::vector<LoopInstance> loop_instances(const Stmt& loop)
     return out;
 }
 
+namespace {
+// Record 0071 item 8 (step A3): a call, anywhere in `e`, of a function whose contract holds a list instance
+bool calls_list_holder(const Expr* e)
+{
+    if (e == nullptr)
+    {
+        return false;
+    }
+    if (e->kind == Expr::Kind::Call && e->callee != nullptr && holds_list_instance(*e->callee))
+    {
+        return true;
+    }
+    for (const Expr* x : {e->a, e->b, e->c})
+    {
+        if (calls_list_holder(x))
+        {
+            return true;
+        }
+    }
+    for (const Expr* x : e->args)
+    {
+        if (calls_list_holder(x))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+} // namespace
+
 bool stmt_holds_fold(const Stmt* s)
 {
     if (s == nullptr)
     {
         return false;
+    }
+    // record 0071 item 8: a statement that calls a function whose contract holds a list instance counts as holding a `fold` (the call folds one node back, on demand), so a loop that holds
+    // one is a predicate loop for the reader, the checker and the lowering alike
+    if (calls_list_holder(s->expr) || calls_list_holder(s->addr))
+    {
+        return true;
     }
     if (s->kind == Stmt::Kind::Fold || s->kind == Stmt::Kind::Unfold)
     {

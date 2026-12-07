@@ -289,6 +289,10 @@ public:
         {
             structs_.insert(&st);
         }
+        for (const Function& f : p.functions())
+        {
+            has_list_predicate_ = has_list_predicate_ || f.list_predicate;
+        }
     }
 
     std::vector<Diag> run()
@@ -327,7 +331,7 @@ public:
         }
         for (const Function& f : prog_.functions())
         {
-            if (f.predicate && named_predicates_.count(&f) == 0U)
+            if (f.predicate && !f.list_predicate && named_predicates_.count(&f) == 0U)
             {
                 err(f.loc,
                     "the predicate '" + f.c_name +
@@ -525,11 +529,14 @@ private:
                 }
                 else if (std::set<const StructType*> seen; m.type.pointee->is_struct() &&
                                                            m.type.pointee->struct_type != nullptr &&
-                                                           (m.type.pointee->struct_type == &st ||
-                                                            owning_reaches(*m.type.pointee->struct_type, &st, seen)))
+                                                           ((m.type.pointee->struct_type == &st && !list_node(st)) ||
+                                                            (m.type.pointee->struct_type != &st &&
+                                                             owning_reaches(*m.type.pointee->struct_type, &st, seen))))
                 {
-                    err(m.loc, "the owning member '" + m.name + "' of " + name +
-                                   " makes the struct own itself (decision 0055 item 2)");
+                    // record 0071 item 1: a structure whose only owning member points to itself is a list node (accepted); a second owning member, another kind of member or a cycle through another structure is M4.5f5/M8
+                    err(m.loc,
+                        "the owning member '" + m.name + "' of " + name +
+                            " makes the struct own itself (decision 0055 item 2; beyond a list node, record 0071 item 1: M4.5f5)");
                 }
             }
             if (m.ref_to_uninit && (!m.type.is_ptr() || m.type.pointee == nullptr || m.type.pointee->is_void()))
@@ -773,6 +780,12 @@ private:
     void global(const Global& g)
     {
         const std::string name {"the global '" + g.c_name + "'"};
+        if ((g.type.is_struct() || g.owning) && type_holds_list(g.type))
+        {
+            err(g.loc,
+                name +
+                    " holds a list (record 0071 item 3: a global or `static` local that holds a list, or an `owning` pointer to one, is M8)");
+        }
         const auto& gs {prog_.globals()};
         if (g.id < 0 || static_cast<size_t>(g.id) >= gs.size() || &gs[static_cast<size_t>(g.id)] != &g)
         {
@@ -1261,15 +1274,66 @@ private:
         return !pointee.struct_type->members.empty();
     }
 
-    // Record 0071 item 2 (M4.5f4, step A1): a list predicate is refused until step A3 (loud: no step may fall through an old path); a `list_predicate` on a function that is no predicate is a defect
-    // of the builder; and a list predicate is added before every routine (trap 11: function ids are deque positions, so one added later would shift the Viper names of the routines before it)
+    // Record 0071 item 1 (step A3): a structure is a LIST NODE when its one owning member points to the structure itself and every other member is one a read predicate's pointee may hold (a
+    // scalar or a non-owning link to a structure of the program).  A second owning member (a tree, a payload), a pointer to anything else, an array and a structure by value make it none
+    bool list_node(const StructType& st) const
+    {
+        int owning {0};
+        for (const StructMember& m : st.members)
+        {
+            if (m.owning)
+            {
+                ++owning;
+                if (!(m.type.is_ptr() && m.type.pointee != nullptr && m.type.pointee->is_struct() &&
+                      m.type.pointee->struct_type == &st))
+                {
+                    return false;
+                }
+                continue;
+            }
+            const bool link {m.type.is_ptr() && m.type.pointee != nullptr && m.type.pointee->is_struct() &&
+                             m.type.pointee->struct_type != nullptr &&
+                             structs_.count(m.type.pointee->struct_type) != 0U};
+            if (!scalar_type(m.type) && !link)
+            {
+                return false;
+            }
+        }
+        return owning == 1;
+    }
+
+    // Record 0071 item 2: the LIST predicate: its data are the reader's (one parameter `p` of type `S *` over a list node `S`, the block atom as its one `requires`, nullable, one nested instance of itself
+    // over the owning member, no value clause); a `list_predicate` on a function that is no predicate is a defect of the builder; and it is added before every routine (trap 11: function ids are deque
+    // positions, so one added later would shift the Viper names of the routines before it)
     void list_predicate_rules(const Function& f)
     {
         if (!f.list_predicate)
         {
             return;
         }
-        err(f.loc, "a list predicate reached check_program before step A3 builds its rules (record 0071 item 2)");
+        const std::string who {"the list predicate '" + f.c_name + "'"};
+        const StructType* node {f.params.size() == 1U && f.params[0U].type.is_ptr() &&
+                                        f.params[0U].type.pointee != nullptr && f.params[0U].type.pointee->is_struct()
+                                    ? f.params[0U].type.pointee->struct_type
+                                    : nullptr};
+        const StructMember* link {node != nullptr ? self_owning_member(*node) : nullptr};
+        if (node == nullptr || link == nullptr || !list_node(*node))
+        {
+            err(f.loc,
+                who +
+                    " is not over a list node (record 0071 item 1: one owning member that points to the structure itself, every other member a scalar or a link)");
+        }
+        else
+        {
+            if (!f.pbody.nullable || f.pbody.nested.callee != &f || !f.pbody.clauses.empty() ||
+                f.pbody.nested.member < 0 || static_cast<size_t>(f.pbody.nested.member) >= node->members.size() ||
+                &node->members[static_cast<size_t>(f.pbody.nested.member)] != link)
+            {
+                err(f.loc,
+                    who +
+                        " is not nullable, or does not nest itself over the owning member, or has a value clause (record 0071 item 2)");
+            }
+        }
         for (const Function& g : prog_.functions())
         {
             if (&g == &f)
@@ -1613,6 +1677,30 @@ private:
                 err(e.loc, "an instance of a marked result (record 0069 item 4: M8)");
             }
         }
+        else if (const Expr* root {list_leaf_root(e)}; root != nullptr)
+        {
+            // record 0071 item 4: the list instance over a loaded owning leaf `root->m` of a parameter or, in an `ensures`, the result
+            if (root->kind == Expr::Kind::Result && ctx != Ctx::Ensures)
+            {
+                err(e.loc,
+                    "the list instance over a leaf of the result stands in an `ensures` only (record 0071 item 4)");
+                return;
+            }
+            if (root->kind == Expr::Kind::Formal && fn_ != nullptr && root->index >= 0 &&
+                static_cast<size_t>(root->index) < fn_->params.size())
+            {
+                const Param& p {fn_->params[static_cast<size_t>(root->index)]};
+                if (p.init != InitMarker::None || p.not_invalidating || p.is_restrict)
+                {
+                    err(e.loc,
+                        "a list instance over a leaf of a marked or `restrict` parameter (record 0071 item 4: M8)");
+                }
+            }
+            if (root->kind == Expr::Kind::Result && fn_ != nullptr && fn_->result_init != InitMarker::None)
+            {
+                err(e.loc, "a list instance over a leaf of a marked result (record 0071 item 4: M8)");
+            }
+        }
         else
         {
             err(e.loc,
@@ -1635,11 +1723,14 @@ private:
             err(e.loc, "an instance of something that is not a read predicate of the program (record 0069 item 2)");
             return;
         }
-        if (e.callee->list_predicate)
+        if (e.callee->list_predicate &&
+            (ctx == Ctx::Body || (ctx == Ctx::Annot && in_invariant_ && inv_loop_ != nullptr) || fn_ == nullptr ||
+             !fn_->verified()))
         {
-            // record 0071 items 4, 5, 6, 9 (step A1): every instance over a list predicate (a contract's, a loop invariant's, a `fold`'s, an `unfold`'s, a getter's) is refused until step A3
+            // record 0071 (step A3): a list instance stands in the `requires` or `ensures` of a function with a statement body (items 4 and 5); a loop invariant's (item 5, Part C), a `fold`'s and an
+            // `unfold`'s (item 9, Part B) and a getter's (item 3: M8) are refused
             err(e.loc,
-                "an instance of a list predicate reached check_program before step A3 builds its rules (record 0071 items 4 and 5)");
+                "an instance of a list predicate in a loop invariant, a `fold` or an `unfold` (Part B and Part C of record 0071) or in the contract of a function with no statement body or a `pure` function (item 3: M8)");
             return;
         }
         named_predicates_.insert(e.callee);
@@ -1973,6 +2064,57 @@ private:
 
     // What a contract that holds an instance may hold (record 0069 item 4): every atom an instance (so none beside it), a pointer the argument of at most one instance per clause list, no
     // marker or `owning` on the parameters, the result or the function
+    // Record 0071 item 4 (step A3 backstop): the reader closes every list leaf a plain block site covers with the list instance over it, in the same clause list; a site whose pointee holds a list
+    // leaf and no such instance would hand the callee, or promise the caller, a block whose list nobody owns (a silent weakening), so it is refused here.  The refusal is user-reachable (a clause
+    // the reader's own rules let through, such as audit A's m1.c, gets this diagnostic as `unsupported_expression`, exit 2), so its text is a user's (audit A, N5).  Only a function with a statement
+    // body: a trusted view (`malloc`, `free`) keeps its guarded site and its list is the caller's
+    void list_site_rules(const Function& f)
+    {
+        if (!f.verified())
+        {
+            return;
+        }
+        for (const AtomSite& b : contract_block_atoms(f))
+        {
+            if (!b.guards.empty() || b.atom == nullptr || b.atom->atom != AtomKind::OwnsBlock || b.atom->a == nullptr ||
+                (b.atom->a->kind != Expr::Kind::Formal && (b.atom->a->kind != Expr::Kind::Result || !b.in_ensures)))
+            {
+                continue;
+            }
+            const Type& pt {b.atom->a->type};
+            if (!pt.is_ptr() || pt.pointee == nullptr || !pt.pointee->is_struct() || pt.pointee->struct_type == nullptr)
+            {
+                continue;
+            }
+            const StructType& st {*pt.pointee->struct_type};
+            for (size_t m {0U}; m < st.members.size(); ++m)
+            {
+                const StructMember& mem {st.members[m]};
+                if (!mem.owning || !mem.type.is_ptr() || mem.type.pointee == nullptr ||
+                    !mem.type.pointee->is_struct() || mem.type.pointee->struct_type == nullptr ||
+                    self_owning_member(*mem.type.pointee->struct_type) == nullptr)
+                {
+                    continue;
+                }
+                bool closed {false};
+                for (const InstanceSite& site : contract_instances(f))
+                {
+                    const Expr* root {list_leaf_root(*site.instance)};
+                    closed = closed ||
+                             (root != nullptr && site.in_ensures == b.in_ensures && root->kind == b.atom->a->kind &&
+                              (root->kind == Expr::Kind::Result || root->index == b.atom->a->index) &&
+                              static_cast<size_t>(site.instance->a->a->index) == m);
+                }
+                if (!closed)
+                {
+                    err(b.atom->loc,
+                        "a block site in the contract of '" + f.c_name + "' covers the list leaf '" + mem.name +
+                            "' and its clause list has no list instance over it (record 0071 item 4: the closure of a list leaf is its instance)");
+                }
+            }
+        }
+    }
+
     void instance_rules(const Function& f)
     {
         if (f.predicate)
@@ -2002,6 +2144,12 @@ private:
                 }
             }
         }
+        // record 0071 item 4 (step A3): a LIST instance stands beside the plain block sites of its clause list; a user's instance stands beside no atom, and a permission atom stands beside none
+        bool only_list {true};
+        for (const InstanceSite& site : contract_instances(f))
+        {
+            only_list = only_list && site.instance->callee != nullptr && is_list_predicate(*site.instance->callee);
+        }
         for (const AtomSite& s : contract_atoms(f))
         {
             err(s.atom->loc, "an atom beside an instance in the contract of '" + f.c_name +
@@ -2009,8 +2157,16 @@ private:
         }
         for (const AtomSite& s : contract_block_atoms(f))
         {
-            err(s.atom->loc, "a block atom beside an instance in the contract of '" + f.c_name +
-                                 "' (record 0069 item 4: M8; the liveness cell would be held twice)");
+            const bool plain {
+                only_list && s.guards.empty() && s.atom != nullptr && s.atom->atom == AtomKind::OwnsBlock &&
+                s.atom->a != nullptr &&
+                (s.atom->a->kind == Expr::Kind::Formal || (s.in_ensures && s.atom->a->kind == Expr::Kind::Result))};
+            if (!plain)
+            {
+                err(s.atom->loc,
+                    "a block atom beside an instance in the contract of '" + f.c_name +
+                        "' (record 0069 item 4: M8; the liveness cell would be held twice; record 0071 item 4: a list instance stands beside an unguarded plain block site over a parameter or the result only)");
+            }
         }
         for (size_t k {0U}; k < f.params.size(); ++k)
         {
@@ -2026,8 +2182,8 @@ private:
             err(f.loc, "the result of '" + f.c_name +
                            "' is marked and the contract holds an instance (record 0069 item 4: M8)");
         }
-        std::set<int> seen_requires;
-        std::set<int> seen_ensures;
+        std::set<std::pair<int, int>> seen_requires;
+        std::set<std::pair<int, int>> seen_ensures;
         for (const InstanceSite& site : contract_instances(f))
         {
             const Expr& i {*site.instance};
@@ -2035,15 +2191,40 @@ private:
             {
                 continue;
             }
+            if (const Expr* root {list_leaf_root(i)}; root != nullptr)
+            {
+                // record 0071 item 4 (trap 3): a loaded leaf is keyed by its root and member path, never by `index` alone; its source is an unguarded plain block site over the same root in the same list
+                const int rkey {root->kind == Expr::Kind::Result ? -1 : root->index};
+                if (!(site.in_ensures ? seen_ensures : seen_requires).insert({rkey, i.a->a->index}).second)
+                {
+                    err(i.loc, "a list leaf that is the argument of two instances in one clause list of '" + f.c_name +
+                                   "' (record 0071 item 4: the liveness cell would be held twice)");
+                }
+                bool sourced {false};
+                for (const AtomSite& b : contract_block_atoms(f))
+                {
+                    sourced = sourced || (b.in_ensures == site.in_ensures && b.guards.empty() &&
+                                          b.atom->atom == AtomKind::OwnsBlock && b.atom->a != nullptr &&
+                                          b.atom->a->kind == root->kind &&
+                                          (root->kind == Expr::Kind::Result || b.atom->a->index == root->index));
+                }
+                if (!sourced)
+                {
+                    err(i.loc,
+                        "a list instance over a leaf of a pointer that has no unguarded plain block site in the same clause list of '" +
+                            f.c_name + "' (record 0071 item 4)");
+                }
+                continue;
+            }
             if (i.a->kind != Expr::Kind::Result && i.a->kind != Expr::Kind::Formal)
             {
                 // record 0071 trap 3 (step A1): the key is the parameter's index or -1 for the result; any other argument would collide with parameter 0's (a loaded pointer is keyed by its root and member path: step A3)
                 err(i.loc,
                     "an instance in the contract of '" + f.c_name +
-                        "' whose argument is neither a parameter nor the result (record 0071 trap 3: keyed by kind)");
+                        "' whose argument is neither a parameter, nor the result, nor a list instance's loaded owning leaf (record 0071 trap 3: keyed by kind; the rule of any other loaded pointer is M8)");
                 continue;
             }
-            const int key {i.a->kind == Expr::Kind::Result ? -1 : i.a->index};
+            const std::pair<int, int> key {i.a->kind == Expr::Kind::Result ? -1 : i.a->index, -1};
             if (!(site.in_ensures ? seen_ensures : seen_requires).insert(key).second)
             {
                 err(i.loc, "a pointer that is the argument of two instances in one clause list of '" + f.c_name +
@@ -2054,6 +2235,15 @@ private:
 
     void function(const Function& f)
     {
+        if (f.ret.is_struct() && type_holds_list(f.ret))
+        {
+            err(f.loc, "the result of '" + f.c_name + "' holds a list by value (record 0071 item 3: M8)");
+        }
+        if (f.list_predicate && !f.predicate)
+        {
+            err(f.loc,
+                "a list predicate flag on a function that is no predicate (record 0071 item 2: a defect of the builder)");
+        }
         fn_ = &f;
         declared_.clear();
         seen_effects_.clear();
@@ -2081,6 +2271,13 @@ private:
             if (v->is_param_copy)
             {
                 scopes_.back().insert(v->id);
+            }
+            if ((v->type.is_struct() || v->owning) && type_holds_list(v->type))
+            {
+                // record 0071 item 3 (step A3): a named object that holds a list (a local, a by-value parameter, a compound literal) and an `owning` pointer to one are M8; the reader refuses them
+                err(v->loc,
+                    "'" + v->name +
+                        "' holds a list (record 0071 item 3: a named object that holds a list, or an `owning` pointer to one, is M8)");
             }
             if (v->type.is_ptr() && v->type.pointee != nullptr && v->type.pointee->is_array() && v->is_param_copy &&
                 (!any_row_param_type(v->type) || v->ref_to_uninit || v->owning || v->address_taken))
@@ -2333,6 +2530,7 @@ private:
         }
         atoms(f);
         instance_rules(f);
+        list_site_rules(f);
         if (f.pure)
         {
             pure_contract_rules(f);
@@ -4411,7 +4609,7 @@ private:
                     err(s.loc,
                         s.kind == Stmt::Kind::Fold
                             ? "an inserted `fold` (record 0071 item 6: only the `unfold` is inserted; the fold on demand is lowering's, item 8)"
-                            : "an inserted `unfold` reached check_program before step A3 builds its rules (record 0071 item 6)");
+                            : "an inserted `unfold` reached check_program before Part B builds its rules (record 0071 item 6)");
                     return;
                 }
                 instance_ok_.insert(s.expr);
@@ -7747,6 +7945,13 @@ private:
     // an owner, no cell local anywhere in the function and, in the entry function, no global variable in the program) exists: nothing else is carried (record 0070 item 11 as amended in session 2).
     void predicate_loop_rules(const Stmt& s)
     {
+        if (has_list_predicate_)
+        {
+            // record 0071 "Inside the row" (audit A, should-fix 4): the leak row of a list predicate at a loop's back edge is built in Part C, and every predicate loop of a program that declares a list
+            // predicate (the loop of a user's predicate, a loop that holds a call whose contract holds a list instance, a loop over a list) has that row.  A refusal, not an internal inconsistency
+            err(s.loc,
+                "a loop that holds a `fold`, an `unfold`, a call whose contract holds a predicate instance, or an invariant instance, in a program with a list owned through an `owning` member (record 0071: the loops over such a list are built in M4.5f4 Part C)");
+        }
         if (s.form != LoopForm::While)
         {
             err(s.loc,
@@ -8137,6 +8342,8 @@ private:
     // Record 0069 item 1 (audit A1, should-fix 1): the predicates some Instance names; a predicate Function that none names is refused (an unread predicate is as before: the encoder
     // makes no Function for it)
     std::set<const Function*> named_predicates_;
+    // the program declares a list predicate (record 0071 item 2): the loops over predicates are Part C's
+    bool has_list_predicate_ {false};
     // Record 0069 item 4 (its calls stand alone): the Call nodes that are the whole of a statement's value (see `mark_alone`)
     std::set<const Expr*> call_alone_ok_;
     // the GlobalAddr nodes that stand under a Deref or an Atom of a contract: where a `static` local's address may

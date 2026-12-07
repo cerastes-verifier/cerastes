@@ -857,7 +857,7 @@ int check_predicate_emit()
             ++bad;
         }
     }
-    for (const std::string& name : {std::string("Q_x"), std::string("P_"), std::string("f")})
+    for (const std::string& name : {std::string("Q_x"), std::string("P_"), std::string("PL_"), std::string("f")})
     {
         bool threw {false};
         try
@@ -871,6 +871,19 @@ int check_predicate_emit()
         if (!threw)
         {
             std::fprintf(stderr, "FAIL (predicate emit) pred_acc accepts the name \"%s\"\n", name.c_str());
+            ++bad;
+        }
+    }
+    // record 0071 item 2: a list predicate's name `PL_<name>__<id>` is a predicate name too
+    for (const std::string& name : {std::string("PL_node__3"), std::string("P_node__3")})
+    {
+        try
+        {
+            cerastes::low::pred_acc(name, cerastes::low::var("p"), nullptr);
+        }
+        catch (const std::logic_error&)
+        {
+            std::fprintf(stderr, "FAIL (predicate emit) pred_acc refuses the name \"%s\"\n", name.c_str());
             ++bad;
         }
     }

@@ -1610,3 +1610,42 @@ out) **and after one cold read by a fresh agent** (`internal/pending/m4.5f4/plan
   for a new profile, so PR #43's run skipped the job. The owner: "The WSL doesn't even run:
   https://github.com/cerastes-verifier/cerastes/pull/43". Answer: `every`, as 0068's job was from PR #42; the pull
   request's own run is its first (record 0072 item 8).
+
+## M4.5f4 session 1 (2026-12-07): answered by the owner, and settled by the orchestrator (with the advisor) for the owner's review
+
+**562, answered by the owner (12:26 ET, the question dialog after a push notification): "Whole session 1".** As
+asked: the orchestrator's context was compacted 1.3 hours into the session, during Step 0; the standing rule
+(`.claude/agents/orchestrator.md`, "Stopping") closes at the first split point after a compaction and starts no new
+part. Fail closed either way. Options: Part T then close; close now; waive the rule for this session. The owner
+waived it: session 1 ran Part T and Part A as planned, to stop at a split point at about 10 hours or at a second
+compaction.
+
+**563, answered by the owner (same dialog): "Build it".** S58 found that a node whose owning member was stored NULL
+cannot be handed over as a list: the fold on demand's nested row needs the empty list's instance `PL(null)`, which
+nothing made. Fail closed (a `permission` error, never a wrong "verified"). Built in Part A: the fold on demand
+folds the null instance below the node first (record 0071 item 8; fixtures `s58_a_null_leaf*.vpr`).
+
+**Settled by the orchestrator with the advisor (17:20Z), for the owner's review:**
+- F3's list is empty: no VIR self-test case pins the two-chunk `internal` entry (cases52 pins `fail_only
+  permission`), and `tests/long` holds no predicate; Part T went ahead.
+- Record 0071 item 1: a structure whose one owning member points to itself but which is not a list node because of
+  another member (a pointer that is not a pointer to a structure, an array, a structure by value) is refused at that
+  owning member naming M8, record 0070's home for such a member of a predicate's pointee.
+- The test-mutator's eleven readings of the record for `expect:` lines (tags of item 3's refusals; the field
+  reported; the marker rule at the clause; a written instance beside a site refused; item 11 admits a site over
+  `int *p`, its Part C test owed) and the lint-owner's seven (the `PL_` prefix; a depth-1 pointer; member `k` a listed
+  lint limit; fixtures from the emitter; loop rules with Commit 3).
+
+**Settled by the orchestrator, for the owner's review (no advisor call; each fail closed):**
+- **Deviation D8:** a written clause on a non-list owning member beside a site that also covers a list made the
+  reader drop the list instance silently (the defect the planning suspected). It is now refused at the atom,
+  `unsupported_annotation`, naming M4.8, and `check.cpp` refuses any site over a list-holding pointee without its
+  instance; the plan had said "pin what it does".
+- First-run corrections of the new tests (question 160), each in the status entry; the eight files the record did not
+  decide: a contract read below the first node keeps `permission` at the read plus a `postcondition`; an unset
+  `next` gives `uninitialized`, `permission` and `leak` at one line; a cycle through a by-value member is reported at
+  the owning field the reader meets first; `NULL == n` is not the written instance (record 0070's spelling rule; the
+  code was changed to refuse it); `n + 1` stored into a list leaf is 0064 item 2's rejection; a store of an unheld
+  pointer keeps its `lifetime` error beside the value rule's (no single-reason C twin there; Audit A found one);
+  the node-rooted reader's contract gained its frame (`n->next == cerastes_old(n->next)`).
+- Audit A's and Audit AL's should-fix items were all taken (the status entry lists them); none was left.

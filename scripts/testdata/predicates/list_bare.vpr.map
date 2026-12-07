@@ -1,0 +1,53 @@
+38	not.wellformed	internal	bare.c	9	6	internal check: well-formedness of the contract of `touch`
+39	not.wellformed	internal	bare.c	10	5	internal check: well-formedness of the contract of `touch`
+40	not.wellformed	internal	bare.c	11	5	internal check: well-formedness of the contract of `touch`
+40	postcondition.violated	internal	bare.c	11	5	internal check: Silicon's own check of the postcondition of `touch`
+46	assert.failed	internal	bare.c	13	1	returns without owning the whole allocation `m` points to, which its contract promises
+47	assert.failed	permission	bare.c	13	1	returns without owning the whole allocation `m` points to, which its contract promises
+48	assert.failed	permission	bare.c	13	1	returns without owning the whole allocation `m` points to, which its contract promises
+49	assert.failed	internal	bare.c	13	1	the liveness cell of a block is at slot -2
+50	assert.failed	internal	bare.c	13	1	the lengths of a block
+51	assert.failed	permission	bare.c	13	1	returns without owning the whole allocation `m` points to, which its contract promises
+52	assert.failed	uninitialized	bare.c	13	1	returns `m->next` without a value, but its contract promises the whole allocation with its contents
+53	assert.failed	internal	bare.c	13	1	the range of the value under its flag
+54	assert.failed	permission	bare.c	13	1	returns without owning the whole allocation `m` points to, which its contract promises
+55	assert.failed	uninitialized	bare.c	13	1	returns `m->value` without a value, but its contract promises the whole allocation with its contents
+56	assert.failed	internal	bare.c	13	1	the range of the value under its flag
+58	fold.failed	internal	bare.c	13	1	internal check: Viper's own fold of the empty list that ends the list `m` owns
+60	assert.failed	permission	bare.c	13	1	`touch` returns without holding the list `m->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+61	assert.failed	permission	bare.c	13	1	`touch` returns, but this function does not hold the whole liveness cell of the allocation the list `m->next` owns points to
+62	fold.failed	internal	bare.c	13	1	internal check: Viper's own fold of the list `m` owns
+64	assert.failed	permission	bare.c	13	1	promises the list `m` owns on return, but this function does not hold it	bare.c:11:this is the postcondition
+65	assert.failed	permission	bare.c	13	1	promises the list `m` owns on return, but this function does not hold the whole liveness cell of its allocation	bare.c:11:this is the postcondition
+67	assert.failed	leak	bare.c	13	1	`touch` may return while it still owns an allocation that its `ensures` does not hand back
+68	assert.failed	leak	bare.c	13	1	`touch` may return while it still owns a list of `node`, which its `ensures` does not hand back
+73	not.wellformed	internal	bare.c	15	6	internal check: well-formedness of the contract of `sink`
+74	not.wellformed	internal	bare.c	16	5	internal check: well-formedness of the contract of `sink`
+79	assert.failed	permission	bare.c	18	8	passes `m`, which may point outside the structures this function holds
+81	assert.failed	internal	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+82	assert.failed	permission	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+83	assert.failed	permission	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+84	assert.failed	internal	bare.c	18	8	the liveness cell of a block is at slot -2
+85	assert.failed	internal	bare.c	18	8	the lengths of a block
+86	assert.failed	permission	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+87	assert.failed	uninitialized	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function `m->next` to have a value; it may not have one here
+88	assert.failed	internal	bare.c	18	8	the range of the value under its flag
+89	assert.failed	permission	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+90	assert.failed	uninitialized	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function `m->value` to have a value; it may not have one here
+91	assert.failed	internal	bare.c	18	8	the range of the value under its flag
+93	fold.failed	internal	bare.c	18	8	internal check: Viper's own fold of the empty list that ends the list `m` owns
+95	assert.failed	permission	bare.c	18	8	calls `touch` without holding the list `m->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+96	assert.failed	permission	bare.c	18	8	calls `touch`, but this function does not hold the whole liveness cell of the allocation the list `m->next` owns points to
+97	fold.failed	internal	bare.c	18	8	internal check: Viper's own fold of the list `m` owns
+99	assert.failed	permission	bare.c	18	8	calls `touch`, which needs the list `m` owns, which this function does not hold
+100	assert.failed	permission	bare.c	18	8	calls `touch`, which needs the list `m` owns, but this function does not hold the whole liveness cell of its allocation
+101	assert.failed	lifetime	bare.c	18	9	uses `m` after the object it points to may have ended
+102	call.precondition	internal	bare.c	18	8	internal check: Silicon's own check of the precondition of `touch`
+103	assert.failed	lifetime	bare.c	19	7	uses `m` after the object it points to may have ended
+105	call.precondition	internal	bare.c	20	10	internal check: Silicon's own check of the precondition of `abort`
+108	assert.failed	leak	bare.c	22	1	`sink` may return while it still owns an allocation that its `ensures` does not hand back
+109	assert.failed	leak	bare.c	22	1	`sink` may return while it still owns a list of `node`, which its `ensures` does not hand back
+115	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+115	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+120	not.wellformed	internal	bare.c	9	6	internal check: well-formedness of the contract of `touch (well-formedness)`
+128	not.wellformed	internal	bare.c	15	6	internal check: well-formedness of the contract of `sink (well-formedness)`

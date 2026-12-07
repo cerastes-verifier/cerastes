@@ -76,12 +76,15 @@ table at the end maps each outcome to the branch taken.
      the result of such a contract (0069 item 4's rule, stated in the reader for the closure too). Why it is not
      0069's vacuity: the unit's liveness cell and the site's are two cells at `write`, so the blocks differ, and S58
      (c) shows each contract feasible.
-   - **Rows at a call and a return**, after the rows of the block sites (0056 item 12's order): item 8's fold on
-     demand; held (`permission`: "the call needs the list `s->head` owns, which this function does not hold"); the
-     guarded liveness; `a != b` per pair of list instances, strict; and **a separation row** per list instance
-     against every block site of its clause list, `a != null ==> block_of(a) != block_of(q)` (`permission`), so
-     that Silicon's own check never fails first. In C the fold's own rows fail before a separation row can, so its
-     must-fail evidence is S58 (c) and `viper_mutate.py`.
+   - **Rows at a call and a return**, after the rows of the block sites (0056 item 12's order): **a separation
+     row** per list instance against every block site of its clause list, `a != null ==> block_of(a) !=
+     block_of(q)` (`permission`), so that Silicon's own check never fails first; item 8's fold on demand; held
+     (`permission`: "the call needs the list `s->head` owns, which this function does not hold"); the guarded
+     liveness; `a != b` per pair of list instances, strict. The separation rows stand before the fold, which would
+     otherwise consume a block a site of the same clause list covers (Audit A, SF1: a node handed over both as the
+     list of `s` and as a block site failed inside Silicon); a node handed over twice is their C must-fail test. A leaf
+     that is unset or not held at the hand-over fails its separation row too, beside the fold's own rows (one cause,
+     two or three errors at one line; the re-read of Audit A, S2, accepted).
    - A pointer is keyed by its root and member path, never by `index` alone (`predicates.md` section 12, trap 3).
      Calls of such a function stand alone (0069 item 4's rule).
 5. **The instance written as a site** (amends 0070 items 4, 6, 10 and 12). Over a pointer variable `v` to a list
@@ -109,7 +112,8 @@ table at the end maps each outcome to the branch taken.
    ((offset_of(x) == 0 && <the token of x's block at write>) || perm(P(x)) >= write)`: "owning field `n->next`
    receives a pointer that is neither the start of a block the function holds nor a list it holds". No other row of
    `owning.md` section 11 is reached with a folded block (named owners are refused; `free` and a callee's atom get
-   item 6's `unfold` first).
+   item 6's `unfold` first). A store through an alias of the member (`struct node **pp = &s->head; *pp = m;`)
+   gets no value row, as 0055 item 4 has it for every owning field; the hand-over's rows report it.
 8. **Hand-over: `fold` on demand** (amends 0070 items 4 and 10). Before the held row of a list instance over `a`,
    at a call, a return, a loop's entry and a back edge: `if (perm(P(a)) < write) { <the rows of 0070 item 6's fold>
    ; fold acc(P(a), write) }`. The rows speak of the hand-over ("`stack_push` returns without owning the node
@@ -119,10 +123,14 @@ table at the end maps each outcome to the branch taken.
    - **The null instance below the node** (question 563). Before the nested row, when `a`'s owning member is held
      and holds NULL, the fold folds the null instance first (`fold acc(P(null), write)`, which has no row and holds
      nothing), so a node whose `next` was stored NULL can be handed over. A written `fold` (item 9) takes the same
-     step: it is the same fold. Its guard and place are fixed by a fixture of S58's kind in step A3 before the
-     lowering is written. At a call and
-   at a loop's entry the fold is a statement before the call or the loop (a row cannot change the state; such calls
-   stand alone), after the block sites' rows, whose cells it reads; S58 (a) and (m) fix the order.
+     step: it is the same fold. Inside the fold on demand, after the block's rows and before the nested held row:
+     `if (a != null && perm(<a's owning cell>) > none && <a's owning value> == null) { fold acc(P(null), write) }`,
+     with no row (`tests/viper-smoke/memory/s58_a_null_leaf_nowrite*.vpr`, step A3: verifies; without the fold it
+     fails at the nested row, `s58_a_null_leaf_noguard_fail.vpr`; `s58_a_null_leaf.vpr` and `_preheld.vpr` carry
+     the first guard below). Each fold makes its own null instance: Viper allows more than `write` of `P(null)`, which holds
+     nothing, and item 12's leak row `x == null || …` tolerates any number. (A first guard also asked `perm(P(null))
+     < write`; it let one null instance serve two hand-overs at one call, so `both(s, n)` over an empty stack and a
+     node failed or not by the order of its sites: removed before Commit 1.)
    - **Loops.** A statement that calls a function whose contract holds a list instance, and a loop whose invariants
      hold one, count as holding a `fold` in `stmt_holds_fold`. So every loop that holds such a call or such a loop,
      at any depth, is a predicate loop for the reader, the checker and the lowering alike (holders only, both
@@ -180,17 +188,27 @@ table at the end maps each outcome to the branch taken.
   marked site, a site through a load or a global, a written site of an invariant, a bodiless contract) and a block
   site written on the list member itself; a dereference of a node variable in a loop's condition or step; a getter
   or a `pure` function over such a list; a list measure beside another component; a predicate loop beside any
-  other `requires` atom than item 11's; `--strict-owner` on such a program (one pin of what the rules as built say).
+  other `requires` atom than item 11's; `--strict-owner` on such a program (one pin of what the rules as built say);
+  a marked (`ref_to_uninit`) owning member whose pointee is a list node or holds a list (Audit A, SF2).
+- **M4.8:** a written clause on a non-list owning member beside a site that also covers a list, and a non-list
+  owning sibling of a list leaf under any site (merging closures: Audit A, SF3, and deviation D8 of session 1).
 
 **Listed limits** (not rejected; each pinned as it behaves; fail closed): a dereference that item 6 does not name
 (through a loaded pointer, `s->head->value`; in a `switch`'s condition; `&v->m`) gets no `unfold`: the ordinary
 `permission` error at the read, which a local, or a written `unfold` before the statement, mends; more than one node
-open at a hand-over is `permission` until a written `fold` closes it; two empty lists at one call (the pair row's
-false alarm, as for 0070); a contract or invariant read below the first node (`permission`); a loop that walks a list
+open at a hand-over is `permission` until a written `fold` closes it; two empty lists at one call or one return (the pair row's
+false alarm, as for 0070); a marked (`ref_to_uninit`) owning member that points to a list holder declared after it (the list node defined
+later) is refused only at the first site that covers it, not at the member, so a program that never covers it
+(body-only use: `malloc`, stores, `free`) is accepted (the re-read of the S1 fix probed seven such programs: every
+wrong one fails; home M8, where the member is refused in every order); a contract or invariant read below the first node (`permission` at the read, and at an
+`ensures` a `postcondition` too; the read is lowered as the default value, record 0037, so a `requires` that
+compares it with `0` holds for any caller, while the `permission` error still stands); a loop that walks a list
 and keeps it reports `leak` at its back edge (it needs segments: M4.5f3).
 
 **Inside the row:** a form that Part B or Part C builds is refused until its part lands, with a message that names the
-part, and gets no pin before then (M4.5f2's question Q-B1).
+part, and gets no pin before then (M4.5f2's question Q-B1). A predicate loop in a program that declares a list
+predicate is such a form (its back edge needs item 12's list row, Part C): `check.cpp` refuses it at the loop,
+`unsupported_expression` (the tag every `check_program` refusal carries), naming Part C (Audit A, SF4).
 
 ## Facts and the branches taken
 

@@ -24804,5 +24804,355 @@ def tearDownModule():
     lv.TOKEN_CHECK = _TOKEN_CHECK_WAS
 
 
+class ListPredicateTests(unittest.TestCase):
+    """Record 0071 item 14, Part A (M4.5f4 session 1): the lint's G rules for the list predicate `PL_<struct>__<id>` and its shapes in contracts, at a call and a return and in a body: the declaration, the unit over a
+    loaded leaf (one segment of the block site's clause), the fold on demand with the fold of the null instance, the value rule's second disjunct, the leak rows with the null exemption and the leaf snapshot.  The
+    fixtures are the EMITTER's own output, each with its position map: `list_stack.vpr` is the VIR self-test case `listpl_stack` (`build/cerastes-vir-selftest <dir>` writes `listpl_stack.vpr` and `.map`; no C source); `list_pair.vpr`,
+    `list_two_returns.vpr` and `list_bare.vpr` come from `build/cerastes verify <file>.c --std=c++20 --keep-vpr` over the `.c` beside each (its header says how); the map
+    is read (the rules that read an entry are twinned by `test_a_map_entry_*`).  Each mutant is one change of a clean fixture (a clause is rebuilt from its conjuncts, which changes no meaning:
+    `test_rebuilding_a_clause_changes_nothing`; the map follows the lines) and must be refused for its one reason.  Every shape here is a LIST predicate's: the same text over a user's `P_` name stays
+    refused (`test_the_same_shapes_over_a_users_predicate_stay_refused`)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    FIXTURES = ("list_stack.vpr", "list_pair.vpr", "list_two_returns.vpr", "list_bare.vpr")
+    PL = "PL_node__0"
+    L = "loc(member(res, 0), 0).v_ptr_struct_0_node"
+
+    @classmethod
+    def base(cls, name):
+        return (cls.DATA / name).read_text(), (cls.DATA / (name + ".map")).read_text()
+
+    @staticmethod
+    def problems(text, map_text):
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def aligned_map(old_lines, new_lines, map_text):
+        """The position map of a mutated file: every entry follows its line (a replaced line keeps its entry, a deleted one loses it)."""
+        import difflib
+        where: dict[int, int] = {}
+        for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old_lines, new_lines, autojunk=False).get_opcodes():
+            if tag == "equal" or (tag == "replace" and i2 - i1 == j2 - j1):
+                for k in range(i2 - i1):
+                    where[i1 + k + 1] = j1 + k + 1
+        out = []
+        for raw in map_text.split("\n"):
+            if raw.strip() and int(raw.split("\t", 1)[0]) in where:
+                head, rest = raw.split("\t", 1)
+                out.append(f"{where[int(head)]}\t{rest}")
+            elif not raw.strip():
+                out.append(raw)
+        return "\n".join(out)
+
+    @staticmethod
+    def chain(line):
+        kw, body = line.strip().split(" ", 1)
+        return kw, lv.and_chain(body)
+
+    @staticmethod
+    def unchain(kw, cs):
+        return f"  {kw} " + " && ".join(f"({c})" for c in cs)
+
+    class Fixture:
+        """A fixture's lines, with finders that name a line by the method it is in and a test of its text."""
+
+        def __init__(self, text):
+            self.lines = text.split("\n")
+
+        def method(self, name):
+            lo = next(i for i, l in enumerate(self.lines) if l.startswith(f"method f_{name}__") and "__wf" not in l)
+            hi = next(i for i in range(lo + 1, len(self.lines)) if self.lines[i].startswith("// "))
+            return lo, hi
+
+        def at(self, name, test, nth=0):
+            lo, hi = self.method(name)
+            return [i for i in range(lo, hi) if test(self.lines[i])][nth]
+
+        def text(self, lines=None):
+            return "\n".join(self.lines if lines is None else lines)
+
+        def with_(self, *edits):
+            """Edits `(index, replacement lines or one line)` applied from the last to the first."""
+            lines = list(self.lines)
+            for i, rep in sorted(edits, key=lambda e: -e[0]):
+                lines[i:i + 1] = [rep] if isinstance(rep, str) else list(rep)
+            return lines
+
+    @classmethod
+    def mutants(cls):
+        """(id, what, the mutated lines of a fixture, the fixture's name, the fragment of the refusal, an edit of the map text or None)."""
+        PL, L = cls.PL, cls.L
+        m = []
+        fx = cls.Fixture(cls.base("list_stack.vpr")[0])
+        px = cls.Fixture(cls.base("list_pair.vpr")[0])
+        tx = cls.Fixture(cls.base("list_two_returns.vpr")[0])
+        bx = cls.Fixture(cls.base("list_bare.vpr")[0])
+
+        def add(mid, what, lines, frag, name="list_stack.vpr", mapedit=None):
+            m.append((mid, what, lines, name, frag, mapedit))
+
+        ens = fx.at("create_stack", lambda l: l.startswith("  ensures") and f"acc({PL}(" in l)
+        kw, cs = cls.chain(fx.lines[ens])
+        iu = cs.index(f"acc({PL}({L}), write)")
+        unitc, livec = cs[iu], cs[iu + 1]
+        assert livec == f"({L} != null) ==> acc(lvloc(block_of({L})).lv, write)", livec
+
+        def clause(new):
+            return fx.with_((ens, cls.unchain(kw, new)))
+
+        # S1: the declaration
+        head = f"predicate {PL}(p: Ref) {{"
+        for k, h in enumerate(("predicate PL_node(p: Ref) {", "predicate PL__0(p: Ref) {", "predicate pl_node__0(p: Ref) {", "predicate PL_node__0(q: Ref) {", "predicate PLX_node__0(p: Ref) {")):
+            add(f"D1{'abcde'[k]}", f"the list predicate's head spelled `{h}`", [h if l == head else l for l in fx.lines], "the head is")
+        pi = fx.lines.index(head) + 1
+        add("D2", "the list predicate without its guard `p != null ==>`", fx.with_((pi, fx.lines[pi].replace("(p != null) ==> (", "(", 1) + "")), "`predicate PL_node__0`")
+        add("D3", "a getter over the list predicate",
+            fx.lines + [f"function pg_len__9(p_n__0: Ref): Int // cerastes:result -2147483648 2147483647", f"  requires acc({PL}(p_n__0), wildcard)", "  ensures 0 <= result", "  decreases", "{",
+                        f"  unfolding acc({PL}(p_n__0), wildcard) in 0", "}", ""], "a getter over a list is not built")
+        add("D4", "`decreases PL(x)` on a method head (item 10 is a loop's: Commit 3)",
+            fx.with_((fx.method("create_stack")[0], [fx.lines[fx.method("create_stack")[0]], f"  decreases {PL}(res)"])), "a predicate name outside the shapes")
+        # S2: the unit over a loaded leaf, a segment of its block site's clause
+        add("U1", "the unit's liveness unguarded (trap 2)", clause(cs[:iu + 1] + [f"acc(lvloc(block_of({L})).lv, write)"] + cs[iu + 2:]), "of a nullable predicate stands with")
+        add("U2", "the unit before its site", clause([unitc, livec] + cs[:iu] + cs[iu + 2:]), "right after the conjuncts of the block site")
+        add("U3", "the unit over a leaf of a name that is no formal or result", clause(cs[:iu] + [c.replace("member(res,", "member(zz,") for c in cs[iu:iu + 2]] + cs[iu + 2:]), "which is no formal or result of the method")
+        add("U4", "the unit over a leaf of another field type than the predicate's own link", clause(cs[:iu] + [c.replace("v_ptr_struct_0_node", "v_ptr_struct_1_stack") for c in cs[iu:iu + 2]] + cs[iu + 2:]), "not the list predicate's own link")
+        deep = f"loc(member({L}, 0), 0).v_ptr_struct_0_node"
+        add("U5", "the unit over a link of the second depth", clause(cs[:iu] + [f"acc({PL}({deep}), write)"] + cs[iu + 1:]), "a predicate name that is no `acc(P(x), write)` conjunct")
+        add("U6", "a permission atom of another cell beside the unit", clause(cs + ["acc(loc(member(res, 1), 0).v_int, 1/2)"]), "an atom beside an instance")
+        add("U7", "the site with an atom of another block", clause(cs[:iu] + ["acc(loc(block_of(zz), (-1)).tok)"] + cs[iu:]), "right after the conjuncts of the block site")
+        add("U8", "the site without the leaf's own cell", clause([c for c in cs if c != f"acc({L})" and c != f"acc({L.replace('.v_', '.v_')})"] if f"acc({L})" in cs else [c for c in cs if c != f"acc({L})"]), "right after the conjuncts of the block site")
+        add("U9", "the site that does not start with `F != null`", clause(["res == res"] + cs[1:]), "right after the conjuncts of the block site")
+        add("U10", "the same unit twice", clause(cs[:iu + 2] + cs[iu:iu + 2] + cs[iu + 2:]), "the same instance twice")
+        add("U11", "the unit at the amount 1/2", clause(cs[:iu] + [f"acc({PL}({L}), 1/2)"] + cs[iu + 1:]), "a predicate name that is no `acc(P(x), write)` conjunct")
+        add("U12", "the unit's liveness over the root instead of the leaf", clause(cs[:iu + 1] + [f"({L} != null) ==> acc(lvloc(block_of(res)).lv, write)"] + cs[iu + 2:]), "of a nullable predicate stands with")
+        add("U13", "a user's conjunct between the unit and its liveness permission", clause(cs[:iu + 1] + ["true"] + cs[iu + 1:]), "right after the conjuncts of the block site")
+        add("U14", "a second liveness permission after the segment", clause(cs + ["acc(lvloc(block_of(res)).lv)"]), "a liveness permission in the `ensures` of a method that holds an instance")
+        add("U15", "a user's conjunct that names the list predicate", clause(cs + [f"perm({PL}(res)) >= write"]), "a predicate name that is no `acc(P(x), write)` conjunct")
+        # two segments in one clause (list_pair)
+        pen = px.at("stack_push_both", lambda l: l.startswith("  ensures") and f"acc({PL}(" in l)
+        pkw, pcs = cls.chain(px.lines[pen])
+        ia = [i for i, c in enumerate(pcs) if c.startswith(f"acc({PL}(")]
+        assert len(ia) == 2 and ia[1] > ia[0] + 1, ia
+
+        def pclause(new):
+            return px.with_((pen, cls.unchain(pkw, new)))
+
+        add("U16", "the second segment's liveness permission missing", pclause(pcs[:ia[1] + 1] + pcs[ia[1] + 2:]), "right after the conjuncts of the block site", "list_pair.vpr")
+        add("U17", "the two units swapped (the first over the second's site)", pclause(pcs[:ia[0]] + [pcs[ia[1]], pcs[ia[1] + 1]] + pcs[ia[0] + 2:ia[1]] + [pcs[ia[0]], pcs[ia[0] + 1]] + pcs[ia[1] + 2:]),
+            "right after the conjuncts of the block site", "list_pair.vpr")
+        # S3: the held row
+        held = fx.at("create_stack", lambda l: l == f"  assert perm({PL}({L})) >= write")
+        add("P1", "the held row over a leaf of a name the method lacks", fx.with_((held, fx.lines[held].replace("member(res,", "member(zz,"))), "a declared predicate of a formal")
+        add("P2", "the held row over a link of the second depth", fx.with_((held, f"  assert perm({PL}({deep})) >= write")), "a predicate name outside the shapes")
+        add("P3", "the held row over a link of a user's predicate", fx.with_((held, fx.lines[held].replace(PL, "P_zz__9"))), "the nested instance of a declared predicate over its link leaf")
+        # S4: the fold on demand
+        fi = fx.at("create_stack", lambda l: l == f"  if (perm({PL}({L})) < write) {{")
+        fold = fx.at("create_stack", lambda l: l == f"    fold acc({PL}({L}), write)")
+        for k, guard in enumerate(("<= write", "> write", "!= write", "< none", ">= write")):
+            add(f"F1{'abcde'[k]}", f"the fold on demand's guard `perm(PL(a)) {guard}`", fx.with_((fi, fx.lines[fi].replace("< write", guard))), "a predicate name outside the shapes")
+        add("F2", "the fold of another pointer than the guard's", fx.with_((fold, f"    fold acc({PL}(res), write)")), "ends with `fold acc(")
+        add("F3", "a statement before the fold", fx.with_((fold, ["    t__1 := null", fx.lines[fold]])), "holds only `assert` rows")
+        add("F4", "two folds", fx.with_((fold, [fx.lines[fold], fx.lines[fold]])), "holds only `assert` rows")
+        nested = fx.at("create_stack", lambda l: l.startswith(f"    assert ({L} != null) ==> (perm({PL}("))
+        add("F5", "the nested instance's held row missing", fx.with_((nested, "    assert true")), "one row that names a predicate")
+        add("F6", "the nested instance's held row weakened to `> none`", fx.with_((nested, fx.lines[nested].replace(">= write", "> none"))), "one row that names a predicate")
+        add("F7", "an `else` in the block", fx.with_((fold, [fx.lines[fold], "  } else {", "    assert true"])), "holds no brace")
+        add("F8", "an `exhale` in the block", fx.with_((fold, ["    exhale true", fx.lines[fold]])), "holds only `assert` rows")
+        add("F9", "the guard and the fold over a name that is no variable of the method", fx.with_((fi, fx.lines[fi].replace("res", "zz")), (fold, fx.lines[fold].replace("res", "zz"))), "is over a formal, result or local")
+        add("F10", "the nested instance's held row over the wrong member", fx.with_((nested, fx.lines[nested].replace(", 1), 0).v_ptr_struct_0_node)) >= write", ", 0), 0).v_ptr_struct_0_node)) >= write"))), "one row that names a predicate")
+        add("F11", "the nested instance's held row twice", fx.with_((nested, [fx.lines[nested], fx.lines[nested]])), "one row that names a predicate")
+        add("F12", "the nested instance's held row unguarded", fx.with_((nested, fx.lines[nested].replace(f"({L} != null) ==> ", "", 1))), "one row that names a predicate")
+        # S5: the fold of the null instance below the node (question 563)
+        nif = fx.at("create_stack", lambda l: l.startswith("    if (((") and l.endswith("== null)) {") and f"perm({PL}(null))" not in l)
+        nfold, nclose = nif + 1, nif + 2
+        assert fx.lines[nfold].strip() == f"fold acc({PL}(null), write)" and fx.lines[nclose].strip() == "}"
+        add("N1", "the null block's guard without the held cell (`>= write` for `> none`)", fx.with_((nif, fx.lines[nif].replace("> none", ">= write"))), "holds no brace")
+        add("N2", "the null block's guard without the null test of the value", fx.with_((nif, fx.lines[nif][:-len("== null)) {")] + "!= null)) {")), "holds no brace")
+        cond = fx.lines[nif][len("    if ("):-len(") {")]
+        add("N3", "the null block's guard with the old conjunct `&& (perm(PL(null)) < write)`", fx.with_((nif, f"    if (({cond}) && (perm({PL}(null)) < write)) {{")), "holds no brace")
+        add("N4", "the fold of the null instance replaced by the fold of the root", fx.with_((nfold, f"      fold acc({PL}(res), write)")), "holds no brace")
+        add("N5", "the null instance unfolded", fx.with_((nfold, f"      unfold acc({PL}(null), write)")), "holds no brace")
+        add("N6", "the null block after the nested held row", fx.with_((nif, []), (nfold, []), (nclose, [fx.lines[nested]]), (nested, [fx.lines[nif], fx.lines[nfold], fx.lines[nclose]])), "stands right before the nested instance's held row")
+        add("N7", "the null block twice", fx.with_((nclose, [fx.lines[nclose], fx.lines[nif], fx.lines[nfold], fx.lines[nclose]])), "holds no brace")
+        add("N8", "the null block outside any fold on demand", fx.with_((held, [fx.lines[nif][2:], fx.lines[nfold][2:], fx.lines[nclose][2:], fx.lines[held]])), "stands only as the last line of a fold on demand")
+        add("N9", "a statement in the null block", fx.with_((nfold, ["      t__1 := null", fx.lines[nfold]])), "holds no brace")
+        # S6: the value rule
+        vi = fx.at("push", lambda l: l.startswith("  if (!((t__1 != null) ==> (((offset_of(t__1) == 0)") and f"perm({PL}(t__1)) >= write" in l)
+        v = fx.lines[vi]
+        add("V1", "the value rule's second disjunct over another pointer", fx.with_((vi, v.replace(f"perm({PL}(t__1))", f"perm({PL}(v_n__2))"))), "a value rule that names a predicate")
+        add("V2", "the second disjunct weakened to `> none`", fx.with_((vi, v.replace(f"(perm({PL}(t__1)) >= write)", f"(perm({PL}(t__1)) > none)"))), "a value rule that names a predicate")
+        add("V3", "the first alternative's token amount `> none`", fx.with_((vi, v.replace("== write)) ||", "> none)) ||"))), "a value rule that names a predicate")
+        add("V4", "a third alternative", fx.with_((vi, v.replace(f"|| (perm({PL}(t__1)) >= write))", f"|| (perm({PL}(t__1)) >= write) || true)"))), "a value rule that names a predicate")
+        add("V5", "the value rule not followed by `assert false`", fx.with_((vi + 1, "    assert true")), "a value rule that names a predicate")
+        add("V6", "the value rule over a user's predicate", fx.with_((vi, v.replace(PL, "P_zz__9"))), "a predicate name outside the shapes")
+        # S7: the leak rows and the leaf snapshot
+        row = fx.at("create_stack", lambda l: l == f"  assert forperm x: Ref [{PL}(x)] :: (x == null) || (x == exm_L0__0)")
+        snap = fx.at("create_stack", lambda l: l.startswith("  exm_L0__0 := "))
+        var = fx.at("create_stack", lambda l: l == "  var exm_L0__0: Ref")
+        add("L1", "the end row without its null exemption", fx.with_((row, f"  assert forperm x: Ref [{PL}(x)] :: x == exm_L0__0")), "exempts its null instance first")
+        add("L1b", "the end row `false`", fx.with_((row, f"  assert forperm x: Ref [{PL}(x)] :: false")), "exempts its null instance first")
+        prow = fx.at("push", lambda l: l == f"  assert forperm x: Ref [{PL}(x)] :: (x == null) || (x == exm_L0__0)")
+        add("L2", "the end row exempting a formal that no unit of the `ensures` stands over", fx.with_((prow, fx.lines[prow].replace("exm_L0__0", "p_s__0"))), "the exemption of a leak row through")
+        add("L3", "the null term twice", fx.with_((row, f"  assert forperm x: Ref [{PL}(x)] :: (x == null) || (x == null)")), "names null")
+        add("L4", "a `<= write` row for the list predicate", fx.with_((prow, [f"  assert perm({PL}(p_s__0)) <= write", fx.lines[prow]])), "is the leak row of a nullable predicate of a user's")
+        add("L5", "the snapshot of another expression than the leaf", fx.with_((snap, fx.lines[snap].replace(f": null", ": null").replace(f"? {L} :", "? res :"))), "a leaf snapshot")
+        add("L6", "the snapshot assigned twice", fx.with_((snap, [fx.lines[snap], fx.lines[snap]])), "a leaf snapshot is `e :=")
+        add("L7", "the snapshot's declaration missing", fx.with_((var, [])), "is declared once")
+        add("L8", "the snapshot read outside a leak row", fx.with_((snap, [fx.lines[snap], "  assert exm_L0__0 == null"])), "stands only in its `var`")
+        add("L9", "the list predicate's end row deleted", fx.with_((row, "  assert true")), f"leak rows `assert forperm x: Ref [{PL}(x)]")
+        add("L10", "an inhale-exhale pair beside the end row", fx.with_((row, fx.lines[row] + " && [false, true]")), "`[`")
+        add("L11", "the end row's exemption over the snapshot of a leaf of ANOTHER method", fx.with_((row, fx.lines[row].replace("exm_L0__0", "exm_L1__0"))), "names exm_L1__0")
+        rel = fx.at("release", lambda l: l == f"  assert forperm x: Ref [{PL}(x)] :: x == null")
+        add("L12", "the end row of a method that hands no list back exempting a formal", fx.with_((rel, f"  assert forperm x: Ref [{PL}(x)] :: (x == null) || (x == p_s__0)")), "the exemption of a leak row through")
+        add("L13", "the end row `false` where the method hands no list back", fx.with_((rel, f"  assert forperm x: Ref [{PL}(x)] :: false")), "exempts its null instance first")
+        prow2 = px.at("stack_push_both", lambda l: l.startswith(f"  assert forperm x: Ref [{PL}(x)] ::"))
+        two = px.lines[prow2]
+        assert two.endswith(":: ((x == null) || (x == exm_L0__0)) || (x == exm_L1__0)"), two
+        add("L14", "the two terms grouped flat", px.with_((prow2, f"  assert forperm x: Ref [{PL}(x)] :: (x == null) || (x == exm_L0__0) || (x == exm_L1__0)")), "exempts its null instance first", "list_pair.vpr")
+        add("L15", "the second term missing", px.with_((prow2, f"  assert forperm x: Ref [{PL}(x)] :: (x == null) || (x == exm_L0__0)")), "the exemption of a leak row through", "list_pair.vpr")
+        add("L16", "the first term twice", px.with_((prow2, f"  assert forperm x: Ref [{PL}(x)] :: ((x == null) || (x == exm_L0__0)) || (x == exm_L0__0)")), "names", "list_pair.vpr")
+        add("L17", "the null term last", px.with_((prow2, f"  assert forperm x: Ref [{PL}(x)] :: ((x == exm_L0__0) || (x == exm_L1__0)) || (x == null)")), "a predicate name outside the shapes", "list_pair.vpr")
+        # S9: the leaf snapshot stands in a return tail, once per tail, one name per leaf (audit AL B1, B2, SF1: list_two_returns is the encoder's output for a function with two returns)
+        T = "list_two_returns.vpr"
+        t1 = tx.at("push_if", lambda l: l.startswith("    exm_L0__0 := "))
+        t2 = tx.at("push_if", lambda l: l.startswith("  exm_L0__0 := "))
+        t2g = t1 + 1
+        assert tx.lines[t2g].strip() == "goto l_end" and tx.lines[t2 + 1].strip() == "label l_end"
+        first_body = tx.at("push_if", lambda l: l.startswith("  var exm_L0__0")) + 1
+        add("T1", "the snapshot moved to the method's entry (B1)", tx.with_((t1, []), (t2, []), (first_body, [tx.lines[t2]])), "a leaf snapshot is `e :=", T)
+        add("T2", "the snapshot inside an `if` at the method's entry (B1)", tx.with_((t1, []), (t2, []), (first_body, ["  if (v_value__1 == 0) {", "  " + tx.lines[t2].strip(), "  }"])), "a leaf snapshot is `e :=", T)
+        add("T3", "a second name over the one leaf (B2)", tx.with_((first_body, ["  var exm_L1__0: Ref", tx.lines[first_body]]), (t2, [tx.lines[t2], tx.lines[t2].replace("exm_L0__0", "exm_L1__0")])), "a leaf snapshot is `e :=", T)
+        add("T4", "a store between the snapshot and the `goto` of the first tail", tx.with_((t1, [tx.lines[t1], "    v_value__1 := 0"])), "a leaf snapshot is `e :=", T)
+        add("T5", "a call between the snapshot and `label l_end` of the second tail", tx.with_((t2, [tx.lines[t2], "  f_abort__3()"])), "a leaf snapshot is `e :=", T)
+        add("T6", "the same name assigned twice in one tail", tx.with_((t1, [tx.lines[t1], tx.lines[t1]])), "a leaf snapshot is `e :=", T)
+        add("T7", "the snapshot read by the row but never assigned", tx.with_((t1, []), (t2, [])), "is declared once", T)
+        # S10: a bare `fold` or `unfold` of a list predicate stands nowhere but in its blocks (audit AL SF2: Commit 2 names those spellings)
+        for k, (what, line) in enumerate((("a bare `fold` of a node", f"  fold acc({PL}(res), write)"), ("a bare `fold` of the null instance", f"  fold acc({PL}(null), write)"), ("a bare `unfold` of a node", f"  unfold acc({PL}(res), write)"))):
+            add(f"B{k + 1}", what + " before the held row", fx.with_((held, [line, fx.lines[held]])), "stands only as the last line of a fold on demand")
+        # S11: the block site of a unit is complete (audit AL SF3)
+        core = {"the token cell": f"acc(loc(block_of(res), (-1)).tok)", "the token's value": f"loc(block_of(res), (-1)).tok", "the liveness cell": "acc(lvloc(block_of(res)).lv)", "`offset_of(res) == 0`": "offset_of(res) == 0",
+                "the `lvloc` equation": "lvloc(block_of(res)) == loc(block_of(res), (-2))", "the leaf's flag cell": f"acc({L.replace('.v_', '.d_')})", "the leaf's flag": L.replace(".v_", ".d_")}
+        for k, (what, c) in enumerate(core.items()):
+            assert c in cs, c
+            add(f"U{18 + k}", f"the site without {what}", clause([x for x in cs if x != c]), "right after the conjuncts of the block site")
+        add("U25", "the site with the token cell twice", clause(cs[:iu] + ["acc(loc(block_of(res), (-1)).tok)"] + cs[iu:]), "right after the conjuncts of the block site")
+        # S12: the value rule's row guards the store right after it (audit AL SF4)
+        add("V7", "the store after the value rule's row is of another variable", fx.with_((vi + 3, fx.lines[vi + 3].replace(":= t__1", ":= v_n__2"))), "and the next line is the store")
+        add("V8", "the store after the value rule's row is to a cell of another type", fx.with_((vi + 3, fx.lines[vi + 3].replace(".v_ptr_struct_0_node :=", ".v_int :="))), "and the next line is the store")
+        add("V9", "the value rule's row not followed by a store", fx.with_((vi + 3, "  assert true")), "and the next line is the store")
+        # S13: a bare-name unit stands over a pointer PARAMETER (audit AL SF5, item 5): list_bare is the encoder's output for `m == NULL || cerastes_owns_block(m)` in a requires and an ensures
+        B = "list_bare.vpr"
+        bens = bx.at("touch", lambda l: l.startswith("  ensures acc(PL_node__0("))
+        bhead = bx.at("touch", lambda l: l.startswith("method f_touch__1("))
+        brow = bx.at("touch", lambda l: l.startswith("  assert forperm x: Ref [PL_node__0(x)] ::"))
+        add("A1", "the bare-name unit of an `ensures` over the result", bx.with_((bhead, bx.lines[bhead].replace("(p_m__0: Ref)", "(p_m__0: Ref) returns (res: Ref)")), (bens, bx.lines[bens].replace("p_m__0", "res"))), "a result", B)
+        add("A2", "the bare-name unit's row `x == null` where the `ensures` hands the list back", bx.with_((brow, f"  assert forperm x: Ref [{PL}(x)] :: x == null")), "the exemption of a leak row through", B)
+        add("A3", "the bare-name unit at the amount 1/2", bx.with_((bens, bx.lines[bens].replace("write)", "1/2)", 1))), "a predicate name that is no `acc(P(x), write)` conjunct", B)
+        add("A4", "the bare-name unit's liveness permission unguarded", bx.with_((bens, bx.lines[bens].replace("((p_m__0 != null) ==> acc(lvloc(block_of(p_m__0)).lv, write))", "acc(lvloc(block_of(p_m__0)).lv, write)"))), "of a nullable predicate stands with", B)
+        # N1 of the audit: `x == null` where the `ensures` hands a list back over a loaded leaf
+        add("L18", "the end row `x == null` where the `ensures` hands a list back over a loaded leaf", fx.with_((prow, f"  assert forperm x: Ref [{PL}(x)] :: x == null")), "the exemption of a leak row through")
+        # S14: the separation rows of a list instance stand right before its fold on demand (audit A SF1: the fold consumes the block of a site of the same clause list)
+        sep = fx.at("create_stack", lambda l: l.strip().startswith(f"assert ({L} != null) ==> (block_of({L}) != block_of("))
+        assert sep + 1 == fi, (sep, fi)
+        fend = fold + 1
+        add("SP1", "the separation row after the fold (the order of Commit 1a)", fx.with_((sep, []), (fend, [fx.lines[fend], fx.lines[sep]])), "a separation row of a list instance stands in the run")
+        add("SP2", "the separation row over another name of the method than a site", fx.with_((sep, fx.lines[sep].replace("block_of(res))", "block_of(zz))"))), "a separation row of a list instance stands in the run")
+        add("SP3", "a statement between the separation row and the fold on demand", fx.with_((fi, ["  assert true", fx.lines[fi]])), "a separation row of a list instance stands in the run")
+        psep = px.at("stack_push_both", lambda l: l.strip().startswith("assert (loc(member(p_a__0, 0), 0).v_ptr_struct_0_node != null) ==> (block_of(") and "block_of(p_a__0))" in l.split("!=")[-1])
+        add("SP4", "a statement between the separation rows of a pair's two instances", px.with_((psep + 1, ["  assert true", px.lines[psep + 1]])), "a separation row of a list instance stands in the run", "list_pair.vpr")
+        # S8: the map entries the rules read (a row's entry is edited, the text stays)
+        last = fx.at("create_stack", lambda l: l == f"    fold acc({PL}({L}), write)") + 1
+        nullf = nfold + 1
+        lrow = row + 1
+        add("M1", "the map entry of the fold over a loaded leaf is `unfold.failed`", fx.lines, "the map entry of a `fold` line is `fold.failed`", mapedit=(last, "fold.failed", "unfold.failed", None))
+        add("M2", "the map entry of the fold over a loaded leaf has the category `permission`", fx.lines, "the map entry of a `fold` line is `fold.failed`", mapedit=(last, "internal", "permission", None))
+        add("M3", "the map entry of the fold over a loaded leaf missing", fx.lines, "the map entry of a `fold` line is `fold.failed`", mapedit=(last, None, None, "drop"))
+        add("M4", "the map entry of the fold of the null instance has the category `fold`", fx.lines, "the map entry of a `fold` line is `fold.failed`", mapedit=(nullf, "internal", "fold", None))
+        add("M5", "the map entry of the list predicate's end row has the category `permission`", fx.lines, "the map entry of the `forperm` row through a predicate", mapedit=(lrow, "leak", "permission", None))
+        return m
+
+    def test_the_fixtures_are_clean(self):
+        for name in self.FIXTURES:
+            text, map_text = self.base(name)
+            self.assertEqual(self.problems(text, map_text), [], name)
+
+    def test_rebuilding_a_clause_changes_nothing(self):
+        # the mutants rebuild a clause from its conjuncts (each in parentheses): that is no change of meaning, and the rebuilt fixture is clean
+        for name, meth, pred in (("list_stack.vpr", "create_stack", lambda l: l.startswith("  ensures") and "PL_node__0(" in l), ("list_pair.vpr", "stack_push_both", lambda l: l.startswith("  requires") and "PL_node__0(" in l)):
+            text, map_text = self.base(name)
+            fx = self.Fixture(text)
+            i = fx.at(meth, pred)
+            kw, cs = self.chain(fx.lines[i])
+            self.assertEqual(self.problems(fx.text(fx.with_((i, self.unchain(kw, cs)))), map_text), [], name)
+
+    def test_each_mutant_is_refused_with_its_reason(self):
+        wrong = []
+        bases = {n: self.base(n) for n in self.FIXTURES}
+        for mid, what, lines, name, frag, mapedit in self.mutants():
+            text, map_text = bases[name]
+            if mapedit is None:
+                new_map = self.aligned_map(text.split("\n"), lines, map_text)
+            else:
+                at, old, new, how = mapedit
+                rows = map_text.split("\n")
+                out = []
+                for raw in rows:
+                    cols = raw.split("\t")
+                    if raw.strip() and int(cols[0]) == at:
+                        if how == "drop":
+                            continue
+                        assert old in cols[1:3], (mid, cols)
+                        cols[1:3] = [new if c == old else c for c in cols[1:3]]
+                        raw = "\t".join(cols)
+                    out.append(raw)
+                new_map = "\n".join(out)
+            probs = self.problems("\n".join(lines), new_map)
+            if not any(frag in p for p in probs):
+                wrong.append((mid, what, frag, probs[:2]))
+        self.assertEqual(wrong, [])
+
+    def test_every_mutant_changes_its_fixture(self):
+        for mid, what, lines, name, _frag, mapedit in self.mutants():
+            self.assertTrue(mapedit is not None or "\n".join(lines) != self.base(name)[0], (mid, what))
+
+    def test_the_mutant_ids_are_distinct(self):
+        ids = [m[0] for m in self.mutants()]
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_the_same_shapes_over_a_users_predicate_stay_refused(self):
+        # item 14: every shape above is the LIST predicate's; a user's `P_` name in the same text is refused at each (items 4, 6, 8 and 12 admit the list only)
+        text, map_text = self.base("list_stack.vpr")
+        probs = self.problems(text.replace("PL_node__0", "P_node__0"), map_text)
+        for frag in ("which is no formal or result of the method", "a predicate name outside the shapes", "only a list predicate's leak row exempts"):
+            self.assertTrue(any(frag in p for p in probs), (frag, probs[:4]))
+
+    def test_the_exemption_of_a_leak_row_names_the_null_instance_for_a_list_predicate_only(self):
+        self.assertEqual(lv.exemption_tail("PL_a__1", "x == null"), ("false", None))
+        self.assertEqual(lv.exemption_tail("PL_a__1", "(x == null) || (x == a)"), ("(x == a)", None))
+        self.assertEqual(lv.exemption_tail("PL_a__1", "((x == null) || (x == a)) || (x == b)"), ("(x == a) || (x == b)", None))
+        for bad in ("false", "x == a", "(x == null) || false", "(x == a) || (x == null)", "(x == null) || (x == a) || (x == b)", "((x == null))", "((x == null) || (x == a))"):
+            self.assertIsNotNone(lv.exemption_tail("PL_a__1", bad)[1], bad)
+        self.assertIsNotNone(lv.exemption_tail("P_a__1", "(x == null) || (x == a)")[1])
+        self.assertEqual(lv.exemption_tail("P_a__1", "(x == a)"), ("(x == a)", None))
+        self.assertEqual(lv.exemption_tail("P_a__1", "false"), ("false", None))
+
+    def test_the_terms_of_a_list_exemption(self):
+        self.assertEqual(lv.list_exemption_terms("x == null"), [])
+        self.assertEqual(lv.list_exemption_terms("(((x == null) || (x == a)) || (x == b)) || (x == c)"), ["a", "b", "c"])
+        for bad in ("null == x", "(x == null) || (x == a) || (x == b)", "(x == null) || ((x == a) || (x == b))", "x == null || (x == a)", ""):
+            self.assertIsNone(lv.list_exemption_terms(bad), bad)
+
+    def test_a_list_instance_argument_is_an_identifier_or_a_depth_1_link(self):
+        link = "loc(member(res, 0), 0).v_ptr_struct_0_node"
+        self.assertEqual(lv.pred_arg_root("PL_node__0", "res"), "res")
+        self.assertEqual(lv.pred_arg_root("PL_node__0", link), "res")
+        self.assertIsNone(lv.pred_arg_root("P_node__0", link))
+        self.assertIsNone(lv.pred_arg_root("PL_node__0", f"loc(member({link}, 0), 0).v_ptr_struct_0_node"))
+        self.assertIsNone(lv.pred_arg_root("PL_node__0", "loc(member(res, 0), 0).v_int"))
+        self.assertTrue(lv.is_list_pred("PL_node__0"))
+        self.assertFalse(lv.is_list_pred("P_list_node__0"))
+        self.assertFalse(lv.is_list_pred("P_L_node__0"))
+
+
 if __name__ == "__main__":
     unittest.main()

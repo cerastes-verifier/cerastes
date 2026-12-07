@@ -243,6 +243,18 @@ status 1) on:
   verify test of the tree expects Viper (a `verified` or `error` test in C or
   C++): once one exists, an absent or empty `build/vpr` is a failure.
 
+The list predicate (record 0071 item 14, M4.5f4 Part A; the rules by positive identification, the net is the predicate-name default deny): `PL_<struct>__<id>` is the predicate cerastes writes for a list
+node (a user's is `P_<name>__<id>`, which no `PL_` name equals); every G rule above reads it as it reads `P_` except: its declaration is nullable, nested over ITSELF and has no value clause; a
+contract's unit over a loaded leaf is a SEGMENT of the one clause that the encoder writes for the block site of the formal or result `F`: the site's conjuncts from `F != null` on (`_is_block_site_of`),
+then `acc(PL(loc(member(F, k), 0).v_ptr_struct_T), write)` and its guarded liveness permission, with the user's own conjuncts around the segments (they hold no permission; a clause may hold several
+segments; `T` the predicate's own link; the member `k` of the owning leaf is NOT checkable from the Viper text: a listed limit); the fold on demand `if (perm(PL(a)) < write) { rows; [if (...) { fold
+acc(PL(null), write) }]; the nested held row; fold acc(PL(a), write) }` with the fold of the null instance below the node (question 563) in one spelling (`lint_list_blocks`; the guarded inserted `unfold`
+of item 6 is Commit 2); the value rule `if (!((x != null) ==> ((offset_of(x) == 0 && tok == write) || perm(PL(x)) >= write))) { assert false }`; the held row `assert perm(PL(F->m)) >= write`; the leak row
+`forperm x [PL(x)] :: x == null`, or `(x == null) || (x == e0)`, `((x == null) || (x == e0)) || (x == e1)`, ... (the terms fold to the left: `list_exemption_terms`; a user's row never exempts null) and no
+`<= write` row (`exemption_tail`), whose `E` may name a leaf snapshot `exm_L<n>__<m> := (perm(<leaf>) > none) ? <leaf> : null` (`list_snapshots`, `lint_list_snapshots`).  Not here until Commit 3:
+`decreases PL(x)` on a `while`, the folds at a loop's entry and back edge, a predicate loop beside `requires` sites.  The separation, pair, non-null and liveness rows at a call are no lint rule (Silicon's own
+checks back them; `viper_mutate.py` keeps their presence).
+
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
 line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error.
 """
@@ -4909,16 +4921,20 @@ LOOP_LEAK_ROW_MESSAGE = "an iteration of this loop may end while it still owns a
 # is refused (default deny), so a new shape is a decision here, never silently admitted.
 # ---------------------------------------------------------------------------
 
-PRED_ID = r"P_[A-Za-z0-9_]+__[0-9]+"
+PRED_ID = r"PL?_[A-Za-z0-9_]+__[0-9]+"
 _IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
-PRED_WORD_RE = re.compile(rf"(?<![\w$'])P_[A-Za-z0-9_]*__[0-9]+(?![\w$'])", re.A)
+PRED_WORD_RE = re.compile(rf"(?<![\w$'])PL?_[A-Za-z0-9_]*__[0-9]+(?![\w$'])", re.A)
 PRED_HEAD_RE = re.compile(rf"^predicate (?P<name>{PRED_ID})\(p: Ref\)(?P<brace> \{{)?$", re.A)
 PRED_FORPERM_ROW_RE = re.compile(
-    rf"^\s*assert forperm x: Ref \[(?P<pred>{PRED_ID})\(x\)\] :: (?P<ex>false|x == {_IDENT}|\(x == {_IDENT}\)(?: \|\| \(x == {_IDENT}\))+)\s*$", re.A)
+    rf"^\s*assert forperm x: Ref \[(?P<pred>{PRED_ID})\(x\)\] :: (?P<ex>false|x == {_IDENT}|\(x == {_IDENT}\)(?: \|\| \(x == {_IDENT}\))+|\(+x == null\)(?: \|\| \(x == {_IDENT}\)\))*(?: \|\| \(x == {_IDENT}\)))\s*$", re.A)
 PRED_FORPERM_BRACKET_RE = re.compile(rf"\bforperm x: Ref \[{PRED_ID}\(x\)\]", re.A)
 PRED_CLAUSE_RE = re.compile(r"^\s*(?P<kw>requires|ensures)\s+(?P<body>\S.*)$")
-PRED_ACC_RE = re.compile(rf"^acc\((?P<pred>{PRED_ID})\((?P<x>{_IDENT})\), write\)$", re.A)
-PRED_PERM_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT}|null)\)\) >= write\s*$", re.A)
+# record 0071 item 14 (list predicate): the argument of a list instance is an identifier or a depth-1 link `loc(member(F, k), 0).v_ptr_struct_T` of an identifier (a loaded
+# leaf; deeper is refused until a fixture shows one); the lists' predicates are `PL_<struct>__<id>` (a user's is `P_`, which no `PL_` name can equal)
+_LINK1 = rf"loc\(member\({_IDENT}, (?:0|[1-9][0-9]*)\), 0\)\.v_ptr_struct_[A-Za-z0-9_]+"
+_LINK1_RE = re.compile(rf"^loc\(member\((?P<root>{_IDENT}), (?P<k>0|[1-9][0-9]*)\), 0\)\.(?P<f>v_ptr_struct_[A-Za-z0-9_]+)$", re.A)
+PRED_ACC_RE = re.compile(rf"^acc\((?P<pred>{PRED_ID})\((?P<x>{_IDENT}|{_LINK1})\), write\)$", re.A)
+PRED_PERM_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT}|null|{_LINK1})\)\) >= write\s*$", re.A)
 # the framing row of a getter application (record 0069 item 8): the instance is held, at least in part
 PRED_PERM_NONE_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\)\) > none\s*$", re.A)
 # the two lines of a getter's Viper function that name a predicate (record 0069 items 8 and 12): its instance line `requires acc(P(x), wildcard)` (one per instance) and its body
@@ -4928,6 +4944,8 @@ PG_BODY_RE = re.compile(rf"^\s*unfolding acc\((?P<pred>{PRED_ID})\((?P<x>{_IDENT
 # the leak row of a nullable instance that an `ensures` hands back (record 0070 item 7, audit A finding 1): its units beyond one are a leak, `assert perm(P(a)) <= write`, before the `forperm` row of `P`
 PRED_PERM_LE_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\)\) <= write\s*$", re.A)
 PRED_FOLD_RE = re.compile(rf"^\s*(?P<kw>fold|unfold) acc\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\), write\)\s*$", re.A)
+# the `fold` of a fold on demand over a loaded leaf (record 0071 item 8): read only as the last line of such a block (`lint_list_blocks`)
+LIST_FOLD_LINK_RE = re.compile(rf"^\s*fold acc\((?P<pred>{PRED_ID})\((?P<a>{_LINK1})\), write\)\s*$", re.A)
 # a binder on a line that names a predicate: a `let` or a quantifier scopes over the rest of the line and can make a name stand for anything (audit A12r: `let x == (a) in ... acc(P(x), write)`)
 PRED_BINDER_RE = re.compile(r"(?<![\w$'])(?:let|forall|exists)(?![\w$'])")
 # the conjuncts of a predicate's body: the lines of a block atom (record 0047 item 6, 0069 item 3) about `p`, without the liveness permission
@@ -4952,6 +4970,103 @@ _PRED_LINK_ARG = rf"(?P<link>loc\(member\((?P<root>{_IDENT}), (?P<k>{_NAT})\), 0
 PRED_PERM_LINK_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\({_PRED_LINK_ARG}\)\) >= write\s*$", re.A)
 PRED_PERM_LINK_GUARDED_RE = re.compile(rf"^\s*assert \((?P<g>{_IDENT}) != null\) ==> \(perm\((?P<pred>{PRED_ID})\({_PRED_LINK_ARG}\)\) >= write\)\s*$", re.A)
 _WEAK_OPS = ("==>", "||", "?")
+
+
+def is_list_pred(name: str) -> bool:
+    """Record 0071 item 2: the list predicate cerastes writes for a list node has the prefix `PL_`; a user's predicate is `P_<name>__<id>` (a `P_` name never starts `PL`)."""
+    return name.startswith("PL_")
+
+
+def pred_arg_root(pred: str, arg: str) -> str | None:
+    """The identifier an instance's argument stands on (record 0071 item 14): the argument itself when it is an identifier, the root of a depth-1 link `loc(member(F, k), 0).v_ptr_struct_T`
+    of a LIST predicate; None for a link of a user's predicate or any other expression."""
+    if re.fullmatch(_IDENT, arg):
+        return arg
+    m = _LINK1_RE.match(arg)
+    return m.group("root") if m is not None and is_list_pred(pred) else None
+
+
+LIST_NULL_EXEMPTION = "(x == null) || "
+LIST_SNAP_NAME = r"exm_L[0-9]+__[0-9]+"
+LIST_SNAP_ASSIGN_RE = re.compile(rf"^\s*(?P<e>{LIST_SNAP_NAME}) := \(perm\((?P<c>{_LINK1})\) > none\) \? (?P<l>{_LINK1}) : null\s*$", re.A)
+LIST_SNAP_VAR_RE = re.compile(rf"^\s*var (?P<e>{LIST_SNAP_NAME}): Ref\s*$")
+LIST_SNAP_WORD_RE = re.compile(rf"(?<![\w$'.]){LIST_SNAP_NAME}(?![\w$'])")
+
+
+def list_exemption_terms(ex: str) -> list[str] | None:
+    """The terms `e` of a list predicate's exemption `x == null` (none) or `(x == null) || (x == e0)`, `((x == null) || (x == e0)) || (x == e1)`, ... (the emitter folds the terms to the left and
+    parenthesizes every binary node), in order; None for any other text.  Positive identification: the leaves are peeled from the right, each left part wrapped exactly once."""
+    terms: list[str] = []
+    while ex != "x == null":
+        m = re.fullmatch(rf"(?P<l>.+) \|\| \(x == (?P<t>{_IDENT})\)", ex)
+        if m is None or not m.group("l").startswith("(") or _group_end(m.group("l"), 0) != len(m.group("l")) - 1:
+            return None
+        terms.insert(0, m.group("t"))
+        ex = m.group("l")[1:-1]
+    return terms
+
+
+def exemption_tail(pred: str, ex: str) -> tuple[str | None, str | None]:
+    """(the exemption without its null term, None) or (None, the reason), for the exemption `ex` of a leak row through `pred` (record 0071 item 12): a list predicate's row exempts its null instance
+    first and then each term to the right, `x == null`, `(x == null) || (x == e)`, `((x == null) || (x == e0)) || (x == e1)` (`list_exemption_terms`; the tail is `false` without a term, else
+    `(x == e0) || (x == e1)`); a user's nullable predicate's null instance is a unit like any other (0070 item 7) and its row never exempts `x == null`."""
+    if is_list_pred(pred):
+        terms = list_exemption_terms(ex)
+        if terms is None:
+            return None, ("the leak row of a list predicate exempts its null instance first and then its terms to the right, `x == null`, `(x == null) || (x == e)`, `((x == null) || (x == e0)) || (x == e1)` "
+                          "(record 0071 item 12): a null instance holds nothing")
+        return (" || ".join(f"(x == {t})" for t in terms) if terms else "false"), None
+    if ex.startswith(LIST_NULL_EXEMPTION):
+        return None, "only a list predicate's leak row exempts `x == null` (record 0071 item 12): a user's nullable predicate reports a null instance it holds (record 0070 item 7)"
+    return ex, None
+
+
+def snapshot_tail_end(src: Source, d: Decl, ln: int) -> int | None:
+    """The line where the return tail of the snapshot assignment at `ln` ends (record 0071 item 12, audit AL B1): the lines after it are only other snapshot assignments and `assert` lines, up to and
+    including the first `goto l_end` or `label l_end`; None when some other line comes first (a store, a call, a `}`, an `if`, the end of the method)."""
+    for k in range(ln + 1, d.end_line + 1):
+        code = src.code[k - 1]
+        c = code.strip()
+        if c == "goto l_end" or END_LABEL_RE.match(code):
+            return k
+        if c == "" or LIST_SNAP_ASSIGN_RE.match(code) or (c.startswith("assert ") and "{" not in c and "}" not in c and ";" not in c):
+            continue
+        return None
+    return None
+
+
+def snapshot_assignments(src: Source, d: Decl) -> list[tuple[int, str, str, int | None]]:
+    """Every line of `d` that reads as a snapshot assignment over a leaf that an `ensures` unit of the method stands over, as (line, name, leaf, end of its return tail)."""
+    head = set(_formal_names(src, d)) | {n for n, _t in method_results(src, d)}
+    units = {x for _p, x in contract_instance_pointers(src, d, ("ensures",))}
+    out = []
+    for ln in range(d.body_line + 1, d.end_line + 1):
+        m = LIST_SNAP_ASSIGN_RE.match(src.code[ln - 1])
+        if m is not None and m.group("c") == m.group("l") and m.group("l") in units and _LINK1_RE.match(m.group("l")).group("root") in head:
+            out.append((ln, m.group("e"), m.group("l"), snapshot_tail_end(src, d, ln)))
+    return out
+
+
+def list_snapshots(src: Source, d: Decl) -> dict[str, tuple[int, str]]:
+    """The leaf snapshots of the method `d` (record 0071 item 12): `{e: (first line, leaf)}` of each name `e` (`exm_L<n>__<m>`) whose every assignment is `e := (perm(<leaf>) > none) ? <leaf> : null` in a RETURN
+    TAIL (`snapshot_tail_end`: the encoder assigns the name at every return, after the site's rows, right before `goto l_end` or `label l_end`; audit AL B1: a snapshot taken earlier holds an old value), at most
+    once per tail, over ONE leaf that an `ensures` unit of the method stands over and that has no second name (audit AL B2); `<leaf>` a depth-1 link of a formal or result (looked up, never text).  The
+    declaration `var e: Ref` once is `lint_list_snapshots`'."""
+    by_name: dict[str, list[tuple[int, str, int | None]]] = {}
+    for ln, e, leaf, end in snapshot_assignments(src, d):
+        by_name.setdefault(e, []).append((ln, leaf, end))
+    names_of_leaf: dict[str, set[str]] = {}
+    for e, rows in by_name.items():
+        for _ln, leaf, _end in rows:
+            names_of_leaf.setdefault(leaf, set()).add(e)
+    out: dict[str, tuple[int, str]] = {}
+    for e, rows in by_name.items():
+        leaves = {leaf for _ln, leaf, _end in rows}
+        ends = [end for _ln, _leaf, end in rows]
+        if None in ends or len(set(ends)) != len(ends) or len(leaves) != 1 or len(names_of_leaf[next(iter(leaves))]) != 1:
+            continue
+        out[e] = (rows[0][0], next(iter(leaves)))
+    return out
 
 
 def _weak_at_top(text: str) -> bool:
@@ -5318,6 +5433,204 @@ def getter_table(src: Source, decls: list[Decl]) -> dict[str, tuple[tuple[str, .
     return {d.name: (tuple(p for p, _x in getter_instances(src, d)), pf_signature(src, d)[1]) for d in decls if d.kind == "function" and PG_NAME_RE.match(d.name) is not None}
 
 
+def _is_block_site_of(leaves: list[str] | None, root: str, leaf: str) -> bool:
+    """Whether the conjuncts `leaves` (a clause's, from `root != null` on, up to the unit) are the plain block site of `root` that a list unit over `leaf` (`loc(member(root, k), 0).v_ptr_struct_T`) follows (record 0071 item 4):
+    `root != null` first; the block atom's core lines each ONCE (as `pred_body_problem` reads a predicate body: audit AL SF3), the leaf's value cell, its flag cell and its flag among them; and every
+    other conjunct that holds an `acc`, a token or a liveness cell is one of the block atom's own cells over `root` (`acc(loc(member(root, k), 0).<v|d>_t)`).  The text of the whole site is judged by the
+    owns_block rules; this is the identification of the segment."""
+    if leaves is None or not leaves or norm_viper(leaves[0]) != norm_viper(f"{root} != null"):
+        return False
+    normed = [norm_viper(c) for c in leaves]
+    flag = leaf.replace(".v_", ".d_", 1)
+    core = [f"{root} != null", f"({root} == null) || ((({root} == loc(block_of({root}), offset_of({root}))) && (0 <= offset_of({root}))) && (offset_of({root}) <= len(block_of({root}))))",
+            f"offset_of({root}) == 0", f"acc(loc(block_of({root}), (-1)).tok)", f"loc(block_of({root}), (-1)).tok", f"lvloc(block_of({root})) == loc(block_of({root}), (-2))",
+            f"acc(lvloc(block_of({root})).lv)", f"acc({leaf})", f"acc({flag})", flag]
+    if any(normed.count(norm_viper(c)) != 1 for c in core):
+        return False
+    cell = rf"acc\(loc\(member\({re.escape(root)},[0-9]+\),0\)\.[vd]_[A-Za-z0-9_]+\)"
+    allowed = {norm_viper(c) for c in core}
+    for c, n in zip(leaves, normed):
+        if not ACC_OR_PERM_RE.search(c) and not re.search(r"\.d_[A-Za-z0-9_]+(?![\w$'])", c):
+            continue
+        if n not in allowed and not re.fullmatch(cell, n):
+            if re.search(r"(?<![\w$'.])acc\s*\(|\.lv(?![\w$'])|\.tok(?![\w$'])|(?<![\w$'])(?:perm|forperm|forall|exists)(?![\w$'])", c):
+                return False
+    return True
+
+
+LIST_WORD_RE = re.compile(r"(?<![\w$'])PL_[A-Za-z0-9_]*__[0-9]+(?![\w$'])", re.A)
+_LIST_IF_FOLD_RE = re.compile(rf"^\s*if \(perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT}|{_LINK1})\)\) < write\) \{{\s*$", re.A)
+
+
+def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape], names: Callable[[Decl], tuple[set[str], set[str]]],
+                     by_line: dict[int, list[MapEntry]], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> set[int]:
+    """Record 0071 items 6, 7 and 8: the statements of a list predicate that stand inside an `if` or an `if`'s condition, each by positive identification of its whole text (every other line that
+    names a predicate stays refused by `lint_predicates`' net).  Returns the lines it has classified.
+      * the fold on demand: `if (perm(PL(a)) < write) {`, then only `assert` lines (the rows of 0070 item 6's fold; the one that names the predicate is the nested instance's held row
+        `assert (a != null) ==> (perm(PL(loc(member(a, k), 0).v_ptr_struct_T)) >= write)`, once, over the list predicate's own link), then `fold acc(PL(a), write)` of the SAME `a`, then `}`; `PL` a declared
+        list predicate and `a` an identifier of the method or a depth-1 link of one whose field type is the predicate's own link.  Question 563: before the nested held row, once, the three lines
+        `if (((a != null) && (perm(<a's link>) > none)) && (<a's link> == null)) {`, `fold acc(PL(null), write)`, `}` (the link of `a` is the predicate's own nested link)
+      * (the guarded inserted `unfold` of item 6 is Part B, Commit 2: its draft rule is parked in build/m4.5f4/s1/lint-owner/; until then the `if` is refused by the predicate-name net.)
+      * the value rule of a store to a list leaf: `if (!((x != null) ==> (((offset_of(x) == 0) && (perm(loc(block_of(x), (-1)).tok) == write)) || (perm(PL(x)) >= write)))) {`, `assert false`, `}`."""
+    done: set[int] = set()
+
+    for d in decls:
+        if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+            continue
+        formals_locals = names(d)[1]
+        for n in range(d.body_line + 1, d.end_line):
+            code = src.code[n - 1]
+            if LIST_WORD_RE.search(code) is None:
+                continue  # a line that names no LIST predicate is `lint_predicates`' (a user's predicate in these shapes stays refused by its net)
+            fm = _LIST_IF_FOLD_RE.match(code)
+            if fm is not None:
+                pred, a = fm.group("pred"), fm.group("a")
+                root = pred_arg_root(pred, a)
+                if pred not in shapes or not is_list_pred(pred) or shapes[pred].nested is None:
+                    add(n, f"a fold on demand is over a list predicate declared in the file (record 0071 item 8): `{pred}` is not one")
+                    continue
+                if root is None or root not in formals_locals or (root != a and _LINK1_RE.match(a).group("f") != "v_" + shapes[pred].nested[2]):
+                    add(n, f"a fold on demand is over a formal, result or local `a` of the method, or a depth-1 link of one whose field type is the list predicate's own (record 0071 item 8): `{_clip_text(a)}`")
+                    continue
+                # record 0071 item 8 (question 563): before the nested held row, the fold of the null instance below the node, three lines of exactly one spelling
+                _q0, k0, t0 = shapes[pred].nested
+                lk0 = f"loc(member({a}, {k0}), 0).v_{t0}"
+                null_if = f"if ((({a} != null) && (perm({lk0}) > none)) && ({lk0} == null)) {{"
+                null_fold = f"fold acc({pred}(null), write)"
+                body = []
+                null_block: list[int] = []
+                end = None
+                k = n + 1
+                while k <= len(src.code):
+                    text_k = src.code[k - 1].strip()
+                    if text_k == "}":
+                        end = k + 1
+                        break
+                    if text_k == null_if and not null_block and k + 2 <= len(src.code) and src.code[k].strip() == null_fold and src.code[k + 1].strip() == "}":
+                        null_block = [k, k + 1, k + 2]
+                        k += 3
+                        continue
+                    body.append(k)
+                    k += 1
+                if end is None or not body or src.code[body[-1] - 1].strip() != f"fold acc({pred}({a}), write)" or any("{" in src.code[k - 1] or "}" in src.code[k - 1] for k in body):
+                    add(n, f"the block of a fold on demand ends with `fold acc({pred}({_clip_text(a)}), write)` of the same instance as its guard, then `}}`, and holds no brace besides the null instance's fold (record 0071 item 8)")
+                    continue
+                done.update(null_block)
+                _q, k_, t_ = shapes[pred].nested
+                nested_row = norm_viper(f"assert ({a} != null) ==> (perm({pred}(loc(member({a}, {k_}), 0).v_{t_})) >= write)")
+                named = [k for k in body[:-1] if PRED_WORD_RE.search(src.code[k - 1])]
+                bad = [k for k in body[:-1] if not src.code[k - 1].lstrip().startswith("assert ")]
+                held = [k for k in named if norm_viper(src.code[k - 1].strip()) == nested_row]
+                if bad:
+                    add(bad[0], "a fold on demand holds only `assert` rows before its `fold` (no statement, call, `exhale` or block: record 0071 item 8)")
+                elif len(held) != 1 or len(named) != 1:
+                    add(named[0] if named else n, f"a fold on demand's one row that names a predicate is the nested instance's held row `assert ({_clip_text(a)} != null) ==> (perm({pred}(<its own link>)) >= write)`, once "
+                                                   "(record 0071 item 8, record 0070 item 6)")
+                elif null_block and held[0] != null_block[-1] + 1:
+                    add(null_block[0], "the fold of the null instance stands right before the nested instance's held row, after the rows of the block (record 0071 item 8, question 563)")
+                else:
+                    done.update([n, held[0]])
+                    last = body[-1]
+                    done.add(last)
+                    if entries is not None and LIST_FOLD_LINK_RE.match(src.code[last - 1]) is not None:
+                        es = by_line.get(last, [])
+                        if not es or any(e.error_id != "fold.failed" or e.category != "internal" for e in es):
+                            add(last, "the map entry of a `fold` line is `fold.failed` with the category `internal` (record 0069 item 12)")
+                continue
+            vm = IF_NOT_RE.match(code)
+            if vm is not None:
+                row = vm.group("x")
+                parts = _split_top(row, "==>")
+                ok = False
+                if len(parts) == 2 and (xm := re.fullmatch(rf"({_IDENT}) != null", norm_viper(_strip_wrap(parts[0])).replace("!=null", " != null"))) is not None:
+                    x = xm.group(1)
+                    alts = _split_top(_strip_wrap(parts[1]), "||")
+                    pm = re.fullmatch(rf"perm\((?P<pred>{PRED_ID})\({re.escape(x)}\)\)>=write", norm_viper(_strip_wrap(alts[1]))) if len(alts) == 2 else None
+                    if (pm is not None and is_list_pred(pm.group("pred")) and pm.group("pred") in shapes and x in formals_locals
+                            and norm_viper(_strip_wrap(alts[0])) == norm_viper(f"(offset_of({x}) == 0) && (perm(loc(block_of({x}), (-1)).tok) == write)") and is_ending_row(src, n)
+                            and shapes[pm.group("pred")].nested is not None and n + 3 <= len(src.code)
+                            and re.fullmatch(rf"\s*{_IDENT}\.v_{re.escape(shapes[pm.group('pred')].nested[2])} := {re.escape(x)}\s*", src.code[n + 2]) is not None):
+                        ok = True  # audit AL SF4: the row guards the store right after it, of this `x`, to a cell of the predicate's own link type
+                if not ok:
+                    add(n, "a value rule that names a predicate is `if (!((x != null) ==> (((offset_of(x) == 0) && (perm(loc(block_of(x), (-1)).tok) == write)) || (perm(PL(x)) >= write)))) {`, `assert false`, `}` "
+                           "over a list predicate and a variable of the method, and the next line is the store `<cell>.v_ptr_struct_T := x` of that variable to a link of the predicate's own type (record 0071 item 7)")
+                done.add(n)
+                continue
+    return done
+
+
+LIST_SEP_ROW_RE = re.compile(rf"^\s*assert \((?P<a>{_IDENT}|{_LINK1}) != null\) ==> \(block_of\((?P=a)\) != block_of\((?P<q>{_IDENT})\)\)\s*$", re.A)
+
+
+def lint_list_separation(src: Source, decls: list[Decl], names: Callable[[Decl], tuple[set[str], set[str]]], add: Callable[[int, str], None]) -> None:
+    """Record 0071 item 4 (audit A SF1): the separation rows `assert (a != null) ==> (block_of(a) != block_of(q))` of the list instances of a hand-over stand in ONE run, right BEFORE the fold on demand
+    blocks of that hand-over: the run is followed at once by the consecutive blocks `if (perm(PL(a')) < write) { ... }` (each closed by a `}` of its own indentation), and the `a` of every row of the run is one of
+    the `a'` of those blocks.  A fold consumes the block of a site that the same clause list holds, so a node handed over twice must fail at a row of ours, not inside Silicon.  Only rows over an `a` that the method
+    names as the argument of a list predicate are read; `q` is a name of the method.  A row after its fold (the order of Commit 1a), a statement between the run and the blocks, and a row without a block behind it are refused."""
+    for d in decls:
+        if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+            continue
+        body = range(d.body_line + 1, d.end_line)
+        list_args = {m.group("a") for n in body for m in LIST_ARG_RE.finditer(src.code[n - 1])}
+        rows = [n for n in body if (m := LIST_SEP_ROW_RE.match(src.code[n - 1])) is not None and m.group("a") in list_args]
+        runs: list[list[int]] = []
+        for n in rows:
+            if runs and runs[-1][-1] == n - 1:
+                runs[-1].append(n)
+            else:
+                runs.append([n])
+        for run in runs:
+            followers: set[str] = set()
+            j = run[-1] + 1
+            while j <= d.end_line and (fm := _LIST_IF_FOLD_RE.match(src.code[j - 1])) is not None:
+                followers.add(fm.group("a"))
+                indent = len(src.code[j - 1]) - len(src.code[j - 1].lstrip())
+                k = j + 1
+                while k <= d.end_line and not (src.code[k - 1].strip() == "}" and len(src.code[k - 1]) - len(src.code[k - 1].lstrip()) == indent):
+                    k += 1
+                j = k + 1
+            for n in run:
+                m = LIST_SEP_ROW_RE.match(src.code[n - 1])
+                if m.group("a") not in followers or m.group("q") not in names(d)[1]:
+                    add(n, "a separation row of a list instance stands in the run of such rows right before the fold on demand blocks of its hand-over (`if (perm(PL(a)) < write) {` over the same `a`), "
+                           "and over a name of the method (record 0071 item 4)")
+
+
+LIST_ARG_RE = re.compile(rf"(?<![\w$'])PL_[A-Za-z0-9_]*__[0-9]+\((?P<a>{_IDENT}|{_LINK1})\)")
+
+
+def lint_list_snapshots(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Record 0071 item 12: a leaf snapshot `exm_L<n>__<m>` is a local of a method with a body that stands in exactly three places: its `var e: Ref` once, its assignments `e := (perm(<leaf>) > none) ? <leaf> :
+    null` (one in each return tail that the encoder writes, `list_snapshots`: over a depth-1 link of a formal or result that an `ensures` unit of the method stands over, a leaf with one name), and a term of
+    a list predicate's leak row of the same method; anywhere else is refused (audit AL B1, B2, SF1)."""
+    for d in decls:
+        if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+            continue
+        valid = list_snapshots(src, d)
+        decl_count: dict[str, int] = {}
+        assign_count: dict[str, int] = {}
+        for ln in range(d.line, d.end_line + 1):
+            code = src.code[ln - 1]
+            if not LIST_SNAP_WORD_RE.search(code):
+                continue
+            names_here = set(LIST_SNAP_WORD_RE.findall(code))
+            if (vm := LIST_SNAP_VAR_RE.match(code)) is not None:
+                decl_count[vm.group("e")] = decl_count.get(vm.group("e"), 0) + 1
+            elif (am := LIST_SNAP_ASSIGN_RE.match(code)) is not None:
+                assign_count[am.group("e")] = assign_count.get(am.group("e"), 0) + 1
+                if am.group("e") not in valid:
+                    add(ln, "a leaf snapshot is `e := (perm(<leaf>) > none) ? <leaf> : null`, the same depth-1 link of a formal or result twice, which an `ensures` unit of the method stands over and no other name "
+                            "stands over, in a return tail (only snapshots and `assert` rows up to `goto l_end` or `label l_end`), once per tail (record 0071 item 12)")
+            elif (rm := PRED_FORPERM_ROW_RE.match(code)) is not None and is_list_pred(rm.group("pred")):
+                if not names_here <= set(valid):
+                    add(ln, "a leak row's term `x == e` names a leaf snapshot of the method: `e` is declared, assigned in the return tails and over an `ensures` unit's leaf (record 0071 item 12)")
+            else:
+                add(ln, "a leaf snapshot `exm_L<n>__<m>` stands only in its `var`, its assignments in the return tails and a list predicate's leak row (record 0071 item 12)")
+        for e in sorted(set(decl_count) | set(assign_count)):
+            if decl_count.get(e, 0) != 1 or assign_count.get(e, 0) < 1:
+                add(d.line, f"the leaf snapshot `{e}` is declared once (`var {e}: Ref`) and assigned in a return tail (record 0071 item 12): {decl_count.get(e, 0)} declarations, {assign_count.get(e, 0)} assignments")
+
+
 def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> frozenset[int]:
     """Record 0069 item 12.  Returns the lines of the predicate bodies and of the leak rows through a predicate, which the free-token rules (`lint_heap_token`) skip: this function reads them."""
     owner: dict[int, Decl] = {}
@@ -5357,6 +5670,9 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
 
     ensures_instances: dict[str, set[tuple[str, str]]] = {}
     clause_instances: dict[int, list[tuple[str, str]]] = {}
+    block_lines = lint_list_blocks(src, decls, shapes, names, by_line, entries, add)
+    classified |= block_lines
+    lint_list_separation(src, decls, names, add)
     contract_instances: dict[tuple[int, str], list[tuple[str, str]]] = {}
 
     # the predicate declarations
@@ -5391,6 +5707,12 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 q = shapes[q].nested[0]
             if q == d.name and shapes[d.name].nested[0] != d.name:
                 why = "it is on a cycle of nested instances through other predicates: mutual recursion among predicates is not built (record 0070: M8)"
+        if why is None and is_list_pred(d.name):
+            sh = shapes[d.name]
+            if not sh.nullable or sh.nested is None or sh.nested[0] != d.name or sh.clauses:
+                why = ("a list predicate (`PL_`, record 0071 item 2) is nullable, nested over ITSELF through one link leaf and has no value clause: the rest of a list is one instance of it")
+        elif why is None and shapes[d.name].nested is not None and is_list_pred(shapes[d.name].nested[0]):
+            why = "a user's predicate does not nest a list predicate (record 0071: M8)"
         if why is not None:
             add(lines[-2], f"`predicate {d.name}`: {why}")
 
@@ -5438,9 +5760,19 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                         if pred not in declared:
                             problem = f"`{pred}` is no predicate of this file"
                             break
-                        if x not in names(d)[0]:
+                        root = pred_arg_root(pred, x)
+                        if root is None or root not in names(d)[0]:
                             problem = f"the instance `{pred}({x})` is of `{x}`, which is no formal or result of the method (an instance is of a parameter or a result, never of a name the clause binds)"
                             break
+                        if root == x and is_list_pred(pred) and x not in _formal_names(src, d):
+                            problem = f"the list instance over `{x}`, a result: a bare-name list instance stands over a pointer PARAMETER (record 0071 item 5); over the result it is M4.5f5"
+                            break
+                        if root != x:
+                            # record 0071 item 4: the unit over a loaded leaf of a block the same clause list holds a site of (looked up below); its field type is the list predicate's own link
+                            lk = _LINK1_RE.match(x)
+                            if shapes[pred].nested is None or lk is None or lk.group("f") != "v_" + shapes[pred].nested[2]:
+                                problem = f"the instance `{pred}({x})` is over a leaf whose field type is not the list predicate's own link (record 0071 item 4)"
+                                break
                 if problem is None:
                     normed = [norm_viper(c) for c in leaves]
                     for pred, x in inst:
@@ -5466,6 +5798,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 classified.add(lineno)
             continue
         lm = PRED_PERM_LINK_ROW_RE.match(code) or PRED_PERM_LINK_GUARDED_RE.match(code)
+        if lm is not None and lm.groupdict().get("g") is None and is_list_pred(lm.group("pred")) and (lm.group("pred"), lm.group("k"), lm.group("t")) not in nested_edges:
+            lm = None  # record 0071 item 14: the held row over a list unit's loaded leaf, `perm(PL(F->head)) >= write`, is read by the held-row rule below
         if lm is not None and d is not None and d.kind == "method" and not d.name.endswith("__wf"):
             classified.add(lineno)
             root, pred = lm.group("root"), lm.group("pred")
@@ -5482,8 +5816,9 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
         pm = PRED_PERM_ROW_RE.match(code)
         if pm is not None and d is not None and d.kind == "method" and not d.name.endswith("__wf"):
             classified.add(lineno)
-            if pm.group("pred") not in declared or (pm.group("a") != "null" and pm.group("a") not in names(d)[1]):
-                add(lineno, f"`perm({pm.group('pred')}({pm.group('a')}))`: a declared predicate of a formal, a result, a local or `null` (record 0069 item 12)")
+            parg = "null" if pm.group("a") == "null" else pred_arg_root(pm.group("pred"), pm.group("a"))
+            if pm.group("pred") not in declared or parg is None or (parg != "null" and parg not in names(d)[1]):
+                add(lineno, f"`perm({pm.group('pred')}({pm.group('a')}))`: a declared predicate of a formal, a result, a local or `null` (record 0069 item 12), or of a list predicate a depth-1 link of one (record 0071 item 14)")
             continue
         gm = PRED_PERM_NONE_GUARDED_RE.match(code)
         if gm is not None:
@@ -5521,6 +5856,9 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
         fm = PRED_FOLD_RE.match(code)
         if fm is not None:
             classified.add(lineno)
+            if is_list_pred(fm.group("pred")) and lineno not in block_lines:
+                add(lineno, f"`{fm.group('kw')}` of a list predicate stands only as the last line of a fold on demand, or as the fold of its null instance inside one (record 0071 item 8): the spellings of a written "
+                            "or an inserted `fold` and `unfold` (items 6 and 9) are Commit 2's")
             if d is not None and d.kind == "method" and fm.group("a") == "null" and fm.group("kw") == "unfold":
                 add(lineno, "`unfold` of a null constant is not built (record 0070: M8); only a `fold` takes `null`")
             elif d is not None and d.kind == "method" and (fm.group("pred") not in declared or (fm.group("a") not in names(d)[1] and not (fm.group("a") == "null" and fm.group("kw") == "fold"))):
@@ -5599,13 +5937,38 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 live = f"acc(lvloc(block_of({x})).lv, write)"
                 key = norm_viper(f"({x} != null) ==> {live}" if shapes[pred].nullable else live)
                 want[key] = want.get(key, 0) + 1
+            # record 0071 item 4: a unit over a loaded leaf `loc(member(F, k), 0).v_ptr_struct_T` is a SEGMENT of a clause: the conjuncts of the block site of `F` (from its `F != null` on), then the unit's two,
+            # `acc(P(L), write)` and its guarded liveness permission (the encoder writes them in ONE clause, with the user's own conjuncts around: those hold no permission); a clause may hold several segments, which
+            # cannot overlap: a site's prefix that holds an `acc` that is no cell of its own block (an earlier unit) is refused by `_is_block_site_of`
+            segments: dict[int, list[tuple[int, int, str]]] = {}  # clause line -> (first conjunct, last conjunct, the unit's liveness key)
+            for pred, x in sorted(insts):
+                if pred_arg_root(pred, x) == x:
+                    continue
+                root_x = _LINK1_RE.match(x).group("root")
+                live_x = norm_viper(f"({x} != null) ==> acc(lvloc(block_of({x})).lv, write)")
+                unit_at = next(((line, ls) for line, _t, ls in parsed if ls is not None and f"acc({pred}({x}), write)" in ls), None)
+                at_i = unit_at[1].index(f"acc({pred}({x}), write)") if unit_at is not None else -1
+                start = max((n for n in range(at_i) if norm_viper(unit_at[1][n]) == norm_viper(f"{root_x} != null")), default=-1) if unit_at is not None else -1
+                if (unit_at is None or at_i + 1 >= len(unit_at[1]) or norm_viper(unit_at[1][at_i + 1]) != live_x or start < 0
+                        or not _is_block_site_of(unit_at[1][start:at_i], root_x, x)):
+                    add(unit_at[0] if unit_at is not None else d.line,
+                        f"the unit `{pred}({_clip_text(x)})` over a loaded leaf is `acc(P(L), write)` and its guarded liveness permission right after the conjuncts of the block site of its root `{root_x}` "
+                        "(`F != null` first, then the token, the liveness cell and the cells of `F`'s members, among them the leaf's own cell, and nothing else), in one clause; the user's own "
+                        "conjuncts stand around the segments and hold no permission (record 0071 item 4)")
+                else:
+                    segments.setdefault(unit_at[0], []).append((start, at_i + 1, live_x))
             have: dict[str, list[int]] = {}
             for line, text, ls in parsed:
+                for _a, _b, key_seg in segments.get(line, []):
+                    have.setdefault(key_seg, []).append(line)
                 if ls is None:
                     if re.search(r"(?<![\w$'.])acc(?![\w$'])|\.lv(?![\w$'])", text):
                         add(line, f"a `{kw}` of a method that holds an instance mixes `&&` with an operator that binds weaker around an `acc` or a liveness permission (record 0070 item 3)")
                     continue
-                for c in ls:
+                inside = {n for a, b, _k in segments.get(line, []) for n in range(a, b + 1)}
+                for n_c, c in enumerate(ls):
+                    if n_c in inside:
+                        continue
                     nc = norm_viper(c)
                     if re.search(r"\.lv(?![\w$'])", c):
                         if nc not in want:
@@ -5626,7 +5989,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
     for dd in decls:
         if dd.kind == "method" and dd.has_body and not dd.name.endswith("__wf"):
             for pred, x in sorted(ensures_instances.get(dd.name, set())):
-                if shapes[pred].nullable:
+                if shapes[pred].nullable and not is_list_pred(pred):
                     expected_le[(dd.line, pred, x)] = 0
     for lineno in le_rows:
         if lineno in judged_loop_rows:
@@ -5635,8 +5998,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
         assert lm2 is not None
         pred, a, d = lm2.group("pred"), lm2.group("a"), owner[lineno]
         key = (d.line, pred, a)
-        if pred not in declared or not shapes[pred].nullable:
-            add(lineno, f"`assert perm({pred}({a})) <= write` is the leak row of a nullable predicate of this file (record 0070 item 7)")
+        if pred not in declared or not shapes[pred].nullable or is_list_pred(pred):
+            add(lineno, f"`assert perm({pred}({a})) <= write` is the leak row of a nullable predicate of a user's: a list predicate holds no unit beyond one, and a null instance holds nothing (record 0070 item 7, record 0071 item 12)")
         elif a not in names(d)[0] or key not in expected_le:
             add(lineno, f"`assert perm({pred}({a})) <= write`: `{a}` is no formal or result of the method that its `ensures` holds an instance of `{pred}` over (record 0070 item 7)")
         else:
@@ -5661,17 +6024,35 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
         if rm.group("pred") not in declared:
             add(lineno, f"the leak row through `{rm.group('pred')}`, which is no predicate of this file (record 0069 item 12)")
             continue
-        if ex == "false":
+        tail, why_ex = exemption_tail(rm.group("pred"), ex)
+        if why_ex is not None:
+            add(lineno, why_ex)
             continue
-        xs = set(re.findall(rf"x == ({_IDENT})", ex))
+        pred_r = rm.group("pred")
         d = owner[lineno]
-        if not xs <= names(d)[0]:
-            add(lineno, f"the leak row through `{rm.group('pred')}` names {', '.join(sorted(xs - names(d)[0])) or rm.group('pred')}, which is no declared predicate or no formal or result of the method (an exemption names what the method hands back, never `x`)")
+        inst_r = {x for p_, x in ensures_instances.get(d.name, set()) if p_ == pred_r}
+        if is_list_pred(pred_r):
+            # record 0071 item 12 (audit AL N1): the row exempts exactly what the `ensures` hands back: each bare-name instance, and each loaded-leaf instance by its snapshot
+            snaps = list_snapshots(src, d)
+            by_leaf = {leaf: e for e, (_l, leaf) in snaps.items()}
+            links = {x for x in inst_r if pred_arg_root(pred_r, x) != x}
+            if links - set(by_leaf):
+                add(lineno, f"the `ensures` of this method hands back the list over {_clip_text(sorted(links - set(by_leaf))[0])}, which has no leaf snapshot in the return tails: the leak row exempts it by its snapshot (record 0071 item 12)")
+                continue
+            want = {x for x in inst_r if pred_arg_root(pred_r, x) == x} | {by_leaf[x] for x in links}
+        else:
+            if tail == "false":
+                continue
+            snaps = {}
+            want = {x for x in inst_r if pred_arg_root(pred_r, x) == x}
+        xs = set() if tail == "false" else set(re.findall(rf"x == ({_IDENT})", tail))
+        terms_ex = [] if tail == "false" else re.findall(rf"x == ({_IDENT})", tail)
+        if len(terms_ex) != len(xs) or not xs <= names(d)[0] | set(snaps):
+            add(lineno, f"the leak row through `{pred_r}` names {', '.join(sorted(xs - names(d)[0])) or pred_r}, which is no declared predicate or no formal or result of the method (an exemption names what the method hands back, never `x`)")
             continue
-        want = {x for pred, x in ensures_instances.get(d.name, set()) if pred == rm.group("pred")}
         if xs != want:
-            add(lineno, f"the exemption of a leak row through `{rm.group('pred')}` is `false` or `x == a` over exactly the `ensures` instances of that predicate "
-                        f"({', '.join(sorted(want)) or 'none'}), not {', '.join(sorted(xs))} (record 0069 item 12)")
+            add(lineno, f"the exemption of a leak row through `{pred_r}` is `false` or `x == a` over exactly the `ensures` instances of that predicate "
+                        f"({', '.join(sorted(want)) or 'none'}), not {', '.join(sorted(xs)) or 'none'} (record 0069 item 12)")
 
     for lineno, code in enumerate(src.code, start=1):
         if PRED_WORD_RE.search(code) and lineno not in classified:
@@ -5813,7 +6194,7 @@ def lint_leak_row_presence(src: Source, decls: list[Decl], entries: list[MapEntr
             if len(rows) != 1:
                 add(rows[1] if len(rows) > 1 else where, f"`method {d.name}` has {len(rows)} leak rows `assert forperm x: Ref [{pred}(x)] :: ...` after its `label l_end` (exactly one per declared predicate: "
                     "a missing row leaks silently, record 0067 item 16)")
-        want_le = {(pred, a) for pred, a in contract_instance_pointers(src, d, ("ensures",)) if pred in shapes and shapes[pred].nullable}
+        want_le = {(pred, a) for pred, a in contract_instance_pointers(src, d, ("ensures",)) if pred in shapes and shapes[pred].nullable and not is_list_pred(pred)}
         for key in sorted(want_le | set(le_rows)):
             rows = le_rows.get(key, [])
             if key in want_le and len(rows) != 1:
@@ -5915,8 +6296,8 @@ def lint_loop_row_presence(src: Source, decls: list[Decl], entries: list[MapEntr
                 rows = preds.get(pred, [])
                 if len(rows) != 1:
                     add(rows[1] if len(rows) > 1 else lp.close, f"{why}: its back edge holds {len(rows)} rows `assert forperm x: Ref [{pred}(x)] :: ...` in the loop's own block (exactly one per declared predicate: record 0067 item 16, audit DL)")
-                elif PRED_FORPERM_ROW_RE.match(src.code[rows[0] - 1]).group("ex") != "false":
-                    add(rows[0], f"{why}: an ordinary loop's row through `{pred}` has the exemption `false` (nothing in it carries an instance: record 0070 item 11)")
+                elif exemption_tail(pred, PRED_FORPERM_ROW_RE.match(src.code[rows[0] - 1]).group("ex")) != ("false", None):
+                    add(rows[0], f"{why}: an ordinary loop's row through `{pred}` has the exemption `false` (`(x == null) || false` for a list predicate): nothing in it carries an instance (record 0070 item 11, record 0071 item 12)")
             for n in others:
                 add(n, f"{why}: an ordinary loop's back edge holds no `assert perm(P(a)) <= write` row (only a predicate loop's nullable unit has one: record 0070 item 7)")
             for n in own:
@@ -5973,8 +6354,8 @@ def unit_instances(rest: str, shapes: dict[str, PredShape]) -> list[tuple[str, s
         am = PRED_ACC_RE.match(c)
         if am is not None:
             insts.append((am.group("pred"), am.group("x")))
-    if not insts or any(p not in shapes for p, _x in insts):
-        return None
+    if not insts or any(p not in shapes or pred_arg_root(p, _x) != _x for p, _x in insts):
+        return None  # (a loop's unit is over a variable: a loaded leaf is a contract's, record 0071 item 4)
     want: list[str] = []
     for pred, x in insts:
         live = f"acc(lvloc(block_of({x})).lv, write)"
@@ -6004,7 +6385,7 @@ def loop_decreases_lines(src: Source, d: Decl, loop: ViperLoop) -> list[int]:
 
 
 def loop_has_fold(src: Source, loop: ViperLoop) -> bool:
-    return any(PRED_FOLD_RE.match(src.code[n - 1]) is not None for n in range(loop.open + 1, loop.close))
+    return any(PRED_FOLD_RE.match(src.code[n - 1]) is not None or LIST_FOLD_LINK_RE.match(src.code[n - 1]) is not None for n in range(loop.open + 1, loop.close))
 
 
 def predicate_unit_lines(src: Source, decls: list[Decl], shapes: dict[str, PredShape]) -> set[int]:
@@ -6266,6 +6647,10 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
                 n = prs[0]
                 ex = PRED_FORPERM_ROW_RE.match(src.code[n - 1]).group("ex")
                 want = {x for p, x, _l in units if p == pred}
+                ex, why_ex = exemption_tail(pred, ex)
+                if why_ex is not None:
+                    add(n, why_ex)
+                    ex = "false"
                 if ex != "false":
                     terms = re.findall(rf"x == ({_IDENT})", ex)
                     if set(terms) != want or len(terms) != len(want):
@@ -6274,7 +6659,7 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
                 if entries is not None and not any(e.message.startswith(LOOP_PRED_LEAK_ROW_MESSAGE) for e in by_line.get(n, [])):
                     add(n, "the predicate row of a loop's back edge says `an iteration of this loop may end while it still holds a ...` (record 0070 item 11)")
                 les = [(l, PRED_PERM_LE_ROW_RE.match(src.code[l - 1]).group("a")) for l, k in rows if k == "le" and PRED_PERM_LE_ROW_RE.match(src.code[l - 1]).group("pred") == pred]
-                need = sorted(want) if shapes[pred].nullable else []
+                need = sorted(want) if shapes[pred].nullable and not is_list_pred(pred) else []
                 got = sorted(a for _l, a in les)
                 if got != need:
                     add(les[0][0] if les else n, f"the back edge of this predicate loop has the rows `assert perm({pred}(a)) <= write` for {', '.join(got) or 'no pointer'}: one for each instance of the nullable "
@@ -6539,6 +6924,8 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
                     pred, x = im.group("pred"), im.group("x")
                     if pred not in predicates:
                         add(line, f"{what}: `{pred}` is no predicate declared in this file")
+                    elif is_list_pred(pred):
+                        add(line, f"{what}: `{pred}` is a list predicate: a getter over a list is not built (record 0071: M8)")
                     elif params.get(x) != "Ref":
                         add(line, f"{what}: the instance `{pred}({x})` is of `{x}`, which is no `Ref` formal of the function (an instance is of a parameter, never of a name the line binds)")
                     elif x in [i[1] for i in instances]:
@@ -15354,6 +15741,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     entries_for_predicates = parse_map(map_text, "")[0] if map_text is not None else None
     predicate_lines = lint_predicates(src, decls, entries_for_predicates, add)
     lint_predicate_loops(src, decls, entries_for_predicates, add)
+    lint_list_snapshots(src, decls, add)
     forperm_lines = lint_heap_token(src, decls, add, loop_rows, predicate_lines)
     lint_leak_row_placement(src, decls, add, loop_rows, entries_for_predicates)
     lint_leak_row_presence(src, decls, entries_for_predicates, add)

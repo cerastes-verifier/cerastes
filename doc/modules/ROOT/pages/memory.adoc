@@ -2386,7 +2386,12 @@ after every `owns` that covers the member (`cerastes_owns(*b)`, an `owns` of an
 enclosing member, of the member itself, or of a structure global), after an
 `owning` parameter's and result's block, and after `cerastes_owns_block(b)`. A
 member whose pointee is itself a structure with owning members adds their blocks
-too, to any depth, as long as no structure owns itself:
+too, to any depth. A _list node_, a structure whose one owning member points to
+the structure itself (`+struct node { struct node *next CERASTES_OWNING; int
+value; }+`), adds instead the whole list that member owns, as one piece, empty or
+not; only an unguarded `cerastes_owns_block` of a parameter or of the result may
+cover such a member, and any other owning cycle is rejected. A structure that owns
+its buffer:
 
 [source,c]
 ----
@@ -2844,9 +2849,12 @@ These are rejected with a diagnostic, never approximated
 * `owns`, `reads` and `live` in a `do … while (0)` invariant or a measure, and of
   a global itself in an invariant (`cerastes_owns(g)`: the loop holds it
   already);
-* a structure that owns itself through its owning members (`struct node { struct
-  node *next CERASTES_OWNING; }`, or two structures that own each other: a list,
-  planned with recursive owning fields, M4.5f4; a list over a predicate works now, <<predicates>>), an owning member that is not a pointer to an object, and a function without a
+* a structure that owns itself in another way than a list node: a node with two
+  owning members of its own type (a tree), a node with another owning member (an
+  owned payload), two structures that own each other (planned, M4.5f5; a list
+  over a predicate of your own works too, <<predicates>>); a named
+  object of a structure that holds a list, and a list covered by anything but an
+  unguarded `cerastes_owns_block` of a parameter or the result; an owning member that is not a pointer to an object, and a function without a
   body in the file that hands over a new structure whose owning members hold
   blocks, other than a pointer with `cerastes_owns(*r)` whose structure owns one
   block (<<owning-fields>>);

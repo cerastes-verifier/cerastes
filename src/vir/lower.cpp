@@ -4114,7 +4114,10 @@ private:
 
     // ---- owning automatic locals (decision 0052 item 3) ----
 
-    // Record 0071 item 3 (step A1): whether `st` is a list node (its owning member points to itself) or has an owning leaf that points to one.  A named object of such a structure, and an owning
+    // Record 0071 item 3 (step A1): whether `st` is a list node (its owning member points to itself) or has an owning leaf that points to one (ONE level through owning leaves, and no by-value member:
+    // the reader's own definition, encode.cpp `holds_list`, is recursive through them, and `vir::type_holds_list` follows by-value members too).  That is enough here: this is the lowering's backstop for
+    // what `check_program` let through, which is itself the backstop for what the reader let through, and the reader refuses a deeper holder, a by-value one included, so none reaches a guard that
+    // looks one level (audit A, N3).  A named object of such a structure, and an owning
     // pointer to one, are M8: the reader refuses them, so no owner ghost, loop owner or exemption of `main` ever names one; these guards are the backstop (an internal error, never a verdict).
     bool holds_list(const StructType& st)
     {
@@ -5518,6 +5521,25 @@ private:
     }
     // The value rule of a store into an owning field (decision 0055 item 4): a pointer that is not null is the start of a block the function holds whole,
     // before the write (`permission`); a null pointer constant needs no row, and the row reads no old value.  Returns the temp that holds the value.
+    // Record 0071 item 7: the list predicate over the list node an owning field of pointer type `ptr_type` points to, or null
+    const Function* list_predicate_of(const Type& ptr_type) const
+    {
+        if (!ptr_type.is_ptr() || ptr_type.pointee == nullptr || !ptr_type.pointee->is_struct() ||
+            ptr_type.pointee->struct_type == nullptr || self_owning_member(*ptr_type.pointee->struct_type) == nullptr)
+        {
+            return nullptr;
+        }
+        for (const Function& f : prog_.functions())
+        {
+            if (is_list_predicate(f) && f.params.size() == 1U && f.params[0U].type.is_ptr() &&
+                f.params[0U].type.pointee != nullptr && f.params[0U].type.pointee->is_struct() &&
+                f.params[0U].type.pointee->struct_type == ptr_type.pointee->struct_type)
+            {
+                return &f;
+            }
+        }
+        return nullptr;
+    }
     E leaf_value_rule(const std::string& place, const Type& ptr_type, const SrcLoc& loc, const E& value,
                       std::vector<low::LStmt>& out)
     {
@@ -5531,6 +5553,24 @@ private:
             const std::string t {new_temp(low::LType::Ref)};
             assign(out, t, value);
             nv = low::var(t);
+        }
+        if (const Function* lp {list_predicate_of(ptr_type)}; lp != nullptr)
+        {
+            // record 0071 item 7: a list leaf takes the start of a block this function holds, or a list it holds: the second disjunct is the list instance's
+            emit_ending_assert(
+                out,
+                low::implies(
+                    low::bin(low::BinOp::Ne, nv, low::null_()),
+                    low::bin(low::BinOp::Or,
+                             low::and_(low::bin(low::BinOp::Eq, low::dom("offset_of", {nv}), low::int_lit("0")),
+                                       low::bin(low::BinOp::Eq, low::perm_of(tok_slot(nv), "tok"), low::write_perm())),
+                             low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(*lp), nv), low::write_perm()))),
+                meta(
+                    "permission", loc,
+                    "owning field `" + place +
+                        "` receives a pointer that is neither the start of a block the function holds nor a list it holds"));
+            owner_one_object_row(pointee_of(ptr_type), nv, loc, "owning field `" + place + "`", out);
+            return nv;
         }
         emit_ending_assert(
             out,
@@ -9573,6 +9613,11 @@ private:
     // The spelling of an instance for a message: `cell(c)`
     static std::string instance_text(const Expr& i, const std::string& arg_text)
     {
+        if (is_list_predicate(*i.callee))
+        {
+            // record 0071 item 2: messages never show a list predicate's name
+            return "the list `" + (arg_text.empty() ? std::string("a pointer") : arg_text) + "` owns";
+        }
         return i.callee->c_name + "(" + (arg_text.empty() ? std::string("a pointer") : arg_text) + ")";
     }
 
@@ -9802,7 +9847,10 @@ private:
         const std::string inst {unf_inst_ != nullptr && unf_inst_->a != nullptr
                                     ? instance_text(*unf_inst_, unf_inst_->a->c_text)
                                     : std::string("the instance")};
-        return "reads " + quoted(what.c_text, "a member") + " under `" + inst + "`, which holds no object when " +
+        const bool phrase {unf_inst_ != nullptr && unf_inst_->callee != nullptr &&
+                           is_list_predicate(*unf_inst_->callee)};
+        return "reads " + quoted(what.c_text, "a member") + " under " + (phrase ? inst : "`" + inst + "`") +
+               ", which holds no object when " +
                quoted(unf_inst_ != nullptr && unf_inst_->a != nullptr ? unf_inst_->a->c_text : std::string(),
                       "the pointer") +
                " is null";
@@ -9834,11 +9882,58 @@ private:
 
     // The rows of the instances of one clause list at a call (`ptr` the argument values) or at a return, item 4, in clause order: the instance is held, the pointer is not null, the
     // whole liveness cell is held; then `a != b` per pair.  `row(cond, message)` writes one `permission` row.
+    // Record 0071 item 4 (step A3): the value of an instance's argument in `env`: a parameter's or the result's, or, for a list instance over a loaded owning leaf `root->m`, the leaf's value cell
+    // of the root's object (read in the state of the rows); null when the argument is not a single value
+    E instance_arg_value(const Expr& inst, const Env& env)
+    {
+        const auto root_value = [&](const Expr& r) -> E
+        {
+            if (r.kind == Expr::Kind::Result)
+            {
+                return env.result;
+            }
+            if (r.kind == Expr::Kind::Formal && r.index >= 0 && static_cast<size_t>(r.index) < env.formals.size())
+            {
+                return env.formals[static_cast<size_t>(r.index)];
+            }
+            return nullptr;
+        };
+        if (inst.a == nullptr)
+        {
+            return nullptr;
+        }
+        if (const Expr* root {list_leaf_root(inst)}; root != nullptr)
+        {
+            const E base {root_value(*root)};
+            return base == nullptr ? E {} : cell_value(chain_ref(base, {inst.a->a->index}), inst.a->type);
+        }
+        return root_value(*inst.a);
+    }
+    // The spelling of a list instance's argument: the instance's own `c_text` (the reader spells it as the user did), else `root->member`
+    static std::string instance_arg_text(const Expr& inst, const std::string& root_text)
+    {
+        if (!inst.a->c_text.empty())
+        {
+            return inst.a->c_text;
+        }
+        if (const Expr* root {list_leaf_root(inst)}; root != nullptr)
+        {
+            const std::string& m {root->type.pointee->struct_type->members[static_cast<size_t>(inst.a->a->index)].name};
+            return (root_text.empty() ? std::string("a pointer") : root_text) + "->" + m;
+        }
+        return root_text;
+    }
     struct InstRow
     {
         const Function* pred;
         E ptr;
         std::string text;
+        std::string arg {}; // record 0071: the spelling of the argument (`s->head`), for the rows of a list instance
+        // the text as a message quotes it: a user's instance `nodes(p)` in backticks; a list's own text ("the list `s->head` owns") is a phrase with its quoted spelling inside, so it stands unquoted
+        std::string quoted() const
+        {
+            return pred != nullptr && is_list_predicate(*pred) ? text : "`" + text + "`";
+        }
     };
     // Where the rows stand: at a call, at a return, before a loop (its invariant's instances must be held when it begins) or at its back edge (record 0070 item 10)
     enum class InstMode
@@ -9848,6 +9943,82 @@ private:
         LoopEntry,
         LoopEdge
     };
+    // The cell of the link `p->m` of the predicate `pred`'s body: its value, and the permission to it (record 0071 item 8's null fold reads both)
+    bool link_cell(const Function& pred, const E& p, E& value, E& perm_to)
+    {
+        const Type pt {predicate_block_pointer(pred)};
+        for (const Cell& c : block_cells(p, pt, "p"))
+        {
+            if (c.path.size() == 1U && c.path[0U] == pred.pbody.nested.member)
+            {
+                value = cell_value(c.recv, c.type);
+                perm_to = value_perm(c.recv, c.type);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Record 0071 item 8 (step A3): the FOLD ON DEMAND of a list instance at a hand-over (a call, a return): `if (perm(P(a)) < write) { <the rows of 0070 item 6's fold>; fold acc(P(a), write) }`.  The
+    // rows speak of the hand-over; the nested row is a plain held row (one node deep).  Question 563: when `a`'s owning member is held and holds NULL, the fold of the null instance comes first
+    // (`fold acc(P(null), write)`, which has no row and holds nothing), so that a node whose `next` was stored NULL can be handed over.  `who` completes "... without owning the whole allocation".
+    std::vector<low::LStmt> fold_on_demand(const InstRow& i, const SrcLoc& at, const std::string& who_needs,
+                                           const std::string& who, bool at_return)
+    {
+        const Function& pred {*i.pred};
+        const E& a {i.ptr};
+        std::vector<low::LStmt> rows;
+        const E guard {low::bin(low::BinOp::Ne, a, low::null_())};
+        const auto row = [&](const char* category, E cond, const std::string& message)
+        {
+            emit_assert(rows, low::implies(guard, std::move(cond)), meta(category, at, message));
+        };
+        block_rows(a, predicate_block_pointer(pred), i.arg, BlockMode::Plain, false, row, who_needs, at_return,
+                   Allocator::Platform, std::string(), nullptr, false, true, true);
+        E link;
+        E link_perm;
+        if (!link_cell(pred, a, link, link_perm))
+        {
+            internal_error(at, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
+            return rows;
+        }
+        const std::string link_text {i.arg + "->" + pred.pbody.nested.member_name};
+        const std::string nested {"the list `" + link_text + "` owns"};
+        {
+            // question 563: the fold of the null instance, in the one case the nested row would otherwise fail for a reason that is no fault of the user's.  It has no `perm(P(null)) < write` conjunct
+            // (audit A, the `both(s, n)` diagnosis): with one, a null unit made earlier at the same call (the fold of an empty list `s->head`) made this fold skip its own, and the fold of the node then
+            // consumed the first one, so the held row of the empty list failed, by the order of the sites.  Each fold makes its own null unit; Viper allows more than `write` of `P(null)`, which holds nothing
+            const E g {low::and_(low::and_(guard, low::bin(low::BinOp::Gt, link_perm, low::no_perm())),
+                                 low::bin(low::BinOp::Eq, link, low::null_()))};
+            low::LStmt nf;
+            nf.kind = low::LStmt::Kind::Fold;
+            nf.expr = low::pred_acc(method_name(pred), low::null_(), low::write_perm());
+            nf.check.viper_id = "fold.failed";
+            nf.check.meta =
+                meta("internal", at,
+                     "internal check: Viper's own fold of the empty list that ends the list `" + i.arg + "` owns");
+            std::vector<low::LStmt> one;
+            one.push_back(std::move(nf));
+            std::vector<low::LStmt> guarded {guarded_stmts(g, std::move(one))};
+            rows.insert(rows.end(), std::make_move_iterator(guarded.begin()), std::make_move_iterator(guarded.end()));
+        }
+        row("permission", low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(pred), link), low::write_perm()),
+            who + " without holding " + nested +
+                ": cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond");
+        const E nn {low::bin(low::BinOp::Ne, link, low::null_())};
+        row("permission", low::implies(nn, low::bin(low::BinOp::Eq, live_perm(link), low::write_perm())),
+            who + ", but this function does not hold the whole liveness cell of the allocation " + nested +
+                " points to");
+        low::LStmt l;
+        l.kind = low::LStmt::Kind::Fold;
+        l.expr = low::pred_acc(method_name(pred), a, low::write_perm());
+        l.check.viper_id = "fold.failed";
+        l.check.meta = meta("internal", at, "internal check: Viper's own fold of " + i.quoted());
+        rows.push_back(std::move(l));
+        return guarded_stmts(low::bin(low::BinOp::Lt, low::perm_of_pred(method_name(pred), a), low::write_perm()),
+                             std::move(rows));
+    }
+
     void instance_rows(const std::vector<InstRow>& is, InstMode mode, const std::string& callee_name,
                        const std::function<void(const E&, const std::string&)>& row)
     {
@@ -9857,9 +10028,9 @@ private:
         const std::string when {mode == InstMode::LoopEntry ? " when the loop begins" : " when an iteration ends"};
         for (const InstRow& i : is)
         {
-            const std::string who {at_loop     ? "this loop's invariant needs `" + i.text + "`"
-                                   : at_return ? "promises `" + i.text + "` on return"
-                                               : "calls `" + callee_name + "`, which needs `" + i.text + "`"};
+            const std::string who {at_loop     ? "this loop's invariant needs " + i.quoted()
+                                   : at_return ? "promises " + i.quoted() + " on return"
+                                               : "calls `" + callee_name + "`, which needs " + i.quoted()};
             row(low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(*i.pred), i.ptr), low::write_perm()),
                 at_loop     ? who + ", which the function does not hold" + when
                 : at_return ? who + ", but this function does not hold it"
@@ -9880,12 +10051,40 @@ private:
             for (size_t j {i + 1U}; j < is.size(); ++j)
             {
                 row(low::bin(low::BinOp::Ne, is[i].ptr, is[j].ptr),
-                    at_loop     ? "this loop's invariant needs `" + is[i].text + "` and `" + is[j].text +
-                                      "`, but they may be for the same object" + when
-                    : at_return ? "promises `" + is[i].text + "` and `" + is[j].text +
-                                      "` on return, but they may be for the same object"
-                                : "passes the same pointer for `" + is[i].text + "` and `" + is[j].text + "` to `" +
+                    at_loop     ? "this loop's invariant needs " + is[i].quoted() + " and " + is[j].quoted() +
+                                      ", but they may be for the same object" + when
+                    : at_return ? "promises " + is[i].quoted() + " and " + is[j].quoted() +
+                                      " on return, but they may be for the same object"
+                                : "passes the same pointer for " + is[i].quoted() + " and " + is[j].quoted() + " to `" +
                                       callee_name + "`, which needs both, but they may be the same object");
+            }
+        }
+    }
+
+    // Record 0071 item 4: a SEPARATION row per list instance against every block site of its clause list, `a != null ==> block_of(a) != block_of(q)`, so that Silicon's own check never fails first: the
+    // blocks differ.  These rows stand BEFORE the fold on demand of any list instance of the clause list (audit A, should-fix 1): a node handed over twice (the list of `s` and a block site of the same
+    // clause list) is covered by one fold, which consumes the block the site covers, and the next instance's guard or held row would read a cell of that block, a tool failure instead of the user's
+    // error.  They read only the leaf (a list instance over a loaded leaf: the cell the site's rows secured) and the sites' pointers, so no fold is needed before them.  The first argument of `row` is the index of the instance.
+    void separation_rows(const std::vector<InstRow>& is, bool at_return, const std::string& callee_name,
+                         const std::vector<E>& block_sites,
+                         const std::function<void(size_t, const E&, const std::string&)>& row)
+    {
+        for (size_t k {0U}; k < is.size(); ++k)
+        {
+            const InstRow& i {is[k]};
+            if (!is_list_predicate(*i.pred))
+            {
+                continue;
+            }
+            for (const E& q : block_sites)
+            {
+                row(k,
+                    low::implies(low::bin(low::BinOp::Ne, i.ptr, low::null_()),
+                                 low::bin(low::BinOp::Ne, block_of(i.ptr), block_of(q))),
+                    at_return ? "promises " + i.quoted() +
+                                    " on return, but it may share a block with a block site of the `ensures`"
+                              : "calls `" + callee_name + "` with " + i.quoted() +
+                                    ", but it may share a block with a block site of its `requires`");
             }
         }
     }
@@ -9901,15 +10100,17 @@ private:
             {
                 continue;
             }
-            if (site.instance->a->kind != Expr::Kind::Formal)
+            const Expr* root {list_leaf_root(*site.instance)};
+            const Expr& arg_node {root != nullptr ? *root : *site.instance->a};
+            if (arg_node.kind != Expr::Kind::Formal)
             {
-                // record 0071 item 4 (trap 2, step A1): an instance over a loaded pointer got no row here; step A3 builds them
+                // record 0071 item 4 (trap 2): an instance over anything but a parameter or a list leaf of one got no row here
                 internal_error(
                     e.loc,
-                    "an instance over a pointer that is no parameter at a call is built in step A3 (record 0071 item 4)");
+                    "an instance over a pointer that is neither a parameter nor a list instance's loaded owning leaf at a call (record 0071 item 4)");
                 return;
             }
-            const size_t k {static_cast<size_t>(site.instance->a->index)};
+            const size_t k {static_cast<size_t>(arg_node.index)};
             if (k >= cenv.formals.size() || cenv.formals[k] == nullptr || k >= e.args.size())
             {
                 internal_error(e.loc,
@@ -9927,7 +10128,21 @@ private:
                 }
                 arg_text = x != nullptr && x->kind == Expr::Kind::Null ? "NULL" : "the argument";
             }
-            is.push_back(InstRow {site.instance->callee, cenv.formals[k], instance_text(*site.instance, arg_text)});
+            if (root != nullptr)
+            {
+                const std::string leaf_text {instance_arg_text(*site.instance, arg_text)};
+                const E ptr {instance_arg_value(*site.instance, cenv)};
+                if (ptr == nullptr)
+                {
+                    internal_error(e.loc,
+                                   "the list leaf of an instance at a call is not a single value (record 0071 item 4)");
+                    return;
+                }
+                is.push_back(InstRow {site.instance->callee, ptr, instance_text(*site.instance, leaf_text), leaf_text});
+                continue;
+            }
+            is.push_back(
+                InstRow {site.instance->callee, cenv.formals[k], instance_text(*site.instance, arg_text), arg_text});
         }
         if (is.empty())
         {
@@ -9937,6 +10152,39 @@ private:
         for (const LV& a : args)
         {
             adep = join(adep, a.dep);
+        }
+        // the pointers of the block sites of the callee's `requires` (item 4's separation rows)
+        std::vector<E> sites;
+        {
+            const FnBlocks& fb {blocks_of(callee)};
+            for (int q {0}; q < fb.nreq; ++q)
+            {
+                const AtomSite& b {fb.sites[static_cast<size_t>(q)]};
+                if (b.via.empty())
+                {
+                    sites.push_back(block_ptr(b, cenv));
+                }
+            }
+        }
+        // record 0071 item 4: the separation rows come first, before any fold on demand (audit A, should-fix 1: a node handed over twice must be the user's error, not a failure inside the fold)
+        separation_rows(is, false, callee.c_name, sites,
+                        [&](size_t, const E& cond, const std::string& message)
+                        {
+                            obl(full, nullptr, adep, cond, {}, meta("permission", e.loc, message), &pre.ex);
+                        });
+        // record 0071 item 8: the fold on demand of each list instance stands before the held row, as a statement of the call's place (the call stands alone, so no row can change the state)
+        for (const InstRow& i : is)
+        {
+            if (is_list_predicate(*i.pred))
+            {
+                obl(full, nullptr, adep, low::bool_lit(true), {},
+                    meta("permission", e.loc, "folds the list `" + i.arg + "` owns on demand"), &pre.ex);
+                full.obls.back().stmts =
+                    fold_on_demand(i, e.loc,
+                                   "calls `" + callee.c_name + "`, which needs the list `" + i.arg +
+                                       "` owns, and folding one node back needs this function",
+                                   "calls `" + callee.c_name + "`", false);
+            }
         }
         instance_rows(is, InstMode::Call, callee.c_name,
                       [&](const E& cond, const std::string& message)
@@ -9951,36 +10199,71 @@ private:
         const Function& f {*fn_.f};
         std::vector<InstRow> is;
         std::vector<int> clauses;
+        std::vector<const Expr*> nodes;
         for (const InstanceSite& site : contract_instances(f))
         {
             if (!site.in_ensures || site.instance->a == nullptr)
             {
                 continue;
             }
-            E ptr;
-            if (site.instance->a->kind == Expr::Kind::Result)
-            {
-                ptr = env.result;
-            }
-            else if (site.instance->a->kind == Expr::Kind::Formal &&
-                     static_cast<size_t>(site.instance->a->index) < env.formals.size())
-            {
-                ptr = env.formals[static_cast<size_t>(site.instance->a->index)];
-            }
+            const E ptr {instance_arg_value(*site.instance, env)};
             if (ptr == nullptr)
             {
                 internal_error(at,
                                "the argument of an instance at a return is not a single value (record 0069 item 4)");
                 return;
             }
-            is.push_back(InstRow {site.instance->callee, ptr, instance_text(*site.instance, site.instance->a->c_text)});
+            const Expr* root {list_leaf_root(*site.instance)};
+            const std::string arg_text {root != nullptr ? instance_arg_text(*site.instance, root->c_text)
+                                                        : site.instance->a->c_text};
+            is.push_back(InstRow {site.instance->callee, ptr, instance_text(*site.instance, arg_text), arg_text});
             clauses.push_back(site.clause);
+            nodes.push_back(site.instance);
         }
         if (is.empty())
         {
             return;
         }
-        // the rows of one instance are two (a nullable predicate: held, liveness) or three; the note names the clause of the instance a row belongs to
+        // the pointers of the block sites of the `ensures` (item 4's separation rows)
+        std::vector<E> sites;
+        {
+            const FnBlocks& fb {blocks_of(f)};
+            for (size_t q {static_cast<size_t>(fb.nreq)}; q < fb.sites.size(); ++q)
+            {
+                if (fb.sites[q].via.empty())
+                {
+                    sites.push_back(block_ptr(fb.sites[q], env));
+                }
+            }
+        }
+        // the note of a row names the clause of the instance the row belongs to (pair rows: the last one)
+        const auto note_of = [&](low::Meta m, size_t k)
+        {
+            const Clause& cl {f.ensures_[static_cast<size_t>(clauses[k])]};
+            if (cl.loc.known())
+            {
+                m.has_note = true;
+                m.note_loc = cl.loc;
+                m.note_text = "this is the postcondition";
+            }
+            return m;
+        };
+        // record 0071 item 4: the separation rows come first, before any fold on demand (audit A, should-fix 1)
+        separation_rows(is, true, f.c_name, sites,
+                        [&](size_t k, const E& cond, const std::string& message)
+                        {
+                            emit_assert(out, cond, note_of(meta("permission", at, message), k));
+                        });
+        // record 0071 item 8: the fold on demand of each list instance, before the held rows
+        for (const InstRow& i : is)
+        {
+            if (is_list_predicate(*i.pred))
+            {
+                std::vector<low::LStmt> fold {fold_on_demand(i, at, "returns", "`" + f.c_name + "` returns", true)};
+                out.insert(out.end(), std::make_move_iterator(fold.begin()), std::make_move_iterator(fold.end()));
+            }
+        }
+        // the rows of one instance are two (a nullable predicate: held, liveness) or three
         std::vector<size_t> first_row;
         size_t rows_before {0U};
         for (const InstRow& i : is)
@@ -9992,24 +10275,39 @@ private:
         instance_rows(is, InstMode::Return, f.c_name,
                       [&](const E& cond, const std::string& message)
                       {
-                          low::Meta m {meta("permission", at, message)};
-                          // the note names the clause of the instance the row belongs to (pair rows: the last one)
                           size_t k {0U};
                           while (k + 1U < first_row.size() && first_row[k + 1U] <= row_no)
                           {
                               ++k;
                           }
                           ++row_no;
-                          const Clause& cl {f.ensures_[static_cast<size_t>(clauses[k])]};
-                          if (cl.loc.known())
-                          {
-                              m.has_note = true;
-                              m.note_loc = cl.loc;
-                              m.note_text = "this is the postcondition";
-                          }
-                          emit_assert(out, cond, std::move(m));
+                          emit_assert(out, cond, note_of(meta("permission", at, message), k));
                       });
+        // record 0071 item 12: the exemption of an `ensures` list instance over a loaded leaf is the leaf's value read here, where its site's rows have passed (a guarded read: a lost cell is no second
+        // error), kept in a snapshot for the leak row at the function's end
+        for (size_t k {0U}; k < is.size(); ++k)
+        {
+            if (list_leaf_root(*nodes[k]) == nullptr)
+            {
+                continue;
+            }
+            const Expr* root {list_leaf_root(*nodes[k])};
+            const E base {root->kind == Expr::Kind::Result ? env.result
+                                                           : env.formals[static_cast<size_t>(root->index)]};
+            const E cell {chain_ref(base, {nodes[k]->a->a->index})};
+            auto it {list_exm_.find(nodes[k])};
+            if (it == list_exm_.end())
+            {
+                it = list_exm_.emplace(nodes[k], "exm_L" + std::to_string(list_exm_.size()) + "__0").first;
+                fn_.snapshots.push_back(low::LVar {it->second, low::LType::Ref});
+            }
+            assign(out, it->second,
+                   low::ite(low::bin(low::BinOp::Gt, value_perm(cell, nodes[k]->a->type), low::no_perm()), is[k].ptr,
+                            low::null_()));
+        }
     }
+    std::map<const Expr*, std::string>
+        list_exm_; // the snapshot of each ensures list instance over a loaded leaf (record 0071 item 12)
 
     // ---- applications of getters at calls and returns (record 0069 item 8) ----
 
@@ -10075,9 +10373,9 @@ private:
         if (s.inserted)
         {
             // record 0071 item 6 (step A1): cerastes's own `unfold` has no row and a guard (S58 (d)); a written one's rows would be false claims about it
-            internal_error(
-                s.loc,
-                "an inserted `unfold` reached lowering before step A3 builds its guarded form (record 0071 item 6)");
+            internal_error(s.loc,
+                           std::string(s.kind == Stmt::Kind::Fold ? "an inserted `fold`" : "an inserted `unfold`") +
+                               " reached lowering before Part B builds its guarded form (record 0071 item 6)");
             return;
         }
         const Expr& inst {*s.expr};
@@ -10180,14 +10478,6 @@ private:
         const FnBlocks& fb {blocks_of(callee)};
         if (fb.nreq == 0)
         {
-            return;
-        }
-        if (holds_list_instance(callee))
-        {
-            // record 0071 item 4 (trap 7, step A1): `contract_atoms` skips instances, so no separation row would stand between a block site and a list instance
-            internal_error(
-                e.loc,
-                "a call of a function whose `requires` holds a list instance beside block sites reached lowering before step A3 builds item 4's separation rows (record 0071 item 4)");
             return;
         }
         Deps adep;
@@ -21526,8 +21816,53 @@ private:
             }
             if (pf.list_predicate)
             {
-                // record 0071 item 12 (trap 1, step A1): the user's rows (`<= write` for a nullable predicate) are not a list's; its row is `x == null || E`, built in step A3
-                internal_error(at, "the leak row of a list predicate (record 0071 item 12) is built in step A3");
+                // record 0071 item 12: the row of a list predicate is `forperm x [P(x)] :: x == null || E`, `E` the leaf's snapshot or the pointer of each `ensures` list instance, and no `<= write` row (a
+                // null instance holds nothing); a loop's back edge is Part C's
+                if (env == nullptr)
+                {
+                    internal_error(
+                        at,
+                        "the leak row of a list predicate at a loop's back edge (record 0071 item 12) is built in Part C");
+                    continue;
+                }
+                E exempt {low::bin(low::BinOp::Eq, low::var("x"), low::null_())};
+                for (const InstanceSite& site : contract_instances(f))
+                {
+                    if (!site.in_ensures || site.instance->callee != &pf || site.instance->a == nullptr)
+                    {
+                        continue;
+                    }
+                    E ptr;
+                    if (list_leaf_root(*site.instance) != nullptr)
+                    {
+                        const auto it {list_exm_.find(site.instance)};
+                        if (it == list_exm_.end())
+                        {
+                            internal_error(
+                                at,
+                                "the exemption of a list instance over a leaf was never read at a return (record 0071 item 12)");
+                            return;
+                        }
+                        ptr = low::var(it->second);
+                    }
+                    else
+                    {
+                        ptr = instance_arg_value(*site.instance, *env);
+                    }
+                    if (ptr == nullptr)
+                    {
+                        internal_error(
+                            at,
+                            "the argument of an instance at the end of a function is not a single value (record 0071 item 12)");
+                        return;
+                    }
+                    exempt = low::bin(low::BinOp::Or, exempt, low::bin(low::BinOp::Eq, low::var("x"), ptr));
+                }
+                emit_assert(out, low::for_perm_pred(method_name(pf), exempt),
+                            meta("leak", at,
+                                 "`" + f.c_name + "` may return while it still owns a list of `" +
+                                     predicate_block_pointer(pf).pointee->struct_type->c_name +
+                                     "`, which its `ensures` does not hand back"));
                 continue;
             }
             // record 0070 item 7 (trap 5): the rows below are written for every predicate of the program; a value clause has no row of its own here (it is checked at a `fold`)
@@ -21725,14 +22060,6 @@ private:
         const Function& f {*fn_.f};
         const FnBlocks& fb {blocks_of(f)};
         const FnAtoms& fa {atoms_of(f)};
-        if (!fb.sites.empty() && holds_list_instance(f))
-        {
-            // record 0071 item 4 (trap 7, step A1): see block_call_rows
-            internal_error(
-                at,
-                "a return of a function whose contract holds a list instance beside block sites reached lowering before step A3 builds item 4's separation rows (record 0071 item 4)");
-            return;
-        }
         struct R
         {
             const AtomSite* site;
@@ -24872,7 +25199,9 @@ private:
                 // record 0071 (trap 3, step A1): `loop_holders` keeps only a `Local` argument and drops the rest silently; an instance over a loaded pointer is built in step A3
                 internal_error(
                     s.loc,
-                    "an instance in a loop invariant over something that is no pointer variable is built in step A3 (record 0071 item 4)");
+                    "an instance in a loop invariant over something that is no pointer variable is built in Part C (record 0071 item 5)");
+                cur_loop_ = saved_loop;
+                return;
             }
         }
         if (stmt_holds_inserted_fold(s.body) || stmt_holds_inserted_fold(s.step))
@@ -24880,7 +25209,9 @@ private:
             // record 0071 item 6 (step A1): a loop that holds an inserted `unfold` is a predicate loop whose rows are built in step A3 and Part B
             internal_error(
                 s.loc,
-                "a loop that holds an inserted `unfold` reached lowering before its rows are built (record 0071 items 6 and 8)");
+                "a loop that holds an inserted `unfold` reached lowering before Part B and Part C build its rows (record 0071 items 6 and 8)");
+            cur_loop_ = saved_loop;
+            return;
         }
         std::vector<InstRow> unit_rows;
         std::vector<int> atom_params;
@@ -30496,6 +30827,7 @@ private:
             return;
         }
         fn_ = Fn {};
+        list_exm_.clear();
         fn_.f = &f;
         fn_.method = method_name(f);
         for (const auto& v : f.locals())
@@ -30738,6 +31070,12 @@ private:
             const Var& copy {*f.param_var(static_cast<int>(k))};
             if (copy.address_taken && copy.type.is_struct() && copy.type.struct_type != nullptr)
             {
+                if (holds_list(*copy.type.struct_type))
+                {
+                    // record 0071 item 3: a by-value struct parameter that holds a list is M8 (the reader refuses it); no owner ghost names a list leaf
+                    refuse_list_owner(copy.loc, "the by-value parameter '" + copy.name + "' that holds a list");
+                    continue;
+                }
                 for (const StructLeaf& l : checked_value_leaves(*copy.type.struct_type))
                 {
                     if (l.owning)
@@ -31067,7 +31405,7 @@ private:
                         // record 0071 (trap 3, step A1): the line is keyed by the parameter's index; an instance of a getter over anything else (a list's: M8) has no line
                         internal_error(
                             part->loc,
-                            "an instance of a getter over something that is no parameter (record 0071 item 3)");
+                            "a getter's instance over something that is no parameter has no line: M8 for a list (record 0071 item 3), a loaded pointer's rule is Part B's");
                         continue;
                     }
                     // record 0069 item 8: the permission to the instance, `wildcard` (the function only reads under it)
@@ -32160,6 +32498,7 @@ private:
     void pure_function(const Function& f)
     {
         fn_ = Fn {};
+        list_exm_.clear();
         fn_.f = &f;
         fn_.method = method_name(f);
         self_apps_.clear();
@@ -32677,6 +33016,7 @@ private:
     void wf_method(const Function& f)
     {
         fn_ = Fn {};
+        list_exm_.clear();
         fn_.f = &f;
         fn_.method = method_name(f);
         const FnAtoms& fa {atoms_of(f)};

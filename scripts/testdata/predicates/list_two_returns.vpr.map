@@ -1,0 +1,91 @@
+38	not.wellformed	internal	two_returns.c	13	6	internal check: well-formedness of the contract of `push_if`
+39	not.wellformed	internal	two_returns.c	13	6	internal check: well-formedness of the contract of `push_if`
+40	not.wellformed	internal	two_returns.c	14	5	internal check: well-formedness of the contract of `push_if`
+41	not.wellformed	internal	two_returns.c	15	5	internal check: well-formedness of the contract of `push_if`
+41	postcondition.violated	internal	two_returns.c	15	5	internal check: Silicon's own check of the postcondition of `push_if`
+56	assert.failed	permission	two_returns.c	18	5	returns without owning the whole allocation `s` points to, which its contract promises	two_returns.c:15:this is the postcondition
+57	assert.failed	internal	two_returns.c	18	5	returns without owning the whole allocation `s` points to, which its contract promises	two_returns.c:15:this is the postcondition
+58	assert.failed	permission	two_returns.c	18	5	returns without owning the whole allocation `s` points to, which its contract promises	two_returns.c:15:this is the postcondition
+59	assert.failed	permission	two_returns.c	18	5	returns without owning the whole allocation `s` points to, which its contract promises	two_returns.c:15:this is the postcondition
+60	assert.failed	internal	two_returns.c	18	5	the liveness cell of a block is at slot -2	two_returns.c:15:this is the postcondition
+61	assert.failed	permission	two_returns.c	18	5	returns without owning the whole allocation `s` points to, which its contract promises	two_returns.c:15:this is the postcondition
+62	assert.failed	internal	two_returns.c	18	5	the lengths of a block	two_returns.c:15:this is the postcondition
+63	assert.failed	permission	two_returns.c	18	5	returns without owning the whole allocation `s` points to, which its contract promises	two_returns.c:15:this is the postcondition
+64	assert.failed	uninitialized	two_returns.c	18	5	returns `s->head` without a value, but its contract promises the whole allocation with its contents	two_returns.c:15:this is the postcondition
+65	assert.failed	internal	two_returns.c	18	5	the range of the value under its flag	two_returns.c:15:this is the postcondition
+66	assert.failed	permission	two_returns.c	18	5	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	two_returns.c:15:this is the postcondition
+68	assert.failed	internal	two_returns.c	18	5	returns without owning the whole allocation `s->head` points to, which its contract promises
+69	assert.failed	permission	two_returns.c	18	5	returns without owning the whole allocation `s->head` points to, which its contract promises
+70	assert.failed	permission	two_returns.c	18	5	returns without owning the whole allocation `s->head` points to, which its contract promises
+71	assert.failed	internal	two_returns.c	18	5	the liveness cell of a block is at slot -2
+72	assert.failed	internal	two_returns.c	18	5	the lengths of a block
+73	assert.failed	permission	two_returns.c	18	5	returns without owning the whole allocation `s->head` points to, which its contract promises
+74	assert.failed	uninitialized	two_returns.c	18	5	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+75	assert.failed	internal	two_returns.c	18	5	the range of the value under its flag
+76	assert.failed	permission	two_returns.c	18	5	returns without owning the whole allocation `s->head` points to, which its contract promises
+77	assert.failed	uninitialized	two_returns.c	18	5	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+78	assert.failed	internal	two_returns.c	18	5	the range of the value under its flag
+80	fold.failed	internal	two_returns.c	18	5	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+82	assert.failed	permission	two_returns.c	18	5	`push_if` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+83	assert.failed	permission	two_returns.c	18	5	`push_if` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+84	fold.failed	internal	two_returns.c	18	5	internal check: Viper's own fold of the list `s->head` owns
+86	assert.failed	permission	two_returns.c	18	5	promises the list `s->head` owns on return, but this function does not hold it	two_returns.c:15:this is the postcondition
+87	assert.failed	permission	two_returns.c	18	5	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	two_returns.c:15:this is the postcondition
+91	call.precondition	internal	two_returns.c	20	41	internal check: Silicon's own check of the precondition of `malloc`
+92	assert.failed	lifetime	two_returns.c	20	41	uses the pointer after the object it points to may have ended
+94	assert.failed	lifetime	two_returns.c	21	7	uses `n` after the object it points to may have ended
+96	call.precondition	internal	two_returns.c	22	10	internal check: Silicon's own check of the precondition of `abort`
+98	assert.failed	null-dereference	two_returns.c	24	11	dereferences `n`, which may be null
+99	assert.failed	null-dereference	two_returns.c	24	14	dereferences `s`, which may be null
+100	assert.failed	permission	two_returns.c	24	14	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+101	assert.failed	uninitialized	two_returns.c	24	14	`s->head` may be read here before it is given a value
+103	assert.failed	lifetime	two_returns.c	24	14	uses `s->head` after the object it points to may have ended
+105	assert.failed	permission	two_returns.c	24	11	writes `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+107	assert.failed	permission	two_returns.c	24	11	owning field `n->next` receives a pointer that is neither the start of a block the function holds nor a list it holds
+111	assert.failed	null-dereference	two_returns.c	25	12	dereferences `n`, which may be null
+113	assert.failed	permission	two_returns.c	25	12	writes `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+116	assert.failed	null-dereference	two_returns.c	26	11	dereferences `s`, which may be null
+117	assert.failed	lifetime	two_returns.c	26	13	uses `n` after the object it points to may have ended
+119	assert.failed	permission	two_returns.c	26	11	writes `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+121	assert.failed	permission	two_returns.c	26	11	owning field `s->head` receives a pointer that is neither the start of a block the function holds nor a list it holds
+125	assert.failed	permission	two_returns.c	27	1	returns without owning the whole allocation `s` points to, which its contract promises	two_returns.c:15:this is the postcondition
+126	assert.failed	internal	two_returns.c	27	1	returns without owning the whole allocation `s` points to, which its contract promises	two_returns.c:15:this is the postcondition
+127	assert.failed	permission	two_returns.c	27	1	returns without owning the whole allocation `s` points to, which its contract promises	two_returns.c:15:this is the postcondition
+128	assert.failed	permission	two_returns.c	27	1	returns without owning the whole allocation `s` points to, which its contract promises	two_returns.c:15:this is the postcondition
+129	assert.failed	internal	two_returns.c	27	1	the liveness cell of a block is at slot -2	two_returns.c:15:this is the postcondition
+130	assert.failed	permission	two_returns.c	27	1	returns without owning the whole allocation `s` points to, which its contract promises	two_returns.c:15:this is the postcondition
+131	assert.failed	internal	two_returns.c	27	1	the lengths of a block	two_returns.c:15:this is the postcondition
+132	assert.failed	permission	two_returns.c	27	1	returns without owning the whole allocation `s` points to, which its contract promises	two_returns.c:15:this is the postcondition
+133	assert.failed	uninitialized	two_returns.c	27	1	returns `s->head` without a value, but its contract promises the whole allocation with its contents	two_returns.c:15:this is the postcondition
+134	assert.failed	internal	two_returns.c	27	1	the range of the value under its flag	two_returns.c:15:this is the postcondition
+135	assert.failed	permission	two_returns.c	27	1	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	two_returns.c:15:this is the postcondition
+137	assert.failed	internal	two_returns.c	27	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+138	assert.failed	permission	two_returns.c	27	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+139	assert.failed	permission	two_returns.c	27	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+140	assert.failed	internal	two_returns.c	27	1	the liveness cell of a block is at slot -2
+141	assert.failed	internal	two_returns.c	27	1	the lengths of a block
+142	assert.failed	permission	two_returns.c	27	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+143	assert.failed	uninitialized	two_returns.c	27	1	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+144	assert.failed	internal	two_returns.c	27	1	the range of the value under its flag
+145	assert.failed	permission	two_returns.c	27	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+146	assert.failed	uninitialized	two_returns.c	27	1	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+147	assert.failed	internal	two_returns.c	27	1	the range of the value under its flag
+149	fold.failed	internal	two_returns.c	27	1	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+151	assert.failed	permission	two_returns.c	27	1	`push_if` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+152	assert.failed	permission	two_returns.c	27	1	`push_if` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+153	fold.failed	internal	two_returns.c	27	1	internal check: Viper's own fold of the list `s->head` owns
+155	assert.failed	permission	two_returns.c	27	1	promises the list `s->head` owns on return, but this function does not hold it	two_returns.c:15:this is the postcondition
+156	assert.failed	permission	two_returns.c	27	1	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	two_returns.c:15:this is the postcondition
+159	assert.failed	leak	two_returns.c	27	1	`push_if` may return while it still owns an allocation that its `ensures` does not hand back
+160	assert.failed	leak	two_returns.c	27	1	`push_if` may return while it still owns a list of `node`, which its `ensures` does not hand back
+166	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+166	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+167	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+167	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+173	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+173	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+178	not.wellformed	internal	two_returns.c	13	6	internal check: well-formedness of the contract of `push_if (well-formedness)`
+179	not.wellformed	internal	two_returns.c	13	6	internal check: well-formedness of the contract of `push_if (well-formedness)`
+180	not.wellformed	internal	two_returns.c	13	6	internal check: well-formedness of the contract of `push_if (well-formedness)`
+181	not.wellformed	internal	two_returns.c	13	6	internal check: well-formedness of the contract of `push_if (well-formedness)`
+189	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`

@@ -1993,6 +1993,7 @@ int main(int argc, char** argv)
     define_recursive_getter_cases();
     define_predicate_loop_cases();
     define_list_plumbing_cases();
+    define_list_end_to_end_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {
