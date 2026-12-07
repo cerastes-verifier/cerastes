@@ -69,11 +69,6 @@ clang_major = 20
 gcc_major = 15
 build = "clang"
 
-[[profile.exclusions]]
-test = "tests/scalar/negative/reject_coroutine.cpp"
-mode = "c++20"
-reason = "with libc++ 20's <coroutine>, vlibc's <stdlib.h> shim redeclares abort, exit, _Exit, malloc, calloc and free with a linkage incompatible with glibc's first declarations (incompatible_linkage_specifier); libc++ 21 and 22 do not (vlibc's to fix, handoff question 170)"
-
 [[profile]]
 name = "ubuntu-26.04-clang22-gcc14"
 platform = "linux"
@@ -127,14 +122,9 @@ test = "tests/vlibc/negative/reject_assert_glibc_third.c"
 mode = "c23"
 reason = "the test calls glibc 2.43's __assert_single_arg, which glibc 2.39 does not declare (implicit_func_decl)"
 
-[[profile.exclusions]]
-test = "tests/scalar/negative/reject_coroutine.cpp"
-mode = "c++20"
-reason = "with libc++ 20's <coroutine>, vlibc's <stdlib.h> shim redeclares abort, exit, _Exit, malloc, calloc and free with a linkage incompatible with glibc's first declarations (incompatible_linkage_specifier); libc++ 21 and 22 do not (vlibc's to fix, handoff question 170)"
-
 # The image's default clang 18: cerastes builds with it, but EDG emulating clang 18 is another language for some tests
-# (no standard [[assume]], non-constant enumerator values accepted, linkage conflicts between vlibc's shim and
-# clang 18's headers; S8, record 0053 item 11).  It stays at dispatch as the record of what the clang-18 emulation
+# (no standard [[assume]], non-constant enumerator values accepted; S8, record 0053 item 11; the linkage conflicts between
+# vlibc's shim and clang 18's headers are fixed, vlibc 1636715).  It stays at dispatch as the record of what the clang-18 emulation
 # changes, and is revisited at M8's inventory (owner, 2026-11-09, handoff question 169).
 [[profile]]
 name = "ubuntu-24.04-clang18"

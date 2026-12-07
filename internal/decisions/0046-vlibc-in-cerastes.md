@@ -154,7 +154,10 @@ Three facts from this session's planning (the surveys behind the plan; P71 confi
      defined — strict, and to revisit when M4.5d2's contracts name parameters (audit round 2 note 5).
 
    A contract written in a library file on a routine that fails the first two conditions (a user's `#define abort sync`
-   makes vlibc's line declare `sync`; a guard-skipped platform header leaves vlibc's declaration with C++ linkage) is
+   makes vlibc's line declare `sync`; a guard-skipped platform header leaves vlibc's declaration with C++ linkage; **amended 2026-12-06: vlibc `1636715` declares
+   them inside `extern "C"`, so a guard-skipped header now leaves the library's own C-linkage declaration, which verifies like any
+   other (the self-test pins both programs) and this case no longer arises; a contract on a routine without C linkage is still
+   rejected**) is
    rejected `annotation_reserved_library`; a missing or mismatched tag is an internal error (exit 3; vlibc's own
    `vlibc_contracts.py` check refuses such a header before it can be pinned); a user macro over the text is
    `annotation_macro_changed`. The reason is the tag's text, repeated by the emitted method (`// cerastes:trusted-contract

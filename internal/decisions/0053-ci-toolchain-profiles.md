@@ -171,6 +171,11 @@ emulates and which warnings exist. That is where a profile should say what it ru
     *Both clang 18 and clang 20* give `incompatible_linkage_specifier` in `reject_coroutine.cpp` at vlibc's `<stdlib.h>`
     shim's redeclarations of `abort`, `exit`, `_Exit`, `malloc`, `calloc` and `free` when libc++'s `<coroutine>`
     reaches it; clang 21 and 22 do not. The fix is vlibc's (question 170); the clang 20 profiles record the exclusion.
+    **Fixed 2026-12-06 (vlibc `1636715`):** the cause is libc++ 18 and 20's `<math.h>`, which includes `<stdlib.h>` at line 383
+    inside its `extern "C++" {` (line 311; libc++ 21 dropped that include), so the shim, reached first through
+    `<coroutine>`, redeclared glibc's `extern "C"` functions with C++ linkage. The shim's redeclarations are now inside
+    `extern "C"`, both exclusions (`ubuntu-26.04-clang20-gcc15` and `ubuntu-24.04`) are removed, and `ubuntu-24.04-clang18`
+    has none to remove.
 12. **Out of scope** (M8 entries):
     - arm64 Linux runners (`ubuntu-*-arm`): plain `char` and `wchar_t` are unsigned there, which the encoder's target
       facts do not model;
