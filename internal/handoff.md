@@ -47,6 +47,10 @@ Trees, mutual ownership cycles and a node with an owned payload are the new row 
    (git-ignored) holds the audit reports record 0070 cites, the lint's mutant corpora and their generators; the four
    mutants that verify are committed under `internal/pending/m4.5f2/s2/dl-mutants/`.
 
+5. **The side branch `wsl`** (record 0072, Windows through WSL 2; PR #43; its status entry is the newest in
+   `internal/status.md`). Push it: `windows-wsl2` is now at `every`, so the PR's next run includes
+   `check (windows-wsl2)`, the job's first run. Merge once it and the other jobs are green.
+
 ## 3. The next session's first steps
 
 - An execution session: the plan's §0 (the worktree and Step 0, the reading list of about 102 KB, the machine
@@ -126,6 +130,7 @@ latest entry) and the commits it names.
 
 ## 8. Questions for the owner
 
-None is open. Q-S2-1 (the two-chunk limit: "M4.5f4 and if it's too large a row of its own") and Q-S2-2 (the lint's
+None is open. Q-W1 (the WSL job's cadence) was answered by the owner: `every` (`internal/questions.md`).
+The planning questions are all answered. Q-S2-1 (the two-chunk limit: "M4.5f4 and if it's too large a row of its own") and Q-S2-2 (the lint's
 two admissions: "Follow recommendation", S9) were answered inline and are in `internal/questions.md` with questions
 555 to 561 of this planning.

@@ -4,11 +4,13 @@ cerastes is built from source. There is no binary release. Two platforms are
 supported: macOS on Apple silicon, and Linux on x86-64, which was checked on
 Ubuntu 26.04 (see <<linux>>). `scripts/bootstrap.sh` stops with an error on
 any other system. Both give the same result for every test and every example
-in this documentation.
+in this documentation. On Windows, cerastes runs in Ubuntu 26.04 under WSL 2
+(see <<windows>>).
 
 == Requirements
 
-* macOS on Apple silicon (`arm64`). For Linux, see <<linux>>.
+* macOS on Apple silicon (`arm64`). For Linux, see <<linux>>; for Windows,
+  <<windows>>.
 * https://brew.sh[Homebrew].
 * The Xcode Command Line Tools (`xcode-select --install`). EDG parses the
   system pass:[C++] library and SDK headers that they provide, and the build uses
@@ -111,6 +113,36 @@ The documentation is built with the Node major in `doc/.node-version` (26),
 as on macOS; another major gives a warning. Ubuntu 26.04 packages
 GCC 16 as a snapshot from before its release (`gcc-16` 16.0.1); it is what the
 Linux checks use.
+
+[#windows]
+== Windows (WSL 2)
+
+On Windows, cerastes runs in Ubuntu 26.04 under
+https://learn.microsoft.com/windows/wsl/[WSL 2], Microsoft's Linux virtual
+machine. There is no native Windows build.
+
+. Install the distribution from a Windows terminal:
++
+[source,sh]
+----
+wsl --install -d Ubuntu-26.04
+----
++
+WSL 2 is the default; `wsl -l -v` shows the version of each distribution.
+. In the distribution, install the packages of <<linux>> with `apt`.
+. Clone the repository inside the distribution, for example in your Linux home
+  directory, not under `/mnt/c`. A clone on a Windows drive is reached through
+  a slow file system bridge. A clone made by Git for Windows also has Windows
+  line endings in the submodules' files and text files in place of their
+  symbolic links.
+. Run `scripts/bootstrap.sh`, and the rest of this page, as on Linux.
+
+A CI job does the same on GitHub's Windows Server 2025 runner, as root in a new
+distribution. It builds cerastes with the toolchain of the Linux checks and
+verifies every example on this page and every example of the
+xref:tutorial/index.adoc[tutorial]
+(https://github.com/cerastes-verifier/cerastes/blob/main/internal/decisions/0072-windows-wsl2.md[Windows record]).
+The rest of the test suite runs on Linux and macOS only.
 
 == Check the installation
 
@@ -216,13 +248,9 @@ include. The code examples on these pages are test files, which
 == Known limitations
 
 * *macOS on Apple silicon and x86-64 Linux only.* `scripts/bootstrap.sh`
-  refuses to run elsewhere. Linux on arm64 and Windows are not supported yet.
-  On Windows, a clone is meant to work in MSYS2's MINGW64 shell and in Git
-  Bash: no tracked path is one that Windows refuses, text files are checked
-  out with LF, and the shell scripts parse under MSYS2's bash. A CI job checks
-  this on every pull request (the
-  https://github.com/cerastes-verifier/cerastes/blob/main/internal/decisions/0068-windows-mingw64-checkout.md[Windows record]).
-  cerastes itself does not build there yet.
+  refuses to run elsewhere. On Windows, use WSL 2 (<<windows>>): there is no
+  native Windows build, and CI checks only the examples of this page and of
+  the tutorial there. Linux on arm64 is not supported yet.
 * *The pass:[C++] standard library cannot be used yet.* A program can include
   its headers: those that were tried parse, with the macOS SDK 27.0 and with
   pass:[libc++] 21 on Linux, among them `<algorithm>`, `<string>`, `<vector>`,

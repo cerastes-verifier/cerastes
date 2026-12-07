@@ -21,6 +21,32 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## Side session (2026-12-07): Windows through WSL 2 (record 0072), replacing the MSYS2 MINGW64 job; branch `wsl` (PR #43); the WSL job NOT YET RUN (its first run is the PR's next); the full check not run (the owner's call)
+
+**Why.** Every `check-windows` run warned "MINGW64 is deprecated" (setup-msys2 from v2.33.0; MSYS2 deprecated MINGW64
+on 2026-03-15). The owner: "remove that, and replace the testing with a WSL2 run for pseudo windows platform testing
+instead"; asked what the run should cover, they chose the build and a bounded slice of the tests.
+
+**Done (`6b4ec177` on `wsl`, from `66e2201a`):** record 0072 (it supersedes 0068 items 4 to 7). The job keeps the Git
+for Windows checkout as the path assertion, installs Ubuntu 26.04 under WSL 2 with `Vampire/setup-wsl` v7.2.0
+(`4c48163d`, the commit of the annotated tag), and runs `scripts/ci-wsl.sh` (renamed from `ci-mingw64.sh`). The
+script makes a clone inside the distribution, runs `ci-linux.sh ubuntu-26.04` there, then the examples of the
+installation page and of the tutorial, and the Viper lint. The profile is `windows-wsl2` at `dispatch`, with
+`linux_profile` in place of `windows_build`. Also done: the CI guards and their mutations, the pages (installation:
+"Windows (WSL 2)"; dev/testing), `.gitattributes`, and the M8 note.
+
+**Checks:** the four CI test classes of the harness self-test (76 tests), shellcheck, `py_compile`,
+`check_paths.py`, `check_doc_examples.py` and the docs build, all green locally. The Linux half was rehearsed as root
+in a clean `ubuntu:26.04` container on the box: apt 51 s, clone 50 s, `ci-linux.sh` 3 min 7 s, slice 5 min 37 s
+(343 passed, 0 failed), lint 13 s. The two midpoint examples were added to the slice after that rehearsal. The full
+`check.sh` was started on the box and stopped at the owner's word ("You dont need to do the full check. I'll run the
+CI"). The box is clean: no container, no directory, no process.
+
+**Then:** PR #43's run skipped the job, because the profile was at `dispatch` (the owner: "The WSL doesn't even
+run"). It is now at `every`, as 0068's was from PR #42; the CI tests were updated and the four CI classes are green.
+
+**Not done:** the job has never run on GitHub; its first run is PR #43's next, after the owner pushes.
+
 ## The planning of M4.5f4 (2026-12-07; a planning session, documents only): the plan approved (three sessions); questions 555 to 561; the new row M4.5f5; the handoff, `plan.md` and the notes cleaned to budget; M4.5f4 session 1 is next
 
 **Outcome.** `.claude/plans/m4-5f4-recursive-owning-fields.md` (38.8 KB), approved by the owner in plan mode. It plans
@@ -926,6 +952,7 @@ The commit is documents and scripts only, and no pin moved. Sessions used for M4
 
 | Session | Date | Branch, merge | Records | Outcome |
 |---|---|---|---|---|
+| Side session: Windows through WSL 2 (MSYS2 MINGW64 removed) | 2026-12-07 | `wsl` (PR #43, not merged) | 0072 filed (0068 items 4 to 7 superseded; 0053, 0016 amended) | the WSL 2 job, `scripts/ci-wsl.sh`, profile `windows-wsl2` at `every`; the Linux half rehearsed on the box (about 10.5 min); the job not yet run on GitHub |
 | M4.5f2, session 1: recursive bodies, value clauses and the category `fold`, recursive getters, `stack.c` (the plan's sessions 1 and 2) | 2026-12-06 | `m4.5f2` (not merged; nothing pushed) | 0070 filed (0011 items 10 and 13 amended) | Commits R, 1a, 1, 2, 3; the full check green (20,830 tests); 1 of 4 sessions |
 | The re-plan of 2026-12-04 (planning; documents only) | 2026-12-04 | `main` (fast-forwarded into `m4.5e2-s3`; nothing pushed) | 0067 filed; 0065 items 1, 10, 25 amended | the consumer rule; M4.5e3 and M4.5e4 to M8; the lint by record 0067; session, cleanup and document rules; the handoff 2,579 to 142 lines, `plan.md` 80 to 38 KB; `.claude/plans/m4-5e2-remaining.md` for sessions 4 and 5 |
 | M4.5e2, session 3: Part C (pointer arithmetic in annotations), built and audited, NOT committed | 2026-12-03/04 | `m4.5e2-s3` (documents only on the branch; the tree is the local ref `refs/tmp/e2-wt09`; nothing pushed) | 0065 items 1 and 7 to 11 amended and "As built" (not accepted: the part is not committed) | `p + i`, `q - p` and orderings in contracts, loop invariants and checks; a range atom at an offset; an atom on one element; a quantifier's and a `pure` application's argument at a constant offset; three audit rounds and three re-reads; the commit and the full check wait on the owner's question 532 (the lint's reserved rules) and on one open finding (record 0065 item 10) |

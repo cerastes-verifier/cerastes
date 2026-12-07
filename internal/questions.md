@@ -1603,3 +1603,10 @@ out) **and after one cold read by a fresh agent** (`internal/pending/m4.5f4/plan
 - **A suspected defect, not fixed:** `close_source` returns when it merges a written clause (`encode.cpp:7476-7494`),
   which would drop the closure clauses of the same atom's other owning members (inferred by a survey, fail closed);
   Part A probes it and pins what it finds for M4.8 (`internal/notes/standing.md`).
+
+## Side session: Windows through WSL 2 (record 0072, 2026-12-07)
+
+- **Q-W1, the cadence of `windows-wsl2`** (CI only, fail closed): committed at `dispatch`, the toolchain file's rule
+  for a new profile, so PR #43's run skipped the job. The owner: "The WSL doesn't even run:
+  https://github.com/cerastes-verifier/cerastes/pull/43". Answer: `every`, as 0068's job was from PR #42; the pull
+  request's own run is its first (record 0072 item 8).

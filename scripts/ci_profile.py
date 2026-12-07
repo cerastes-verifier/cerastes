@@ -7,7 +7,7 @@ what the workflow, the setup scripts and the test runner need.
   ci_profile.py check                       validate the file (the harness self-test runs it too)
   ci_profile.py list                        every profile: name, platform, runner, cadence
   ci_profile.py get NAME FIELD              one field of a profile (scripts/ci.sh, scripts/ci-linux.sh,
-                                            scripts/ci-mingw64.sh)
+                                            scripts/ci-wsl.sh)
   ci_profile.py matrix --event E [--select S]
                                             the three job matrices, as GitHub step outputs
                                             (`macos=[...]`, `linux=[...]`, `windows=[...]`)
@@ -32,7 +32,8 @@ SCHEMA = 1
 CADENCES = ("every", "nightly", "dispatch")
 BUILDS = ("clang", "gcc")
 # The GitHub labels a profile may name, with what each one is (decision 0053 item 4): the platform,
-# and the OS version every profile on it must declare.
+# and the OS version every profile on it must declare.  A Windows profile declares none: nothing inside WSL 2
+# can read the Windows build, so the build of `windows-2025` is a record here, not a field (decision 0072 item 3).
 RUNNERS = {
     "xcode-27": ("macos", 27),
     "macos-26": ("macos", 26),
@@ -45,8 +46,8 @@ COMMON = {"name": str, "platform": str, "runner": str, "cadence": str, "jobs": i
 FIELDS = {
     "macos": dict(COMMON, macos_major=int, clt_major=int, sdk_major=int),
     "linux": dict(COMMON, ubuntu_version=str, glibc=str),
-    # no compiler fields: stage 1 of decision 0068 builds nothing and runs no test
-    "windows": {"name": str, "platform": str, "runner": str, "cadence": str, "jobs": int, "windows_build": int},
+    # no compiler fields: the job builds and tests inside WSL 2 with the toolchain of its Linux profile (decision 0072)
+    "windows": {"name": str, "platform": str, "runner": str, "cadence": str, "jobs": int, "linux_profile": str},
 }
 OPTIONAL = {"exclusions": list}
 # The oldest compilers whose native-ok canary passes: GCC 13 has no -std=c23; clang 18 is the first
@@ -113,13 +114,13 @@ def problems_of(data, root=None):
         if found:
             continue
         runner = RUNNERS.get(p["runner"])
-        os_field = {"macos": "macos_major", "linux": "ubuntu_version", "windows": "windows_build"}[platform]
-        os_name = {"macos": "macOS", "linux": "Ubuntu", "windows": "Windows build"}[platform]
+        os_field = {"macos": "macos_major", "linux": "ubuntu_version", "windows": None}[platform]
+        os_name = {"macos": "macOS", "linux": "Ubuntu", "windows": None}[platform]
         if runner is None:
             problems.append(f"{where}: `runner` must be one of {sorted(RUNNERS)}")
         elif runner[0] != platform:
             problems.append(f"{where}: the runner {p['runner']} is a {runner[0]} runner")
-        elif runner[1] != p[os_field]:
+        elif os_field is not None and runner[1] != p[os_field]:
             problems.append(f"{where}: the runner {p['runner']} has {os_name} {runner[1]}")
         if p["cadence"] not in CADENCES:
             problems.append(f"{where}: `cadence` must be one of {list(CADENCES)}")
@@ -143,11 +144,10 @@ def problems_of(data, root=None):
                 problems.append(f"{where}: `ubuntu_version` must be an Ubuntu release such as 26.04")
             if not re.fullmatch(r"2\.[0-9]{2}", p["glibc"]):
                 problems.append(f"{where}: `glibc` must be a version such as 2.43")
-        elif not 10000 <= p["windows_build"] <= 99999:
-            problems.append(f"{where}: `windows_build` must be a Windows build number such as 26100")
         exclusions = p.get("exclusions", [])
         if exclusions and platform == "windows":
-            problems.append(f"{where}: a Windows profile runs no test (decision 0068 item 4)")
+            problems.append(f"{where}: a Windows profile has no exclusions of its own; those of its linux_profile "
+                            "apply (decision 0072 item 3)")
         if exclusions and p["cadence"] == "every":
             problems.append(f"{where}: a reference (`every`) profile carries no exclusions (decision 0053 item 7)")
         keys = set()
@@ -171,6 +171,15 @@ def problems_of(data, root=None):
             if key in keys or (test, None) in keys or (e.get("mode") is None and any(k[0] == test for k in keys)):
                 problems.append(f"{ewhere}: `{test}` is excluded twice")
             keys.add(key)
+    # a Windows profile's linux_profile is a Linux profile of this file (decision 0072 item 3), in any order
+    platforms = {p["name"]: p.get("platform") for p in profiles if isinstance(p, dict) and isinstance(p.get("name"), str)}
+    for p in profiles:
+        if isinstance(p, dict) and p.get("platform") == "windows" and isinstance(p.get("linux_profile"), str):
+            target = p["linux_profile"]
+            if platforms.get(target) != "linux":
+                what = "no profile" if target not in platforms else f"a {platforms[target]} profile"
+                problems.append(f"profile `{p.get('name')}`: `linux_profile` must name a Linux profile of this file, "
+                                f"and `{target}` is {what}")
     return problems
 
 

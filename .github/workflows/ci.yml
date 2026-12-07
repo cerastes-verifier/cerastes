@@ -9,10 +9,10 @@
 # The toolchains are the profiles of scripts/ci_toolchains.toml (decision 0053): the first
 # job, `profiles`, asks scripts/ci_profile.py which ones this event runs, and `check` (macOS,
 # set up by scripts/ci.sh) and `check-linux` (decision 0031, scripts/ci-linux.sh) run one
-# job per profile, as does `check-windows` (decision 0068, stage 1: the checkout, the path
-# check and the scripts under MSYS2's bash, nothing built) per `windows` profile.  Pull
-# requests and pushes run the `every` profiles: the two references (macos-27 on xcode-27,
-# ubuntu-26.04) and windows-mingw64.  The nightly run adds the `nightly` profiles, and a
+# job per profile, as does `check-windows` (decision 0072: Ubuntu under WSL 2, built with a
+# Linux profile's toolchain, and the examples of the installation page and the tutorial
+# verified there) per `windows` profile.  Pull requests and pushes run the `every` profiles: the two references
+# (macos-27 on xcode-27, ubuntu-26.04) and windows-wsl2.  The nightly run adds the `nightly` profiles, and a
 # dispatch runs those or the profiles its `profiles` input names (`all` for every one).
 # Each setup script asserts
 # the majors its profile declares and records the exact builds; every test must give the
@@ -221,12 +221,15 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  # Windows through MSYS2's MINGW64 (decision 0068, stage 1).  Nothing is built and no test runs.
-  # The checkout is shallow on purpose (no history is read) and is itself the first assertion: Git
-  # for Windows refuses a path Windows cannot hold there.  ci-mingw64.sh then checks the machine,
-  # scripts/check_paths.py --worktree and that every script parses under MSYS2's bash.
-  # The one `shell` line of this file: setup-msys2's msys2.cmd runs `bash.exe -leo pipefail` with
-  # CHERE_INVOKING=1, so a failing command fails the step (the guard pins it to this job).
+  # Windows through WSL 2 (decision 0072, which replaced 0068's MSYS2 MINGW64 job: setup-msys2 deprecates
+  # MINGW64).  The checkout is Git for Windows', shallow, and is the first assertion: Git for Windows refuses a path
+  # Windows cannot hold.  setup-wsl installs Ubuntu 26.04 under WSL 2, and every `run` step runs in it as root
+  # through the action's wsl-bash wrapper (`bash --noprofile --norc -euo pipefail`, from the workspace under /mnt).
+  # The one `shell` line of this file is that default (the guard pins it to this job).  Windows passes a variable
+  # into WSL only when WSLENV names it.  ci-wsl.sh clones the commit inside the distribution, runs ci-linux.sh
+  # there with the profile's linux_profile and verifies the examples of the installation page and the tutorial.
+  # The evidence is inside the distribution: an always() step copies it into the workspace, tolerating what a
+  # failed run never wrote, so that the upload sees it.
   check-windows:
     name: check (${{ matrix.profile }})
     needs: profiles
@@ -236,25 +239,38 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.profiles.outputs.windows) }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    timeout-minutes: 120
     defaults:
       run:
-        shell: msys2 {0}
+        shell: wsl-bash {0}
     env:
       CERASTES_CI_PROFILE: ${{ matrix.profile }}
+      CERASTES_JOBS: ${{ matrix.jobs }}
+      WSLENV: CERASTES_CI_PROFILE:CERASTES_JOBS:GITHUB_SERVER_URL:GITHUB_REPOSITORY:GITHUB_SHA:ImageOS:ImageVersion
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
           persist-credentials: false
-      # PATH is inherited so that `git` is the runner's Git for Windows, the one that made the checkout
-      # (check_paths.py is a native Python and calls `git -C <Windows path>`); MSYS2's dirs stay first.
-      - name: Set up MSYS2
-        uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
+      - name: Set up WSL
+        uses: Vampire/setup-wsl@4c48163d9f981914dd8caa0fc335fe19cca5bff4 # v7.2.0
         with:
-          msystem: MINGW64
-          path-type: inherit
-          install: mingw-w64-x86_64-python
-      - name: Check the checkout
-        run: scripts/ci-mingw64.sh "$CERASTES_CI_PROFILE"
+          distribution: Ubuntu-26.04
+          wsl-version: 2
+          use-cache: false
+      - name: Build and verify the tutorial
+        run: scripts/ci-wsl.sh "$CERASTES_CI_PROFILE"
+      - name: Collect the evidence
+        if: ${{ always() }}
+        run: |
+          mkdir -p build/wsl
+          cd "$HOME/cerastes/build" && cp -a vpr env.sh ci-toolchain.txt ./*.log "$OLDPWD/build/wsl/" || echo "the evidence is incomplete: the run stopped before writing all of it"
+      - name: Upload the evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/wsl
+          if-no-files-found: warn
+          retention-days: 14
