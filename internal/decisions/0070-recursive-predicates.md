@@ -1,6 +1,7 @@
 # 0070 — Recursive predicates (M4.5f2)
 
-- **Status:** **proposed** (filed 2026-12-06, M4.5f2 session 1, before code: invariant 6), written from the plan's §2
+- **Status:** **accepted** (2026-12-07, M4.5f2 session 2: the row done; see the last "As built" section). Filed
+  2026-12-06 (M4.5f2 session 1, before code: invariant 6) as **proposed**, written from the plan's §2
   (`.claude/plans/m4-5f2-recursive-predicates.md`, approved by the owner on 2026-12-06); to be revised only by P88's
   and S57's decision tables (the plan's §2; `internal/il-inventory.md`, chapter M4.5f2; fixtures
   `tests/viper-smoke/memory/s57_*.vpr`) and by the audits (AR, A1, A, AL; B, BL; C; D, DL; E; F). From its filing on,
@@ -395,6 +396,40 @@ stops the session and asks the owner.
   they are judged in the settle steps now (second re-read, `bbf8affe`: clean). The two-chunk limit has no test (it
   exits 3); the self-test's `cur_forall_` half of the instance-position backstop is unreachable (`expr()` refuses an
   instance in a quantifier body first) and kept.
+
+## As built (session 2 continued: the lint's follow-up, Part E, Part F; the row's close)
+
+- **The lint's follow-up** (after Commit 4; audit DL's blocking-by-criterion finding): an ordinary loop that calls a
+  method whose `ensures` hands back an instance or an allocation (the lint mirrors `loop_may_allocate` and the row
+  conditions of `lower.cpp`) must hold its back-edge rows in its own block, the token row first, one `forperm` row per
+  declared predicate with the exemption `false`, the loop's messages and category `leak`, one position; after any
+  loop's rows only `assert` lines and snapshots; a `while` the lint cannot read beside such a call is refused. A unit's
+  leaves are compared in the printer's spelling (audit DL note 2). A framing row's prior may hold the `(G ? pg(a) :
+  d)` application of an instance whose own framing row stands earlier in the same run (a correct emission the first
+  rule refused). Listed limits: a loop whose only carrier is a written `owns_block` site is not required to hold its
+  token row (its text cannot tell it from a loop that needs none; `viper_mutate.py` keeps it); a future callee whose
+  `ensures` mentions `.tok` without handing back a block would be refused (fail closed). Audit DL's re-read
+  (`c7ae7f98`): its finding closed (the three mutants and their variants refused by the new rule's own messages), no
+  regression (its 163 mutants re-swept; the corpora 138 of 138 refused); two admissions left, each hand-edited Viper
+  that lints clean and then verifies a must-fail test, fail closed for cerastes's own output: (B) a loop whose
+  invariant carries a written block site's token and that calls no granting method is not required to hold its
+  back-edge rows (the limit above; it reaches `pred_loop_dispose_drop_node.c` through a hand-written inner loop), and
+  (A) the token row's exemption may name any pointer, at a method's end and at a back edge (code unchanged since
+  before this row). Both are in `internal/notes/s9.md` with the auditor's closing recipes.
+- **Part E** (Commit 5): the ports of VeriFast's `sum.c` and `popn.c` from `port.md`; `popn.c`'s invariant is
+  VeriFast's own (`0 <= i` is not needed: audit E); VeriFast's testsuite verifies `stack.c`, `sum.c` and `popn.c` with
+  `-disable_overflow_check`, and its run on `sum.c` and `popn.c` without it reports an arithmetic underflow in the
+  sum (audit E ran it), so the ports' `long long` sum is a stated adaptation.
+- **Part F** (Commit 6): M4's acceptance test `tests/memory/list_push_pop_length.c` (push, pop and a recursive length
+  `list_length` whose `ensures` is `r == nodes_count(n)`, with five twins); the tutorial chapter "Predicates and a
+  linked list" (13 examples); the Annotations, Memory, Error messages and Verifying pages. A promise
+  `cerastes_old_value(g(p)) - 1` is checked for overflow in the contract's definition check, where the getter's own
+  `ensures` is not known (no fact (ii) for a getter, a listed false alarm): the `requires` states the lower bound
+  (`0 < nodes_count(n)`), as the tutorial says. Audit F (`build/m4.5f2/s2/auditor-report-F.md`): no blocking finding; 144 runs, every twin and example as stated in both modes, the chapter's 13 console blocks as the tool prints them; its wording fixes are in the pages.
+- **The full check** (2026-12-07, the box, long tier, on the finished tree without the lint's follow-up): green,
+  21,106 tests passed, 0 failed, 12 skipped; the lint's follow-up and its twin got targeted runs after audit DL's
+  re-read.
+- **Status:** accepted (2026-12-07), the row M4.5f2 done in two sessions of the planned four.
 
 ## Consequences
 

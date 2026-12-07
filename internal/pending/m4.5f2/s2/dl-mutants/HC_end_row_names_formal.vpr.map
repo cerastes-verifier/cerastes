@@ -1,0 +1,4 @@
+31	not.wellformed	internal	tests/memory/negative/heap_consume_leak.c	13	6	internal check: well-formedness of the contract of `dispose`
+32	not.wellformed	internal	tests/memory/negative/heap_consume_leak.c	14	5	internal check: well-formedness of the contract of `dispose`
+38	assert.failed	leak	tests/memory/negative/heap_consume_leak.c	16	1	`dispose` may return while it still owns an allocation that its `ensures` does not hand back
+43	not.wellformed	internal	tests/memory/negative/heap_consume_leak.c	13	6	internal check: well-formedness of the contract of `dispose (well-formedness)`

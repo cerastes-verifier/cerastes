@@ -21,6 +21,71 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5f2, session 2 (2026-12-07): predicates in loops and measures, `sum.c` and `popn.c`, M4's acceptance test and the tutorial chapter committed; the row M4.5f2 DONE (record 0070 accepted); the full check GREEN (on the box, long tier); 2 of 4 sessions used
+
+**Outcome.** Branch `m4.5f2` (worktree `.claude/worktrees/m4.5f2`), not merged, not pushed: the vlibc pin back to
+1636715 (`690e0012`, the owner's answer at the start); Commit 4, predicates in loops and measures, record 0070 items
+9 to 13 (`74a9e56b`); its self-test file formatted (`2176084e`); Commit 5, the ports of VeriFast's `sum.c` and
+`popn.c` (`267f2bd5`); Commit 6, M4's acceptance test `tests/memory/list_push_pop_length.c`, the tutorial chapter
+"Predicates and a linked list" and the pages (`435061e5`); Commit 4b, the lint's back-edge presence rule after audit DL
+(`6471ecd7`); the close. The plan's sessions 3 and 4 (Parts D, E, F) ran in this one. **The full check is green** on
+the finished tree without 4b (snapshot `09b20ff6`; the box, `CERASTES_LONG=1`, 24 jobs, 04:48Z to 06:38Z): tests 21,106
+passed, 0 failed, 12 skipped; `lint_viper` 8,852 files clean; the VIR self-test 4,242 + 912, 0 problems; the harness
+self-test 1,306 OK. 4b got targeted runs (a regeneration of the whole tree, 8,854 files, linted clean with it; its
+three test scripts pass), and audit F's page edits a docs rerun.
+
+**What the owner should know.** No wrong program that verifies is known. Audit D found no blocking issue (90
+feasibility runs; every leak path it probed reported); its should-fix items were fixed (a predicate loop now carries
+nothing but its instances: a cell, a structure or array local, `main`'s globals, an owner or an atom beside it is
+refused, home M8) or listed (the two-chunk limit below); its two re-reads were clean. Audit DL found an ordinary
+loop's back-edge rows not required ("blocking" by its criterion; lint only): closed by 4b; its re-read leaves **two
+lint admissions open** (an owner-site loop without an allocating call; the token row's exemption, code from before the
+row), fail closed for cerastes's own output. Audits E and F: no blocking issue. **The Fable limit** stopped audit F at
+04:46Z (reset 08:00Z): the audits waited (the auditor's model is the owner's choice), and the full check ran meanwhile.
+**Two owner questions** (handoff §8): the two-chunk limit's home; the lint admissions' home.
+
+**Owner answers in this session:** the vlibc pin ("Move pin to 1636715"); the leak-row presence rule ("Build it in Part
+D"). Settled without the owner (each fail closed; `internal/questions.md`, block "M4.5f2 session 2"): a `do ... while
+(cond)` predicate loop refused; `cerastes_old_value`'s arguments as the formals; a predicate loop refused beside any
+`requires` atom; the lint's literal `label l_end` rule; the two-chunk limit listed, not fixed.
+
+**A listed limit, new** (fail closed; audit D item 2): with two or more instances of one predicate held, a user error
+at a loop's unit row (and at a call's or a `fold`'s held row, session 1's) also draws an `internal` report, exit 3; an
+ending assert does not help (tried and reverted).
+
+**Deviations.** D1 (owner-approved) the presence rule outside item 13; D2 the baseline at `-j 6` while no one else ran
+a verifier; D3 a `do ... while (cond)` predicate loop refused (M8, no consumer); D4 the new hooks' harness cases run
+alone; D5 the il-analyst's unbudgeted runs (413 files: 1,347 passed, 21 failed, all new tests before two fixes; a
+695-file run killed); D6 auditors probing beside test runs (shares kept within 12); D7 `build_docs.sh` at Commit 4; D8
+Part E written while audit D ran; D9 my answer 4 to the lint-owner reversed (the ordinary-loop rule built after DL);
+D10 Part F in this session; D11 audit E's fixes and D13 audit F's wording fixes not re-read (the auditors' own measured
+proposals, comments and page text); D12 the full check on a snapshot before audit F and DL's re-read (the Fable limit).
+
+**Expectation corrections** (question 160, new tests only; listed in `internal/questions.md`): eight Part D tests (two
+corrected twice: first from a run on an older build, then to the loop body's closing brace), three Part F tests; two
+pre-registered tests withdrawn before a run.
+
+**Surprises.** An ending assert cannot end a path's disjunctive assumption in Silicon; `format.sh --check` reads only
+tracked files (a new `.inc` passed until committed: `2176084e`); an auditor's `cerastes-vir-selftest --help` wrote
+8,484 files into the worktree (removed at once); the owner's `f98bfaab` had moved the vlibc pin back; VeriFast's
+testsuite verifies `stack.c`, `sum.c` and `popn.c` with `-disable_overflow_check` (`stack.c`'s header corrected).
+
+**Tests run** (details `internal/pending/m4.5f2/s2/README.md`): the baseline; Part D's runs 1 to 3 (all pass after
+question 160); Part E (44, then 32); Part F (70, after 6 test-side failures); `viper_mutate.py` on Part D's twins
+(`joined2`'s Viper: 209 mutants, 15 new survivor groups, each with a reason; not re-run after the two twins it prompted);
+the lint's three test scripts; the docs; the full check.
+
+**Cleanup.** The box: container `cerastes-f2s2-check` removed, the bundle removed, the lane branch deleted (the lane
+stays at `09b20ff6`, parent `267f2bd5`), no process of ours, zombies 0 before and 0 after, disk 371 G before and after;
+containers left, not ours: `cerastes-vlibc-shim`, `cerastes-vlibc-shim-ref`, `fedora`, `vigilant_brahmagupta`. This
+workstation: three audit worktrees and seven `refs/tmp/f2-s2-*` refs removed, the scratchpad emptied, 5.4 G of
+regenerations and frozen binaries removed from `build/m4.5f2/s2/` (40 M kept: reports, corpora, generators), no
+process of ours, zombies 1 before and 1 after (the desktop's speech process, not ours), disk 250 G before, 243 G after;
+containers `cir-lib-ad` and `happy_goldstine` not ours.
+
+**Sessions:** 2 of the planned 4. **Next:** the planning of M4.5f4 (Recursive owning fields), after the owner's review
+and push (handoff §2 and §3).
+
 ## M4.5f2, session 1 (2026-12-06): record 0070 filed; recursive predicate bodies, recursive getters, value clauses and the category `fold`, and the port of `stack.c` committed (the plan's sessions 1 and 2: Commits R, 1a, 1, 2, 3); the full check GREEN (on the box, long tier); 1 of 4 sessions used, the row likely to close in 3
 
 **Outcome.** Branch `m4.5f2` (worktree `.claude/worktrees/m4.5f2`), seven commits on `main`'s `07aac9d9` and the close, not merged:

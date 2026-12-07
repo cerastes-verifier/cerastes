@@ -1,0 +1,274 @@
+43	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	17	19	internal check: well-formedness of the contract of `nodes_count`
+44	postcondition.violated	postcondition	tests/memory/negative/pred_loop_dispose_drop_node.c	22	3	`nodes_count` may return a value that its postcondition does not allow	tests/memory/negative/pred_loop_dispose_drop_node.c:19:this is the postcondition
+44	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	17	19	internal check: well-formedness of the contract of `nodes_count`
+45	termination.failed	termination	tests/memory/negative/pred_loop_dispose_drop_node.c	22	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+48	termination.failed	termination	tests/memory/negative/pred_loop_dispose_drop_node.c	22	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	tests/memory/negative/pred_loop_dispose_drop_node.c:20:this is the measure
+53	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	39	19	internal check: well-formedness of the contract of `stack_count`
+54	postcondition.violated	postcondition	tests/memory/negative/pred_loop_dispose_drop_node.c	43	3	`stack_count` may return a value that its postcondition does not allow	tests/memory/negative/pred_loop_dispose_drop_node.c:41:this is the postcondition
+54	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	39	19	internal check: well-formedness of the contract of `stack_count`
+62	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	46	15	internal check: well-formedness of the contract of `create_stack`
+62	postcondition.violated	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	46	15	internal check: Silicon's own check of the postcondition of `create_stack`
+63	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	47	5	internal check: well-formedness of the contract of `create_stack`
+63	postcondition.violated	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	47	5	internal check: Silicon's own check of the postcondition of `create_stack`
+69	call.precondition	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	49	43	internal check: Silicon's own check of the precondition of `malloc`
+70	assert.failed	lifetime	tests/memory/negative/pred_loop_dispose_drop_node.c	49	43	uses the pointer after the object it points to may have ended
+72	assert.failed	lifetime	tests/memory/negative/pred_loop_dispose_drop_node.c	50	7	uses `s` after the object it points to may have ended
+74	call.precondition	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	51	10	internal check: Silicon's own check of the precondition of `abort`
+76	assert.failed	null-dereference	tests/memory/negative/pred_loop_dispose_drop_node.c	53	11	dereferences `s`, which may be null
+78	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	53	11	writes `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+81	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	54	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+82	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	54	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+83	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	54	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+84	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	54	29	the liveness cell of a block is at slot -2
+85	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	54	29	the lengths of a block
+86	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	54	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+87	assert.failed	uninitialized	tests/memory/negative/pred_loop_dispose_drop_node.c	54	29	folds `nodes(NULL)`, which needs `NULL->next` to have a value; it may not have one here
+88	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	54	29	the range of the value under its flag
+89	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	54	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+90	assert.failed	uninitialized	tests/memory/negative/pred_loop_dispose_drop_node.c	54	29	folds `nodes(NULL)`, which needs `NULL->value` to have a value; it may not have one here
+91	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	54	29	the range of the value under its flag
+92	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	54	29	folds `nodes(NULL)` without holding `nodes(NULL->next)`
+93	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	54	29	folds `nodes(NULL)`, which needs `nodes(NULL->next)`, but this function does not hold the whole liveness cell of its allocation
+94	assert.failed	fold	tests/memory/negative/pred_loop_dispose_drop_node.c	54	29	folds `nodes(NULL)` while `nodes_count(NULL->next) < 2147483647` may not hold	tests/memory/negative/pred_loop_dispose_drop_node.c:27:this is a value clause of `nodes`
+95	fold.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	54	29	internal check: Viper's own fold of `nodes(NULL)`
+96	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	55	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+97	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	55	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+98	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	55	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+99	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	55	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+100	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	55	26	the liveness cell of a block is at slot -2
+101	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	55	26	the lengths of a block
+102	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	55	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+103	assert.failed	uninitialized	tests/memory/negative/pred_loop_dispose_drop_node.c	55	26	folds `stack(s)`, which needs `s->head` to have a value; it may not have one here
+104	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	55	26	the range of the value under its flag
+105	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	55	26	folds `stack(s)` without holding `nodes(s->head)`
+106	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	55	26	folds `stack(s)`, which needs `nodes(s->head)`, but this function does not hold the whole liveness cell of its allocation
+107	fold.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	55	26	internal check: Viper's own fold of `stack(s)`
+108	assert.failed	lifetime	tests/memory/negative/pred_loop_dispose_drop_node.c	56	10	uses `s` after the object it points to may have ended
+110	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	56	3	returns `s`, which may point outside the structures this function holds
+111	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	56	3	promises `stack(r)` on return, but this function does not hold it	tests/memory/negative/pred_loop_dispose_drop_node.c:47:this is the postcondition
+112	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	56	3	promises `stack(r)` on return, but the pointer may be null	tests/memory/negative/pred_loop_dispose_drop_node.c:47:this is the postcondition
+113	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	56	3	promises `stack(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_loop_dispose_drop_node.c:47:this is the postcondition
+114	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	56	3	internal check: the pointer a function returns is well-formed
+115	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	56	3	the `ensures` of `create_stack` calls `stack_count(...)` without holding `stack(r)`	tests/memory/negative/pred_loop_dispose_drop_node.c:47:this is the postcondition
+116	assert.failed	postcondition	tests/memory/negative/pred_loop_dispose_drop_node.c	56	3	the postcondition of `create_stack` may not hold	tests/memory/negative/pred_loop_dispose_drop_node.c:47:this is the postcondition
+118	assert.failed	missing-return	tests/memory/negative/pred_loop_dispose_drop_node.c	57	1	control may reach the end of `create_stack` without returning a value
+120	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	57	1	`create_stack` may return while it still owns an allocation that its `ensures` does not hand back
+121	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	57	1	`create_stack` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+122	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	57	1	`create_stack` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+127	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	59	6	internal check: well-formedness of the contract of `stack_push`
+128	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	59	6	internal check: well-formedness of the contract of `stack_push`
+129	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	60	5	internal check: well-formedness of the contract of `stack_push`
+130	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	61	5	internal check: well-formedness of the contract of `stack_push`
+130	postcondition.violated	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	61	5	internal check: Silicon's own check of the postcondition of `stack_push`
+143	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	63	28	unfolds `stack(s)`, which this function does not hold
+144	unfold.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	63	28	internal check: Viper's own unfold of `stack(s)`
+145	call.precondition	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	64	41	internal check: Silicon's own check of the precondition of `malloc`
+146	assert.failed	lifetime	tests/memory/negative/pred_loop_dispose_drop_node.c	64	41	uses the pointer after the object it points to may have ended
+148	assert.failed	lifetime	tests/memory/negative/pred_loop_dispose_drop_node.c	65	7	uses `n` after the object it points to may have ended
+150	call.precondition	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	66	10	internal check: Silicon's own check of the precondition of `abort`
+152	assert.failed	null-dereference	tests/memory/negative/pred_loop_dispose_drop_node.c	68	11	dereferences `n`, which may be null
+153	assert.failed	null-dereference	tests/memory/negative/pred_loop_dispose_drop_node.c	68	14	dereferences `s`, which may be null
+154	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	68	14	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+155	assert.failed	uninitialized	tests/memory/negative/pred_loop_dispose_drop_node.c	68	14	`s->head` may be read here before it is given a value
+157	assert.failed	lifetime	tests/memory/negative/pred_loop_dispose_drop_node.c	68	14	uses `s->head` after the object it points to may have ended
+159	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	68	11	writes `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+162	assert.failed	null-dereference	tests/memory/negative/pred_loop_dispose_drop_node.c	69	12	dereferences `n`, which may be null
+164	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	69	12	writes `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+167	assert.failed	null-dereference	tests/memory/negative/pred_loop_dispose_drop_node.c	70	11	dereferences `s`, which may be null
+168	assert.failed	lifetime	tests/memory/negative/pred_loop_dispose_drop_node.c	70	13	uses `n` after the object it points to may have ended
+170	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	70	11	writes `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+173	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	71	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+174	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	71	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+175	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	71	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+176	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	71	26	the liveness cell of a block is at slot -2
+177	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	71	26	the lengths of a block
+178	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	71	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+179	assert.failed	uninitialized	tests/memory/negative/pred_loop_dispose_drop_node.c	71	26	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+180	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	71	26	the range of the value under its flag
+181	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	71	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+182	assert.failed	uninitialized	tests/memory/negative/pred_loop_dispose_drop_node.c	71	26	folds `nodes(n)`, which needs `n->value` to have a value; it may not have one here
+183	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	71	26	the range of the value under its flag
+184	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	71	26	folds `nodes(n)` without holding `nodes(n->next)`
+185	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	71	26	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+186	assert.failed	fold	tests/memory/negative/pred_loop_dispose_drop_node.c	71	26	folds `nodes(n)` while `nodes_count(n->next) < 2147483647` may not hold	tests/memory/negative/pred_loop_dispose_drop_node.c:27:this is a value clause of `nodes`
+187	fold.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	71	26	internal check: Viper's own fold of `nodes(n)`
+188	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	72	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+189	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	72	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+190	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	72	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+191	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	72	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+192	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	72	26	the liveness cell of a block is at slot -2
+193	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	72	26	the lengths of a block
+194	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	72	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+195	assert.failed	uninitialized	tests/memory/negative/pred_loop_dispose_drop_node.c	72	26	folds `stack(s)`, which needs `s->head` to have a value; it may not have one here
+196	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	72	26	the range of the value under its flag
+197	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	72	26	folds `stack(s)` without holding `nodes(s->head)`
+198	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	72	26	folds `stack(s)`, which needs `nodes(s->head)`, but this function does not hold the whole liveness cell of its allocation
+199	fold.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	72	26	internal check: Viper's own fold of `stack(s)`
+200	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	73	1	promises `stack(s)` on return, but this function does not hold it	tests/memory/negative/pred_loop_dispose_drop_node.c:61:this is the postcondition
+201	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	73	1	promises `stack(s)` on return, but the pointer may be null	tests/memory/negative/pred_loop_dispose_drop_node.c:61:this is the postcondition
+202	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	73	1	promises `stack(s)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_loop_dispose_drop_node.c:61:this is the postcondition
+203	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	73	1	the `ensures` of `stack_push` calls `stack_count(s)` without holding `stack(s)`	tests/memory/negative/pred_loop_dispose_drop_node.c:61:this is the postcondition
+204	assert.failed	postcondition	tests/memory/negative/pred_loop_dispose_drop_node.c	73	1	the postcondition of `stack_push` may not hold	tests/memory/negative/pred_loop_dispose_drop_node.c:61:this is the postcondition
+206	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	73	1	`stack_push` may return while it still owns an allocation that its `ensures` does not hand back
+207	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	73	1	`stack_push` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+208	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	73	1	`stack_push` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+213	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	75	5	internal check: well-formedness of the contract of `stack_pop`
+214	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	76	5	internal check: well-formedness of the contract of `stack_pop`
+215	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	75	5	internal check: well-formedness of the contract of `stack_pop`
+215	postcondition.violated	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	75	5	internal check: Silicon's own check of the postcondition of `stack_pop`
+216	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	77	5	internal check: well-formedness of the contract of `stack_pop`
+216	postcondition.violated	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	77	5	internal check: Silicon's own check of the postcondition of `stack_pop`
+226	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	79	28	unfolds `stack(s)`, which this function does not hold
+227	unfold.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	79	28	internal check: Viper's own unfold of `stack(s)`
+228	assert.failed	null-dereference	tests/memory/negative/pred_loop_dispose_drop_node.c	80	24	dereferences `s`, which may be null
+229	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	80	24	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+230	assert.failed	uninitialized	tests/memory/negative/pred_loop_dispose_drop_node.c	80	24	`s->head` may be read here before it is given a value
+232	assert.failed	lifetime	tests/memory/negative/pred_loop_dispose_drop_node.c	80	24	uses `s->head` after the object it points to may have ended
+234	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	81	31	unfolds `nodes(head)`, which this function does not hold
+235	unfold.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	81	31	internal check: Viper's own unfold of `nodes(head)`
+236	assert.failed	null-dereference	tests/memory/negative/pred_loop_dispose_drop_node.c	82	20	dereferences `head`, which may be null
+237	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	82	20	reads `head->value` without owning it: the object it points to may have ended, or `head` may be one past the end of its object
+238	assert.failed	uninitialized	tests/memory/negative/pred_loop_dispose_drop_node.c	82	20	`head->value` may be read here before it is given a value
+240	assert.failed	null-dereference	tests/memory/negative/pred_loop_dispose_drop_node.c	83	11	dereferences `s`, which may be null
+241	assert.failed	null-dereference	tests/memory/negative/pred_loop_dispose_drop_node.c	83	17	dereferences `head`, which may be null
+242	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	83	17	reads `head->next` without owning it: the object it points to may have ended, or `head` may be one past the end of its object
+243	assert.failed	uninitialized	tests/memory/negative/pred_loop_dispose_drop_node.c	83	17	`head->next` may be read here before it is given a value
+245	assert.failed	lifetime	tests/memory/negative/pred_loop_dispose_drop_node.c	83	17	uses `head->next` after the object it points to may have ended
+247	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	83	11	writes `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+250	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	84	7	passes `head`, which may point outside the structures this function holds
+251	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	84	7	frees `head`, which may not point to an allocation
+252	assert.failed	invalid-free	tests/memory/negative/pred_loop_dispose_drop_node.c	84	7	frees `head`, which may already be freed or may not be an allocation (a local, a global or a member)
+253	assert.failed	invalid-free	tests/memory/negative/pred_loop_dispose_drop_node.c	84	7	frees `head`, which may not be the start of an allocation
+254	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	84	7	the liveness cell of a block is at slot -2
+255	assert.failed	invalid-free	tests/memory/negative/pred_loop_dispose_drop_node.c	84	7	frees `head` while a pointer to it may still be in use elsewhere
+256	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	84	7	the lengths of a block
+257	assert.failed	invalid-free	tests/memory/negative/pred_loop_dispose_drop_node.c	84	7	frees `head` without owning all of it: `head->next` is not owned here
+258	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	84	7	the range of the value under its flag
+259	assert.failed	invalid-free	tests/memory/negative/pred_loop_dispose_drop_node.c	84	7	frees `head` without owning all of it: `head->value` is not owned here
+260	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	84	7	the range of the value under its flag
+261	call.precondition	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	84	7	internal check: Silicon's own check of the precondition of `free`
+262	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	85	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+263	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	85	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+264	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	85	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+265	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	85	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+266	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	85	26	the liveness cell of a block is at slot -2
+267	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	85	26	the lengths of a block
+268	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	85	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+269	assert.failed	uninitialized	tests/memory/negative/pred_loop_dispose_drop_node.c	85	26	folds `stack(s)`, which needs `s->head` to have a value; it may not have one here
+270	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	85	26	the range of the value under its flag
+271	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	85	26	folds `stack(s)` without holding `nodes(s->head)`
+272	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	85	26	folds `stack(s)`, which needs `nodes(s->head)`, but this function does not hold the whole liveness cell of its allocation
+273	fold.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	85	26	internal check: Viper's own fold of `stack(s)`
+275	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	86	3	promises `stack(s)` on return, but this function does not hold it	tests/memory/negative/pred_loop_dispose_drop_node.c:77:this is the postcondition
+276	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	86	3	promises `stack(s)` on return, but the pointer may be null	tests/memory/negative/pred_loop_dispose_drop_node.c:77:this is the postcondition
+277	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	86	3	promises `stack(s)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_loop_dispose_drop_node.c:77:this is the postcondition
+278	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	86	3	the `ensures` of `stack_pop` calls `stack_count(s)` without holding `stack(s)`	tests/memory/negative/pred_loop_dispose_drop_node.c:77:this is the postcondition
+279	assert.failed	postcondition	tests/memory/negative/pred_loop_dispose_drop_node.c	86	3	the postcondition of `stack_pop` may not hold	tests/memory/negative/pred_loop_dispose_drop_node.c:77:this is the postcondition
+281	assert.failed	missing-return	tests/memory/negative/pred_loop_dispose_drop_node.c	87	1	control may reach the end of `stack_pop` without returning a value
+283	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	87	1	`stack_pop` may return while it still owns an allocation that its `ensures` does not hand back
+284	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	87	1	`stack_pop` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+285	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	87	1	`stack_pop` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+290	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	89	6	internal check: well-formedness of the contract of `stack_dispose`
+291	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	90	5	internal check: well-formedness of the contract of `stack_dispose`
+301	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	92	28	unfolds `stack(s)`, which this function does not hold
+302	unfold.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	92	28	internal check: Viper's own unfold of `stack(s)`
+303	assert.failed	null-dereference	tests/memory/negative/pred_loop_dispose_drop_node.c	93	21	dereferences `s`, which may be null
+304	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	93	21	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+305	assert.failed	uninitialized	tests/memory/negative/pred_loop_dispose_drop_node.c	93	21	`s->head` may be read here before it is given a value
+307	assert.failed	lifetime	tests/memory/negative/pred_loop_dispose_drop_node.c	93	21	uses `s->head` after the object it points to may have ended
+309	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	94	27	this loop's invariant needs `nodes(n)`, which the function does not hold when the loop begins
+310	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	94	27	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+311	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	95	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+313	invariant.not.established	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	96	3	internal check: the loop keeps `n` well-formed
+313	invariant.not.preserved	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	96	3	internal check: the loop keeps `n` well-formed
+314	invariant.not.established	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	94	27	internal check: the unit of `nodes(n)` in this loop invariant
+314	invariant.not.preserved	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	94	27	internal check: the unit of `nodes(n)` in this loop invariant
+315	termination.failed	termination	tests/memory/negative/pred_loop_dispose_drop_node.c	95	3	the measure of this loop may not decrease, or may not be bounded below by zero
+317	assert.failed	lifetime	tests/memory/negative/pred_loop_dispose_drop_node.c	96	10	uses `n` after the object it points to may have ended
+321	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	97	30	unfolds `nodes(n)`, which this function does not hold
+322	unfold.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	97	30	internal check: Viper's own unfold of `nodes(n)`
+323	assert.failed	null-dereference	tests/memory/negative/pred_loop_dispose_drop_node.c	98	26	dereferences `n`, which may be null
+324	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	98	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+325	assert.failed	uninitialized	tests/memory/negative/pred_loop_dispose_drop_node.c	98	26	`n->next` may be read here before it is given a value
+327	assert.failed	lifetime	tests/memory/negative/pred_loop_dispose_drop_node.c	98	26	uses `n->next` after the object it points to may have ended
+329	assert.failed	lifetime	tests/memory/negative/pred_loop_dispose_drop_node.c	99	9	uses `next` after the object it points to may have ended
+333	invariant.not.established	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	96	3	internal check: the loop keeps `n` well-formed
+333	invariant.not.preserved	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	96	3	internal check: the loop keeps `n` well-formed
+334	invariant.not.established	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	96	3	internal check: the loop keeps `n` well-formed
+334	invariant.not.preserved	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	96	3	internal check: the loop keeps `n` well-formed
+335	invariant.not.established	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	96	3	internal check: the loop keeps `n` well-formed
+335	invariant.not.preserved	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	96	3	internal check: the loop keeps `n` well-formed
+336	termination.failed	termination	tests/memory/negative/pred_loop_dispose_drop_node.c	95	3	the measure of this loop may not decrease, or may not be bounded below by zero
+340	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	100	3	this loop's invariant needs `nodes(n)`, which the function does not hold when an iteration ends	tests/memory/negative/pred_loop_dispose_drop_node.c:94:this is the loop invariant
+341	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	100	3	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/negative/pred_loop_dispose_drop_node.c:94:this is the loop invariant
+342	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	95	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+343	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	100	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+344	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	100	3	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+345	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	100	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+346	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	100	3	an iteration of this loop may end while it still holds a `stack`, which owns an allocation that the loop does not carry to the next iteration
+349	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	101	28	unfolds `nodes(n)`, which this function does not hold
+350	unfold.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	101	28	internal check: Viper's own unfold of `nodes(n)`
+351	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	102	7	passes `s`, which may point outside the structures this function holds
+352	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	102	7	frees `s`, which may not point to an allocation
+353	assert.failed	invalid-free	tests/memory/negative/pred_loop_dispose_drop_node.c	102	7	frees `s`, which may already be freed or may not be an allocation (a local, a global or a member)
+354	assert.failed	invalid-free	tests/memory/negative/pred_loop_dispose_drop_node.c	102	7	frees `s`, which may not be the start of an allocation
+355	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	102	7	the liveness cell of a block is at slot -2
+356	assert.failed	invalid-free	tests/memory/negative/pred_loop_dispose_drop_node.c	102	7	frees `s` while a pointer to it may still be in use elsewhere
+357	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	102	7	the lengths of a block
+358	assert.failed	invalid-free	tests/memory/negative/pred_loop_dispose_drop_node.c	102	7	frees `s` without owning all of it: `s->head` is not owned here
+359	assert.failed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	102	7	the range of the value under its flag
+360	call.precondition	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	102	7	internal check: Silicon's own check of the precondition of `free`
+362	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	103	1	`stack_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+363	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	103	1	`stack_dispose` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+364	assert.failed	leak	tests/memory/negative/pred_loop_dispose_drop_node.c	103	1	`stack_dispose` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+370	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+370	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+371	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+371	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+377	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+377	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+383	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+383	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+384	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+384	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+390	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+391	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+397	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+398	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+408	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+409	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+410	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+411	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+412	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+413	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+416	assert.failed	null-dereference	tests/memory/negative/pred_loop_dispose_drop_node.c	22	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+417	assert.failed	overflow	tests/memory/negative/pred_loop_dispose_drop_node.c	22	57	signed `int` addition may overflow
+427	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	39	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+428	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	39	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+429	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	39	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+430	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	39	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+431	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	39	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+444	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	46	15	internal check: well-formedness of the contract of `create_stack (well-formedness)`
+445	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	46	15	internal check: well-formedness of the contract of `create_stack (well-formedness)`
+448	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	47	48	the contract of `create_stack` calls `stack_count(...)` without holding `stack(r)`
+459	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	59	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+460	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	59	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+461	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	59	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+462	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	59	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+465	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	60	46	the contract of `stack_push` calls `stack_count(s)` without holding `stack(s)`
+466	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	61	45	the contract of `stack_push` calls `stack_count(s)` without holding `stack(s)`
+467	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	61	82	the contract of `stack_push` calls `stack_count(s)` without holding `stack(s)`
+468	assert.failed	overflow	tests/memory/negative/pred_loop_dispose_drop_node.c	61	87	signed `int` addition may overflow
+479	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	75	5	internal check: well-formedness of the contract of `stack_pop (well-formedness)`
+480	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	75	5	internal check: well-formedness of the contract of `stack_pop (well-formedness)`
+481	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	75	5	internal check: well-formedness of the contract of `stack_pop (well-formedness)`
+482	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	75	5	internal check: well-formedness of the contract of `stack_pop (well-formedness)`
+485	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	76	50	the contract of `stack_pop` calls `stack_count(s)` without holding `stack(s)`
+486	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	77	48	the contract of `stack_pop` calls `stack_count(s)` without holding `stack(s)`
+487	assert.failed	permission	tests/memory/negative/pred_loop_dispose_drop_node.c	77	85	the contract of `stack_pop` calls `stack_count(s)` without holding `stack(s)`
+488	assert.failed	overflow	tests/memory/negative/pred_loop_dispose_drop_node.c	77	90	signed `int` subtraction may overflow
+493	not.wellformed	internal	tests/memory/negative/pred_loop_dispose_drop_node.c	89	6	internal check: well-formedness of the contract of `stack_dispose (well-formedness)`
+501	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+516	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+524	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+532	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

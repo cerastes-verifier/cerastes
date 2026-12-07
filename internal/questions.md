@@ -1439,3 +1439,52 @@ No question went to the owner. Each point below is fail closed; record 0070 stat
   deletion does (record 0067's row presence, a listed limit); the `stack.c` port checks VeriFast's emptiness proof in
   `stack_dispose` with `CERASTES_CHECK(head == NULL)` (audit C) and keeps `if (head != NULL) abort();` as the native
   read of `head`.
+
+## M4.5f2 session 2 (2026-12-07): answered by the owner, and settled by the orchestrator for the owner's review
+
+- **The vlibc pin (answered by the owner at the session's start: "Move pin to 1636715 (Recommended)").** The owner's
+  `f98bfaab` "Update VLIBC" had moved `third_party/vlibc` back from 1636715 to 6e41fbe while `0a5e8bf0`'s
+  `scripts/test_run_tests.py` case, its `trusted_contracts.txt` provenance line and its removed CI exclusions assume
+  1636715's `extern "C"` declarations; 1636715 is on cerastes-verifier/vlibc's `main`. Commit `690e0012` moves the pin
+  back (`vlibc_contracts.py check` clean). Not a soundness matter.
+- **The leak-row presence rule (handoff §8's default, answered by the owner: "Build it in Part D (Recommended)").**
+  The lint (record 0067) now requires, in a file that declares `field tok` or a predicate, exactly one top-level `label
+  l_end` in every bodied method other than a `__wf`, after it the end rows once each, and at a predicate loop's back
+  edge that loop's rows; built as a separable hunk (`lint_leak_row_presence`, `LeakRowPresenceTests`) and read by
+  audit DL. Outside record 0070 item 13's list (a deviation the owner approved).
+- **Settled by the orchestrator** (each fail closed; record 0070's Part D "As built" has the detail):
+  - a `do ... while (cond)` loop of predicate shape is refused (M8: item 10 names `while` and `for`; no consumer);
+  - `cerastes_old_value`'s arguments in an invariant are written as the formals (Viper's `old` freezes the heap, not
+    locals), each a parameter the function never assigns;
+  - a predicate loop is refused when the function's `requires` holds any permission or block atom (stricter than "a
+    place the loop would carry"; no consumer), and, after audit D, when the function has an owner, any address-taken,
+    structure or array local, wherever declared, or, in the entry function, when the program has any global (record
+    0070 item 11's "the places left are cells of open scopes" amended: no consumer needs a cell or a global in a
+    predicate loop);
+  - an instance in a `do ... while (0)` invariant keeps today's tag (`call_in_annotation`, home M8);
+  - the lint's label rule is literal (every such method has its `label l_end`), not the lint-owner's variant that
+    skipped a method without `goto l_end` (which left a deletion of the label and every end row lint-clean);
+  - audit D item 2 is a listed limit, not fixed: with two or more instances of one predicate held, a failing unit row
+    of a loop (a user error) also draws an `internal` report (exit 3); an ending assert does not help (the surviving
+    path assumes the same disjunction). The same class at a call's and a `fold`'s held row (session 1's rows) is left
+    unchanged, since changing them changes committed Viper (the plan's stop rule): **a question for the owner** at the
+    close.
+- **Question-160 corrections of Part D's new tests** (after their first runs): `pred_loop_hold.c` (`main` frees with a
+  `nodes_free_all` loop instead of a count in `spin`'s contract), `pred_loop_hold_entry_not_held.c` (`(void)n;`
+  removed: a second `lifetime` error), `pred_loop_reject_instance_do_while.c` (`unsupported_annotation` →
+  `call_in_annotation` @ L74), `pred_loop_popn_drop_in_body.c` (L118 → L123) and `pred_loop_pair_back_edge.c` (L71 → L76:
+  the back-edge row stands at the loop body's closing brace; the first correction of each, to the invariant clause,
+  came from a run on an older build), `pred_loop_pair_back_edge.c` rewritten (a local `c = b`) and
+  `pred_loop_back_edge_two_chunks_dropped.c` (`ensures` gained `nodes(b)`: a second `leak` error); withdrawn before any
+  run: `pred_loop_entry_two_chunks_not_held.c` (it pinned the reverted ending-assert fix) and
+  `pred_loop_popn_invariant_count_before_bound.c` (it verified: its clause was a true invariant). Part E's tests
+  passed as pre-registered. Part F's: `list_push_pop_length_pop_may_be_empty.c` and `lists_pop_empty_error.c` (`0 <=
+  nodes_count(n)` instead of dropping the bound: dropping it also gave an `overflow` at the `ensures`' `old - 1`, the
+  listed false alarm of a getter without fact (ii)) and `list_push_pop_length_recursion_on_self.c` (`result = rest`).
+- **After the audits** (settled by the orchestrator): audit D's item 1 refused in all three layers (no consumer);
+  item 2 listed (above); the reader's two late rules judged in its settle steps (audit D's re-read); audit DL's
+  finding built as the lint's follow-up commit, its own re-read; audit E's should-fix items taken (popn.c's invariant
+  is VeriFast's own), no re-read; audit F's wording fixes taken, no re-read.
+- **A fact corrected:** `tests/memory/verifast/stack.c`'s header said VeriFast verifies `stack.c` "with its default
+  options"; VeriFast's `testsuite.mysh` (lines 438 to 446 at 0fb63506) verifies `stack.c`, `sum.c` and `popn.c` with
+  `-disable_overflow_check`.

@@ -1,79 +1,80 @@
-# Handoff after M4.5f2 session 1 (2026-12-06) — the next session is M4.5f2 session 2, from Part D
+# Handoff after M4.5f2 session 2 (2026-12-07) — the next session is the planning of M4.5f4 (Recursive owning fields)
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
 Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every
 settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**The next session is M4.5f2 (Recursive predicates), session 2**, an execution session: row 1 of `plan.md`'s "The
-order of what is left". Its plan is `.claude/plans/m4-5f2-recursive-predicates.md` (approved 2026-12-06); session 1
-built the plan's sessions 1 and 2 (Parts R, A, B and C), so session 2 starts from **Part D** (the plan's §5: Part D,
-predicates in loops and measures, Commit 4; Part E, `sum.c` and `popn.c`, Commit 5), and Part F with the row's close
-follows (the plan's §6). The row may close in three sessions instead of four.
+**M4.5f2 (Recursive predicates) is done** in two sessions of the planned four (record 0070 accepted). The next row of
+`plan.md`'s "The order of what is left" is **M4.5f4 Recursive owning fields** (row 2: `struct node { CERASTES_OWNING
+struct node *next; ... }`, a list whose ownership is stated on the field), which needs **a planning session first**
+(`plan.md`, "Session protocol": a plan in `.claude/plans/m4-5f4-<topic>.md`, approved by the owner); its inputs are
+`internal/notes/m4.5f.md` (sections M4.5f2 and M4.5f4: the predicate code as built, the four facts of question 554)
+and record 0070.
 
 ## 1. State
 
-- **Git.** Branch `m4.5f2` (worktree `.claude/worktrees/m4.5f2`), on `main`'s `07aac9d9`: record 0070 filed
-  (`5a57fc04`), Commit R (`9586685c`), S57's fixtures (`0e904520`), Commit 1a (`a20f3180`), Commit 1 (`c20c8ffc`),
-  Commit 2 (`56a8ff51`), Commit 3 (`1712b267`). **Not merged, not pushed.** `main` itself holds the planning's commits,
-  also not pushed (§2).
-- **Built** (record 0070, its two "As built" sections): recursive predicate bodies (`p == NULL || (…)`, a link, one
-  nested instance), nullable instances, `fold`/`unfold` rows from the body, the null `fold`; value clauses with the new
-  error category `fold`; recursive getters (measure written or implied, `ensures`); the port of VeriFast's `stack.c`.
-  **Not built yet:** predicates in loops and measures (Part D), `sum.c` and `popn.c` (Part E), the tutorial chapter,
-  the pages' full text and the acceptance list test (Part F).
-- **The full check is green** on `1712b267` (the box, long tier, 2026-12-06 22:51Z to 2026-12-07 00:23Z): tests
-  20,830 passed, 0 failed, 12 skipped; `lint_viper` 8,706 files clean; the VIR self-test 4,227 + 870 cases, 0 problems.
-- **No wrong program that verifies is known.** Every audit's blocking finding was fixed and re-read; all three were
-  in the Viper lint (an extra liveness permission beside an instance; a getter `__wf` `requires` naming `hva_`, then the
-  same spelled `requires(`), the last closed and swept; its residual admissions are listed in `internal/notes/s9.md`.
-- **The row freeze of record 0067 is still PARKED** (`refs/tmp/f1-s1-freeze`, `refs/tmp/e2-s4-frz4`); M4.5f2's lint
-  rules are G rules either way.
-- **The accepted Silicon warning (record 0062 item 11) stays `pf_`-only**: S57 (g) found it on no correct fixture; it
-  appears for a getter whose body has a branch no instance reaches (exit 3, a listed limit: record 0070, As built).
-- **EDG** pins `f0ed5525af`, unchanged. **vlibc** `6e41fbe`, **vlibm** `1e6982e`.
-- **Machines.** The box `matt@clang4.cpp.al`: the lane `~/cerastes-e1e2/base` at `1712b267` (built; the next full check
-  bundles `1712b267..<branch>`; image `cerastes-e1d:26.04`, always `docker run --init`); no container or process of
-  ours (the containers `cerastes-vlibc-shim*` and `fedora` there are not ours). This workstation: the worktree
-  `.claude/worktrees/m4.5f2` (built; `build/m4.5f2/s1/` holds session 1's reports and state files); no container or
-  process of ours; the refs `refs/tmp/e2-s4-frz4` and `refs/tmp/f1-s1-freeze` kept (the parked freeze).
+- **Git.** Branch `m4.5f2` (worktree `.claude/worktrees/m4.5f2`) on `main`'s `31b0c0b4` (`main` = `origin/main`; the
+  owner fast-forwarded it to session 1's close and merged three side sessions): the vlibc pin back to 1636715
+  (`690e0012`, the owner's answer), Commit 4, predicates in loops and measures (`74a9e56b`), its self-test file in the
+  pinned format (`2176084e`), Commit 5, the ports of `sum.c` and `popn.c` (`267f2bd5`), the lint's follow-up after audit DL (`6471ecd7`), Commit 6, M4's acceptance test, the tutorial chapter and the pages (`435061e5`), and the close (after `6471ecd7`). **Not
+  merged, not pushed.**
+- **Built** (record 0070 and its three "As built" sections, the last for Part D): everything of the row — recursive
+  predicate bodies, nullable instances, value clauses and the category `fold`, recursive getters, `fold`/`unfold`,
+  instances, getter applications and `cerastes_old_value` in loops, getter measures, the ports `stack.c`, `sum.c` and
+  `popn.c`, M4's acceptance test `tests/memory/list_push_pop_length.c`, the tutorial chapter "Predicates and a linked
+  list" and the reference pages. **The row is done**; record 0070 is accepted.
+- **The full check** **is green** (the box, long tier, 24 jobs, 2026-12-07 04:48Z to 06:38Z) on the finished tree
+  without the lint's follow-up (snapshot `09b20ff6` = Commit 5 + Part F's tests and pages): tests 21,106 passed, 0
+  failed, 12 skipped; `lint_viper` 8,852 files clean; the VIR self-test 4,242 + 912 cases, 0 problems; the harness
+  self-test 1,306 OK (the vlibc case included). The lint's follow-up got its targeted runs (a regeneration of the whole
+  tree, 8,854 files, linted clean with it; its three test scripts pass), and audit F's page edits a docs rerun..
+- **No wrong program that verifies is known.** Audit D found none (90 feasibility runs, every leak path it probed
+  reported); its two re-reads, audit E and audit F found no blocking issue. The Viper lint (a guard against encoder
+  bugs, not part of `cerastes verify`) gained Part D's rules, the leak-row presence rule at a method's end (the owner's
+  answer) and at every loop that calls an allocating method (audit DL's first finding, closed and re-read). **Two lint
+  admissions stay open**, "blocking" by audit DL's criterion (hand-edited Viper that lints clean and then verifies a
+  must-fail test) and fail closed for cerastes's own output: (B) an owner-site loop that calls no allocating method
+  need not hold its back-edge rows (the unfinished part of the presence rule you approved), (A) the token row's
+  exemption may name any pointer (code from before this row): §8, Q-S2-2; `internal/notes/s9.md`.
+- **EDG** pins `f0ed5525af`, unchanged. **vlibc** `1636715` (on cerastes-verifier/vlibc's `main`), **vlibm** `1e6982e`.
+- **Machines.** The box `matt@clang4.cpp.al`: the lane `~/cerastes-e1e2/base` detached at `09b20ff6` (its parent `267f2bd5`
+  is on the branch: the next bundle is `267f2bd5..<branch>`), vlibc 1636715 there; no container or process of ours
+  (the containers `cerastes-vlibc-shim*`, `fedora` and `vigilant_brahmagupta` are not ours). This workstation: the
+  worktree `.claude/worktrees/m4.5f2` (built; `build/m4.5f2/s1/` and `s2/` hold the sessions' reports, audit reports and
+  state files, git-ignored); no container or process of ours; the refs `refs/tmp/e2-s4-frz4` and `refs/tmp/f1-s1-freeze`
+  kept (the parked freeze, **never to be deleted**).
 
 ## 2. Owner steps
 
-1. **Review and push.** `main` is 6 commits ahead of `origin/main` (the planning of M4.5f2 and two documentation
-   commits of another session; checked at the close) and is an ancestor of the branch `m4.5f2` (session 1's eight
-   commits, the last its close), so `main` fast-forwards to `m4.5f2` if you agree: `git -C
+1. **Review and push.** `main` (= `origin/main`, `31b0c0b4`) is an ancestor of the branch `m4.5f2` (session 2's
+   commits, the last its close; checked at the close), so `main` fast-forwards to `m4.5f2` if you agree: `git -C
    /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5f2` on `main`, then `git -C
-   /home/mborland/Documents/cerastes/cerastes push origin main`. Nothing new in the EDG fork.
-2. **Start M4.5f2, session 2** in the same worktree:
-   `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2 && claude --agent orchestrator --model opus --effort xhigh`,
-   first message `M4.5f2, session 2, from Part D (.claude/plans/m4-5f2-recursive-predicates.md)`.
-3. **Review the points settled in session 1** without you: every block of `internal/questions.md` headed "M4.5f2
-   session 1" and its two bullet blocks after Q-B1 (the getters' bound idiom D1/D2, where a predicate cycle is reported,
-   the null `fold` over a non-nullable predicate, the ports' read of `head`, the rulings on Part A's first run, the M8
-   homes of the direct form over a nesting predicate and of an enumerator in a clause, Part W not run, the lint's
-   name rule withdrawn to keep your "H'").
-4. **Nothing of earlier sessions is left to remove** (checked at the close: the worktrees `m4.5f1`, `m4.5e1e2b`,
-   `m4.5e1e2c-e` are gone; `refs/tmp/` holds only `e2-s4-frz4` and `f1-s1-freeze`, **never to be deleted**). The
-   `claude/…` worktrees and branches belong to other sessions.
+   /home/mborland/Documents/cerastes/cerastes push origin main`. Nothing new in the EDG fork; vlibc 1636715 is pushed.
+2. **Answer the two questions in §8** (neither is a soundness matter for `cerastes verify`; they decide where two fixes live).
+3. **Start the planning of M4.5f4** (a planning session, `plan.md`'s "Session protocol"), from `main` after step 1.
+   **Keep the worktree `.claude/worktrees/m4.5f2`** until the lint's freeze (S9) or Q-S2-2's session: its
+   `build/m4.5f2/s2/` (git-ignored) holds the audit reports record 0070 cites, the lint's mutant corpora
+   (`lint-corpus/{PD,PE,PO,DL1,DL2}`) and their generators (`lint-draft/`); the four mutants that verify are committed
+   under `internal/pending/m4.5f2/s2/dl-mutants/`. The branch `m4.5f2` can go after the merge.
+4. **Review the points settled in session 2** without you: the block "M4.5f2 session 2" of `internal/questions.md`
+   (a `do ... while (cond)` predicate loop refused; `cerastes_old_value`'s arguments as formals; a predicate loop
+   refused beside any `requires` atom, owner, address-taken, structure or array local, or, in `main`, a global; the
+   lint's literal `label l_end` rule; the two-chunk limit listed; the question-160 corrections; `stack.c`'s corrected
+   header).
 
 ## 3. The next session's first steps
 
-- An execution session: the plan's §5 (Part D, Part E) and §6 (Part F), §7 to §10, all of it; this file; record 0070
-  (it wins over the plan: items 9 to 13 for Part D, and its two "As built" sections); `internal/pending/m4.5f2/s1/README.md`
-  (what Part D inherits); `internal/pending/m4.5f2/planning/loops.md` ("Decisions for the plan") and record 0038 item 3
-  and 0047 item 10 as the plan's Part D names them. Nothing else at start.
-- **First:** a new baseline at the branch's tip (`regen_vpr.py`, the VIR self-test, `rejections.py` into
-  `build/m4.5f2/s2/base/`), with the build in the existing worktree (`scripts/bootstrap.sh` first if anything moved).
-- **What session 1 learned that session 2 should use:** (a) the agents finish fast; audits and their re-reads are the
-  critical path, and the lint's audits each found one more spelling of the same hole: brief the lint's rules as
-  positive identification of whole lines, and have each lint re-read sweep the part's own mutant corpus with spelling
-  variants rather than hunt (session 1's corpora were not kept: their substance is in `s9.md`); (b) a pin written for a form a later part of the same row builds must be listed as a Flip, or not written (the
-  owner's question Q-B1); (c) S57's D1/D2: a method knows a getter's value only through its `ensures`, so an invariant's
-  arithmetic over a getter needs the getter's `0 <= r && r <= INT_MAX`; (d) a twin whose getter `ensures` fails holds
-  no caller of that getter (a failing `pg_` `ensures` drops the function's axiom, so every caller fails too); (e) cut each part's
-  commit from a snapshot of exactly its paths (untracked pre-registered tests pollute a joined run), and run one
-  joined proof on the final tree; (f) times in the state log come from `date -u`, never from estimates.
+- A planning session: `plan.md` (all of it), this file, `internal/notes/m4.5f.md` (M4.5f2's closing notes and the
+  M4.5f4 section), record 0070 (items 1 to 3 and its four "As built" sections) and record 0055 item 2; the rules of
+  `plan.md`'s "Session protocol" (the consumer rule; a plan of about 40 KB at most; the cleanup at its end).
+- **What session 2 learned that the next sessions should use:** (a) Fable's weekly limit can stop audits mid-session
+  (2026-12-07 04:46Z, reset 08:00Z): plan the audits early, and keep a full check on a snapshot of the finished tree as
+  the use of such a wait; (b) `format.sh --check` reads tracked files only: run it on a new `src/` file before the
+  commit that adds it; (c) agents spend most of their context in two or three tasks: give fixes to a fresh agent
+  started from the state file; (d) never run a tool with `--help` that takes its first argument as an output
+  directory (`cerastes-vir-selftest --help` writes `./--help/`); (e) a pin whose shape a later rule refuses (an
+  unused cell) shows the rule's breadth; pin the reason a settle step exists (a declaration after the loop).
 
 ## 4. Rules for every session
 
@@ -105,8 +106,9 @@ follows (the plan's §6). The row may close in three sessions instead of four.
   tests' limits, run just those tests and be done, never a second full check (owner, 2026-12-04); before it, choose
   the fastest way to run the whole suite (the box at 48 jobs took 1.5 hours with the long tier at a load of about 55 on
   2026-12-06; at a load above about 250 this workstation is as fast; its default 8 jobs take about 5 hours) and clean
-  up wherever it ran (the recipe: the memory note `fastest-full-check`; the box's lane `~/cerastes-e1e2/base` is at
-  `1712b267`, so the next bundle is `git bundle create <b> 1712b267..<branch>`).
+  up wherever it ran (the recipe: the memory note `fastest-full-check`; the box's lane `~/cerastes-e1e2/base` holds
+  `267f2bd5`, so the next bundle is `git bundle create <b> 267f2bd5..<branch>`; set its `third_party/vlibc` to the pin
+  explicitly, a bundle carries only the gitlink).
 - **Worktrees and builds:** each execution session works in its own worktree (`.claude/worktrees/<session>`,
   submodules cloned with `--reference` to the main checkout's stores, then `silver` inside Silicon, then
   `scripts/bootstrap.sh`), never builds in the main checkout, and serializes builds with `flock
@@ -123,9 +125,9 @@ follows (the plan's §6). The row may close in three sessions instead of four.
 
 ## 5. Known gaps carried
 
-Moved to `internal/notes/m8.md`; the lint's open list is `internal/notes/s9.md`; M4.5f2's remaining parts and M4.5f4's
-and M4.5f3's notes are `internal/notes/m4.5f.md`; session 1's details for later commits are
-`internal/pending/m4.5f2/s1/README.md`.
+Moved to `internal/notes/m8.md`; the lint's open list is `internal/notes/s9.md`; M4.5f4's and M4.5f3's notes are
+`internal/notes/m4.5f.md`; session 1's details are `internal/pending/m4.5f2/s1/README.md`, session 2's
+`internal/pending/m4.5f2/s2/README.md`.
 
 ## 6. Process notes
 
@@ -133,17 +135,36 @@ Moved to `internal/notes/process.md`; the rules every session needs are in §4.
 
 ## 7. Acceptance
 
-Each session's acceptance commands are in its plan (M4.5f2's §10); the results of finished sessions are in
-`internal/status.md` (the latest entry) and the commits it names.
+Each session's acceptance commands are in its plan; the results of finished sessions are in `internal/status.md` (the
+latest entry) and the commits it names.
 
 ## 8. Questions for the owner
 
-None blocks the next session. The owner answered one question during session 1 (Q-B1, "Retire in place"); the
-points settled without the owner are in `internal/questions.md` for review (§2, step 3). **One thing to know, with a
-recommended default:** the Viper lint (a guard against encoder bugs, not part of `cerastes verify`) still admits three
-listed kinds of hand-edited Viper under which a must-fail test then verifies: a leak row moved or deleted (record
-0067's row presence), a contradiction in a method's own `requires` (which the lint cannot tell from a user's contract),
-and `requires false` in an ordinary function's definition check (`f__wf`, a listed admission). cerastes's own output
-never has them (fail closed for every program it verifies); they are in `internal/notes/s9.md`. *Recommended default:*
-keep them as listed limits, with the leak-row presence rule built by Part D (which writes the back edge's leak rows)
-and the rest by the lint's freeze (S9); the alternative, a lint round now, would delay Part D by about a session.
+**Q-S2-1. The two-chunk limit: where should its fix live?** Not a soundness matter: fail closed, never a wrong
+"verified". *Facts:* when a function holds two or more instances of one predicate (say `nodes(a)` and `nodes(b)`)
+and a held row fails because of a user error (a loop invariant names `nodes(c)` for a `c` the function does not
+hold; or the same at a call or a `fold`, session 1's rows), Silicon goes on under the failed row's assumption, "the
+function holds `nodes(c)`", which with two candidates is a disjunction it cannot use; the run then reports the user's
+`permission` error and also an `internal` error, and exits 3 instead of 1. An ending assert (`if (!row) { assert false
+}`) does not help (tried in session 2 and reverted: the surviving path assumes the same). A correct program with that
+aliasing (`n = c ? a : b` before a loop over `nodes(n)`) may exit 3 too (not probed). A fix needs case splits over
+which held instance a pointer names, at loop entries, back edges, calls and folds, and it changes the Viper of the
+row's committed tests. *Options:* (a) keep it a listed limit with home M8 (`internal/notes/m8.md`); (b) give it to
+M4.5f4, which reworks the same rows for its synthesized predicate; (c) a row of its own now. **Recommended: (b)**,
+since M4.5f4's planning sizes the predicate rows anyway and its lists hold many instances of one predicate; (a) if
+its planning finds the cost out of proportion.
+
+**Q-S2-2. The lint's two remaining admissions (audit DL's re-read): build them now or with the lint's freeze?** Not
+a soundness matter for `cerastes verify`: the lint guards against encoder bugs, and cerastes's own output never has
+either form. *Facts:* (B) a loop whose invariant carries a written block site's token (`owns_block` in an invariant,
+`owning` fields in loops) and that calls no allocating method is not required to hold its back-edge leak rows: of 40
+existing must-fail tests whose `leak` sits on such a row, deleting the rows lints clean for 14 and 11 then verify, and
+a hand-written inner owner loop launders `pred_loop_dispose_drop_node.c`'s token; this is the part of the presence rule
+you approved ("Build it in Part D") that session 2 could not finish (its text cannot tell such a loop from 267 corpus
+loops that need no rows without the auditor's recipe: the loop body assigns the token's pointer). (A) the token row's
+exemption may name any pointer at a method's end and at a back edge (`heap_leak_main.c`, `heap_consume_leak.c`,
+`heap_loop_alloc_leak.c` verify after the edit); its code predates M4.5f2. Each round of the lint's audits has found
+one more spelling (session 1, three rounds; session 2, two). *Options:* (a) build both in the lint's freeze row S9,
+with the record 0067 work there; (b) a short lint session before M4.5f4's planning (about half a session with its
+re-read); (c) list them as accepted admissions. **Recommended: (a)**, since S9 is where the lint's admissions are
+closed as a set, with the four mutants committed under `internal/pending/m4.5f2/s2/dl-mutants/`.

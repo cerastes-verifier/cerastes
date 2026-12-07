@@ -1,0 +1,30 @@
+31	not.wellformed	internal	tests/memory/negative/heap_loop_alloc_leak.c	9	5	internal check: well-formedness of the contract of `loop_allocates`
+32	not.wellformed	internal	tests/memory/negative/heap_loop_alloc_leak.c	10	5	internal check: well-formedness of the contract of `loop_allocates`
+33	not.wellformed	internal	tests/memory/negative/heap_loop_alloc_leak.c	9	5	internal check: well-formedness of the contract of `loop_allocates`
+33	postcondition.violated	internal	tests/memory/negative/heap_loop_alloc_leak.c	9	5	internal check: Silicon's own check of the postcondition of `loop_allocates`
+34	not.wellformed	internal	tests/memory/negative/heap_loop_alloc_leak.c	11	5	internal check: well-formedness of the contract of `loop_allocates`
+34	postcondition.violated	internal	tests/memory/negative/heap_loop_alloc_leak.c	11	5	internal check: Silicon's own check of the postcondition of `loop_allocates`
+44	invariant.not.established	internal	tests/memory/negative/heap_loop_alloc_leak.c	16	3	internal check: automatic range invariant of `i`
+44	invariant.not.preserved	internal	tests/memory/negative/heap_loop_alloc_leak.c	16	3	internal check: automatic range invariant of `i`
+45	invariant.not.established	invariant-entry	tests/memory/negative/heap_loop_alloc_leak.c	14	3	this loop invariant may not hold on entry
+45	invariant.not.preserved	invariant-preserved	tests/memory/negative/heap_loop_alloc_leak.c	14	3	this loop invariant may not be preserved by an iteration
+46	invariant.not.established	overflow	tests/memory/negative/heap_loop_alloc_leak.c	15	24	signed `int` subtraction may overflow
+46	invariant.not.preserved	overflow	tests/memory/negative/heap_loop_alloc_leak.c	15	24	signed `int` subtraction may overflow
+47	termination.failed	termination	tests/memory/negative/heap_loop_alloc_leak.c	15	3	the measure of this loop may not decrease, or may not be bounded below by zero
+49	call.precondition	internal	tests/memory/negative/heap_loop_alloc_leak.c	17	27	internal check: Silicon's own check of the precondition of `malloc`
+50	assert.failed	lifetime	tests/memory/negative/heap_loop_alloc_leak.c	17	27	uses the pointer after the object it points to may have ended
+52	assert.failed	lifetime	tests/memory/negative/heap_loop_alloc_leak.c	18	9	uses `p` after the object it points to may have ended
+54	assert.failed	null-dereference	tests/memory/negative/heap_loop_alloc_leak.c	19	10	dereferences `p`, which may be null
+55	assert.failed	permission	tests/memory/negative/heap_loop_alloc_leak.c	19	10	writes `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+59	assert.failed	overflow	tests/memory/negative/heap_loop_alloc_leak.c	21	7	signed `int` addition may overflow
+61	assert.failed	leak	tests/memory/negative/heap_loop_alloc_leak.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+64	assert.failed	postcondition	tests/memory/negative/heap_loop_alloc_leak.c	23	3	the postcondition of `loop_allocates` may not hold	tests/memory/negative/heap_loop_alloc_leak.c:11:this is the postcondition
+66	assert.failed	missing-return	tests/memory/negative/heap_loop_alloc_leak.c	24	1	control may reach the end of `loop_allocates` without returning a value
+68	assert.failed	leak	tests/memory/negative/heap_loop_alloc_leak.c	24	1	`loop_allocates` may return while it still owns an allocation that its `ensures` does not hand back
+74	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+74	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+75	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+75	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+80	not.wellformed	internal	tests/memory/negative/heap_loop_alloc_leak.c	9	5	internal check: well-formedness of the contract of `loop_allocates (well-formedness)`
+81	not.wellformed	internal	tests/memory/negative/heap_loop_alloc_leak.c	9	5	internal check: well-formedness of the contract of `loop_allocates (well-formedness)`
+89	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`

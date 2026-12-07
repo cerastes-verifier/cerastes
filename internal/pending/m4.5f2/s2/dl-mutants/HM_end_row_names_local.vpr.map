@@ -1,0 +1,19 @@
+31	not.wellformed	internal	tests/memory/negative/heap_leak_main.c	9	5	internal check: well-formedness of the contract of `main`
+31	postcondition.violated	internal	tests/memory/negative/heap_leak_main.c	9	5	internal check: Silicon's own check of the postcondition of `main`
+36	call.precondition	internal	tests/memory/negative/heap_leak_main.c	11	25	internal check: Silicon's own check of the precondition of `malloc`
+37	assert.failed	lifetime	tests/memory/negative/heap_leak_main.c	11	25	uses the pointer after the object it points to may have ended
+39	assert.failed	lifetime	tests/memory/negative/heap_leak_main.c	12	7	uses `p` after the object it points to may have ended
+41	call.precondition	internal	tests/memory/negative/heap_leak_main.c	13	9	internal check: Silicon's own check of the precondition of `exit`
+43	assert.failed	null-dereference	tests/memory/negative/heap_leak_main.c	15	6	dereferences `p`, which may be null
+44	assert.failed	permission	tests/memory/negative/heap_leak_main.c	15	6	writes `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+49	assert.failed	missing-return	tests/memory/negative/heap_leak_main.c	17	1	control may reach the end of `main` without returning a value
+51	assert.failed	leak	tests/memory/negative/heap_leak_main.c	17	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+57	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+57	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+58	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+58	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+64	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	30	6	internal check: well-formedness of the contract of `exit`
+65	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	30	23	internal check: well-formedness of the contract of `exit`
+65	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	30	23	internal check: Silicon's own check of the postcondition of `exit`
+70	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+78	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f2/third_party/vlibc/include/vlibc/stdlib.h	30	6	internal check: well-formedness of the contract of `exit (well-formedness)`

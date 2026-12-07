@@ -1,0 +1,536 @@
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field v_ptr_struct_0_node: Ref
+field d_ptr_struct_0_node: Bool
+field tok: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// C/C++ predicate `nodes`
+predicate P_nodes__1(p: Ref) {
+  (p != null) ==> (((((((((((((((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (offset_of(p) == 0)) && acc(loc(block_of(p), (-1)).tok)) && loc(block_of(p), (-1)).tok) && (lvloc(block_of(p)) == loc(block_of(p), (-2)))) && ((len(block_of(p)) == 1) && ((len(member(p, 0)) == 1) && (len(member(p, 1)) == 1)))) && acc(loc(member(p, 0), 0).v_ptr_struct_0_node)) && acc(loc(member(p, 0), 0).d_ptr_struct_0_node)) && (loc(member(p, 0), 0).d_ptr_struct_0_node ==> (((loc(member(p, 0), 0).v_ptr_struct_0_node == null) || (((loc(member(p, 0), 0).v_ptr_struct_0_node == loc(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node), offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node))) && (0 <= offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node))) && (offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node) <= len(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node))))) && (((loc(member(p, 0), 0).v_ptr_struct_0_node != null) && (offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node) < len(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node)))) ==> ((len(member(loc(member(p, 0), 0).v_ptr_struct_0_node, 0)) == 1) && (len(member(loc(member(p, 0), 0).v_ptr_struct_0_node, 1)) == 1)))))) && acc(loc(member(p, 1), 0).v_int)) && acc(loc(member(p, 1), 0).d_int)) && (loc(member(p, 1), 0).d_int ==> (((-2147483648) <= loc(member(p, 1), 0).v_int) && (loc(member(p, 1), 0).v_int <= 2147483647)))) && loc(member(p, 0), 0).d_ptr_struct_0_node) && loc(member(p, 1), 0).d_int) && (acc(P_nodes__1(loc(member(p, 0), 0).v_ptr_struct_0_node), write) && ((loc(member(p, 0), 0).v_ptr_struct_0_node != null) ==> acc(lvloc(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node)).lv, write)))) && (pg_nodes_count__0(loc(member(p, 0), 0).v_ptr_struct_0_node) < 2147483647))
+}
+
+// C/C++ predicate `stack`
+predicate P_stack__3(p: Ref) {
+  (((((((((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (offset_of(p) == 0)) && acc(loc(block_of(p), (-1)).tok)) && loc(block_of(p), (-1)).tok) && (lvloc(block_of(p)) == loc(block_of(p), (-2)))) && ((len(block_of(p)) == 1) && (len(member(p, 0)) == 1))) && acc(loc(member(p, 0), 0).v_ptr_struct_0_node)) && acc(loc(member(p, 0), 0).d_ptr_struct_0_node)) && (loc(member(p, 0), 0).d_ptr_struct_0_node ==> (((loc(member(p, 0), 0).v_ptr_struct_0_node == null) || (((loc(member(p, 0), 0).v_ptr_struct_0_node == loc(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node), offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node))) && (0 <= offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node))) && (offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node) <= len(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node))))) && (((loc(member(p, 0), 0).v_ptr_struct_0_node != null) && (offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node) < len(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node)))) ==> ((len(member(loc(member(p, 0), 0).v_ptr_struct_0_node, 0)) == 1) && (len(member(loc(member(p, 0), 0).v_ptr_struct_0_node, 1)) == 1)))))) && loc(member(p, 0), 0).d_ptr_struct_0_node) && (acc(P_nodes__1(loc(member(p, 0), 0).v_ptr_struct_0_node), write) && ((loc(member(p, 0), 0).v_ptr_struct_0_node != null) ==> acc(lvloc(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node)).lv, write)))
+}
+
+// C/C++ function `nodes_count` (a getter, record 0069)
+function pg_nodes_count__0(p_n__0: Ref): Int // cerastes:result -2147483648 2147483647
+  requires acc(P_nodes__1(p_n__0), wildcard)
+  ensures (0 <= result) && (result <= 2147483647)
+  decreases P_nodes__1(p_n__0)
+{
+  unfolding acc(P_nodes__1(p_n__0), wildcard) in (((p_n__0 == null) ? 1 : 0) != 0) ? 0 : (1 + ((p_n__0 != null) ? 
+  pg_nodes_count__0(loc(member(p_n__0, 0), 0).v_ptr_struct_0_node) : 0))
+}
+
+// C/C++ function `stack_count` (a getter, record 0069)
+function pg_stack_count__2(p_s__0: Ref): Int // cerastes:result -2147483648 2147483647
+  requires acc(P_stack__3(p_s__0), wildcard)
+  ensures (0 <= result) && (result <= 2147483647)
+  decreases
+{
+  unfolding acc(P_stack__3(p_s__0), wildcard) in pg_nodes_count__0(loc(member(p_s__0, 0), 0).v_ptr_struct_0_node)
+}
+
+// C/C++ function `create_stack`
+method f_create_stack__4() returns (res: Ref) // cerastes:struct-types res=struct_1_stack
+  ensures ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> (len(member(res, 0)) == 1))
+  ensures (((res != null) && acc(P_stack__3(res), write)) && acc(lvloc(block_of(res)).lv, write)) && (((res == res) ? pg_stack_count__2(res) : 0) == 0)
+  decreases
+{
+  var v_s__0: Ref
+  var t__0: Ref
+  var t__1: Ref
+  t__0 := f_malloc__8()
+  assert (t__0 != null) ==> (perm(lvloc(block_of(t__0)).lv) > none)
+  v_s__0 := t__0
+  assert (v_s__0 != null) ==> (perm(lvloc(block_of(v_s__0)).lv) > none)
+  if (((v_s__0 == null) ? 1 : 0) != 0) {
+    f_abort__9()
+  }
+  assert v_s__0 != null
+  t__1 := loc(member(v_s__0, 0), 0)
+  assert !((perm(t__1.v_ptr_struct_0_node) != write) || (perm(t__1.d_ptr_struct_0_node) != write))
+  t__1.v_ptr_struct_0_node := null
+  t__1.d_ptr_struct_0_node := true
+  assert (null != null) ==> ((null == null) || (((null == loc(block_of(null), offset_of(null))) && (0 <= offset_of(null))) && (offset_of(null) <= len(block_of(null)))))
+  assert (null != null) ==> (!((perm(loc(block_of(null), (-1)).tok) != write) || (!loc(block_of(null), (-1)).tok)))
+  assert (null != null) ==> (offset_of(null) == 0)
+  assert (null != null) ==> (lvloc(block_of(null)) == loc(block_of(null), (-2)))
+  assert (null != null) ==> ((len(block_of(null)) == 1) && ((len(member(null, 0)) == 1) && (len(member(null, 1)) == 1)))
+  assert (null != null) ==> (!((perm(loc(member(null, 0), 0).v_ptr_struct_0_node) != write) || (perm(loc(member(null, 0), 0).d_ptr_struct_0_node) != write)))
+  assert (null != null) ==> loc(member(null, 0), 0).d_ptr_struct_0_node
+  assert (null != null) ==> (loc(member(null, 0), 0).d_ptr_struct_0_node ==> (((loc(member(null, 0), 0).v_ptr_struct_0_node == null) || (((loc(member(null, 0), 0).v_ptr_struct_0_node == loc(block_of(loc(member(null, 0), 0).v_ptr_struct_0_node), offset_of(loc(member(null, 0), 0).v_ptr_struct_0_node))) && (0 <= offset_of(loc(member(null, 0), 0).v_ptr_struct_0_node))) && (offset_of(loc(member(null, 0), 0).v_ptr_struct_0_node) <= len(block_of(loc(member(null, 0), 0).v_ptr_struct_0_node))))) && (((loc(member(null, 0), 0).v_ptr_struct_0_node != null) && (offset_of(loc(member(null, 0), 0).v_ptr_struct_0_node) < len(block_of(loc(member(null, 0), 0).v_ptr_struct_0_node)))) ==> ((len(member(loc(member(null, 0), 0).v_ptr_struct_0_node, 0)) == 1) && (len(member(loc(member(null, 0), 0).v_ptr_struct_0_node, 1)) == 1)))))
+  assert (null != null) ==> (!((perm(loc(member(null, 1), 0).v_int) != write) || (perm(loc(member(null, 1), 0).d_int) != write)))
+  assert (null != null) ==> loc(member(null, 1), 0).d_int
+  assert (null != null) ==> (loc(member(null, 1), 0).d_int ==> (((-2147483648) <= loc(member(null, 1), 0).v_int) && (loc(member(null, 1), 0).v_int <= 2147483647)))
+  assert (null != null) ==> (perm(P_nodes__1(loc(member(null, 0), 0).v_ptr_struct_0_node)) >= write)
+  assert (null != null) ==> ((loc(member(null, 0), 0).v_ptr_struct_0_node != null) ==> (perm(lvloc(block_of(loc(member(null, 0), 0).v_ptr_struct_0_node)).lv) == write))
+  assert (null != null) ==> (pg_nodes_count__0(loc(member(null, 0), 0).v_ptr_struct_0_node) < 2147483647)
+  fold acc(P_nodes__1(null), write)
+  assert v_s__0 != null
+  assert (v_s__0 == null) || (((v_s__0 == loc(block_of(v_s__0), offset_of(v_s__0))) && (0 <= offset_of(v_s__0))) && (offset_of(v_s__0) <= len(block_of(v_s__0))))
+  assert !((perm(loc(block_of(v_s__0), (-1)).tok) != write) || (!loc(block_of(v_s__0), (-1)).tok))
+  assert offset_of(v_s__0) == 0
+  assert lvloc(block_of(v_s__0)) == loc(block_of(v_s__0), (-2))
+  assert (len(block_of(v_s__0)) == 1) && (len(member(v_s__0, 0)) == 1)
+  assert !((perm(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) != write) || (perm(loc(member(v_s__0, 0), 0).d_ptr_struct_0_node) != write))
+  assert loc(member(v_s__0, 0), 0).d_ptr_struct_0_node
+  assert loc(member(v_s__0, 0), 0).d_ptr_struct_0_node ==> (((loc(member(v_s__0, 0), 0).v_ptr_struct_0_node == null) || (((loc(member(v_s__0, 0), 0).v_ptr_struct_0_node == loc(block_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node), offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node))) && (0 <= offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node))) && (offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) <= len(block_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node))))) && (((loc(member(v_s__0, 0), 0).v_ptr_struct_0_node != null) && (offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) < len(block_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)))) ==> ((len(member(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node, 0)) == 1) && (len(member(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node, 1)) == 1))))
+  assert perm(P_nodes__1(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)) >= write
+  assert (loc(member(v_s__0, 0), 0).v_ptr_struct_0_node != null) ==> (perm(lvloc(block_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)).lv) == write)
+  fold acc(P_stack__3(v_s__0), write)
+  assert (v_s__0 != null) ==> (perm(lvloc(block_of(v_s__0)).lv) > none)
+  res := v_s__0
+  assert ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> (len(member(res, 0)) == 1))
+  assert perm(P_stack__3(res)) >= write
+  assert res != null
+  assert perm(lvloc(block_of(res)).lv) == write
+  assert ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> (len(member(res, 0)) == 1))
+  assert perm(P_stack__3(res)) > none
+  assert true && (((res == res) ? pg_stack_count__2(res) : 0) == 0)
+  goto l_end
+  assert false
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+  assert forperm x: Ref [P_nodes__1(x)] :: false
+  assert forperm x: Ref [P_stack__3(x)] :: x == res
+}
+
+// C/C++ function `stack_push`
+method f_stack_push__5(p_s__0: Ref, p_value__1: Int) // cerastes:struct-types p_s__0=struct_1_stack
+  requires ((-2147483648) <= p_value__1) && (p_value__1 <= 2147483647)
+  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> (len(member(p_s__0, 0)) == 1))
+  requires (((p_s__0 != null) && acc(P_stack__3(p_s__0), write)) && acc(lvloc(block_of(p_s__0)).lv, write)) && (((p_s__0 == p_s__0) ? pg_stack_count__2(p_s__0) : 0) < 2147483647)
+  ensures (((p_s__0 != null) && acc(P_stack__3(p_s__0), write)) && acc(lvloc(block_of(p_s__0)).lv, write)) && (((p_s__0 == p_s__0) ? pg_stack_count__2(p_s__0) : 0) == (old((p_s__0 == p_s__0) ? pg_stack_count__2(p_s__0) : 0) + 1))
+  decreases
+{
+  var v_s__0: Ref
+  var v_value__1: Int
+  var v_n__2: Ref
+  var t__0: Ref
+  var t__1: Ref
+  var t__2: Ref
+  var t__3: Ref
+  var t__4: Ref
+  v_s__0 := p_s__0
+  v_value__1 := p_value__1
+  assert perm(P_stack__3(v_s__0)) >= write
+  unfold acc(P_stack__3(v_s__0), write)
+  t__0 := f_malloc__10()
+  assert (t__0 != null) ==> (perm(lvloc(block_of(t__0)).lv) > none)
+  v_n__2 := t__0
+  assert (v_n__2 != null) ==> (perm(lvloc(block_of(v_n__2)).lv) > none)
+  if (((v_n__2 == null) ? 1 : 0) != 0) {
+    f_abort__9()
+  }
+  assert v_n__2 != null
+  assert v_s__0 != null
+  assert perm(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) > none
+  assert loc(member(v_s__0, 0), 0).d_ptr_struct_0_node
+  t__1 := loc(member(v_s__0, 0), 0).v_ptr_struct_0_node
+  assert (t__1 != null) ==> (!((!(perm(lvloc(block_of(t__1)).lv) > none)) || (!(((t__1 == null) || (((t__1 == loc(block_of(t__1), offset_of(t__1))) && (0 <= offset_of(t__1))) && (offset_of(t__1) <= len(block_of(t__1))))) && (((t__1 != null) && (offset_of(t__1) < len(block_of(t__1)))) ==> ((len(member(t__1, 0)) == 1) && (len(member(t__1, 1)) == 1)))))))
+  t__2 := loc(member(v_n__2, 0), 0)
+  assert !((perm(t__2.v_ptr_struct_0_node) != write) || (perm(t__2.d_ptr_struct_0_node) != write))
+  t__2.v_ptr_struct_0_node := t__1
+  t__2.d_ptr_struct_0_node := true
+  assert v_n__2 != null
+  t__3 := loc(member(v_n__2, 1), 0)
+  assert !((perm(t__3.v_int) != write) || (perm(t__3.d_int) != write))
+  t__3.v_int := v_value__1
+  t__3.d_int := true
+  assert v_s__0 != null
+  assert (v_n__2 != null) ==> (!((!(perm(lvloc(block_of(v_n__2)).lv) > none)) || (!(((v_n__2 == null) || (((v_n__2 == loc(block_of(v_n__2), offset_of(v_n__2))) && (0 <= offset_of(v_n__2))) && (offset_of(v_n__2) <= len(block_of(v_n__2))))) && (((v_n__2 != null) && (offset_of(v_n__2) < len(block_of(v_n__2)))) ==> ((len(member(v_n__2, 0)) == 1) && (len(member(v_n__2, 1)) == 1)))))))
+  t__4 := loc(member(v_s__0, 0), 0)
+  assert !((perm(t__4.v_ptr_struct_0_node) != write) || (perm(t__4.d_ptr_struct_0_node) != write))
+  t__4.v_ptr_struct_0_node := v_n__2
+  t__4.d_ptr_struct_0_node := true
+  assert (v_n__2 != null) ==> ((v_n__2 == null) || (((v_n__2 == loc(block_of(v_n__2), offset_of(v_n__2))) && (0 <= offset_of(v_n__2))) && (offset_of(v_n__2) <= len(block_of(v_n__2)))))
+  assert (v_n__2 != null) ==> (!((perm(loc(block_of(v_n__2), (-1)).tok) != write) || (!loc(block_of(v_n__2), (-1)).tok)))
+  assert (v_n__2 != null) ==> (offset_of(v_n__2) == 0)
+  assert (v_n__2 != null) ==> (lvloc(block_of(v_n__2)) == loc(block_of(v_n__2), (-2)))
+  assert (v_n__2 != null) ==> ((len(block_of(v_n__2)) == 1) && ((len(member(v_n__2, 0)) == 1) && (len(member(v_n__2, 1)) == 1)))
+  assert (v_n__2 != null) ==> (!((perm(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node) != write) || (perm(loc(member(v_n__2, 0), 0).d_ptr_struct_0_node) != write)))
+  assert (v_n__2 != null) ==> loc(member(v_n__2, 0), 0).d_ptr_struct_0_node
+  assert (v_n__2 != null) ==> (loc(member(v_n__2, 0), 0).d_ptr_struct_0_node ==> (((loc(member(v_n__2, 0), 0).v_ptr_struct_0_node == null) || (((loc(member(v_n__2, 0), 0).v_ptr_struct_0_node == loc(block_of(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node), offset_of(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node))) && (0 <= offset_of(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node))) && (offset_of(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node) <= len(block_of(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node))))) && (((loc(member(v_n__2, 0), 0).v_ptr_struct_0_node != null) && (offset_of(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node) < len(block_of(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node)))) ==> ((len(member(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node, 0)) == 1) && (len(member(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node, 1)) == 1)))))
+  assert (v_n__2 != null) ==> (!((perm(loc(member(v_n__2, 1), 0).v_int) != write) || (perm(loc(member(v_n__2, 1), 0).d_int) != write)))
+  assert (v_n__2 != null) ==> loc(member(v_n__2, 1), 0).d_int
+  assert (v_n__2 != null) ==> (loc(member(v_n__2, 1), 0).d_int ==> (((-2147483648) <= loc(member(v_n__2, 1), 0).v_int) && (loc(member(v_n__2, 1), 0).v_int <= 2147483647)))
+  assert (v_n__2 != null) ==> (perm(P_nodes__1(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node)) >= write)
+  assert (v_n__2 != null) ==> ((loc(member(v_n__2, 0), 0).v_ptr_struct_0_node != null) ==> (perm(lvloc(block_of(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node)).lv) == write))
+  assert (v_n__2 != null) ==> (pg_nodes_count__0(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node) < 2147483647)
+  fold acc(P_nodes__1(v_n__2), write)
+  assert v_s__0 != null
+  assert (v_s__0 == null) || (((v_s__0 == loc(block_of(v_s__0), offset_of(v_s__0))) && (0 <= offset_of(v_s__0))) && (offset_of(v_s__0) <= len(block_of(v_s__0))))
+  assert !((perm(loc(block_of(v_s__0), (-1)).tok) != write) || (!loc(block_of(v_s__0), (-1)).tok))
+  assert offset_of(v_s__0) == 0
+  assert lvloc(block_of(v_s__0)) == loc(block_of(v_s__0), (-2))
+  assert (len(block_of(v_s__0)) == 1) && (len(member(v_s__0, 0)) == 1)
+  assert !((perm(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) != write) || (perm(loc(member(v_s__0, 0), 0).d_ptr_struct_0_node) != write))
+  assert loc(member(v_s__0, 0), 0).d_ptr_struct_0_node
+  assert loc(member(v_s__0, 0), 0).d_ptr_struct_0_node ==> (((loc(member(v_s__0, 0), 0).v_ptr_struct_0_node == null) || (((loc(member(v_s__0, 0), 0).v_ptr_struct_0_node == loc(block_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node), offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node))) && (0 <= offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node))) && (offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) <= len(block_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node))))) && (((loc(member(v_s__0, 0), 0).v_ptr_struct_0_node != null) && (offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) < len(block_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)))) ==> ((len(member(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node, 0)) == 1) && (len(member(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node, 1)) == 1))))
+  assert perm(P_nodes__1(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)) >= write
+  assert (loc(member(v_s__0, 0), 0).v_ptr_struct_0_node != null) ==> (perm(lvloc(block_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)).lv) == write)
+  fold acc(P_stack__3(v_s__0), write)
+  assert perm(P_stack__3(p_s__0)) >= write
+  assert p_s__0 != null
+  assert perm(lvloc(block_of(p_s__0)).lv) == write
+  assert perm(P_stack__3(p_s__0)) > none
+  assert true && (((p_s__0 == p_s__0) ? pg_stack_count__2(p_s__0) : 0) == (old((p_s__0 == p_s__0) ? pg_stack_count__2(p_s__0) : 0) + 1))
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+  assert forperm x: Ref [P_nodes__1(x)] :: false
+  assert forperm x: Ref [P_stack__3(x)] :: x == p_s__0
+}
+
+// C/C++ function `stack_pop`
+method f_stack_pop__6(p_s__0: Ref) returns (res: Int) // cerastes:struct-types p_s__0=struct_1_stack
+  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> (len(member(p_s__0, 0)) == 1))
+  requires (((p_s__0 != null) && acc(P_stack__3(p_s__0), write)) && acc(lvloc(block_of(p_s__0)).lv, write)) && (0 < ((p_s__0 == p_s__0) ? pg_stack_count__2(p_s__0) : 0))
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures (((p_s__0 != null) && acc(P_stack__3(p_s__0), write)) && acc(lvloc(block_of(p_s__0)).lv, write)) && (((p_s__0 == p_s__0) ? pg_stack_count__2(p_s__0) : 0) == (old((p_s__0 == p_s__0) ? pg_stack_count__2(p_s__0) : 0) - 1))
+  decreases
+{
+  var v_s__0: Ref
+  var v_head__1: Ref
+  var v_result__2: Int
+  var t__0: Ref
+  var t__1: Ref
+  var t__2: Ref
+  v_s__0 := p_s__0
+  assert perm(P_stack__3(v_s__0)) >= write
+  unfold acc(P_stack__3(v_s__0), write)
+  assert v_s__0 != null
+  assert perm(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) > none
+  assert loc(member(v_s__0, 0), 0).d_ptr_struct_0_node
+  t__0 := loc(member(v_s__0, 0), 0).v_ptr_struct_0_node
+  assert (t__0 != null) ==> (perm(lvloc(block_of(t__0)).lv) > none)
+  v_head__1 := t__0
+  assert perm(P_nodes__1(v_head__1)) >= write
+  unfold acc(P_nodes__1(v_head__1), write)
+  assert v_head__1 != null
+  assert perm(loc(member(v_head__1, 1), 0).v_int) > none
+  assert loc(member(v_head__1, 1), 0).d_int
+  v_result__2 := loc(member(v_head__1, 1), 0).v_int
+  assert v_s__0 != null
+  assert v_head__1 != null
+  assert perm(loc(member(v_head__1, 0), 0).v_ptr_struct_0_node) > none
+  assert loc(member(v_head__1, 0), 0).d_ptr_struct_0_node
+  t__1 := loc(member(v_head__1, 0), 0).v_ptr_struct_0_node
+  assert (t__1 != null) ==> (!((!(perm(lvloc(block_of(t__1)).lv) > none)) || (!(((t__1 == null) || (((t__1 == loc(block_of(t__1), offset_of(t__1))) && (0 <= offset_of(t__1))) && (offset_of(t__1) <= len(block_of(t__1))))) && (((t__1 != null) && (offset_of(t__1) < len(block_of(t__1)))) ==> ((len(member(t__1, 0)) == 1) && (len(member(t__1, 1)) == 1)))))))
+  t__2 := loc(member(v_s__0, 0), 0)
+  assert !((perm(t__2.v_ptr_struct_0_node) != write) || (perm(t__2.d_ptr_struct_0_node) != write))
+  t__2.v_ptr_struct_0_node := t__1
+  t__2.d_ptr_struct_0_node := true
+  assert ((v_head__1 == null) || (((v_head__1 == loc(block_of(v_head__1), offset_of(v_head__1))) && (0 <= offset_of(v_head__1))) && (offset_of(v_head__1) <= len(block_of(v_head__1))))) && (((v_head__1 != null) && (offset_of(v_head__1) < len(block_of(v_head__1)))) ==> ((len(member(v_head__1, 0)) == 1) && (len(member(v_head__1, 1)) == 1)))
+  assert (!(v_head__1 == null)) ==> ((v_head__1 == null) || (((v_head__1 == loc(block_of(v_head__1), offset_of(v_head__1))) && (0 <= offset_of(v_head__1))) && (offset_of(v_head__1) <= len(block_of(v_head__1)))))
+  assert (!(v_head__1 == null)) ==> (!((perm(loc(block_of(v_head__1), (-1)).tok) != write) || (!loc(block_of(v_head__1), (-1)).tok)))
+  assert (!(v_head__1 == null)) ==> (offset_of(v_head__1) == 0)
+  assert (!(v_head__1 == null)) ==> (lvloc(block_of(v_head__1)) == loc(block_of(v_head__1), (-2)))
+  assert (!(v_head__1 == null)) ==> (perm(lvloc(block_of(v_head__1)).lv) == write)
+  assert (!(v_head__1 == null)) ==> ((len(block_of(v_head__1)) == 1) && ((len(member(v_head__1, 0)) == 1) && (len(member(v_head__1, 1)) == 1)))
+  assert (!(v_head__1 == null)) ==> (!((perm(loc(member(v_head__1, 0), 0).v_ptr_struct_0_node) != write) || (perm(loc(member(v_head__1, 0), 0).d_ptr_struct_0_node) != write)))
+  assert (!(v_head__1 == null)) ==> (loc(member(v_head__1, 0), 0).d_ptr_struct_0_node ==> (((loc(member(v_head__1, 0), 0).v_ptr_struct_0_node == null) || (((loc(member(v_head__1, 0), 0).v_ptr_struct_0_node == loc(block_of(loc(member(v_head__1, 0), 0).v_ptr_struct_0_node), offset_of(loc(member(v_head__1, 0), 0).v_ptr_struct_0_node))) && (0 <= offset_of(loc(member(v_head__1, 0), 0).v_ptr_struct_0_node))) && (offset_of(loc(member(v_head__1, 0), 0).v_ptr_struct_0_node) <= len(block_of(loc(member(v_head__1, 0), 0).v_ptr_struct_0_node))))) && (((loc(member(v_head__1, 0), 0).v_ptr_struct_0_node != null) && (offset_of(loc(member(v_head__1, 0), 0).v_ptr_struct_0_node) < len(block_of(loc(member(v_head__1, 0), 0).v_ptr_struct_0_node)))) ==> ((len(member(loc(member(v_head__1, 0), 0).v_ptr_struct_0_node, 0)) == 1) && (len(member(loc(member(v_head__1, 0), 0).v_ptr_struct_0_node, 1)) == 1)))))
+  assert (!(v_head__1 == null)) ==> (!((perm(loc(member(v_head__1, 1), 0).v_int) != write) || (perm(loc(member(v_head__1, 1), 0).d_int) != write)))
+  assert (!(v_head__1 == null)) ==> (loc(member(v_head__1, 1), 0).d_int ==> (((-2147483648) <= loc(member(v_head__1, 1), 0).v_int) && (loc(member(v_head__1, 1), 0).v_int <= 2147483647)))
+  f_free__11(v_head__1)
+  assert v_s__0 != null
+  assert (v_s__0 == null) || (((v_s__0 == loc(block_of(v_s__0), offset_of(v_s__0))) && (0 <= offset_of(v_s__0))) && (offset_of(v_s__0) <= len(block_of(v_s__0))))
+  assert !((perm(loc(block_of(v_s__0), (-1)).tok) != write) || (!loc(block_of(v_s__0), (-1)).tok))
+  assert offset_of(v_s__0) == 0
+  assert lvloc(block_of(v_s__0)) == loc(block_of(v_s__0), (-2))
+  assert (len(block_of(v_s__0)) == 1) && (len(member(v_s__0, 0)) == 1)
+  assert !((perm(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) != write) || (perm(loc(member(v_s__0, 0), 0).d_ptr_struct_0_node) != write))
+  assert loc(member(v_s__0, 0), 0).d_ptr_struct_0_node
+  assert loc(member(v_s__0, 0), 0).d_ptr_struct_0_node ==> (((loc(member(v_s__0, 0), 0).v_ptr_struct_0_node == null) || (((loc(member(v_s__0, 0), 0).v_ptr_struct_0_node == loc(block_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node), offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node))) && (0 <= offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node))) && (offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) <= len(block_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node))))) && (((loc(member(v_s__0, 0), 0).v_ptr_struct_0_node != null) && (offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) < len(block_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)))) ==> ((len(member(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node, 0)) == 1) && (len(member(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node, 1)) == 1))))
+  assert perm(P_nodes__1(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)) >= write
+  assert (loc(member(v_s__0, 0), 0).v_ptr_struct_0_node != null) ==> (perm(lvloc(block_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)).lv) == write)
+  fold acc(P_stack__3(v_s__0), write)
+  res := v_result__2
+  assert perm(P_stack__3(p_s__0)) >= write
+  assert p_s__0 != null
+  assert perm(lvloc(block_of(p_s__0)).lv) == write
+  assert perm(P_stack__3(p_s__0)) > none
+  assert true && (((p_s__0 == p_s__0) ? pg_stack_count__2(p_s__0) : 0) == (old((p_s__0 == p_s__0) ? pg_stack_count__2(p_s__0) : 0) - 1))
+  goto l_end
+  assert false
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+  assert forperm x: Ref [P_nodes__1(x)] :: false
+  assert forperm x: Ref [P_stack__3(x)] :: x == p_s__0
+}
+
+// C/C++ function `stack_dispose`
+method f_stack_dispose__7(p_s__0: Ref) // cerastes:struct-types p_s__0=struct_1_stack
+  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> (len(member(p_s__0, 0)) == 1))
+  requires ((p_s__0 != null) && acc(P_stack__3(p_s__0), write)) && acc(lvloc(block_of(p_s__0)).lv, write)
+  decreases
+{
+  var v_s__0: Ref
+  var v_n__1: Ref
+  var v_next__2: Ref
+  var t__0: Ref
+  var t__1: Ref
+  var v_q__9: Ref
+  v_s__0 := p_s__0
+  assert perm(P_stack__3(v_s__0)) >= write
+  unfold acc(P_stack__3(v_s__0), write)
+  assert v_s__0 != null
+  assert perm(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) > none
+  assert loc(member(v_s__0, 0), 0).d_ptr_struct_0_node
+  t__0 := loc(member(v_s__0, 0), 0).v_ptr_struct_0_node
+  assert (t__0 != null) ==> (perm(lvloc(block_of(t__0)).lv) > none)
+  v_n__1 := t__0
+  assert perm(P_nodes__1(v_n__1)) >= write
+  assert (v_n__1 != null) ==> (perm(lvloc(block_of(v_n__1)).lv) == write)
+  assert perm(P_nodes__1(v_n__1)) > none
+  while (true)
+    invariant ((v_n__1 == null) || (((v_n__1 == loc(block_of(v_n__1), offset_of(v_n__1))) && (0 <= offset_of(v_n__1))) && (offset_of(v_n__1) <= len(block_of(v_n__1))))) && (((v_n__1 != null) && (offset_of(v_n__1) < len(block_of(v_n__1)))) ==> ((len(member(v_n__1, 0)) == 1) && (len(member(v_n__1, 1)) == 1)))
+    invariant acc(P_nodes__1(v_n__1), write) && ((v_n__1 != null) ==> acc(lvloc(block_of(v_n__1)).lv, write))
+    decreases (v_n__1 == v_n__1) ? pg_nodes_count__0(v_n__1) : 0
+  {
+    assert (v_n__1 != null) ==> (perm(lvloc(block_of(v_n__1)).lv) > none)
+    if (!(((v_n__1 != null) ? 1 : 0) != 0)) {
+      goto l_brk__1
+    }
+    assert perm(P_nodes__1(v_n__1)) >= write
+    unfold acc(P_nodes__1(v_n__1), write)
+    assert v_n__1 != null
+    assert perm(loc(member(v_n__1, 0), 0).v_ptr_struct_0_node) > none
+    assert loc(member(v_n__1, 0), 0).d_ptr_struct_0_node
+    t__1 := loc(member(v_n__1, 0), 0).v_ptr_struct_0_node
+    assert (t__1 != null) ==> (perm(lvloc(block_of(t__1)).lv) > none)
+    v_next__2 := t__1
+    assert (v_next__2 != null) ==> (perm(lvloc(block_of(v_next__2)).lv) > none)
+    v_q__9 := v_n__1
+    v_n__1 := v_next__2
+    while (((v_q__9 != null) ? 1 : 0) != 0)
+      invariant (v_q__9 == null) || (((v_q__9 == loc(block_of(v_q__9), offset_of(v_q__9))) && (0 <= offset_of(v_q__9))) && (offset_of(v_q__9) <= len(block_of(v_q__9))))
+      invariant (!(((v_q__9 == null) ? 1 : 0) != 0)) ==> (v_q__9 != null)
+      invariant ((!(((v_q__9 == null) ? 1 : 0) != 0)) && (v_q__9 != null)) ==> (acc(loc(block_of(v_q__9), (-1)).tok) && loc(block_of(v_q__9), (-1)).tok)
+      decreases ((v_q__9 != null) ? 1 : 0)
+    {
+      v_q__9 := null
+    }
+    assert perm(P_nodes__1(v_n__1)) >= write
+    assert (v_n__1 != null) ==> (perm(lvloc(block_of(v_n__1)).lv) == write)
+    assert perm(P_nodes__1(v_n__1)) > none
+    assert forperm t: Ref [t.tok] :: false
+    assert perm(P_nodes__1(v_n__1)) <= write
+    assert forperm x: Ref [P_nodes__1(x)] :: x == v_n__1
+    assert forperm x: Ref [P_stack__3(x)] :: false
+  }
+  label l_brk__1
+  assert perm(P_nodes__1(v_n__1)) >= write
+  unfold acc(P_nodes__1(v_n__1), write)
+  assert ((v_s__0 == null) || (((v_s__0 == loc(block_of(v_s__0), offset_of(v_s__0))) && (0 <= offset_of(v_s__0))) && (offset_of(v_s__0) <= len(block_of(v_s__0))))) && (((v_s__0 != null) && (offset_of(v_s__0) < len(block_of(v_s__0)))) ==> (len(member(v_s__0, 0)) == 1))
+  assert (!(v_s__0 == null)) ==> ((v_s__0 == null) || (((v_s__0 == loc(block_of(v_s__0), offset_of(v_s__0))) && (0 <= offset_of(v_s__0))) && (offset_of(v_s__0) <= len(block_of(v_s__0)))))
+  assert (!(v_s__0 == null)) ==> (!((perm(loc(block_of(v_s__0), (-1)).tok) != write) || (!loc(block_of(v_s__0), (-1)).tok)))
+  assert (!(v_s__0 == null)) ==> (offset_of(v_s__0) == 0)
+  assert (!(v_s__0 == null)) ==> (lvloc(block_of(v_s__0)) == loc(block_of(v_s__0), (-2)))
+  assert (!(v_s__0 == null)) ==> (perm(lvloc(block_of(v_s__0)).lv) == write)
+  assert (!(v_s__0 == null)) ==> ((len(block_of(v_s__0)) == 1) && (len(member(v_s__0, 0)) == 1))
+  assert (!(v_s__0 == null)) ==> (!((perm(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) != write) || (perm(loc(member(v_s__0, 0), 0).d_ptr_struct_0_node) != write)))
+  assert (!(v_s__0 == null)) ==> (loc(member(v_s__0, 0), 0).d_ptr_struct_0_node ==> (((loc(member(v_s__0, 0), 0).v_ptr_struct_0_node == null) || (((loc(member(v_s__0, 0), 0).v_ptr_struct_0_node == loc(block_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node), offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node))) && (0 <= offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node))) && (offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) <= len(block_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node))))) && (((loc(member(v_s__0, 0), 0).v_ptr_struct_0_node != null) && (offset_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) < len(block_of(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)))) ==> ((len(member(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node, 0)) == 1) && (len(member(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node, 1)) == 1)))))
+  f_free__12(v_s__0)
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+  assert forperm x: Ref [P_nodes__1(x)] :: false
+  assert forperm x: Ref [P_stack__3(x)] :: false
+}
+
+// C/C++ function `malloc`
+// cerastes:trusted-contract vlibc: malloc returns NULL or the start of a new allocation of size bytes, its contents indeterminate (C23 7.24.3.6); typed view: one struct stack (8 bytes), decision 0047
+method f_malloc__8() returns (res: Ref) // cerastes:struct-types res=struct_1_stack
+  ensures ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> (len(member(res, 0)) == 1))
+  ensures (!(res == null)) ==> (((((((((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) == 0)) && acc(loc(block_of(res), (-1)).tok)) && loc(block_of(res), (-1)).tok) && (lvloc(block_of(res)) == loc(block_of(res), (-2)))) && acc(lvloc(block_of(res)).lv)) && ((len(block_of(res)) == 1) && (len(member(res, 0)) == 1))) && acc(loc(member(res, 0), 0).v_ptr_struct_0_node)) && acc(loc(member(res, 0), 0).d_ptr_struct_0_node)) && (loc(member(res, 0), 0).d_ptr_struct_0_node ==> (((loc(member(res, 0), 0).v_ptr_struct_0_node == null) || (((loc(member(res, 0), 0).v_ptr_struct_0_node == loc(block_of(loc(member(res, 0), 0).v_ptr_struct_0_node), offset_of(loc(member(res, 0), 0).v_ptr_struct_0_node))) && (0 <= offset_of(loc(member(res, 0), 0).v_ptr_struct_0_node))) && (offset_of(loc(member(res, 0), 0).v_ptr_struct_0_node) <= len(block_of(loc(member(res, 0), 0).v_ptr_struct_0_node))))) && (((loc(member(res, 0), 0).v_ptr_struct_0_node != null) && (offset_of(loc(member(res, 0), 0).v_ptr_struct_0_node) < len(block_of(loc(member(res, 0), 0).v_ptr_struct_0_node)))) ==> ((len(member(loc(member(res, 0), 0).v_ptr_struct_0_node, 0)) == 1) && (len(member(loc(member(res, 0), 0).v_ptr_struct_0_node, 1)) == 1))))))
+  decreases _
+
+// C/C++ function `abort`
+// cerastes:trusted-contract vlibc: abort never returns (C23 7.24.4.1)
+method f_abort__9()
+  ensures false
+  decreases _
+
+// C/C++ function `malloc`
+// cerastes:trusted-contract vlibc: malloc returns NULL or the start of a new allocation of size bytes, its contents indeterminate (C23 7.24.3.6); typed view: one struct node (16 bytes), decision 0047
+method f_malloc__10() returns (res: Ref) // cerastes:struct-types res=struct_0_node
+  ensures ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)))
+  ensures (!(res == null)) ==> ((((((((((((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) == 0)) && acc(loc(block_of(res), (-1)).tok)) && loc(block_of(res), (-1)).tok) && (lvloc(block_of(res)) == loc(block_of(res), (-2)))) && acc(lvloc(block_of(res)).lv)) && ((len(block_of(res)) == 1) && ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)))) && acc(loc(member(res, 0), 0).v_ptr_struct_0_node)) && acc(loc(member(res, 0), 0).d_ptr_struct_0_node)) && (loc(member(res, 0), 0).d_ptr_struct_0_node ==> (((loc(member(res, 0), 0).v_ptr_struct_0_node == null) || (((loc(member(res, 0), 0).v_ptr_struct_0_node == loc(block_of(loc(member(res, 0), 0).v_ptr_struct_0_node), offset_of(loc(member(res, 0), 0).v_ptr_struct_0_node))) && (0 <= offset_of(loc(member(res, 0), 0).v_ptr_struct_0_node))) && (offset_of(loc(member(res, 0), 0).v_ptr_struct_0_node) <= len(block_of(loc(member(res, 0), 0).v_ptr_struct_0_node))))) && (((loc(member(res, 0), 0).v_ptr_struct_0_node != null) && (offset_of(loc(member(res, 0), 0).v_ptr_struct_0_node) < len(block_of(loc(member(res, 0), 0).v_ptr_struct_0_node)))) ==> ((len(member(loc(member(res, 0), 0).v_ptr_struct_0_node, 0)) == 1) && (len(member(loc(member(res, 0), 0).v_ptr_struct_0_node, 1)) == 1)))))) && acc(loc(member(res, 1), 0).v_int)) && acc(loc(member(res, 1), 0).d_int)) && (loc(member(res, 1), 0).d_int ==> (((-2147483648) <= loc(member(res, 1), 0).v_int) && (loc(member(res, 1), 0).v_int <= 2147483647))))
+  decreases _
+
+// C/C++ function `free`
+// cerastes:trusted-contract vlibc: free ends the allocation ptr is the start of; free(NULL) does nothing (C23 7.24.3.3); typed view: one struct node (16 bytes), decision 0047
+method f_free__11(p_ptr__0: Ref) // cerastes:struct-types p_ptr__0=struct_0_node
+  requires ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))) && (((p_ptr__0 != null) && (offset_of(p_ptr__0) < len(block_of(p_ptr__0)))) ==> ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 1)))
+  requires (!(p_ptr__0 == null)) ==> ((((((((((((((p_ptr__0 != null) && ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0)))))) && (offset_of(p_ptr__0) == 0)) && acc(loc(block_of(p_ptr__0), (-1)).tok)) && loc(block_of(p_ptr__0), (-1)).tok) && (lvloc(block_of(p_ptr__0)) == loc(block_of(p_ptr__0), (-2)))) && acc(lvloc(block_of(p_ptr__0)).lv)) && ((len(block_of(p_ptr__0)) == 1) && ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 1)))) && acc(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node)) && acc(loc(member(p_ptr__0, 0), 0).d_ptr_struct_0_node)) && (loc(member(p_ptr__0, 0), 0).d_ptr_struct_0_node ==> (((loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node == null) || (((loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node == loc(block_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node), offset_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node))) && (0 <= offset_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node))) && (offset_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node) <= len(block_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node))))) && (((loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node != null) && (offset_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node) < len(block_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node)))) ==> ((len(member(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node, 0)) == 1) && (len(member(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node, 1)) == 1)))))) && acc(loc(member(p_ptr__0, 1), 0).v_int)) && acc(loc(member(p_ptr__0, 1), 0).d_int)) && (loc(member(p_ptr__0, 1), 0).d_int ==> (((-2147483648) <= loc(member(p_ptr__0, 1), 0).v_int) && (loc(member(p_ptr__0, 1), 0).v_int <= 2147483647))))
+  decreases _
+
+// C/C++ function `free`
+// cerastes:trusted-contract vlibc: free ends the allocation ptr is the start of; free(NULL) does nothing (C23 7.24.3.3); typed view: one struct stack (8 bytes), decision 0047
+method f_free__12(p_ptr__0: Ref) // cerastes:struct-types p_ptr__0=struct_1_stack
+  requires ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))) && (((p_ptr__0 != null) && (offset_of(p_ptr__0) < len(block_of(p_ptr__0)))) ==> (len(member(p_ptr__0, 0)) == 1))
+  requires (!(p_ptr__0 == null)) ==> (((((((((((p_ptr__0 != null) && ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0)))))) && (offset_of(p_ptr__0) == 0)) && acc(loc(block_of(p_ptr__0), (-1)).tok)) && loc(block_of(p_ptr__0), (-1)).tok) && (lvloc(block_of(p_ptr__0)) == loc(block_of(p_ptr__0), (-2)))) && acc(lvloc(block_of(p_ptr__0)).lv)) && ((len(block_of(p_ptr__0)) == 1) && (len(member(p_ptr__0, 0)) == 1))) && acc(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node)) && acc(loc(member(p_ptr__0, 0), 0).d_ptr_struct_0_node)) && (loc(member(p_ptr__0, 0), 0).d_ptr_struct_0_node ==> (((loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node == null) || (((loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node == loc(block_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node), offset_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node))) && (0 <= offset_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node))) && (offset_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node) <= len(block_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node))))) && (((loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node != null) && (offset_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node) < len(block_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node)))) ==> ((len(member(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node, 0)) == 1) && (len(member(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_node, 1)) == 1))))))
+  decreases _
+
+// cerastes:domain-ok 0061
+domain Hvq_pg_nodes_count__0 {
+  function hva_pg_nodes_count__0__pg_nodes_count__0_pre(x0: Ref): Int
+}
+
+// well-formedness of the contract of C/C++ function `nodes_count`
+method pg_nodes_count__0__wf(p_n__0: Ref, res: Int, hv_0_m0_pre: Ref) // cerastes:struct-types p_n__0=struct_0_node
+  requires ((p_n__0 == null) || (((p_n__0 == loc(block_of(p_n__0), offset_of(p_n__0))) && (0 <= offset_of(p_n__0))) && (offset_of(p_n__0) <= len(block_of(p_n__0))))) && (((p_n__0 != null) && (offset_of(p_n__0) < len(block_of(p_n__0)))) ==> ((len(member(p_n__0, 0)) == 1) && (len(member(p_n__0, 1)) == 1)))
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  requires (p_n__0 != null) ==> (((hv_0_m0_pre == null) || (((hv_0_m0_pre == loc(block_of(hv_0_m0_pre), offset_of(hv_0_m0_pre))) && (0 <= offset_of(hv_0_m0_pre))) && (offset_of(hv_0_m0_pre) <= len(block_of(hv_0_m0_pre))))) && (((hv_0_m0_pre != null) && (offset_of(hv_0_m0_pre) < len(block_of(hv_0_m0_pre)))) ==> ((len(member(hv_0_m0_pre, 0)) == 1) && (len(member(hv_0_m0_pre, 1)) == 1))))
+  requires ((-2147483648) <= hva_pg_nodes_count__0__pg_nodes_count__0_pre(hv_0_m0_pre)) && (hva_pg_nodes_count__0__pg_nodes_count__0_pre(hv_0_m0_pre) <= 2147483647)
+  requires (p_n__0 != null) ==> (((((p_n__0 != null) && ((p_n__0 == null) || (((p_n__0 == loc(block_of(p_n__0), offset_of(p_n__0))) && (0 <= offset_of(p_n__0))) && (offset_of(p_n__0) <= len(block_of(p_n__0)))))) && (offset_of(p_n__0) == 0)) && (lvloc(block_of(p_n__0)) == loc(block_of(p_n__0), (-2)))) && ((len(block_of(p_n__0)) == 1) && ((len(member(p_n__0, 0)) == 1) && (len(member(p_n__0, 1)) == 1))))
+  requires (p_n__0 != null) ==> (hva_pg_nodes_count__0__pg_nodes_count__0_pre(hv_0_m0_pre) < 2147483647)
+  decreases
+{
+  assert (!(((p_n__0 == null) ? 1 : 0) != 0)) ==> (p_n__0 != null)
+  assert (!(((p_n__0 == null) ? 1 : 0) != 0)) ==> (!(((1 + hva_pg_nodes_count__0__pg_nodes_count__0_pre(hv_0_m0_pre)) < (-2147483648)) || (2147483647 < (1 + hva_pg_nodes_count__0__pg_nodes_count__0_pre(hv_0_m0_pre)))))
+}
+
+// cerastes:domain-ok 0061
+domain Hvq_pg_stack_count__2 {
+  function hva_pg_stack_count__2__pg_nodes_count__0_pre(x0: Ref): Int
+}
+
+// well-formedness of the contract of C/C++ function `stack_count`
+method pg_stack_count__2__wf(p_s__0: Ref, res: Int, hv_0_m0_pre: Ref) // cerastes:struct-types p_s__0=struct_1_stack
+  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> (len(member(p_s__0, 0)) == 1))
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  requires ((hv_0_m0_pre == null) || (((hv_0_m0_pre == loc(block_of(hv_0_m0_pre), offset_of(hv_0_m0_pre))) && (0 <= offset_of(hv_0_m0_pre))) && (offset_of(hv_0_m0_pre) <= len(block_of(hv_0_m0_pre))))) && (((hv_0_m0_pre != null) && (offset_of(hv_0_m0_pre) < len(block_of(hv_0_m0_pre)))) ==> ((len(member(hv_0_m0_pre, 0)) == 1) && (len(member(hv_0_m0_pre, 1)) == 1)))
+  requires ((-2147483648) <= hva_pg_stack_count__2__pg_nodes_count__0_pre(hv_0_m0_pre)) && (hva_pg_stack_count__2__pg_nodes_count__0_pre(hv_0_m0_pre) <= 2147483647)
+  requires ((((p_s__0 != null) && ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0)))))) && (offset_of(p_s__0) == 0)) && (lvloc(block_of(p_s__0)) == loc(block_of(p_s__0), (-2)))) && ((len(block_of(p_s__0)) == 1) && (len(member(p_s__0, 0)) == 1))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// cerastes:domain-ok 0061
+domain Hvq_f_create_stack__4 {
+  function hva_f_create_stack__4__pg_stack_count__2_post(x0: Ref): Int
+}
+
+// well-formedness of the contract of C/C++ function `create_stack`
+method f_create_stack__4__wf(res: Ref) // cerastes:struct-types res=struct_1_stack
+  requires ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> (len(member(res, 0)) == 1))
+  requires ((-2147483648) <= hva_f_create_stack__4__pg_stack_count__2_post(res)) && (hva_f_create_stack__4__pg_stack_count__2_post(res) <= 2147483647)
+  decreases
+{
+  assert (res != null) ==> (res == res)
+}
+
+// cerastes:domain-ok 0061
+domain Hvq_f_stack_push__5 {
+  function hva_f_stack_push__5__pg_stack_count__2_pre(x0: Ref): Int
+  function hva_f_stack_push__5__pg_stack_count__2_post(x0: Ref): Int
+}
+
+// well-formedness of the contract of C/C++ function `stack_push`
+method f_stack_push__5__wf(p_s__0: Ref, p_value__1: Int) // cerastes:struct-types p_s__0=struct_1_stack
+  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> (len(member(p_s__0, 0)) == 1))
+  requires ((-2147483648) <= p_value__1) && (p_value__1 <= 2147483647)
+  requires ((-2147483648) <= hva_f_stack_push__5__pg_stack_count__2_pre(p_s__0)) && (hva_f_stack_push__5__pg_stack_count__2_pre(p_s__0) <= 2147483647)
+  requires ((-2147483648) <= hva_f_stack_push__5__pg_stack_count__2_post(p_s__0)) && (hva_f_stack_push__5__pg_stack_count__2_post(p_s__0) <= 2147483647)
+  decreases
+{
+  assert (p_s__0 != null) ==> (p_s__0 == p_s__0)
+  assert (((p_s__0 != null) && (hva_f_stack_push__5__pg_stack_count__2_pre(p_s__0) < 2147483647)) && (p_s__0 != null)) ==> (p_s__0 == p_s__0)
+  assert (((p_s__0 != null) && (hva_f_stack_push__5__pg_stack_count__2_pre(p_s__0) < 2147483647)) && (p_s__0 != null)) ==> (p_s__0 == p_s__0)
+  assert (((p_s__0 != null) && (hva_f_stack_push__5__pg_stack_count__2_pre(p_s__0) < 2147483647)) && (p_s__0 != null)) ==> (!(((hva_f_stack_push__5__pg_stack_count__2_pre(p_s__0) + 1) < (-2147483648)) || (2147483647 < (hva_f_stack_push__5__pg_stack_count__2_pre(p_s__0) + 1))))
+}
+
+// cerastes:domain-ok 0061
+domain Hvq_f_stack_pop__6 {
+  function hva_f_stack_pop__6__pg_stack_count__2_pre(x0: Ref): Int
+  function hva_f_stack_pop__6__pg_stack_count__2_post(x0: Ref): Int
+}
+
+// well-formedness of the contract of C/C++ function `stack_pop`
+method f_stack_pop__6__wf(p_s__0: Ref, res: Int) // cerastes:struct-types p_s__0=struct_1_stack
+  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> (len(member(p_s__0, 0)) == 1))
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  requires ((-2147483648) <= hva_f_stack_pop__6__pg_stack_count__2_pre(p_s__0)) && (hva_f_stack_pop__6__pg_stack_count__2_pre(p_s__0) <= 2147483647)
+  requires ((-2147483648) <= hva_f_stack_pop__6__pg_stack_count__2_post(p_s__0)) && (hva_f_stack_pop__6__pg_stack_count__2_post(p_s__0) <= 2147483647)
+  decreases
+{
+  assert (p_s__0 != null) ==> (p_s__0 == p_s__0)
+  assert (((p_s__0 != null) && (0 < hva_f_stack_pop__6__pg_stack_count__2_pre(p_s__0))) && (p_s__0 != null)) ==> (p_s__0 == p_s__0)
+  assert (((p_s__0 != null) && (0 < hva_f_stack_pop__6__pg_stack_count__2_pre(p_s__0))) && (p_s__0 != null)) ==> (p_s__0 == p_s__0)
+  assert (((p_s__0 != null) && (0 < hva_f_stack_pop__6__pg_stack_count__2_pre(p_s__0))) && (p_s__0 != null)) ==> (!(((hva_f_stack_pop__6__pg_stack_count__2_pre(p_s__0) - 1) < (-2147483648)) || (2147483647 < (hva_f_stack_pop__6__pg_stack_count__2_pre(p_s__0) - 1))))
+}
+
+// well-formedness of the contract of C/C++ function `stack_dispose`
+method f_stack_dispose__7__wf(p_s__0: Ref) // cerastes:struct-types p_s__0=struct_1_stack
+  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> (len(member(p_s__0, 0)) == 1))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `malloc`
+method f_malloc__8__wf(res: Ref) // cerastes:struct-types res=struct_1_stack
+  requires ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> (len(member(res, 0)) == 1))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `abort`
+method f_abort__9__wf()
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `malloc`
+method f_malloc__10__wf(res: Ref) // cerastes:struct-types res=struct_0_node
+  requires ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `free`
+method f_free__11__wf(p_ptr__0: Ref) // cerastes:struct-types p_ptr__0=struct_0_node
+  requires ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))) && (((p_ptr__0 != null) && (offset_of(p_ptr__0) < len(block_of(p_ptr__0)))) ==> ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 1)))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `free`
+method f_free__12__wf(p_ptr__0: Ref) // cerastes:struct-types p_ptr__0=struct_1_stack
+  requires ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))) && (((p_ptr__0 != null) && (offset_of(p_ptr__0) < len(block_of(p_ptr__0)))) ==> (len(member(p_ptr__0, 0)) == 1))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
