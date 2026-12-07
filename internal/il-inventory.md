@@ -9577,3 +9577,63 @@ Evidence in `build/m4.5f2/s1/s57/` (not committed; the il-analyst's report is `b
 **(g) the axiomatisation warning** (record 0062 item 11). `harness_check.py` prints the functions of every `Could not resolve expression` line and the harness's own `parse_silicon_output` takes any other warning (including this one for a `pg_` function) as no verdict: all 30 fixtures pass with `warnings=[]` (`run3.txt`), for `pg_nodes_count__2` (recursive, `(p != null ? ... : d)` guards) and `pg_stack_count__3` alike, with the unfolding on a nullable predicate and the application over the nested instance. So no correct fixture needs the readers widened and Part W does not start. (S56's N2 arose from a read on a branch that the `requires` exclude; none of these getters has one: the null test is the body's guard, and the applications stand under `p != null`.)
 
 **Findings the record absorbs.** (1) The `fold` row of a value clause is an `assert` before the `fold`, after the held row of the nested instance (the application needs the instance, which the `fold` then consumes); `fold acc(P_nodes(n), write)` itself, whose body holds the same application after the nested `acc`, verifies without a further row (Silicon's `fold.failed` was never the only check, and was never reached in a twin). (2) An application over an instance is not available after the `unfold` of that instance: a value that a proof needs after it is read before (item 8's fact (c), and the ensures' `old(...)` of the getter already does this). (3) f__wf's definition check makes a contract's `old - 1` and `old + 1` need the matching `requires` conjunct (no fact (ii) for getters): the plan's twins "without the bound" and "without `0 < count`" report two errors, one in the body and one in the definition check. (4) D1 and D2 above (the ports' getters state both bounds of `r`: the lower one for a measure, the upper one for the arithmetic of an invariant); `s57_b_self_apply_fail.vpr`'s getter has `0 <= r` only, because the self-applying body would also fail the upper bound (a second error at the `ensures`). (5) A JVM start can print `[warning][perf,memops] Cannot use file /tmp/hsperfdata_<user>/<pid> because it is locked by another process` when two JVMs of different sessions share a pid in the shared `/tmp` (seen once, exit 0): the harness takes it for "no verdict"; rerunning is the remedy (not a property of the fixtures).
+
+## M4.5f4: recursive owning fields (record 0071)
+
+### P89: the `owning` member of a list node in both positions, `fold` and `unfold` of `cerastes_owns_block`, a list instance as a measure, and the consumer program natively (record 0071 items 1, 2, 8, 10; both modes) **PASS: every row takes its "Expected" branch, no "Otherwise" and no stop; one finding about the consumer text: a loop's `CERASTES_INVARIANT` stands before the `while`, not after its condition (EDG #3605)**
+
+Evidence in `build/m4.5f4/s1/p89/` (not committed): probes `a1.c`/`a1.cpp` ((a)), `b1.c`/`b1.cpp` ((b)), `c1.c`/`c1.cpp` ((c); `c1_after.c`/`.cpp` the same loop with the attributes after the condition), `d1.c`/`d1.cpp` ((d): `internal/pending/m4.5f4/planning/port.md`'s program, extracted verbatim from its fence) and `d2.c`/`d2.cpp` (the same with each `CERASTES_INVARIANT` moved before its `while`). The dumps are `<probe>.<c23|c++20>.il` (`scripts/cerastes-fe.sh --c23|--c++20 --display_error_number --il_display <probe>`), `.walk` (the same with `--cerastes_walk`), `.err` (stderr); the native outputs are `<probe>.native.<compiler>.<std>.txt`; `fields.py <dump> next` is a reader of the `--il_display` text (it prints each named field's type and its attribute chain with each node's `syntactic_location`, `on_primary_declaration` and column; its text is rendering, the cited dump lines are the evidence). The pin is `f0ed5525af` (`git -C third_party/edg rev-parse --short=10 HEAD`), `git diff --quiet src/` held.
+
+| row | outcome | branch |
+|---|---|---|
+| (a) `struct node { CERASTES_OWNING struct node *next; int value; };` and `struct node2 { struct node2 *next CERASTES_OWNING; int value; };` | the field `next` carries `cerastes::owning` (`syntactic_location` `prefix`, column 3, and `declarator-id`, column 22, each `on_primary_declaration: TRUE`); its type is a `tk_pointer` whose `type_pointed_to` is the enclosing structure's own type entry, the one whose `field_list` holds that field; no diagnostic from EDG in either mode; `cerastes verify` rejects both today (`unsupported_annotation`, record 0055 item 2) | Expected |
+| (b) `CERASTES_UNFOLD(cerastes_owns_block(n));` and `CERASTES_FOLD(cerastes_owns_block(n));` in a body | EDG accepts both: each is an `stmk_empty` with the attribute and one argument, an `eok_call` of `cerastes_owns_block` over `var n`; the only errors are cerastes's own `#cerastes-fold_callee_not_predicate`, one per statement (L12 and L14), both modes | Expected |
+| (c) `CERASTES_INVARIANT(n == NULL \|\| cerastes_owns_block(n))` and `CERASTES_DECREASES(n == NULL \|\| cerastes_owns_block(n))` before a `while` | no diagnostic from EDG or the annotation checks (`c1.c.c23.il.err`, `c1.c.c23.walk.err`, `c1.cpp.c++20.walk.err`: empty, exit status 0), both modes; each argument is `eok_lor(eok_eq(var n, const 0 {struct node *}), eok_call cerastes_owns_block(var n))`; the `decreases` is attached to the `stmk_while` like the invariant | Expected |
+| (d) `port.md`'s program, `-Wall -Wextra -Werror -U__CERASTES__`, clang 21.1.8 and gcc-16 | `d1.c` C23 and `d1.cpp` C++20: rc 0 with clang and with gcc (four compilations); `d2` likewise (four compilations, rc 0); `-std=c11` with clang fails inside `include/cerastes.h:134` (`cerastes_owns(...)`, "ISO C requires a named parameter before '...'"), a limit of the header's pedantic reading, not of the program (gcc accepts) | Expected for the native builds; see the finding below |
+
+**Finding (d): `port.md`'s loops put the invariant after the loop's condition, where EDG rejects it.** `d1.c:51-53` and `:64-66` read `while (n != NULL)` newline `CERASTES_INVARIANT(...)` newline `{`; the attribute then appertains to the compound statement, and the front end reports `error #3605: attribute "cerastes::invariant" requires an iteration statement` at L52 and L65 in both modes (`d1.c.c23.fe`, `d1.cpp.c++20.fe`); `c1_after.*.il.err` shows the same for `invariant` and `decreases` (L13, L14). The tests' form is the attribute list **before** the loop (`tests/memory/pred_loop_popn.c:106-108`: `CERASTES_INVARIANT(...)`, `CERASTES_DECREASES(...)`, then `while (i < n) {`); `d2.c` is `d1.c` in that form and has no front-end diagnostic in either mode (`d2.c.c23.walk.err`, `d2.cpp.c++20.walk.err`: empty) and no native one; `cerastes verify d2.c` stops at the one expected rejection (`d2.c:5`, `owning field next of struct node makes struct node own itself`, record 0055 item 2).
+
+**(a) The field** (`a1.c`, `a1.cpp`; `fields.py a1.c.c23.il next`, `fields.py a1.cpp.c++20.il next`). C23:
+
+```
+[a1.c.c23.il:3952] field next   type: struct node *   attributes: file-scope attribute@5982542e6e28
+    attribute [a1.c.c23.il:3933] cerastes::owning syntactic_location=prefix on_primary_declaration=TRUE col=3
+[a1.c.c23.il:4151] field next   type: struct node2 *  attributes: file-scope attribute@5982542e7a88
+    attribute [a1.c.c23.il:4132] cerastes::owning syntactic_location=declarator-id on_primary_declaration=TRUE col=22
+```
+
+C++20 (`a1.cpp.c++20.fields`): `node *` with `cerastes::owning prefix col=3` (`a1.cpp.c++20.il:22832`) and `node2 *` with `declarator-id col=22` (`:23254`). The pointer type is `a1.c.c23.il:3910` (`kind: tk_pointer`, `type_pointed_to: file-scope type@5982542e69d0: struct node`); that type is the structure's own entry (`a1.c.c23.il:4071`), and its `field_list` is `a1.c.c23.il:4103` (`field@5982542e7038: next`), the very field of `:3952`; in C++20 the pointer (`a1.cpp.c++20.il:22746`) points at `type@59fb66eea1c8` (`:23127`), whose `field_list` (`:23162`) is `field@59fb66eea830`, the field of `:22851`. So the member's attribute is on the field, its pointee is the enclosing structure, in both positions and both modes: P74 (b)'s shape. The walker (`a1.c.c23.walk:1-2`): `attr [[cerastes::owning]] on field next @ L5:3` and `... @ L10:22`; C++20 (`a1.cpp.c++20.walk`) names the field `node::next` (and lists the two implicit `operator=` of each class first, as it does for every class). `build/cerastes verify a1.c` and `a1.cpp`: exit status 2, `#cerastes-unsupported_annotation` at L5 and L10 ("owning field `next` of `struct node` makes `struct node` own itself; recursive ownership is M4.5f4 (decision 0055 item 2)").
+
+**(b) `fold` and `unfold` of the block predicate** (`b1.c:12` `CERASTES_UNFOLD(cerastes_owns_block(n));`, `:14` `CERASTES_FOLD(...)`). The walk (`b1.c.c23.walk:10-18`):
+
+```
+  stmt stmk_empty @ L12:42 attr [[cerastes::unfold]] @ L12:3
+    arg 1 @ L12:19
+      op eok_call type_kind=tk_unknown type=bool @ L12:38
+        routine cerastes_owns_block: bool (*)(...) @ L12:19
+        var n: struct node * decl=L9:21 @ L12:39
+  stmt stmk_empty @ L14:40 attr [[cerastes::fold]] @ L14:3
+    ... the same under fold, L14
+```
+
+and in C++20 (`b1.cpp.c++20.walk`) the same with `noexcept` on the callee's type. The diagnostics (`b1.c.c23.il.err`, `b1.cpp.c++20.il.err`): `b1.c:12: error #cerastes-fold_callee_not_predicate: function "cerastes_owns_block" is called in "cerastes::unfold" but is not marked [[cerastes::predicate]]` and the same at L14 for `cerastes::fold`; nothing else ("2 errors detected", exit status 2). F4's change is therefore the annotation check alone.
+
+**(c) A list instance as an invariant and a measure** (`c1.c:12-14`, loop at L14). `c1.c.c23.walk:14-31` (`c1.cpp.c++20.walk` the same with `type=bool`, `node *` and `noexcept`, and **the loop's position at L12:3, the first attribute's**, as P59's note says; C23 reads L14:3):
+
+```
+  stmt stmk_while @ L14:3 attr [[cerastes::invariant]] @ L12:3
+    arg 1 @ L12:22
+      op eok_lor type_kind=tk_integer type=int @ L12:32
+        op eok_eq type_kind=tk_pointer type=int @ L12:24
+          var n: struct node * decl=L9:33 @ L12:22
+          const 0 type=struct node * @ L12:3
+        op eok_call type_kind=tk_unknown type=bool @ L12:54
+          routine cerastes_owns_block: bool (*)(...) @ L12:35
+          var n: struct node * decl=L9:33 @ L12:55
+  stmt stmk_while @ L14:3 attr [[cerastes::decreases]] @ L13:3
+    ... the same tree at L13
+```
+
+The routine's `requires` (`c1.c.c23.walk:3-13`) is the same tree over `param 1 n`. `.il.err` and `.walk.err` of both modes: empty files (exit status 0). The measure is an ordinary expression to EDG and to the annotation checks; `cerastes verify c1.c` rejects the field first (L5).
+
+**(d) The consumer natively** (`d1.native.summary`, `d2.native.summary`): `clang-21 -std=c23`, `clang++-21 -std=c++20`, `gcc-16 -std=c23`, `g++-16 -std=c++20`, each `-Wall -Wextra -Werror -U__CERASTES__ -I include -c -o /dev/null`, rc 0 for `d1` and for `d2`, output empty (`d*.native.*.txt`). `CERASTES_OWNING` and the annotations are empty macros without `__CERASTES__` (`include/cerastes.h:77-85`); the program has the casts of `malloc` C++ needs.

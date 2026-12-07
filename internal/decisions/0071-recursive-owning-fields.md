@@ -1,0 +1,224 @@
+# 0071 — Recursive owning fields (M4.5f4)
+
+- **Status:** **proposed**. Filed 2026-12-07 (M4.5f4 session 1, before code: invariant 6), written from the plan's §2
+  (`.claude/plans/m4-5f4-recursive-owning-fields.md`, approved by the owner on 2026-12-07); to be revised only by P89's
+  and S58's decision tables (below, "Facts and the branches taken"; `internal/il-inventory.md`, chapter M4.5f4;
+  S58's fixtures, written under `build/m4.5f4/s1/s58/` and filed as `tests/viper-smoke/memory/s58_*.vpr` with Commit T)
+  and by the audits (T; A1, A, AL; B, BL; C, CL; D). From its filing
+  on, this record wins over the plan. Owner decisions (`internal/questions.md`, the block "The planning of M4.5f4"):
+  - **Q-S2-1** (inline: "M4.5f4 and if it's too large a row of its own"): the two-chunk limit of record 0070 is fixed
+    here (item 13), by Silicon's `--exhaleMode=2` for a Viper file that declares a predicate, spiked first (S58 (e)).
+  - **Q-S2-2** ("Follow recommendation"): the lint's two open admissions are built in S9, not here.
+  - **555** "Loop inside stack_dispose too": a predicate loop may stand beside `requires` block sites over parameters
+    (item 11).
+  - **556** "Both": `fold` and `unfold` are inserted by cerastes (one node deep, at a hand-over) and may be written
+    (items 6, 8, 9).
+  - **557** "Implied or written": the measure of a loop over such a list (item 10).
+  - **558 to 560**: trees, structures that own each other and a node with an owned payload are wanted, as the new flat
+    row **M4.5f5** right after this one; here they stay rejected, naming M4.5f5.
+  - **561** "Build both as first approved": the fold on demand at a loop's entry and back edge (item 8) and item 11's
+    relaxation over a user's predicate too.
+  - **563** (M4.5f4 session 1, the owner, "Build it"): S58 found that a node whose owning member holds NULL cannot be
+    handed over (the fold's nested row needs the null instance, which nothing made); the fold also folds the null
+    instance below the node (item 8). Fail closed either way.
+  - Settled by the planner with the advisor and after a cold read, for the owner's review: the design below; the
+    narrowest forms and their homes ("Not built"); the listed limits; Part T's reach (only Viper files that declare a
+    predicate).
+- **Amends** 0055 items 2 to 4 and 11; 0069 items 4, 6 and 7; 0070 items 2, 4, 6, 7 and 10 to 13 and its listed
+  two-chunk limit; 0013 items 1 and 3; 0038 item 10, 0047 item 4 and 0054 items 2 and 4 (a guarded block site over a
+  list node in an invariant and a measure is an instance, not a site); 0067 item 15. No new category, no new tag.
+
+## Context
+
+Record 0055 made `owning` a property of a structure's pointer member: every atom that owns the structure closes over
+its owning leaves with `L == NULL || owns_block(L)`, recursively, which needs the owning-field graph to be acyclic
+(0055 item 2). So `struct node { CERASTES_OWNING struct node *next; int value; };`, the way a C programmer states that
+a node owns the rest of its list, has been rejected at the field, its closure never ending. Record 0070 built
+recursive predicates the user writes (`nodes(n)`), with `fold`, `unfold`, loops and measures over them. This record
+joins the two: the rest of a list owned through a field is one instance of a predicate cerastes writes itself (the
+**list predicate**), nullable and self-nested, on 0070's machinery. Its consumer is a stack with a header (`struct
+stack { CERASTES_OWNING struct node *head; };`, create, push, pop, dispose with its loop, `main`; the plan's §1 and
+`internal/pending/m4.5f4/planning/port.md`), written with no annotation but its contracts and its loop's invariant
+`n == NULL || cerastes_owns_block(n)`. cerastes unfolds a node before a statement that dereferences it and folds one
+node back at a hand-over; deeper, the user writes the `fold`. Facts: P89 (the IL of the new forms) and S58 (Silicon
+on this record's Viper, written by hand in the emitted style), in `internal/il-inventory.md`, chapter M4.5f4; the
+table at the end maps each outcome to the branch taken.
+
+## Decision
+
+1. **The field** (amends 0055 item 2). A structure `S` is a **list node** when it has exactly one `owning` member,
+   that member's pointee is `S` itself, and every other member is one a read predicate's pointee may hold (0070 item
+   1). Its `owning` member is accepted. Every other cycle stays `unsupported_annotation` at the field that closes
+   it, naming M4.5f5 (a second owning member of `S`, a payload included; a cycle through another structure or a
+   by-value member), with `check.cpp`'s backstop narrowed to match. A structure whose only owning member points to
+   itself but which is not a list node because of another member (a pointer that is not a pointer to a structure,
+   an array, a structure by value) is refused at that owning member, `unsupported_annotation`, naming M8, the home
+   record 0070 gives such a member of a predicate's pointee; a non-owning link (`prev`) is accepted.
+2. **The list predicate** (0070 item 2). When `struct_info` accepts a list node, the reader adds a predicate
+   `Function` with no C definition: one parameter `p` of type `S *`, the block atom on it, `pbody` shaped, nullable,
+   its nested instance itself over the owning member, no value clause; its position is the member's. It is added
+   before any routine is encoded. Its Viper name has a prefix of its own, so the lint tells it from a user's
+   predicate by name. Messages never show a name: an instance over `a` reads "the list `a` owns".
+3. **What may hold a list.** A **list leaf** is an owning leaf whose pointee is a list node. Refused, each at its
+   declaration or clause with home M8, in the reader with `check.cpp`'s backstop: every named object and every
+   `owning` variable, parameter or function of §1's list, a `predicate` over such a structure (as today), a copy of
+   one. So no code that walks owners by name ever meets a list leaf: each of the seven unbounded traversals of
+   `owning.md` section 2 gets a guard that is an internal error.
+4. **The closure** (amends 0055 item 3, 0069 item 4, 0070 item 4). For a list leaf `L` the clause after the atom
+   that covers it is the **list instance over `L`**, in 0070 item 3's unit for a nullable predicate, and nothing
+   below it is closed. It is admitted only where the source is an unguarded plain `cerastes_owns_block` site whose
+   pointer is a parameter or, in an `ensures`, the result, in the contract of a function with a body; any other
+   source that covers a list leaf is `unsupported_annotation` at the atom (M8), and so is a block site the user
+   writes on a list leaf itself (0055 item 3's merging is not built for it: the site already includes its list).
+   - Such an instance stands beside the block sites of its clause list: 0069 item 4's "every atom is an instance"
+     is amended for it only, in the reader and in `check.cpp`'s `instance_rules`. A user's instance beside an atom
+     and a permission atom beside a list instance stay refused, and so does a marker or `restrict` on a parameter or
+     the result of such a contract (0069 item 4's rule, stated in the reader for the closure too). Why it is not
+     0069's vacuity: the unit's liveness cell and the site's are two cells at `write`, so the blocks differ, and S58
+     (c) shows each contract feasible.
+   - **Rows at a call and a return**, after the rows of the block sites (0056 item 12's order): item 8's fold on
+     demand; held (`permission`: "the call needs the list `s->head` owns, which this function does not hold"); the
+     guarded liveness; `a != b` per pair of list instances, strict; and **a separation row** per list instance
+     against every block site of its clause list, `a != null ==> block_of(a) != block_of(q)` (`permission`), so
+     that Silicon's own check never fails first. In C the fold's own rows fail before a separation row can, so its
+     must-fail evidence is S58 (c) and `viper_mutate.py`.
+   - A pointer is keyed by its root and member path, never by `index` alone (`predicates.md` section 12, trap 3).
+     Calls of such a function stand alone (0069 item 4's rule).
+5. **The instance written as a site** (amends 0070 items 4, 6, 10 and 12). Over a pointer variable `v` to a list
+   node, `v == NULL || cerastes_owns_block(v)`, in exactly this spelling (P88 (c)'s spellings of the null constant),
+   is the list instance over `v`: as a top-level conjunct of a `requires` or `ensures` over a bare pointer parameter
+   (0070 item 4 as built: no atom beside it), and of a `while` or `for` invariant over a pointer variable (0070 item
+   10 as built). The conversion happens when the clause is read, before the atom rules. Over the result: M4.5f5. A
+   bare `cerastes_owns_block(p)` over a list node in a contract is item 4's site (the node and the list its `next`
+   owns).
+6. **Access: the inserted `unfold`.** Before a statement (an expression statement, a declaration with an
+   initializer, a `return`, a `check`, the condition of an `if`) the reader inserts, for each pointer variable `v`
+   to a list node (a local or a parameter, unmarked, address not taken) that the statement's own expressions
+   dereference (`v->m`, `*v`, `free(v)`, `v` as the argument of a parameter that carries an atom in the callee's
+   contract), an `Unfold` statement over the list instance of `v`, flagged `inserted`.
+   A dereference in a loop's condition or step: `unsupported_statement` at the loop (M8).
+   - It is a VIR statement, so `stmt_holds_fold`, `is_predicate_loop`, `writes_in`, `stmt_touches` and the checker's
+     `fold` rules see it as they see a written one.
+   - Viper: `if (v != null && perm(<the value cell of v's owning member>) == none && perm(P(v)) >= write) { unfold
+     acc(P(v), write) }`, with no row (S58 (d): the cell-tested guard; the owning member's cell is held exactly when
+     the node is open, in either position of the member). `unfold.failed` stays `internal`; an `unfold` through a
+     pointer of unknown alias needs item 13 (S58 (d)).
+   - Why it is sound: an `unfold` exchanges a held instance for its body; the guard decides only whether it happens;
+     every later row stands unchanged.
+7. **Stores to the owning member** (amends 0055 item 4). For a list leaf the value rule's row is `x != null ==>
+   ((offset_of(x) == 0 && <the token of x's block at write>) || perm(P(x)) >= write)`: "owning field `n->next`
+   receives a pointer that is neither the start of a block the function holds nor a list it holds". No other row of
+   `owning.md` section 11 is reached with a folded block (named owners are refused; `free` and a callee's atom get
+   item 6's `unfold` first).
+8. **Hand-over: `fold` on demand** (amends 0070 items 4 and 10). Before the held row of a list instance over `a`,
+   at a call, a return, a loop's entry and a back edge: `if (perm(P(a)) < write) { <the rows of 0070 item 6's fold>
+   ; fold acc(P(a), write) }`. The rows speak of the hand-over ("`stack_push` returns without owning the node
+   `s->head` points to"; "… while `n->value` has no value"; "… without holding the list `n->next` owns: cerastes
+   folds one node back, write `CERASTES_FOLD` for the nodes beyond"). One node deep: the nested row is a plain held
+   row. With `a` null the fold has no row, so a null instance is made wherever a hand-over needs one.
+   - **The null instance below the node** (question 563). Before the nested row, when `a`'s owning member is held
+     and holds NULL, the fold folds the null instance first (`fold acc(P(null), write)`, which has no row and holds
+     nothing), so a node whose `next` was stored NULL can be handed over. A written `fold` (item 9) takes the same
+     step: it is the same fold. Its guard and place are fixed by a fixture of S58's kind in step A3 before the
+     lowering is written. At a call and
+   at a loop's entry the fold is a statement before the call or the loop (a row cannot change the state; such calls
+   stand alone), after the block sites' rows, whose cells it reads; S58 (a) and (m) fix the order.
+   - **Loops.** A statement that calls a function whose contract holds a list instance, and a loop whose invariants
+     hold one, count as holding a `fold` in `stmt_holds_fold`. So every loop that holds such a call or such a loop,
+     at any depth, is a predicate loop for the reader, the checker and the lowering alike (holders only, both
+     back-edge leak rows), and no fold on demand runs in an ordinary loop. A `return` leaves its loops and meets the
+     function's end rows.
+9. **Written `fold` and `unfold`** (question 556; amends 0070 item 6). `CERASTES_UNFOLD(cerastes_owns_block(v))` and
+   `CERASTES_FOLD(cerastes_owns_block(v))`, `v` a pointer variable to a list node under 0070 item 6's argument rule
+   (no null constant). They are 0070's statements over the list instance, with its rows ("unfolds the list `v`
+   owns, which this function does not hold"). Any other `cerastes_owns_block` argument of a `fold` or `unfold`:
+   `unsupported_annotation`.
+10. **The measure** (question 557; amends 0013 items 1 and 3, 0070 item 12). A `while` or `for` loop with no
+    `decreases` whose invariants hold exactly one list instance takes it as its measure; `CERASTES_DECREASES(v ==
+    NULL || cerastes_owns_block(v))`, that same instance, alone, is the written form. Viper: `decreases P(v)` on the
+    loop. `termination.failed` maps to `termination` at the clause, or at the loop keyword when implied ("the list
+    `n` owns may not get shorter in this loop"). The unit's rows at the entry and the back edge stand before the
+    plugin's reads, so `predicateinstance.no.access` is never the only check and stays `internal`.
+11. **A predicate loop beside `requires` sites** (amends 0070 item 11; questions 555 and 561). A predicate loop,
+    over a list or a user's predicate, may stand in a function whose `requires` atoms are all block sites over
+    pointer parameters whose closures hold nothing but list instances. Nothing of them is carried: the loop uses no
+    pointer variable but its holders, so the sites stay in the frame, as a block that an `unfold` gave does today
+    (`held_keys` builds no place for a site on a formal, and an unused pointer variable is a holder:
+    `lower.cpp:23003`, `:23496`). Any other `requires` atom (a permission atom, a range, a site through a load or a
+    global, a `static` local's implicit atom) is refused as before, in `predicate_loop_ok`, in
+    `settle_predicate_loops` and in `check.cpp`'s `predicate_loop_rules`; the owner rules there are keyed on named
+    objects and stand.
+    - An ordinary loop that uses a pointer to a list holder without a node dereference or such a call is lowered as
+      today (the pointer's heap place holds its object's cells; the list stays in the frame).
+12. **Leaks** (amends 0069 item 7, 0070 items 7 and 11). For a list predicate the row at a function's end and at a
+    back edge is `forperm x: Ref [P(x)] :: x == null || E`, `E` as 0070 has it; an `ensures` instance over a leaf is
+    exempt by the leaf's value, read at the return where its site's rows have passed: after the separation rows a
+    snapshot `e := (perm(<the leaf's cell>) > none) ? <the leaf> : null`, and at the end `forperm x: Ref [P(x)] :: x
+    == null || x == e` (S58 (a); the guarded read keeps a lost cell from being a second error). There is no `perm(P(a)) <=
+    write` row: a null instance holds nothing. `leak`: "`f` may return while it still owns a list of `struct node`,
+    which its `ensures` does not hand back".
+13. **Silicon's exhale mode** (Q-S2-1; amends 0070's listed limit). Silicon is started with `--exhaleMode=2` for a
+    Viper file that declares a predicate (a user's or a list's), by the driver, by `run_tests.py`'s `silicon_command`
+    and by `viper_mutate.py` alike (the harness's rule: the three pass the same options). Greedy first; a consume
+    that fails is tried again with Silicon's more complete exhale. No Viper changes. A user error at a held row then
+    reports that row alone.
+14. **The lint** (G rules, default deny; 0067). Every G rule of 0069 and 0070 reads the list predicate's prefix as
+    it reads `P_`, except that the leak-row presence rule expects `x == null` and no `<= write` row for it. New: the
+    list predicate's declaration; the unit over a loaded leaf right after its site, with its rows and the
+    separation rows; the guarded inserted `unfold`; the fold on demand; the value rule's second disjunct;
+    `decreases P(x)` on a `while` whose invariant holds that unit; a `requires` block site beside a predicate loop.
+    The entry and back-edge held rows stay with `viper_mutate.py`, as in 0070.
+
+**Not built** (each rejected at its C line, pinned, with this home; `internal/notes/m4.5f.md` and `m8.md` list them):
+- **M4.5f5:** a node with two owning members of its own type (a tree); structures that own each other
+  (`reject_owning_field_mutual.c`); a node with another owning member (an owned payload); a list instance over the
+  result (`r == NULL || cerastes_owns_block(r)`); a function's measure over a list (recursion).
+- **M8:** a named object of a structure that holds a list (a local, a by-value parameter or result, a global, a
+  `static` local, a compound literal) and a copy of one; `owning` on a variable, a parameter or a function whose
+  pointee is a list node or holds a list; a marker or `restrict` on a parameter or result of a contract that holds a
+  list instance (0069 item 4's rule); a list member covered by anything but item 4's site (an `owns`, a guarded or
+  marked site, a site through a load or a global, a written site of an invariant, a bodiless contract) and a block
+  site written on the list member itself; a dereference of a node variable in a loop's condition or step; a getter
+  or a `pure` function over such a list; a list measure beside another component; a predicate loop beside any
+  other `requires` atom than item 11's; `--strict-owner` on such a program (one pin of what the rules as built say).
+
+**Listed limits** (not rejected; each pinned as it behaves; fail closed): a dereference that item 6 does not name
+(through a loaded pointer, `s->head->value`; in a `switch`'s condition; `&v->m`) gets no `unfold`: the ordinary
+`permission` error at the read, which a local, or a written `unfold` before the statement, mends; more than one node
+open at a hand-over is `permission` until a written `fold` closes it; two empty lists at one call (the pair row's
+false alarm, as for 0070); a contract or invariant read below the first node (`permission`); a loop that walks a list
+and keeps it reports `leak` at its back edge (it needs segments: M4.5f3).
+
+**Inside the row:** a form that Part B or Part C builds is refused until its part lands, with a message that names the
+part, and gets no pin before then (M4.5f2's question Q-B1).
+
+## Facts and the branches taken
+
+Each probe and spike of the plan's §2, its outcome (P89 and S58 in `internal/il-inventory.md`, chapter M4.5f4; S58's
+fixtures `tests/viper-smoke/memory/s58_*.vpr`), the branch taken and the item it revised. An outcome outside its table
+stops the session and asks the owner.
+
+| Row | Outcome | Branch taken | Item revised |
+|---|---|---|---|
+| P89 (a) the `owning` member, both positions | the attribute on the field, its pointee the enclosing structure, in both positions and modes; `cerastes verify` refuses it today | Expected | 1 (none) |
+| P89 (b) written `fold`/`unfold` over `cerastes_owns_block` | EDG accepts both; only `fold_callee_not_predicate` fires | Expected: F4 is the annotation check alone | 9 (none) |
+| P89 (c) the written measure on a `while` | no diagnostic; the `decreases` hangs on the `stmk_while` like the invariant | Expected | 10 (none) |
+| P89 (d) `port.md` natively | clean under clang 21 and gcc 16, C23 and C++20; but `port.md`'s loops put `CERASTES_INVARIANT` after the `while` condition, EDG #3605; moved before the loop (as `tests/memory/pred_loop_popn.c:106-108`) it is clean; `-std=c11` under clang fails in `include/cerastes.h:134` (a variadic macro without a named parameter; not the program's; not chased) | the idiom changed: the tests and the pages write the attributes before the loop | Context (none) |
+| S58 (m) the dispose loop and its measure | verifies with no `import` (3.8 to 4.7 s); the two twins one `termination.failed` each at the `decreases`; the list open at the entry and at the back edge verify (`silicon.md` section 6 item 3's refold not observed); the end row `x == null \|\| …` accepts the loop's null instance | Expected | 8, 10, 12 (none) |
+| S58 (a) the consumer whole | verifies, no warning, 5.9 s; each twin one error at its row; two nodes opened and handed over with a written `fold` verifies | Expected | 2 to 8, 11, 12 (item 12's snapshot text) |
+| S58 (c) feasibility | 19 of 23 markers of (a) and 5 of 5 of (m) fail; the 4 silent ones are infeasible by the contract, among them "the leaf's block is the site's block" at a `requires`; a leaf in its site's block fails at two caller rows (the site's range row and the fold's cell row), the others at one each | Expected | 4 (none) |
+| S58 (d) the `unfold` guard | no second path under either guard; the same cost (user CPU within 5%); an unfold through a pointer of unknown alias is `unfold.failed` greedy and verifies under item 13 | the cell-tested guard | 6 (the cell named) |
+| S58 (e) `--exhaleMode=2` | (i) each of the three rows reports the user's error alone; `n = c ? a : b` verifies; (ii) 408 files (948 runs): every outcome unchanged, no VIR self-test case loses an `internal` entry (F3 empty; `tests/long` holds no predicate), user CPU 1.007 times (wall times disturbed by a foreign load) | Expected: Part T is built | 13 (none) |
+| S58, a node whose owning member holds NULL, handed over | the fold's nested row fails (no null instance) | built (question 563) | 8 |
+
+## Consequences
+
+- A list owned through its `next` field is a resource cerastes names itself: the rest of the list behind an owning
+  member is one instance of the list predicate, folded and unfolded by cerastes one node deep, written by the user
+  beyond that.
+- Every obligation of such an instance (held, live, distinct, separate from the sites beside it; folded with its block
+  and its nested instance; not leaked; at a loop's entry and back edge; its measure) is an explicit row in source
+  terms; Viper's own `fold`, `unfold`, exhale and termination checks are the `internal` backstop.
+- Silicon runs with `--exhaleMode=2` on every Viper file that declares a predicate, from the driver, the harness and the
+  mutation tool alike (item 13).
+- Programs accepted before M4.5f4 keep their Viper and maps byte for byte.
