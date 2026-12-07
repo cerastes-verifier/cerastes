@@ -154,7 +154,7 @@ E forall_(std::string binder, std::vector<E> triggers, E body);
 E forall_(std::vector<LVar> binders, std::vector<std::vector<E>> trigger_sets, E body);
 E for_perm(E body); // `forperm t: Ref [t.tok] :: body` (decision 0047 item 7), body over the binder `t` (`var("t")`)
 // Record 0069: `acc(pred(recv), amount)` (a null `amount`: `acc(pred(recv))`), `perm(pred(recv))`, and `forperm x: Ref [pred(x)] :: body` with `body` over the binder `x` (`var("x")`).
-// `pred` is a Viper predicate name (`P_<name>__<id>`); anything else is refused (std::logic_error), as `dom` refuses a function of no domain.
+// `pred` is a Viper predicate name (`P_<name>__<id>` or `PL_<name>__<id>`); anything else is refused (std::logic_error), as `dom` refuses a function of no domain.
 E pred_acc(const std::string& pred, E recv, E amount);
 E perm_of_pred(const std::string& pred, E recv);
 E for_perm_pred(const std::string& pred, E body);

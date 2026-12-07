@@ -776,6 +776,9 @@ struct Stmt
     std::string folded;       // Case (not default): the front end's value of the label, a decimal Int literal of the
     // scrutinee's type; the dispatch compares with it and a prologue guard proves `expr` equals
     // it (decision 0017 item 5).  Empty for `default`.
+    // Fold, Unfold: cerastes inserted the statement (record 0071 item 6: the `unfold` before a statement that dereferences a list node), the user did not write it.  Lowered in step A3 (a
+    // guarded `unfold` with no row); until then every consumer refuses it loudly (step A1).
+    bool inserted {false};
 };
 
 // ---- functions and programs ----------------------------------------------------------------------------------
@@ -1052,6 +1055,10 @@ struct Function
     // no `ensures_`, `decreases_`, `body`, `pure_body` or `trusted_reason`.  Neither verified, trusted nor `pure`: a third kind of function (every site that tells
     // the first two apart has a branch for it).  Instances of it are `Expr::Kind::Instance`.
     bool predicate {false};
+    // Record 0071 item 2 (M4.5f4): the LIST predicate cerastes writes itself for a list node (a structure whose one owning member points to itself): nullable, its nested instance over that member
+    // (itself).  Meaningful only when `predicate`.  Its Viper name is `PL_<name>__<id>` (`name` the structure's tag); no message ever prints its `c_name`.  Every consumer that has no rule for it yet
+    // refuses it loudly (step A1); the reader builds it before any routine (so no id of an existing program moves).
+    bool list_predicate {false};
     // Record 0070 item 2 (M4.5f2): the rest of a read predicate's body beside its block atom (the `requires_` clause): the guard, the nested instance, the value clauses.  Defaults: 0069's shape
     // (`pbody.plain()`).  Meaningful only when `predicate`.
     PredicateBody pbody;
@@ -1324,6 +1331,12 @@ std::vector<InstanceSite> contract_instances(const Function& f);
 // Whether an Instance node occurs anywhere in `e` / in a clause of `f`'s contract (a position check, not an enumeration of sites).
 bool contains_instance(const Expr* e);
 bool holds_instance(const Function& f);
+// Record 0071 (M4.5f4, step A1): the list predicate of item 2 (`predicate` and `list_predicate`); whether some instance of `f`'s contract is over one; whether some `Fold` or `Unfold` in `s`
+// is `inserted`; and the owning member of `st` whose pointee is `st` itself (null: none), by which the traversals of owning fields tell a list node, positively, before they descend.
+bool is_list_predicate(const Function& f);
+bool holds_list_instance(const Function& f);
+bool stmt_holds_inserted_fold(const Stmt* s);
+const StructMember* self_owning_member(const StructType& st);
 // Record 0070 items 10 and 11 (M4.5f2 Part D): the instances of a LOOP's invariants.  An instance conjunct is the clause itself or an operand of a top-level `&&` chain of a clause of
 // `loop.invariants` (the position `contract_instances` lists for a contract), in clause order and then left to right.  `check_program` refuses an instance anywhere else in an invariant.
 struct LoopInstance
@@ -1735,8 +1748,9 @@ public:
     // The copy of the array at `source` into the array at `dest` (decision 0063 items 4 and 13): two pointers to the same array type; see Stmt::Kind::ArrayCopy.
     const Stmt* array_copy(const Expr* dest, const Expr* source, SrcLoc loc);
     // `fold` / `unfold` of the instance `instance` (record 0069 items 2 and 6; Stmt::Kind::Fold, Unfold): `instance` is an `Expr::Kind::Instance` over a pointer variable.
-    const Stmt* fold_stmt(const Expr* instance, SrcLoc loc);
-    const Stmt* unfold_stmt(const Expr* instance, SrcLoc loc);
+    // `inserted`: record 0071 item 6, the statement is cerastes's (the reader's `unfold` before a dereference), not the user's.
+    const Stmt* fold_stmt(const Expr* instance, SrcLoc loc, bool inserted = false);
+    const Stmt* unfold_stmt(const Expr* instance, SrcLoc loc, bool inserted = false);
     // `*addr op= rhs`, `++*addr` and `(*addr)--` as Stores, with the computation and the conversions of compound_assign (below): the
     // stored value is `(T)((C)(*addr) op (C)rhs)` where `*addr` is a Deref sharing the `addr` node.  The pointee must be an Int (anything
     // else is built ill-typed and rejected by check_program).

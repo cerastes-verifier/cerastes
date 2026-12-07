@@ -1642,17 +1642,19 @@ const Stmt* Builder::check(const Expr* e, SrcLoc loc, bool from_assert)
     return s;
 }
 
-const Stmt* Builder::fold_stmt(const Expr* instance, SrcLoc loc)
+const Stmt* Builder::fold_stmt(const Expr* instance, SrcLoc loc, bool inserted)
 {
     Stmt* s {fresh_stmt(p_, Stmt::Kind::Fold, std::move(loc))};
     s->expr = instance;
+    s->inserted = inserted;
     return s;
 }
 
-const Stmt* Builder::unfold_stmt(const Expr* instance, SrcLoc loc)
+const Stmt* Builder::unfold_stmt(const Expr* instance, SrcLoc loc, bool inserted)
 {
     Stmt* s {fresh_stmt(p_, Stmt::Kind::Unfold, std::move(loc))};
     s->expr = instance;
+    s->inserted = inserted;
     return s;
 }
 
@@ -2420,6 +2422,63 @@ bool holds_instance(const Function& f)
         }
     }
     return false;
+}
+
+bool is_list_predicate(const Function& f)
+{
+    return f.predicate && f.list_predicate;
+}
+
+bool holds_list_instance(const Function& f)
+{
+    for (const InstanceSite& site : contract_instances(f))
+    {
+        if (site.instance != nullptr && site.instance->callee != nullptr && is_list_predicate(*site.instance->callee))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool stmt_holds_inserted_fold(const Stmt* s)
+{
+    if (s == nullptr)
+    {
+        return false;
+    }
+    if ((s->kind == Stmt::Kind::Fold || s->kind == Stmt::Kind::Unfold) && s->inserted)
+    {
+        return true;
+    }
+    for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
+    {
+        if (stmt_holds_inserted_fold(c))
+        {
+            return true;
+        }
+    }
+    for (const Stmt* c : s->stmts)
+    {
+        if (stmt_holds_inserted_fold(c))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+const StructMember* self_owning_member(const StructType& st)
+{
+    for (const StructMember& m : st.members)
+    {
+        if (m.owning && m.type.is_ptr() && m.type.pointee != nullptr && m.type.pointee->is_struct() &&
+            m.type.pointee->struct_type == &st)
+        {
+            return &m;
+        }
+    }
+    return nullptr;
 }
 
 std::vector<LoopInstance> loop_instances(const Stmt& loop)

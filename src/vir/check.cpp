@@ -1261,6 +1261,30 @@ private:
         return !pointee.struct_type->members.empty();
     }
 
+    // Record 0071 item 2 (M4.5f4, step A1): a list predicate is refused until step A3 (loud: no step may fall through an old path); a `list_predicate` on a function that is no predicate is a defect
+    // of the builder; and a list predicate is added before every routine (trap 11: function ids are deque positions, so one added later would shift the Viper names of the routines before it)
+    void list_predicate_rules(const Function& f)
+    {
+        if (!f.list_predicate)
+        {
+            return;
+        }
+        err(f.loc, "a list predicate reached check_program before step A3 builds its rules (record 0071 item 2)");
+        for (const Function& g : prog_.functions())
+        {
+            if (&g == &f)
+            {
+                break;
+            }
+            if (!g.list_predicate)
+            {
+                err(f.loc,
+                    "a list predicate is added after a routine that is not one (record 0071 item 2, trap 11: it comes before every routine, so that no id of an existing program moves)");
+                break;
+            }
+        }
+    }
+
     // The shape of a read predicate (item 2): one pointer parameter, a bool result, the block atom on that parameter as its only `requires`, nothing else
     void predicate_rules(const Function& f)
     {
@@ -1295,6 +1319,21 @@ private:
             err(f.params[0U].loc,
                 who +
                     " has a parameter that is not a pointer to a bool, an integer, an enumeration or a structure of those (record 0070 item 1: a pointer member that is not a link to a structure, an array or a structure member are M8)");
+        }
+        if (p.type.is_ptr() && p.type.pointee != nullptr && p.type.pointee->is_struct() &&
+            p.type.pointee->struct_type != nullptr)
+        {
+            // record 0071 trap 9 (step A1): the checker's backstop of the encoder's refusal (`encode.cpp` `predicate_signature`): a read predicate holds no `owning` or `ref_to_uninit` member
+            // (a list predicate over a list node is the one exception, built by step A3)
+            for (const StructMember& m : p.type.pointee->struct_type->members)
+            {
+                if ((m.owning || m.ref_to_uninit) && !f.list_predicate)
+                {
+                    err(p.loc, who + " reads a structure with the marked member '" + m.name +
+                                   "' (`owning` or `ref_to_uninit`: record 0070 item 1, record 0071 item 1: M8)");
+                    break;
+                }
+            }
         }
         if (p.init != InitMarker::None || p.is_restrict || p.not_invalidating)
         {
@@ -1594,6 +1633,13 @@ private:
         if (e.callee == nullptr || functions_.count(e.callee) == 0U || !e.callee->predicate)
         {
             err(e.loc, "an instance of something that is not a read predicate of the program (record 0069 item 2)");
+            return;
+        }
+        if (e.callee->list_predicate)
+        {
+            // record 0071 items 4, 5, 6, 9 (step A1): every instance over a list predicate (a contract's, a loop invariant's, a `fold`'s, an `unfold`'s, a getter's) is refused until step A3
+            err(e.loc,
+                "an instance of a list predicate reached check_program before step A3 builds its rules (record 0071 items 4 and 5)");
             return;
         }
         named_predicates_.insert(e.callee);
@@ -1989,6 +2035,14 @@ private:
             {
                 continue;
             }
+            if (i.a->kind != Expr::Kind::Result && i.a->kind != Expr::Kind::Formal)
+            {
+                // record 0071 trap 3 (step A1): the key is the parameter's index or -1 for the result; any other argument would collide with parameter 0's (a loaded pointer is keyed by its root and member path: step A3)
+                err(i.loc,
+                    "an instance in the contract of '" + f.c_name +
+                        "' whose argument is neither a parameter nor the result (record 0071 trap 3: keyed by kind)");
+                continue;
+            }
             const int key {i.a->kind == Expr::Kind::Result ? -1 : i.a->index};
             if (!(site.in_ensures ? seen_ensures : seen_requires).insert(key).second)
             {
@@ -2206,6 +2260,7 @@ private:
         }
         else if (f.predicate)
         {
+            list_predicate_rules(f);
             predicate_rules(f);
             predicate_body_rules(f);
         }
@@ -4348,6 +4403,15 @@ private:
                 if (fn_ == nullptr || !fn_->verified())
                 {
                     err(s.loc, "a `fold` or an `unfold` in a function that is not verified (record 0069 item 6)");
+                    return;
+                }
+                if (s.inserted)
+                {
+                    // record 0071 item 6 (trap 4, step A1): the reader's own `unfold` is lowered by step A3; an inserted `fold` is never built (a fold on demand is lowering's, item 8)
+                    err(s.loc,
+                        s.kind == Stmt::Kind::Fold
+                            ? "an inserted `fold` (record 0071 item 6: only the `unfold` is inserted; the fold on demand is lowering's, item 8)"
+                            : "an inserted `unfold` reached check_program before step A3 builds its rules (record 0071 item 6)");
                     return;
                 }
                 instance_ok_.insert(s.expr);

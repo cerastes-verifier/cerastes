@@ -7172,7 +7172,17 @@ private:
             *atom = site;
         }
         // a marked leaf's block has cells of unknown value: nothing below it is closed (decision 0058 item 4)
-        const Expr* inner {!marked && ptype.pointee != nullptr && ptype.pointee->is_struct()
+        const bool descend {!marked && ptype.pointee != nullptr && ptype.pointee->is_struct()};
+        // record 0071 items 1 and 4, step A1: a leaf whose pointee is a list node (an owning member pointing to its own structure) has no closure yet, and `close_struct` would
+        // descend through it without end.  Every unbounded traversal of owning fields reaches its descent through this function (close_struct, close_source, apply_owning_closure,
+        // apply_invariant_closure, deep_expr, global_closure), so this branch is the one guard of them; step A2 builds the list instance here.  Dead until the field's refusal lifts.
+        if (descend && vir::self_owning_member(*ptype.pointee->struct_type) != nullptr)
+        {
+            lib_internal_error(
+                pos,
+                "the closure of an owning leaf that points to a list node (the list instance over the leaf, record 0071 item 4) is built in step A2");
+        }
+        const Expr* inner {descend && vir::self_owning_member(*ptype.pointee->struct_type) == nullptr
                                ? close_struct(make, *ptype.pointee->struct_type, pos, l)
                                : nullptr};
         return b_.binary(vir::BinaryOp::LOr, eq,
@@ -26449,6 +26459,17 @@ private:
         }
         // at the loop's keyword (`while`, `for`, `do`) in both modes: in C++ a statement's position starts at its first attribute
         const DiagPos at {loop_keyword_position(s)};
+        // record 0071 items 6 and 11, step A1: a statement the reader inserted (an `unfold` before a dereference of a list node) is not one the user wrote, and the refusals below would
+        // blame the user for it.  A loop that holds one is built in Part B (the relaxation of item 11 is Part C); until then it is a tool failure, fail closed.  Dead until the field's
+        // refusal lifts (nothing inserts a statement before step A2).
+        if (vir::stmt_holds_inserted_fold(loop))
+        {
+            verify_config().out.internal_inconsistency = true; // a tool failure, exit status 3 (decision 0022 item 12)
+            reject_at(
+                Diag::internal_inconsistency, at,
+                "a loop that holds a `fold` or an `unfold` the reader inserted (record 0071 items 6 and 11) is built in Part B");
+            return false;
+        }
         auto refuse = [&](const std::string& why)
         {
             reject_at(

@@ -74,7 +74,11 @@ std::string method_name(const Function& f)
         return std::string("pg_") + (f.direct_form ? std::string("unf") : sanitize(f.c_name)) + "__" +
                std::to_string(f.id);
     }
-    return (f.pure ? "pf_" : f.predicate ? "P_" : "f_") + sanitize(f.c_name) + "__" + std::to_string(f.id);
+    // record 0071 item 2: a list predicate cerastes writes is `PL_<name>__<id>` (`P_` is a user's, which no `PL_` name equals)
+    return (f.pure        ? "pf_"
+            : f.predicate ? (f.list_predicate ? "PL_" : "P_")
+                          : "f_") +
+           sanitize(f.c_name) + "__" + std::to_string(f.id);
 }
 std::string formal_name(const Function& f, int k)
 {
@@ -4110,6 +4114,40 @@ private:
 
     // ---- owning automatic locals (decision 0052 item 3) ----
 
+    // Record 0071 item 3 (step A1): whether `st` is a list node (its owning member points to itself) or has an owning leaf that points to one.  A named object of such a structure, and an owning
+    // pointer to one, are M8: the reader refuses them, so no owner ghost, loop owner or exemption of `main` ever names one; these guards are the backstop (an internal error, never a verdict).
+    bool holds_list(const StructType& st)
+    {
+        if (self_owning_member(st) != nullptr)
+        {
+            return true;
+        }
+        for (const StructLeaf& l : object_leaves(st))
+        {
+            if (l.owning && l.type.is_ptr() && l.type.pointee != nullptr && l.type.pointee->is_struct() &&
+                l.type.pointee->struct_type != nullptr && self_owning_member(*l.type.pointee->struct_type) != nullptr)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    bool holds_list(const Type& t)
+    {
+        if (t.is_ptr() && t.pointee != nullptr)
+        {
+            return holds_list(*t.pointee);
+        }
+        return t.is_struct() && t.struct_type != nullptr && holds_list(*t.struct_type);
+    }
+    void refuse_list_owner(const SrcLoc& at, const std::string& what)
+    {
+        internal_error(
+            at,
+            what +
+                " reached an owner of lowering that has no rule for a list node (record 0071 item 3: a named object that holds a list is M8)");
+    }
+
     // The owning locals declared directly in a block, in declaration order.
     static std::vector<OwnerRef> owners_of(const Stmt& block)
     {
@@ -4163,6 +4201,14 @@ private:
     }
     Fn::Scope scope_of(const Stmt& block, const std::vector<const Var*>& cells, const SrcLoc& end)
     {
+        for (const Stmt* c : block.stmts)
+        {
+            if (c != nullptr && c->kind == Stmt::Kind::Decl && c->var != nullptr &&
+                (c->var->owning || c->var->type.is_struct()) && holds_list(c->var->type))
+            {
+                refuse_list_owner(c->loc, "the object '" + c->var->name + "' that holds a list");
+            }
+        }
         Fn::Scope sc {cells, end, owners_of(block), leaf_owners_of(block)};
         for (const OwnerRef& l : sc.leaves)
         {
@@ -4256,6 +4302,10 @@ private:
     std::vector<OwnerRef> global_owners_of(const Global& g)
     {
         std::vector<OwnerRef> r;
+        if ((g.owning || g.type.is_struct()) && holds_list(g.type) && list_refused_globals_.insert(&g).second)
+        {
+            refuse_list_owner(g.loc, "the global '" + g.c_name + "' that holds a list");
+        }
         if (g.owning)
         {
             r.emplace_back(&g);
@@ -9847,9 +9897,17 @@ private:
         std::vector<InstRow> is;
         for (const InstanceSite& site : contract_instances(callee))
         {
-            if (site.in_ensures || site.instance->a == nullptr || site.instance->a->kind != Expr::Kind::Formal)
+            if (site.in_ensures || site.instance->a == nullptr)
             {
                 continue;
+            }
+            if (site.instance->a->kind != Expr::Kind::Formal)
+            {
+                // record 0071 item 4 (trap 2, step A1): an instance over a loaded pointer got no row here; step A3 builds them
+                internal_error(
+                    e.loc,
+                    "an instance over a pointer that is no parameter at a call is built in step A3 (record 0071 item 4)");
+                return;
             }
             const size_t k {static_cast<size_t>(site.instance->a->index)};
             if (k >= cenv.formals.size() || cenv.formals[k] == nullptr || k >= e.args.size())
@@ -10014,6 +10072,14 @@ private:
     // their categories, without the liveness row (a `fold` takes none of it), so that Viper's own `fold.failed` is never the only check.
     void fold_stmt(const Stmt& s, std::vector<low::LStmt>& out)
     {
+        if (s.inserted)
+        {
+            // record 0071 item 6 (step A1): cerastes's own `unfold` has no row and a guard (S58 (d)); a written one's rows would be false claims about it
+            internal_error(
+                s.loc,
+                "an inserted `unfold` reached lowering before step A3 builds its guarded form (record 0071 item 6)");
+            return;
+        }
         const Expr& inst {*s.expr};
         const bool fold {s.kind == Stmt::Kind::Fold};
         if (inst.callee == nullptr || inst.a == nullptr)
@@ -10114,6 +10180,14 @@ private:
         const FnBlocks& fb {blocks_of(callee)};
         if (fb.nreq == 0)
         {
+            return;
+        }
+        if (holds_list_instance(callee))
+        {
+            // record 0071 item 4 (trap 7, step A1): `contract_atoms` skips instances, so no separation row would stand between a block site and a list instance
+            internal_error(
+                e.loc,
+                "a call of a function whose `requires` holds a list instance beside block sites reached lowering before step A3 builds item 4's separation rows (record 0071 item 4)");
             return;
         }
         Deps adep;
@@ -21345,12 +21419,20 @@ private:
             if (l.type.is_ptr() && l.type.pointee != nullptr && l.type.pointee->is_struct() &&
                 l.type.pointee->struct_type != nullptr)
             {
+                if (self_owning_member(*l.type.pointee->struct_type) != nullptr)
+                {
+                    // record 0071 item 3 (traversal 6, step A1): the descent would not end on a list node
+                    refuse_list_owner(prog_.entry() != nullptr ? prog_.entry()->loc : SrcLoc {},
+                                      "an owning leaf that points to a list node");
+                    continue;
+                }
                 exempt_owned_fields(v, *l.type.pointee->struct_type,
                                     low::and_(low::var(n), low::bin(low::BinOp::Ne, v, low::null_())), r, out);
             }
         }
     }
     int exm_count_ {0};
+    std::set<const Global*> list_refused_globals_; // the globals that hold a list, reported once (record 0071 item 3)
     // The exemption of the leak row (item 7): the tokens a function hands back, `g && t == loc(block_of(q), -1)` for each `ensures` block site (`g` its guard as written, `q`
     // its pointer: the result, or a borrowed formal, which never changes), or `false` without one.
     E leak_exemption(const Function& f, const Env& env, std::vector<low::LStmt>& out)
@@ -21440,6 +21522,12 @@ private:
         {
             if (!pf.predicate)
             {
+                continue;
+            }
+            if (pf.list_predicate)
+            {
+                // record 0071 item 12 (trap 1, step A1): the user's rows (`<= write` for a nullable predicate) are not a list's; its row is `x == null || E`, built in step A3
+                internal_error(at, "the leak row of a list predicate (record 0071 item 12) is built in step A3");
                 continue;
             }
             // record 0070 item 7 (trap 5): the rows below are written for every predicate of the program; a value clause has no row of its own here (it is checked at a `fold`)
@@ -21637,6 +21725,14 @@ private:
         const Function& f {*fn_.f};
         const FnBlocks& fb {blocks_of(f)};
         const FnAtoms& fa {atoms_of(f)};
+        if (!fb.sites.empty() && holds_list_instance(f))
+        {
+            // record 0071 item 4 (trap 7, step A1): see block_call_rows
+            internal_error(
+                at,
+                "a return of a function whose contract holds a list instance beside block sites reached lowering before step A3 builds item 4's separation rows (record 0071 item 4)");
+            return;
+        }
         struct R
         {
             const AtomSite* site;
@@ -24769,6 +24865,23 @@ private:
         // record 0070 items 10 and 11: a predicate loop carries the units of its invariant's instances, each a Viper `invariant` line of its own, and nothing else of the heap
         const bool pred_loop {is_predicate_loop(s)};
         const std::vector<LoopInstance> pinst {pred_loop ? loop_instances(s) : std::vector<LoopInstance> {}};
+        for (const LoopInstance& li : pinst)
+        {
+            if (li.instance->a == nullptr || li.instance->a->kind != Expr::Kind::Local)
+            {
+                // record 0071 (trap 3, step A1): `loop_holders` keeps only a `Local` argument and drops the rest silently; an instance over a loaded pointer is built in step A3
+                internal_error(
+                    s.loc,
+                    "an instance in a loop invariant over something that is no pointer variable is built in step A3 (record 0071 item 4)");
+            }
+        }
+        if (stmt_holds_inserted_fold(s.body) || stmt_holds_inserted_fold(s.step))
+        {
+            // record 0071 item 6 (step A1): a loop that holds an inserted `unfold` is a predicate loop whose rows are built in step A3 and Part B
+            internal_error(
+                s.loc,
+                "a loop that holds an inserted `unfold` reached lowering before its rows are built (record 0071 items 6 and 8)");
+        }
         std::vector<InstRow> unit_rows;
         std::vector<int> atom_params;
         // Decision 0052 item 3 (Loops): the owning locals of the enclosing scopes that this loop carries
@@ -27638,7 +27751,13 @@ private:
             const_cast<Expr*>(v2)->c_text = text;
             const Expr* atom {b.atom(AtomKind::OwnsBlock, v2, -1, s.loc)};
             const Expr* inner {nullptr};
-            if (lt.pointee != nullptr && lt.pointee->is_struct() && lt.pointee->struct_type != nullptr)
+            if (lt.pointee != nullptr && lt.pointee->is_struct() && lt.pointee->struct_type != nullptr &&
+                self_owning_member(*lt.pointee->struct_type) != nullptr)
+            {
+                // record 0071 item 3 (traversal 7, step A1): the closure would not end on a list node
+                refuse_list_owner(s.loc, "a loop owner whose owning leaf points to a list node");
+            }
+            else if (lt.pointee != nullptr && lt.pointee->is_struct() && lt.pointee->struct_type != nullptr)
             {
                 for (const StructLeaf& l : checked_object_leaves(*lt.pointee->struct_type, text, true))
                 {
@@ -27667,6 +27786,12 @@ private:
         auto make_closure = [&](const std::function<const Expr*()>& ptr, const Type& pt, const std::string& text)
         {
             const Expr* all {nullptr};
+            if (self_owning_member(*pt.pointee->struct_type) != nullptr)
+            {
+                // record 0071 item 3 (traversal 7, step A1): an owner whose pointee is a list node
+                refuse_list_owner(s.loc, "a loop owner that points to a list node");
+                return;
+            }
             for (const StructLeaf& l : checked_object_leaves(*pt.pointee->struct_type, text, true))
             {
                 if (!l.owning)
@@ -30937,6 +31062,14 @@ private:
             {
                 if (part->kind == Expr::Kind::Instance)
                 {
+                    if (part->a == nullptr || part->a->kind != Expr::Kind::Formal)
+                    {
+                        // record 0071 (trap 3, step A1): the line is keyed by the parameter's index; an instance of a getter over anything else (a list's: M8) has no line
+                        internal_error(
+                            part->loc,
+                            "an instance of a getter over something that is no parameter (record 0071 item 3)");
+                        continue;
+                    }
                     // record 0069 item 8: the permission to the instance, `wildcard` (the function only reads under it)
                     PfLine il {PfLine::Kind::Inst,
                                low::pred_acc(method_name(*part->callee),

@@ -232,14 +232,17 @@ E for_perm(E body)
 
 bool is_predicate_name(const std::string& name)
 {
-    return name.compare(0U, 2U, "P_") == 0 && name.size() > 2U && is_identifier(name);
+    // record 0071 item 2: `P_<name>__<id>` (a user's read predicate) or `PL_<name>__<id>` (a list predicate cerastes writes)
+    return ((name.compare(0U, 2U, "P_") == 0 && name.size() > 2U) ||
+            (name.compare(0U, 3U, "PL_") == 0 && name.size() > 3U)) &&
+           is_identifier(name);
 }
 
 E pred_acc(const std::string& pred, E recv, E amount)
 {
     if (!is_predicate_name(pred))
     {
-        throw std::logic_error("`" + pred + "` is not a Viper predicate name (P_<name>__<id>)");
+        throw std::logic_error("`" + pred + "` is not a Viper predicate name (P_<name>__<id> or PL_<name>__<id>)");
     }
     auto e {make(LExpr::Kind::PredAcc)};
     e->text = pred;
@@ -252,7 +255,7 @@ E perm_of_pred(const std::string& pred, E recv)
 {
     if (!is_predicate_name(pred))
     {
-        throw std::logic_error("`" + pred + "` is not a Viper predicate name (P_<name>__<id>)");
+        throw std::logic_error("`" + pred + "` is not a Viper predicate name (P_<name>__<id> or PL_<name>__<id>)");
     }
     auto e {make(LExpr::Kind::PermOfPred)};
     e->text = pred;
@@ -264,7 +267,7 @@ E for_perm_pred(const std::string& pred, E body)
 {
     if (!is_predicate_name(pred))
     {
-        throw std::logic_error("`" + pred + "` is not a Viper predicate name (P_<name>__<id>)");
+        throw std::logic_error("`" + pred + "` is not a Viper predicate name (P_<name>__<id> or PL_<name>__<id>)");
     }
     auto e {make(LExpr::Kind::ForPermPred)};
     e->text = pred;
@@ -276,7 +279,7 @@ E unfolding_(const std::string& pred, E recv, E body)
 {
     if (!is_predicate_name(pred))
     {
-        throw std::logic_error("`" + pred + "` is not a Viper predicate name (P_<name>__<id>)");
+        throw std::logic_error("`" + pred + "` is not a Viper predicate name (P_<name>__<id> or PL_<name>__<id>)");
     }
     auto e {make(LExpr::Kind::Unfolding)};
     e->text = pred;

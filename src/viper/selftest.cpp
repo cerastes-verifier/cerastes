@@ -1573,6 +1573,7 @@ void define_quantifier_loops();
 #include "selftest_cases50.inc"
 #include "selftest_cases51.inc"
 #include "selftest_cases52.inc"
+#include "selftest_cases53.inc"
 
 namespace {
 
@@ -1991,6 +1992,7 @@ int main(int argc, char** argv)
     define_predicate_body_cases();
     define_recursive_getter_cases();
     define_predicate_loop_cases();
+    define_list_plumbing_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {
