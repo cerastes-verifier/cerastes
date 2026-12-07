@@ -3,7 +3,8 @@
 - **Status:** accepted (owner, 2026-12-07): "Github Actions says that mingw is deprecated, so remove that, and replace
   the testing with a WSL2 run for pseudo windows platform testing instead." Asked what the WSL 2 job should run, the
   owner chose the build and a bounded slice of the tests (item 6) over the full `check.sh` and over the checkout
-  checks alone. Built on the branch `wsl`; its first run is a dispatch (item 8).
+  checks alone. Built on the branch `wsl` (PR #43). The owner then saw the PR skip the job ("The WSL doesn't even
+  run: https://github.com/cerastes-verifier/cerastes/pull/43"), and the profile went to `every` (item 8).
 - **Milestone:** a side session (2026-12-07), between M4.5f2 and M4.5f4, on the branch `wsl`.
 - **Supersedes:** 0068 items 4 to 7 (the `windows-mingw64` profile, the MSYS2 job, what stage 1 claimed, and stages 2
   and 3 under MINGW64). 0068 items 1 to 3 stand: no AppleDouble files, `.gitattributes`' `* text=auto eol=lf`, and
@@ -81,7 +82,7 @@ Facts checked (2026-12-07):
    `sbt assembly` takes minutes.
 
 3. **The profile.** `scripts/ci_toolchains.toml`: `windows-wsl2`, `platform = "windows"`, `runner =
-   "windows-2025"`, `jobs = 4`, `linux_profile = "ubuntu-26.04"`, `cadence = "dispatch"` (item 8).
+   "windows-2025"`, `jobs = 4`, `linux_profile = "ubuntu-26.04"`, `cadence = "every"` (item 8).
    - `linux_profile` names the Linux profile whose toolchain, build and exclusions the job uses inside WSL.
      `scripts/ci_profile.py` refuses a name that is not a `linux` profile of the file. Since the distribution is
      `Ubuntu-26.04` and `ci-linux.sh` asserts `/etc/os-release` against the profile's `ubuntu_version`, a
@@ -160,11 +161,12 @@ Facts checked (2026-12-07):
    keeps native Windows as future work, and 0068 item 7's analysis of it (an EDG configuration for the target, a
    process layer without `posix_spawn`, LLP64) still holds for any native port.
 
-8. **Cadence.** The file's rule for a new toolchain applies: `dispatch` until a run is green. The pull request from
-   `wsl` runs only the `every` profiles, so it does not run this job. The owner dispatches it on the branch
-   (`gh workflow run ci.yml --ref wsl -f profiles=windows-wsl2`) before merging, and promotes it to `every` after a
-   green run (0068's `every` cadence guarded the checkout on every event; until promotion, `check_paths.py` in
-   every job's lint is that guard).
+8. **Cadence: `every`.** The profile was first committed at `dispatch`, the file's rule for a new toolchain. A pull
+   request runs only the `every` profiles, so PR #43's run skipped the job: an empty matrix is a skipped job, shown as
+   `check (${{ matrix.profile }})`. As with 0068's job on PR #42, the owner wants the job on the pull request. So
+   the profile is at `every`, and the pull request's own run is its first. It adds one parallel job (item 9), which is
+   much shorter than the Linux and macOS jobs and free for a public repository. It also restores 0068's guard on every
+   event: a Git for Windows checkout of the change.
 
 9. **The rehearsal and the timeout.** On the x86-64 box, as root in a clean `ubuntu:26.04` container at `66e2201a`,
    with `CERASTES_JOBS=4`. Each phase was timed:
@@ -184,7 +186,7 @@ Facts checked (2026-12-07):
    The native Linux job runs its PR tier several times slower than this box runs the full check. Allowing for that,
    for WSL's nesting and for the two downloads (the distribution, about 0.4 GB, and the packages), the job should take
    well under an hour. `timeout-minutes: 120` leaves that margin twice over, far from the 360-minute limit. The first
-   dispatch's timings, which the job reports, are what the promotion decision reads.
+   run reports its own timings, and they can tighten the limit later.
 
 10. **Risks, all fail-closed.** Nested virtualization is experimental on GitHub's runners. A WSL job can hang the
     runner, and then only the job's timeout ends it. `C:` must hold the distribution's growing virtual disk. An

@@ -12,7 +12,7 @@
 # job per profile, as does `check-windows` (decision 0072: Ubuntu under WSL 2, built with a
 # Linux profile's toolchain, and the examples of the installation page and the tutorial
 # verified there) per `windows` profile.  Pull requests and pushes run the `every` profiles: the two references
-# (macos-27 on xcode-27, ubuntu-26.04).  The nightly run adds the `nightly` profiles, and a
+# (macos-27 on xcode-27, ubuntu-26.04) and windows-wsl2.  The nightly run adds the `nightly` profiles, and a
 # dispatch runs those or the profiles its `profiles` input names (`all` for every one).
 # Each setup script asserts
 # the majors its profile declares and records the exact builds; every test must give the

@@ -6714,9 +6714,9 @@ class CiProfileTests(unittest.TestCase):
                           linux["build"]), ("26.04", "2.43", 21, 16, "clang"))
 
     def test_a_windows_profile_is_never_a_reference(self):
-        # decision 0072 items 3 and 8: windows-wsl2 starts at `dispatch`; promoted, it is still no reference
+        # decision 0072 items 3 and 8: windows-wsl2 runs at `every` (from PR #43) without being a reference
         profiles = ci_profile.load()
-        self.assertEqual(profiles["windows-wsl2"]["cadence"], "dispatch")
+        self.assertEqual(profiles["windows-wsl2"]["cadence"], "every")
         self.assertEqual(ci_reference_problems(profiles), [])
         for cadence in ("every", "nightly", "dispatch"):
             m = {n: dict(p) for n, p in profiles.items()}
@@ -6971,7 +6971,7 @@ class CiProfileTests(unittest.TestCase):
         edit("a linux_profile on a macOS profile", M, 'build = "clang"\n', 'build = "clang"\n' + LP)
         edit("a Windows profile with a macOS platform", W, 'platform = "windows"', 'platform = "macos"')
         edit("a Windows profile with a Linux platform", W, 'platform = "windows"', 'platform = "linux"')
-        edit("a Windows profile with an unknown cadence", W, 'cadence = "dispatch"', 'cadence = "weekly"')
+        edit("a Windows profile with an unknown cadence", W, 'cadence = "every"', 'cadence = "weekly"')
         edit("a Windows profile with no jobs", W, "jobs = 4", "jobs = 0")
         edit("a Windows profile with too many jobs", W, "jobs = 4", "jobs = 65")
         edit("the Windows profile's Linux profile renamed", L, 'name = "ubuntu-26.04"\n', 'name = "ubuntu-26.04-x"\n')
@@ -6984,7 +6984,7 @@ class CiProfileTests(unittest.TestCase):
         profiles = ci_profile.load()
         profile = profiles["windows-wsl2"]
         self.assertEqual(profile, {"name": "windows-wsl2", "platform": "windows", "runner": "windows-2025",
-                                   "cadence": "dispatch", "jobs": 4, "linux_profile": "ubuntu-26.04"})
+                                   "cadence": "every", "jobs": 4, "linux_profile": "ubuntu-26.04"})
         self.assertEqual(ci_profile.RUNNERS["windows-2025"], ("windows", 26100))
         self.assertEqual(set(ci_profile.FIELDS["windows"]), {"name", "platform", "runner", "cadence", "jobs", "linux_profile"})
         for key in ("clang_major", "gcc_major", "build", "windows_build"):
@@ -7000,8 +7000,8 @@ class CiProfileTests(unittest.TestCase):
         self.assertTrue(any("`ubuntu-26.04` is no profile" in p for p in alone), alone)
 
     def test_a_windows_profile_may_have_any_cadence_but_no_exclusions(self):
-        for cadence in ("every", "nightly", "weekly"):
-            text = self.edit("windows-wsl2", 'cadence = "dispatch"', f'cadence = "{cadence}"')
+        for cadence in ("dispatch", "nightly", "weekly"):
+            text = self.edit("windows-wsl2", 'cadence = "every"', f'cadence = "{cadence}"')
             self.assertEqual(bool(self.problems_of_text(text)), cadence == "weekly", cadence)
         problems = self.problems_of_text(self.with_exclusions(self.exclusion(), profile="windows-wsl2"))
         self.assertTrue(any("Windows profile has no exclusions of its own" in p for p in problems), problems)
@@ -7181,7 +7181,7 @@ class CiSelectionTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(proc.stdout, 'macos=[{"profile":"macos-27","runner":"xcode-27","jobs":3}]\n'
                                       'linux=[{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4}]\n'
-                                      'windows=[]\n')
+                                      'windows=[{"profile":"windows-wsl2","runner":"windows-2025","jobs":4}]\n')
         for line in proc.stdout.splitlines():
             self.assertEqual(len(line.splitlines()), 1)
         got = self.outputs(proc.stdout)
@@ -7213,14 +7213,15 @@ class CiSelectionTests(unittest.TestCase):
         self.assertEqual(proc.stdout.splitlines()[1], "linux=[]")
         self.assertEqual(proc.stdout.splitlines()[2], "windows=[]")
 
-    def test_the_windows_profile_runs_on_a_dispatch_that_names_it(self):
-        # decision 0072 item 8: at `dispatch` until a dispatch of it is green, so no other event runs it
-        self.assertEqual(ci_profile.load()["windows-wsl2"]["cadence"], "dispatch")
+    def test_the_windows_profile_runs_on_every_event(self):
+        # decision 0072 item 8: at `every` from PR #43, so every event that checks a change runs it
+        self.assertEqual(ci_profile.load()["windows-wsl2"]["cadence"], "every")
+        windows = 'windows=[{"profile":"windows-wsl2","runner":"windows-2025","jobs":4}]'
         for event in ("pull_request", "push", "schedule", "workflow_dispatch"):
             with self.subTest(event):
                 proc = self.matrix("--event", event)
                 self.assertEqual(proc.returncode, 0, proc.stderr)
-                self.assertEqual(proc.stdout.splitlines()[2], "windows=[]")
+                self.assertEqual(proc.stdout.splitlines()[2], windows)
         proc = self.matrix("--event", "workflow_dispatch", "--select", "macos-27")
         self.assertEqual(proc.stdout.splitlines()[2], "windows=[]")
         proc = self.matrix("--event", "workflow_dispatch", "--select", "windows-wsl2")

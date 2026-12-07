@@ -155,11 +155,12 @@ build = "clang"
 # Ubuntu 26.04 under WSL 2 on GitHub's Windows runner: the runner's checkout (Git for Windows refuses a path Windows
 # cannot hold), then a clone inside the distribution, built with the toolchain of ubuntu-26.04, and the examples of
 # the installation page and of the tutorial verified there.  It replaced 0068's MSYS2 MINGW64 job, whose environment setup-msys2
-# deprecates.  At `dispatch` until a dispatch of it is green, as the rule above says.
+# deprecates.  At `every` from PR #43 (owner, 2026-12-07: "The WSL doesn't even run"), as 0068's job was from PR #42:
+# the pull request's own run is its first, and a change that breaks Windows is caught before it merges.
 [[profile]]
 name = "windows-wsl2"
 platform = "windows"
 runner = "windows-2025"
-cadence = "dispatch"
+cadence = "every"
 jobs = 4
 linux_profile = "ubuntu-26.04"
