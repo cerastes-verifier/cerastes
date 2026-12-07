@@ -47,6 +47,12 @@ Trees, mutual ownership cycles and a node with an owned payload are the new row 
    (git-ignored) holds the audit reports record 0070 cites, the lint's mutant corpora and their generators; the four
    mutants that verify are committed under `internal/pending/m4.5f2/s2/dl-mutants/`.
 
+5. **The side branch `wsl`** (record 0072, Windows through WSL 2; its status entry is the newest in
+   `internal/status.md`). Push it and open the pull request; a pull request runs only the `every` profiles, so
+   dispatch the new job on the branch before merging:
+   `gh workflow run ci.yml -R cerastes-verifier/cerastes --ref wsl -f profiles=windows-wsl2`.
+   Merge after it is green; then question Q-W1.
+
 ## 3. The next session's first steps
 
 - An execution session: the plan's §0 (the worktree and Step 0, the reading list of about 102 KB, the machine
@@ -126,6 +132,18 @@ latest entry) and the commits it names.
 
 ## 8. Questions for the owner
 
-None is open. Q-S2-1 (the two-chunk limit: "M4.5f4 and if it's too large a row of its own") and Q-S2-2 (the lint's
+**Q-W1 (record 0072 item 8; CI only, no soundness effect: every way the job can go wrong fails closed).** After the
+first green dispatch of `windows-wsl2`, which cadence should it have? Facts: 0068's MINGW64 job ran at `every`. The
+new job builds cerastes and verifies 89 examples. The rehearsal took about 10.5 minutes on the box; on GitHub's
+4-vCPU Windows runner with nested virtualization it is expected to take well under an hour, beside Linux and macOS
+jobs that take 4 to 5 hours. Standard runners cost nothing for this public repository. Options:
+(a) `every`: every pull request and push runs it, and a change that breaks Windows is caught before merging; it adds
+one parallel job, and adds no wall-clock time (**recommended**, as in 0068).
+(b) `nightly`: the nightly run and dispatches; a break shows up the next morning.
+(c) stay at `dispatch`: it runs only when asked for, and it can go stale unnoticed.
+Promoting it is a one-line change of `cadence` in `scripts/ci_toolchains.toml`, plus the cadence assertions in
+`scripts/test_run_tests.py` (`test_a_windows_profile_is_never_a_reference`, the matrix tests).
+
+The planning questions are all answered. Q-S2-1 (the two-chunk limit: "M4.5f4 and if it's too large a row of its own") and Q-S2-2 (the lint's
 two admissions: "Follow recommendation", S9) were answered inline and are in `internal/questions.md` with questions
 555 to 561 of this planning.
