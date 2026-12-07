@@ -11,10 +11,12 @@
 
 #include <cerrno>
 #include <chrono>
+#include <cstddef>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <string>
 #include <thread>
 #include <vector>
 
@@ -49,6 +51,46 @@ struct TempDir
 int silicon_prover_count(unsigned hardware_threads)
 {
     return static_cast<int>(hardware_threads < 1U ? 1U : (hardware_threads > 16U ? 16U : hardware_threads));
+}
+
+bool vpr_declares_predicate(const std::string& vpr)
+{
+    static const std::string key {"predicate "};
+    for (std::size_t at {0U}; at < vpr.size();)
+    {
+        if (vpr.compare(at, key.size(), key) == 0)
+        {
+            return true;
+        }
+        const std::size_t eol {vpr.find('\n', at)};
+        if (eol == std::string::npos)
+        {
+            break;
+        }
+        at = eol + 1U;
+    }
+    return false;
+}
+
+std::vector<std::string> silicon_arguments(const SiliconTools& tools, const std::string& vpr,
+                                           const std::string& vpr_name, int provers)
+{
+    std::vector<std::string> args {tools.java,
+                                   "-Xss128m",
+                                   "-jar",
+                                   tools.jar,
+                                   "--z3Exe",
+                                   tools.z3,
+                                   "--numberOfErrorsToReport",
+                                   "0",
+                                   "--numberOfParallelVerifiers",
+                                   std::to_string(provers)};
+    if (vpr_declares_predicate(vpr))
+    {
+        args.push_back("--exhaleMode=2");
+    }
+    args.push_back(vpr_name);
+    return args;
 }
 
 SiliconRun run_silicon(const SiliconTools& tools, const std::string& vpr, int timeout_seconds)
@@ -131,17 +173,8 @@ SiliconRun run_silicon(const SiliconTools& tools, const std::string& vpr, int ti
     posix_spawnattr_setpgroup(&attr, 0); // its own process group, so that a timeout reaches Z3 too
     posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETPGROUP);
 
-    std::vector<std::string> argv_s {tools.java,
-                                     "-Xss128m",
-                                     "-jar",
-                                     tools.jar,
-                                     "--z3Exe",
-                                     tools.z3,
-                                     "--numberOfErrorsToReport",
-                                     "0",
-                                     "--numberOfParallelVerifiers",
-                                     std::to_string(silicon_prover_count(std::thread::hardware_concurrency())),
-                                     run.vpr_name};
+    std::vector<std::string> argv_s {
+        silicon_arguments(tools, vpr, run.vpr_name, silicon_prover_count(std::thread::hardware_concurrency()))};
     std::vector<char*> argv;
     for (std::string& s : argv_s)
     {

@@ -385,7 +385,10 @@ stops the session and asks the owner.
   instances it holds, which it cannot use for the invariant's own check: the run reports the user's `permission` row
   and an `internal` error (exit 3), never "verified". An ending assert does not help (the surviving path assumes the
   same). The same class stands at a call's and a `fold`'s held row (session 1's rows, unchanged: changing them would
-  change committed Viper).
+  change committed Viper). **Lifted by record 0071 item 13** (M4.5f4's Commit T, question Q-S2-1): Silicon is
+  started with `--exhaleMode=2` for every Viper file that declares a predicate, by the driver, the harness and the
+  mutation tool alike; the user's row is then the only report (S58 (e)(i)), and an unfold through a pointer of
+  unknown alias verifies. No emitted Viper changed.
 - **Audits** (`build/m4.5f2/s2/auditor-report-D*.md`, git-ignored, kept until the row closes). Audit D (snapshot
   `d51f3982`): no blocking finding; 90 feasibility runs (a false `check` at the start and end of every loop body and after
   every loop of the positive tests, both modes) all reported; the leak rows met every drop it probed (a raw `malloc`,

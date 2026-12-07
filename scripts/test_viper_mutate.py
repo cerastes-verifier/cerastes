@@ -370,6 +370,52 @@ class GateTests(unittest.TestCase):
             self.assertEqual(set(TOOLS), set(TOOL_KEYS), "the pinned tools are missing: scripts/bootstrap.sh")
 
 
+class ExhaleModeTests(unittest.TestCase):
+    """Record 0071 item 13 (Part T): `run_silicon` of the mutation tool passes `--exhaleMode=2` right after `--numberOfParallelVerifiers 1` exactly when the file
+    it runs (a mutant included) declares a predicate, as the harness's `silicon_command` does.  A fake `java` records its arguments (no Silicon is needed)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        tmp = Path(self.tmp.name)
+        self.log = tmp / "args.log"
+        java = tmp / "java"
+        java.write_text(f'#!/bin/sh\nprintf \'%s\\n\' "$@" > {self.log}\n')
+        java.chmod(0o755)
+        self.env = {"CERASTES_JAVA": str(java), "SILICON_JAR": "s.jar", "Z3_EXE": "z3"}
+
+    def args_for(self, text):
+        path = Path(self.tmp.name) / "t.vpr"
+        path.write_text(text)
+        vm.run_silicon(path, self.env, jvm_opts=[])
+        return self.log.read_text().split("\n")[:-1], str(path)
+
+    def test_a_file_with_a_predicate_is_run_with_the_option_before_the_file(self):
+        args, path = self.args_for("predicate P_t(x: Ref) {\n  true\n}\nmethod m() {}\n")
+        self.assertEqual(args[-3:], ["1", "--exhaleMode=2", path])
+        self.assertEqual(args[args.index("--numberOfParallelVerifiers") + 1:], ["1", "--exhaleMode=2", path])
+
+    def test_a_file_without_one_is_run_as_before(self):
+        args, path = self.args_for("// predicate P(x: Ref) {}\nmethod m() {}\n")
+        self.assertEqual(args[args.index("--numberOfParallelVerifiers") + 1:], ["1", path])
+
+    def test_a_mutant_that_keeps_the_declaration_keeps_the_option(self):
+        # every mutation class works on a row of a method or a predicate body (assert, exhale, requires, ensures, invariant, a chain, a bound, an amount, a guard):
+        # none deletes a line that starts with `predicate `
+        text = "predicate P_t(x: Ref) {\n  true\n}\nmethod m(x: Int)\n  requires x > 0\n{\n  assert x > 0\n}\n"
+        lines = text.split("\n")[:-1]
+        targets = [n for n, line in enumerate(lines, 1) if line.lstrip().startswith(("assert", "requires"))]
+        muts = vm.generate(lines, targets)
+        self.assertTrue(muts)
+        for m in muts:
+            with self.subTest(m.desc):
+                mutant, _ = vm.lm.apply(lines, None, m)
+                path = Path(self.tmp.name) / "mutant.vpr"
+                path.write_text(mutant)
+                self.assertTrue(rt.vpr_declares_predicate(path), mutant)
+                self.assertIn("--exhaleMode=2", rt.silicon_exhale_args(path))
+
+
 @silicon_gate(TOOLS, e2e_required())
 class SiliconTests(unittest.TestCase):
     """Real Silicon runs on SMALL (about 3 s each)."""

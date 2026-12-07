@@ -603,7 +603,8 @@ void define_predicate_loop_cases()
 
     // ---- audit D, item 2: the unit rows with two instances held ----
     // the two cases below pin the row's category, position and count with two chunks held, and that the one `permission` row is the only report when the failing pointer is a constant (`NULL`) or the instance is
-    // dropped by the body.  A pointer the function knows nothing about (an unheld parameter) still draws the unit line's `internal` report behind the user's error with two chunks held: a listed fail-closed limit
+    // dropped by the body.  A pointer the function knows nothing about (an unheld parameter) drew the unit line's `internal` report behind the user's error with two chunks held, under Silicon's greedy exhale;
+    // with `--exhaleMode=2` (record 0071 item 13: Silicon is started so for a Viper file that declares a predicate) the user's row is the only report (S58 (e)(i))
     lc("pl_two_instances",
        "a loop that holds two instances of one predicate over two variables (two unit lines, the pair row `d != e` at the entry and the back edge): verifies",
        [=](Kit& k)

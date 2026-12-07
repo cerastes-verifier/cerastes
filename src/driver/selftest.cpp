@@ -296,6 +296,37 @@ void test_silicon_output(Checks& c)
     c.eq(silicon_prover_count(16U), 16, "a machine of 16 threads runs 16 provers");
     c.eq(silicon_prover_count(172U), 16, "a machine of 172 threads runs 16 provers");
     {
+        // Decision 0071 item 13: `--exhaleMode=2` exactly when the Viper declares a predicate, after the prover count.
+        const SiliconTools tools {"/j/java", "/s/silicon.jar", "/z/z3"};
+        const std::vector<std::string> plain {"/j/java",
+                                              "-Xss128m",
+                                              "-jar",
+                                              "/s/silicon.jar",
+                                              "--z3Exe",
+                                              "/z/z3",
+                                              "--numberOfErrorsToReport",
+                                              "0",
+                                              "--numberOfParallelVerifiers",
+                                              "4",
+                                              "program.vpr"};
+        std::vector<std::string> mode2 {plain};
+        mode2.insert(mode2.end() - 1, "--exhaleMode=2");
+        const std::string with_predicate {"field f: Int\npredicate P(x: Ref) {\n  acc(x.f)\n}\nmethod m() {}\n"};
+        const std::string without_predicate {
+            "field f: Int\nmethod m()\n{\n  // a predicate P(x) is not declared here\n}\n"
+            "  predicate indented\nfunction predicate_free(): Int\n"};
+        c.expect(vpr_declares_predicate(with_predicate), "a line that starts with `predicate ` declares a predicate");
+        c.expect(
+            !vpr_declares_predicate(without_predicate),
+            "no such line, no predicate (a comment, an indented line and a name that merely starts with predicate_ are not one)");
+        c.expect(!vpr_declares_predicate(""), "the empty file declares no predicate");
+        c.expect(vpr_declares_predicate("predicate P()"), "a predicate on the last line, without a newline");
+        c.eq(silicon_arguments(tools, without_predicate, "program.vpr", 4), plain,
+             "a program without a predicate gets today's arguments");
+        c.eq(silicon_arguments(tools, with_predicate, "program.vpr", 4), mode2,
+             "a program with a predicate gets --exhaleMode=2 between the prover count and the file");
+    }
+    {
         // Record 0062 item 11 (question 275): Silicon's axiomatisation warning about a `pf_` function, exactly, and nothing else of the kind.
         const auto warning = [](const std::string& function, const std::string& tail = "")
         {

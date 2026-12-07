@@ -2495,12 +2495,37 @@ def run_tool(cmd: list[str], env: dict[str, str], timeout: int) -> ToolRun:
 SILICON_PROVER_CAP = 16
 
 
+# Record 0071 item 13 (Part T): a Viper file that declares a predicate (a user's `P_...`, a list predicate `PL_...`) is verified with Silicon's
+# `--exhaleMode=2` (greedy first, then its more complete exhale, so two chunks of one predicate no longer fail a row that a third pointer could alias).
+# The harness, `viper_mutate.py` and the driver (src/driver/silicon.cpp) key on the same thing: a line that starts with `predicate ` (at column 0; lines end at
+# `\n` only).  It does not parse comments: a `//` line, an indented line or `predicates` does not count, but a line inside a `/* ... */` block comment that starts
+# with `predicate ` does (known; the emitter writes no block comment, and the option on a file that needs none only runs a more complete exhale).
+SILICON_EXHALE_MODE_OPTION = "--exhaleMode=2"
+VPR_PREDICATE_PREFIX = "predicate "
+
+
+def vpr_declares_predicate(path: Path) -> bool:
+    """Whether the `.vpr` file at `path` has a line that starts with `predicate ` (lines end at `\n` only, as the driver's key splits them; no comment is parsed;
+    an unreadable file declares none: Silicon reports it)."""
+    try:
+        with open(path, "r", encoding="utf-8", errors="surrogateescape", newline="\n") as f:
+            return any(line.startswith(VPR_PREDICATE_PREFIX) for line in f)
+    except OSError:
+        return False
+
+
+def silicon_exhale_args(path: Path) -> list[str]:
+    """The argument that goes right after `--numberOfParallelVerifiers <n>` and before the file: `--exhaleMode=2` exactly when `path` declares a predicate."""
+    return [SILICON_EXHALE_MODE_OPTION] if vpr_declares_predicate(path) else []
+
+
 def silicon_command(path: Path, env: dict[str, str]) -> list[str]:
-    """The command line of one Silicon run on a `.vpr` file: the number of parallel provers is the hardware thread count, at most `SILICON_PROVER_CAP`."""
+    """The command line of one Silicon run on a `.vpr` file: the number of parallel provers is the hardware thread count, at most `SILICON_PROVER_CAP`;
+    `--exhaleMode=2` follows it when the file declares a predicate (record 0071 item 13), else the list is today's, byte for byte."""
     provers = min(os.cpu_count() or 1, SILICON_PROVER_CAP)
     return [env["CERASTES_JAVA"], "-Xss128m", "-jar", env["SILICON_JAR"],
             "--z3Exe", env["Z3_EXE"], "--numberOfErrorsToReport", "0",
-            "--numberOfParallelVerifiers", str(provers), str(path)]
+            "--numberOfParallelVerifiers", str(provers), *silicon_exhale_args(path), str(path)]
 
 
 def run_silicon(path: Path, exp: Expectation, env: dict[str, str]) -> list[Outcome]:

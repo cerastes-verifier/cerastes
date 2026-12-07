@@ -47,7 +47,7 @@ old, owed to M4.8's list); the others are NEW.  A group is unkilled when no resu
 unkilled groups (class, shape, survived mutants, tests, an example row with its test, Viper line and C line); `--from-results FILE.jsonl` (repeatable) reads
 the results of earlier runs (`--out`) instead of running Silicon, the row text coming from the Result or from `--vpr-dir`.
 
-Silicon is run with one prover thread (`--numberOfParallelVerifiers 1`) so that `--jobs` runs share the machine honestly; the CPU time of a run is
+Silicon is run with one prover thread (`--numberOfParallelVerifiers 1`) so that `--jobs` runs share the machine honestly, and `--exhaleMode=2` when the file it runs declares a predicate (record 0071 item 13; the harness's helper `silicon_exhale_args`); the CPU time of a run is
 the user+system time of the java process tree that the harness waited for (`os.wait4`).  Exit status: 0, 2 for usage.
 """
 
@@ -397,9 +397,9 @@ def silicon_env() -> dict[str, str]:
 
 
 def run_silicon(path: Path, env: dict[str, str], timeout: int = 300, jvm_opts: list[str] | None = None) -> Run:
-    """One Silicon run on `path` (the harness's command line with one prover thread); the CPU is the process tree's user+system time."""
+    """One Silicon run on `path` (the harness's command line with one prover thread, and `--exhaleMode=2` when the file declares a predicate: record 0071 item 13, the same helper); the CPU is the process tree's user+system time."""
     cmd = [env["CERASTES_JAVA"], *(JVM_OPTS if jvm_opts is None else jvm_opts), "-Xss128m", "-jar", env["SILICON_JAR"], "--z3Exe", env["Z3_EXE"], "--numberOfErrorsToReport", "0",
-           "--numberOfParallelVerifiers", "1", str(path)]
+           "--numberOfParallelVerifiers", "1", *rt.silicon_exhale_args(path), str(path)]
     t0 = time.monotonic()
     with tempfile.TemporaryFile() as out:
         proc = subprocess.Popen(cmd, stdout=out, stderr=subprocess.STDOUT, env=env)

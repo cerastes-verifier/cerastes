@@ -278,6 +278,99 @@ class SiliconProverCapTests(unittest.TestCase):
         self.assertEqual(self.provers(run.call_args.args[0]), "16")
 
 
+class SiliconExhaleModeTests(unittest.TestCase):
+    """Record 0071 item 13 (Part T): Silicon gets `--exhaleMode=2`, placed right after `--numberOfParallelVerifiers <n>` and before the file, exactly when the
+    `.vpr` declares a predicate: a line that starts with `predicate ` (lines end at `\\n` only; no comment is parsed).  Twins (each fails if the check is weakened): a file with a predicate gets the
+    option at that place and once; a file without gets today's list byte for byte; a comment line, an indented line, `predicates ...`, `predicate_x`
+    and the word in the middle of a line do not count; the declaration may stand anywhere in the file; a missing file gets no option; the command
+    `run_silicon` runs carries it; the option is one definition (`SILICON_EXHALE_MODE_OPTION`) read by `silicon_command` and by viper_mutate.py's `run_silicon`."""
+
+    ENV = {"CERASTES_JAVA": "java", "SILICON_JAR": "s.jar", "Z3_EXE": "z3"}
+    BASE = ["java", "-Xss128m", "-jar", "s.jar", "--z3Exe", "z3", "--numberOfErrorsToReport", "0", "--numberOfParallelVerifiers", "4"]
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def vpr(self, text):
+        path = Path(self.tmp.name) / "t.vpr"
+        path.write_text(text)
+        return path
+
+    def command(self, path):
+        with mock.patch.object(rt.os, "cpu_count", return_value=4):
+            return rt.silicon_command(path, self.ENV)
+
+    def test_a_declared_predicate_adds_the_option_after_the_provers_and_before_the_file(self):
+        path = self.vpr("field f: Int\npredicate P_t(x: Ref) {\n  acc(x.f, write)\n}\nmethod m() {}\n")
+        self.assertEqual(self.command(path), self.BASE + ["--exhaleMode=2", str(path)])
+
+    def test_no_predicate_is_todays_list_byte_for_byte(self):
+        path = self.vpr("method m(x: Int)\n  requires x > 0\n{\n  assert x > 0\n}\n")
+        self.assertEqual(self.command(path), self.BASE + [str(path)])
+        self.assertNotIn("--exhaleMode=2", self.command(path))
+
+    def test_only_a_line_that_starts_with_predicate_and_a_space_counts(self):
+        for text in ("// predicate P(x: Ref) {}\nmethod m() {}\n",
+                     "  predicate P(x: Ref) {}\nmethod m() {}\n",
+                     "\tpredicate P(x: Ref) {}\nmethod m() {}\n",
+                     "predicates P(x: Ref) {}\nmethod m() {}\n",
+                     "predicate_x(1)\nmethod m() {}\n",
+                     "method predicate P() {}\n",
+                     "method m() { assert true } // predicate P\n",
+                     "Predicate P(x: Ref) {}\nmethod m() {}\n",
+                     ""):
+            with self.subTest(text=text):
+                self.assertEqual(self.command(self.vpr(text)), self.BASE + [str(Path(self.tmp.name) / "t.vpr")])
+
+    def test_a_line_inside_a_block_comment_counts_known_behaviour(self):
+        # the key does not parse comments (record 0071 item 13; the driver's key is the same): a block comment's line that starts with `predicate ` gets the option.
+        # Pinned as it behaves; the emitter writes no block comment, and the option on a file that needs none only runs the more complete exhale.
+        path = self.vpr("/* a note\npredicate P(x: Ref) is how one starts\n*/\nmethod m() {}\n")
+        self.assertIn("--exhaleMode=2", self.command(path))
+
+    def test_a_bare_carriage_return_is_not_a_line_start(self):
+        # lines end at `\n` only, as the driver's key splits them: a lone CR before `predicate ` does not start a line
+        path = Path(self.tmp.name) / "t.vpr"
+        path.write_bytes(b"method m() {}\rpredicate P(x: Ref) {}\n")
+        self.assertNotIn("--exhaleMode=2", self.command(path))
+        path.write_bytes(b"method m() {}\r\npredicate P(x: Ref) {}\n")
+        self.assertIn("--exhaleMode=2", self.command(path))
+
+    def test_the_declaration_may_stand_anywhere_in_the_file(self):
+        path = self.vpr("method m() {}\n" * 500 + "predicate P_late(x: Ref) {\n  true\n}\n")
+        self.assertIn("--exhaleMode=2", self.command(path))
+        self.assertEqual(self.command(path).count("--exhaleMode=2"), 1)
+        path = self.vpr("// header\npredicate P_a(x: Ref) {\n  true\n}\npredicate P_b(x: Ref) {\n  true\n}\n")
+        self.assertEqual(self.command(path).count("--exhaleMode=2"), 1)
+
+    def test_a_missing_file_gets_no_option(self):
+        self.assertEqual(self.command(Path(self.tmp.name) / "none.vpr"), self.BASE + [str(Path(self.tmp.name) / "none.vpr")])
+
+    def test_run_silicon_runs_that_command(self):
+        path = self.vpr("predicate P_t(x: Ref) {\n  true\n}\n")
+        proc = mock.Mock(stdout=SUCCESS, stderr="", returncode=0)
+        with mock.patch.object(rt.subprocess, "run", return_value=proc) as run:
+            rt.run_silicon(path, rt.Expectation("verified", [], ["c++20"]), self.ENV)
+        cmd = run.call_args.args[0]
+        self.assertEqual(cmd[-2:], ["--exhaleMode=2", str(path)])
+        self.assertEqual(cmd.index("--exhaleMode=2"), cmd.index("--numberOfParallelVerifiers") + 2)
+        plain = self.vpr("method m() {}\n")
+        with mock.patch.object(rt.subprocess, "run", return_value=proc) as run:
+            rt.run_silicon(plain, rt.Expectation("verified", [], ["c++20"]), self.ENV)
+        self.assertNotIn("--exhaleMode=2", run.call_args.args[0])
+
+    def test_one_definition_serves_the_harness_and_the_mutation_tool(self):
+        self.assertEqual(rt.SILICON_EXHALE_MODE_OPTION, "--exhaleMode=2")
+        root = rt.ROOT / "scripts"
+        harness = (root / "run_tests.py").read_text()
+        mutate = (root / "viper_mutate.py").read_text()
+        self.assertEqual(harness.count('"--exhaleMode=2"'), 1, "the option's text is written once")
+        self.assertNotIn('"--exhaleMode', mutate, "viper_mutate.py has no spelling of its own")
+        self.assertIn("rt.silicon_exhale_args(path)", mutate)
+        self.assertIn("*silicon_exhale_args(path)", harness.split("def silicon_command")[1].split("\ndef ")[0])
+
+
 class StrictSiliconVerdictTests(unittest.TestCase):
     """A verdict is the banner, exactly one verdict line and its error list, nothing else (decision 0011
     item 11).  Each case is a mutation of SUCCESS or TWO_ERRORS that must be "no verdict"/a problem."""
