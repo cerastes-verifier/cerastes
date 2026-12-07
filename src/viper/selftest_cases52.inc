@@ -41,9 +41,10 @@ Function* list_pop(Kit& k, const ListKit& l, Function* fr)
     };
     Function* pop {k.fn("pop", k.i32, {{"s", l.TP}})};
     k.req(pop, k.land(pred_inst(k, l.stack, k.F(pop, 0)), k.lt(k.num(k.i32, "0"), count_of(pop))));
-    k.ens(pop, k.land(pred_inst(k, l.stack, k.F(pop, 0)),
-                      k.eq(count_of(pop), k.sub(k.b.old_value(count_of(pop), "cerastes_old_value(stack_count(s))", k.at()),
-                                                k.num(k.i32, "1")))));
+    k.ens(pop,
+          k.land(pred_inst(k, l.stack, k.F(pop, 0)),
+                 k.eq(count_of(pop), k.sub(k.b.old_value(count_of(pop), "cerastes_old_value(stack_count(s))", k.at()),
+                                           k.num(k.i32, "1")))));
     const Var* s {pop->param_var(0)};
     Var* h {k.local(pop, "h", l.SP)};
     Var* r {k.local(pop, "r", k.i32)};
@@ -160,7 +161,8 @@ void loop_program(Kit& k, int mode, SrcLoc* where = nullptr)
             measure = {k.cl(app(k.pn(e)))};
             break;
         case 14:
-            inv.push_back(k.cl(k.land(k.land(inst_d(), range), zero(k.b.old_value(app(k.pn(d)), "cerastes_old_value(cell_value(d))", k.at())))));
+            inv.push_back(k.cl(k.land(k.land(inst_d(), range),
+                                      zero(k.b.old_value(app(k.pn(d)), "cerastes_old_value(cell_value(d))", k.at())))));
             break;
         case 15:
             before.push_back(k.asg(f->param_var(0), k.pn(d)));
@@ -262,9 +264,12 @@ void loop_program(Kit& k, int mode, SrcLoc* where = nullptr)
     {
         // the loop that allocates, folds and frees its own block: it holds a `fold`, so it is a predicate loop with no instance of its own to carry
         Var* t {k.local(f, "t", c.SP)};
-        body = {k.decl(t, k.call(c.ma, {})), k.iff(k.eq(k.pn(t), k.nul(c.SP)), k.blk({k.es(k.call(c.ab, {}))})),
-                k.lstore(k.pn(t), 0, k.num(k.i32, "0")), k.b.fold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()),
-                k.b.unfold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()), k.es(k.call(c.fr, {k.pn(t)}))};
+        body = {k.decl(t, k.call(c.ma, {})),
+                k.iff(k.eq(k.pn(t), k.nul(c.SP)), k.blk({k.es(k.call(c.ab, {}))})),
+                k.lstore(k.pn(t), 0, k.num(k.i32, "0")),
+                k.b.fold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()),
+                k.b.unfold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()),
+                k.es(k.call(c.fr, {k.pn(t)}))};
         before = {k.decl(i, k.num(k.i32, "0"))};
         inv = {k.cl(range)};
         if (mode == 8)
@@ -288,8 +293,8 @@ void loop_program(Kit& k, int mode, SrcLoc* where = nullptr)
         k.ens(f, k.b.atom(ak, k.F(f, 0), depth, k.at()));
     }
     body.push_back(bump());
-    const Stmt* loop_stmt {mode == 18 ? k.loop(k.lt(k.v(i), k.num(k.i32, "3")), {k.cl(k.land(inst_d(), range))}, measure,
-                                               k.blk(body), nullptr, LoopForm::DoWhile, k.jid())
+    const Stmt* loop_stmt {mode == 18 ? k.loop(k.lt(k.v(i), k.num(k.i32, "3")), {k.cl(k.land(inst_d(), range))},
+                                               measure, k.blk(body), nullptr, LoopForm::DoWhile, k.jid())
                            : (mode == 27 || mode == 35)
                                ? k.loop(k.no(), inv, {}, k.blk(body), nullptr, LoopForm::DoOnce, k.jid())
                                : k.whl(k.lt(k.v(i), k.num(k.i32, "3")), inv, measure, k.blk(body))};
@@ -335,10 +340,10 @@ void two_cells_program(Kit& k, int mode, SrcLoc* where = nullptr)
     {
         *where = inst_d->loc;
     }
-    f->body = k.blk({k.decl(i, k.num(k.i32, "0")), k.decl(d, mode == 1 ? k.nul(c.SP) : k.pn(f->param_var(0))),
-                     k.decl(e, k.pn(f->param_var(1))),
-                     k.whl(k.lt(k.v(i), k.num(k.i32, "3")), {k.cl(inv)}, {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))},
-                           body_block)});
+    f->body = k.blk(
+        {k.decl(i, k.num(k.i32, "0")), k.decl(d, mode == 1 ? k.nul(c.SP) : k.pn(f->param_var(0))),
+         k.decl(e, k.pn(f->param_var(1))),
+         k.whl(k.lt(k.v(i), k.num(k.i32, "3")), {k.cl(inv)}, {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))}, body_block)});
     k.done(f);
 }
 
@@ -357,7 +362,8 @@ void main_loop_program(Kit& k, bool with_global)
     Var* i {k.local(m, "i", k.i32)};
     m->body = k.blk(
         {k.decl(i, k.num(k.i32, "0")),
-         k.whl(k.lt(k.v(i), k.num(k.i32, "3")), {k.cl(k.land(k.le(k.num(k.i32, "0"), k.v(i)), k.le(k.v(i), k.num(k.i32, "3"))))},
+         k.whl(k.lt(k.v(i), k.num(k.i32, "3")),
+               {k.cl(k.land(k.le(k.num(k.i32, "0"), k.v(i)), k.le(k.v(i), k.num(k.i32, "3"))))},
                {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))},
                k.blk({k.decl(t, k.call(c.ma, {})), k.iff(k.eq(k.pn(t), k.nul(c.SP)), k.blk({k.es(k.call(c.ab, {}))})),
                       k.lstore(k.pn(t), 0, k.num(k.i32, "0")), k.b.fold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()),
@@ -385,10 +391,11 @@ void define_predicate_loop_cases()
         };
         k.req(popn, k.land(k.land(pred_inst(k, l.stack, k.F(popn, 0)), k.le(k.num(k.i32, "0"), k.F(popn, 1))),
                            k.le(k.F(popn, 1), count_of(k.F(popn, 0)))));
-        k.ens(popn, k.land(pred_inst(k, l.stack, k.F(popn, 0)),
-                           k.eq(count_of(k.F(popn, 0)),
-                                k.sub(k.b.old_value(count_of(k.F(popn, 0)), "cerastes_old_value(stack_count(s))", k.at()),
-                                      k.F(popn, 1)))));
+        k.ens(popn,
+              k.land(pred_inst(k, l.stack, k.F(popn, 0)),
+                     k.eq(count_of(k.F(popn, 0)),
+                          k.sub(k.b.old_value(count_of(k.F(popn, 0)), "cerastes_old_value(stack_count(s))", k.at()),
+                                k.F(popn, 1)))));
         const Var* s {popn->param_var(0)};
         const Var* n {popn->param_var(1)};
         Var* i {k.local(popn, "i", k.i32)};
@@ -397,10 +404,10 @@ void define_predicate_loop_cases()
             k.land(k.land(pred_inst(k, l.stack, k.pn(s)), k.le(k.num(k.i32, "0"), k.v(i))), k.le(k.v(i), k.pn(n))),
             k.eq(count_of(k.pn(s)),
                  k.sub(k.b.old_value(count_of(k.F(popn, 0)), "cerastes_old_value(stack_count(s))", k.at()), k.v(i))))};
-        popn->body = k.blk(
-            {k.decl(i, k.num(k.i32, "0")),
-             k.whl(k.lt(k.v(i), k.pn(n)), {k.cl(inv)}, {k.cl(k.sub(k.pn(n), k.v(i)))},
-                   k.blk({k.decl(t, k.call(pop, {k.pn(s)})), k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))});
+        popn->body =
+            k.blk({k.decl(i, k.num(k.i32, "0")),
+                   k.whl(k.lt(k.v(i), k.pn(n)), {k.cl(inv)}, {k.cl(k.sub(k.pn(n), k.v(i)))},
+                         k.blk({k.decl(t, k.call(pop, {k.pn(s)})), k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))});
         k.done(popn);
     };
     lc("pl_popn_loop",
@@ -409,13 +416,19 @@ void define_predicate_loop_cases()
        {
            popn_program(k);
            // the unit before every user line; the old value of the formal; the framing and leak rows in S57's order
-           pb_has(k, "invariant ((v_s__0 != null) && acc(P_stack__1(v_s__0), write)) && acc(lvloc(block_of(v_s__0)).lv, write)", 1U, 1U);
+           pb_has(
+               k,
+               "invariant ((v_s__0 != null) && acc(P_stack__1(v_s__0), write)) && acc(lvloc(block_of(v_s__0)).lv, write)",
+               1U, 1U);
            pb_has(k, "old((p_s__0 == p_s__0) ? pg_stack_count__3(p_s__0) : 0)", 8U, 8U);
            pb_has(k, "decreases v_n__1 - v_i__2", 1U, 1U);
            pb_has(k, "assert forperm x: Ref [P_stack__1(x)] :: x == v_s__0", 1U, 1U);
            pb_has(k, "assert forperm x: Ref [P_nodes__0(x)] :: false", 4U, 4U);
            // S57's order at the back edge: the unit rows, the framing, the token row, then the rows of each predicate
-           pb_has(k, "(perm(P_stack__1(v_s__0)) > none)\n    assert forperm t: Ref [t.tok] :: false\n    assert forperm x: Ref [P_nodes__0(x)] :: false\n    assert forperm x: Ref [P_stack__1(x)] :: x == v_s__0\n  }", 1U, 1U);
+           pb_has(
+               k,
+               "(perm(P_stack__1(v_s__0)) > none)\n    assert forperm t: Ref [t.tok] :: false\n    assert forperm x: Ref [P_nodes__0(x)] :: false\n    assert forperm x: Ref [P_stack__1(x)] :: x == v_s__0\n  }",
+               1U, 1U);
        });
 
     // dispose: the unfold gives the list; the loop frees node by node under `nodes(n)`, measure `nodes_count(n)`
@@ -437,11 +450,14 @@ void define_predicate_loop_cases()
                      {k.cl(k.b.apply(l.count, {k.pn(n)}, "nodes_count(n)", k.at()))},
                      k.blk({k.b.unfold_stmt(pred_inst(k, l.nodes, k.pn(n)), k.at()), k.decl(next, k.leaf(k.pn(n), 1)),
                             k.es(k.call(fn, {k.pn(n)})), k.asg(n, k.pn(next))}))};
-           dispose->body = k.blk({k.b.unfold_stmt(pred_inst(k, l.stack, k.pn(s)), k.at()), k.decl(n, k.leaf(k.pn(s), 0)),
-                                  loop_stmt, k.b.unfold_stmt(pred_inst(k, l.nodes, k.pn(n)), k.at()),
-                                  k.es(k.call(fs, {k.pn(s)}))});
+           dispose->body =
+               k.blk({k.b.unfold_stmt(pred_inst(k, l.stack, k.pn(s)), k.at()), k.decl(n, k.leaf(k.pn(s), 0)), loop_stmt,
+                      k.b.unfold_stmt(pred_inst(k, l.nodes, k.pn(n)), k.at()), k.es(k.call(fs, {k.pn(s)}))});
            k.done(dispose);
-           pb_has(k, "invariant acc(P_nodes__0(v_n__1), write) && ((v_n__1 != null) ==> acc(lvloc(block_of(v_n__1)).lv, write))", 1U, 1U);
+           pb_has(
+               k,
+               "invariant acc(P_nodes__0(v_n__1), write) && ((v_n__1 != null) ==> acc(lvloc(block_of(v_n__1)).lv, write))",
+               1U, 1U);
            pb_has(k, "decreases (v_n__1 == v_n__1) ? pg_nodes_count__2(v_n__1) : 0", 1U, 1U);
            pb_has(k, "assert perm(P_nodes__0(v_n__1)) <= write", 1U, 1U);
            pb_has(k, "assert forperm x: Ref [P_nodes__0(x)] :: x == v_n__1", 1U, 1U);
@@ -466,12 +482,12 @@ void define_predicate_loop_cases()
            const Var* n {len->param_var(0)};
            Var* next {k.local(len, "next", l.SP)};
            Var* result {k.local(len, "result", k.i32)};
-           len->body = k.blk(
-               {k.decl(result, k.num(k.i32, "0")), k.b.unfold_stmt(pred_inst(k, l.nodes, k.pn(n)), k.at()),
-                k.iff(k.ne(k.pn(n), k.nul(l.SP)),
-                      k.blk({k.decl(next, k.leaf(k.pn(n), 1)), k.asg(result, k.call(len, {k.pn(next)})),
-                             k.asg(result, k.add(k.v(result), k.num(k.i32, "1")))})),
-                k.b.fold_stmt(pred_inst(k, l.nodes, k.pn(n)), k.at()), k.ret(k.v(result))});
+           len->body =
+               k.blk({k.decl(result, k.num(k.i32, "0")), k.b.unfold_stmt(pred_inst(k, l.nodes, k.pn(n)), k.at()),
+                      k.iff(k.ne(k.pn(n), k.nul(l.SP)),
+                            k.blk({k.decl(next, k.leaf(k.pn(n), 1)), k.asg(result, k.call(len, {k.pn(next)})),
+                                   k.asg(result, k.add(k.v(result), k.num(k.i32, "1")))})),
+                      k.b.fold_stmt(pred_inst(k, l.nodes, k.pn(n)), k.at()), k.ret(k.v(result))});
            k.done(len);
            pb_has(k, "decreases (p_n__0 == p_n__0) ? pg_nodes_count__2(p_n__0) : 0", 1U, 1U);
        });
@@ -482,7 +498,10 @@ void define_predicate_loop_cases()
        [=](Kit& k)
        {
            loop_program(k, 0);
-           pb_has(k, "invariant ((v_d__2 != null) && acc(P_cell__0(v_d__2), write)) && acc(lvloc(block_of(v_d__2)).lv, write)", 1U, 1U);
+           pb_has(
+               k,
+               "invariant ((v_d__2 != null) && acc(P_cell__0(v_d__2), write)) && acc(lvloc(block_of(v_d__2)).lv, write)",
+               1U, 1U);
            pb_has(k, "old((p_c__0 == p_c__0) ? pg_cell_value__1(p_c__0) : 0)", 2U, 6U);
        });
     lc("pl_fold_in_ordinary_loop_function",
@@ -493,13 +512,13 @@ void define_predicate_loop_cases()
            Function* f {k.fn("f", k.vd)};
            Var* t {k.local(f, "t", c.SP)};
            Var* i {k.local(f, "i", k.i32)};
-           f->body = k.blk(
-               {k.decl(t, k.call(c.ma, {})), k.iff(k.eq(k.pn(t), k.nul(c.SP)), k.blk({k.es(k.call(c.ab, {}))})),
-                k.lstore(k.pn(t), 0, k.num(k.i32, "0")), k.b.fold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()),
-                k.decl(i, k.num(k.i32, "0")),
-                k.whl(k.lt(k.v(i), k.num(k.i32, "3")), {}, {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))},
-                      k.blk({k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))})),
-                k.b.unfold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()), k.es(k.call(c.fr, {k.pn(t)}))});
+           f->body =
+               k.blk({k.decl(t, k.call(c.ma, {})), k.iff(k.eq(k.pn(t), k.nul(c.SP)), k.blk({k.es(k.call(c.ab, {}))})),
+                      k.lstore(k.pn(t), 0, k.num(k.i32, "0")), k.b.fold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()),
+                      k.decl(i, k.num(k.i32, "0")),
+                      k.whl(k.lt(k.v(i), k.num(k.i32, "3")), {}, {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))},
+                            k.blk({k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))})),
+                      k.b.unfold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()), k.es(k.call(c.fr, {k.pn(t)}))});
            k.done(f);
            pb_has(k, "assert forperm x: Ref [P_cell__0(x)] :: false", 2U, 2U);
        });
@@ -516,7 +535,8 @@ void define_predicate_loop_cases()
                 k.whl(k.lt(k.v(i), k.num(k.i32, "3")),
                       {k.cl(k.land(k.le(k.num(k.i32, "0"), k.v(i)), k.le(k.v(i), k.num(k.i32, "3"))))},
                       {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))},
-                      k.blk({k.decl(t, k.call(c.ma, {})), k.iff(k.eq(k.pn(t), k.nul(c.SP)), k.blk({k.es(k.call(c.ab, {}))})),
+                      k.blk({k.decl(t, k.call(c.ma, {})),
+                             k.iff(k.eq(k.pn(t), k.nul(c.SP)), k.blk({k.es(k.call(c.ab, {}))})),
                              k.lstore(k.pn(t), 0, k.num(k.i32, "0")), k.b.fold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()),
                              k.b.unfold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()), k.es(k.call(c.fr, {k.pn(t)})),
                              k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))});
@@ -536,15 +556,16 @@ void define_predicate_loop_cases()
            {
                return k.land(k.le(k.num(k.i32, "0"), k.v(v)), k.le(k.v(v), k.num(k.i32, "2")));
            };
-           const Stmt* inner {k.whl(k.lt(k.v(j), k.num(k.i32, "2")), {k.cl(k.land(pred_inst(k, c.P, k.pn(t)), range(j)))},
-                                    {k.cl(k.sub(k.num(k.i32, "2"), k.v(j)))},
-                                    k.blk({k.b.unfold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()),
-                                           k.lstore(k.pn(t), 0, k.v(j)), k.b.fold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()),
-                                           k.asg(j, k.add(k.v(j), k.num(k.i32, "1")))}))};
+           const Stmt* inner {k.whl(
+               k.lt(k.v(j), k.num(k.i32, "2")), {k.cl(k.land(pred_inst(k, c.P, k.pn(t)), range(j)))},
+               {k.cl(k.sub(k.num(k.i32, "2"), k.v(j)))},
+               k.blk({k.b.unfold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()), k.lstore(k.pn(t), 0, k.v(j)),
+                      k.b.fold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()), k.asg(j, k.add(k.v(j), k.num(k.i32, "1")))}))};
            f->body = k.blk(
                {k.decl(i, k.num(k.i32, "0")),
                 k.whl(k.lt(k.v(i), k.num(k.i32, "2")), {k.cl(range(i))}, {k.cl(k.sub(k.num(k.i32, "2"), k.v(i)))},
-                      k.blk({k.decl(t, k.call(c.ma, {})), k.iff(k.eq(k.pn(t), k.nul(c.SP)), k.blk({k.es(k.call(c.ab, {}))})),
+                      k.blk({k.decl(t, k.call(c.ma, {})),
+                             k.iff(k.eq(k.pn(t), k.nul(c.SP)), k.blk({k.es(k.call(c.ab, {}))})),
                              k.lstore(k.pn(t), 0, k.num(k.i32, "0")), k.b.fold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()),
                              k.decl(j, k.num(k.i32, "0")), inner, k.b.unfold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()),
                              k.es(k.call(c.fr, {k.pn(t)})), k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))});
@@ -640,44 +661,155 @@ void define_predicate_loop_cases()
                 k.lstore(k.pn(t), 0, k.num(k.i32, "0")), k.b.fold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()),
                 k.b.unfold_stmt(pred_inst(k, c.P, k.pn(t)), k.at()), k.es(k.call(c.fr, {k.pn(t)})),
                 k.decl(i, k.num(k.i32, "0")),
-                k.whl(k.lt(k.v(i), k.num(k.i32, "3")), {k.cl(k.land(k.le(k.num(k.i32, "0"), k.v(i)), k.le(k.v(i), k.num(k.i32, "3"))))},
+                k.whl(k.lt(k.v(i), k.num(k.i32, "3")),
+                      {k.cl(k.land(k.le(k.num(k.i32, "0"), k.v(i)), k.le(k.v(i), k.num(k.i32, "3"))))},
                       {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))}, k.blk({k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))});
            k.done(f);
        });
 
     // ---- check_program's rules ----
-    rc("pl_inst_under_or", "outside a top-level `&&` conjunct", [=](Kit& k) { loop_program(k, 1); });
+    rc("pl_inst_under_or", "outside a top-level `&&` conjunct",
+       [=](Kit& k)
+       {
+           loop_program(k, 1);
+       });
     rc("pl_inst_arg_formal", "the argument of an instance in a loop invariant is not a pointer variable",
-       [=](Kit& k) { loop_program(k, 2); });
-    rc("pl_inst_same_var_twice", "the argument of two instances of one loop's invariants", [=](Kit& k) { loop_program(k, 3); });
-    rc("pl_inst_arg_address_taken", "of an instance in a loop invariant is address-taken", [=](Kit& k) { loop_program(k, 4); });
-    rc("pl_pointer_not_holder", "is not the argument of an instance of its invariant", [=](Kit& k) { loop_program(k, 5); });
-    rc("pl_fold_loop_pointer_not_holder", "is not the argument of an instance of its invariant", [=](Kit& k) { loop_program(k, 6); });
-    rc("pl_carrier_requires_atom", "whose `requires` holds a permission atom", [=](Kit& k) { loop_program(k, 7); });
-    rc("pl_carrier_invariant_atom", "a permission atom in the invariant of a loop", [=](Kit& k) { loop_program(k, 8); });
-    rc("pl_carrier_owning_local", "in a program with an `owning` local or global", [=](Kit& k) { loop_program(k, 9); });
-    rc("pl_getter_before_instance", "written before it in this invariant holds", [=](Kit& k) { loop_program(k, 10); });
-    rc("pl_getter_over_unheld_var", "written before it in this invariant holds", [=](Kit& k) { loop_program(k, 11); });
-    rc("pl_measure_getter_in_arithmetic", "a measure never but the application of a getter alone", [=](Kit& k) { loop_program(k, 12); });
-    rc("pl_measure_getter_unheld_var", "a measure never but the application of a getter alone", [=](Kit& k) { loop_program(k, 13); });
-    rc("pl_old_value_arg_local", "is not a bare parameter", [=](Kit& k) { loop_program(k, 14); });
-    rc("pl_old_value_assigned_param", "a parameter that the function assigns", [=](Kit& k) { loop_program(k, 15); });
-    rc("pl_old_value_requires_lacks_instance", "does not hold over that parameter", [=](Kit& k) { loop_program(k, 16); });
-    rc("pl_getter_in_invariant_without_instance", "written before it in this invariant holds", [=](Kit& k) { loop_program(k, 17); });
-    rc("pl_do_while_refused", "a `do ... while` loop whose invariant holds an instance", [=](Kit& k) { loop_program(k, 18); });
+       [=](Kit& k)
+       {
+           loop_program(k, 2);
+       });
+    rc("pl_inst_same_var_twice", "the argument of two instances of one loop's invariants",
+       [=](Kit& k)
+       {
+           loop_program(k, 3);
+       });
+    rc("pl_inst_arg_address_taken", "of an instance in a loop invariant is address-taken",
+       [=](Kit& k)
+       {
+           loop_program(k, 4);
+       });
+    rc("pl_pointer_not_holder", "is not the argument of an instance of its invariant",
+       [=](Kit& k)
+       {
+           loop_program(k, 5);
+       });
+    rc("pl_fold_loop_pointer_not_holder", "is not the argument of an instance of its invariant",
+       [=](Kit& k)
+       {
+           loop_program(k, 6);
+       });
+    rc("pl_carrier_requires_atom", "whose `requires` holds a permission atom",
+       [=](Kit& k)
+       {
+           loop_program(k, 7);
+       });
+    rc("pl_carrier_invariant_atom", "a permission atom in the invariant of a loop",
+       [=](Kit& k)
+       {
+           loop_program(k, 8);
+       });
+    rc("pl_carrier_owning_local", "in a program with an `owning` local or global",
+       [=](Kit& k)
+       {
+           loop_program(k, 9);
+       });
+    rc("pl_getter_before_instance", "written before it in this invariant holds",
+       [=](Kit& k)
+       {
+           loop_program(k, 10);
+       });
+    rc("pl_getter_over_unheld_var", "written before it in this invariant holds",
+       [=](Kit& k)
+       {
+           loop_program(k, 11);
+       });
+    rc("pl_measure_getter_in_arithmetic", "a measure never but the application of a getter alone",
+       [=](Kit& k)
+       {
+           loop_program(k, 12);
+       });
+    rc("pl_measure_getter_unheld_var", "a measure never but the application of a getter alone",
+       [=](Kit& k)
+       {
+           loop_program(k, 13);
+       });
+    rc("pl_old_value_arg_local", "is not a bare parameter",
+       [=](Kit& k)
+       {
+           loop_program(k, 14);
+       });
+    rc("pl_old_value_assigned_param", "a parameter that the function assigns",
+       [=](Kit& k)
+       {
+           loop_program(k, 15);
+       });
+    rc("pl_old_value_requires_lacks_instance", "does not hold over that parameter",
+       [=](Kit& k)
+       {
+           loop_program(k, 16);
+       });
+    rc("pl_getter_in_invariant_without_instance", "written before it in this invariant holds",
+       [=](Kit& k)
+       {
+           loop_program(k, 17);
+       });
+    rc("pl_do_while_refused", "a `do ... while` loop whose invariant holds an instance",
+       [=](Kit& k)
+       {
+           loop_program(k, 18);
+       });
 
     // audit D item 1 and the position rules: a predicate loop carries nothing but its holders (a cell local anywhere in its function, a global in the entry function, a block atom in the `requires`)
-    rc("pl_carrier_address_taken_local", "in a function with the cell local 'q'", [=](Kit& k) { loop_program(k, 20); });
-    rc("pl_carrier_struct_local", "in a function with the cell local 'sv'", [=](Kit& k) { loop_program(k, 21); });
-    rc("pl_carrier_array_local", "in a function with the cell local 'av'", [=](Kit& k) { loop_program(k, 22); });
-    rc("pl_carrier_address_taken_param", "in a function with the cell local 'c'", [=](Kit& k) { loop_program(k, 23); });
+    rc("pl_carrier_address_taken_local", "in a function with the cell local 'q'",
+       [=](Kit& k)
+       {
+           loop_program(k, 20);
+       });
+    rc("pl_carrier_struct_local", "in a function with the cell local 'sv'",
+       [=](Kit& k)
+       {
+           loop_program(k, 21);
+       });
+    rc("pl_carrier_array_local", "in a function with the cell local 'av'",
+       [=](Kit& k)
+       {
+           loop_program(k, 22);
+       });
+    rc("pl_carrier_address_taken_param", "in a function with the cell local 'c'",
+       [=](Kit& k)
+       {
+           loop_program(k, 23);
+       });
     rc("pl_carrier_global_in_entry", "in the entry function of a program with the global variable 'g'",
-       [=](Kit& k) { main_loop_program(k, true); });
-    rc("pl_carrier_requires_block_atom", "whose `requires` holds a block atom", [=](Kit& k) { loop_program(k, 25); });
-    rc("pl_inst_under_not", "outside a top-level `&&` conjunct", [=](Kit& k) { loop_program(k, 26); });
-    rc("pl_inst_in_do_once", "outside a top-level `&&` conjunct", [=](Kit& k) { loop_program(k, 27); });
-    rc("pl_inst_under_old_in_invariant", "`old` outside an `ensures`", [=](Kit& k) { loop_program(k, 28); });
-    rc("pl_inst_in_check", "outside a top-level `&&` conjunct", [=](Kit& k) { loop_program(k, 29); });
+       [=](Kit& k)
+       {
+           main_loop_program(k, true);
+       });
+    rc("pl_carrier_requires_block_atom", "whose `requires` holds a block atom",
+       [=](Kit& k)
+       {
+           loop_program(k, 25);
+       });
+    rc("pl_inst_under_not", "outside a top-level `&&` conjunct",
+       [=](Kit& k)
+       {
+           loop_program(k, 26);
+       });
+    rc("pl_inst_in_do_once", "outside a top-level `&&` conjunct",
+       [=](Kit& k)
+       {
+           loop_program(k, 27);
+       });
+    rc("pl_inst_under_old_in_invariant", "`old` outside an `ensures`",
+       [=](Kit& k)
+       {
+           loop_program(k, 28);
+       });
+    rc("pl_inst_in_check", "outside a top-level `&&` conjunct",
+       [=](Kit& k)
+       {
+           loop_program(k, 29);
+       });
     // the same node written as a conjunct of an `ensures` and again under `old`: no reader builds it, so only this self-test reaches the backstop text of `instance_node`
     rc("pl_inst_under_old", "under `old` or under a quantifier's binder",
        [=](Kit& k)
@@ -690,10 +822,26 @@ void define_predicate_loop_cases()
            f->body = k.blk({});
            k.done(f);
        });
-    rc("pl_inst_arg_member", "the argument of an instance in a loop invariant is not a pointer variable", [=](Kit& k) { loop_program(k, 32); });
-    rc("pl_inst_arg_owning", "of an instance in a loop invariant is address-taken, owning or marked", [=](Kit& k) { loop_program(k, 33); });
-    rc("pl_inst_arg_wrong_type", "does not have the type of the predicate's parameter", [=](Kit& k) { loop_program(k, 34); });
-    rc("pl_getter_in_do_once", "an application of the getter 'cell_value' outside", [=](Kit& k) { loop_program(k, 35); });
+    rc("pl_inst_arg_member", "the argument of an instance in a loop invariant is not a pointer variable",
+       [=](Kit& k)
+       {
+           loop_program(k, 32);
+       });
+    rc("pl_inst_arg_owning", "of an instance in a loop invariant is address-taken, owning or marked",
+       [=](Kit& k)
+       {
+           loop_program(k, 33);
+       });
+    rc("pl_inst_arg_wrong_type", "does not have the type of the predicate's parameter",
+       [=](Kit& k)
+       {
+           loop_program(k, 34);
+       });
+    rc("pl_getter_in_do_once", "an application of the getter 'cell_value' outside",
+       [=](Kit& k)
+       {
+           loop_program(k, 35);
+       });
     rc("pl_measure_getter_function_arg_not_requires_instance", "a measure never but the application of a getter alone",
        [=](Kit& k)
        {
@@ -707,18 +855,62 @@ void define_predicate_loop_cases()
        });
 
     // ---- the backstops of lowering ----
-    ru("pl_lower_inst_misplaced", "reached an expression lowering of a position that refuses it", [=](Kit& k) { loop_program(k, 1); });
-    ru("pl_lower_not_holder", "which is no instance's argument in its invariant", [=](Kit& k) { loop_program(k, 5); });
-    ru("pl_lower_atom_carrier", "would carry a parameter's atom", [=](Kit& k) { loop_program(k, 7); });
-    ru("pl_lower_getter_without_instance", "with no instance of its invariant in view", [=](Kit& k) { loop_program(k, 17); });
-    ru("pl_lower_carrier_place", "would carry a cell of an open scope", [=](Kit& k) { loop_program(k, 20); });
-    ru("pl_lower_carrier_struct_local", "would carry a cell of an open scope", [=](Kit& k) { loop_program(k, 21); });
-    ru("pl_lower_carrier_array_local", "would carry an array or a structure's array leaf", [=](Kit& k) { loop_program(k, 22); });
-    ru("pl_lower_carrier_param_copy", "would carry a cell of an open scope", [=](Kit& k) { loop_program(k, 23); });
-    ru("pl_lower_carrier_global", "would carry a global", [=](Kit& k) { main_loop_program(k, true); });
-    ru("pl_lower_carrier_owner", "would carry an owner", [=](Kit& k) { loop_program(k, 9); });
-    ru("pl_lower_old_value_in_check", "a `cerastes_old_value` reached an expression lowering of a position that refuses it",
-       [=](Kit& k) { loop_program(k, 36); });
+    ru("pl_lower_inst_misplaced", "reached an expression lowering of a position that refuses it",
+       [=](Kit& k)
+       {
+           loop_program(k, 1);
+       });
+    ru("pl_lower_not_holder", "which is no instance's argument in its invariant",
+       [=](Kit& k)
+       {
+           loop_program(k, 5);
+       });
+    ru("pl_lower_atom_carrier", "would carry a parameter's atom",
+       [=](Kit& k)
+       {
+           loop_program(k, 7);
+       });
+    ru("pl_lower_getter_without_instance", "with no instance of its invariant in view",
+       [=](Kit& k)
+       {
+           loop_program(k, 17);
+       });
+    ru("pl_lower_carrier_place", "would carry a cell of an open scope",
+       [=](Kit& k)
+       {
+           loop_program(k, 20);
+       });
+    ru("pl_lower_carrier_struct_local", "would carry a cell of an open scope",
+       [=](Kit& k)
+       {
+           loop_program(k, 21);
+       });
+    ru("pl_lower_carrier_array_local", "would carry an array or a structure's array leaf",
+       [=](Kit& k)
+       {
+           loop_program(k, 22);
+       });
+    ru("pl_lower_carrier_param_copy", "would carry a cell of an open scope",
+       [=](Kit& k)
+       {
+           loop_program(k, 23);
+       });
+    ru("pl_lower_carrier_global", "would carry a global",
+       [=](Kit& k)
+       {
+           main_loop_program(k, true);
+       });
+    ru("pl_lower_carrier_owner", "would carry an owner",
+       [=](Kit& k)
+       {
+           loop_program(k, 9);
+       });
+    ru("pl_lower_old_value_in_check",
+       "a `cerastes_old_value` reached an expression lowering of a position that refuses it",
+       [=](Kit& k)
+       {
+           loop_program(k, 36);
+       });
 }
 
 } // namespace
