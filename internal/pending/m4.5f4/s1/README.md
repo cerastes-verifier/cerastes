@@ -97,3 +97,16 @@ structures is refused); the held row after a fold on demand cannot fail alone; t
 `own_list_leak_two_sites_block.c` and `_list.c`, their kill not measured); an ordinary `requires` conjunct beside two
 sites; the well-formedness row of a read below the head is premise-insensitive. The run was not repeated after the
 null fold's conjunct was removed (that change removes one conjunct of one guard; no other row moved).
+`s58/value_rule_offset_mutant_verifies.vpr` is the offset conjunct's mutant, which Silicon verifies (the fixture
+`tests/viper-smoke/memory/s58_value_rule_offset_fail.vpr` holds the unmutated row, which fails).
+
+## Files kept and removed
+
+`s58/` holds the spike's generators and runners; `s58/e2-set.txt` lists (e)(ii)'s predicate files by their paths in
+the Step 0 baseline `build/m4.5f4/s1/base/`, which was deleted at the close: to rerun (e)(ii), regenerate the
+baseline at `66e2201a` (`scripts/regen_vpr.py` and the VIR self-test, as the plan's Step 0 does). Other paths under
+`build/m4.5f4/s1/` that tests, fixtures and audit reports cite as their provenance were scratch and are deleted
+(`fa/`, `fb/`, `t/`, `c1/`, `s1fix/`, `spike-e/`, `lint-owner-a/`, `base/`): the null fold's probes `fa/diag/A.c`,
+`As.c` and `B.c` were filed as the three tests that cite them (`own_list_call_requires_next_null.c`, `_swapped.c`,
+`own_list_call_stack_and_node_both_empty.c`), and `fa/offset/off_mut.vpr` is `s58/value_rule_offset_mutant_verifies.vpr`
+here. What stays on this workstation is listed in the handoff's §1.

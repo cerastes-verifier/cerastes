@@ -47,6 +47,67 @@ run"). It is now at `every`, as 0068's was from PR #42; the CI tests were update
 
 **Not done:** the job has never run on GitHub; its first run is PR #43's next, after the owner pushes.
 
+## M4.5f4, session 1 (2026-12-07): Part T and Part A committed (record 0071 filed); 1 of 3 sessions used, on plan; the full check GREEN (on the box, long tier)
+
+**Outcome.** Every commit the plan's §9 asks of session 1 is in, on the branch `m4.5f4` (not pushed): `61b20ca2`
+Step 0 (record 0071 filed from the plan's §2 with P89's and S58's facts; P89's chapter in the IL inventory),
+`c4c71f7e` Commit T (Silicon's `--exhaleMode=2` for every Viper file that declares a predicate, in the driver, the
+harness and the mutation tool; record 0070's two-chunk limit lifted), `5a779e7e` Commit 1a (the VIR's `inserted`
+flag and list-predicate kind, a loud branch at every survey site), `4840f3e8` Commit 1 (Part A: a structure whose one
+owning member points to itself is a list node; the rest of its list is one instance of `PL_<tag>__<id>`, handed over
+at calls and returns with separation, fold-on-demand, held, liveness and pair rows; the value rule's list disjunct;
+leak rows with the null exemption and the leaf's snapshot; the lint's rules; about 95 new tests; F1, F2; the pages).
+**The full check: GREEN** on the box at `4840f3e8` (long tier, 48 jobs, 5:18 to about 6:48 PM ET): 21,416 tests
+passed, 0 failed, 12 skipped (the VeriFast originals, 11 macOS-only tests); the VIR self-test 4,245 passed; the
+Viper lint 8,990 files clean; the harness self-tests, format, walker oracle and docs clean.
+
+**What you need to do:** nothing blocks session 2. Optionally push the branch (handoff §2). Review the block
+"M4.5f4 session 1" of `internal/questions.md`. No question is open.
+
+**Your answers this session:** 562 (12:26 ET): the compaction at 1.3 hours was not a stop, "Whole session 1"; 563:
+build the null instance below a node whose `next` is NULL (built; record 0071 item 8).
+
+**Deviations** (details: `internal/pending/m4.5f4/s1/README.md`): D1 to D3 lent verifier shares during Step 0 and
+Part T; D4 A1's survey and the lint ran beside Part T; D5 Part T's VIR self-test through Silicon covered the 76
+predicate files only; D6 two Part T tests differ from the spike's shapes (two user errors; an added disjunct
+positive); D7 Audit T's fix diff was re-read inside Audit A; **D8** the suspected `close_source` defect (a written
+clause beside a list holder dropped the list instance) is refused at the atom, M4.8, and `check.cpp` refuses any site
+without its list instance, instead of a pin of the silent weakening; D9 the mutation lane ran beside Audit A, the
+auditor probing one run at a time. Not in the plan's list: F1's self-test case `owning_field_cycle_self` became a tree
+rejection, not a positive (the one-member form is now accepted; the case keeps its message).
+
+**Audits:** T, A1, A (90 minutes, about 50 probes), AL, and re-reads A-2, A-3, A-4: no wrong program verified. Audit
+AL found two blocking lint admissions (a list snapshot's position and count were not read: hand-edited Viper of a
+must-fail test linted clean and verified); fixed and closed. Every should-fix item was taken but two, carried to Part
+C with reasons (handoff §3). Reports: `internal/pending/m4.5f4/s1/audits/`.
+
+**Settled without you** (`internal/questions.md`): with the advisor, F3 empty and the homes of item 1's other members
+(M8); by the orchestrator, D8, eight first-run decisions on new tests, and every audit disposition.
+
+**Expectation corrections:** the plan wanted each new check row killed by a must-fail test; 20 groups of new rows rest
+on written arguments instead (no C route, or a row before them fails at the same line). S58's planned fear of a
+refold breaking the measure did not occur. The null fold's first guard (`perm(P(null)) < write`) let one null
+instance serve two hand-overs at a call; found from a dropped test with the advisor, removed before Commit 1; the
+mutation evidence was not rerun after that removal (one conjunct of one guard; the other rows unchanged).
+
+**Surprises:** the compaction at 1.3 hours (agent hand-backs filled the context), and a second one while the full check
+ran (only the close followed it); a second hand-back of an agent was refused and its report read from disk; an auditor ran `cerastes-vir-selftest --help` and wrote 8,490 files into its
+snapshot (moved out by it); Audit A's separation-row finding (a node handed over twice was a Silicon-internal error,
+exit 3, now one `permission` error).
+
+**Start-up reading, measured:** about 139 KB of tool output before the first agent (the plan's list, about 102 KB,
+plus the agent definitions and lookups). **Sessions used:** 1 of 3, on plan.
+
+**Cleanup.** *The box:* the check's container (`--init`) and the bundle removed, no process of ours, zombies 0
+before and 0 after, disk 446 GB used of 874 GB before the check and after (the kept lane `~/cerastes-e1e2/base`
+holds its 6.3 GB build); other users' containers untouched. *This workstation:* no container; no verifier process; six
+audit worktrees and the `refs/tmp/m4.5f4-*` snapshots removed; `build/m4.5f4/` 9.0 GB at its peak, 27 MB now (what
+is kept: handoff §1); the auditors' `/tmp` directories removed; zombies 1 before and 1 after (a desktop
+speech-dispatcher child, not this session's); disk 255 GB used of 457 GB after (not measured at the start).
+
+**First step of session 2:** the handoff's §2 command, then the plan's §4 from Part B, with a new baseline at
+session 1's close-out commit, the tip of `m4.5f4`.
+
 ## The planning of M4.5f4 (2026-12-07; a planning session, documents only): the plan approved (three sessions); questions 555 to 561; the new row M4.5f5; the handoff, `plan.md` and the notes cleaned to budget; M4.5f4 session 1 is next
 
 **Outcome.** `.claude/plans/m4-5f4-recursive-owning-fields.md` (38.8 KB), approved by the owner in plan mode. It plans
