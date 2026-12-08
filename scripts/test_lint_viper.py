@@ -24807,7 +24807,7 @@ def tearDownModule():
 class ListPredicateTests(unittest.TestCase):
     """Record 0071 item 14, Part A (M4.5f4 session 1): the lint's G rules for the list predicate `PL_<struct>__<id>` and its shapes in contracts, at a call and a return and in a body: the declaration, the unit over a
     loaded leaf (one segment of the block site's clause), the fold on demand with the fold of the null instance, the value rule's second disjunct, the leak rows with the null exemption and the leaf snapshot.  The
-    fixtures are the EMITTER's own output, each with its position map: `list_stack.vpr` is the VIR self-test case `listpl_stack` (`build/cerastes-vir-selftest <dir>` writes `listpl_stack.vpr` and `.map`; no C source); `list_pair.vpr`,
+    fixtures are the EMITTER's own output (session 2: the build holding Part B), each with its position map (the written and the inserted forms of items 6 and 9 are `GuardedUnfoldTests`' and `WrittenListFoldTests`'): `list_stack.vpr` is the VIR self-test case `listpl_stack` (`build/cerastes-vir-selftest <dir>` writes `listpl_stack.vpr` and `.map`; no C source); `list_pair.vpr`,
     `list_two_returns.vpr` and `list_bare.vpr` come from `build/cerastes verify <file>.c --std=c++20 --keep-vpr` over the `.c` beside each (its header says how); the map
     is read (the rules that read an entry are twinned by `test_a_map_entry_*`).  Each mutant is one change of a clean fixture (a clause is rebuilt from its conjuncts, which changes no meaning:
     `test_rebuilding_a_clause_changes_nothing`; the map follows the lines) and must be refused for its one reason.  Every shape here is a LIST predicate's: the same text over a user's `P_` name stays
@@ -25026,9 +25026,12 @@ class ListPredicateTests(unittest.TestCase):
         add("T5", "a call between the snapshot and `label l_end` of the second tail", tx.with_((t2, [tx.lines[t2], "  f_abort__3()"])), "a leaf snapshot is `e :=", T)
         add("T6", "the same name assigned twice in one tail", tx.with_((t1, [tx.lines[t1], tx.lines[t1]])), "a leaf snapshot is `e :=", T)
         add("T7", "the snapshot read by the row but never assigned", tx.with_((t1, []), (t2, [])), "is declared once", T)
-        # S10: a bare `fold` or `unfold` of a list predicate stands nowhere but in its blocks (audit AL SF2: Commit 2 names those spellings)
-        for k, (what, line) in enumerate((("a bare `fold` of a node", f"  fold acc({PL}(res), write)"), ("a bare `fold` of the null instance", f"  fold acc({PL}(null), write)"), ("a bare `unfold` of a node", f"  unfold acc({PL}(res), write)"))):
-            add(f"B{k + 1}", what + " before the held row", fx.with_((held, [line, fx.lines[held]])), "stands only as the last line of a fold on demand")
+        # S10: a bare `fold` or `unfold` of a list predicate stands nowhere but in its blocks and in the written spellings of item 9 (audit AL SF2; Part B names those spellings: a `fold` with the rows of the
+        # written fold, an `unfold` right after its row, so the three lines inserted here, a node's fold without its rows, the null instance's fold on its own and an unfold without its row, stay refused)
+        for k, (what, line, frag) in enumerate((("a bare `fold` of a node", f"  fold acc({PL}(res), write)", "a written `fold` of a list instance has one row that names a predicate"),
+                                                ("a bare `fold` of the null instance", f"  fold acc({PL}(null), write)", "stands only as the last line of a fold on demand"),
+                                                ("a bare `unfold` of a node", f"  unfold acc({PL}(res), write)", "a written `unfold` of a list instance stands right after its row"))):
+            add(f"B{k + 1}", what + " before the held row", fx.with_((held, [line, fx.lines[held]])), frag)
         # S11: the block site of a unit is complete (audit AL SF3)
         core = {"the token cell": f"acc(loc(block_of(res), (-1)).tok)", "the token's value": f"loc(block_of(res), (-1)).tok", "the liveness cell": "acc(lvloc(block_of(res)).lv)", "`offset_of(res) == 0`": "offset_of(res) == 0",
                 "the `lvloc` equation": "lvloc(block_of(res)) == loc(block_of(res), (-2))", "the leaf's flag cell": f"acc({L.replace('.v_', '.d_')})", "the leaf's flag": L.replace(".v_", ".d_")}
@@ -25152,6 +25155,220 @@ class ListPredicateTests(unittest.TestCase):
         self.assertTrue(lv.is_list_pred("PL_node__0"))
         self.assertFalse(lv.is_list_pred("P_list_node__0"))
         self.assertFalse(lv.is_list_pred("P_L_node__0"))
+
+
+class GuardedUnfoldTests(unittest.TestCase):
+    """Record 0071 item 6 (M4.5f4 session 2, Part B): the guarded inserted `unfold` of a node that a load through a pointer of unknown alias reaches,
+    `if (v != null && perm(<the cell of v's owning member>) == none && perm(PL(v)) >= write) { unfold acc(PL(v), write) }`, no row.  The fixture `list_unfold.vpr` is the EMITTER's own output, the VIR self-test case
+    `listpb_unfold_guard` (`build/cerastes-vir-selftest <dir>` writes `listpb_unfold_guard.vpr` and `.map`; no C source): `pop` with three inserted unfolds, `twice`, `peek`.  Each mutant is one change of the first block (the others
+    stay clean) and must be refused for its one reason; `s58_d_alias.vpr` (the il-analyst's hand-written fixture, not a lint fixture) is read for the block's lines only."""
+
+    NAME = "list_unfold.vpr"
+    PL = "PL_node__0"
+    CELL = "loc(member(v_n__1, 1), 0).v_ptr_struct_0_node"
+    GUARD = f"  if (((v_n__1 != null) && (perm({CELL}) == none)) && (perm({PL}(v_n__1)) >= write)) {{"
+    UNFOLD = f"    unfold acc({PL}(v_n__1), write)"
+    FRAG = "an `if` that names a list predicate"
+
+    @classmethod
+    def clean(cls):
+        """(the lines, the map text) of the fixture."""
+        text, map_text = ListPredicateTests.base(cls.NAME)
+        return text.split("\n"), map_text
+
+    @staticmethod
+    def edit_entry(map_text, line, how):
+        """The map text with the entry of `line` changed: how = (old, new) in its error id or category columns, or None to drop it."""
+        out = []
+        for raw in map_text.split("\n"):
+            cols = raw.split("\t")
+            if raw.strip() and int(cols[0]) == line:
+                if how is None:
+                    continue
+                cols[1:3] = [how[1] if c == how[0] else c for c in cols[1:3]]
+                raw = "\t".join(cols)
+            out.append(raw)
+        return "\n".join(out)
+
+    @classmethod
+    def mutants(cls):
+        """(id, what, the mutated lines, the map text, the fragment of the refusal)."""
+        lines, map_text = cls.clean()
+        g, u, PL = cls.GUARD, cls.UNFOLD, cls.PL
+        ig = lines.index(g)
+        iu = ig + 1
+        assert lines[iu] == u, (lines[iu], u)
+        m = []
+
+        def add(mid, what, edits, frag, map_edit=None):
+            new = list(lines)
+            for i, rep in sorted(edits, key=lambda e: -e[0]):
+                new[i:i + 1] = [rep] if isinstance(rep, str) else list(rep)
+            mt = ListPredicateTests.aligned_map(lines, new, map_text)
+            if map_edit is not None:
+                mt = cls.edit_entry(mt, iu + 1, map_edit[0]) if map_edit[1] is None else cls.edit_entry(mt, map_edit[1], map_edit[0])
+            m.append((mid, what, new, mt, frag))
+
+        add("G1", "the guard without the cell test", [(ig, f"  if ((v_n__1 != null) && (perm({PL}(v_n__1)) >= write)) {{")], cls.FRAG)
+        add("G2", "the guard without `v != null`", [(ig, g.replace("((v_n__1 != null) && ", "(true && "))], cls.FRAG)
+        add("G3", "the cell test `> none`", [(ig, g.replace("== none", "> none"))], cls.FRAG)
+        add("G4", "the held test `> none`", [(ig, g.replace(">= write", "> none"))], cls.FRAG)
+        add("G5", "the unfold of another pointer than the guard's", [(iu, f"    unfold acc({PL}(p_s__0), write)")], cls.FRAG)
+        add("G6", "a second statement in the block", [(iu, [u, "    v_n__1 := null"])], cls.FRAG)
+        add("G7", "the cell test over another member", [(ig, g.replace("member(v_n__1, 1)", "member(v_n__1, 0)"))], cls.FRAG)
+        add("G8", "a `fold` where the guarded `unfold` stands", [(iu, u.replace("unfold", "fold"))], cls.FRAG)
+        add("G9", "the cell test over a cell of another type", [(ig, g.replace(".v_ptr_struct_0_node) == none", ".v_int) == none"))], cls.FRAG)
+        add("G10", "the guard over a name that is no variable of the method", [(ig, g.replace("v_n__1", "zz")), (iu, u.replace("v_n__1", "zz"))], cls.FRAG)
+        add("G11", "the guard's conjuncts in another order", [(ig, f"  if (((perm({PL}(v_n__1)) >= write) && (perm({cls.CELL}) == none)) && (v_n__1 != null)) {{")], cls.FRAG)
+        add("G12", "a fourth conjunct", [(ig, g.replace(" {", " && true) {").replace("if (", "if ((", 1))], cls.FRAG)
+        add("G13", "the cell test `== write`", [(ig, g.replace("== none", "== write"))], cls.FRAG)
+        add("G14", "the guard over a user's predicate", [(ig, g.replace(PL, "P_node__9")), (iu, u.replace(PL, "P_node__9"))], "a predicate name outside the shapes")
+        add("G15", "an `else` branch", [(iu + 1, ["  } else {", "    assert true", "  }"])], cls.FRAG)
+        add("G16", "the block without its `unfold`", [(iu, "    assert true")], cls.FRAG)
+        add("G17", "the unfold's amount 1/2", [(iu, u.replace("write)", "1/2)"))], cls.FRAG)
+        add("G18", "a row before the block's `unfold`", [(iu, ["    assert true", u])], cls.FRAG)
+        add("G19", "the conjuncts grouped to the right", [(ig, f"  if ((v_n__1 != null) && ((perm({cls.CELL}) == none) && (perm({PL}(v_n__1)) >= write))) {{")], cls.FRAG)
+        add("G20", "the conjuncts without the parentheses of the leaves", [(ig, f"  if (v_n__1 != null && perm({cls.CELL}) == none && perm({PL}(v_n__1)) >= write) {{")], cls.FRAG)
+        add("M1", "the map entry of the unfold is `fold.failed`", [], "the map entry of a `unfold` line", (("unfold.failed", "fold.failed"), iu + 1))
+        add("M2", "the map entry of the unfold has the category `permission`", [], "the map entry of a `unfold` line", (("internal", "permission"), iu + 1))
+        add("M3", "the unfold has no map entry", [], "the map entry of a `unfold` line", (None, iu + 1))
+        return m
+
+    def test_the_clean_text_is_clean(self):
+        lines, map_text = self.clean()
+        self.assertEqual(ListPredicateTests.problems("\n".join(lines), map_text), [])
+        self.assertGreaterEqual(sum(1 for l in lines if l == self.GUARD), 1)
+
+    def test_every_mutant_is_refused_for_its_reason(self):
+        wrong = []
+        for mid, what, lines, map_text, frag in self.mutants():
+            probs = ListPredicateTests.problems("\n".join(lines), map_text)
+            if not any(frag in p for p in probs):
+                wrong.append((mid, what, frag, probs[:2]))
+        self.assertEqual(wrong, [])
+
+    def test_every_mutant_changes_the_clean_text(self):
+        clean, clean_map = self.clean()
+        for mid, what, lines, map_text, _frag in self.mutants():
+            self.assertTrue(lines != clean or map_text != clean_map, (mid, what))
+
+    def test_the_mutant_ids_are_distinct(self):
+        ids = [m[0] for m in self.mutants()]
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_the_block_of_the_s58_d_fixture_is_classified(self):
+        """The hand-written S58 (d) fixture is no lint fixture (its predicate body and its leak row are not the emitter's), but its inserted-unfold block, lines 64 to 67, must draw no refusal."""
+        path = Path(__file__).resolve().parents[1] / "tests" / "viper-smoke" / "memory" / "s58_d_alias.vpr"
+        text = path.read_text()
+        self.assertIn("    // inserted unfold (cell-tested guard; no row; unfold.failed stays internal)", text)
+        probs = [p for p in lv.lint_vpr(text, None, str(path), "none.map") if "no position map" not in p]
+        lines_named = {int(p.split(":")[1]) for p in probs if p.split(":")[1].isdigit()}
+        block = {i + 1 for i, l in enumerate(text.split("\n")) if "inserted unfold" in l or "unfold acc(PL_node__0(v_q__3), write)" in l or "perm(PL_node__0(v_q__3)) >= write))" in l}
+        self.assertTrue(block, "the block lines")
+        self.assertEqual(lines_named & block, set(), probs)
+
+
+class WrittenListFoldTests(unittest.TestCase):
+    """Record 0071 item 9 with items 6 and 8 (M4.5f4 session 2, Part B): the written `unfold` and `fold` of a list instance (`CERASTES_UNFOLD`/`CERASTES_FOLD` of a pointer variable).  The fixture `list_written.vpr` is the EMITTER's
+    own output, the VIR self-test case `listpb_written_forms` (`build/cerastes-vir-selftest <dir>` writes `listpb_written_forms.vpr` and `.map`; no C source), and its `pair` is mutated: the written `unfold` stands right after its
+    row `assert perm(PL(v)) >= write`; the written `fold` ends a run of rows that holds the fold of the null instance below the node (three lines, one spelling, item 8, question 563), right before the nested
+    instance's held row, once, and then the rows that name no predicate.  The rows' presence is `viper_mutate.py`'s; the lint holds the spelling, the place of the null step and the held row's uniqueness, and
+    the names.  Each mutant is one change of `pair` and must be refused for its one reason."""
+
+    NAME = "list_written.vpr"
+    PL = "PL_node__0"
+    V = "v_n__0"
+    LK = "loc(member(v_n__0, 1), 0).v_ptr_struct_0_node"
+    UNFOLD = f"  unfold acc({PL}(v_n__0), write)"
+    FOLD = f"  fold acc({PL}(v_n__0), write)"
+    ROW = f"  assert perm({PL}(v_n__0)) >= write"
+    NULL_IF = f"  if (((v_n__0 != null) && (perm({LK}) > none)) && ({LK} == null)) {{"
+    NULL_FOLD = f"    fold acc({PL}(null), write)"
+    HELD = f"  assert (v_n__0 != null) ==> (perm({PL}({LK})) >= write)"
+
+    @classmethod
+    def clean(cls):
+        text, map_text = ListPredicateTests.base(cls.NAME)
+        return text.split("\n"), map_text
+
+    @classmethod
+    def mutants(cls):
+        """(id, what, the mutated lines, the map text, the fragment of the refusal)."""
+        lines, map_text = cls.clean()
+        iu, ifold = lines.index(cls.UNFOLD), lines.index(cls.FOLD)
+        inull, ih = lines.index(cls.NULL_IF), lines.index(cls.HELD)
+        assert lines[iu - 1] == cls.ROW and lines[inull + 1] == cls.NULL_FOLD and lines[inull + 2] == "  }" and ih == inull + 3 and ifold > ih, (iu, inull, ih, ifold)
+        U, F, PL = "a written `unfold` of a list instance stands right after its row", "a written `fold` of a list instance has one row that names a predicate", cls.PL
+        NULL = "the fold of the null instance stands right before the nested held row"
+        m = []
+
+        def add(mid, what, edits, frag, entry=None):
+            new = list(lines)
+            for i, rep in sorted(edits, key=lambda e: -e[0]):
+                new[i:i + 1] = [rep] if isinstance(rep, str) else list(rep)
+            mt = ListPredicateTests.aligned_map(lines, new, map_text)
+            if entry is not None:
+                mt = GuardedUnfoldTests.edit_entry(mt, new.index(entry[0]) + 1 if isinstance(entry[0], str) else entry[0], entry[1])
+            m.append((mid, what, new, mt, frag))
+
+        nb = [lines[inull], lines[inull + 1], lines[inull + 2]]
+        add("W1", "the written unfold without its row", [(iu - 1, "  assert true")], U)
+        add("W2", "the written unfold's row over another pointer", [(iu - 1, f"  assert perm({PL}(p_n__0)) >= write")], U)
+        add("W3", "the written unfold's row weakened to `> none`", [(iu - 1, f"  assert perm({PL}(v_n__0)) > none")], U)
+        add("W4", "a statement between the written unfold's row and the unfold", [(iu, ["  assert true", lines[iu]])], U)
+        add("W5", "the written unfold over a name that is no variable of the method", [(iu, cls.UNFOLD.replace("v_n__0", "zz"))], "a declared predicate of a formal")
+        add("W6", "the written unfold of the null instance", [(iu, f"  unfold acc({PL}(null), write)")], "`unfold` of a null constant is not built")
+        add("W7", "the written unfold at the amount 1/2", [(iu, cls.UNFOLD.replace("write)", "1/2)"))], "a predicate name outside the shapes")
+        add("W8", "the written unfold over a user's predicate", [(iu, cls.UNFOLD.replace(PL, "P_node__9"))], "a declared predicate of a formal")
+        add("F1", "the written fold without the null instance's fold", [(inull, []), (inull + 1, []), (inull + 2, [])], NULL)
+        add("F2", "the null block's guard without `a != null`", [(inull, cls.NULL_IF.replace("((v_n__0 != null) && ", "(true && "))], NULL)
+        add("F3", "the null block's guard over the link's other member", [(inull, cls.NULL_IF.replace("member(v_n__0, 1)", "member(v_n__0, 0)"))], NULL)
+        add("F4", "the null block after the nested held row", [(inull, []), (inull + 1, []), (inull + 2, []), (ih, [lines[ih]] + nb)], "stands only as the last line of a fold on demand")
+        add("F5", "a row between the null block and the held row", [(ih, ["  assert true", lines[ih]])], NULL)
+        add("F6", "the nested held row missing", [(ih, "  assert true")], F)
+        add("F7", "the nested held row twice", [(ih, [lines[ih], lines[ih]])], F)
+        add("F8", "the nested held row weakened to `> none`", [(ih, lines[ih].replace(">= write", "> none"))], F)
+        add("F9", "a statement between the held row and the fold", [(ifold, ["  v_n__0 := null", lines[ifold]])], F)
+        add("F10", "a second row that names a predicate beside the held row", [(ifold, [cls.ROW, lines[ifold]])], F)
+        add("F11", "the written fold over a name that is no variable of the method", [(ifold, cls.FOLD.replace("v_n__0", "zz"))], "a declared predicate of a formal")
+        add("F12", "the written fold over a user's predicate", [(ifold, cls.FOLD.replace(PL, "P_node__9"))], "a declared predicate of a formal")
+        add("F13", "the null block over another pointer than the fold's", [(inull, cls.NULL_IF.replace("v_n__0", "p_n__0")), (inull + 3, cls.HELD.replace("v_n__0", "p_n__0"))], F)
+        add("F14", "the null block twice", [(inull, nb + nb)], NULL)
+        add("F15", "the written fold at the amount 1/2", [(ifold, cls.FOLD.replace("write)", "1/2)"))], "a predicate name outside the shapes")
+        add("F16", "the null block's body is no fold of the null instance", [(inull + 1, "    assert true")], NULL)
+        add("F17", "the null block's body folds the null instance at the amount 1/2", [(inull + 1, cls.NULL_FOLD.replace("write)", "1/2)"))], NULL)
+        add("F18", "the null block closed by another line than `}`", [(inull + 2, "  assert true")], NULL)
+        add("N1", "the map entry of the written unfold is `fold.failed`", [], "the map entry of a `unfold` line", (iu + 1, ("unfold.failed", "fold.failed")))
+        add("N2", "the map entry of the written fold has the category `permission`", [], "the map entry of a `fold` line", (ifold + 1, ("internal", "permission")))
+        add("N3", "the map entry of the written fold missing", [], "the map entry of a `fold` line", (ifold + 1, None))
+        add("N4", "the map entry of the null instance's fold missing", [], "the map entry of a `fold` line", (inull + 2, None))
+        return m
+
+    def test_the_clean_text_is_clean(self):
+        lines, map_text = self.clean()
+        self.assertEqual(ListPredicateTests.problems("\n".join(lines), map_text), [])
+
+    def test_every_mutant_is_refused_for_its_reason(self):
+        wrong = []
+        for mid, what, lines, map_text, frag in self.mutants():
+            probs = ListPredicateTests.problems("\n".join(lines), map_text)
+            if not any(frag in p for p in probs):
+                wrong.append((mid, what, frag, [p[:260] for p in probs[:3]]))
+        self.assertEqual(wrong, [])
+
+    def test_every_mutant_changes_the_clean_text(self):
+        clean, clean_map = self.clean()
+        for mid, what, lines, map_text, _frag in self.mutants():
+            self.assertTrue(lines != clean or map_text != clean_map, (mid, what))
+
+    def test_the_mutant_ids_are_distinct(self):
+        ids = [m[0] for m in self.mutants()]
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_the_written_forms_over_a_users_predicate_stay_the_users(self):
+        # the same statements over a user's `P_` name are the rules of record 0070 (the list predicate's spelling is not theirs): the whole text with `PL_node__0` renamed is refused somewhere
+        text, map_text = ListPredicateTests.base(self.NAME)
+        self.assertTrue(ListPredicateTests.problems(text.replace("PL_node__0", "P_node__0"), map_text))
 
 
 if __name__ == "__main__":

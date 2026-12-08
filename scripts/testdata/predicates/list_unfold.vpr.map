@@ -1,0 +1,151 @@
+41	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `malloc`
+41	postcondition.violated	internal	t.c	12	3	internal check: Silicon's own check of the postcondition of `malloc`
+42	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `malloc`
+42	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `malloc`
+48	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `malloc`
+48	postcondition.violated	internal	t.c	21	3	internal check: Silicon's own check of the postcondition of `malloc`
+49	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `malloc`
+49	postcondition.violated	internal	t.c	28	3	internal check: Silicon's own check of the postcondition of `malloc`
+55	not.wellformed	internal	t.c	30	3	internal check: well-formedness of the contract of `free`
+56	not.wellformed	internal	t.c	38	3	internal check: well-formedness of the contract of `free`
+62	not.wellformed	internal	t.c	40	3	internal check: well-formedness of the contract of `abort`
+62	postcondition.violated	internal	t.c	40	3	internal check: Silicon's own check of the postcondition of `abort`
+68	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `free`
+69	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `free`
+74	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `pop`
+75	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `pop`
+76	not.wellformed	internal	t.c	72	3	internal check: well-formedness of the contract of `pop`
+77	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `pop`
+77	postcondition.violated	internal	t.c	51	3	internal check: Silicon's own check of the postcondition of `pop`
+78	not.wellformed	internal	t.c	66	3	internal check: well-formedness of the contract of `pop`
+78	postcondition.violated	internal	t.c	66	3	internal check: Silicon's own check of the postcondition of `pop`
+89	assert.failed	null-dereference	t.c	77	3	dereferences `s`, which may be null
+90	assert.failed	permission	t.c	77	3	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+91	assert.failed	uninitialized	t.c	77	3	`s->head` may be read here before it is given a value
+93	assert.failed	lifetime	t.c	77	3	uses `s->head` after the object it points to may have ended
+96	unfold.failed	internal	t.c	81	3	internal check: Viper's own unfold of the list `n` owns
+98	assert.failed	null-dereference	t.c	84	3	dereferences `n`, which may be null
+99	assert.failed	permission	t.c	84	3	reads `n->x` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+100	assert.failed	uninitialized	t.c	84	3	`n->x` may be read here before it is given a value
+103	unfold.failed	internal	t.c	88	3	internal check: Viper's own unfold of the list `n` owns
+105	assert.failed	null-dereference	t.c	94	3	dereferences `s`, which may be null
+106	assert.failed	null-dereference	t.c	92	3	dereferences `n`, which may be null
+107	assert.failed	permission	t.c	92	3	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+108	assert.failed	uninitialized	t.c	92	3	`n->next` may be read here before it is given a value
+110	assert.failed	lifetime	t.c	92	3	uses `n->next` after the object it points to may have ended
+112	assert.failed	permission	t.c	94	3	writes `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+114	assert.failed	permission	t.c	94	3	owning field `s->head` receives a pointer that is neither the start of a block the function holds nor a list it holds
+119	unfold.failed	internal	t.c	97	3	internal check: Viper's own unfold of the list `n` owns
+121	assert.failed	permission	t.c	99	3	passes `n`, which may point outside the structures this function holds
+122	assert.failed	internal	t.c	99	3	frees `n`, which may not point to an allocation
+123	assert.failed	invalid-free	t.c	99	3	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+124	assert.failed	invalid-free	t.c	99	3	frees `n`, which may not be the start of an allocation
+125	assert.failed	internal	t.c	99	3	the liveness cell of a block is at slot -2
+126	assert.failed	invalid-free	t.c	99	3	frees `n` while a pointer to it may still be in use elsewhere
+127	assert.failed	internal	t.c	99	3	the lengths of a block
+128	assert.failed	invalid-free	t.c	99	3	frees `n` without owning all of it: `n->x` is not owned here
+129	assert.failed	internal	t.c	99	3	the range of the value under its flag
+130	assert.failed	invalid-free	t.c	99	3	frees `n` without owning all of it: `n->next` is not owned here
+131	assert.failed	internal	t.c	99	3	the range of the value under its flag
+132	call.precondition	internal	t.c	99	3	internal check: Silicon's own check of the precondition of `free`
+134	assert.failed	permission	t.c	102	3	returns without owning the whole allocation the pointer points to, which its contract promises	t.c:66:this is the postcondition
+135	assert.failed	internal	t.c	102	3	returns without owning the whole allocation the pointer points to, which its contract promises	t.c:66:this is the postcondition
+136	assert.failed	permission	t.c	102	3	returns without owning the whole allocation the pointer points to, which its contract promises	t.c:66:this is the postcondition
+137	assert.failed	permission	t.c	102	3	returns without owning the whole allocation the pointer points to, which its contract promises	t.c:66:this is the postcondition
+138	assert.failed	internal	t.c	102	3	the liveness cell of a block is at slot -2	t.c:66:this is the postcondition
+139	assert.failed	permission	t.c	102	3	returns without owning the whole allocation the pointer points to, which its contract promises	t.c:66:this is the postcondition
+140	assert.failed	internal	t.c	102	3	the lengths of a block	t.c:66:this is the postcondition
+141	assert.failed	permission	t.c	102	3	returns without owning the whole allocation the pointer points to, which its contract promises	t.c:66:this is the postcondition
+142	assert.failed	uninitialized	t.c	102	3	returns `head` without a value, but its contract promises the whole allocation with its contents	t.c:66:this is the postcondition
+143	assert.failed	internal	t.c	102	3	the range of the value under its flag	t.c:66:this is the postcondition
+144	assert.failed	permission	t.c	102	3	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	t.c:66:this is the postcondition
+146	assert.failed	internal	t.c	102	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+147	assert.failed	permission	t.c	102	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+148	assert.failed	permission	t.c	102	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+149	assert.failed	internal	t.c	102	3	the liveness cell of a block is at slot -2
+150	assert.failed	internal	t.c	102	3	the lengths of a block
+151	assert.failed	permission	t.c	102	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+152	assert.failed	uninitialized	t.c	102	3	returns `s->head->x` without a value, but its contract promises the whole allocation with its contents
+153	assert.failed	internal	t.c	102	3	the range of the value under its flag
+154	assert.failed	permission	t.c	102	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+155	assert.failed	uninitialized	t.c	102	3	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+156	assert.failed	internal	t.c	102	3	the range of the value under its flag
+158	fold.failed	internal	t.c	102	3	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+160	assert.failed	permission	t.c	102	3	`pop` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+161	assert.failed	permission	t.c	102	3	`pop` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+162	fold.failed	internal	t.c	102	3	internal check: Viper's own fold of the list `s->head` owns
+164	assert.failed	permission	t.c	102	3	promises the list `s->head` owns on return, but this function does not hold it	t.c:66:this is the postcondition
+165	assert.failed	permission	t.c	102	3	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	t.c:66:this is the postcondition
+168	assert.failed	missing-return	t.c	104	3	control may reach the end of `pop` without returning a value
+170	assert.failed	leak	t.c	104	3	`pop` may return while it still owns an allocation that its `ensures` does not hand back
+171	assert.failed	leak	t.c	104	3	`pop` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+176	not.wellformed	internal	t.c	105	3	internal check: well-formedness of the contract of `twice`
+177	not.wellformed	internal	t.c	109	3	internal check: well-formedness of the contract of `twice`
+178	not.wellformed	internal	t.c	113	3	internal check: well-formedness of the contract of `twice`
+179	not.wellformed	internal	t.c	116	3	internal check: well-formedness of the contract of `twice`
+179	postcondition.violated	internal	t.c	116	3	internal check: Silicon's own check of the postcondition of `twice`
+187	unfold.failed	internal	t.c	121	3	internal check: Viper's own unfold of the list `n` owns
+189	assert.failed	null-dereference	t.c	124	3	dereferences `n`, which may be null
+190	assert.failed	permission	t.c	124	3	reads `n->x` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+191	assert.failed	uninitialized	t.c	124	3	`n->x` may be read here before it is given a value
+194	unfold.failed	internal	t.c	128	3	internal check: Viper's own unfold of the list `n` owns
+196	assert.failed	null-dereference	t.c	131	3	dereferences `n`, which may be null
+197	assert.failed	permission	t.c	131	3	reads `n->x` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+198	assert.failed	uninitialized	t.c	131	3	`n->x` may be read here before it is given a value
+201	assert.failed	internal	t.c	134	3	returns without owning the whole allocation the pointer points to, which its contract promises
+202	assert.failed	permission	t.c	134	3	returns without owning the whole allocation the pointer points to, which its contract promises
+203	assert.failed	permission	t.c	134	3	returns without owning the whole allocation the pointer points to, which its contract promises
+204	assert.failed	internal	t.c	134	3	the liveness cell of a block is at slot -2
+205	assert.failed	internal	t.c	134	3	the lengths of a block
+206	assert.failed	permission	t.c	134	3	returns without owning the whole allocation the pointer points to, which its contract promises
+207	assert.failed	uninitialized	t.c	134	3	returns `x` without a value, but its contract promises the whole allocation with its contents
+208	assert.failed	internal	t.c	134	3	the range of the value under its flag
+209	assert.failed	permission	t.c	134	3	returns without owning the whole allocation the pointer points to, which its contract promises
+210	assert.failed	uninitialized	t.c	134	3	returns `next` without a value, but its contract promises the whole allocation with its contents
+211	assert.failed	internal	t.c	134	3	the range of the value under its flag
+213	fold.failed	internal	t.c	134	3	internal check: Viper's own fold of the empty list that ends the list `` owns
+215	assert.failed	permission	t.c	134	3	`twice` returns without holding the list `->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+216	assert.failed	permission	t.c	134	3	`twice` returns, but this function does not hold the whole liveness cell of the allocation the list `->next` owns points to
+217	fold.failed	internal	t.c	134	3	internal check: Viper's own fold of the list `a pointer` owns
+219	assert.failed	permission	t.c	134	3	promises the list `a pointer` owns on return, but this function does not hold it	t.c:116:this is the postcondition
+220	assert.failed	permission	t.c	134	3	promises the list `a pointer` owns on return, but this function does not hold the whole liveness cell of its allocation	t.c:116:this is the postcondition
+222	assert.failed	leak	t.c	134	3	`twice` may return while it still owns an allocation that its `ensures` does not hand back
+223	assert.failed	leak	t.c	134	3	`twice` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+228	not.wellformed	internal	t.c	135	3	internal check: well-formedness of the contract of `peek`
+229	not.wellformed	internal	t.c	139	3	internal check: well-formedness of the contract of `peek`
+230	not.wellformed	internal	t.c	142	3	internal check: well-formedness of the contract of `peek`
+230	postcondition.violated	internal	t.c	142	3	internal check: Silicon's own check of the postcondition of `peek`
+237	unfold.failed	internal	t.c	146	3	internal check: Viper's own unfold of the list `n` owns
+239	assert.failed	lifetime	t.c	147	3	uses `n` after the object it points to may have ended
+240	assert.failed	null-dereference	t.c	152	3	dereferences `n`, which may be null
+241	assert.failed	permission	t.c	152	3	reads `n->x` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+242	assert.failed	uninitialized	t.c	152	3	`n->x` may be read here before it is given a value
+245	assert.failed	internal	t.c	157	3	returns without owning the whole allocation the pointer points to, which its contract promises
+246	assert.failed	permission	t.c	157	3	returns without owning the whole allocation the pointer points to, which its contract promises
+247	assert.failed	permission	t.c	157	3	returns without owning the whole allocation the pointer points to, which its contract promises
+248	assert.failed	internal	t.c	157	3	the liveness cell of a block is at slot -2
+249	assert.failed	internal	t.c	157	3	the lengths of a block
+250	assert.failed	permission	t.c	157	3	returns without owning the whole allocation the pointer points to, which its contract promises
+251	assert.failed	uninitialized	t.c	157	3	returns `x` without a value, but its contract promises the whole allocation with its contents
+252	assert.failed	internal	t.c	157	3	the range of the value under its flag
+253	assert.failed	permission	t.c	157	3	returns without owning the whole allocation the pointer points to, which its contract promises
+254	assert.failed	uninitialized	t.c	157	3	returns `next` without a value, but its contract promises the whole allocation with its contents
+255	assert.failed	internal	t.c	157	3	the range of the value under its flag
+257	fold.failed	internal	t.c	157	3	internal check: Viper's own fold of the empty list that ends the list `` owns
+259	assert.failed	permission	t.c	157	3	`peek` returns without holding the list `->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+260	assert.failed	permission	t.c	157	3	`peek` returns, but this function does not hold the whole liveness cell of the allocation the list `->next` owns points to
+261	fold.failed	internal	t.c	157	3	internal check: Viper's own fold of the list `a pointer` owns
+263	assert.failed	permission	t.c	157	3	promises the list `a pointer` owns on return, but this function does not hold it	t.c:142:this is the postcondition
+264	assert.failed	permission	t.c	157	3	promises the list `a pointer` owns on return, but this function does not hold the whole liveness cell of its allocation	t.c:142:this is the postcondition
+266	assert.failed	leak	t.c	157	3	`peek` may return while it still owns an allocation that its `ensures` does not hand back
+267	assert.failed	leak	t.c	157	3	`peek` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+272	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+280	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+288	not.wellformed	internal	t.c	30	3	internal check: well-formedness of the contract of `free (well-formedness)`
+296	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `free (well-formedness)`
+304	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `pop (well-formedness)`
+305	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `pop (well-formedness)`
+306	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `pop (well-formedness)`
+307	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `pop (well-formedness)`
+315	not.wellformed	internal	t.c	105	3	internal check: well-formedness of the contract of `twice (well-formedness)`
+323	not.wellformed	internal	t.c	135	3	internal check: well-formedness of the contract of `peek (well-formedness)`

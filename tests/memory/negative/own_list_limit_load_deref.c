@@ -1,0 +1,46 @@
+// expect: error permission @ L22
+// mode: c23, c++20
+// twin: tests/memory/own_list_limits_mended.c
+// Pins: 0071 listed limit (pin, home M8, "a dereference that item 6 does not name"): `s->head->value` reads through a loaded pointer; no `unfold` is inserted for it, so the read is the ordinary `permission` error (a local, `h = s->head; h->value`, mends it: own_list_limits_mended.c)
+// Pre-registered from record 0071 item 6 and its listed limits, before any run; one error: `permission` at the read
+#include <cerastes.h>
+#include <stdlib.h>
+
+struct node {
+  CERASTES_OWNING struct node *next;
+  int value;
+};
+
+struct stack {
+  CERASTES_OWNING struct node *head;
+};
+
+int stack_head_value(struct stack *s)
+    CERASTES_REQUIRES(cerastes_owns_block(s) && s->head != NULL)
+    CERASTES_ENSURES(r, cerastes_owns_block(s))
+{
+  int v = s->head->value;  // <- here
+  return v;
+}
+
+int node_switch(struct node *n)
+    CERASTES_REQUIRES((n == NULL || cerastes_owns_block(n)) && n != NULL)
+    CERASTES_ENSURES(r, n == NULL || cerastes_owns_block(n))
+{
+  int k = n->value;
+  switch (k) {
+    case 0:
+      return 0;
+    default:
+      return 1;
+  }
+}
+
+int node_addr(struct node *n)
+    CERASTES_REQUIRES((n == NULL || cerastes_owns_block(n)) && n != NULL)
+    CERASTES_ENSURES(r, n == NULL || cerastes_owns_block(n))
+{
+  CERASTES_UNFOLD(cerastes_owns_block(n));
+  int *p = &n->value;
+  return *p;
+}

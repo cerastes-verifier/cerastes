@@ -70,15 +70,7 @@ void define_list_plumbing_cases()
            k.req(f, pred_inst(k, P, k.F(f, 0)));
            k.trusted(f);
        });
-    rc("listpl_fold_refused", "a loop invariant, a `fold` or an `unfold`",
-       [=](Kit& k)
-       {
-           StructType* S {list_node(k)};
-           Function* P {list_pred(k, S)};
-           Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.st(S))}})};
-           f->body = k.blk({k.b.fold_stmt(pred_inst(k, P, k.pn(f->param_var(0))), k.at())});
-           k.done(f);
-       });
+    // (Part B lifted the refusal of a written `fold` of a list instance, record 0071 item 9: `listpl_fold_refused` is replaced by the `listpb_*` cases of selftest_cases54.inc)
     rc("listpl_instance_over_a_leaf_that_is_not_owning", "neither a pointer parameter",
        [=](Kit& k)
        {
@@ -170,7 +162,7 @@ void define_list_plumbing_cases()
         f->body = k.blk({fold ? k.b.fold_stmt(inst, k.at(), true) : k.b.unfold_stmt(inst, k.at(), true)});
         k.done(f);
     };
-    rc("listpl_inserted_unfold_refused", "an inserted `unfold` reached check_program before Part B",
+    rc("listpl_inserted_unfold_refused", "an inserted `unfold` that is not of a list instance",
        [=](Kit& k)
        {
            inserted_program(k, false);
@@ -226,7 +218,7 @@ void define_list_plumbing_cases()
            g->pure_body = k.b.unfolding(pred_inst(k, P, leaf), k.leaf(k.F(g, 0), 0), "g(s)", k.at());
            k.done(g);
        });
-    ru("listpl_lower_inserted_unfold", "an inserted `unfold` reached lowering before Part B",
+    ru("listpl_lower_inserted_unfold", "an inserted statement that is not an `unfold` of a list instance",
        [=](Kit& k)
        {
            inserted_program(k, false);

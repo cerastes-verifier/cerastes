@@ -128,10 +128,10 @@
 248	assert.failed	internal	t.c	128	3	the liveness cell of a block is at slot -2
 249	assert.failed	internal	t.c	128	3	the lengths of a block
 250	assert.failed	permission	t.c	128	3	calls `push`, which needs the list `s->head` owns, and folding one node back needs this function to own the whole allocation `s->head` points to, without owning it
-251	assert.failed	uninitialized	t.c	128	3	calls `push`, which needs the list `s->head` owns, and folding one node back needs this function `s->head->x` to have a value; it may not have one here
+251	assert.failed	uninitialized	t.c	128	3	calls `push`, which needs the list `s->head` owns, while `s->head->x` has no value
 252	assert.failed	internal	t.c	128	3	the range of the value under its flag
 253	assert.failed	permission	t.c	128	3	calls `push`, which needs the list `s->head` owns, and folding one node back needs this function to own the whole allocation `s->head` points to, without owning it
-254	assert.failed	uninitialized	t.c	128	3	calls `push`, which needs the list `s->head` owns, and folding one node back needs this function `s->head->next` to have a value; it may not have one here
+254	assert.failed	uninitialized	t.c	128	3	calls `push`, which needs the list `s->head` owns, while `s->head->next` has no value
 255	assert.failed	internal	t.c	128	3	the range of the value under its flag
 257	fold.failed	internal	t.c	128	3	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
 259	assert.failed	permission	t.c	128	3	calls `push` without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
@@ -159,10 +159,10 @@
 283	assert.failed	internal	t.c	132	3	the liveness cell of a block is at slot -2
 284	assert.failed	internal	t.c	132	3	the lengths of a block
 285	assert.failed	permission	t.c	132	3	calls `push`, which needs the list `s->head` owns, and folding one node back needs this function to own the whole allocation `s->head` points to, without owning it
-286	assert.failed	uninitialized	t.c	132	3	calls `push`, which needs the list `s->head` owns, and folding one node back needs this function `s->head->x` to have a value; it may not have one here
+286	assert.failed	uninitialized	t.c	132	3	calls `push`, which needs the list `s->head` owns, while `s->head->x` has no value
 287	assert.failed	internal	t.c	132	3	the range of the value under its flag
 288	assert.failed	permission	t.c	132	3	calls `push`, which needs the list `s->head` owns, and folding one node back needs this function to own the whole allocation `s->head` points to, without owning it
-289	assert.failed	uninitialized	t.c	132	3	calls `push`, which needs the list `s->head` owns, and folding one node back needs this function `s->head->next` to have a value; it may not have one here
+289	assert.failed	uninitialized	t.c	132	3	calls `push`, which needs the list `s->head` owns, while `s->head->next` has no value
 290	assert.failed	internal	t.c	132	3	the range of the value under its flag
 292	fold.failed	internal	t.c	132	3	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
 294	assert.failed	permission	t.c	132	3	calls `push` without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond

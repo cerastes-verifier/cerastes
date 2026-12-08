@@ -100,6 +100,11 @@ table at the end maps each outcome to the branch taken.
    dereference (`v->m`, `*v`, `free(v)`, `v` as the argument of a parameter that carries an atom in the callee's
    contract), an `Unfold` statement over the list instance of `v`, flagged `inserted`.
    A dereference in a loop's condition or step: `unsupported_statement` at the loop (M8).
+   - The statement kinds as built (session 2): an expression statement (a comma or conditional expression statement
+     too, and `assert`), a declaration with an initializer (each declarator, C and C++), a `return`, a `check`, the
+     condition of an `if` (an `else if` too), a statement in a `switch` body, a `for` initialization (the `unfold`
+     stands before the loop); compound assignments, `++` and `--` dereference. A `do { } while (0)` is not a loop
+     (`vir::LoopForm::DoOnce`, record 0014): the statements in it get their `unfold`s and it is lowered straight-line (Audit B, SF2).
    - It is a VIR statement, so `stmt_holds_fold`, `is_predicate_loop`, `writes_in`, `stmt_touches` and the checker's
      `fold` rules see it as they see a written one.
    - Viper: `if (v != null && perm(<the value cell of v's owning member>) == none && perm(P(v)) >= write) { unfold
@@ -107,7 +112,10 @@ table at the end maps each outcome to the branch taken.
      the node is open, in either position of the member). `unfold.failed` stays `internal`; an `unfold` through a
      pointer of unknown alias needs item 13 (S58 (d)).
    - Why it is sound: an `unfold` exchanges a held instance for its body; the guard decides only whether it happens;
-     every later row stands unchanged.
+     every later row stands unchanged. Audit B measured it (session 2): with the cell test, the null test or the
+     instance test dropped, with the `unfold` always run and never run, no method that must fail came to verify; the
+     cell test is kept as S58 (d) chose it (it keeps a path where a node's cells and its instance are both held, which
+     no execution reaches), and no test depends on it; the instance test keeps errors in source terms.
 7. **Stores to the owning member** (amends 0055 item 4). For a list leaf the value rule's row is `x != null ==>
    ((offset_of(x) == 0 && <the token of x's block at write>) || perm(P(x)) >= write)`: "owning field `n->next`
    receives a pointer that is neither the start of a block the function holds nor a list it holds". No other row of
@@ -139,8 +147,12 @@ table at the end maps each outcome to the branch taken.
 9. **Written `fold` and `unfold`** (question 556; amends 0070 item 6). `CERASTES_UNFOLD(cerastes_owns_block(v))` and
    `CERASTES_FOLD(cerastes_owns_block(v))`, `v` a pointer variable to a list node under 0070 item 6's argument rule
    (no null constant). They are 0070's statements over the list instance, with its rows ("unfolds the list `v`
-   owns, which this function does not hold"). Any other `cerastes_owns_block` argument of a `fold` or `unfold`:
-   `unsupported_annotation`.
+   owns, which this function does not hold"; the written fold's nested row: "folds the list `n` owns without holding
+   the list `n->next` owns"). Any other `cerastes_owns_block` argument of a `fold` or `unfold`:
+   `unsupported_annotation` at the annotation, home M8 (as built: a null constant, `0`, `nullptr`, `(void *)0`; a node
+   through a load, `n->next`, `*pp`; a global; `n + 0`; a cast; a conditional expression; an address-taken variable; a
+   pointer to a structure that is not a list node, the stack's included). The annotation check
+   `fold_callee_not_predicate` admits exactly the callee `cerastes_owns_block` of `<cerastes.h>` with one argument.
 10. **The measure** (question 557; amends 0013 items 1 and 3, 0070 item 12). A `while` or `for` loop with no
     `decreases` whose invariants hold exactly one list instance takes it as its measure; `CERASTES_DECREASES(v ==
     NULL || cerastes_owns_block(v))`, that same instance, alone, is the written form. Viper: `decreases P(v)` on the
@@ -194,8 +206,14 @@ table at the end maps each outcome to the branch taken.
   owning sibling of a list leaf under any site (merging closures: Audit A, SF3, and deviation D8 of session 1).
 
 **Listed limits** (not rejected; each pinned as it behaves; fail closed): a dereference that item 6 does not name
-(through a loaded pointer, `s->head->value`; in a `switch`'s condition; `&v->m`) gets no `unfold`: the ordinary
-`permission` error at the read, which a local, or a written `unfold` before the statement, mends; more than one node
+(through a loaded pointer, `s->head->value`; in a `switch`'s condition; through a pointer expression that is not a
+bare variable, `(c ? n : m)->value`, `free(c ? h : h)`, a comma expression: session 2's decision O2; through a node
+variable whose address is taken, or a global) gets no `unfold`: the ordinary error at the read (`permission`; at a
+`free`, `invalid-free`), which a local, or a written `unfold` before the statement, mends; `&v->m` gets no `unfold`
+either and reports `null-dereference` at the `&` (the node's block is folded), then `permission` at the access through
+the pointer it formed (Audit B, SF4); a node variable assigned in the statement that dereferences it (`if ((m =
+n->next) != NULL && m->value > 0)`) is unfolded before the statement, over its old value, so the read reports
+`permission`: the assignment in a statement of its own mends it (Audit B, SF3; home M8); more than one node
 open at a hand-over is `permission` until a written `fold` closes it; two empty lists at one call or one return (the pair row's
 false alarm, as for 0070); a marked (`ref_to_uninit`) owning member that points to a list holder declared after it (the list node defined
 later) is refused only at the first site that covers it, not at the member, so a program that never covers it
@@ -208,7 +226,11 @@ and keeps it reports `leak` at its back edge (it needs segments: M4.5f3).
 **Inside the row:** a form that Part B or Part C builds is refused until its part lands, with a message that names the
 part, and gets no pin before then (M4.5f2's question Q-B1). A predicate loop in a program that declares a list
 predicate is such a form (its back edge needs item 12's list row, Part C): `check.cpp` refuses it at the loop,
-`unsupported_expression` (the tag every `check_program` refusal carries), naming Part C (Audit A, SF4).
+`unsupported_expression` (the tag every `check_program` refusal carries), naming Part C (Audit A, SF4). So is a
+loop that holds an `unfold` cerastes inserted (session 2, decision O1): the encoder refuses it at the loop keyword,
+`unsupported_statement` (exit 2, not an internal inconsistency), naming Part C. Until Part C lands, a loop that only
+allocates, in a program that declares a list predicate, is an internal inconsistency at its back edge (exit 3: the
+list leak row, item 12, is Part C's; Audit BL, N5).
 
 ## Facts and the branches taken
 

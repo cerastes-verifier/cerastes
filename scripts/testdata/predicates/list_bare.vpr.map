@@ -30,10 +30,10 @@
 84	assert.failed	internal	bare.c	18	8	the liveness cell of a block is at slot -2
 85	assert.failed	internal	bare.c	18	8	the lengths of a block
 86	assert.failed	permission	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
-87	assert.failed	uninitialized	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function `m->next` to have a value; it may not have one here
+87	assert.failed	uninitialized	bare.c	18	8	calls `touch`, which needs the list `m` owns, while `m->next` has no value
 88	assert.failed	internal	bare.c	18	8	the range of the value under its flag
 89	assert.failed	permission	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
-90	assert.failed	uninitialized	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function `m->value` to have a value; it may not have one here
+90	assert.failed	uninitialized	bare.c	18	8	calls `touch`, which needs the list `m` owns, while `m->value` has no value
 91	assert.failed	internal	bare.c	18	8	the range of the value under its flag
 93	fold.failed	internal	bare.c	18	8	internal check: Viper's own fold of the empty list that ends the list `m` owns
 95	assert.failed	permission	bare.c	18	8	calls `touch` without holding the list `m->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond

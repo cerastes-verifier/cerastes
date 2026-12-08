@@ -7726,7 +7726,7 @@ private:
             {
                 reject(
                     Diag::unsupported_annotation, pos,
-                    "a block site over a structure that holds a list in a loop invariant is built in Part B (record 0071 items 5 and 10)");
+                    "a block site over a structure that holds a list in a loop invariant is built in Part C (record 0071 items 5 and 10)");
                 return;
             }
             if (!why.empty())
@@ -10150,6 +10150,13 @@ private:
                 return false;
             }
         }
+        return param_unmarked(x);
+    }
+
+    // The part of the rule above that reads the VIR variable alone: a parameter's copy that no marker names (an initialization marker, `not_invalidating`, `restrict`, `owning`).  Any
+    // other variable passes (the caller has tested `address_taken`, `owning`, `ref_to_uninit` and `uninit_marked`).
+    bool param_unmarked(const vir::Var* x) const
+    {
         if (x->param_index >= 0 && cx_.fn != nullptr && static_cast<size_t>(x->param_index) < cx_.fn->params.size())
         {
             const vir::Param& p {cx_.fn->params[static_cast<size_t>(x->param_index)]};
@@ -26654,6 +26661,244 @@ private:
         return function_of(callee, false, at);
     }
 
+    // ---- record 0071 item 6: the inserted `unfold` (M4.5f4 Part B) --------------------------------------------------------------------------------------------------
+    // Before a statement of exactly these kinds (an expression statement, a declaration with an initializer, a `return`, a `check`, the condition of an `if`) the reader inserts, for
+    // each pointer variable to a list node that the statement's own expressions dereference, one `Unfold` over the list instance of the variable, flagged `inserted`.  The reader
+    // finds the dereferences in the VIR it has built (a positive identification: the node kinds below and no other), so that every form `expr()` accepts is covered the same way.
+    //   - `Deref` of a place whose root, through `MemberAddr` and `ElemAddr` nodes, is the variable (`v->m`, `*v`, `v->t.x`): unfold inserted;
+    //   - the address of a `Store` and the address `c` of a `StoreE` with such a root (`v->m = e`, `v->m++`): unfold inserted;
+    //   - the argument `v` itself of a call whose callee's contract (`requires` or `ensures`) holds an atom on that parameter (`free(v)`, `node_value(v)`): unfold inserted;
+    //   - a `MemberAddr` that is no place access (`&v->m`), a dereference through a loaded pointer (`v->next->value`: the root of the outer `Deref` is a `Deref`; the inner one
+    //     unfolds `v` alone) and the controlling expression of a `switch`: a listed limit of the record (no unfold; the ordinary `permission` at the read);
+    //   - a loop's condition and step: `loop_dereferences_list_node` refuses (`unsupported_statement`, M8).
+    // A variable that is marked, address-taken or a compound literal is none of these (it is no pointer variable the instance may be over: `fold_statement`'s argument rule).
+    bool list_access_var(const vir::Var* x) const
+    {
+        return x != nullptr && list_node_of(x->type) != nullptr && !x->address_taken && !x->owning &&
+               !x->ref_to_uninit && !x->compound_literal && cx_.uninit_marked.count(x) == 0U && param_unmarked(x);
+    }
+    // Whether the contract of `f` holds an atom (any kind, a block site included) on parameter `k`.
+    static bool callee_atom_on_param(const vir::Function& f, int k)
+    {
+        for (const vir::AtomSite& site : vir::contract_atoms(f))
+        {
+            if (site.atom != nullptr && vir::atom_place(*site.atom).root == k)
+            {
+                return true;
+            }
+        }
+        for (const vir::AtomSite& site : vir::contract_block_atoms(f))
+        {
+            if (site.atom != nullptr && vir::atom_place(*site.atom).root == k)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    static void note_list_var(const vir::Var* v, std::vector<const vir::Var*>& out)
+    {
+        for (const vir::Var* o : out)
+        {
+            if (o == v)
+            {
+                return;
+            }
+        }
+        out.push_back(v);
+    }
+    // The list-node pointer variable at the root of the place `a`, or null.
+    const vir::Var* list_place_root(const Expr* a) const
+    {
+        while (a != nullptr && (a->kind == Expr::Kind::MemberAddr || a->kind == Expr::Kind::ElemAddr))
+        {
+            a = a->a;
+        }
+        return a != nullptr && a->kind == Expr::Kind::Local && list_access_var(a->var) ? a->var : nullptr;
+    }
+    // The pointer variables to a list node that the expression `e` dereferences (item 6), in the order of first appearance, appended to `out`.
+    void list_derefs(const Expr* e, std::vector<const vir::Var*>& out) const
+    {
+        if (e == nullptr)
+        {
+            return;
+        }
+        if (e->kind == Expr::Kind::Deref || e->kind == Expr::Kind::StoreE)
+        {
+            if (const vir::Var* v {list_place_root(e->kind == Expr::Kind::Deref ? e->a : e->c)}; v != nullptr)
+            {
+                note_list_var(v, out);
+            }
+        }
+        else if (e->kind == Expr::Kind::Call && e->callee != nullptr)
+        {
+            for (size_t k {0U}; k < e->args.size(); ++k)
+            {
+                const Expr* a {e->args[k]};
+                if (a != nullptr && a->kind == Expr::Kind::Local && list_access_var(a->var) &&
+                    callee_atom_on_param(*e->callee, static_cast<int>(k)))
+                {
+                    note_list_var(a->var, out);
+                }
+            }
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            list_derefs(x, out);
+        }
+        for (const Expr* x : e->args)
+        {
+            list_derefs(x, out);
+        }
+    }
+    // The same for the expressions a statement `s` carries itself.  `descend`: the bodies of an `If` and the statements of a `Block` too (what an expression statement that is a
+    // conditional or a comma makes); a loop, a `switch` and the statements of any other kind carry nothing here (they are not a statement of item 6's list).
+    void list_derefs_stmt(const Stmt* s, bool descend, std::vector<const vir::Var*>& out) const
+    {
+        if (s == nullptr)
+        {
+            return;
+        }
+        switch (s->kind)
+        {
+            case Stmt::Kind::Decl:
+            case Stmt::Kind::Assign:
+            case Stmt::Kind::ExprStmt:
+            case Stmt::Kind::Return:
+            case Stmt::Kind::Check:
+                list_derefs(s->expr, out);
+                return;
+            // a write through an address (`v->m = e`: `addr` is the place `MemberAddr(v, m)`), an array fill and an array copy (both addresses are places)
+            case Stmt::Kind::Store:
+            case Stmt::Kind::ArrayZero:
+            case Stmt::Kind::ArrayCopy:
+                if (const vir::Var* v {list_place_root(s->addr)}; v != nullptr)
+                {
+                    note_list_var(v, out);
+                }
+                list_derefs(s->addr, out);
+                if (s->kind == Stmt::Kind::ArrayCopy)
+                {
+                    if (const vir::Var* v {list_place_root(s->expr)}; v != nullptr)
+                    {
+                        note_list_var(v, out);
+                    }
+                }
+                list_derefs(s->expr, out);
+                return;
+            case Stmt::Kind::If:
+                list_derefs(s->expr, out);
+                if (descend)
+                {
+                    list_derefs_stmt(s->then_body, descend, out);
+                    list_derefs_stmt(s->else_body, descend, out);
+                }
+                return;
+            case Stmt::Kind::Block:
+                if (descend)
+                {
+                    for (const Stmt* c : s->stmts)
+                    {
+                        list_derefs_stmt(c, descend, out);
+                    }
+                }
+                return;
+            default:
+                return;
+        }
+    }
+    // The `Unfold` statements to stand before a statement at `pos` for `vars`, in order.
+    Out inserted_unfolds(const std::vector<const vir::Var*>& vars, const a_source_position& pos)
+    {
+        Out ins;
+        const SrcLoc l {loc_of(pos)};
+        for (const vir::Var* v : vars)
+        {
+            const Expr* local {b_.local(v, l)};
+            b_.text(local, v->name);
+            ins.push_back(b_.unfold_stmt(b_.instance(list_pred_of(list_node_of(v->type)), local, v->name, l), l,
+                                         /*inserted=*/true));
+        }
+        return ins;
+    }
+    // Item 6 for the statements pushed to `out` from `mark` on (one statement of the user's): the `Unfold`s are inserted at `mark`.  A program with no list node has none.
+    void insert_unfolds(Out& out, size_t mark, const a_source_position& pos, bool descend)
+    {
+        if (list_preds_.empty())
+        {
+            return;
+        }
+        std::vector<const vir::Var*> vars;
+        for (size_t i {mark}; i < out.size(); ++i)
+        {
+            list_derefs_stmt(out[i], descend, vars);
+        }
+        const Out ins {inserted_unfolds(vars, pos)};
+        out.insert(out.begin() + static_cast<std::ptrdiff_t>(mark), ins.begin(), ins.end());
+    }
+    // A loop's condition `cond` and step `step`: a dereference of a list node pointer there is refused (item 6, home M8), once, at the loop's keyword.  True after a report.
+    bool loop_dereferences_list_node(a_statement_ptr s, const Expr* cond, const Stmt* step)
+    {
+        if (list_preds_.empty())
+        {
+            return false;
+        }
+        std::vector<const vir::Var*> vars;
+        list_derefs(cond, vars);
+        list_derefs_stmt(step, /*descend=*/true, vars);
+        if (vars.empty())
+        {
+            return false;
+        }
+        reject_at(
+            Diag::unsupported_statement, loop_keyword_position(s),
+            "a loop whose condition or step dereferences the pointer \"" + vars.front()->name +
+                "\" to a list node (record 0071 item 6: the `unfold` that access needs is not inserted in a loop's condition or step: M8)");
+        return true;
+    }
+
+    // Record 0071 item 9 (question 556): `CERASTES_FOLD(cerastes_owns_block(v))` and `CERASTES_UNFOLD(cerastes_owns_block(v))`, `v` a pointer variable to a list node that 0070 item 6's
+    // argument rule admits (no marker, address not taken; no null constant), are 0070's `Fold` and `Unfold` over the list instance of `v` (not flagged: the user wrote them), with its
+    // rows.  Any other argument is `unsupported_annotation` at the annotation, home M8.
+    void list_fold_statement(an_attribute_ptr a, a_statement_ptr s, Annot k, an_expr_node_ptr operand, Out& out)
+    {
+        const std::string what {k == Annot::fold ? "fold" : "unfold"};
+        auto refuse = [&](const std::string& why)
+        {
+            reject(Diag::unsupported_annotation, a->position,
+                   "\"cerastes::" + what + "\" of `cerastes_owns_block(...)` " + why + " (record 0071 item 9: M8)");
+        };
+        if (cx_.fn == nullptr || cx_.fn->pure || cx_.routine == nullptr)
+        {
+            refuse("outside the body of an ordinary function");
+            return;
+        }
+        an_expr_node_ptr av {peel_place(operand)};
+        if (av == nullptr || av->kind != enk_variable || av->variant.variable.ptr == nullptr ||
+            !instance_call_argument_ok(av))
+        {
+            refuse(
+                "over something that is not a pointer variable that no marker names and whose address is not taken (the null pointer constant, a node reached through a load, a marked or `owning` pointer, an address, an expression)");
+            return;
+        }
+        const Expr* p {expr(av)};
+        if (p == nullptr)
+        {
+            drop_clause(s->position, "a `fold` or `unfold`");
+            return;
+        }
+        if (p->kind != Expr::Kind::Local || !p->type.is_ptr() || list_node_of(p->type) == nullptr)
+        {
+            refuse(
+                "over a pointer that is not a pointer to a list node (a structure with one `owning` member of its own type)");
+            return;
+        }
+        const std::string text {!p->c_text.empty() ? p->c_text : std::string("?")};
+        const Expr* inst {b_.instance(list_pred_of(list_node_of(p->type)), p, text, loc_of(operand->position))};
+        out.push_back(k == Annot::fold ? b_.fold_stmt(inst, loc_of(s->position))
+                                       : b_.unfold_stmt(inst, loc_of(s->position)));
+    }
+
     // `fold(P(p))` and `unfold(P(p))` (record 0069 item 6): the instance over a pointer variable that is no parameter's or local's marked pointer and whose address is
     // not taken, as a `Fold` or an `Unfold`.  Anywhere in a function, a loop's body included (record 0070 item 11: a loop that holds one is a predicate loop, `predicate_loop`).
     void fold_statement(an_attribute_ptr a, a_statement_ptr s, Annot k, Out& out)
@@ -26667,6 +26912,16 @@ private:
             {
                 arg = g.expr;
                 ++exprs;
+            }
+        }
+        if (exprs == 1 && arg != nullptr)
+        {
+            // record 0071 item 9: `cerastes_owns_block(v)` (the annotation check admits no other callee that is no predicate, and it with one argument only)
+            const std::vector<an_expr_node_ptr> owns {heap_call(arg, "cerastes_owns_block", 1U)};
+            if (!owns.empty())
+            {
+                list_fold_statement(a, s, k, owns[0U], out);
+                return;
             }
         }
         a_routine_ptr callee {nullptr};
@@ -26782,6 +27037,16 @@ private:
         cx_.annotation = false;
         if (c != nullptr)
         {
+            if (!list_preds_.empty())
+            {
+                // record 0071 item 6: the `unfold`s of the list nodes the `check` dereferences stand before it
+                std::vector<const vir::Var*> vars;
+                list_derefs(c, vars);
+                for (const Stmt* u : inserted_unfolds(vars, s->position))
+                {
+                    out.push_back(u);
+                }
+            }
             out.push_back(b_.check(c, loc_of(s->position)));
         }
         else
@@ -26943,15 +27208,14 @@ private:
         }
         // at the loop's keyword (`while`, `for`, `do`) in both modes: in C++ a statement's position starts at its first attribute
         const DiagPos at {loop_keyword_position(s)};
-        // record 0071 items 6 and 11, step A1: a statement the reader inserted (an `unfold` before a dereference of a list node) is not one the user wrote, and the refusals below would
-        // blame the user for it.  A loop that holds one is built in Part B (the relaxation of item 11 is Part C); until then it is a tool failure, fail closed.  Dead until the field's
-        // refusal lifts (nothing inserts a statement before step A2).
+        // record 0071 items 6, 8 and 11: a statement the reader inserted (an `unfold` before a dereference of a list node) is not one the user wrote, and the refusals below would
+        // blame the user for it.  A loop that holds one is a form Part C builds (item 8 at a loop's entry and back edge, items 10 and 11): refused here until it lands, an ordinary
+        // rejection (exit status 2, like every `unsupported_statement`) that names Part C and gets no pin (record 0071, "Inside the row").
         if (vir::stmt_holds_inserted_fold(loop))
         {
-            verify_config().out.internal_inconsistency = true; // a tool failure, exit status 3 (decision 0022 item 12)
             reject_at(
-                Diag::internal_inconsistency, at,
-                "a loop that holds a `fold` or an `unfold` the reader inserted (record 0071 items 6 and 11) is built in Part B");
+                Diag::unsupported_statement, at,
+                "a loop that dereferences a pointer to a list node, so that it holds an `unfold` cerastes inserts, is built in Part C (record 0071 items 8, 10 and 11)");
             return false;
         }
         auto refuse = [&](const std::string& why)
@@ -31973,19 +32237,36 @@ private:
                 }
                 return;
             }
+            // record 0071 item 6: the `unfold`s of the list nodes that these four kinds dereference stand before them (`insert_unfolds`)
             case stmk_decl:
+            {
+                const size_t mark {out.size()};
                 declaration(s, out);
+                insert_unfolds(out, mark, s->position, /*descend=*/false);
                 return;
+            }
             case stmk_init:
+            {
+                const size_t mark {out.size()};
                 init_statement(s, out);
+                insert_unfolds(out, mark, s->position, /*descend=*/false);
                 return;
+            }
             case stmk_expr:
+            {
+                const size_t mark {out.size()};
                 cx_.stmt_top = true;
                 expression_statement(s->expr, s->position, out);
+                insert_unfolds(out, mark, s->position, /*descend=*/true);
                 return;
+            }
             case stmk_return:
+            {
+                const size_t mark {out.size()};
                 return_statement(s, out);
+                insert_unfolds(out, mark, s->position, /*descend=*/false);
                 return;
+            }
             case stmk_if:
             {
                 if (s->expr == nullptr || s->expr->kind == enk_condition)
@@ -32006,6 +32287,16 @@ private:
                                    : nullptr};
                 if (c != nullptr)
                 {
+                    if (!list_preds_.empty())
+                    {
+                        // record 0071 item 6: the condition's `unfold`s stand before the `if`
+                        std::vector<const vir::Var*> vars;
+                        list_derefs(c, vars);
+                        for (const Stmt* u : inserted_unfolds(vars, s->position))
+                        {
+                            out.push_back(u);
+                        }
+                    }
                     out.push_back(b_.if_stmt(c, t, f, loc_of(s->position)));
                 }
                 return;
@@ -32028,7 +32319,7 @@ private:
                 cx_.targets.push_back(make_target(s, false, id, s->variant.loop_statement));
                 const Stmt* body {sub_statement(s->variant.loop_statement, s->position, /*loop_body=*/true)};
                 cx_.targets.pop_back();
-                if (c != nullptr && inv_ok)
+                if (c != nullptr && inv_ok && !loop_dereferences_list_node(s, c, nullptr))
                 {
                     const Stmt* loop {b_.with_keyword_loc(b_.loop(c, std::move(inv), std::move(measure), body, nullptr,
                                                                   vir::LoopForm::While, id, loc_of(s->position)),
@@ -32062,7 +32353,7 @@ private:
                 cx_.targets.push_back(make_target(s, false, id, s->variant.loop_statement));
                 const Stmt* body {sub_statement(s->variant.loop_statement, s->position, /*loop_body=*/true)};
                 cx_.targets.pop_back();
-                if (c != nullptr && inv_ok)
+                if (c != nullptr && inv_ok && !loop_dereferences_list_node(s, c, nullptr))
                 {
                     const Stmt* loop {b_.with_keyword_loc(b_.loop(c, std::move(inv), std::move(measure), body, nullptr,
                                                                   once ? vir::LoopForm::DoOnce : vir::LoopForm::DoWhile,
@@ -32126,7 +32417,7 @@ private:
                 const Stmt* step_stmt {step.empty()        ? nullptr
                                        : step.size() == 1U ? step[0U]
                                                            : block_of(std::move(step), fl->increment->position)};
-                if (c != nullptr && inv_ok)
+                if (c != nullptr && inv_ok && !loop_dereferences_list_node(s, c, step_stmt))
                 {
                     const Stmt* loop {b_.with_keyword_loc(
                         b_.loop(c, std::move(inv), std::move(measure),

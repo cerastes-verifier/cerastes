@@ -95,6 +95,9 @@ method f_push_if__1(p_s__0: Ref, p_value__1: Int) // cerastes:struct-types p_s__
   if (v_n__2 == null) {
     f_abort__3()
   }
+  if (((v_n__2 != null) && (perm(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node) == none)) && (perm(PL_node__0(v_n__2)) >= write)) {
+    unfold acc(PL_node__0(v_n__2), write)
+  }
   assert v_n__2 != null
   assert v_s__0 != null
   assert perm(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) > none
@@ -108,6 +111,9 @@ method f_push_if__1(p_s__0: Ref, p_value__1: Int) // cerastes:struct-types p_s__
   }
   t__2.v_ptr_struct_0_node := t__1
   t__2.d_ptr_struct_0_node := true
+  if (((v_n__2 != null) && (perm(loc(member(v_n__2, 0), 0).v_ptr_struct_0_node) == none)) && (perm(PL_node__0(v_n__2)) >= write)) {
+    unfold acc(PL_node__0(v_n__2), write)
+  }
   assert v_n__2 != null
   t__3 := loc(member(v_n__2, 1), 0)
   assert !((perm(t__3.v_int) != write) || (perm(t__3.d_int) != write))

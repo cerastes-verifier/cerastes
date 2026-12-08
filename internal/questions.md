@@ -1649,3 +1649,30 @@ folds the null instance below the node first (record 0071 item 8; fixtures `s58_
   pointer keeps its `lifetime` error beside the value rule's (no single-reason C twin there; Audit A found one);
   the node-rooted reader's contract gained its frame (`n->next == cerastes_old(n->next)`).
 - Audit A's and Audit AL's should-fix items were all taken (the status entry lists them); none was left.
+
+## M4.5f4 session 2 (2026-12-08): settled by the orchestrator (O2, D3, SF2, SF4 and the proof's reading with the advisor, before Commit 2) for the owner's review
+
+Each is fail closed (an over-rejection or an ordinary error, never a wrong "verified").
+- **O1 (Part B):** the encoder's refusal of a loop that holds an `unfold` cerastes inserted was an internal
+  inconsistency (exit 3) naming Part B; it is now an ordinary rejection (`unsupported_statement`, exit 2) naming Part
+  C, with no pin before Part C lands (record 0071, "Inside the row"). Session 1's handoff said the branch "gets its pin
+  from Part B's first loop test"; read under the "Inside the row" rule, no pin.
+- **O2 / deviation D1 (Part B):** a dereference through a pointer expression that is not a bare variable
+  (`(c ? n : m)->value`, `free(c ? h : h)`, a comma expression) gets no inserted `unfold` and fails with the ordinary
+  error (`permission`, `invalid-free`). Taken as record 0071's listed limit "a dereference that item 6 does not name"
+  (home M8), pinned as it behaves; refusing it was the other option.
+- **Deviation D3 (Audit B, SF3):** a node variable assigned in the statement that dereferences it (`if ((m = n->next)
+  != NULL && m->value > 0)`) is unfolded before the statement over its old value, so the read reports `permission`
+  (the message speaks of an object that "may have ended"). A listed limit, pinned, home M8: the assignment in a
+  statement of its own mends it. A refusal was the other option.
+- **Audit B, SF2:** a `do { } while (0)` that holds an inserted `unfold` is the do-once form (record 0014 item 5), not
+  a loop: lowered straight-line, sound (Audit B's probes), now stated in record 0071 item 6 and tested.
+- **Audit B, SF4:** `&v->m` over a folded node reports `null-dereference` at the `&` ("may be null" of a pointer known
+  non-null: the node's block is folded) and `permission` at the access; the record's listed limit said
+  `permission` alone and is corrected. The wording of that existing message was not changed.
+- **Item 6's exclusions pinned (the test-mutator's report 1):** a node variable whose address is taken gets no
+  `unfold` (the ordinary `permission`, home M8); a marked node parameter is refused by record 0069 item 4's rule (no
+  local can be marked).
+- **The plan's proof "no existing file changes"** was read as record 0071's Consequence ("programs accepted before
+  M4.5f4 keep their Viper and maps byte for byte"): every file without a list predicate is byte-identical; session
+  1's own_list tests gain only inserted guarded `unfold` blocks (224) and the reworded fold-on-demand message.

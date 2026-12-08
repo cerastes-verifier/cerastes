@@ -1635,6 +1635,13 @@ private:
             err(e.loc, "an instance without an argument");
             return;
         }
+        if (statement && a->kind == Expr::Kind::Null && e.callee != nullptr && e.callee->list_predicate)
+        {
+            // record 0071 item 9: the written `fold` and `unfold` of a list take a pointer variable, no null constant (0070 item 6's argument rule)
+            err(e.loc,
+                "the argument of a `fold` or an `unfold` of a list is the null constant, not a pointer variable (record 0071 item 9)");
+            return;
+        }
         if (statement && a->kind == Expr::Kind::Null && fold_instances_.count(&e) != 0U)
         {
             // record 0070 item 6 (P88 (c)): a `fold` may take the null pointer constant (an `unfold` of one stays refused: M8); over a predicate that is not nullable the block atom's null row fails
@@ -1724,13 +1731,13 @@ private:
             return;
         }
         if (e.callee->list_predicate &&
-            (ctx == Ctx::Body || (ctx == Ctx::Annot && in_invariant_ && inv_loop_ != nullptr) || fn_ == nullptr ||
-             !fn_->verified()))
+            ((ctx == Ctx::Annot && in_invariant_ && inv_loop_ != nullptr) || fn_ == nullptr || !fn_->verified()))
         {
-            // record 0071 (step A3): a list instance stands in the `requires` or `ensures` of a function with a statement body (items 4 and 5); a loop invariant's (item 5, Part C), a `fold`'s and an
-            // `unfold`'s (item 9, Part B) and a getter's (item 3: M8) are refused
+            // record 0071 (step A3): a list instance stands in the `requires` or `ensures` of a function with a statement body (items 4 and 5) and in the `fold` or `unfold` a function with a statement body
+            // holds (items 6 and 9, Part B: `Ctx::Body`, where `instance_ok_` below says which instance is a statement's); a loop invariant's (item 5, Part C) and a getter's or a bodiless contract's
+            // (item 3: M8) are refused
             err(e.loc,
-                "an instance of a list predicate in a loop invariant, a `fold` or an `unfold` (Part B and Part C of record 0071) or in the contract of a function with no statement body or a `pure` function (item 3: M8)");
+                "an instance of a list predicate in a loop invariant (Part C of record 0071) or in the contract of a function with no statement body or a `pure` function (item 3: M8)");
             return;
         }
         named_predicates_.insert(e.callee);
@@ -4605,12 +4612,21 @@ private:
                 }
                 if (s.inserted)
                 {
-                    // record 0071 item 6 (trap 4, step A1): the reader's own `unfold` is lowered by step A3; an inserted `fold` is never built (a fold on demand is lowering's, item 8)
-                    err(s.loc,
-                        s.kind == Stmt::Kind::Fold
-                            ? "an inserted `fold` (record 0071 item 6: only the `unfold` is inserted; the fold on demand is lowering's, item 8)"
-                            : "an inserted `unfold` reached check_program before Part B builds its rules (record 0071 item 6)");
-                    return;
+                    // record 0071 item 6 (Part B): the reader's own statement is exactly an `unfold` of a LIST instance over a pointer variable (an unmarked local or a parameter's copy: the argument rules
+                    // of a written one, `instance_argument`, apply to it too); an inserted `fold` is never built (a fold on demand is lowering's, item 8), and neither is an inserted `unfold` of anything else
+                    if (s.kind == Stmt::Kind::Fold)
+                    {
+                        err(s.loc,
+                            "an inserted `fold` (record 0071 item 6: only the `unfold` is inserted; the fold on demand is lowering's, item 8)");
+                        return;
+                    }
+                    if (s.expr->callee == nullptr || !is_list_predicate(*s.expr->callee) || s.expr->a == nullptr ||
+                        s.expr->a->kind != Expr::Kind::Local || s.expr->a->var == nullptr || !s.expr->a->type.is_ptr())
+                    {
+                        err(s.loc,
+                            "an inserted `unfold` that is not of a list instance over a pointer variable (record 0071 item 6)");
+                        return;
+                    }
                 }
                 instance_ok_.insert(s.expr);
                 if (s.kind == Stmt::Kind::Fold)

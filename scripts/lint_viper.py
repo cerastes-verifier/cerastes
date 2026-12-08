@@ -248,8 +248,9 @@ node (a user's is `P_<name>__<id>`, which no `PL_` name equals); every G rule ab
 contract's unit over a loaded leaf is a SEGMENT of the one clause that the encoder writes for the block site of the formal or result `F`: the site's conjuncts from `F != null` on (`_is_block_site_of`),
 then `acc(PL(loc(member(F, k), 0).v_ptr_struct_T), write)` and its guarded liveness permission, with the user's own conjuncts around the segments (they hold no permission; a clause may hold several
 segments; `T` the predicate's own link; the member `k` of the owning leaf is NOT checkable from the Viper text: a listed limit); the fold on demand `if (perm(PL(a)) < write) { rows; [if (...) { fold
-acc(PL(null), write) }]; the nested held row; fold acc(PL(a), write) }` with the fold of the null instance below the node (question 563) in one spelling (`lint_list_blocks`; the guarded inserted `unfold`
-of item 6 is Commit 2); the value rule `if (!((x != null) ==> ((offset_of(x) == 0 && tok == write) || perm(PL(x)) >= write))) { assert false }`; the held row `assert perm(PL(F->m)) >= write`; the leak row
+acc(PL(null), write) }]; the nested held row; fold acc(PL(a), write) }` with the fold of the null instance below the node (question 563) in one spelling (`lint_list_blocks`); the guarded inserted `unfold` of item 6, `if (((v != null) && (perm(<v's owning cell>) == none)) && (perm(PL(v)) >= write)) { unfold acc(PL(v), write) }` in one spelling, no row; the
+written list `unfold` (item 9) right after its row `assert perm(PL(v)) >= write`, and the written list `fold` (items 8 and 9) ending a run of rows that holds the null instance's fold (three lines, one spelling) right before
+the nested instance's held row, once, and no other row that names a predicate (`lint_list_blocks`); the value rule `if (!((x != null) ==> ((offset_of(x) == 0 && tok == write) || perm(PL(x)) >= write))) { assert false }`; the held row `assert perm(PL(F->m)) >= write`; the leak row
 `forperm x [PL(x)] :: x == null`, or `(x == null) || (x == e0)`, `((x == null) || (x == e0)) || (x == e1)`, ... (the terms fold to the left: `list_exemption_terms`; a user's row never exempts null) and no
 `<= write` row (`exemption_tail`), whose `E` may name a leaf snapshot `exm_L<n>__<m> := (perm(<leaf>) > none) ? <leaf> : null` (`list_snapshots`, `lint_list_snapshots`).  Not here until Commit 3:
 `decreases PL(x)` on a `while`, the folds at a loop's entry and back edge, a predicate loop beside `requires` sites.  The separation, pair, non-null and liveness rows at a call are no lint rule (Silicon's own
@@ -5460,6 +5461,7 @@ def _is_block_site_of(leaves: list[str] | None, root: str, leaf: str) -> bool:
 
 LIST_WORD_RE = re.compile(r"(?<![\w$'])PL_[A-Za-z0-9_]*__[0-9]+(?![\w$'])", re.A)
 _LIST_IF_FOLD_RE = re.compile(rf"^\s*if \(perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT}|{_LINK1})\)\) < write\) \{{\s*$", re.A)
+_LIST_IF_RE = re.compile(r"^\s*if \((?P<cond>.+)\) \{\s*$")
 
 
 def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape], names: Callable[[Decl], tuple[set[str], set[str]]],
@@ -5470,7 +5472,8 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
         `assert (a != null) ==> (perm(PL(loc(member(a, k), 0).v_ptr_struct_T)) >= write)`, once, over the list predicate's own link), then `fold acc(PL(a), write)` of the SAME `a`, then `}`; `PL` a declared
         list predicate and `a` an identifier of the method or a depth-1 link of one whose field type is the predicate's own link.  Question 563: before the nested held row, once, the three lines
         `if (((a != null) && (perm(<a's link>) > none)) && (<a's link> == null)) {`, `fold acc(PL(null), write)`, `}` (the link of `a` is the predicate's own nested link)
-      * (the guarded inserted `unfold` of item 6 is Part B, Commit 2: its draft rule is parked in build/m4.5f4/s1/lint-owner/; until then the `if` is refused by the predicate-name net.)
+      * the guarded inserted `unfold` (item 6): `if (v != null && perm(<the value cell of v's owning member>) == none && perm(PL(v)) >= write) {`, then `unfold acc(PL(v), write)` of the same `v`, then `}`;
+        no row; the cell is the predicate's own link `loc(member(v, k), 0).v_<T>` and `v` an identifier of the method.
       * the value rule of a store to a list leaf: `if (!((x != null) ==> (((offset_of(x) == 0) && (perm(loc(block_of(x), (-1)).tok) == write)) || (perm(PL(x)) >= write)))) {`, `assert false`, `}`."""
     done: set[int] = set()
 
@@ -5556,6 +5559,64 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                            "over a list predicate and a variable of the method, and the next line is the store `<cell>.v_ptr_struct_T := x` of that variable to a link of the predicate's own type (record 0071 item 7)")
                 done.add(n)
                 continue
+            im = _LIST_IF_RE.match(code)
+            if im is not None:
+                leaves = and_chain(im.group("cond"))
+                fm2 = PRED_PERM_ROW_RE.match("assert " + leaves[-1]) if leaves is not None and len(leaves) == 3 else None
+                ok = False
+                if fm2 is not None and fm2.group("a") != "null":
+                    pred, v = fm2.group("pred"), fm2.group("a")
+                    sh = shapes.get(pred)
+                    if sh is not None and is_list_pred(pred) and sh.nested is not None and re.fullmatch(_IDENT, v) and v in formals_locals:
+                        # the emitter's one spelling (Part B's inserted_unfold; the S58 (d) fixture's): the conjuncts group to the left, each leaf in its own parentheses but the first
+                        want = f"if ((({v} != null) && (perm(loc(member({v}, {sh.nested[1]}), 0).v_{sh.nested[2]}) == none)) && (perm({pred}({v})) >= write)) {{"
+                        nxt = [src.code[n].strip() if n < len(src.code) else "", src.code[n + 1].strip() if n + 1 < len(src.code) else ""]
+                        if code.strip() == want and nxt == [f"unfold acc({pred}({v}), write)", "}"]:
+                            ok = True
+                            done.update([n, n + 1])
+                if not ok:
+                    add(n, "an `if` that names a list predicate is the guarded inserted `unfold` `if (v != null && perm(<the value cell of v's owning member>) == none && perm(PL(v)) >= write) {`, then "
+                           "`unfold acc(PL(v), write)` of the same `v` and `}`, or a fold on demand (record 0071 items 6 and 8)")
+                done.add(n)
+                continue
+            wm = PRED_FOLD_RE.match(code)
+            if wm is not None and wm.group("a") != "null" and n not in done:
+                pred, v = wm.group("pred"), wm.group("a")
+                sh = shapes.get(pred)
+                if sh is None or not is_list_pred(pred) or sh.nested is None or v not in formals_locals:
+                    continue  # `lint_predicates`' own checks of a `fold`/`unfold` line (a declared predicate of a variable of the method) refuse it
+                if wm.group("kw") == "unfold":
+                    # item 9: a written `unfold` of the list `v` owns stands right after its row `assert perm(PL(v)) >= write` (record 0070 item 6: the row of an unfold), nothing else of it
+                    if n >= 2 and norm_viper(src.code[n - 2]) == norm_viper(f"assert perm({pred}({v})) >= write"):
+                        done.add(n)
+                    else:
+                        add(n, f"a written `unfold` of a list instance stands right after its row `assert perm({pred}({v})) >= write` (record 0071 item 9, record 0070 item 6)")
+                        done.add(n)
+                    continue
+                # item 9 with item 8: a written `fold` of the list `v` owns: the rows (`assert` lines), the fold of the null instance below the node (three lines, one spelling), the nested instance's held row, once,
+                # right after it, the rows that follow it (`assert` lines naming no predicate), then the `fold`; the rows' presence is `viper_mutate.py`'s
+                _q, k_, t_ = sh.nested
+                lk = f"loc(member({v}, {k_}), 0).v_{t_}"
+                null_if = f"if ((({v} != null) && (perm({lk}) > none)) && ({lk} == null)) {{"
+                null_fold = f"fold acc({pred}(null), write)"
+                held_row = norm_viper(f"assert ({v} != null) ==> (perm({pred}({lk})) >= write)")
+                k = n - 1
+                while k >= 1 and src.code[k - 1].lstrip().startswith("assert "):
+                    k -= 1
+                run = list(range(k + 1, n))  # the `assert` lines right before the fold
+                held = [r for r in run if norm_viper(src.code[r - 1].strip()) == held_row]
+                named = [r for r in run if PRED_WORD_RE.search(src.code[r - 1])]
+                done.add(n)
+                if len(held) != 1 or len(named) != 1 or held[0] != named[0]:
+                    add(n, f"a written `fold` of a list instance has one row that names a predicate in the run of rows right before it: the nested instance's held row "
+                           f"`assert ({_clip_text(v)} != null) ==> (perm({pred}(<its own link>)) >= write)` (record 0071 items 8 and 9, record 0070 item 6)")
+                    continue
+                h = held[0]
+                if (h < 4 or src.code[h - 2].strip() != "}" or src.code[h - 3].strip() != null_fold or src.code[h - 4].strip() != null_if):
+                    add(n, f"the fold of the null instance stands right before the nested held row of a written `fold` of a list instance, three lines: `{null_if}`, `{null_fold}`, `}}` "
+                           "(record 0071 item 8, question 563)")
+                    continue
+                done.update([h - 3, h - 2, h - 1, h])
     return done
 
 
@@ -5857,8 +5918,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
         if fm is not None:
             classified.add(lineno)
             if is_list_pred(fm.group("pred")) and lineno not in block_lines:
-                add(lineno, f"`{fm.group('kw')}` of a list predicate stands only as the last line of a fold on demand, or as the fold of its null instance inside one (record 0071 item 8): the spellings of a written "
-                            "or an inserted `fold` and `unfold` (items 6 and 9) are Commit 2's")
+                add(lineno, f"`{fm.group('kw')}` of a list predicate stands only as the last line of a fold on demand, or as the fold of its null instance inside one (record 0071 item 8), or as the `unfold` of the guarded "
+                            "inserted `unfold` block (item 6), or a written `fold` or `unfold` of a list instance (item 9)")
             if d is not None and d.kind == "method" and fm.group("a") == "null" and fm.group("kw") == "unfold":
                 add(lineno, "`unfold` of a null constant is not built (record 0070: M8); only a `fold` takes `null`")
             elif d is not None and d.kind == "method" and (fm.group("pred") not in declared or (fm.group("a") not in names(d)[1] and not (fm.group("a") == "null" and fm.group("kw") == "fold"))):

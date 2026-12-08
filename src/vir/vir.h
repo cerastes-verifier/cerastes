@@ -776,8 +776,8 @@ struct Stmt
     std::string folded;       // Case (not default): the front end's value of the label, a decimal Int literal of the
     // scrutinee's type; the dispatch compares with it and a prologue guard proves `expr` equals
     // it (decision 0017 item 5).  Empty for `default`.
-    // Fold, Unfold: cerastes inserted the statement (record 0071 item 6: the `unfold` before a statement that dereferences a list node), the user did not write it.  Lowered in step A3 (a
-    // guarded `unfold` with no row); until then every consumer refuses it loudly (step A1).
+    // Fold, Unfold: cerastes inserted the statement (record 0071 item 6: the `unfold` before a statement that dereferences a list node), the user did not write it.  Only an `unfold` of a list instance
+    // over a pointer variable is admitted (check_program); it is lowered as a guarded `unfold` with no row (item 6), and every rule keyed on a `fold` or an `unfold` statement sees it as a written one.
     bool inserted {false};
 };
 

@@ -9378,7 +9378,7 @@ private:
                     const std::function<void(const char*, E, const std::string&)>& add, const std::string& who_needs,
                     bool at_return, Allocator want = Allocator::Platform, const std::string& routine = std::string(),
                     const ArrRowSink* adda = nullptr, bool loop_site = false, bool skip_live = false,
-                    bool skip_null = false)
+                    bool skip_null = false, const std::string& value_stem = std::string())
     {
         const Type& t {*pt.pointee};
         // Record 0065 item 17: for an array-allocated type, S2 (`free`: the range rows below, in place of `len == 1` and the cell rows, trap T1) and S3 (a call of an uncounted `owns_block`
@@ -9531,7 +9531,8 @@ private:
                 add("uninitialized", cell_flag(c.recv, c.type),
                     at_return ? "returns " + part +
                                     " without a value, but its contract promises the whole allocation with its contents"
-                              : who_needs + " " + part + " to have a value; it may not have one here");
+                    : value_stem.empty() ? who_needs + " " + part + " to have a value; it may not have one here"
+                                         : value_stem + ", while " + part + " has no value");
             }
             if (const E r = leaf_range(c))
             {
@@ -9583,9 +9584,10 @@ private:
                                            });
                     },
                     false,
-                    at_return ? "returns " + part +
-                                    " without a value, but its contract promises the whole allocation with its contents"
-                              : who_needs + " " + part + " to have a value; it may not have one here");
+                    at_return            ? "returns " + part +
+                                               " without a value, but its contract promises the whole allocation with its contents"
+                    : value_stem.empty() ? who_needs + " " + part + " to have a value; it may not have one here"
+                                         : value_stem + ", while " + part + " has no value");
             }
             if (!et.is_bool())
             {
@@ -9959,6 +9961,28 @@ private:
         return false;
     }
 
+    // Record 0071 item 8 (question 563), the step of a fold of a list node `a` (the fold on demand's and a written `fold`'s: "it is the same fold"): the fold of the null instance, in the one case the
+    // nested row would otherwise fail for a reason that is no fault of the user's: `if (a != null && perm(<a's owning cell>) > none && <a's owning value> == null) { fold acc(P(null), write) }`, no row.  It
+    // has no `perm(P(null)) < write` conjunct (audit A, the `both(s, n)` diagnosis): with one, a null unit made earlier at the same call (the fold of an empty list `s->head`) made this fold skip its
+    // own, and the fold of the node then consumed the first one, so the held row of the empty list failed, by the order of the sites.  Each fold makes its own null unit; Viper allows more than
+    // `write` of `P(null)`, which holds nothing.  `link` and `link_perm` are `link_cell`'s for `a`; `arg` is the pointer's spelling
+    std::vector<low::LStmt> null_instance_fold(const Function& pred, const E& a, const E& link, const E& link_perm,
+                                               const SrcLoc& at, const std::string& arg)
+    {
+        const E guard {low::bin(low::BinOp::Ne, a, low::null_())};
+        const E g {low::and_(low::and_(guard, low::bin(low::BinOp::Gt, link_perm, low::no_perm())),
+                             low::bin(low::BinOp::Eq, link, low::null_()))};
+        low::LStmt nf;
+        nf.kind = low::LStmt::Kind::Fold;
+        nf.expr = low::pred_acc(method_name(pred), low::null_(), low::write_perm());
+        nf.check.viper_id = "fold.failed";
+        nf.check.meta = meta(
+            "internal", at, "internal check: Viper's own fold of the empty list that ends the list `" + arg + "` owns");
+        std::vector<low::LStmt> one;
+        one.push_back(std::move(nf));
+        return guarded_stmts(g, std::move(one));
+    }
+
     // Record 0071 item 8 (step A3): the FOLD ON DEMAND of a list instance at a hand-over (a call, a return): `if (perm(P(a)) < write) { <the rows of 0070 item 6's fold>; fold acc(P(a), write) }`.  The
     // rows speak of the hand-over; the nested row is a plain held row (one node deep).  Question 563: when `a`'s owning member is held and holds NULL, the fold of the null instance comes first
     // (`fold acc(P(null), write)`, which has no row and holds nothing), so that a node whose `next` was stored NULL can be handed over.  `who` completes "... without owning the whole allocation".
@@ -9973,8 +9997,10 @@ private:
         {
             emit_assert(rows, low::implies(guard, std::move(cond)), meta(category, at, message));
         };
+        // the row of a value that was never written speaks of the hand-over (record 0071 item 8, audit A-2 N3): "calls `stack_push`, which needs the list `s->head` owns, while `s->head->value` has no value"
         block_rows(a, predicate_block_pointer(pred), i.arg, BlockMode::Plain, false, row, who_needs, at_return,
-                   Allocator::Platform, std::string(), nullptr, false, true, true);
+                   Allocator::Platform, std::string(), nullptr, false, true, true,
+                   at_return ? std::string() : who + ", which needs " + i.text);
         E link;
         E link_perm;
         if (!link_cell(pred, a, link, link_perm))
@@ -9985,21 +10011,7 @@ private:
         const std::string link_text {i.arg + "->" + pred.pbody.nested.member_name};
         const std::string nested {"the list `" + link_text + "` owns"};
         {
-            // question 563: the fold of the null instance, in the one case the nested row would otherwise fail for a reason that is no fault of the user's.  It has no `perm(P(null)) < write` conjunct
-            // (audit A, the `both(s, n)` diagnosis): with one, a null unit made earlier at the same call (the fold of an empty list `s->head`) made this fold skip its own, and the fold of the node then
-            // consumed the first one, so the held row of the empty list failed, by the order of the sites.  Each fold makes its own null unit; Viper allows more than `write` of `P(null)`, which holds nothing
-            const E g {low::and_(low::and_(guard, low::bin(low::BinOp::Gt, link_perm, low::no_perm())),
-                                 low::bin(low::BinOp::Eq, link, low::null_()))};
-            low::LStmt nf;
-            nf.kind = low::LStmt::Kind::Fold;
-            nf.expr = low::pred_acc(method_name(pred), low::null_(), low::write_perm());
-            nf.check.viper_id = "fold.failed";
-            nf.check.meta =
-                meta("internal", at,
-                     "internal check: Viper's own fold of the empty list that ends the list `" + i.arg + "` owns");
-            std::vector<low::LStmt> one;
-            one.push_back(std::move(nf));
-            std::vector<low::LStmt> guarded {guarded_stmts(g, std::move(one))};
+            std::vector<low::LStmt> guarded {null_instance_fold(pred, a, link, link_perm, at, i.arg)};
             rows.insert(rows.end(), std::make_move_iterator(guarded.begin()), std::make_move_iterator(guarded.end()));
         }
         row("permission", low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(pred), link), low::write_perm()),
@@ -10366,16 +10378,54 @@ private:
         }
     }
 
+    // Record 0071 item 6 (Part B): the INSERTED `unfold` of a list instance over the pointer variable `v`, before a statement that dereferences `v`: `if (v != null && perm(<the value cell of v's owning
+    // member>) == none && perm(P(v)) >= write) { unfold acc(P(v), write) }`, with NO row (S58 (d): the cell-tested guard; the owning member's cell is held exactly when the node is open, in either
+    // position of the member).  The guard decides only whether the exchange happens; every row of the statement and of the hand-overs stands unchanged, so a missing instance, an open node or
+    // a null `v` is reported by the row that needs it, in the user's terms.  `unfold.failed` stays `internal`.  `v` is read as the variable, not as a read of the program: a read would owe the
+    // `uninitialized` row of its own, which the dereference gives (and gives once)
+    void inserted_unfold(const Stmt& s, std::vector<low::LStmt>& out)
+    {
+        const Expr* inst {s.expr};
+        if (s.kind != Stmt::Kind::Unfold || inst == nullptr || inst->callee == nullptr ||
+            !is_list_predicate(*inst->callee) || inst->a == nullptr || inst->a->kind != Expr::Kind::Local ||
+            inst->a->var == nullptr)
+        {
+            internal_error(
+                s.loc,
+                "an inserted statement that is not an `unfold` of a list instance over a pointer variable reached lowering (record 0071 item 6)");
+            return;
+        }
+        const Function& pred {*inst->callee};
+        const E a {low::var(var_name(*inst->a->var))};
+        E link;
+        E link_perm;
+        if (!link_cell(pred, a, link, link_perm))
+        {
+            internal_error(s.loc, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
+            return;
+        }
+        const E g {low::and_(
+            low::and_(low::bin(low::BinOp::Ne, a, low::null_()), low::bin(low::BinOp::Eq, link_perm, low::no_perm())),
+            low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(pred), a), low::write_perm()))};
+        low::LStmt u;
+        u.kind = low::LStmt::Kind::Unfold;
+        u.expr = low::pred_acc(method_name(pred), a, low::write_perm());
+        u.check.viper_id = "unfold.failed";
+        u.check.meta =
+            meta("internal", s.loc, "internal check: Viper's own unfold of the list `" + inst->a->var->name + "` owns");
+        std::vector<low::LStmt> one;
+        one.push_back(std::move(u));
+        std::vector<low::LStmt> guarded {guarded_stmts(g, std::move(one))};
+        out.insert(out.end(), std::make_move_iterator(guarded.begin()), std::make_move_iterator(guarded.end()));
+    }
+
     // `unfold P(a)` / `fold P(a)` (item 6).  The unfold row: the instance is held; the fold rows: every row a call gives for a callee whose `requires` is `owns_block(a)`, in
     // their categories, without the liveness row (a `fold` takes none of it), so that Viper's own `fold.failed` is never the only check.
     void fold_stmt(const Stmt& s, std::vector<low::LStmt>& out)
     {
         if (s.inserted)
         {
-            // record 0071 item 6 (step A1): cerastes's own `unfold` has no row and a guard (S58 (d)); a written one's rows would be false claims about it
-            internal_error(s.loc,
-                           std::string(s.kind == Stmt::Kind::Fold ? "an inserted `fold`" : "an inserted `unfold`") +
-                               " reached lowering before Part B builds its guarded form (record 0071 item 6)");
+            inserted_unfold(s, out);
             return;
         }
         const Expr& inst {*s.expr};
@@ -10402,10 +10452,13 @@ private:
             arg_text = x != nullptr && x->kind == Expr::Kind::Null ? "NULL" : std::string();
         }
         const std::string text {instance_text(inst, arg_text)};
+        // record 0071 item 9: a list's text is a phrase with its quoted spelling inside ("the list `v` owns"), so it stands unquoted; a user's instance `nodes(p)` is in backticks
+        const bool list {is_list_predicate(pred)};
+        const std::string qtext {list ? text : "`" + text + "`"};
         if (!fold)
         {
             emit_assert(out, low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(pred), a.e), low::write_perm()),
-                        meta("permission", s.loc, "unfolds `" + text + "`, which this function does not hold"));
+                        meta("permission", s.loc, "unfolds " + qtext + ", which this function does not hold"));
         }
         else
         {
@@ -10424,7 +10477,7 @@ private:
                 {
                     row(category, std::move(cond), message);
                 },
-                "folds `" + text + "`, which needs", false, Allocator::Platform, std::string(), nullptr, false, true,
+                "folds " + qtext + ", which needs", false, Allocator::Platform, std::string(), nullptr, false, true,
                 nullable);
             if (pred.pbody.has_nested())
             {
@@ -10433,24 +10486,42 @@ private:
                 const std::string link {(arg_text.empty() ? std::string("a pointer") : arg_text) + "->" +
                                         pred.pbody.nested.member_name};
                 const std::string nested {q.c_name + "(" + link + ")"};
+                const std::string qnested {is_list_predicate(q) ? "the list `" + link + "` owns" : "`" + nested + "`"};
+                if (list)
+                {
+                    // record 0071 items 8 and 9: a written `fold` of a list takes item 8's step for the null instance below the node ("it is the same fold"), after the block's rows and before the nested
+                    // held row; no row of its own
+                    E link_value;
+                    E link_perm;
+                    if (!link_cell(pred, a.e, link_value, link_perm))
+                    {
+                        internal_error(s.loc,
+                                       "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
+                        return;
+                    }
+                    std::vector<low::LStmt> guarded {
+                        null_instance_fold(pred, a.e, link_value, link_perm, s.loc, arg_text)};
+                    out.insert(out.end(), std::make_move_iterator(guarded.begin()),
+                               std::make_move_iterator(guarded.end()));
+                }
                 row("permission", low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(q), leaf), low::write_perm()),
-                    "folds `" + text + "` without holding `" + nested + "`");
+                    "folds " + qtext + " without holding " + qnested);
                 const E nn {low::bin(low::BinOp::Ne, leaf, low::null_())};
                 if (!q.pbody.nullable)
                 {
                     row("permission", nn,
-                        "folds `" + text + "` while `" + link + "` may be null, which `" + nested + "` does not allow");
+                        "folds " + qtext + " while `" + link + "` may be null, which " + qnested + " does not allow");
                 }
                 const E whole {low::bin(low::BinOp::Eq, live_perm(leaf), low::write_perm())};
                 row("permission", q.pbody.nullable ? low::implies(nn, whole) : whole,
-                    "folds `" + text + "`, which needs `" + nested +
-                        "`, but this function does not hold the whole liveness cell of its allocation");
+                    "folds " + qtext + ", which needs " + qnested +
+                        ", but this function does not hold the whole liveness cell of its allocation");
                 // record 0070 items 6 and 14: one row per value clause, category `fold`, after the nested instance's rows (S57 finding 1: the clause applies a getter, which Viper allows only over
                 // a held instance); the note names the clause in the predicate
                 for (const PredicateBody::ValueClause& c : pred.pbody.clauses)
                 {
                     low::Meta m {
-                        meta("fold", s.loc, "folds `" + text + "` while `" + clause_text(c, link) + "` may not hold")};
+                        meta("fold", s.loc, "folds " + qtext + " while `" + clause_text(c, link) + "` may not hold")};
                     if (c.loc.known())
                     {
                         m.has_note = true;
@@ -10466,9 +10537,8 @@ private:
         l.kind = fold ? low::LStmt::Kind::Fold : low::LStmt::Kind::Unfold;
         l.expr = low::pred_acc(method_name(pred), a.e, low::write_perm());
         l.check.viper_id = fold ? "fold.failed" : "unfold.failed";
-        l.check.meta =
-            meta("internal", s.loc,
-                 std::string("internal check: Viper's own ") + (fold ? "fold" : "unfold") + " of `" + text + "`");
+        l.check.meta = meta("internal", s.loc,
+                            std::string("internal check: Viper's own ") + (fold ? "fold" : "unfold") + " of " + qtext);
         out.push_back(std::move(l));
     }
 
@@ -25206,10 +25276,10 @@ private:
         }
         if (stmt_holds_inserted_fold(s.body) || stmt_holds_inserted_fold(s.step))
         {
-            // record 0071 item 6 (step A1): a loop that holds an inserted `unfold` is a predicate loop whose rows are built in step A3 and Part B
+            // record 0071 item 6: a loop that holds an inserted `unfold` is a predicate loop (`stmt_holds_fold`), whose rows are built in Part C; `check_program` refuses it first, naming Part C ("Inside the row")
             internal_error(
                 s.loc,
-                "a loop that holds an inserted `unfold` reached lowering before Part B and Part C build its rows (record 0071 items 6 and 8)");
+                "a loop that holds an inserted `unfold` reached lowering before Part C builds its rows (record 0071 items 6, 8, 10 and 11)");
             cur_loop_ = saved_loop;
             return;
         }
@@ -31405,7 +31475,7 @@ private:
                         // record 0071 (trap 3, step A1): the line is keyed by the parameter's index; an instance of a getter over anything else (a list's: M8) has no line
                         internal_error(
                             part->loc,
-                            "a getter's instance over something that is no parameter has no line: M8 for a list (record 0071 item 3), a loaded pointer's rule is Part B's");
+                            "a getter's instance over something that is no parameter has no line: check_program refuses one over a loaded pointer, and a getter or `pure` function over a list is M8 (record 0071 item 3)");
                         continue;
                     }
                     // record 0069 item 8: the permission to the instance, `wildcard` (the function only reads under it)

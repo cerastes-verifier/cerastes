@@ -1094,6 +1094,32 @@ bool dependent(an_expr_node_ptr e)
     return e->kind == enk_constant && e->variant.constant.ptr && e->variant.constant.ptr->kind == ck_template_param;
 }
 
+const std::string& real_cerastes_header();
+
+// Record 0071 item 9 (F4): the one callee besides a predicate that `cerastes::fold` and `cerastes::unfold` admit, `cerastes_owns_block` of <cerastes.h> (the C spelling, both languages) with
+// exactly one argument: `CERASTES_FOLD(cerastes_owns_block(v))` is the fold of the list instance over `v` when the reader finds `v` a pointer variable to a list node (any other argument:
+// `unsupported_annotation` there, M8).  Positive identification: the name, the one argument, and the declaration in the real <cerastes.h> of this checkout (a function the program declares
+// with that name is a callee that is not a predicate).
+bool is_list_fold_callee(a_routine_ptr callee, an_expr_node_ptr call)
+{
+    if (rname(callee) != "cerastes_owns_block")
+    {
+        return false;
+    }
+    a_routine_ptr root {root_routine(callee)};
+    const std::string& header {real_cerastes_header()};
+    if (header.empty() || physical_path((root != nullptr ? root : callee)->source_corresp.decl_position) != header)
+    {
+        return false;
+    }
+    size_t operands {0U};
+    for (an_expr_node_ptr o {call->variant.operation.operands}; o != nullptr; o = o->next)
+    {
+        ++operands;
+    }
+    return operands == 2U; // the callee and its one argument
+}
+
 void check_fold(an_attribute_ptr a, an_expr_node_ptr root, const std::string& context)
 {
     const std::string what {a->name ? a->name : "fold"};
@@ -1124,7 +1150,7 @@ void check_fold(an_attribute_ptr a, an_expr_node_ptr root, const std::string& co
         report(Diag::fold_argument_not_call, e->position, {what}, context);
         return;
     }
-    if (!marked(callee, Annot::predicate))
+    if (!marked(callee, Annot::predicate) && !is_list_fold_callee(callee, e))
     {
         report(Diag::fold_callee_not_predicate, e->position, {rname(callee), what}, context);
     }
