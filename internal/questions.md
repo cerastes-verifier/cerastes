@@ -1825,7 +1825,8 @@ the draft, and after the commit) **and after one cold read by a fresh agent**
 
 ## The advisor meeting (2026-12-08): the owner's answers to the meeting list (items 1 and 7 to 11)
 
-**How it was asked.** Before meeting the owner's academic advisor, the owner asked which questions to bring for the
+**How it was asked.** Before meeting their advisor (taken to be the owner's academic advisor, which the owner did not
+confirm; elsewhere in this log "the advisor" is the Fable reviewer), the owner asked which questions to bring for the
 week's sessions; a list of eleven items was drawn up in the conversation (not committed), keyed by the session that
 needs each answer. Items 2 to 6 (whether users get the new predicate shapes, a tree's insert and its claims, a
 function's measure over an instance, the consumers, the handoff's Q-1 to Q-4) were settled the same day at the
@@ -1845,8 +1846,9 @@ the meeting list's, not this log's question numbers.
   0073 filed (M4.5f4's design of the folds, generalized to every node). The survey is an input wherever the folds'
   placement is next decided: M4.5f3's planning at the latest (wands need their `package` and `apply` placed too, the
   first paper's subject); whether the running M4.5f5 takes it earlier is the owner's call. *Done the same day*
-  at the owner's word ("Yes, run the survey now"): `internal/notes/references.md` §8; nothing found calls for a
-  change to record 0073.
+  at the owner's word ("Yes, run the survey now"): `internal/notes/references.md` §8. Checked against record 0073
+  items 8 and 9 (branch `m4.5f5` at `678cfbe8`), nothing found calls for a change; one option was put to the owner
+  (a deeper fold on demand after Klose & Müller's recursive fold rule).
 - **Item 7. Segments or magic wands.** As asked: a traversal that keeps its list (insert at the end) needs either
   VeriFast's `lseg(first, last)` with inductive lemmas (the plan; the port `push_all.c` uses `lseg`) or Viper's magic
   wands, which no record or note had discussed. **The owner:** "Use the magic wands from Viper

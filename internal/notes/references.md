@@ -186,34 +186,41 @@ behaves comes from its paper and its source. [read] and [inferred] are as above.
 **The references.**
 - N. Klose and P. Müller, "Abductive Inference of Separation Logic Specifications with Isorecursive User-Defined
   Predicates and Magic Wands", OOPSLA 2026 (PACMPL 10, Art. 356), DOI 10.1145/3839488. Authors' copy:
-  https://pm.inf.ethz.ch/publications/KloseMueller26.pdf. Artifact: Zenodo 10.5281/zenodo.21293386, MPL-2.0, a fork
-  of Viper 2026.2 (JDK 11, Z3 4.8.7).
+  https://pm.inf.ethz.ch/publications/KloseMueller26.pdf. Artifact: Zenodo 10.5281/zenodo.21293386, deposited
+  under CC BY 4.0; the tree inside it is MPL-2.0 (Viper's own licence, with Apache-2.0 and EPL-2.0 exceptions in
+  ViperServer). It is a fork of Viper 2026.2 (JDK 11, Z3 4.8.7).
 - J. Lee, N. Klose, S. Lee, P. Müller and H. Oh, "Fusion: A Fold and Unfold Annotation Synthesis Tool for
   Viper-Based Verification", SPLASH 2026 Companion, DOI 10.1145/3837729.3840481. Artifact: Zenodo
-  10.5281/zenodo.20955382 v1.0.1. Its Gobra is MPL-2.0; Fusion's own code carries no licence.
+  10.5281/zenodo.20955382 v1.0.1, deposited under CC BY 4.0. Inside it, Gobra and its Viper tools are MPL-2.0;
+  Fusion's own code has no licence header and no LICENSE file.
 - The Viper tutorial: https://viper.ethz.ch/tutorial/magic-wands.html and `magic-wands-package.html`.
 
 **Who places `fold`, `unfold` and the wand operations.**
 
 | Tool | Who places them | Same Viper every run? | Cost at verify time | What it fails on |
 |---|---|---|---|---|
-| VeriFast (not Viper) | Rules, consulted only when a consume finds no chunk: transitive auto-open and auto-close of *precise* predicates along paths fixed by their inputs; the empty (null) case closes itself; `lemma_auto` rules. No search, no options | yes [inferred] | a lookup per missing chunk | Non-precise predicates. A child that the body binds as an output, so a list goes one node deep, as cerastes's does. Segments go through written lemmas. No wands |
+| VeriFast (not Viper) | Rules, consulted only when a consume finds no chunk: transitive auto-open and auto-close of *precise* predicates along paths fixed by their inputs; the empty (null) case closes itself; `lemma_auto` rules. No search, no options | yes [inferred] | a lookup per missing chunk | Non-precise predicates. A child that the body binds as an output, so a list goes one node deep, as cerastes's does (inferred from how its rule table removes duplicate edges; not tested). Segments go through written lemmas. No wands |
 | Prusti | An analysis over Rust ownership types (the Place Capability Graph) emits them. Wands for borrows and pledges | yes [inferred] | a compile-time analysis | Loans across a loop boundary are "Not supported yet". No loop that walks a list and keeps it was found |
 | Gobra, Nagini, VerCors | The user writes them. Nagini folds lock invariants itself. Gobra and VerCors have wands the user writes; Nagini has none | — | — | — |
 | Klose & Müller | Abduction inside Silicon's symbolic execution: a fixed, ordered rule set (unfold; fold, recursive, with a null case; apply; package, whose script is itself abduced). It is driven by failures; loop invariants come from a fixpoint of abstraction rules; the result is re-verified with inference off | by rule order, but it reads Silicon's heap in iteration order [inferred] | 0.5 to 2.7 s per method on its benchmarks (paper Fig. 9) | Single-argument predicates only (no `lseg`); no fractions, quantified permissions or `goto`; no measures or functional facts (paper App. A's `remove` needs two written facts). Infers 84% of the annotations overall |
-| Fusion | A search with the verifier in the loop: a graph of the predicates, breadth-first paths to depth 3, each candidate checked by a full Gobra run, only at the first missing-access error | no: it depends on the prover and on timeouts | 1 to 20 verifier runs per site, about 50 s each (17.6 h for its benchmark) | 57 of 149 functions; no wands, `unfolding` or invariants; Gobra source only as shipped |
+| Fusion | A search with the verifier in the loop: a graph of the predicates, breadth-first paths to depth 3, each candidate checked by a full Gobra run, only at the first missing-access error | no: it depends on the prover and on timeouts | 1 to 20 verifier runs per site, about 50 s each (17.6 h for its benchmark) | The paper reports 93 of 149 functions solved; the shipped logs show 92 (91 within 20 minutes), the README 91; 57 failed in the logs. No wands, `unfolding` or invariants; Gobra source only as shipped |
 | cerastes (records 0071, 0073) | Fixed encoder rules keyed on owning fields: an inserted guarded `unfold` before a dereference; a fold on demand one node deep at a hand-over; a written `CERASTES_FOLD` deeper | yes (golden tests compare it byte for byte) | none | deeper than one node without a written fold |
 
 **What it means for cerastes** [inferred from the reports]
 1. **Folds** (item 1; the running M4.5f5).
-   - No tool surveyed places folds by a search inside verification. The automatic ones (Prusti, VeriFast) use rules
-     or an analysis keyed on types, as cerastes does, and VeriFast stops at one node of a list, as cerastes does.
+   - No front end surveyed (VeriFast, Prusti, Gobra, Nagini, VerCors) places folds by a search; only the two research
+     tools do, Fusion around the verifier and Klose & Müller inside it. The automatic front ends (Prusti, VeriFast)
+     use rules or an analysis keyed on types, as cerastes does, and VeriFast appears to stop at one node of a list,
+     as cerastes does (not tested).
    - Fusion's search cannot stand under byte-for-byte golden tests and costs up to 20 verifier runs per site: at
      most an offline helper.
    - Klose & Müller's fold rule (goal-driven, recursive, with a null case) is the model for a deeper fold on demand.
      As a rule, cerastes could make it exact, since it knows the null guard and the predicate graph (Fusion's graph
      drops both).
-   - **Nothing found calls for a change to record 0073 now.**
+   - **Checked against record 0073** (items 8 and 9, as committed on the branch `m4.5f5` at `678cfbe8`): folds on
+     demand stay one node deep by rule, written forms go deeper, and an `unfold` is inserted for any node variable.
+     Nothing found calls for a change. The survey offers one option, for the owner to place: a deeper fold on demand
+     modelled on Klose & Müller's recursive fold rule, in M4.5f5 or a later row.
 2. **Loops that walk a structure and keep it** (item 7).
    - The tutorial does make the comparison: prefixes "tend to lead to auxiliary predicate definitions (e.g. an lseg
      predicate for list segments), which in turn necessitate additional lemmas or ghost methods", and wands are "a
@@ -232,9 +239,18 @@ behaves comes from its paper and its source. [read] and [inferred] are as above.
        magic wands", Silicon#757, fixed before the pin).
      - Silicon has turned off parallel branches inside a `package` after crashes.
 3. **Buffers of unknown length** (item 10).
-   - **No tool surveyed uses a magic wand for a contiguous buffer, and none has a zero-terminated string in Viper.**
+   - **No tool surveyed uses a magic wand for a contiguous buffer, and none has a zero-terminated string in Viper**
+     (from reading and grep over shallow clones: an absence found, not proved).
    - VerCors (C) and Gobra (slices) use quantified permissions over `[0, n)` with a length term. Nagini holds one
      permission to a whole sequence. Prusti uses an index predicate per element.
+   - cerastes's own precedent is the same: its range atoms (`owns_range`, records 0060 and 0065) are quantified
+     permissions over a block's slots, `forall k: Int :: { loc(B, k) } lo <= k && k < hi ==> acc(loc(B, k).f)`
+     (`internal/encoding.md`, "Ranges in contracts" and the marked range rows).
+   - Silver's pinned tests hold wands whose sides are quantified permissions (`wands/new_syntax/QPPredicates.vpr`,
+     over sets of references) and quantified wands, one per element (`wands/new_syntax/QPWands.vpr`,
+     `quasihavoc/havoc_qp8.vpr`). None describes a contiguous buffer or a string. So a wand such as "the rest of the
+     buffer --* the whole buffer" can be written [inferred], but the buffer itself would still be a range of
+     quantified permissions, and its unknown length still needs a notion of where the terminator is [inferred].
    - VeriFast, outside Viper, uses a recursive per-character predicate `string(s; cs)` holding a ghost list of the
      contents, with `lemma_auto` split and join rules.
    - The owner's direction (wands) stands. M4.5f3's planning shows by a spike how a wand describes a `char` buffer,
@@ -244,7 +260,10 @@ behaves comes from its paper and its source. [read] and [inferred] are as above.
    - The leak rows must see inside a wand: either a `forperm` row per wand shape (Silver accepts one), or a rule
      that applies every wand before each end and back edge. Without one, a wand that is never applied hides a leak.
    - The termination plugin records nested facts only at an `unfold`, and a `package` leaves the outer instance
-     untouched. So the usual wand traversal should keep its instance measure, unlike D5's refold.
+     untouched. So the usual wand traversal should keep its instance measure, unlike D5's refold [inferred]. Stock
+     Gobra has the precedent: a wand loop with `decreases tmp.Mem()`
+     (`src/test/resources/regressions/features/wands/ghost-list.gobra:39-60`, in the Gobra the Fusion artifact
+     bundles). cerastes's emitted form is untested.
 
 **Spikes for M4.5f3's planning.** Run each in the pinned Silicon, in cerastes's emitted form, with
 `--exhaleMode=2`:
