@@ -21,6 +21,68 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5f4, session 2 (2026-12-08): Part B and Part C committed (Commits 2 and 3); 2 of 3 sessions used, on plan; the full check GREEN (on the box, long tier)
+
+**Outcome.** Both parts the plan gives session 2 are built, audited and committed on the branch `m4.5f4` (not pushed):
+`df80d0ce` Commit 2 (Part B: record 0071 items 6 and 9: the `unfold` cerastes inserts before a statement that
+dereferences a node variable, lowered under a guard with no row; `CERASTES_FOLD`/`CERASTES_UNFOLD` over
+`cerastes_owns_block(v)`), `8409b2c3` Commit 3 (Part C: items 5, 8, 10, 11, 12 at loops: a loop over a list folds on
+demand at its entry and back edge and takes the list as its measure, implied or written; a predicate loop may stand
+beside `requires` block sites, which stay in the frame). The consumer's `nodes_dispose` and `stack_dispose` verify from
+C. Session 3 (Part D: the consumer as a test, the pages, the tutorial section, the row's close) is next.
+
+**What you need to do:** nothing blocks session 3. Read the handoff's §8 (four questions, each fail closed, each with a
+default) and push the branch if you want a copy off this machine.
+
+**Audits** (Fable, a fresh auditor per round; reports in `internal/pending/m4.5f4/s2/audits/`): B, BL, C, CL and the
+re-reads C-2, CL-2 and D7. One blocking finding: Audit CL B1, a lint admission of hand-written Viper (Part C's lint let
+a loop whose only list statement is a hand-over fall to the ordinary-loop rules, where a token row's exemption is not
+checked), fixed and closed by CL-2. No wrong program that verifies is known. Audit B measured the inserted `unfold`'s
+guard: no mutant of it (always, never, each conjunct dropped) makes a must-fail method verify.
+
+**Tests.** Commit 2 added 74 test files (54 + 20 after Audit B), Commit 3 110 (80 + 12 after Audit C + 18 after the
+CL-2 and D7 re-reads); the 110 passed together on the final build (360 runs, 0 failed);
+every existing own_list_*, pred_loop_*, pred_two_chunks_* test rerun on each build: no outcome changed; `viper_mutate.py`
+on every new must-fail test: one new unkilled group (an `ensures` range's lower bound), closed by a new twin; the fold
+on demand's `perm(P(a)) < write` guard is an `if` the tool has no class for (Audit B mutated the inserted unfold's guard
+by hand). First-run corrections of new tests (question 160): listed in each test-mutator report.
+
+**Proofs** (against session 1's tip, then Commit 2's): every file that declares no list predicate keeps its Viper and map
+byte for byte; session 1's own_list tests changed in Commit 2 only by 224 inserted guarded unfolds and one reworded
+message (expectation correction I1: the plan's "no existing file changes" read as record 0071's Consequence); Commit 3
+changed no existing file; the rejection corpus only gained lines; the VIR self-test 4265 + 963, 0 problems (the 23 new list cases
+also through `run_tests.py --expect-passed`, as `check.sh` runs them); the lint over 9262 regenerated files, the
+self-test and the 176 kept Viper files of the final run: clean.
+
+**Deviations** (each fail closed; `internal/questions.md`, block "M4.5f4 session 2"): O1 (a loop holding an inserted
+unfold refused naming Part C until Commit 3); D1/O2 (a dereference through a non-variable pointer expression: a listed
+limit); D2 (a written list measure no invariant holds: refused, M8); D3 (a node variable assigned in its own
+dereferencing statement: a listed limit); D4 (a `return` inside a loop that does not carry what the `ensures` hands
+back: a listed limit, pre-existing, not list-specific); D5 (a loop body that writes a node and folds it back:
+`termination`, Silicon's plugin; M4.5f3); D6 (an ordinary loop that loads `s->head`: `lifetime`; record 0071 item 11's
+last bullet corrected; M4.5f5; an owner question); D7 (a block site whose closure holds a list handed over inside a
+loop: refused, M8). Design phases for Part C ran while Part B was under audit (sequencing; no re-plan).
+
+**Surprises.** The termination plugin's lost nested fact (D5), feared at planning and not seen by S58 (m), appeared once
+a body writes the node it refolds. Item 11's "an ordinary loop is lowered as today" fails for a loop that loads the
+list leaf (D6). An agent's Write of its report file was refused by the harness once; two test runners overwrote each
+other's kept Viper once (one runner at a time since). An auditor wrote probe files into the worktree root and moved them
+out; another agent left four there (removed). The orchestrator's context was compacted after Commit 3, while the full
+check ran; no part started after it.
+
+**The full check: GREEN** on the box at `8409b2c3` (long tier, 24 jobs, 12:18 to 2:13 AM ET): 22,013 tests passed, 0
+failed, 12 skipped (the VeriFast originals, 11 macOS-only tests); the VIR self-test 4,265 passed and 963 rejection cases
+checked; the Viper lint 9,290 files clean; the walker oracle and the docs clean. It covers Commits 2 and 3.
+
+**Cleanup.** The box (clang4): the check's container `cerastes-m4.5f4-s2-check` (run with `--init`) removed, the bundle
+and the lane ref deleted, the lane `~/cerastes-e1e2/base` kept (clean, at `8409b2c3`); no process of the session left;
+zombies 0 before, 0 after; disk 403 GB of 874 GB before and after; others' containers untouched. This workstation: the
+seven audit worktrees and their `refs/tmp/m4.5f4-*` refs removed, `build/m4.5f4/s2` 9.0 GB to 5.9 MB, the audits' `/tmp`
+copies (717 MB) and the scratchpad deleted; no `java`, `z3` or test runner left; zombies 1 before, 1 after (a foreign
+`sd_espeak-ng`); disk 255 GB of 457 GB at the start and at the close (264 GB before the cleanup began).
+
+**Sessions:** 2 of 3 used, on plan. **Next:** the handoff's §3.
+
 ## Side session (2026-12-07): Windows through WSL 2 (record 0072), replacing the MSYS2 MINGW64 job; branch `wsl` (PR #43); the WSL job NOT YET RUN (its first run is the PR's next); the full check not run (the owner's call)
 
 **Why.** Every `check-windows` run warned "MINGW64 is deprecated" (setup-msys2 from v2.33.0; MSYS2 deprecated MINGW64
