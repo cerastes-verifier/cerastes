@@ -1,4 +1,4 @@
-# External references for cerastes: Vermilion, FloatLib, BRiCk, Krebbers' thesis (CH2O), and (section 7) DiVincenzo's thesis
+# External references for cerastes: Vermilion, FloatLib, BRiCk, Krebbers' thesis (CH2O), (section 7) DiVincenzo's thesis, and (section 8) fold and unfold synthesis and magic wands
 
 Researched 2026-12-04. Sources:
 - the blog post, via WebFetch;
@@ -174,3 +174,28 @@ loop-termination case study (chapter 5) argues progress through a token list, no
   - for question 529 and M4.8: cite CH2O Def. 6.3.1 when the owner decides.
 - **DiVincenzo's thesis (section 7):** ideas only; it confirms M4.5f2's design choices where they meet and is an
   input for M4.5f3 (segments and lemmas) and M4.5f4 (inferred folds).
+
+## 8. Fold and unfold synthesis, and magic wands (given by the owner, 2026-12-08)
+
+Given by the owner after the advisor meeting (`internal/questions.md`, "The advisor meeting", items 1, 7 and 10).
+**Only metadata was read:** [read] in this section means the Crossref and Semantic Scholar records (title, authors,
+venue, licence, abstract), not the papers. Reading the papers and the survey below is the owner's item 1.
+
+| Reference | What it is [read: the abstract] | Bears on [inferred] |
+|---|---|---|
+| N. Klose and P. Müller, "Abductive Inference of Separation Logic Specifications with Isorecursive User-Defined Predicates and Magic Wands", *Proc. ACM Program. Lang.* (2026-10), DOI 10.1145/3839488, open access (CC BY): https://dl.acm.org/doi/epdf/10.1145/3839488 | Bi-abduction for Viper. It infers loop invariants that combine user-defined predicates with magic wands: one part for what is still to be traversed and one for the rest, so ownership of the whole structure is kept after a traversal. It is the first to also infer the auxiliary operations a verifier needs (folds, unfolds, and the wands' operations). Its predicates are isorecursive, as in SMT-based verifiers, where earlier bi-abduction assumed equirecursive predicates and had no wands. Implemented in Viper; it infers over 80% of the specifications needed for memory safety on a varied benchmark set | M4.5f3: wands for a traversal that keeps its structure, and where `package` and `apply` go; the inserted folds of records 0071 and 0073 |
+| J. Lee, N. Klose, S. Lee, P. Müller and H. Oh, "Fusion: A Fold and Unfold Annotation Synthesis Tool for Viper-Based Verification", *Companion Proc. SPLASH 2026* (2026-10), DOI 10.1145/3837729.3840481, open access (CC BY): https://dl.acm.org/doi/pdf/10.1145/3837729.3840481 | It synthesizes missing `fold` and `unfold` statements. On a failure for a missing resource, it builds a predicate dependency graph from the Viper predicates, finds paths from the resources held to the one missing, turns each into a candidate sequence of folds and unfolds, and checks each with the verifier. 93 of 149 benchmark functions (62.4%) within 20 minutes per function, on "a large real-world verification project" | The inserted `unfold` and the fold on demand (record 0071 items 6 to 8, record 0073), beyond one node deep; the written `CERASTES_FOLD` it would replace |
+| Viper tutorial, "Magic wands": https://viper.ethz.ch/tutorial/magic-wands.html | The owner: "The docs discuss how they are better than lseg" [not read here] | M4.5f3 (instead of `lseg`: the owner's item 7); M4.6's strings of unknown length (item 10) |
+
+**The survey the owner asked for (item 1), not done yet.**
+- **The two papers:** each method in full; whether the tools are published, under which licence, and whether they
+  run on the pinned Silicon (`third_party/silicon`); what they fail on.
+- **VeriFast:** how it opens and closes predicates without a written `open`/`close` (the local clone
+  `~/Documents/verifast`).
+- **Other Viper front ends** [inferred candidates, not checked]: Prusti (Rust), Gobra (Go), Nagini (Python), VerCors
+  (Java, C, PVL; already cerastes's reference for M4.5's pointers, ideas only). For each: who writes the folds,
+  unfolds and wand operations (the user, a type-directed encoder, or a search), and how much of it a user sees.
+- **For cerastes:** what inserted folds may rest on beyond M4.5f4's one node. A synthesizer's output is ordinary
+  Viper that Silicon checks (no `inhale`, so invariant 4 is not at stake). Whether cerastes's own emitted Viper
+  could call a search at verify time, or must place its operations by rule so that record 0067's lint can read them,
+  is part of the question.

@@ -28,4 +28,4 @@ to the handoff.
 | `standing.md` | notes for any session and notes to act on when the code is next touched |
 | `process.md` | operational know-how (the box's lanes, builds and baselines, snapshots, doc pitfalls, tool pitfalls) and the session rules as they stood before 2026-12-04 |
 | `done.md` | `plan.md`'s Done table in full |
-| `references.md` | the assessment of the references in `plan.md` (2026-12-04): BRiCk, Krebbers' thesis (CH2O), FloatLib, Vermilion; and of the owner's reference for recursive heap structures (2026-12-06: DiVincenzo's thesis, section 7) |
+| `references.md` | the assessment of the references in `plan.md` (2026-12-04): BRiCk, Krebbers' thesis (CH2O), FloatLib, Vermilion; and of the owner's reference for recursive heap structures (2026-12-06: DiVincenzo's thesis, section 7); the owner's references of 2026-12-08 on fold and unfold synthesis and magic wands (section 8) |

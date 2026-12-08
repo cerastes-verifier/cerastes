@@ -1822,3 +1822,61 @@ the draft, and after the commit) **and after one cold read by a fresh agent**
   once; if the payload's dispose loop fails, that program disposes by recursion; if S59 (l) fails, Q-1's or Q-2's
   item stays as pinned today and is reported at the close. S59 (r), a function's measure over a tree, has none: a
   tree has no walker without recursion.
+
+## The advisor meeting (2026-12-08): the owner's answers to the meeting list (items 1 and 7 to 11)
+
+**How it was asked.** Before meeting the owner's academic advisor, the owner asked which questions to bring for the
+week's sessions; a list of eleven items was drawn up in the conversation (not committed), keyed by the session that
+needs each answer. Items 2 to 6 (whether users get the new predicate shapes, a tree's insert and its claims, a
+function's measure over an instance, the consumers, the handoff's Q-1 to Q-4) were settled the same day at the
+planning of M4.5f5 (above). The owner's answers to the rest, given after the meeting, are quoted verbatim, each under
+its item as asked (condensed). The references are assessed in `internal/notes/references.md` §8. The item numbers are
+the meeting list's, not this log's question numbers.
+
+- **Item 1. How the inserted `unfold` and the fold on demand extend to trees.** As asked: today cerastes inserts an
+  `unfold` before a statement that dereferences a node variable and a `fold` one node deep at a hand-over (a call, a
+  return, a loop's entry and back edge); deeper, the user writes `CERASTES_FOLD(...)`. A tree's fold needs both
+  subtrees held, and a leaf has two empty instances (inferred, not probed at the time). DiVincenzo's thesis says
+  other tools place these steps by heuristics and that inference can reject well-behaved code: is there a principled
+  placement when ownership follows the field types, as Rust's `Box` does? Every option fails closed. **The owner:**
+  "Check the tooling and research in these new papers as well as how verifast and other Viper based front ends
+  handle it: https://dl.acm.org/doi/epdf/10.1145/3839488 and https://dl.acm.org/doi/pdf/10.1145/3837729.3840481".
+  *Where it applies:* the answer came after M4.5f5's plan was approved, while its session 1 was running with record
+  0073 filed (M4.5f4's design of the folds, generalized to every node). The survey is an input wherever the folds'
+  placement is next decided: M4.5f3's planning at the latest (wands need their `package` and `apply` placed too, the
+  first paper's subject); whether the running M4.5f5 takes it earlier is the owner's call.
+- **Item 7. Segments or magic wands.** As asked: a traversal that keeps its list (insert at the end) needs either
+  VeriFast's `lseg(first, last)` with inductive lemmas (the plan; the port `push_all.c` uses `lseg`) or Viper's magic
+  wands, which no record or note had discussed. **The owner:** "Use the magic wands from Viper
+  https://viper.ethz.ch/tutorial/magic-wands.html . The docs discuss how they are better than lseg." *Where it
+  applies:* M4.5f3: a traversal that keeps its structure is written with Viper's wands (`package`, `apply`), not
+  with list segments and their inductive lemmas. This replaces the segment route in `internal/notes/m4.5f.md`
+  (M4.5f3's block: the ports' `lseg`, the owner's reference Fig. 1.2, and M4.5f4's D5 and the kept list's `leak`,
+  which "want segments or another measure"). How the ports that VeriFast writes with `lseg` map onto wands is the
+  planning's to show.
+- **Item 8. Lemmas: what makes one sound, and whether a statement kept separable from its proof is worth a thesis
+  section.** **The owner:** "Dont worry about what needs to be in the thesis right now. Make a functioning tool and
+  the thesis falls out." *Where it applies:* the thesis is not a criterion of any plan. The soundness conditions of a
+  lemma (it terminates, has no side effects, is ghost only) were not answered and stay M4.5f3's record's to decide;
+  the separable statement stays a design note (the re-plan of 2026-12-04), not a thesis requirement.
+- **Item 9. Ghost values in C++ syntax** (sequences, a predicate's value parameters, VeriFast's pattern binders
+  `nodes(n, ?vs)`, for which C++ has no form; Appendix A of `internal/upstream/attribute-registration.md`), and
+  whether M4.5f3 needs EDG fork work (ghost variables and fields need spec-only entities, requirement R7, which the
+  series does not implement). **The owner:** "We need to explore the space. If we need to implement additions to EDG
+  fork that's completely fine." *Where it applies:* M4.5f3's planning surveys the design space before choosing a
+  form, and may plan fork commits (under invariant 5 and records 0009 and 0066: small commits with tests on the
+  fork's `cerastes` branch, kept upstreamable). Its size (`plan.md`: 1, likely 2) is set at its planning on that
+  scope.
+- **Item 10. Zero-terminated strings of unknown length** (M4.5f3's record decides; the notes' alternatives were a
+  recursive predicate or a built-in notion such as a ghost length with permission over the range). **The owner:**
+  "Magic wands handle data structures of unknown size." *Where it applies:* M4.5f3's record and M4.6: wands are the
+  owner's direction for a buffer of unknown length; the planning shows the encoding by a spike before the record
+  fixes it.
+- **Item 11. How much functional correctness M4 should claim for the prelim** (the consumer rule limits content
+  specifications to `strlen`, `memcpy`, `memcmp` and three ports). **The owner:** "Again dont worry about the thesis
+  or prelim." *Where it applies:* no planning question weighs the thesis or the prelim; scope follows a functioning
+  tool, under the consumer rule as it stands.
+
+**Not answered (no decision waiting):** the list's lines on M4.7 (whether the check that a pointer satisfies a
+function type is built as M6's per-instantiation obligation's forerunner) and on S10 (what evidence of soundness to
+seek), and its thesis-level questions, which items 8 and 11 answer in kind.
