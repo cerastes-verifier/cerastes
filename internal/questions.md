@@ -1676,3 +1676,17 @@ Each is fail closed (an over-rejection or an ordinary error, never a wrong "veri
 - **The plan's proof "no existing file changes"** was read as record 0071's Consequence ("programs accepted before
   M4.5f4 keep their Viper and maps byte for byte"): every file without a list predicate is byte-identical; session
   1's own_list tests gain only inserted guarded `unfold` blocks (224) and the reworded fold-on-demand message.
+- **Part C (before Commit 3), settled by the orchestrator, each fail closed:** D2 (a written list measure whose
+  instance no invariant of the loop holds: refused at the clause, M8); Q2 (the written list measure on a `do ... while`:
+  record 0070's refusal of that loop); Q-C3 (item 8's loop trigger counts a LIST instance only, so record 0070's
+  programs keep their Viper); D4 widened (a `return` inside a loop that does not carry what the `ensures` hands back
+  reports `permission`; pre-existing, not particular to lists; a listed limit, M8); D5 (a loop body that writes a value
+  into a node and folds it back reports `termination`: Silicon's termination plugin; a listed limit, M4.5f3); D6 (an
+  ordinary loop that loads a list leaf reports `lifetime`: record 0071 item 11's last bullet corrected; a listed limit,
+  M4.5f5; building it now is an owner question at the session's close); the pair row's false alarm between a list
+  instance and a user's instance in one invariant (the record's existing listed limit). `invariant_holds_instance` was
+  not taught the converted spelling (its only caller is a getter's measure; getters over lists are refused).
+- **Deviation D7 (the re-read of Audit CL, SF1), settled by the orchestrator, fail closed:** the encoder verified a
+  loop that allocates a `struct stack` and hands it to `stack_dispose` on every iteration (a fold on demand over the
+  loaded leaf `s->head` inside the loop), which the lint refused; no consumer of the plan's §1 needs it, so the checker
+  refuses it at the call (M8), pinned; the same for a node handed over by its block site in a loop. Admitting it in the lint was the other option.

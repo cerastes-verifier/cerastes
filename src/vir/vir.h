@@ -1335,6 +1335,13 @@ bool holds_instance(const Function& f);
 // is `inserted`; and the owning member of `st` whose pointee is `st` itself (null: none), by which the traversals of owning fields tell a list node, positively, before they descend.
 bool is_list_predicate(const Function& f);
 bool holds_list_instance(const Function& f);
+// Record 0071 item 8 (Part C): whether a loop's invariants hold a list instance (the trigger of `stmt_holds_fold` for a loop inside another)
+bool loop_holds_list_instance(const Stmt& loop);
+// Record 0071 item 11 (questions 555 and 561): the `requires` block site `site` of `f` that a predicate loop leaves in the frame (positive identification: the explicit, uncounted, unguarded, non-vlibc
+// `owns_block(p)` of a bare, unmarked pointer PARAMETER, at no member path and through no load, whose pointee is a scalar or a structure whose every owning member is a list leaf and that holds no
+// owning structure by value), and whether EVERY atom of `f`'s `requires` is such a site (the reader and the checker read the one definition)
+bool requires_site_stays_in_frame(const Function& f, const AtomSite& site);
+bool requires_sites_loop_ok(const Function& f);
 bool stmt_holds_inserted_fold(const Stmt* s);
 const StructMember* self_owning_member(const StructType& st);
 // Record 0071 item 4 (step A3): the root of a LIST instance over a loaded owning leaf, `Deref(MemberAddr(root, m))` with `root` a `Formal` or the `Result` and `m` an owning member of the

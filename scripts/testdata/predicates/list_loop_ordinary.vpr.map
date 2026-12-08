@@ -1,0 +1,46 @@
+41	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `malloc`
+41	postcondition.violated	internal	t.c	12	3	internal check: Silicon's own check of the postcondition of `malloc`
+42	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `malloc`
+42	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `malloc`
+48	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `malloc`
+48	postcondition.violated	internal	t.c	21	3	internal check: Silicon's own check of the postcondition of `malloc`
+49	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `malloc`
+49	postcondition.violated	internal	t.c	28	3	internal check: Silicon's own check of the postcondition of `malloc`
+55	not.wellformed	internal	t.c	30	3	internal check: well-formedness of the contract of `free`
+56	not.wellformed	internal	t.c	38	3	internal check: well-formedness of the contract of `free`
+62	not.wellformed	internal	t.c	40	3	internal check: well-formedness of the contract of `abort`
+62	postcondition.violated	internal	t.c	40	3	internal check: Silicon's own check of the postcondition of `abort`
+68	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `free`
+69	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `free`
+81	invariant.not.established	internal	t.c	86	3	internal check: automatic range invariant of `i`
+81	invariant.not.preserved	internal	t.c	86	3	internal check: automatic range invariant of `i`
+82	invariant.not.established	invariant-entry	t.c	64	3	this loop invariant may not hold on entry
+82	invariant.not.preserved	invariant-preserved	t.c	64	3	this loop invariant may not be preserved by an iteration
+83	invariant.not.established	overflow	t.c	67	3	signed `int` subtraction may overflow
+83	invariant.not.preserved	overflow	t.c	67	3	signed `int` subtraction may overflow
+84	termination.failed	termination	t.c	68	3	the measure of this loop may not decrease, or may not be bounded below by zero
+86	call.precondition	internal	t.c	69	3	internal check: Silicon's own check of the precondition of `malloc`
+87	assert.failed	lifetime	t.c	69	3	uses the pointer after the object it points to may have ended
+89	assert.failed	lifetime	t.c	71	3	uses `t` after the object it points to may have ended
+91	call.precondition	internal	t.c	74	3	internal check: Silicon's own check of the precondition of `abort`
+93	assert.failed	permission	t.c	79	3	passes `t`, which may point outside the structures this function holds
+94	assert.failed	internal	t.c	79	3	frees `t`, which may not point to an allocation
+95	assert.failed	invalid-free	t.c	79	3	frees `t`, which may already be freed or may not be an allocation (a local, a global or a member)
+96	assert.failed	invalid-free	t.c	79	3	frees `t`, which may not be the start of an allocation
+97	assert.failed	internal	t.c	79	3	the liveness cell of a block is at slot -2
+98	assert.failed	invalid-free	t.c	79	3	frees `t` while a pointer to it may still be in use elsewhere
+99	assert.failed	internal	t.c	79	3	the lengths of a block
+100	assert.failed	invalid-free	t.c	79	3	frees `t` without owning all of it: `t->x` is not owned here
+101	assert.failed	internal	t.c	79	3	the range of the value under its flag
+102	assert.failed	invalid-free	t.c	79	3	frees `t` without owning all of it: `t->next` is not owned here
+103	assert.failed	internal	t.c	79	3	the range of the value under its flag
+104	call.precondition	internal	t.c	79	3	internal check: Silicon's own check of the precondition of `free`
+105	assert.failed	overflow	t.c	83	3	signed `int` addition may overflow
+107	assert.failed	leak	t.c	86	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+108	assert.failed	leak	t.c	86	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+111	assert.failed	leak	t.c	90	3	`churn` may return while it still owns an allocation that its `ensures` does not hand back
+112	assert.failed	leak	t.c	90	3	`churn` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+117	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+125	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+133	not.wellformed	internal	t.c	30	3	internal check: well-formedness of the contract of `free (well-formedness)`
+141	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `free (well-formedness)`

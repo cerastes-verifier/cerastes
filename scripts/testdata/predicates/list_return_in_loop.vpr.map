@@ -1,0 +1,75 @@
+38	not.wellformed	internal	ret_in_loop.c	13	6	internal check: well-formedness of the contract of `spin`
+39	not.wellformed	internal	ret_in_loop.c	13	6	internal check: well-formedness of the contract of `spin`
+40	not.wellformed	internal	ret_in_loop.c	14	5	internal check: well-formedness of the contract of `spin`
+41	not.wellformed	internal	ret_in_loop.c	15	5	internal check: well-formedness of the contract of `spin`
+41	postcondition.violated	internal	ret_in_loop.c	15	5	internal check: Silicon's own check of the postcondition of `spin`
+52	invariant.not.established	internal	ret_in_loop.c	20	3	internal check: automatic range invariant of `i`
+52	invariant.not.preserved	internal	ret_in_loop.c	20	3	internal check: automatic range invariant of `i`
+53	invariant.not.established	invariant-entry	ret_in_loop.c	18	3	this loop invariant may not hold on entry
+53	invariant.not.preserved	invariant-preserved	ret_in_loop.c	18	3	this loop invariant may not be preserved by an iteration
+54	invariant.not.established	overflow	ret_in_loop.c	19	24	signed `int` subtraction may overflow
+54	invariant.not.preserved	overflow	ret_in_loop.c	19	24	signed `int` subtraction may overflow
+55	termination.failed	termination	ret_in_loop.c	19	3	the measure of this loop may not decrease, or may not be bounded below by zero
+58	assert.failed	permission	ret_in_loop.c	22	7	returns without owning the whole allocation `s` points to, which its contract promises	ret_in_loop.c:15:this is the postcondition
+59	assert.failed	internal	ret_in_loop.c	22	7	returns without owning the whole allocation `s` points to, which its contract promises	ret_in_loop.c:15:this is the postcondition
+60	assert.failed	permission	ret_in_loop.c	22	7	returns without owning the whole allocation `s` points to, which its contract promises	ret_in_loop.c:15:this is the postcondition
+61	assert.failed	permission	ret_in_loop.c	22	7	returns without owning the whole allocation `s` points to, which its contract promises	ret_in_loop.c:15:this is the postcondition
+62	assert.failed	internal	ret_in_loop.c	22	7	the liveness cell of a block is at slot -2	ret_in_loop.c:15:this is the postcondition
+63	assert.failed	permission	ret_in_loop.c	22	7	returns without owning the whole allocation `s` points to, which its contract promises	ret_in_loop.c:15:this is the postcondition
+64	assert.failed	internal	ret_in_loop.c	22	7	the lengths of a block	ret_in_loop.c:15:this is the postcondition
+65	assert.failed	permission	ret_in_loop.c	22	7	returns without owning the whole allocation `s` points to, which its contract promises	ret_in_loop.c:15:this is the postcondition
+66	assert.failed	uninitialized	ret_in_loop.c	22	7	returns `s->head` without a value, but its contract promises the whole allocation with its contents	ret_in_loop.c:15:this is the postcondition
+67	assert.failed	internal	ret_in_loop.c	22	7	the range of the value under its flag	ret_in_loop.c:15:this is the postcondition
+68	assert.failed	permission	ret_in_loop.c	22	7	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	ret_in_loop.c:15:this is the postcondition
+70	assert.failed	internal	ret_in_loop.c	22	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+71	assert.failed	permission	ret_in_loop.c	22	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+72	assert.failed	permission	ret_in_loop.c	22	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+73	assert.failed	internal	ret_in_loop.c	22	7	the liveness cell of a block is at slot -2
+74	assert.failed	internal	ret_in_loop.c	22	7	the lengths of a block
+75	assert.failed	permission	ret_in_loop.c	22	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+76	assert.failed	uninitialized	ret_in_loop.c	22	7	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+77	assert.failed	internal	ret_in_loop.c	22	7	the range of the value under its flag
+78	assert.failed	permission	ret_in_loop.c	22	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+79	assert.failed	uninitialized	ret_in_loop.c	22	7	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+80	assert.failed	internal	ret_in_loop.c	22	7	the range of the value under its flag
+82	fold.failed	internal	ret_in_loop.c	22	7	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+84	assert.failed	permission	ret_in_loop.c	22	7	`spin` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+85	assert.failed	permission	ret_in_loop.c	22	7	`spin` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+86	fold.failed	internal	ret_in_loop.c	22	7	internal check: Viper's own fold of the list `s->head` owns
+88	assert.failed	permission	ret_in_loop.c	22	7	promises the list `s->head` owns on return, but this function does not hold it	ret_in_loop.c:15:this is the postcondition
+89	assert.failed	permission	ret_in_loop.c	22	7	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	ret_in_loop.c:15:this is the postcondition
+93	assert.failed	overflow	ret_in_loop.c	24	7	signed `int` addition may overflow
+96	assert.failed	permission	ret_in_loop.c	26	1	returns without owning the whole allocation `s` points to, which its contract promises	ret_in_loop.c:15:this is the postcondition
+97	assert.failed	internal	ret_in_loop.c	26	1	returns without owning the whole allocation `s` points to, which its contract promises	ret_in_loop.c:15:this is the postcondition
+98	assert.failed	permission	ret_in_loop.c	26	1	returns without owning the whole allocation `s` points to, which its contract promises	ret_in_loop.c:15:this is the postcondition
+99	assert.failed	permission	ret_in_loop.c	26	1	returns without owning the whole allocation `s` points to, which its contract promises	ret_in_loop.c:15:this is the postcondition
+100	assert.failed	internal	ret_in_loop.c	26	1	the liveness cell of a block is at slot -2	ret_in_loop.c:15:this is the postcondition
+101	assert.failed	permission	ret_in_loop.c	26	1	returns without owning the whole allocation `s` points to, which its contract promises	ret_in_loop.c:15:this is the postcondition
+102	assert.failed	internal	ret_in_loop.c	26	1	the lengths of a block	ret_in_loop.c:15:this is the postcondition
+103	assert.failed	permission	ret_in_loop.c	26	1	returns without owning the whole allocation `s` points to, which its contract promises	ret_in_loop.c:15:this is the postcondition
+104	assert.failed	uninitialized	ret_in_loop.c	26	1	returns `s->head` without a value, but its contract promises the whole allocation with its contents	ret_in_loop.c:15:this is the postcondition
+105	assert.failed	internal	ret_in_loop.c	26	1	the range of the value under its flag	ret_in_loop.c:15:this is the postcondition
+106	assert.failed	permission	ret_in_loop.c	26	1	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	ret_in_loop.c:15:this is the postcondition
+108	assert.failed	internal	ret_in_loop.c	26	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+109	assert.failed	permission	ret_in_loop.c	26	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+110	assert.failed	permission	ret_in_loop.c	26	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+111	assert.failed	internal	ret_in_loop.c	26	1	the liveness cell of a block is at slot -2
+112	assert.failed	internal	ret_in_loop.c	26	1	the lengths of a block
+113	assert.failed	permission	ret_in_loop.c	26	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+114	assert.failed	uninitialized	ret_in_loop.c	26	1	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+115	assert.failed	internal	ret_in_loop.c	26	1	the range of the value under its flag
+116	assert.failed	permission	ret_in_loop.c	26	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+117	assert.failed	uninitialized	ret_in_loop.c	26	1	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+118	assert.failed	internal	ret_in_loop.c	26	1	the range of the value under its flag
+120	fold.failed	internal	ret_in_loop.c	26	1	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+122	assert.failed	permission	ret_in_loop.c	26	1	`spin` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+123	assert.failed	permission	ret_in_loop.c	26	1	`spin` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+124	fold.failed	internal	ret_in_loop.c	26	1	internal check: Viper's own fold of the list `s->head` owns
+126	assert.failed	permission	ret_in_loop.c	26	1	promises the list `s->head` owns on return, but this function does not hold it	ret_in_loop.c:15:this is the postcondition
+127	assert.failed	permission	ret_in_loop.c	26	1	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	ret_in_loop.c:15:this is the postcondition
+130	assert.failed	leak	ret_in_loop.c	26	1	`spin` may return while it still owns an allocation that its `ensures` does not hand back
+131	assert.failed	leak	ret_in_loop.c	26	1	`spin` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+136	not.wellformed	internal	ret_in_loop.c	13	6	internal check: well-formedness of the contract of `spin (well-formedness)`
+137	not.wellformed	internal	ret_in_loop.c	13	6	internal check: well-formedness of the contract of `spin (well-formedness)`
+138	not.wellformed	internal	ret_in_loop.c	13	6	internal check: well-formedness of the contract of `spin (well-formedness)`
+139	not.wellformed	internal	ret_in_loop.c	13	6	internal check: well-formedness of the contract of `spin (well-formedness)`

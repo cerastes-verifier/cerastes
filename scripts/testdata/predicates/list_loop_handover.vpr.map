@@ -1,0 +1,101 @@
+38	not.wellformed	internal	c1_consume_null.c	10	6	internal check: well-formedness of the contract of `consume`
+39	not.wellformed	internal	c1_consume_null.c	11	5	internal check: well-formedness of the contract of `consume`
+47	assert.failed	internal	c1_consume_null.c	13	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+48	assert.failed	permission	c1_consume_null.c	13	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+49	assert.failed	permission	c1_consume_null.c	13	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+50	assert.failed	internal	c1_consume_null.c	13	32	the liveness cell of a block is at slot -2
+51	assert.failed	internal	c1_consume_null.c	13	32	the lengths of a block
+52	assert.failed	permission	c1_consume_null.c	13	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+53	assert.failed	uninitialized	c1_consume_null.c	13	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next` has no value
+54	assert.failed	internal	c1_consume_null.c	13	32	the range of the value under its flag
+55	assert.failed	permission	c1_consume_null.c	13	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+56	assert.failed	uninitialized	c1_consume_null.c	13	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->value` has no value
+57	assert.failed	internal	c1_consume_null.c	13	32	the range of the value under its flag
+59	fold.failed	internal	c1_consume_null.c	13	32	internal check: Viper's own fold of the empty list that ends the list `n` owns
+61	assert.failed	permission	c1_consume_null.c	13	32	this loop begins without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+62	assert.failed	permission	c1_consume_null.c	13	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+63	fold.failed	internal	c1_consume_null.c	13	32	internal check: Viper's own fold of the list `n` owns
+65	assert.failed	permission	c1_consume_null.c	13	32	this loop's invariant needs the list `n` owns, which the function does not hold when the loop begins
+66	assert.failed	permission	c1_consume_null.c	13	32	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+68	invariant.not.established	internal	c1_consume_null.c	14	3	internal check: the loop keeps `n` well-formed
+68	invariant.not.preserved	internal	c1_consume_null.c	14	3	internal check: the loop keeps `n` well-formed
+69	invariant.not.established	internal	c1_consume_null.c	13	32	internal check: the unit of `the list `n` owns` in this loop invariant
+69	invariant.not.preserved	internal	c1_consume_null.c	13	32	internal check: the unit of `the list `n` owns` in this loop invariant
+70	termination.failed	termination	c1_consume_null.c	14	3	the list `n` owns may not get shorter in this loop
+72	assert.failed	lifetime	c1_consume_null.c	14	10	uses `n` after the object it points to may have ended
+77	unfold.failed	internal	c1_consume_null.c	15	23	internal check: Viper's own unfold of the list `n` owns
+79	assert.failed	null-dereference	c1_consume_null.c	15	26	dereferences `n`, which may be null
+80	assert.failed	permission	c1_consume_null.c	15	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+81	assert.failed	uninitialized	c1_consume_null.c	15	26	`n->next` may be read here before it is given a value
+83	assert.failed	lifetime	c1_consume_null.c	15	26	uses `n->next` after the object it points to may have ended
+86	unfold.failed	internal	c1_consume_null.c	16	5	internal check: Viper's own unfold of the list `n` owns
+88	assert.failed	permission	c1_consume_null.c	16	9	passes `n`, which may point outside the structures this function holds
+89	assert.failed	internal	c1_consume_null.c	16	9	frees `n`, which may not point to an allocation
+90	assert.failed	invalid-free	c1_consume_null.c	16	9	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+91	assert.failed	invalid-free	c1_consume_null.c	16	9	frees `n`, which may not be the start of an allocation
+92	assert.failed	internal	c1_consume_null.c	16	9	the liveness cell of a block is at slot -2
+93	assert.failed	invalid-free	c1_consume_null.c	16	9	frees `n` while a pointer to it may still be in use elsewhere
+94	assert.failed	internal	c1_consume_null.c	16	9	the lengths of a block
+95	assert.failed	invalid-free	c1_consume_null.c	16	9	frees `n` without owning all of it: `n->next` is not owned here
+96	assert.failed	internal	c1_consume_null.c	16	9	the range of the value under its flag
+97	assert.failed	invalid-free	c1_consume_null.c	16	9	frees `n` without owning all of it: `n->value` is not owned here
+98	assert.failed	internal	c1_consume_null.c	16	9	the range of the value under its flag
+99	call.precondition	internal	c1_consume_null.c	16	9	internal check: Silicon's own check of the precondition of `free`
+100	assert.failed	lifetime	c1_consume_null.c	17	9	uses `next` after the object it points to may have ended
+103	assert.failed	internal	c1_consume_null.c	18	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	c1_consume_null.c:13:this is the loop invariant
+104	assert.failed	permission	c1_consume_null.c	18	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	c1_consume_null.c:13:this is the loop invariant
+105	assert.failed	permission	c1_consume_null.c	18	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	c1_consume_null.c:13:this is the loop invariant
+106	assert.failed	internal	c1_consume_null.c	18	3	the liveness cell of a block is at slot -2	c1_consume_null.c:13:this is the loop invariant
+107	assert.failed	internal	c1_consume_null.c	18	3	the lengths of a block	c1_consume_null.c:13:this is the loop invariant
+108	assert.failed	permission	c1_consume_null.c	18	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	c1_consume_null.c:13:this is the loop invariant
+109	assert.failed	uninitialized	c1_consume_null.c	18	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next` has no value	c1_consume_null.c:13:this is the loop invariant
+110	assert.failed	internal	c1_consume_null.c	18	3	the range of the value under its flag	c1_consume_null.c:13:this is the loop invariant
+111	assert.failed	permission	c1_consume_null.c	18	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	c1_consume_null.c:13:this is the loop invariant
+112	assert.failed	uninitialized	c1_consume_null.c	18	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->value` has no value	c1_consume_null.c:13:this is the loop invariant
+113	assert.failed	internal	c1_consume_null.c	18	3	the range of the value under its flag	c1_consume_null.c:13:this is the loop invariant
+115	fold.failed	internal	c1_consume_null.c	18	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+117	assert.failed	permission	c1_consume_null.c	18	3	an iteration of this loop ends without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond	c1_consume_null.c:13:this is the loop invariant
+118	assert.failed	permission	c1_consume_null.c	18	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to	c1_consume_null.c:13:this is the loop invariant
+119	fold.failed	internal	c1_consume_null.c	18	3	internal check: Viper's own fold of the list `n` owns
+121	assert.failed	permission	c1_consume_null.c	18	3	this loop's invariant needs the list `n` owns, which the function does not hold when an iteration ends	c1_consume_null.c:13:this is the loop invariant
+122	assert.failed	permission	c1_consume_null.c	18	3	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	c1_consume_null.c:13:this is the loop invariant
+123	assert.failed	leak	c1_consume_null.c	18	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+124	assert.failed	leak	c1_consume_null.c	18	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+128	assert.failed	leak	c1_consume_null.c	19	1	`consume` may return while it still owns an allocation that its `ensures` does not hand back
+129	assert.failed	leak	c1_consume_null.c	19	1	`consume` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+140	invariant.not.established	internal	c1_consume_null.c	26	3	internal check: automatic range invariant of `i`
+140	invariant.not.preserved	internal	c1_consume_null.c	26	3	internal check: automatic range invariant of `i`
+141	invariant.not.established	invariant-entry	c1_consume_null.c	24	3	this loop invariant may not hold on entry
+141	invariant.not.preserved	invariant-preserved	c1_consume_null.c	24	3	this loop invariant may not be preserved by an iteration
+142	invariant.not.established	overflow	c1_consume_null.c	25	24	signed `int` subtraction may overflow
+142	invariant.not.preserved	overflow	c1_consume_null.c	25	24	signed `int` subtraction may overflow
+143	termination.failed	termination	c1_consume_null.c	25	3	the measure of this loop may not decrease, or may not be bounded below by zero
+146	assert.failed	permission	c1_consume_null.c	28	12	passes `m`, which may point outside the structures this function holds
+148	assert.failed	internal	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+149	assert.failed	permission	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+150	assert.failed	permission	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+151	assert.failed	internal	c1_consume_null.c	28	12	the liveness cell of a block is at slot -2
+152	assert.failed	internal	c1_consume_null.c	28	12	the lengths of a block
+153	assert.failed	permission	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+154	assert.failed	uninitialized	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, while `m->next` has no value
+155	assert.failed	internal	c1_consume_null.c	28	12	the range of the value under its flag
+156	assert.failed	permission	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+157	assert.failed	uninitialized	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, while `m->value` has no value
+158	assert.failed	internal	c1_consume_null.c	28	12	the range of the value under its flag
+160	fold.failed	internal	c1_consume_null.c	28	12	internal check: Viper's own fold of the empty list that ends the list `m` owns
+162	assert.failed	permission	c1_consume_null.c	28	12	calls `consume` without holding the list `m->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+163	assert.failed	permission	c1_consume_null.c	28	12	calls `consume`, but this function does not hold the whole liveness cell of the allocation the list `m->next` owns points to
+164	fold.failed	internal	c1_consume_null.c	28	12	internal check: Viper's own fold of the list `m` owns
+166	assert.failed	permission	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, which this function does not hold
+167	assert.failed	permission	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, but this function does not hold the whole liveness cell of its allocation
+168	assert.failed	lifetime	c1_consume_null.c	28	13	uses `m` after the object it points to may have ended
+169	call.precondition	internal	c1_consume_null.c	28	12	internal check: Silicon's own check of the precondition of `consume`
+170	assert.failed	overflow	c1_consume_null.c	29	6	signed `int` addition may overflow
+172	assert.failed	leak	c1_consume_null.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+173	assert.failed	leak	c1_consume_null.c	30	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+176	assert.failed	leak	c1_consume_null.c	31	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+177	assert.failed	leak	c1_consume_null.c	31	1	`f` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+183	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+184	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+189	not.wellformed	internal	c1_consume_null.c	10	6	internal check: well-formedness of the contract of `consume (well-formedness)`
+197	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

@@ -142,8 +142,10 @@ table at the end maps each outcome to the branch taken.
    - **Loops.** A statement that calls a function whose contract holds a list instance, and a loop whose invariants
      hold one, count as holding a `fold` in `stmt_holds_fold`. So every loop that holds such a call or such a loop,
      at any depth, is a predicate loop for the reader, the checker and the lowering alike (holders only, both
-     back-edge leak rows), and no fold on demand runs in an ordinary loop. A `return` leaves its loops and meets the
-     function's end rows.
+     back-edge leak rows), and no fold on demand runs in an ordinary loop, except on the path of a `return` inside it,
+     which leaves the loop (Audit C, N2). A `return` leaves its loops and meets the function's end rows. The
+     trigger does not read a loop's own condition: a call whose contract holds a list instance stands alone (0069 item
+     4's rule), so no condition or step holds one (Audit C, N1).
 9. **Written `fold` and `unfold`** (question 556; amends 0070 item 6). `CERASTES_UNFOLD(cerastes_owns_block(v))` and
    `CERASTES_FOLD(cerastes_owns_block(v))`, `v` a pointer variable to a list node under 0070 item 6's argument rule
    (no null constant). They are 0070's statements over the list instance, with its rows ("unfolds the list `v`
@@ -158,7 +160,13 @@ table at the end maps each outcome to the branch taken.
     NULL || cerastes_owns_block(v))`, that same instance, alone, is the written form. Viper: `decreases P(v)` on the
     loop. `termination.failed` maps to `termination` at the clause, or at the loop keyword when implied ("the list
     `n` owns may not get shorter in this loop"). The unit's rows at the entry and the back edge stand before the
-    plugin's reads, so `predicateinstance.no.access` is never the only check and stays `internal`.
+    plugin's reads, so `predicateinstance.no.access` is never the only check and stays `internal`. As built (session
+    2): a written list measure whose instance no invariant of the loop holds is refused at the clause,
+    `unsupported_annotation`, home M8 (deviation D2); a written list measure on a `do ... while` meets 0070's refusal
+    of that loop; with two list instances and no `decreases`, `missing_decreases` stands. `invariant_holds_instance`
+    (the encoder) is not taught the converted spelling: its only caller is a getter's measure, and a getter over a list
+    is refused at its contract (item 3); a written list measure is checked against what the invariant's conversion
+    built.
 11. **A predicate loop beside `requires` sites** (amends 0070 item 11; questions 555 and 561). A predicate loop,
     over a list or a user's predicate, may stand in a function whose `requires` atoms are all block sites over
     pointer parameters whose closures hold nothing but list instances. Nothing of them is carried: the loop uses no
@@ -169,7 +177,12 @@ table at the end maps each outcome to the branch taken.
     `settle_predicate_loops` and in `check.cpp`'s `predicate_loop_rules`; the owner rules there are keyed on named
     objects and stand.
     - An ordinary loop that uses a pointer to a list holder without a node dereference or such a call is lowered as
-      today (the pointer's heap place holds its object's cells; the list stays in the frame).
+      today (the pointer's heap place holds its object's cells; the list stays in the frame). Corrected in session 2
+      (the il-analyst's diagnosis): this holds for a loop that does not LOAD the list leaf; a load of `s->head` inside
+      such a loop needs the head node's liveness, which stays in the frame beside the list instance (a list leaf's
+      closure builds no load place), so the read reports `lifetime`: a listed limit (D6), home M4.5f5.
+    - Only a LIST instance in a loop's invariants makes the loop a predicate loop by item 8's trigger (question Q-C3
+      of session 2): record 0070's programs keep their Viper.
 12. **Leaks** (amends 0069 item 7, 0070 items 7 and 11). For a list predicate the row at a function's end and at a
     back edge is `forperm x: Ref [P(x)] :: x == null || E`, `E` as 0070 has it; an `ensures` instance over a leaf is
     exempt by the leaf's value, read at the return where its site's rows have passed: after the separation rows a
@@ -187,7 +200,12 @@ table at the end maps each outcome to the branch taken.
     list predicate's declaration; the unit over a loaded leaf right after its site, with its rows and the
     separation rows; the guarded inserted `unfold`; the fold on demand; the value rule's second disjunct;
     `decreases P(x)` on a `while` whose invariant holds that unit; a `requires` block site beside a predicate loop.
-    The entry and back-edge held rows stay with `viper_mutate.py`, as in 0070.
+    The entry and back-edge held rows stay with `viper_mutate.py`, as in 0070. As built (session 2): a guarded
+    `unfold`, a written `fold`/`unfold` or a fold on demand inside a loop stands over a holder of that loop's
+    invariant or over a variable the loop's body declares (an allocating loop's own node; Audit CL, S1); a fold on
+    demand on the path of a `return` inside an ordinary loop does not make the loop a predicate loop (re-read A-2,
+    S3); every other fold on demand in a loop does (item 8 "Loops"; Audit CL, B1). The content of a token row's
+    exemption is not checked by the lint (S9's admission (A), `internal/notes/s9.md`).
 
 **Not built** (each rejected at its C line, pinned, with this home; `internal/notes/m4.5f.md` and `m8.md` list them):
 - **M4.5f5:** a node with two owning members of its own type (a tree); structures that own each other
@@ -201,7 +219,12 @@ table at the end maps each outcome to the branch taken.
   site written on the list member itself; a dereference of a node variable in a loop's condition or step; a getter
   or a `pure` function over such a list; a list measure beside another component; a predicate loop beside any
   other `requires` atom than item 11's; `--strict-owner` on such a program (one pin of what the rules as built say);
-  a marked (`ref_to_uninit`) owning member whose pointee is a list node or holds a list (Audit A, SF2).
+  a marked (`ref_to_uninit`) owning member whose pointee is a list node or holds a list (Audit A, SF2). Added in
+  session 2: a written `fold`/`unfold` whose argument is not a pointer variable to a list node (item 9); a written
+  list measure whose instance no invariant holds (D2); the vlibc spelling `cerastes_owns_vlibc_block` over a list node
+  or holder, as a site or in `v == NULL || ...` (items 4 and 5 admit only the plain spelling; Audit C, SF1); a call
+  inside a loop that hands over a block site whose closure holds a list, a stack's or a node's (its fold on demand would stand over a loaded
+  leaf; the re-read of Audit CL, SF1; D7).
 - **M4.8:** a written clause on a non-list owning member beside a site that also covers a list, and a non-list
   owning sibling of a list leaf under any site (merging closures: Audit A, SF3, and deviation D8 of session 1).
 
@@ -221,7 +244,15 @@ later) is refused only at the first site that covers it, not at the member, so a
 wrong one fails; home M8, where the member is refused in every order); a contract or invariant read below the first node (`permission` at the read, and at an
 `ensures` a `postcondition` too; the read is lowered as the default value, record 0037, so a `requires` that
 compares it with `0` holds for any caller, while the `permission` error still stands); a loop that walks a list
-and keeps it reports `leak` at its back edge (it needs segments: M4.5f3).
+and keeps it reports `leak` at its back edge (it needs segments: M4.5f3); a loop body that writes a value into a node
+and then folds it back (written or on demand) reports `termination` at the measure (Silicon's termination plugin
+keeps no nested fact across such a fold, `internal/pending/m4.5f4/planning/silicon.md` section 6 item 3; a body that
+only reads verifies; deviation D5, home M4.5f3); an ordinary loop that loads a list leaf (`s->head`) reports
+`lifetime` at the load (item 11's corrected sub-item; D6, home M4.5f5); a `return` inside a loop that does not carry
+what the function's `ensures` hands back (a `requires` site kept in the frame, a list) reports `permission` at the
+`return`: not particular to lists (a site over `int *q` behaves alike on the Commit 2 build), so a `return` after the
+loop mends it (deviation D4, home M8); the pair row's false alarm also stands between a list instance and a user's
+instance in one loop invariant.
 
 **Inside the row:** a form that Part B or Part C builds is refused until its part lands, with a message that names the
 part, and gets no pin before then (M4.5f2's question Q-B1). A predicate loop in a program that declares a list
@@ -230,7 +261,9 @@ predicate is such a form (its back edge needs item 12's list row, Part C): `chec
 loop that holds an `unfold` cerastes inserted (session 2, decision O1): the encoder refuses it at the loop keyword,
 `unsupported_statement` (exit 2, not an internal inconsistency), naming Part C. Until Part C lands, a loop that only
 allocates, in a program that declares a list predicate, is an internal inconsistency at its back edge (exit 3: the
-list leak row, item 12, is Part C's; Audit BL, N5).
+list leak row, item 12, is Part C's; Audit BL, N5). Part C (Commit 3, session 2) lifts all three: such loops are
+built, and every refusal that named Part C is lifted or re-pointed to its home (a written block site of an invariant
+over a list holder: M8).
 
 ## Facts and the branches taken
 

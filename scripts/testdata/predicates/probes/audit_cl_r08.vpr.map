@@ -1,0 +1,50 @@
+38	not.wellformed	internal	own_list_loop_nested_alloc.c	18	6	internal check: well-formedness of the contract of `nodes_churn`
+39	not.wellformed	internal	own_list_loop_nested_alloc.c	19	5	internal check: well-formedness of the contract of `nodes_churn`
+53	invariant.not.established	internal	own_list_loop_nested_alloc.c	24	3	internal check: automatic range invariant of `i`
+53	invariant.not.preserved	internal	own_list_loop_nested_alloc.c	24	3	internal check: automatic range invariant of `i`
+54	invariant.not.established	invariant-entry	own_list_loop_nested_alloc.c	22	3	this loop invariant may not hold on entry
+54	invariant.not.preserved	invariant-preserved	own_list_loop_nested_alloc.c	22	3	this loop invariant may not be preserved by an iteration
+55	invariant.not.established	overflow	own_list_loop_nested_alloc.c	23	24	signed `int` subtraction may overflow
+55	invariant.not.preserved	overflow	own_list_loop_nested_alloc.c	23	24	signed `int` subtraction may overflow
+56	termination.failed	termination	own_list_loop_nested_alloc.c	23	3	the measure of this loop may not decrease, or may not be bounded below by zero
+58	call.precondition	internal	own_list_loop_nested_alloc.c	25	43	internal check: Silicon's own check of the precondition of `malloc`
+59	assert.failed	lifetime	own_list_loop_nested_alloc.c	25	43	uses the pointer after the object it points to may have ended
+61	assert.failed	lifetime	own_list_loop_nested_alloc.c	26	9	uses `n` after the object it points to may have ended
+63	call.precondition	internal	own_list_loop_nested_alloc.c	27	12	internal check: Silicon's own check of the precondition of `abort`
+65	assert.failed	null-dereference	own_list_loop_nested_alloc.c	29	13	dereferences `n`, which may be null
+67	assert.failed	permission	own_list_loop_nested_alloc.c	29	13	writes `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+70	assert.failed	null-dereference	own_list_loop_nested_alloc.c	30	14	dereferences `n`, which may be null
+72	assert.failed	permission	own_list_loop_nested_alloc.c	30	14	writes `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+76	assert.failed	internal	own_list_loop_nested_alloc.c	31	34	this loop's invariant needs the list `n` owns when the loop begins, and folding one node back needs this function to own the whole allocation `n` points to, without owning it
+77	assert.failed	permission	own_list_loop_nested_alloc.c	31	34	this loop's invariant needs the list `n` owns when the loop begins, and folding one node back needs this function to own the whole allocation `n` points to, without owning it
+78	assert.failed	permission	own_list_loop_nested_alloc.c	31	34	this loop's invariant needs the list `n` owns when the loop begins, and folding one node back needs this function to own the whole allocation `n` points to, without owning it
+79	assert.failed	internal	own_list_loop_nested_alloc.c	31	34	the liveness cell of a block is at slot -2
+80	assert.failed	internal	own_list_loop_nested_alloc.c	31	34	the lengths of a block
+81	assert.failed	permission	own_list_loop_nested_alloc.c	31	34	this loop's invariant needs the list `n` owns when the loop begins, and folding one node back needs this function to own the whole allocation `n` points to, without owning it
+82	assert.failed	uninitialized	own_list_loop_nested_alloc.c	31	34	this loop's invariant needs the list `n` owns when the loop begins, while `n->next` has no value
+83	assert.failed	internal	own_list_loop_nested_alloc.c	31	34	the range of the value under its flag
+84	assert.failed	permission	own_list_loop_nested_alloc.c	31	34	this loop's invariant needs the list `n` owns when the loop begins, and folding one node back needs this function to own the whole allocation `n` points to, without owning it
+85	assert.failed	uninitialized	own_list_loop_nested_alloc.c	31	34	this loop's invariant needs the list `n` owns when the loop begins, while `n->value` has no value
+86	assert.failed	internal	own_list_loop_nested_alloc.c	31	34	the range of the value under its flag
+88	fold.failed	internal	own_list_loop_nested_alloc.c	31	34	internal check: Viper's own fold of the empty list that ends the list `n` owns
+90	assert.failed	permission	own_list_loop_nested_alloc.c	31	34	this loop begins without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+91	assert.failed	permission	own_list_loop_nested_alloc.c	31	34	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+92	fold.failed	internal	own_list_loop_nested_alloc.c	31	34	internal check: Viper's own fold of the list `n` owns
+94	assert.failed	permission	own_list_loop_nested_alloc.c	31	34	this loop's invariant needs the list `n` owns, which the function does not hold when the loop begins
+95	assert.failed	permission	own_list_loop_nested_alloc.c	31	34	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+96	assert.failed	overflow	own_list_loop_nested_alloc.c	37	6	signed `int` addition may overflow
+98	assert.failed	leak	own_list_loop_nested_alloc.c	38	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+99	assert.failed	leak	own_list_loop_nested_alloc.c	38	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+102	assert.failed	leak	own_list_loop_nested_alloc.c	39	1	`nodes_churn` may return while it still owns an allocation that its `ensures` does not hand back
+103	assert.failed	leak	own_list_loop_nested_alloc.c	39	1	`nodes_churn` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+109	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+109	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+110	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+110	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+116	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+116	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+122	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+123	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+128	not.wellformed	internal	own_list_loop_nested_alloc.c	18	6	internal check: well-formedness of the contract of `nodes_churn (well-formedness)`
+136	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+151	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

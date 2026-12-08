@@ -1730,14 +1730,12 @@ private:
             err(e.loc, "an instance of something that is not a read predicate of the program (record 0069 item 2)");
             return;
         }
-        if (e.callee->list_predicate &&
-            ((ctx == Ctx::Annot && in_invariant_ && inv_loop_ != nullptr) || fn_ == nullptr || !fn_->verified()))
+        if (e.callee->list_predicate && (fn_ == nullptr || !fn_->verified()))
         {
-            // record 0071 (step A3): a list instance stands in the `requires` or `ensures` of a function with a statement body (items 4 and 5) and in the `fold` or `unfold` a function with a statement body
-            // holds (items 6 and 9, Part B: `Ctx::Body`, where `instance_ok_` below says which instance is a statement's); a loop invariant's (item 5, Part C) and a getter's or a bodiless contract's
-            // (item 3: M8) are refused
+            // record 0071: a list instance stands in the `requires` or `ensures` of a function with a statement body (items 4 and 5), in the `fold` or `unfold` such a function holds (items 6 and 9, `Ctx::Body`,
+            // where `instance_ok_` below says which instance is a statement's) and in the invariant of a `while` or `for` loop of one (items 5 and 10, Part C); a getter's or a bodiless contract's is refused (item 3: M8)
             err(e.loc,
-                "an instance of a list predicate in a loop invariant (Part C of record 0071) or in the contract of a function with no statement body or a `pure` function (item 3: M8)");
+                "an instance of a list predicate in the contract of a function with no statement body or a `pure` function (record 0071 item 3: M8)");
             return;
         }
         named_predicates_.insert(e.callee);
@@ -2036,6 +2034,33 @@ private:
         }
     }
 
+    // Record 0071 item 8 (Audit CL re-read, e6): a call inside a loop (any depth: its condition, body or step, `loop_depth_`) whose callee's `requires` holds a list instance over a loaded owning leaf of a
+    // parameter (`list_leaf_root`: a block site over the parameter whose closure covers a list leaf, such as `cerastes_owns_block(s)` for `struct stack { owning struct node* head; }`) is refused.  The fold
+    // on demand of that hand-over would stand over the LOADED leaf (`s->head`) inside the loop, and the lint admits a fold on demand in a loop only over a bare variable or in a `return`'s tail; no consumer of
+    // the record needs this form.  Positive identification: the instance's argument is the leaf of a `Formal`; a callee whose list instances are over bare parameters (`consume(n)`) is not refused
+    void list_site_handover_in_loop(const Expr& e)
+    {
+        if (loop_depth_ == 0 || e.callee == nullptr)
+        {
+            return;
+        }
+        for (const InstanceSite& site : contract_instances(*e.callee))
+        {
+            if (site.in_ensures || site.instance == nullptr)
+            {
+                continue;
+            }
+            const Expr* root {list_leaf_root(*site.instance)};
+            if (root != nullptr && root->kind == Expr::Kind::Formal)
+            {
+                err(e.loc,
+                    "a call of '" + e.callee->c_name +
+                        "' inside a loop, whose `requires` holds a block site whose closure covers a list leaf of a parameter: the fold on demand of that hand-over would stand over a loaded leaf in the loop (record 0071 item 8: M8; a hand-over over a bare variable is built)");
+                return;
+            }
+        }
+    }
+
     // Record 0069 item 4 (0028 item 13 for predicates): a call of a function whose contract holds an instance is the whole of an expression statement, of the initializer of a local that
     // is not address-taken, of the right side of an assignment to one, or of a `return`'s operand; each argument is a constant or an unmarked variable that is not address-taken
     void instance_call_rules(const Expr& e)
@@ -2259,6 +2284,7 @@ private:
         scopes_.clear();
         no_ptr_ = false;
         old_depth_ = 0;
+        loop_depth_ = 0;
         ok_globals_.clear();
         instance_ok_.clear();
         call_alone_ok_.clear();
@@ -4752,6 +4778,10 @@ private:
 
                 // A side effect or a call in a loop condition runs at every evaluation (decisions 0020 and 0021), except in the condition of a
                 // `do ... while (0)`, which is no loop: there a call is refused (Ctx::Annot).
+                if (s.form != LoopForm::DoOnce)
+                {
+                    ++loop_depth_; // the condition, the body and the step of a loop run at each iteration (`list_site_handover_in_loop`)
+                }
                 expr(*s.expr, s.form == LoopForm::DoOnce ? Ctx::Annot : Ctx::LoopCond, false);
                 if (has_effect(*s.expr) && s.form == LoopForm::While && s.jump_id <= 0)
                 {
@@ -4823,6 +4853,10 @@ private:
                 loop_atom_sites(s);
                 for (const Clause& c : s.measure)
                 {
+                    if (list_measure_rules(c, s, once))
+                    {
+                        continue; // record 0071 item 10: the measure that is a list instance (checked whole there)
+                    }
                     in_loop_measure_ = true;
                     getter_measure_rules(c, once ? nullptr : &s);
                     measure(c, Ctx::Annot, "decreases", /*memory_ok=*/true);
@@ -4847,6 +4881,10 @@ private:
                     {
                         scoped(s.step);
                     }
+                }
+                if (s.form != LoopForm::DoOnce)
+                {
+                    --loop_depth_;
                 }
                 break;
             }
@@ -7616,6 +7654,7 @@ private:
             return;
         }
         instance_call_rules(e);
+        list_site_handover_in_loop(e);
         if (&f == prog_.entry())
         {
             err(e.loc, "a call of '" + f.c_name +
@@ -7910,6 +7949,54 @@ private:
         return true;
     }
 
+    // Record 0071 item 10: the measure of a loop over a list is the list instance itself, alone: `decreases P(v)`, `v` the argument of the one list instance of the loop's invariants (the implied measure
+    // and the written `CERASTES_DECREASES(v == NULL || cerastes_owns_block(v))` are this one node).  True when `c` is an instance (every refusal is made here, so the caller skips `measure`).  Positive
+    // identification: the loop is a `while` or `for` of the checked kind (not a `do ... while (0)`), its one measure component is this instance, over a pointer variable that the loop's invariants hold
+    // an instance of the same predicate for (a holder), and the predicate is a list's (a user's instance as a measure is M8: record 0070 item 12 is the getter's)
+    bool list_measure_rules(const Clause& c, const Stmt& loop, bool once)
+    {
+        if (c.expr == nullptr || c.expr->kind != Expr::Kind::Instance)
+        {
+            return false;
+        }
+        const Expr& e {*c.expr};
+        if (!c.loc.known())
+        {
+            err(c.loc, "a decreases component has no source position");
+        }
+        if (once || loop.form != LoopForm::While)
+        {
+            err(c.loc, "a measure that is an instance on a `do` loop (record 0071 item 10: `while` and `for` loops)");
+            return true;
+        }
+        if (e.callee == nullptr || !is_list_predicate(*e.callee))
+        {
+            err(c.loc,
+                "a measure that is an instance of a predicate that is no list's (record 0071 item 10: a user's predicate as a measure is M8)");
+            return true;
+        }
+        if (loop.measure.size() != 1U)
+        {
+            err(c.loc, "a list measure beside another component of a loop's `decreases` (record 0071 item 10: M8)");
+            return true;
+        }
+        bool held {false};
+        if (e.a != nullptr && e.a->kind == Expr::Kind::Local && e.a->var != nullptr)
+        {
+            for (const LoopInstance& li : loop_instances(loop))
+            {
+                held = held || (li.instance->callee == e.callee && li.instance->a != nullptr &&
+                                li.instance->a->kind == Expr::Kind::Local && li.instance->a->var == e.a->var);
+            }
+        }
+        if (!held)
+        {
+            err(c.loc,
+                "a measure that is a list instance over something that is not the argument of an instance of the loop's invariants (record 0071 item 10)");
+        }
+        return true;
+    }
+
     // Record 0070 item 12: a component of a measure that is exactly the application of a getter (nothing around it).  A loop's: over a pointer variable that an instance of the loop's invariant holds;
     // a function's: over a bare parameter that its `requires` holds an instance of, which the function never assigns.  The application is then admitted by `apply`.
     void getter_measure_rules(const Clause& c, const Stmt* loop)
@@ -7961,13 +8048,6 @@ private:
     // an owner, no cell local anywhere in the function and, in the entry function, no global variable in the program) exists: nothing else is carried (record 0070 item 11 as amended in session 2).
     void predicate_loop_rules(const Stmt& s)
     {
-        if (has_list_predicate_)
-        {
-            // record 0071 "Inside the row" (audit A, should-fix 4): the leak row of a list predicate at a loop's back edge is built in Part C, and every predicate loop of a program that declares a list
-            // predicate (the loop of a user's predicate, a loop that holds a call whose contract holds a list instance, a loop over a list) has that row.  A refusal, not an internal inconsistency
-            err(s.loc,
-                "a loop that holds a `fold`, an `unfold`, a call whose contract holds a predicate instance, or an invariant instance, in a program with a list owned through an `owning` member (record 0071: the loops over such a list are built in M4.5f4 Part C)");
-        }
         if (s.form != LoopForm::While)
         {
             err(s.loc,
@@ -8032,12 +8112,19 @@ private:
         }
         for (const AtomSite& site : contract_block_atoms(*fn_))
         {
-            if (!site.in_ensures)
+            // record 0071 item 11 (questions 555 and 561): a `requires` block site stays in the frame when it is exactly the plain site of a pointer PARAMETER whose closure holds nothing but list instances; any
+            // other (a counted site, a guarded one, a member path or a load, an implicit atom, a closure with a leaf that is no list) is carried beside the instance
+            if (!site.in_ensures && !requires_site_stays_in_frame(*fn_, site))
             {
                 err(s.loc,
-                    "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, in a function whose `requires` holds a block atom, which the loop would carry beside the instance (record 0070 item 11: M8)");
+                    "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, in a function whose `requires` holds a block atom that is not the plain site of a pointer parameter whose closure holds nothing but list instances, which the loop would carry beside the instance (record 0070 item 11, record 0071 item 11: M8)");
                 break;
             }
+        }
+        if (!requires_sites_loop_ok(*fn_) && contract_atoms(*fn_).empty() && contract_block_atoms(*fn_).empty())
+        {
+            err(s.loc,
+                "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, in a function whose `requires` holds an atom in a position that no contract site lists (record 0071 item 11: M8)");
         }
         const std::function<bool(const Expr*)> has_atom {[&](const Expr* x)
                                                          {
@@ -8331,6 +8418,8 @@ private:
     bool in_invariant_ {false};
     // a loop's `decreases` (Ctx::Annot, memory read like an invariant's; decision 0064 item 10)
     bool in_loop_measure_ {false};
+    // the `while`, `for` and `do` loops (not a `do ... while (0)`) around the statement being checked (`list_site_handover_in_loop`)
+    int loop_depth_ {0};
     // Record 0065 items 7 and 8 (M4.5e2, Part C0): a function's `decreases` or a loop's measure is being checked (`measure`): the new pointer forms are Part D's there
     bool in_measure_ {false};
     // Record 0065 items 7 and 8 (Part C0): the count, the offset, the index of an element read or a trailing quantifier argument of a CONTRACT is being checked: the new pointer forms are refused there

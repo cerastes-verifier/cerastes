@@ -2589,6 +2589,114 @@ bool calls_list_holder(const Expr* e)
 }
 } // namespace
 
+bool loop_holds_list_instance(const Stmt& loop)
+{
+    for (const LoopInstance& li : loop_instances(loop))
+    {
+        if (li.instance != nullptr && li.instance->callee != nullptr && is_list_predicate(*li.instance->callee))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool requires_site_stays_in_frame(const Function& f, const AtomSite& site)
+{
+    const Expr& a {*site.atom};
+    if (site.in_ensures || a.atom != AtomKind::OwnsBlock || a.implicit_atom || a.vlibc_block || a.b != nullptr ||
+        !site.guards.empty() || !site.path.empty() || !site.via.empty() || a.a == nullptr ||
+        a.a->kind != Expr::Kind::Formal || a.a->index < 0 || static_cast<size_t>(a.a->index) >= f.params.size())
+    {
+        return false;
+    }
+    const Param& p {f.params[static_cast<size_t>(a.a->index)]};
+    if (p.init != InitMarker::None || p.not_invalidating || p.is_restrict || !p.type.is_ptr() ||
+        p.type.pointee == nullptr)
+    {
+        return false;
+    }
+    const Type& pointee {*p.type.pointee};
+    if (pointee.is_bool() || (pointee.is_int() && pointee.int_type != nullptr))
+    {
+        return true; // `owns_block(q)` over an `int *`: the closure is empty
+    }
+    if (!pointee.is_struct() || pointee.struct_type == nullptr)
+    {
+        return false;
+    }
+    for (const StructMember& m : pointee.struct_type->members)
+    {
+        const Type* by_value {&m.type};
+        while (by_value->is_array() && by_value->element != nullptr)
+        {
+            by_value = by_value->element;
+        }
+        if (m.owning)
+        {
+            if (!(m.type.is_ptr() && m.type.pointee != nullptr && m.type.pointee->is_struct() &&
+                  m.type.pointee->struct_type != nullptr &&
+                  self_owning_member(*m.type.pointee->struct_type) != nullptr))
+            {
+                return false;
+            }
+        }
+        else if (by_value->is_struct() && by_value->struct_type != nullptr &&
+                 struct_has_owning_member(*by_value->struct_type))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+namespace {
+void collect_atom_nodes(const Expr* e, std::vector<const Expr*>& out)
+{
+    if (e == nullptr)
+    {
+        return;
+    }
+    if (e->kind == Expr::Kind::Atom)
+    {
+        out.push_back(e);
+    }
+    for (const Expr* x : {e->a, e->b, e->c})
+    {
+        collect_atom_nodes(x, out);
+    }
+    for (const Expr* x : e->args)
+    {
+        collect_atom_nodes(x, out);
+    }
+}
+} // namespace
+
+bool requires_sites_loop_ok(const Function& f)
+{
+    std::set<const Expr*> stays;
+    for (const AtomSite& site : contract_block_atoms(f))
+    {
+        if (!site.in_ensures && requires_site_stays_in_frame(f, site))
+        {
+            stays.insert(site.atom);
+        }
+    }
+    std::vector<const Expr*> atoms;
+    for (const Clause& c : f.requires_)
+    {
+        collect_atom_nodes(c.expr, atoms);
+    }
+    for (const Expr* a : atoms)
+    {
+        if (stays.count(a) == 0U)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool stmt_holds_fold(const Stmt* s)
 {
     if (s == nullptr)
@@ -2602,6 +2710,12 @@ bool stmt_holds_fold(const Stmt* s)
         return true;
     }
     if (s->kind == Stmt::Kind::Fold || s->kind == Stmt::Kind::Unfold)
+    {
+        return true;
+    }
+    // record 0071 item 8 (Part C): a loop whose invariants hold a list instance counts as holding a `fold` (it folds a node back at its entry and its back edge, on demand), so a loop that holds one
+    // is a predicate loop too, at any depth; a user's predicate instance in an inner invariant does not (0070 as built: its loops stay as they were, byte for byte)
+    if (s->kind == Stmt::Kind::While && s->form != LoopForm::DoOnce && loop_holds_list_instance(*s))
     {
         return true;
     }
@@ -2622,6 +2736,8 @@ bool stmt_holds_fold(const Stmt* s)
     return false;
 }
 
+// It does not read the loop's own condition for a call that holds a list instance: record 0071 item 8 holds there through record 0069 item 4's stand-alone rule (a call whose contract holds an
+// instance must be a statement of its own, and the check of calls, check.cpp near `call_alone_ok_`, refuses any other place), so no condition holds one (Audit C, N1)
 bool is_predicate_loop(const Stmt& loop)
 {
     if (loop.kind != Stmt::Kind::While || loop.form == LoopForm::DoOnce)

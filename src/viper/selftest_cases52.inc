@@ -786,11 +786,6 @@ void define_predicate_loop_cases()
        {
            main_loop_program(k, true);
        });
-    rc("pl_carrier_requires_block_atom", "whose `requires` holds a block atom",
-       [=](Kit& k)
-       {
-           loop_program(k, 25);
-       });
     rc("pl_inst_under_not", "outside a top-level `&&` conjunct",
        [=](Kit& k)
        {

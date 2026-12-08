@@ -310,6 +310,16 @@ private:
         a_statement_ptr loop_stmt {nullptr};
         std::vector<LoopHeld> loop_prior;
         std::set<const vir::Var*> loop_inst_vars;
+        // record 0071 item 10 (Part C): the measure of the loop being read.  `list_measure_atoms_ok`: the written `v == NULL || cerastes_owns_block(v)` of a loop's `decreases` is
+        // being read, so its atom is read (the list spelling takes it off at once; any other use of it is refused); `list_measures` the list instances the written measures
+        // hold, by variable and the position of their clause (checked against `loop_prior` once every clause is read, whatever the order of the attributes)
+        struct ListMeasure
+        {
+            const vir::Var* var {nullptr};
+            a_source_position at {};
+        };
+        bool list_measure_atoms_ok {false};
+        std::vector<ListMeasure> list_measures;
         // item 12: the node that is a whole component of the measure being read (the only place a getter may be applied in one), and whether it was accepted
         an_expr_node_ptr measure_top {nullptr};
         bool measure_getter {false};
@@ -7694,6 +7704,11 @@ private:
             {
                 why = "the atom is `owns`, not a plain `cerastes_owns_block` site";
             }
+            else if (src->atom->vlibc_block)
+            {
+                why =
+                    "the atom is `cerastes_owns_vlibc_block`, not a plain `cerastes_owns_block` site (a list is held only through the plain spelling)";
+            }
             else if (!src->guards.empty())
             {
                 why = "the site is guarded";
@@ -7726,7 +7741,7 @@ private:
             {
                 reject(
                     Diag::unsupported_annotation, pos,
-                    "a block site over a structure that holds a list in a loop invariant is built in Part C (record 0071 items 5 and 10)");
+                    "a block site over a structure that holds a list in a loop invariant: a written site of an invariant is not built; write `v == NULL || cerastes_owns_block(v)` over the pointer variable to the list node (M8, record 0071 items 4 and 5)");
                 return;
             }
             if (!why.empty())
@@ -8342,8 +8357,11 @@ private:
         }
         return e;
     }
-    // The pointer `v` of `v == NULL || cerastes_owns_block(v)` (exactly this spelling, `v` on the left, C's wrapping accepted), or null.
-    static const Expr* list_site_pointer(const Expr* conj)
+    // The pointer `v` of `v == NULL || cerastes_owns_block(v)` (exactly this spelling, `v` on the left, C's wrapping accepted), or null.  `loop`: the spelling in a loop's
+    // invariant or measure (Part C, record 0071 items 5 and 10), where `v` is a variable (`Local`, a parameter's copy included); in a contract it is a parameter or the result.
+    // `vlibc` (when given) is set when the atom is `cerastes_owns_vlibc_block`, which has the same shape but is not this spelling (record 0071 items 4 and 5 admit only the plain
+    // `cerastes_owns_block`; Audit C SF1): the caller refuses it, positively identified, rather than reading it as the list instance.
+    static const Expr* list_site_pointer(const Expr* conj, bool loop = false, bool* vlibc = nullptr)
     {
         const Expr* c {peel_truth(conj)};
         if (c == nullptr || c->kind != Expr::Kind::Binary || c->bop != vir::BinaryOp::LOr)
@@ -8361,9 +8379,14 @@ private:
         const Expr* l {g->a};
         const Expr* r {g->b};
         if (r == nullptr || r->kind != Expr::Kind::Null || l == nullptr ||
-            (l->kind != Expr::Kind::Formal && l->kind != Expr::Kind::Result) || !same_tree(l, at->a))
+            (loop ? l->kind != Expr::Kind::Local : (l->kind != Expr::Kind::Formal && l->kind != Expr::Kind::Result)) ||
+            !same_tree(l, at->a))
         {
             return nullptr;
+        }
+        if (vlibc != nullptr)
+        {
+            *vlibc = at->vlibc_block;
         }
         return l;
     }
@@ -8384,7 +8407,8 @@ private:
             }
             return x == e->a && y == e->b ? e : b_.binary(vir::BinaryOp::LAnd, x, y, e->loc);
         }
-        const Expr* v {list_site_pointer(e)};
+        bool vlibc {false};
+        const Expr* v {list_site_pointer(e, /*loop=*/false, &vlibc)};
         if (v == nullptr || list_node_of(v->type) == nullptr)
         {
             return e;
@@ -8397,6 +8421,15 @@ private:
                        " (record 0071 item 5)");
             return static_cast<const Expr*>(nullptr);
         };
+        if (vlibc)
+        {
+            reject(
+                Diag::unsupported_annotation, at,
+                "`" + (v->c_text.empty() ? std::string("p") : v->c_text) + " == NULL || cerastes_owns_vlibc_block(" +
+                    (v->c_text.empty() ? std::string("p") : v->c_text) +
+                    ")` over a list node is refused: a list is held only through the plain `cerastes_owns_block` spelling, not vlibc's block (M8, record 0071 item 5)");
+            return nullptr;
+        }
         if (v->kind == Expr::Kind::Result)
         {
             return refuse("it is over the result (M4.5f5)");
@@ -8427,6 +8460,83 @@ private:
         }
         const std::string text {v->c_text.empty() ? std::string("?") : v->c_text};
         return b_.instance(list_pred_of(list_node_of(v->type)), v, text, e->loc);
+    }
+
+    // Why `v`, the pointer of a list site written in a loop's invariant or measure (`list_site_pointer(.., true)`, a `Local` of list-node pointer type), may not be the argument of the
+    // list instance (empty: it may): the loop is in a function with a body (not `pure`) that has no marked pointer or result, and `v` is a variable `list_access_var` admits (no
+    // marker, address not taken, no compound literal) whose type is the list predicate's parameter's.
+    std::string list_loop_site_problem(const Expr* v)
+    {
+        if (cx_.fn == nullptr || cx_.routine == nullptr || verified_body(cx_.routine) == nullptr || cx_.fn->pure)
+        {
+            return "the function has no body in a verified file of this unit, or is `pure`";
+        }
+        if (contract_has_marker(cx_.routine, *cx_.fn))
+        {
+            return "the function has an `owning`, `ref_to_uninit`, `must_init`, `not_invalidating` or `restrict` pointer or result (M8)";
+        }
+        if (!list_access_var(v->var))
+        {
+            return "the pointer is not a variable that no marker names and whose address is not taken (an `owning`, marked or address-taken pointer, a compound literal: M8)";
+        }
+        const vir::Function* pf {list_pred_of(list_node_of(v->type))};
+        if (pf == nullptr || pf->params.empty() || v->type != pf->params[0U].type)
+        {
+            return "the pointer's type is not the type of the list predicate's parameter (M8)";
+        }
+        return {};
+    }
+
+    // Record 0071 item 5 in a loop (Part C): `e`, a clause of a `while` or `for` loop's `invariant` (already read), with each top-level `&&` conjunct that is `v == NULL ||
+    // cerastes_owns_block(v)` over a pointer variable to a list node replaced by the list instance over `v` (what `loop_instance` builds for a user's predicate: one instance
+    // per variable of the loop's invariants, `cx_.loop_prior`); null after a report.  Positive identification: the whole spelling (`v` on the left, C's wrapping accepted), a
+    // pointer variable `list_access_var` admits (a local or a parameter's copy that no marker names, whose address is not taken) of the type of the list predicate's parameter, in
+    // a loop of a function with a body and no marked pointer.  Any other form of a block site over a list node stays what it was and is refused by `close_source` (M8).
+    const Expr* convert_list_loop_sites(const Expr* e, const a_source_position& at)
+    {
+        if (e != nullptr && e->kind == Expr::Kind::Binary && e->bop == vir::BinaryOp::LAnd)
+        {
+            const Expr* x {convert_list_loop_sites(e->a, at)};
+            const Expr* y {x != nullptr ? convert_list_loop_sites(e->b, at) : nullptr};
+            if (x == nullptr || y == nullptr)
+            {
+                return nullptr;
+            }
+            return x == e->a && y == e->b ? e : b_.binary(vir::BinaryOp::LAnd, x, y, e->loc);
+        }
+        bool vlibc {false};
+        const Expr* v {list_site_pointer(e, /*loop=*/true, &vlibc)};
+        if (v == nullptr || list_node_of(v->type) == nullptr || cx_.loop_form == vir::LoopForm::DoOnce)
+        {
+            return e;
+        }
+        const std::string name {v->c_text.empty() ? std::string("p") : v->c_text};
+        if (vlibc)
+        {
+            reject(
+                Diag::unsupported_annotation, at,
+                "`" + name + " == NULL || cerastes_owns_vlibc_block(" + name +
+                    ")` over a list node in a loop invariant is refused: a list is held only through the plain `cerastes_owns_block` spelling, not vlibc's block (M8, record 0071 item 5)");
+            return nullptr;
+        }
+        if (const std::string why {list_loop_site_problem(v)}; !why.empty())
+        {
+            reject(Diag::unsupported_annotation, at,
+                   "`" + name + " == NULL || cerastes_owns_block(" + name +
+                       ")` over a list node in a loop invariant is refused: " + why + " (record 0071 item 5)");
+            return nullptr;
+        }
+        const vir::Function* pf {list_pred_of(list_node_of(v->type))};
+        if (!cx_.loop_inst_vars.insert(v->var).second)
+        {
+            reject(
+                Diag::unsupported_annotation, at,
+                "`" + name + " == NULL || cerastes_owns_block(" + name +
+                    ")` over a list node in a loop invariant is refused: another instance of the invariants of this loop names this pointer (the liveness cell would be held twice: M8) (record 0071 item 5)");
+            return nullptr;
+        }
+        cx_.loop_prior.push_back(Ctx::LoopHeld {pf, v->var});
+        return b_.instance(pf, v, name, e->loc);
     }
 
     void encode_contract(a_routine_ptr r, vir::Function* f)
@@ -8786,6 +8896,51 @@ private:
         return true;
     }
 
+    // Record 0071 item 10: whether `e` is `a || cerastes_owns_block(b)` (the shape of a written list measure; whether it is the whole spelling over a list node is judged on the VIR
+    // by `list_measure_instance`, which knows what the reader made of the null constant).
+    static bool list_measure_candidate(an_expr_node_ptr e)
+    {
+        e = peel_value(e);
+        if (e == nullptr || e->kind != enk_operation || e->variant.operation.kind != eok_lor)
+        {
+            return false;
+        }
+        const auto sides {operands_of(e)};
+        if (sides.size() != 2U)
+        {
+            return false;
+        }
+        a_routine_ptr callee {direct_callee(heap_peel(sides[1U]))};
+        return callee != nullptr && spec_fn(callee) == SpecFn::owns_block;
+    }
+
+    // The list instance that the written measure `x` (read with its atom allowed) is, for a loop measure: `v == NULL || cerastes_owns_block(v)` over a pointer variable to a list
+    // node that `list_loop_site_problem` admits, the clause as a whole and nothing around it.  The instance is checked against the loop's invariants once every clause is read
+    // (`encode_loop_clauses`: the attributes may stand in any order).  Null after a report (`unsupported_annotation` at the clause, home M8).
+    const Expr* list_measure_instance(const Expr* x, const a_source_position& at, const a_source_position& clause,
+                                      const SrcLoc& where)
+    {
+        bool vlibc {false};
+        const Expr* v {list_site_pointer(x, /*loop=*/true, &vlibc)};
+        if (v == nullptr || vlibc || list_node_of(v->type) == nullptr)
+        {
+            reject(
+                Diag::unsupported_annotation, at,
+                "a block site in a loop's termination measure other than `v == NULL || cerastes_owns_block(v)`, alone, over a pointer variable to a list node (a measure holds no permission atom, record 0054 item 4, decision 0038 item 10; record 0071 item 10)");
+            return nullptr;
+        }
+        const std::string name {v->c_text.empty() ? std::string("p") : v->c_text};
+        if (const std::string why {list_loop_site_problem(v)}; !why.empty())
+        {
+            reject(Diag::unsupported_annotation, at,
+                   "`" + name + " == NULL || cerastes_owns_block(" + name +
+                       ")` as a loop's measure is refused: " + why + " (record 0071 item 10)");
+            return nullptr;
+        }
+        cx_.list_measures.push_back(Ctx::ListMeasure {v->var, clause});
+        return b_.instance(list_pred_of(list_node_of(v->type)), v, name, where);
+    }
+
     // The components of a `decreases` (contract mode or annotation mode is already set by the caller): each an integer
     // expression, none of type bool (decision 0013 item 1).
     void encode_measure(an_attribute_ptr a, std::vector<vir::Clause>& out)
@@ -8806,13 +8961,30 @@ private:
             // record 0070 item 12: a getter's application may be a whole component of the measure and nothing more of it (`application` reads `measure_top`)
             cx_.measure_top = peel_value(g.expr);
             cx_.measure_getter = false;
+            // record 0071 item 10 (Part C): a component of a `while` or `for` loop's `decreases` that is `a || cerastes_owns_block(b)` is read with its atom allowed, to be taken
+            // off at once as the list instance (the whole spelling `v == NULL || cerastes_owns_block(v)`) or refused
+            const bool list_candidate {cx_.loop_clause && !cx_.loop_invariant && !cx_.contract && cx_.fn != nullptr &&
+                                       cx_.loop_form != vir::LoopForm::DoOnce && list_measure_candidate(g.expr)};
+            cx_.list_measure_atoms_ok = list_candidate;
             const Expr* x {expr(g.expr)};
+            cx_.list_measure_atoms_ok = false;
             const bool getter_alone {cx_.measure_getter};
             cx_.measure_top = nullptr;
             cx_.measure_getter = false;
             if (x == nullptr)
             {
                 ok = false;
+                continue;
+            }
+            if (list_candidate)
+            {
+                const Expr* inst {list_measure_instance(x, g.expr->position, a->position, where)};
+                if (inst == nullptr)
+                {
+                    ok = false;
+                    continue;
+                }
+                parts.push_back(vir::Clause {inst, where});
                 continue;
             }
             if (getter_alone && x->kind != Expr::Kind::Apply)
@@ -26212,6 +26384,11 @@ private:
             {
                 return invariant_block_atom(e, name, ops, vlibc);
             }
+            if (cx_.loop_clause && !cx_.loop_invariant && cx_.list_measure_atoms_ok && !vlibc)
+            {
+                // record 0071 item 10: the written list measure `v == NULL || cerastes_owns_block(v)`; `encode_measure` takes the atom off (the list instance) or refuses it
+                return invariant_block_atom(e, name, ops, vlibc);
+            }
             reject(
                 Diag::unsupported_annotation, e->position,
                 cx_.loop_invariant
@@ -26223,6 +26400,18 @@ private:
         }
         if (cx_.annot == Annot::decreases)
         {
+            if (ops.size() == 2U && !vlibc)
+            {
+                an_expr_node_ptr pa {peel_place(ops[1U])};
+                const Expr* px {pa != nullptr ? expr(pa) : nullptr};
+                if (px != nullptr && list_node_of(px->type) != nullptr)
+                {
+                    reject(
+                        Diag::unsupported_annotation, e->position,
+                        "a block site over a list node in a function's `decreases`: a function's measure over a list is recursion (M4.5f5, record 0071 item 10)");
+                    return nullptr;
+                }
+            }
             reject(Diag::unsupported_expression, e->position,
                    "a permission atom (\"" + name +
                        "\") in a termination measure (a measure holds no permission atom, decision 0038 item 10)");
@@ -27068,6 +27257,7 @@ private:
         cx_.loop_stmt = s;
         cx_.loop_prior.clear();
         cx_.loop_inst_vars.clear();
+        cx_.list_measures.clear();
         for (an_attribute_ptr a {s->attributes}; a != nullptr; a = a->next)
         {
             if (!is_registered_cerastes(a))
@@ -27141,6 +27331,11 @@ private:
             }
             cx_.admitted_instances.clear();
             const SrcLoc clause_loc {loc_of(a->position)};
+            if (c != nullptr)
+            {
+                // record 0071 item 5 (Part C): `v == NULL || cerastes_owns_block(v)` over a pointer variable to a list node is the list instance over `v`, before the atom rules
+                c = convert_list_loop_sites(c, a->position);
+            }
             cx_.loop_invariant = false;
             cx_.invariant_atoms_ok = false;
             cx_.loop_clause = false;
@@ -27161,11 +27356,59 @@ private:
             ok = false;
         }
         cx_.annotation = false;
+        // record 0071 item 10 (Part C): the measure of a loop over a list is the list instance itself, alone.  A written one is checked against the invariants now that every clause is
+        // read (the attributes stand in any order), and stands alone in its `decreases`; with no `decreases` a `while` or `for` loop whose invariants hold exactly one list instance
+        // takes it (Q-C3: a user's predicate instance does not count)
+        bool list_measure {false};
+        for (const Ctx::ListMeasure& m : cx_.list_measures)
+        {
+            list_measure = true;
+            bool held {false};
+            for (const Ctx::LoopHeld& h : cx_.loop_prior)
+            {
+                held = held || (h.var == m.var && h.predicate != nullptr && h.predicate->list_predicate);
+            }
+            if (!held)
+            {
+                reject(Diag::unsupported_annotation, m.at,
+                       "a list measure `" + m.var->name + " == NULL || cerastes_owns_block(" + m.var->name +
+                           ")` over a pointer that no invariant of this loop holds the list instance of (write `" +
+                           m.var->name + " == NULL || cerastes_owns_block(" + m.var->name +
+                           ")` in a `CERASTES_INVARIANT` of the loop: M8, record 0071 item 10)");
+                ok = false;
+            }
+        }
+        if (list_measure && measure.size() != 1U)
+        {
+            reject(
+                Diag::unsupported_annotation, cx_.list_measures.front().at,
+                "a list measure beside another component of a loop's `decreases` (a list measure is alone: M8, record 0071 item 10)");
+            ok = false;
+        }
         if (!has_decreases && require_measure)
         {
-            reject_at(Diag::missing_decreases, loop_keyword_position(s),
-                      "this loop has no termination measure: write CERASTES_DECREASES(...) before it");
-            ok = false;
+            const Ctx::LoopHeld* only {nullptr};
+            size_t lists {0U};
+            for (const Ctx::LoopHeld& h : cx_.loop_prior)
+            {
+                if (h.predicate != nullptr && h.predicate->list_predicate)
+                {
+                    only = &h;
+                    ++lists;
+                }
+            }
+            if (form == vir::LoopForm::While && lists == 1U)
+            {
+                const SrcLoc at {keyword_loc_of(s)};
+                const Expr* holder {b_.text(b_.local(only->var, at), only->var->name)};
+                measure.push_back(vir::Clause {b_.instance(only->predicate, holder, only->var->name, at), at});
+            }
+            else
+            {
+                reject_at(Diag::missing_decreases, loop_keyword_position(s),
+                          "this loop has no termination measure: write CERASTES_DECREASES(...) before it");
+                ok = false;
+            }
         }
         return ok;
     }
@@ -27191,6 +27434,33 @@ private:
         }
     }
 
+    // Whether the `requires` of `f` holds no atom a predicate loop would carry (record 0071 item 11, amending 0070 item 11): every atom of it is the plain block site of a pointer
+    // PARAMETER whose closure holds nothing but list instances (`vir::requires_site_stays_in_frame`; `vir::requires_sites_loop_ok` is the same rule read over the clauses), and
+    // there is no permission atom (`contract_atoms`: `owns`, `reads`, `live`, a range, a `static` local's atom) in the `requires` at all.  One function for `predicate_loop_ok`, which
+    // reads the clauses as they are, and `settle_predicate_loops`, which reads them again once the atoms of `static` locals are added.
+    static bool requires_atoms_stay_in_frame(const vir::Function& f)
+    {
+        if (!vir::requires_sites_loop_ok(f))
+        {
+            return false;
+        }
+        for (const vir::AtomSite& site : vir::contract_atoms(f))
+        {
+            if (!site.in_ensures)
+            {
+                return false;
+            }
+        }
+        for (const vir::AtomSite& site : vir::contract_block_atoms(f))
+        {
+            if (!site.in_ensures && !vir::requires_site_stays_in_frame(f, site))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
     // Record 0070 item 11: a PREDICATE LOOP is a loop whose invariant holds an instance or that holds a `fold` or an `unfold` anywhere inside it
     // (`vir::is_predicate_loop`, the one definition the checker and the lowering read too).  `loop` is the VIR loop just built for `s`; false after a refusal
     // (`unsupported_statement` at the loop, home M8: the positive identification of what the lowering carries in such a loop, and nothing else).  In a predicate loop:
@@ -27208,21 +27478,13 @@ private:
         }
         // at the loop's keyword (`while`, `for`, `do`) in both modes: in C++ a statement's position starts at its first attribute
         const DiagPos at {loop_keyword_position(s)};
-        // record 0071 items 6, 8 and 11: a statement the reader inserted (an `unfold` before a dereference of a list node) is not one the user wrote, and the refusals below would
-        // blame the user for it.  A loop that holds one is a form Part C builds (item 8 at a loop's entry and back edge, items 10 and 11): refused here until it lands, an ordinary
-        // rejection (exit status 2, like every `unsupported_statement`) that names Part C and gets no pin (record 0071, "Inside the row").
-        if (vir::stmt_holds_inserted_fold(loop))
-        {
-            reject_at(
-                Diag::unsupported_statement, at,
-                "a loop that dereferences a pointer to a list node, so that it holds an `unfold` cerastes inserts, is built in Part C (record 0071 items 8, 10 and 11)");
-            return false;
-        }
+        // record 0071 items 6, 8 and 11 (Part C): a statement the reader inserted (an `unfold` before a dereference of a list node) is not one the user wrote, so the refusals below say
+        // what the loop does (a call whose contract holds a list instance, or an `unfold` cerastes inserted) and not only what the user wrote
         auto refuse = [&](const std::string& why)
         {
             reject_at(
                 Diag::unsupported_statement, at,
-                "a loop whose invariant holds an instance of a predicate, or that holds a `fold` or an `unfold`, " +
+                "a loop whose invariant holds an instance of a predicate, or that holds a `fold` or an `unfold` (one cerastes inserted before a dereference of a list node, or a call whose contract holds a list instance, included), " +
                     why + " (record 0070 item 11: M8)");
             return false;
         };
@@ -27230,13 +27492,12 @@ private:
         {
             return refuse("and is a `do ... while` loop (item 10 names `while` and `for`)");
         }
-        for (const vir::Clause& c : cx_.fn->requires_)
+        // record 0071 item 11 (questions 555 and 561): the `requires` of the function holds no atom but plain block sites over pointer parameters whose closures hold nothing but list
+        // instances (`vir::requires_sites_loop_ok`, the one definition the checker reads too); any other atom is carried beside the instances
+        if (!requires_atoms_stay_in_frame(*cx_.fn))
         {
-            if (c.expr != nullptr && holds_atom(*c.expr))
-            {
-                return refuse(
-                    "in a function whose `requires` holds a permission or block atom (the loop would carry a parameter's place or range beside the instances)");
-            }
+            return refuse(
+                "in a function whose `requires` holds a permission atom or a block atom other than the plain site of a pointer parameter whose closure holds nothing but list instances (the loop would carry a parameter's place or range beside the instances: M8, record 0071 item 11)");
         }
         for (const vir::Clause& c : loop->invariants)
         {
@@ -27344,15 +27605,8 @@ private:
         for (const PredicateLoop& l : predicate_loops_)
         {
             // the `requires` atoms the function got since its loop was read (`add_static_local_atoms`: a function with a `static` local, or that calls one, holds the local's atom)
-            bool atom {false};
-            for (const vir::AtomSite& site : vir::contract_atoms(*l.fn))
-            {
-                atom = atom || !site.in_ensures;
-            }
-            for (const vir::AtomSite& site : vir::contract_block_atoms(*l.fn))
-            {
-                atom = atom || !site.in_ensures;
-            }
+            // (a block site over a pointer parameter whose closure holds nothing but list instances stays in the frame: record 0071 item 11)
+            const bool atom {!requires_atoms_stay_in_frame(*l.fn)};
             if (atom)
             {
                 reject_at(

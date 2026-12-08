@@ -9378,7 +9378,8 @@ private:
                     const std::function<void(const char*, E, const std::string&)>& add, const std::string& who_needs,
                     bool at_return, Allocator want = Allocator::Platform, const std::string& routine = std::string(),
                     const ArrRowSink* adda = nullptr, bool loop_site = false, bool skip_live = false,
-                    bool skip_null = false, const std::string& value_stem = std::string())
+                    bool skip_null = false, const std::string& value_stem = std::string(),
+                    const std::string& whole_message = std::string())
     {
         const Type& t {*pt.pointee};
         // Record 0065 item 17: for an array-allocated type, S2 (`free`: the range rows below, in place of `len == 1` and the cell rows, trap T1) and S3 (a call of an uncounted `owns_block`
@@ -9394,9 +9395,12 @@ private:
         }
         const std::string pl {text.empty() ? std::string("the pointer") : "`" + text + "`"};
         const char* cat {dealloc ? "invalid-free" : "permission"};
+        // `whole_message`: the text of a fold on demand at a loop's entry or back edge (record 0071 item 8), which speaks of the loop, not of "this function needs"
         const std::string whole {
-            at_return ? "returns without owning the whole allocation " + pl + " points to, which its contract promises"
-                      : who_needs + " to own the whole allocation " + pl + " points to, without owning it"};
+            !whole_message.empty() ? whole_message
+            : at_return
+                ? "returns without owning the whole allocation " + pl + " points to, which its contract promises"
+                : who_needs + " to own the whole allocation " + pl + " points to, without owning it"};
         // `skip_null`: the null test is not a row (a `fold` of a nullable predicate stands under `a != null ==>`, where the row would read `a != null ==> a != null`; record 0070 item 6)
         if (!dealloc && !skip_null)
         {
@@ -9986,8 +9990,11 @@ private:
     // Record 0071 item 8 (step A3): the FOLD ON DEMAND of a list instance at a hand-over (a call, a return): `if (perm(P(a)) < write) { <the rows of 0070 item 6's fold>; fold acc(P(a), write) }`.  The
     // rows speak of the hand-over; the nested row is a plain held row (one node deep).  Question 563: when `a`'s owning member is held and holds NULL, the fold of the null instance comes first
     // (`fold acc(P(null), write)`, which has no row and holds nothing), so that a node whose `next` was stored NULL can be handed over.  `who` completes "... without owning the whole allocation".
-    std::vector<low::LStmt> fold_on_demand(const InstRow& i, const SrcLoc& at, const std::string& who_needs,
-                                           const std::string& who, bool at_return)
+    // `loop_why`: at a loop's entry and back edge (item 8) the permission rows read "<who> without owning the whole allocation `n` points to: <loop_why>".
+    std::vector<low::LStmt>
+    fold_on_demand(const InstRow& i, const SrcLoc& at, const std::string& who_needs, const std::string& who,
+                   bool at_return, const std::string& value_stem = std::string(), const SrcLoc& note_loc = SrcLoc {},
+                   const std::string& note_text = std::string(), const std::string& loop_why = std::string())
     {
         const Function& pred {*i.pred};
         const E& a {i.ptr};
@@ -9995,12 +10002,27 @@ private:
         const E guard {low::bin(low::BinOp::Ne, a, low::null_())};
         const auto row = [&](const char* category, E cond, const std::string& message)
         {
-            emit_assert(rows, low::implies(guard, std::move(cond)), meta(category, at, message));
+            low::Meta m {meta(category, at, message)};
+            if (note_loc.known())
+            {
+                m.has_note = true;
+                m.note_loc = note_loc;
+                m.note_text = note_text;
+            }
+            emit_assert(rows, low::implies(guard, std::move(cond)), std::move(m));
         };
         // the row of a value that was never written speaks of the hand-over (record 0071 item 8, audit A-2 N3): "calls `stack_push`, which needs the list `s->head` owns, while `s->head->value` has no value"
-        block_rows(a, predicate_block_pointer(pred), i.arg, BlockMode::Plain, false, row, who_needs, at_return,
-                   Allocator::Platform, std::string(), nullptr, false, true, true,
-                   at_return ? std::string() : who + ", which needs " + i.text);
+        block_rows(
+            a, predicate_block_pointer(pred), i.arg, BlockMode::Plain, false, row, who_needs, at_return,
+            Allocator::Platform, std::string(), nullptr, false, true, true,
+            at_return             ? std::string()
+            : !value_stem.empty() ? value_stem
+                                  : who + ", which needs " + i.text,
+            // a loop's entry and back edge (`loop_why`, the invariant's need): "this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand"
+            loop_why.empty()
+                ? std::string()
+                : who + " without owning the whole allocation " +
+                      (i.arg.empty() ? std::string("the pointer") : "`" + i.arg + "`") + " points to: " + loop_why);
         E link;
         E link_perm;
         if (!link_cell(pred, a, link, link_perm))
@@ -21886,16 +21908,29 @@ private:
             }
             if (pf.list_predicate)
             {
-                // record 0071 item 12: the row of a list predicate is `forperm x [P(x)] :: x == null || E`, `E` the leaf's snapshot or the pointer of each `ensures` list instance, and no `<= write` row (a
-                // null instance holds nothing); a loop's back edge is Part C's
+                // record 0071 item 12: the row of a list predicate is `forperm x [P(x)] :: x == null || E`, `E` the leaf's snapshot or the pointer of each `ensures` list instance (at a function's end) or the
+                // pointer of each list instance the loop's invariants carry (at a back edge: the variables' current values; none for a loop that carries none), and no `<= write` row (a null instance holds nothing)
+                E exempt {low::bin(low::BinOp::Eq, low::var("x"), low::null_())};
                 if (env == nullptr)
                 {
-                    internal_error(
-                        at,
-                        "the leak row of a list predicate at a loop's back edge (record 0071 item 12) is built in Part C");
+                    if (loop_carried != nullptr)
+                    {
+                        for (const InstRow& c : *loop_carried)
+                        {
+                            if (c.pred == &pf)
+                            {
+                                exempt =
+                                    low::bin(low::BinOp::Or, exempt, low::bin(low::BinOp::Eq, low::var("x"), c.ptr));
+                            }
+                        }
+                    }
+                    emit_assert(out, low::for_perm_pred(method_name(pf), exempt),
+                                meta("leak", at,
+                                     "an iteration of this loop may end while it still holds a list of `" +
+                                         predicate_block_pointer(pf).pointee->struct_type->c_name +
+                                         "` that the loop does not carry to the next iteration"));
                     continue;
                 }
-                E exempt {low::bin(low::BinOp::Eq, low::var("x"), low::null_())};
                 for (const InstanceSite& site : contract_instances(f))
                 {
                     if (!site.in_ensures || site.instance->callee != &pf || site.instance->a == nullptr)
@@ -25269,19 +25304,10 @@ private:
                 // record 0071 (trap 3, step A1): `loop_holders` keeps only a `Local` argument and drops the rest silently; an instance over a loaded pointer is built in step A3
                 internal_error(
                     s.loc,
-                    "an instance in a loop invariant over something that is no pointer variable is built in Part C (record 0071 item 5)");
+                    "an instance in a loop invariant over something that is no pointer variable reached lowering (record 0071 item 5: check_program refuses it, M8)");
                 cur_loop_ = saved_loop;
                 return;
             }
-        }
-        if (stmt_holds_inserted_fold(s.body) || stmt_holds_inserted_fold(s.step))
-        {
-            // record 0071 item 6: a loop that holds an inserted `unfold` is a predicate loop (`stmt_holds_fold`), whose rows are built in Part C; `check_program` refuses it first, naming Part C ("Inside the row")
-            internal_error(
-                s.loc,
-                "a loop that holds an inserted `unfold` reached lowering before Part C builds its rows (record 0071 items 6, 8, 10 and 11)");
-            cur_loop_ = saved_loop;
-            return;
         }
         std::vector<InstRow> unit_rows;
         std::vector<int> atom_params;
@@ -26924,8 +26950,8 @@ private:
                 unit.checks.push_back(low::Check {id, std::move(m)});
             }
             w.invariants.push_back(std::move(unit));
-            unit_rows.push_back(
-                InstRow {li.instance->callee, ua.e, instance_text(*li.instance, li.instance->a->c_text)});
+            unit_rows.push_back(InstRow {li.instance->callee, ua.e, instance_text(*li.instance, li.instance->a->c_text),
+                                         li.instance->a->c_text});
         }
         std::vector<Clause> user_invariants;
         for (const Clause& c : s.invariants)
@@ -26979,11 +27005,40 @@ private:
             prior = low::and_(prior, v.e);
         }
 
+        std::string
+            list_measure_text; // record 0071 item 10: "the list `n` owns" when the loop's measure is that list instance
         // The measure (decision 0013): its own obligations are invariant clauses at the loop head, like the condition's
         // (the measure is evaluated where the condition is, and at the end of each iteration); the measure itself is the
         // loop's `decreases`, one line, which Silicon reports a failure at.
         for (const Clause& c : s.measure)
         {
+            if (c.expr != nullptr && c.expr->kind == Expr::Kind::Instance)
+            {
+                // record 0071 item 10: the measure of a loop over a list is the instance itself, `decreases P(v)` (Silicon's termination plugin reads a predicate instance as a measure; S58 (m)).  It has no
+                // obligation of its own and reads no memory: the unit's rows at the entry and the back edge stand before the plugin's reads, so `predicateinstance.no.access` is never the only check
+                if (c.expr->callee == nullptr || c.expr->a == nullptr || !is_list_predicate(*c.expr->callee))
+                {
+                    internal_error(
+                        c.loc,
+                        "a loop measure that is an instance of something that is no list's, or has no argument, reached lowering (record 0071 item 10)");
+                    continue;
+                }
+                Full ufull;
+                LV ma;
+                {
+                    CtxSave save(*this);
+                    cmode_ = CMode::Inv;
+                    cf_ = fn_.f;
+                    inv_reads_.clear();
+                    inv_what_ = "measure";
+                    ma = lower(*c.expr->a, body_env(), nullptr, {}, ufull);
+                }
+                inv_reads_.clear();
+                pure_full(ufull, *c.expr->a, "a loop measure");
+                w.decreases.push_back(low::fn(method_name(*c.expr->callee), {ma.e}));
+                list_measure_text = instance_text(*c.expr, c.expr->a->c_text);
+                continue;
+            }
             Full mfull;
             LV mv;
             {
@@ -27021,7 +27076,9 @@ private:
             low::Meta m;
             m.category = "termination";
             m.loc = s.measure.front().loc.known() ? s.measure.front().loc : s.loc;
-            m.message = "the measure of this loop may not decrease, or may not be bounded below by zero";
+            m.message = list_measure_text.empty()
+                            ? "the measure of this loop may not decrease, or may not be bounded below by zero"
+                            : list_measure_text + " may not get shorter in this loop";
             w.decreases_check = low::Check {"termination.failed", std::move(m)};
         }
 
@@ -31597,6 +31654,26 @@ private:
     void loop_unit_rows(const std::vector<LoopInstance>& instances, const std::vector<InstRow>& rows, InstMode mode,
                         std::vector<low::LStmt>& out, const SrcLoc& edge = SrcLoc {})
     {
+        // record 0071 item 8: the fold on demand of each list instance, at the loop's entry and its back edge, before the held row (as at a call and a return: all the folds, then the rows).  The rows speak of
+        // the loop: before the loop at the instance's own conjunct, at the back edge at the body's closing brace with a note at the conjunct
+        for (size_t k {0U}; k < rows.size(); ++k)
+        {
+            const InstRow& i {rows[k]};
+            if (!is_list_predicate(*i.pred))
+            {
+                continue;
+            }
+            const bool at_edge {mode == InstMode::LoopEdge && edge.known()};
+            const std::string when {mode == InstMode::LoopEntry ? " when the loop begins" : " when an iteration ends"};
+            const std::string needs {"this loop's invariant needs " + i.quoted() + when};
+            const SrcLoc& inv_loc {instances[k].instance->loc};
+            std::vector<low::LStmt> fold {fold_on_demand(
+                i, at_edge ? edge : inv_loc, needs + ", which needs",
+                mode == InstMode::LoopEntry ? "this loop begins" : "an iteration of this loop ends", false, needs,
+                at_edge ? inv_loc : SrcLoc {}, "this is the loop invariant",
+                "the loop's invariant needs " + i.quoted() + ", and cerastes folds one node back on demand")};
+            out.insert(out.end(), std::make_move_iterator(fold.begin()), std::make_move_iterator(fold.end()));
+        }
         std::vector<size_t> first_row;
         size_t rows_before {0U};
         for (const InstRow& i : rows)

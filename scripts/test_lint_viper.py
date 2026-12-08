@@ -25371,5 +25371,363 @@ class WrittenListFoldTests(unittest.TestCase):
         self.assertTrue(ListPredicateTests.problems(text.replace("PL_node__0", "P_node__0"), map_text))
 
 
+
+class ListLoopTests(unittest.TestCase):
+    """Record 0071 items 6, 8, 9, 10, 11, 12 and 14 INSIDE a loop (M4.5f4 session 2, Part C): the lint's rules of `lint_list_loops` and the loop classification: `decreases PL(v)` on the loop that holds `v`'s unit;
+    a guarded `unfold`, a written `fold` or `unfold` and a fold on demand in a loop only over what the loop holds or declares in its body, or in a `return`'s tail; the leak rows of the back edge with the null
+    exemption; a `requires` block site beside a predicate loop.  The fixtures are the EMITTER's own output, copied unedited: `list_loop.vpr` is the VIR self-test case `listpc_nodes_dispose`, `list_loop_site.vpr`
+    is `listpc_stack_dispose` (a `requires` site of `struct stack *s` beside the list loop), `list_loop_nested.vpr` is `listpc_nested`, `list_loop_ordinary.vpr` is `listpc_ordinary_loop` (an allocating ordinary loop
+    in a program that declares a list predicate) (`build/cerastes-vir-selftest <dir>` writes `<case>.vpr` and `.map`; no C source), and `list_return_in_loop.vpr`, `list_loop_alloc.vpr` and `list_loop_handover.vpr` are from the C sources
+    beside them (their headers say how).  Each mutant is one change of a clean fixture and must be refused for its one reason (every mutant's fragment is looked up in the refusals).  The audit BL probes
+    (`probes/audit_bl_atk2*.vpr`, the auditor's hand edits, kept in build/m4.5f4/s2/keep/auditBL/) are twinned below: with Part C a loop that declares a node variable in its body is what the encoder writes, so
+    atk2b, atk2c and atk2d (every row where it belongs) are lint clean and Silicon reports their leak at the back edge's list row; atk2a (no list row) is refused; and a mention of the variable outside the loop
+    refuses the forms in it."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    PL = "PL_node__0"
+    FOLDIN = "a fold on demand inside a loop stands over a bare variable that the loop's invariant holds"
+    UNIT = "inside a loop whose invariant does not hold its unit"
+    ALONE = "is the loop's only `decreases` line"
+    UNITLINE = "    invariant acc(PL_node__0(v_n__0), write) && ((v_n__0 != null) ==> acc(lvloc(block_of(v_n__0)).lv, write))"
+    MEASURE = "    decreases PL_node__0(v_n__0)"
+
+    @classmethod
+    def clean(cls, name="list_loop.vpr"):
+        text, map_text = ListPredicateTests.base(name)
+        return text.split("\n"), map_text
+
+    @staticmethod
+    def problems(lines, map_text):
+        return ListPredicateTests.problems("\n".join(lines), map_text)
+
+    @staticmethod
+    def block_at(lines, i):
+        """The lines i.. of the block that the `{` on line i opens (up to its `}` of the same indentation)."""
+        ind = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+        j = i + 1
+        while lines[j] != ind + "}":
+            j += 1
+        return i, j + 1
+
+    @classmethod
+    def mutate(cls, lines, map_text, edits, entry=None):
+        """(the new lines, the aligned map): `edits` is a list of (index, replacement) with the replacement a line or a list of lines ([] deletes); a replacement line may be a pair (text, i): a copy of
+        original line `i` (its map entries follow it); `entry` (line text or number, how) edits one map entry."""
+        new = list(lines)
+        for i, rep in sorted(edits, key=lambda e: -e[0]):
+            new[i:i + 1] = [rep] if isinstance(rep, (str, tuple)) else list(rep)
+        texts = [x[0] if isinstance(x, tuple) else x for x in new]
+        probe = [f"@@{k}" if isinstance(x, tuple) else x for k, x in enumerate(new)]
+        mt = ListPredicateTests.aligned_map(lines, probe, map_text)
+        rows = mt.split("\n")
+        for k, x in enumerate(new):
+            if isinstance(x, tuple):
+                for raw in map_text.split("\n"):
+                    if raw.strip() and int(raw.split("\t", 1)[0]) == x[1] + 1:
+                        rows.append(f"{k + 1}\t" + raw.split("\t", 1)[1])
+        mt = "\n".join(rows)
+        if entry is not None:
+            at = entry[0] if isinstance(entry[0], int) else texts.index(entry[0]) + 1
+            mt = GuardedUnfoldTests.edit_entry(mt, at, entry[1])
+        return texts, mt
+
+    @classmethod
+    def loop_mutants(cls):
+        """(id, what, lines, map, fragment): the changes of `list_loop.vpr`."""
+        lines, map_text = cls.clean()
+        PL = cls.PL
+        iu, im = lines.index(cls.UNITLINE), lines.index(cls.MEASURE)
+        guard = next(i for i, l in enumerate(lines) if l.startswith("    if (((v_n__0 != null) && (perm(loc(member(v_n__0, 1)") and "== none" in l)
+        back = next(i for i, l in enumerate(lines) if l == f"    if (perm({PL}(v_n__0)) < write) {{")
+        b0, b1 = cls.block_at(lines, back)
+        prow = next(i for i, l in enumerate(lines) if l == f"    assert forperm x: Ref [{PL}(x)] :: (x == null) || (x == v_n__0)")
+        trow = prow - 1
+        assert lines[trow] == "    assert forperm t: Ref [t.tok] :: false", lines[trow]
+        mhead = next(i for i, l in enumerate(lines) if l == "  decreases" and "f_nodes_dispose" in "\n".join(lines[max(0, i - 3):i]))
+        m = []
+
+        def add(mid, what, edits, frag, entry=None):
+            new, mt = cls.mutate(lines, map_text, edits, entry)
+            m.append((mid, what, new, mt, frag))
+
+        # the measure
+        add("D1", "the measure over a variable the loop does not hold", [(im, "    decreases PL_node__0(v_next__1)")], "the loop's invariant does not hold the unit of")
+        add("D2", "a second `decreases` line beside the list measure", [(im, [lines[im], "    decreases 1"])], cls.ALONE)
+        add("D3", "the measure over a list predicate that is not declared", [(im, "    decreases PL_tree__7(v_n__0)")], "is over a list predicate declared in the file")
+        add("D4", "the measure over a user's predicate", [(im, "    decreases P_node__9(v_n__0)")], "a predicate name outside the shapes")
+        add("D5", "the list measure of a method", [(mhead, "  decreases PL_node__0(p_n__0)")], "a predicate name outside the shapes")
+        add("D6", "the measure with arithmetic around it", [(im, cls.MEASURE + " + 1")], "a predicate name outside the shapes")
+        add("D7", "the measure's map entry has the category `permission`", [], "the map entry of a loop's list measure", (im + 1, ("termination", "permission")))
+        add("D8", "the measure's map entry is `assert.failed`", [], "the map entry of a loop's list measure", (im + 1, ("termination.failed", "assert.failed")))
+        add("D9", "the measure has no map entry", [], "the map entry of a loop's list measure", (im + 1, None))
+        add("D10", "the loop without its measure", [(im, [])], "`while` loop without a `decreases` clause")
+        add("D11", "the measure of a loop whose invariant holds no unit", [(iu, [])], "the loop's invariant does not hold the unit of")
+        add("D12", "the measure over a name that is no variable of the method", [(im, "    decreases PL_node__0(zz)")], "the loop's invariant does not hold the unit of")
+        # the forms in the loop: over the loop's holders and the variables its body declares only
+        add("L1", "the loop without its unit: the guarded unfolds are over a variable it neither holds nor declares", [(iu, [])], cls.UNIT)
+        gl = lines[guard].replace("v_n__0", "p_n__0")
+        add("L2", "a guarded unfold of a formal, which the loop neither holds nor declares", [(guard, gl), (guard + 1, lines[guard + 1].replace("v_n__0", "p_n__0"))], cls.UNIT)
+        nrow = next(i for i, l in enumerate(lines) if l == "    v_next__1 := t__0")
+        add("L3", "a written unfold of a formal the loop neither holds nor declares", [(nrow, [lines[nrow], f"    assert perm({PL}(p_n__0)) >= write", f"    unfold acc({PL}(p_n__0), write)"])], cls.UNIT)
+        lk = "loc(member(p_n__0, 1), 0).v_ptr_struct_0_node"
+        wfold = [f"    if (((p_n__0 != null) && (perm({lk}) > none)) && ({lk} == null)) {{", f"      fold acc({PL}(null), write)", "    }",
+                 f"    assert (p_n__0 != null) ==> (perm({PL}({lk})) >= write)", f"    fold acc({PL}(p_n__0), write)"]
+        add("L4", "a written fold of a formal the loop neither holds nor declares", [(nrow, [lines[nrow]] + wfold)], cls.UNIT)
+        blk = [(lines[k].replace("v_n__0", "p_n__0"), k) for k in range(b0, b1)]
+        add("L5", "a fold on demand over a formal the loop neither holds nor declares, not before a `return`", [(nrow, [lines[nrow]] + blk)], cls.FOLDIN)
+        add("L6", "a fold on demand over a loaded leaf, not before a `return`", [(nrow, [lines[nrow]] + [(lines[k].replace("v_n__0", "loc(member(v_n__0, 1), 0).v_ptr_struct_0_node"), k) for k in range(b0, b1)])], cls.FOLDIN)
+        wh = next(i for i, l in enumerate(lines) if l == "  while (true)")
+        gn = [lines[guard].replace("v_n__0", "v_next__1"), lines[guard + 1].replace("v_n__0", "v_next__1"), lines[guard + 2]]
+        add("L7", "a guarded unfold of a variable the body declares, which the method mentions outside the loop too", [(wh, ["  assert true || (v_next__1 == null)", lines[wh]]), (nrow, [lines[nrow]] + gn)], cls.UNIT)
+        # the back edge's rows
+        add("R1", "an `<= write` row at the back edge of a list loop", [(prow, [f"    assert perm({PL}(v_n__0)) <= write", lines[prow]])], "the back edge of this predicate loop has the rows `assert perm(")
+        add("R2", "the back edge's list row without the loop's own term", [(prow, f"    assert forperm x: Ref [{PL}(x)] :: x == null")], "the exemption of the back-edge row")
+        add("R3", "the back edge's list row `(x == null) || false`", [(prow, f"    assert forperm x: Ref [{PL}(x)] :: (x == null) || false")], "a predicate name outside the shapes")
+        add("R4", "the back edge's list row without the null term", [(prow, f"    assert forperm x: Ref [{PL}(x)] :: x == v_n__0")], "exempts its null instance first")
+        add("R5", "the back edge's token row missing", [(trow, [])], "has 0 token leak rows")
+        add("R6", "the back edge's list row missing", [(prow, [])], "has 0 rows")
+        add("R7", "the back edge's list row over another variable", [(prow, f"    assert forperm x: Ref [{PL}(x)] :: (x == null) || (x == v_next__1)")], "the exemption of the back-edge row")
+        add("R8", "a statement after the back edge's rows", [(prow, [lines[prow], "    v_n__0 := null"])], "after the first leak row of a predicate loop's back edge")
+        return m
+
+    def test_the_clean_text_is_clean(self):
+        for name in ("list_loop.vpr", "list_loop_site.vpr", "list_loop_nested.vpr", "list_loop_ordinary.vpr", "list_return_in_loop.vpr"):
+            lines, map_text = self.clean(name)
+            self.assertEqual(self.problems(lines, map_text), [], name)
+
+    def test_every_loop_mutant_is_refused_for_its_reason(self):
+        wrong = []
+        for mid, what, lines, map_text, frag in self.loop_mutants():
+            probs = self.problems(lines, map_text)
+            if not any(frag in p for p in probs):
+                wrong.append((mid, what, frag, [p[:240] for p in probs[:3]]))
+        self.assertEqual(wrong, [])
+
+    def test_every_loop_mutant_changes_the_clean_text(self):
+        clean, clean_map = self.clean()
+        for mid, what, lines, map_text, _frag in self.loop_mutants():
+            self.assertTrue(lines != clean or map_text != clean_map, (mid, what))
+
+    def test_the_mutant_ids_are_distinct(self):
+        ids = [m[0] for m in self.loop_mutants()]
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_the_measure_lines_are_classified_only_in_a_loop_that_holds_the_unit(self):
+        """`decreases PL(v)` is read only as a loop's measure: the same text in a method's head or over a variable no unit holds is refused (D1, D5, D12), and the clean fixture's is not."""
+        lines, map_text = self.clean()
+        self.assertEqual(self.problems(lines, map_text), [])
+        mutants = {m[0]: m for m in self.loop_mutants()}
+        for mid in ("D1", "D5", "D12"):
+            _mid, what, mlines, mmap, frag = mutants[mid]
+            probs = self.problems(mlines, mmap)
+            self.assertTrue(any(frag in p for p in probs), (mid, what, frag, [p[:200] for p in probs[:3]]))
+
+    # the site beside the loop (record 0071 item 11)
+    def test_a_requires_site_beside_a_list_loop_is_clean_and_the_loop_holds_nothing_of_it(self):
+        lines, map_text = self.clean("list_loop_site.vpr")
+        self.assertEqual(self.problems(lines, map_text), [])
+        head = next(i for i, l in enumerate(lines) if l.startswith("method f_stack_dispose__"))
+        end = next(i for i in range(head, len(lines)) if lines[i] == "}")
+        w = next(i for i in range(head, end) if lines[i].lstrip().startswith("while"))
+        close = self.block_at(lines, next(i for i in range(w, end) if lines[i] == "  {"))[1]
+        self.assertFalse(any("p_s__0" in l for l in lines[w:close]), "the loop mentions the site's pointer")
+        for what, extra, frag in (
+            ("the site's token in the loop's invariant", "    invariant acc(loc(block_of(p_s__0), (-1)).tok, write)", "in the `invariant` of a loop that holds an instance"),
+            ("the site's liveness cell in the loop's invariant", "    invariant acc(lvloc(block_of(p_s__0)).lv, write)", "in the `invariant` of a loop that holds an instance"),
+            ("a permission over the site's cell in the loop's invariant", "    invariant perm(loc(member(p_s__0, 0), 0).v_ptr_struct_0_node) > none", "in the `invariant` of a loop that holds an instance"),
+        ):
+            new, mt = self.mutate(lines, map_text, [(w + 1, [extra, lines[w + 1]])])
+            probs = self.problems(new, mt)
+            self.assertTrue(any(frag in p for p in probs), (what, [p[:200] for p in probs[:3]]))
+
+    # the classification of a loop (A-2 S3 and the nested trigger)
+    def test_a_return_inside_an_ordinary_loop_is_no_predicate_loop(self):
+        """A-2 S3: the fold on demand in the tail of a `return` inside an ordinary loop is not a statement of the loop's own, so the loop is not a predicate loop and wants no predicate rows."""
+        lines, map_text = self.clean("list_return_in_loop.vpr")
+        self.assertEqual(self.problems(lines, map_text), [])
+        goto = next(i for i, l in enumerate(lines) if l == "      goto l_end")
+        for what, edits in (
+            ("the tail does not end at `goto l_end`", [(goto, "      assert true")]),
+            ("a statement between the snapshot and `goto l_end`", [(goto, ["      v_i__2 := 0", lines[goto]])]),
+        ):
+            new, mt = self.mutate(lines, map_text, edits)
+            probs = self.problems(new, mt)
+            self.assertTrue(any(self.FOLDIN in p for p in probs), (what, [p[:200] for p in probs[:3]]))
+
+    def test_a_return_tail_over_a_bare_variable_in_a_loop_is_clean(self):
+        """A `return` in a list loop whose `ensures` hands back a list over a bare formal has its fold on demand over that variable: the block's own `fold` is no statement of the loop's (the loop need not hold the
+        variable), and the block ends at `goto l_end`."""
+        lines, map_text = ListLoopTests.clean()
+        back = next(i for i, l in enumerate(lines) if l == f"    if (perm({self.PL}(v_n__0)) < write) {{")
+        b0, b1 = self.block_at(lines, back)
+        nrow = next(i for i, l in enumerate(lines) if l == "    v_next__1 := t__0")
+        tail = [(lines[k].replace("v_n__0", "p_n__0"), k) for k in range(b0, b1)] + ["    goto l_end"]
+        new, mt = self.mutate(lines, map_text, [(nrow, [lines[nrow]] + tail)])
+        self.assertEqual(self.problems(new, mt), [])
+        tail2 = tail[:-1] + ["    assert true"]
+        new, mt = self.mutate(lines, map_text, [(nrow, [lines[nrow]] + tail2)])
+        self.assertTrue(any(self.FOLDIN in p for p in self.problems(new, mt)))
+
+    def test_the_variables_of_an_allocating_loops_body_are_the_loops_own(self):
+        """The reader lets a loop declare node variables (`n = malloc(...)` in the body, unfolded, written and folded there; the back edge's rows are what holds them).  `list_loop_alloc.vpr` is the Viper of
+        `list_loop_alloc.c`, whose outer loop does: the guarded unfolds and the fold on demand over `v_n__2` stand in a loop that does not hold it and are clean because every mention of `v_n__2` stands in that loop
+        (`body_local_of`); one more mention before the loop and they are refused."""
+        lines, map_text = self.clean("list_loop_alloc.vpr")
+        self.assertEqual(self.problems(lines, map_text), [])
+        w = next(i for i, l in enumerate(lines) if l.lstrip().startswith("while (((v_i__1"))
+        new, mt = self.mutate(lines, map_text, [(w, ["  assert true || (v_n__2 == null)", lines[w]])])
+        probs = self.problems(new, mt)
+        self.assertTrue(any(self.UNIT in p for p in probs) and any(self.FOLDIN in p for p in probs), [p[:160] for p in probs[:4]])
+
+    def test_a_written_fold_in_an_ordinary_loop_makes_it_a_predicate_loop(self):
+        """The statements of the reader's and the user's own (a `fold` or `unfold`) do make a loop a predicate loop: the same ordinary loop with a written `unfold` in it wants the predicate loop's rows."""
+        lines, map_text = self.clean("list_loop_ordinary.vpr")
+        w = next(i for i, l in enumerate(lines) if l.lstrip().startswith("while"))
+        o = next(i for i in range(w, len(lines)) if lines[i] == "  {")
+        new, mt = self.mutate(lines, map_text, [(o, [lines[o], f"    assert perm({self.PL}(v_n__0)) >= write", f"    unfold acc({self.PL}(v_n__0), write)"])])
+        probs = self.problems(new, mt)
+        self.assertTrue(any("the back edge of this predicate loop" in p or self.UNIT in p for p in probs), [p[:200] for p in probs[:4]])
+
+    def test_a_loop_around_a_list_loop_is_a_predicate_loop(self):
+        """Record 0071 item 8: a loop whose body holds a loop that holds a list instance is a predicate loop (nothing else in it needs to say so).  The outer loop of `list_loop_nested.vpr` stripped of its own unit and
+        of its own folds on demand keeps its two leak rows of a predicate loop; read as an ordinary loop (no call that hands back an instance) it would want none and its `x == v_n` row would pass."""
+        lines, map_text = self.clean("list_loop_nested.vpr")
+        outer = next(i for i, l in enumerate(lines) if l.lstrip().startswith("while (v_i__1 < 2)"))
+        unit = next(i for i in range(outer, len(lines)) if lines[i] == self.UNITLINE)
+        oend = next(i for i in range(outer, len(lines)) if lines[i] == "  }")
+        # every fold on demand inside the outer loop: the two of its own and the inner loop's at its back edge (each makes the loop a predicate loop by itself: `loop_has_fold`)
+        blocks = [i for i in range(outer, oend) if lines[i].strip() == f"if (perm({self.PL}(v_n__0)) < write) {{"]
+        self.assertEqual(len(blocks), 3, blocks)
+        guards = [i for i in range(outer, oend) if lines[i].startswith("      if (((v_n__0 != null) && (perm(loc(member(v_n__0, 1)") and "== none" in lines[i]]
+        self.assertEqual(len(guards), 2, guards)
+        edits = [(unit, [])]
+        for b in blocks + guards:
+            b0, b1 = self.block_at(lines, b)
+            edits += [(k, []) for k in range(b0, b1)]
+        new, mt = self.mutate(lines, map_text, edits)
+        # no unit, no `fold` or `unfold` statement and no fold on demand stands in the outer loop now: only the inner loop's unit makes it a predicate loop
+        probs = self.problems(new, mt)
+        self.assertTrue(any("the exemption of the back-edge row" in p for p in probs), [p[:200] for p in probs[:4]])
+        nsrc = lv.split_source("\n".join(new))
+        nd = next(d for d in lv.declarations(nsrc) if d.name.startswith("f_twice_over"))
+        self.assertFalse(lv.loop_has_fold(nsrc, nd, next(lp for lp in lv.viper_loops(nsrc, nd) if lp.invariants and "v_i__1" in lp.invariants[0][1])))
+
+    def test_the_ordinary_loops_list_row_is_null_only(self):
+        lines, map_text = self.clean("list_loop_ordinary.vpr")
+        row = next(i for i, l in enumerate(lines) if l == f"    assert forperm x: Ref [{self.PL}(x)] :: x == null")
+        for what, rep, frag in (("`(x == null) || false`", f"    assert forperm x: Ref [{self.PL}(x)] :: (x == null) || false", "a predicate name outside the shapes"),
+                                ("`false`", f"    assert forperm x: Ref [{self.PL}(x)] :: false", "an ordinary loop's row through"),
+                                ("a term the loop carries nothing for", f"    assert forperm x: Ref [{self.PL}(x)] :: (x == null) || (x == v_n__0)", "an ordinary loop's row through")):
+            new, mt = self.mutate(lines, map_text, [(row, rep)])
+            probs = self.problems(new, mt)
+            self.assertTrue(any(frag in p for p in probs), (what, [p[:200] for p in probs[:3]]))
+
+    def test_a_fold_or_unfold_after_a_leak_row_is_refused_by_the_three_adjacency_rules(self):
+        """Audit BL N1: the forms of Part B and C cannot launder a leak, because only leak rows stand last: (1) after a method's `label l_end`, (2) after the first leak row of a predicate loop's back edge, (3) after
+        the first row of an ordinary loop's back edge only `assert` lines.  Each rule's own refusal of a guarded `unfold` block (and, for (3), a fold on demand) put after the rows."""
+        lines, map_text = self.clean()
+        PL = self.PL
+        guard = next(i for i, l in enumerate(lines) if l.startswith("    if (((v_n__0 != null) && (perm(loc(member(v_n__0, 1)") and "== none" in l)
+        blk = [(lines[k], k) for k in range(guard, guard + 3)]
+        le = next(i for i, l in enumerate(lines) if l == "  label l_end")
+        new, mt = self.mutate(lines, map_text, [(le, [lines[le]] + [(t[2:], k) for t, k in blk])])
+        self.assertTrue(any("between `label l_end` and the closing brace of a method there are only leak rows" in p for p in self.problems(new, mt)))
+        prow = next(i for i, l in enumerate(lines) if l == f"    assert forperm x: Ref [{PL}(x)] :: (x == null) || (x == v_n__0)")
+        new, mt = self.mutate(lines, map_text, [(prow, [lines[prow]] + blk)])
+        self.assertTrue(any("after the first leak row of a predicate loop's back edge there are only leak rows" in p for p in self.problems(new, mt)))
+        ol, om = self.clean("list_loop_ordinary.vpr")
+        row = next(i for i, l in enumerate(ol) if l == "    assert forperm t: Ref [t.tok] :: false")
+        back = next(i for i, l in enumerate(lines) if l == f"    if (perm({PL}(v_n__0)) < write) {{")
+        b0, b1 = self.block_at(lines, back)
+        # the same rows of an ordinary loop (no unit, no statement of its own): the block after its first row is no `assert` line
+        new, mt = self.mutate(ol, om, [(row + 1, [ol[row + 1], f"    if (perm({PL}(v_n__0)) < write) {{", f"      fold acc({PL}(v_n__0), write)", "    }"])])
+        self.assertTrue(any("after the leak rows of a loop's back edge there are only `assert` lines" in p for p in self.problems(new, mt)))
+
+    # a call's hand-over makes a loop a predicate loop (Audit CL, B1)
+    def handover(self):
+        """`list_loop_handover.vpr` (the encoder's output for `c1_consume_null.c`): `consume`'s own loop holds the unit of `n`; `f`'s loop holds nothing and only calls `consume(m)` over a node variable its body
+        declares, with the fold on demand before the call.  Returns the lines, the map, the line of `f`'s `while` and the two back-edge rows of that loop."""
+        lines, map_text = self.clean("list_loop_handover.vpr")
+        head = next(i for i, l in enumerate(lines) if l.startswith("method f_f__"))
+        w = next(i for i in range(head, len(lines)) if lines[i].lstrip().startswith("while"))
+        tok = next(i for i in range(w, len(lines)) if lines[i] == "    assert forperm t: Ref [t.tok] :: false")
+        self.assertEqual(lines[tok + 1], f"    assert forperm x: Ref [{self.PL}(x)] :: x == null")
+        return lines, map_text, w, tok
+
+    def test_a_loop_whose_only_list_statement_is_a_hand_over_is_a_predicate_loop(self):
+        """Record 0071 item 8 "Loops": `f`'s loop holds no unit and no `fold` statement, only a fold on demand and a call: it is a predicate loop, as the reader, the checker and the lowering read it."""
+        lines, map_text, w, _tok = self.handover()
+        self.assertEqual(self.problems(lines, map_text), [])
+        src = lv.split_source("\n".join(lines))
+        shapes = lv.predicate_shapes(src, lv.declarations(src))
+        d = next(d for d in lv.declarations(src) if d.name.startswith("f_f__"))
+        loop = next(lp for lp in lv.viper_loops(src, d))
+        self.assertEqual(lv.loop_units(src, d, loop, shapes), [])
+        self.assertTrue(lv.is_predicate_loop(src, d, loop, shapes))
+        # the same loop without the hand-over (the fold on demand, its asserts and the call gone) is an ordinary loop
+        fod = next(i for i in range(w, len(lines)) if lines[i].startswith(f"    if (perm({self.PL}(v_m__1)) < write) {{"))
+        call = next(i for i in range(fod, len(lines)) if lines[i] == "    f_consume__1(v_m__1)")
+        edits = [(k, []) for k in range(fod, call + 1)]
+        new, mt = self.mutate(lines, map_text, edits)
+        nsrc = lv.split_source("\n".join(new))
+        nd = next(d for d in lv.declarations(nsrc) if d.name.startswith("f_f__"))
+        self.assertFalse(lv.is_predicate_loop(nsrc, nd, next(lp for lp in lv.viper_loops(nsrc, nd)), shapes))
+
+    def test_the_rows_of_a_hand_over_loop_are_a_predicate_loops(self):
+        """Audit CL, B1 (s01, s02, r08, r10): a hand-over loop is judged by the predicate loop's rows, each mutant refused for its own fragment (before, a fold on demand was no statement of a loop, so these were an
+        ordinary loop's and passed: the token row's exemption is not read there, S9's admission (A))."""
+        lines, map_text, w, tok = self.handover()
+        PL = self.PL
+        for what, edits, frag in (
+            ("both back-edge rows deleted (s01)", [(tok, []), (tok + 1, [])], "has 0 token leak rows"),
+            ("the list row deleted (s02)", [(tok + 1, [])], f"has 0 rows `assert forperm x: Ref [{PL}(x)]"),
+            ("the token row deleted", [(tok, [])], "has 0 token leak rows"),
+            ("the token row exempts the body's node (r08, r10)", [(tok, "    assert forperm t: Ref [t.tok] :: (offset_of(v_m__1) == 0) && (t == loc(block_of(v_m__1), (-1)))")],
+             "the token row of a predicate loop's back edge has the exemption `false`"),
+            ("the list row exempts the body's node (s03)", [(tok + 1, f"    assert forperm x: Ref [{PL}(x)] :: (x == null) || (x == v_m__1)")], "the exemption of the back-edge row through the list predicate"),
+            ("a `<= write` row for the node", [(tok, [f"    assert perm({PL}(v_m__1)) <= write", lines[tok]])], "assert perm(PL_node__0(a)) <= write"),
+        ):
+            new, mt = self.mutate(lines, map_text, edits)
+            probs = self.problems(new, mt)
+            self.assertTrue(any(frag in p for p in probs), (what, frag, [p[:200] for p in probs[:3]]))
+
+    def test_audit_cl_probes_r08_and_r10_are_refused_for_the_token_row(self):
+        """r08 (a fold on demand over the leaked node of an allocating loop, with the token row exempting that node) and r10 (the same with a fold on demand over a null variable): Silicon fails r08 at `x == null`
+        and verifies r10, a leak per iteration; the fold on demand makes each loop a predicate loop, whose token row is `false`."""
+        for name in ("audit_cl_r08.vpr", "audit_cl_r10.vpr"):
+            lines, map_text = self.probe(name)
+            probs = self.problems(lines, map_text)
+            self.assertTrue(any("the token row of a predicate loop's back edge has the exemption `false`" in p for p in probs), (name, [p[:200] for p in probs[:3]]))
+
+    # the audit BL probes
+    PROBES = DATA / "probes"
+
+    def probe(self, name):
+        return (self.PROBES / name).read_text().split("\n"), (self.PROBES / (name + ".map")).read_text()
+
+    def test_audit_bl_probe_atk2a_is_refused(self):
+        """atk2a: an allocating loop with its guarded unfolds and its fold and no leak row of a list at the back edge: the rows of a predicate loop are missing."""
+        lines, map_text = self.probe("audit_bl_atk2a.vpr")
+        probs = self.problems(lines, map_text)
+        self.assertTrue(any("the back edge of this predicate loop has 0 rows `assert forperm x: Ref [PL_node__0(x)]" in p for p in probs), [p[:200] for p in probs[:3]])
+
+    def test_audit_bl_probes_atk2b_atk2c_atk2d_stay_clean(self):
+        """atk2b (atk2a with the list row `x == null` at the back edge), atk2c (a counting loop that holds a list unit and whose body replaces the holder with a fresh node) and atk2d (a fold on demand in the body of
+        an allocating loop) are the shapes Part C's encoder writes for a loop that declares a node variable in its body, with every row where it belongs: the lint holds the forms and the rows, and Silicon
+        reports the leak of each at the list row of the back edge (audit BL SF1: they fail there, which is the check that exists for them)."""
+        for name in ("audit_bl_atk2b.vpr", "audit_bl_atk2c.vpr", "audit_bl_atk2d.vpr"):
+            lines, map_text = self.probe(name)
+            self.assertEqual(self.problems(lines, map_text), [], name)
+
+    def test_audit_bl_probes_become_refused_when_the_variable_is_not_the_loops_own(self):
+        """atk2b and atk2d with a mention of the node variable before the loop: the variable is no longer one the loop declares, and the forms in it are refused."""
+        for name, frag in (("audit_bl_atk2b.vpr", self.UNIT), ("audit_bl_atk2d.vpr", self.FOLDIN)):
+            lines, map_text = self.probe(name)
+            w = next(i for i, l in enumerate(lines) if l.lstrip().startswith("while ("))
+            new, mt = self.mutate(lines, map_text, [(w, ["  assert true || (v_n__0 == null)", lines[w]])])
+            probs = self.problems(new, mt)
+            self.assertTrue(any(frag in p for p in probs), (name, [p[:200] for p in probs[:3]]))
+
+
 if __name__ == "__main__":
     unittest.main()

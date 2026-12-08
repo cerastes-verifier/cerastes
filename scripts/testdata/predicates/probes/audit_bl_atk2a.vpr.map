@@ -1,0 +1,31 @@
+47	invariant.not.established	internal	leak_one.c	11	41	internal check: automatic range invariant of `i`
+47	invariant.not.preserved	internal	leak_one.c	11	41	internal check: automatic range invariant of `i`
+48	invariant.not.established	invariant-entry	leak_one.c	11	41	this loop invariant may not hold on entry
+48	invariant.not.preserved	invariant-preserved	leak_one.c	11	41	this loop invariant may not be preserved by an iteration
+49	invariant.not.established	overflow	leak_one.c	11	41	signed `int` subtraction may overflow
+49	invariant.not.preserved	overflow	leak_one.c	11	41	signed `int` subtraction may overflow
+50	termination.failed	termination	leak_one.c	11	41	the measure of this loop may not decrease, or may not be bounded below by zero
+52	call.precondition	internal	leak_one.c	11	41	internal check: Silicon's own check of the precondition of `malloc`
+53	assert.failed	lifetime	leak_one.c	11	41	uses the pointer after the object it points to may have ended
+55	assert.failed	lifetime	leak_one.c	12	7	uses `n` after the object it points to may have ended
+57	call.precondition	internal	leak_one.c	13	10	internal check: Silicon's own check of the precondition of `abort`
+60	unfold.failed	internal	leak_one.c	15	3	internal check: Viper's own unfold of the list `n` owns
+62	assert.failed	null-dereference	leak_one.c	15	11	dereferences `n`, which may be null
+64	assert.failed	permission	leak_one.c	15	11	writes `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+68	unfold.failed	internal	leak_one.c	16	3	internal check: Viper's own unfold of the list `n` owns
+70	assert.failed	null-dereference	leak_one.c	16	12	dereferences `n`, which may be null
+72	assert.failed	permission	leak_one.c	16	12	writes `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+76	fold.failed	internal	leak_one.c	11	41	internal check: Viper's own fold of the empty list that ends the list `n` owns
+78	assert.failed	permission	leak_one.c	11	41	folds the list `n` owns without holding the list `n->next` owns
+79	fold.failed	internal	leak_one.c	11	41	internal check: Viper's own fold of the list `n` owns
+80	assert.failed	overflow	leak_one.c	11	41	signed `int` addition may overflow
+82	assert.failed	leak	leak_one.c	11	41	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+85	assert.failed	leak	leak_one.c	17	1	`leak_one` may return while it still owns an allocation that its `ensures` does not hand back
+86	assert.failed	leak	leak_one.c	17	1	`leak_one` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+92	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+92	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+93	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+93	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+99	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+99	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+104	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`

@@ -223,23 +223,6 @@ void define_list_plumbing_cases()
        {
            inserted_program(k, false);
        });
-    ru("listpl_lower_inserted_unfold_in_a_loop", "a loop that holds an inserted `unfold` reached lowering",
-       [=](Kit& k)
-       {
-           StructType* S {k.strukt("cell", {{"x", k.i32}})};
-           const Type SP {k.ptr(k.st(S))};
-           Function* P {pred_make(k, "cell", SP)};
-           Function* f {k.fn("f", k.vd, {{"p", SP}})};
-           Var* d {k.local(f, "d", SP)};
-           Var* i {k.local(f, "i", k.i32)};
-           const Expr* inst {pred_inst(k, P, k.pn(d))};
-           f->body =
-               k.blk({k.decl(i, k.num(k.i32, "0")), k.decl(d, k.pn(f->param_var(0))),
-                      k.whl(k.lt(k.v(i), k.num(k.i32, "3")), {k.cl(k.land(inst, k.le(k.v(i), k.num(k.i32, "3"))))},
-                            {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))},
-                            k.blk({k.b.unfold_stmt(inst, k.at(), true), k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))});
-           k.done(f);
-       });
     ru("listpl_lower_loop_invariant_over_a_loaded_leaf",
        "an instance in a loop invariant over something that is no pointer variable",
        [=](Kit& k)
@@ -521,12 +504,7 @@ void define_list_end_to_end_cases()
        {
            list_program(k, 3);
        });
-    // record 0071 "Inside the row" (audit A, should-fix 4): a predicate loop in a program with a list predicate is refused at the loop, naming Part C (not an internal inconsistency in lowering)
-    rc("listpl_predicate_loop_names_part_c", "the loops over such a list are built in M4.5f4 Part C",
-       [=](Kit& k)
-       {
-           list_program(k, 3);
-       });
+    // (the refusal of a predicate loop in a program with a list predicate, naming Part C, is lifted by M4.5f4 Part C: the loops are built; the holders rule of the case above is the refusal that stays)
     lc("listpl_stack",
        "create_stack, push, two pushes, a node with `next == NULL` handed over (the fold of the null instance, question 563) and the release of an empty stack: every row holds",
        [=](Kit& k)

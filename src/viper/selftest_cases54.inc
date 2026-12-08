@@ -322,8 +322,9 @@ void define_list_part_b_cases()
            f->body = k.blk({k.chk(pred_inst(k, lk.l.P, k.pn(f->param_var(0))))});
            k.done(f);
        });
-    // the loop invariant's list instance and the loops that hold a list `fold` stay Part C's
-    rc("listpb_list_instance_in_a_loop_invariant_refused", "in a loop invariant (Part C of record 0071)",
+    // a list instance in a loop invariant is built (M4.5f4 Part C, record 0071 item 8): a counting loop over the list `d` holds, carries and returns it
+    lc("listpb_list_instance_in_a_loop_invariant",
+       "a counting loop whose invariant holds the list instance over `d` (a copy of the parameter) and the counter's range: the loop is a predicate loop and carries `d`",
        [=](Kit& k)
        {
            const LPbKit lk {lpb_kit(k)};
@@ -337,7 +338,23 @@ void define_list_part_b_cases()
                       {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))}, k.blk({k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))});
            k.done(f);
        });
-    rc("listpb_loop_that_holds_a_written_list_fold_names_part_c", "built in M4.5f4 Part C",
+    // the form that stays refused: a list instance in a loop invariant over a loaded leaf (item 5: a pointer variable only; M8)
+    rc("listpb_list_instance_in_a_loop_invariant_over_a_leaf_refused", "is not a pointer variable",
+       [=](Kit& k)
+       {
+           const LPbKit lk {lpb_kit(k)};
+           Function* f {list_fn(k, lk.l, "f")};
+           Var* i {k.local(f, "i", k.i32)};
+           const Expr* leaf {k.leaf(k.pn(f->param_var(0)), 0)};
+           f->body = k.blk(
+               {k.decl(i, k.num(k.i32, "0")),
+                k.whl(k.lt(k.v(i), k.num(k.i32, "3")),
+                      {k.cl(k.land(pred_inst(k, lk.l.P, leaf), k.le(k.v(i), k.num(k.i32, "3"))))},
+                      {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))}, k.blk({k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))});
+           k.done(f);
+       });
+    rc("listpb_loop_that_holds_a_written_list_fold_refused",
+       "is used in a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`",
        [=](Kit& k)
        {
            const LPbKit lk {lpb_kit(k)};
@@ -350,7 +367,8 @@ void define_list_part_b_cases()
                                          k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))});
            k.done(f);
        });
-    rc("listpb_loop_that_holds_an_inserted_unfold_names_part_c", "built in M4.5f4 Part C",
+    rc("listpb_loop_that_holds_an_inserted_unfold_refused",
+       "is used in a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`",
        [=](Kit& k)
        {
            const LPbKit lk {lpb_kit(k)};

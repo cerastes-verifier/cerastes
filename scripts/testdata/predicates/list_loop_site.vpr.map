@@ -1,0 +1,99 @@
+41	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `malloc`
+41	postcondition.violated	internal	t.c	12	3	internal check: Silicon's own check of the postcondition of `malloc`
+42	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `malloc`
+42	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `malloc`
+48	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `malloc`
+48	postcondition.violated	internal	t.c	21	3	internal check: Silicon's own check of the postcondition of `malloc`
+49	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `malloc`
+49	postcondition.violated	internal	t.c	28	3	internal check: Silicon's own check of the postcondition of `malloc`
+55	not.wellformed	internal	t.c	30	3	internal check: well-formedness of the contract of `free`
+56	not.wellformed	internal	t.c	38	3	internal check: well-formedness of the contract of `free`
+62	not.wellformed	internal	t.c	40	3	internal check: well-formedness of the contract of `abort`
+62	postcondition.violated	internal	t.c	40	3	internal check: Silicon's own check of the postcondition of `abort`
+68	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `free`
+69	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `free`
+74	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `stack_dispose`
+75	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `stack_dispose`
+84	assert.failed	null-dereference	t.c	97	3	dereferences `s`, which may be null
+85	assert.failed	permission	t.c	97	3	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+86	assert.failed	uninitialized	t.c	97	3	`s->head` may be read here before it is given a value
+88	assert.failed	lifetime	t.c	97	3	uses `s->head` after the object it points to may have ended
+91	assert.failed	internal	t.c	73	3	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+92	assert.failed	permission	t.c	73	3	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+93	assert.failed	permission	t.c	73	3	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+94	assert.failed	internal	t.c	73	3	the liveness cell of a block is at slot -2
+95	assert.failed	internal	t.c	73	3	the lengths of a block
+96	assert.failed	permission	t.c	73	3	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+97	assert.failed	uninitialized	t.c	73	3	this loop's invariant needs the list `n` owns when the loop begins, while `n->x` has no value
+98	assert.failed	internal	t.c	73	3	the range of the value under its flag
+99	assert.failed	permission	t.c	73	3	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+100	assert.failed	uninitialized	t.c	73	3	this loop's invariant needs the list `n` owns when the loop begins, while `n->next` has no value
+101	assert.failed	internal	t.c	73	3	the range of the value under its flag
+103	fold.failed	internal	t.c	73	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+105	assert.failed	permission	t.c	73	3	this loop begins without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+106	assert.failed	permission	t.c	73	3	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+107	fold.failed	internal	t.c	73	3	internal check: Viper's own fold of the list `n` owns
+109	assert.failed	permission	t.c	73	3	this loop's invariant needs the list `n` owns, which the function does not hold when the loop begins
+110	assert.failed	permission	t.c	73	3	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+112	invariant.not.established	internal	t.c	94	3	internal check: the loop keeps `n` well-formed
+112	invariant.not.preserved	internal	t.c	94	3	internal check: the loop keeps `n` well-formed
+113	invariant.not.established	internal	t.c	73	3	internal check: the unit of `the list `n` owns` in this loop invariant
+113	invariant.not.preserved	internal	t.c	73	3	internal check: the unit of `the list `n` owns` in this loop invariant
+114	termination.failed	termination	t.c	77	3	the list `n` owns may not get shorter in this loop
+116	assert.failed	lifetime	t.c	69	3	uses `n` after the object it points to may have ended
+121	unfold.failed	internal	t.c	80	3	internal check: Viper's own unfold of the list `n` owns
+123	assert.failed	null-dereference	t.c	83	3	dereferences `n`, which may be null
+124	assert.failed	permission	t.c	83	3	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+125	assert.failed	uninitialized	t.c	83	3	`n->next` may be read here before it is given a value
+127	assert.failed	lifetime	t.c	83	3	uses `n->next` after the object it points to may have ended
+130	unfold.failed	internal	t.c	87	3	internal check: Viper's own unfold of the list `n` owns
+132	assert.failed	permission	t.c	89	3	passes `n`, which may point outside the structures this function holds
+133	assert.failed	internal	t.c	89	3	frees `n`, which may not point to an allocation
+134	assert.failed	invalid-free	t.c	89	3	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+135	assert.failed	invalid-free	t.c	89	3	frees `n`, which may not be the start of an allocation
+136	assert.failed	internal	t.c	89	3	the liveness cell of a block is at slot -2
+137	assert.failed	invalid-free	t.c	89	3	frees `n` while a pointer to it may still be in use elsewhere
+138	assert.failed	internal	t.c	89	3	the lengths of a block
+139	assert.failed	invalid-free	t.c	89	3	frees `n` without owning all of it: `n->x` is not owned here
+140	assert.failed	internal	t.c	89	3	the range of the value under its flag
+141	assert.failed	invalid-free	t.c	89	3	frees `n` without owning all of it: `n->next` is not owned here
+142	assert.failed	internal	t.c	89	3	the range of the value under its flag
+143	call.precondition	internal	t.c	89	3	internal check: Silicon's own check of the precondition of `free`
+144	assert.failed	lifetime	t.c	91	3	uses `next` after the object it points to may have ended
+147	assert.failed	internal	t.c	94	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	t.c:73:this is the loop invariant
+148	assert.failed	permission	t.c	94	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	t.c:73:this is the loop invariant
+149	assert.failed	permission	t.c	94	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	t.c:73:this is the loop invariant
+150	assert.failed	internal	t.c	94	3	the liveness cell of a block is at slot -2	t.c:73:this is the loop invariant
+151	assert.failed	internal	t.c	94	3	the lengths of a block	t.c:73:this is the loop invariant
+152	assert.failed	permission	t.c	94	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	t.c:73:this is the loop invariant
+153	assert.failed	uninitialized	t.c	94	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->x` has no value	t.c:73:this is the loop invariant
+154	assert.failed	internal	t.c	94	3	the range of the value under its flag	t.c:73:this is the loop invariant
+155	assert.failed	permission	t.c	94	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	t.c:73:this is the loop invariant
+156	assert.failed	uninitialized	t.c	94	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next` has no value	t.c:73:this is the loop invariant
+157	assert.failed	internal	t.c	94	3	the range of the value under its flag	t.c:73:this is the loop invariant
+159	fold.failed	internal	t.c	94	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+161	assert.failed	permission	t.c	94	3	an iteration of this loop ends without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond	t.c:73:this is the loop invariant
+162	assert.failed	permission	t.c	94	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to	t.c:73:this is the loop invariant
+163	fold.failed	internal	t.c	94	3	internal check: Viper's own fold of the list `n` owns
+165	assert.failed	permission	t.c	94	3	this loop's invariant needs the list `n` owns, which the function does not hold when an iteration ends	t.c:73:this is the loop invariant
+166	assert.failed	permission	t.c	94	3	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	t.c:73:this is the loop invariant
+167	assert.failed	leak	t.c	94	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+168	assert.failed	leak	t.c	94	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+171	assert.failed	permission	t.c	100	3	passes `s`, which may point outside the structures this function holds
+172	assert.failed	internal	t.c	100	3	frees `s`, which may not point to an allocation
+173	assert.failed	invalid-free	t.c	100	3	frees `s`, which may already be freed or may not be an allocation (a local, a global or a member)
+174	assert.failed	invalid-free	t.c	100	3	frees `s`, which may not be the start of an allocation
+175	assert.failed	internal	t.c	100	3	the liveness cell of a block is at slot -2
+176	assert.failed	invalid-free	t.c	100	3	frees `s` while a pointer to it may still be in use elsewhere
+177	assert.failed	internal	t.c	100	3	the lengths of a block
+178	assert.failed	invalid-free	t.c	100	3	frees `s` without owning all of it: `s->head` is not owned here
+179	assert.failed	internal	t.c	100	3	the range of the value under its flag
+180	call.precondition	internal	t.c	100	3	internal check: Silicon's own check of the precondition of `free`
+182	assert.failed	leak	t.c	103	3	`stack_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+183	assert.failed	leak	t.c	103	3	`stack_dispose` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+188	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+196	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+204	not.wellformed	internal	t.c	30	3	internal check: well-formedness of the contract of `free (well-formedness)`
+212	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `free (well-formedness)`
+220	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `stack_dispose (well-formedness)`
+221	not.wellformed	internal	t.c	51	3	internal check: well-formedness of the contract of `stack_dispose (well-formedness)`
