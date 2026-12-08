@@ -1882,6 +1882,18 @@ the meeting list's, not this log's question numbers.
   or prelim." *Where it applies:* no planning question weighs the thesis or the prelim; scope follows a functioning
   tool, under the consumer rule as it stands.
 
+**After the survey (asked in the conversation, 2026-12-08; `internal/notes/references.md` §8):**
+- **Strings: wands only, or wands and a quantified-permission range?** As asked: the survey found no tool that uses a
+  wand for a contiguous buffer; VerCors and Gobra use quantified permissions over `[0, n)` with a length term, as
+  cerastes's own range atoms do; recommended: spike both. **The owner:** "If wands for strings of unknown length
+  don't work then we can follow what other viper front ends do. If it does offer benefits we should pursue that
+  route." *Where it applies:* M4.5f3's planning spikes wands for a buffer of unknown length first; if they work and
+  offer benefits, that is the route; if not, the record follows the other front ends (quantified permissions over a
+  range with a length notion).
+- **A deeper fold on demand** (Klose & Müller's recursive fold rule): in the running M4.5f5 or later? Recommended:
+  later. **The owner:** "We should not disturb the running session." *Where it applies:* not in M4.5f5; it is an
+  option for M4.5f3's planning or a later row.
+
 **Not answered (no decision waiting):** the list's lines on M4.7 (whether the check that a pointer satisfies a
 function type is built as M6's per-instantiation obligation's forerunner) and on S10 (what evidence of soundness to
 seek), and its thesis-level questions, which items 8 and 11 answer in kind.

@@ -219,8 +219,9 @@ behaves comes from its paper and its source. [read] and [inferred] are as above.
      drops both).
    - **Checked against record 0073** (items 8 and 9, as committed on the branch `m4.5f5` at `678cfbe8`): folds on
      demand stay one node deep by rule, written forms go deeper, and an `unfold` is inserted for any node variable.
-     Nothing found calls for a change. The survey offers one option, for the owner to place: a deeper fold on demand
-     modelled on Klose & Müller's recursive fold rule, in M4.5f5 or a later row.
+     Nothing found calls for a change. The survey offers one option: a deeper fold on demand modelled on Klose &
+     Müller's recursive fold rule. The owner placed it after M4.5f5 ("We should not disturb the running session"):
+     M4.5f3's planning or a later row.
 2. **Loops that walk a structure and keep it** (item 7).
    - The tutorial does make the comparison: prefixes "tend to lead to auxiliary predicate definitions (e.g. an lseg
      predicate for list segments), which in turn necessitate additional lemmas or ghost methods", and wands are "a
@@ -253,8 +254,9 @@ behaves comes from its paper and its source. [read] and [inferred] are as above.
      quantified permissions, and its unknown length still needs a notion of where the terminator is [inferred].
    - VeriFast, outside Viper, uses a recursive per-character predicate `string(s; cs)` holding a ghost list of the
      contents, with `lemma_auto` split and join rules.
-   - The owner's direction (wands) stands. M4.5f3's planning shows by a spike how a wand describes a `char` buffer,
-     beside these precedents. Told to the owner on 2026-12-08.
+   - The owner, told on 2026-12-08: "If wands for strings of unknown length don't work then we can follow what
+     other viper front ends do. If it does offer benefits we should pursue that route." M4.5f3's planning spikes a
+     wand over a `char` buffer first; the fallback is quantified permissions over a range with a length notion.
 4. **cerastes's own side** (`cerastes-side.md`).
    - Wands are new to every record, rule and lint rule.
    - The leak rows must see inside a wand: either a `forperm` row per wand shape (Silver accepts one), or a rule
