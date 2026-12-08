@@ -991,8 +991,9 @@ struct PredicateBody
     bool shaped {false};
     // the guard `p == NULL || (...)` (item 1): the predicate is NULLABLE; its body holds nothing for `p == NULL`
     bool nullable {false};
-    // at most one nested instance `Q(p->m)` (item 1); `callee == nullptr`: none
-    struct Nested
+    // One nested unit `Q(p->m)` per LINK of the body, in ascending member order (record 0070 item 1; record 0073 items 1 and 2).  A user's predicate has at most one (check_program refuses more:
+    // question 565); a list predicate has exactly one in step A1, its callee the predicate itself (check_program refuses any other count until step A2).
+    struct Link
     {
         const Function* callee {
             nullptr}; // Q: a read predicate of the program, `*this` predicate itself (a self-loop) included; it may stand LATER in `Program::functions()`
@@ -1000,11 +1001,21 @@ struct PredicateBody
             -1}; // the link `m`: the index of a member of the structure the parameter points to, of pointer type to Q's parameter's structure
         std::string member_name; // for messages
         SrcLoc loc;              // the nested call in the body
-        std::string text;        // its spelling (`nodes(n->next)`) for the rows of a `fold`
+        std::string text;        // its spelling (`nodes(p->next)`) for the rows of a `fold`
     };
-    Nested nested;
-    // the value clauses, in source order (item 1): `lhs op rhs`, each operand an integer constant or an `Apply` of a getter of `nested.callee` to the link read
-    // `Deref(MemberAddr(Formal 0, nested.member))`, C's conversions (widening only) already applied; `check.cpp` `value_clause_rules` states each rule
+    std::vector<Link> links;
+    // Record 0073 item 2 (Part P): one payload per owning member of a node that is not a link, its pointee one integer type or a plain structure.  Empty for every predicate until Part P; check_program
+    // refuses a non-empty list until then.
+    struct Payload
+    {
+        int member {-1};
+        std::string member_name; // for messages
+        SrcLoc loc;
+        Type pointee; // the pointee type of the owning member
+    };
+    std::vector<Payload> payloads;
+    // the value clauses, in source order (item 1): `lhs op rhs`, each operand an integer constant or an `Apply` of a getter of the one link's callee to the link read
+    // `Deref(MemberAddr(Formal 0, the link's member))`, C's conversions (widening only) already applied; `check.cpp` `value_clause_rules` states each rule
     struct ValueClause
     {
         BinaryOp op {BinaryOp::Lt};
@@ -1017,12 +1028,17 @@ struct PredicateBody
 
     bool has_nested() const
     {
-        return nested.callee != nullptr;
+        return !links.empty();
     }
-    // 0069's shape: not nullable, no nested instance, no value clause
+    // The one link, for the readers of record 0070 (value clauses, getters: a user's predicate has at most one); null for none or for several
+    const Link* only_link() const
+    {
+        return links.size() == 1U ? &links[0U] : nullptr;
+    }
+    // 0069's shape: not nullable, no nested instance, no payload, no value clause
     bool plain() const
     {
-        return !nullable && nested.callee == nullptr && clauses.empty();
+        return !nullable && links.empty() && payloads.empty() && clauses.empty();
     }
 };
 
@@ -1332,7 +1348,8 @@ std::vector<InstanceSite> contract_instances(const Function& f);
 bool contains_instance(const Expr* e);
 bool holds_instance(const Function& f);
 // Record 0071 (M4.5f4, step A1): the list predicate of item 2 (`predicate` and `list_predicate`); whether some instance of `f`'s contract is over one; whether some `Fold` or `Unfold` in `s`
-// is `inserted`; and the owning member of `st` whose pointee is `st` itself (null: none), by which the traversals of owning fields tell a list node, positively, before they descend.
+// is `inserted`.  `is_list_predicate`, `holds_list_instance`, `loop_holds_list_instance` and `list_leaf_root` ask for the predicate's FLAG (a predicate cerastes wrote for a node), per predicate, never the shape of a
+// structure (record 0073 item 3; the names stay until step A2).
 bool is_list_predicate(const Function& f);
 bool holds_list_instance(const Function& f);
 // Record 0071 item 8 (Part C): whether a loop's invariants hold a list instance (the trigger of `stmt_holds_fold` for a loop inside another)
@@ -1343,13 +1360,19 @@ bool loop_holds_list_instance(const Stmt& loop);
 bool requires_site_stays_in_frame(const Function& f, const AtomSite& site);
 bool requires_sites_loop_ok(const Function& f);
 bool stmt_holds_inserted_fold(const Stmt* s);
-const StructMember* self_owning_member(const StructType& st);
+// Record 0073 item 3 (step A1): THE definition of a node and of what holds one.  The owning graph has an edge from a structure to the pointee structure of each of its owning pointer members; a node lies on a
+// cycle of it, and a LINK is an owning member whose pointee is a node of its cycle.  Step A1: the only edge is a self-loop, so `is_node_link(st, m)` is "the owning pointer member `m` of `st` points to `st`
+// itself", `node_links(st)` lists them in declaration order, and `is_node(st)` is "there is one".  A tree (two links) is a node here (every traversal guard fires for it); check_program refuses it as a structure
+// until step A2.  Part C widens `is_node_link` to any cycle.
+bool is_node_link(const StructType& st, const StructMember& m);
+std::vector<const StructMember*> node_links(const StructType& st);
+bool is_node(const StructType& st);
 // Record 0071 item 4 (step A3): the root of a LIST instance over a loaded owning leaf, `Deref(MemberAddr(root, m))` with `root` a `Formal` or the `Result` and `m` an owning member of the
 // structure `root` points to whose type is the instance's argument type; null for anything else (a bare `Formal` or `Result` argument included)
 const Expr* list_leaf_root(const Expr& instance);
-// Record 0071 item 3 (step A3): whether `t` is, or points to, a structure that holds a list: a list node, a structure with an owning member that points to one, or one holding such a structure by value.  A
+// Record 0071 item 3 / record 0073 item 3: whether `t` is, or points to, a structure that holds a node: a node, a structure with an owning member that points to one, or one holding such a structure by value.  A
 // named object of such a type and an `owning` pointer to one are M8 (the reader refuses them; check_program backs it)
-bool type_holds_list(const Type& t);
+bool holds_node(const Type& t);
 // Record 0070 items 10 and 11 (M4.5f2 Part D): the instances of a LOOP's invariants.  An instance conjunct is the clause itself or an operand of a top-level `&&` chain of a clause of
 // `loop.invariants` (the position `contract_instances` lists for a contract), in clause order and then left to right.  `check_program` refuses an instance anywhere else in an invariant.
 struct LoopInstance
@@ -1385,12 +1408,12 @@ bool is_getter(const Function& f);
 const Expr* predicate_block_atom(const Function& f);
 // The pointer type of the predicate's block atom (`Formal 0`'s type): the block that a `fold` writes and an `unfold` gives back.  A void pointer when `predicate_block_atom` is null.
 Type predicate_block_pointer(const Function& f);
-// The read predicates of `p` that lie on a cycle of the predicate graph (an edge from each predicate to its `pbody.nested.callee`) that is not a self-loop, in `Program::functions()` order
+// The read predicates of `p` that lie on a cycle of the predicate graph (an edge from each predicate to the callee of each of its `pbody.links`) that is not a self-loop, in `Program::functions()` order
 // (record 0070 item 1: no cycle but a self-loop; each member is refused at its own definition).
 std::vector<const Function*> predicate_cycle_members(const Program& p);
 
 // Record 0070 item 8 (M4.5f2 Part B): the nested form of a getter's value.  `inst` is the instance an `unfolding` opens (a getter's `requires` instance over a parameter `p`).
-// `is_nested_link_read(x, inst)`: `x` is exactly `Deref(MemberAddr(p, m))` for the link `m` of the predicate's nested instance (the read of `p->m`, no conversion around it).
+// `is_nested_link_read(x, inst)`: `x` is exactly `Deref(MemberAddr(p, m))` for the link `m` of the predicate's one nested instance (`pbody.only_link()`; the read of `p->m`, no conversion around it).
 // `is_nested_application(app, inst)`: `app` is an `Apply` of a getter whose `requires` is exactly one instance (`is_single_instance_getter`), of the predicate that `inst`'s predicate nests, and whose argument for
 // that instance is the link read of `inst`: the application of a getter to the nested instance, the only application a getter's value may hold (and a predicate's value clause).
 bool is_nested_link_read(const Expr& x, const Expr& inst);

@@ -281,7 +281,7 @@ import dataclasses
 import re
 import sys
 from pathlib import Path
-from typing import Callable
+from typing import Callable, NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_tests as rt  # noqa: E402
@@ -5130,16 +5130,45 @@ _PRED_NESTED_ARG_RE = re.compile(rf"^loc\(member\(p, (?P<k>{_NAT})\), 0\)\.v_(?P
 _PRED_NESTED_ACC_RE = re.compile(rf"^acc\((?P<q>{PRED_ID})\((?P<arg>.+)\), write\)$", re.A)
 
 
+class Nested(NamedTuple):
+    """One nested unit of a predicate body (record 0070 item 1; record 0073 item 2 lets a node of M4.5f5 hold several): the predicate it is an instance of, the member `k` whose link leaf its
+    argument is and that leaf's field type `t`.  A plain `(callee, k, t)` triple equals it."""
+    callee: str
+    k: str
+    t: str
+
+
 @dataclasses.dataclass(frozen=True)
 class PredShape:
     """What the rules about OTHER lines need of a declared predicate (record 0070 items 1 and 3): `nullable` (its body starts with the guard `p != null ==>`), `members` (the number of
-    `len(member(p, k)) == 1` facts of a structure's block atom, None for a scalar block), `nested` (the one nested instance as (predicate, member k, field type), or None) and `clauses` (its
+    `len(member(p, k)) == 1` facts of a structure's block atom, None for a scalar block), `nested` (every nested instance, in body order, which is member order, each as a `Nested`: `()` for
+    none; record 0073 item 2: a node holds one per link, the lenient reader keeps them all, the strict reader `pred_body_problem` still admits at most one until Part A2) and `clauses` (its
     value clauses, each `(lhs, op, rhs)` with an operand `("int", text)` or `("app", getter)`: the argument of an application is the nested instance's, record 0070 item 1)."""
     nullable: bool
     members: int | None
-    nested: tuple[str, str, str] | None
+    nested: tuple[Nested, ...]
     readable: bool = True
     clauses: tuple[tuple[tuple[str, ...], str, tuple[str, ...]], ...] = ()
+
+
+def own_link_types(sh: PredShape) -> frozenset[str]:
+    """The field types of the links of a predicate's nested units: the types a loaded link leaf of the node may have where a rule asks for "the predicate's own link" (record 0073 item 3: for a list
+    node its one link's type; for a node of several links, each link's).  A rule that needs THE one link of a list node uses `sole_nested`."""
+    return frozenset(e.t for e in sh.nested)
+
+
+def own_link_field(sh: PredShape, field: str) -> bool:
+    """Whether `field` (`v_<type>`, the field of a loaded link leaf) is the field of one of the links of the predicate's nested units."""
+    return field.startswith("v_") and field[2:] in own_link_types(sh)
+
+
+SEVERAL_LINKS = "a node with several links is not built before M4.5f5 Part A2 (record 0073 item 2)"
+
+
+def sole_nested(sh: PredShape) -> Nested | None:
+    """The nested unit of a predicate that has exactly one, else None.  Every rule of the lint that is written for ONE link reads it through this, so that a body with two units (a tree, record 0073
+    item 2: Part A2) is never read through its first unit alone: the caller names the several-units case explicitly (`len(sh.nested) > 1`) and refuses it."""
+    return sh.nested[0] if len(sh.nested) == 1 else None
 
 
 def _pred_guard(body: str) -> tuple[bool, str] | str:
@@ -5241,17 +5270,17 @@ def pred_shape_of(body: str) -> PredShape | None:
     if leaves is None:
         return None
     members = sum(1 for c in leaves if _PRED_LEN_MEMBER_RE.match(c))
-    nested = None
+    # every unit `acc(Q(p->m), write)` over a link leaf, in body order (record 0073 item 2): the lenient reader never stops at the first, so no rule reads one link of a node that has two
+    nested = []
     for c in leaves:
         am = _PRED_NESTED_ACC_RE.match(c)
         if am is not None and (nm := _PRED_NESTED_ARG_RE.match(am.group("arg"))) is not None:
-            nested = (am.group("q"), nm.group("k"), nm.group("t"))
-            break
+            nested.append(Nested(am.group("q"), nm.group("k"), nm.group("t")))
     clauses = []
     for c in leaves:
-        if nested is not None and "pg_" in c and (cl := parse_value_clause(c)) is not None:
+        if nested and "pg_" in c and (cl := parse_value_clause(c)) is not None:
             clauses.append((cl[0][:2], cl[1], cl[2][:2]))
-    return PredShape(nullable, members or None, nested, True, tuple(clauses))
+    return PredShape(nullable, members or None, tuple(nested), True, tuple(clauses))
 
 
 def _ptr_wf_text(v: str) -> str:
@@ -5292,10 +5321,15 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
     leaves = and_chain(inner)
     if leaves is None or (len(leaves) == 1 and _weak_at_top(inner)):
         return "the body mixes `&&` with an operator that binds weaker (`==>`, `||`, `?:`) at one level: its conjuncts cannot be read apart"
-    nested: tuple[str, str] | None = None
+    units: list[tuple[str, str, int, int]] = []
     named = [i for i, c in enumerate(leaves) if PRED_WORD_RE.search(c)]
-    if named:
-        first = named[0]
+    for first in named:
+        if units:
+            # record 0073 item 2: a node holds one unit per link; Part A2 reads the next unit here (its callee, its own leaf and range line, its member `k` above the last one's).  Until then a second
+            # named conjunct is refused, never read as the first unit's neighbour
+            if me is not None and is_list_pred(me):
+                return "a second nested instance (a tree) is not built before M4.5f5 Part A2 (record 0073 item 2)"
+            return "a second nested instance (a tree) is not built (record 0070: M8)"
         am = _PRED_NESTED_ACC_RE.match(leaves[first])
         if am is None:
             return f"the body holds `{_clip_text(leaves[first])}`, which names a predicate and is no `acc(Q(p->m), write)` (record 0070 item 3)"
@@ -5318,15 +5352,15 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
             return (f"the nested unit of `{q}` is " + (f"`acc({q}(a), write)` and `a != null ==> acc(lvloc(block_of(a)).lv, write)`" if qs.nullable else
                     f"`a != null`, `acc({q}(a), write)` and `acc(lvloc(block_of(a)).lv, write)`") + f" over the link `{_clip_text(arg)}`, never an unguarded liveness permission under a nullable predicate "
                     "(two null instances would hold one cell twice) (record 0070 item 3)")
-        after_unit = leaves[start + len(want):]
-        if any(PRED_WORD_RE.search(c) for c in leaves[:start]) or any(PRED_WORD_RE.search(c) for c in after_unit):
-            return "a second nested instance (a tree) is not built (record 0070: M8)"
-        for c in after_unit:
-            # the value clauses (record 0070 item 1) are the last lines of the body, each `e1 op e2` over constants and getters of the nested instance
+        units.append((q, arg, start, start + len(want)))
+    if units:
+        # the one unit (the loop above refuses a second named conjunct, so no other conjunct names a predicate): the conjuncts before it are the block atom's, the conjuncts after it are the value
+        # clauses of record 0070 item 1 (each `e1 op e2` over constants and getters of the nested instance), the last lines of the body
+        q, arg, start, end = units[0]
+        for c in leaves[end:]:
             why = _pred_value_clause_problem(c, q, arg, getters)
             if why is not None:
                 return why
-        nested = (q, arg)
         leaves = leaves[:start]
     for c in _PRED_CORE:
         if leaves.count(c) != 1:
@@ -5396,8 +5430,7 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
         ks = {m.group(1) for m in members if m is not None}
         if set(member_lens) != ks or any(v != [1] for v in member_lens.values()):
             return f"the `len(member(p, k)) == 1` facts are for the members {sorted(member_lens)}, the leaves are of the members {sorted(ks)}"
-    if nested is not None:
-        q, arg = nested
+    for q, arg, _start, _end in units:
         nm = _PRED_NESTED_ARG_RE.match(arg)
         key = (f"loc(member(p, {nm.group('k')}), 0)", nm.group("t"))
         if key not in ptr_lens:
@@ -5507,14 +5540,18 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
             if fm is not None:
                 pred, a = fm.group("pred"), fm.group("a")
                 root = pred_arg_root(pred, a)
-                if pred not in shapes or not is_list_pred(pred) or shapes[pred].nested is None:
+                if pred not in shapes or not is_list_pred(pred) or not shapes[pred].nested:
                     add(n, f"a fold on demand is over a list predicate declared in the file (record 0071 item 8): `{pred}` is not one")
                     continue
-                if root is None or root not in formals_locals or (root != a and _LINK1_RE.match(a).group("f") != "v_" + shapes[pred].nested[2]):
+                if len(shapes[pred].nested) > 1:
+                    # record 0073 item 8: per link, the empty instance, the held row and the liveness row (Part A2); until then the fold of a node with two links is refused, never read through its first link
+                    add(n, f"a fold on demand over `{pred}`: {SEVERAL_LINKS}")
+                    continue
+                if root is None or root not in formals_locals or (root != a and not own_link_field(shapes[pred], _LINK1_RE.match(a).group("f"))):
                     add(n, f"a fold on demand is over a formal, result or local `a` of the method, or a depth-1 link of one whose field type is the list predicate's own (record 0071 item 8): `{_clip_text(a)}`")
                     continue
                 # record 0071 item 8 (question 563): before the nested held row, the fold of the null instance below the node, three lines of exactly one spelling
-                _q0, k0, t0 = shapes[pred].nested
+                _q0, k0, t0 = shapes[pred].nested[0]
                 lk0 = f"loc(member({a}, {k0}), 0).v_{t0}"
                 null_if = f"if ((({a} != null) && (perm({lk0}) > none)) && ({lk0} == null)) {{"
                 null_fold = f"fold acc({pred}(null), write)"
@@ -5537,7 +5574,7 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                     add(n, f"the block of a fold on demand ends with `fold acc({pred}({_clip_text(a)}), write)` of the same instance as its guard, then `}}`, and holds no brace besides the null instance's fold (record 0071 item 8)")
                     continue
                 done.update(null_block)
-                _q, k_, t_ = shapes[pred].nested
+                _q, k_, t_ = shapes[pred].nested[0]
                 nested_row = norm_viper(f"assert ({a} != null) ==> (perm({pred}(loc(member({a}, {k_}), 0).v_{t_})) >= write)")
                 named = [k for k in body[:-1] if PRED_WORD_RE.search(src.code[k - 1])]
                 bad = [k for k in body[:-1] if not src.code[k - 1].lstrip().startswith("assert ")]
@@ -5567,10 +5604,10 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                     x = xm.group(1)
                     alts = _split_top(_strip_wrap(parts[1]), "||")
                     pm = re.fullmatch(rf"perm\((?P<pred>{PRED_ID})\({re.escape(x)}\)\)>=write", norm_viper(_strip_wrap(alts[1]))) if len(alts) == 2 else None
+                    sm = re.fullmatch(rf"\s*{_IDENT}\.(?P<f>v_[A-Za-z0-9_]+) := {re.escape(x)}\s*", src.code[n + 2]) if pm is not None and n + 3 <= len(src.code) else None
                     if (pm is not None and is_list_pred(pm.group("pred")) and pm.group("pred") in shapes and x in formals_locals
                             and norm_viper(_strip_wrap(alts[0])) == norm_viper(f"(offset_of({x}) == 0) && (perm(loc(block_of({x}), (-1)).tok) == write)") and is_ending_row(src, n)
-                            and shapes[pm.group("pred")].nested is not None and n + 3 <= len(src.code)
-                            and re.fullmatch(rf"\s*{_IDENT}\.v_{re.escape(shapes[pm.group('pred')].nested[2])} := {re.escape(x)}\s*", src.code[n + 2]) is not None):
+                            and shapes[pm.group("pred")].nested and sm is not None and own_link_field(shapes[pm.group("pred")], sm.group("f"))):
                         ok = True  # audit AL SF4: the row guards the store right after it, of this `x`, to a cell of the predicate's own link type
                 if not ok:
                     add(n, "a value rule that names a predicate is `if (!((x != null) ==> (((offset_of(x) == 0) && (perm(loc(block_of(x), (-1)).tok) == write)) || (perm(PL(x)) >= write)))) {`, `assert false`, `}` "
@@ -5585,9 +5622,10 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                 if fm2 is not None and fm2.group("a") != "null":
                     pred, v = fm2.group("pred"), fm2.group("a")
                     sh = shapes.get(pred)
-                    if sh is not None and is_list_pred(pred) and sh.nested is not None and re.fullmatch(_IDENT, v) and v in formals_locals:
+                    if sh is not None and is_list_pred(pred) and sh.nested and re.fullmatch(_IDENT, v) and v in formals_locals:
                         # the emitter's one spelling (Part B's inserted_unfold; the S58 (d) fixture's): the conjuncts group to the left, each leaf in its own parentheses but the first
-                        want = f"if ((({v} != null) && (perm(loc(member({v}, {sh.nested[1]}), 0).v_{sh.nested[2]}) == none)) && (perm({pred}({v})) >= write)) {{"
+                        # (item 9: the guard's cell is the node's FIRST link)
+                        want = f"if ((({v} != null) && (perm(loc(member({v}, {sh.nested[0].k}), 0).v_{sh.nested[0].t}) == none)) && (perm({pred}({v})) >= write)) {{"
                         nxt = [src.code[n].strip() if n < len(src.code) else "", src.code[n + 1].strip() if n + 1 < len(src.code) else ""]
                         if code.strip() == want and nxt == [f"unfold acc({pred}({v}), write)", "}"]:
                             ok = True
@@ -5601,7 +5639,7 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
             if wm is not None and wm.group("a") != "null" and n not in done:
                 pred, v = wm.group("pred"), wm.group("a")
                 sh = shapes.get(pred)
-                if sh is None or not is_list_pred(pred) or sh.nested is None or v not in formals_locals:
+                if sh is None or not is_list_pred(pred) or not sh.nested or v not in formals_locals:
                     continue  # `lint_predicates`' own checks of a `fold`/`unfold` line (a declared predicate of a variable of the method) refuse it
                 if wm.group("kw") == "unfold":
                     # item 9: a written `unfold` of the list `v` owns stands right after its row `assert perm(PL(v)) >= write` (record 0070 item 6: the row of an unfold), nothing else of it
@@ -5613,7 +5651,12 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                     continue
                 # item 9 with item 8: a written `fold` of the list `v` owns: the rows (`assert` lines), the fold of the null instance below the node (three lines, one spelling), the nested instance's held row, once,
                 # right after it, the rows that follow it (`assert` lines naming no predicate), then the `fold`; the rows' presence is `viper_mutate.py`'s
-                _q, k_, t_ = sh.nested
+                if len(sh.nested) > 1:
+                    # record 0073 item 8: the null fold, held row and liveness row per link (Part A2); until then refused
+                    add(n, f"a written `{wm.group('kw')}` of `{pred}`: {SEVERAL_LINKS}")
+                    done.add(n)
+                    continue
+                _q, k_, t_ = sh.nested[0]
                 lk = f"loc(member({v}, {k_}), 0).v_{t_}"
                 null_if = f"if ((({v} != null) && (perm({lk}) > none)) && ({lk} == null)) {{"
                 null_fold = f"fold acc({pred}(null), write)"
@@ -5728,10 +5771,10 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
     unit_lines = predicate_unit_lines(src, decls, shapes)  # the unit of an instance in a loop's `invariant` (Part D): `lint_predicate_loops` judges it
     judged_loop_rows = loop_row_lines(src, decls, shapes)  # the back-edge rows of a predicate loop: `lint_predicate_loops` judges them
     # the links that a nested instance may stand over: (predicate, member k, field type) of each declared predicate's nested instance (record 0070 item 3)
-    nested_edges = {sh.nested for sh in shapes.values() if sh.nested is not None}
+    nested_edges = {e for sh in shapes.values() for e in sh.nested}
     # a `fold` of a predicate that is not nullable writes its rows unguarded, over `null` too (the block atom's null row then fails, record 0070 item 6)
     # (a row names no predicate, so an edge that a predicate that is not nullable also owns may stand unguarded)
-    guarded_owners = {sh.nested for sh in shapes.values() if sh.nested is not None and sh.nullable} - {sh.nested for sh in shapes.values() if sh.nested is not None and not sh.nullable}
+    guarded_owners = {e for sh in shapes.values() if sh.nullable for e in sh.nested} - {e for sh in shapes.values() if not sh.nullable for e in sh.nested}
     getters = getter_table(src, decls)
     name_cache: dict[int, tuple[set[str], set[str]]] = {}
 
@@ -5778,20 +5821,26 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
         classified.update(lines)
         body_lines.add(lines[-2])
         why = pred_body_problem(src.code[lines[-2] - 1].strip(), shapes, d.name, getters)
-        if why is None and shapes[d.name].nested is not None:
-            # the predicate graph (an edge per nested instance) has no cycle but a self-loop (record 0070 item 1)
-            seen_q: set[str] = set()
-            q = shapes[d.name].nested[0]
-            while q != d.name and q not in seen_q and q in shapes and shapes[q].nested is not None:
-                seen_q.add(q)
-                q = shapes[q].nested[0]
-            if q == d.name and shapes[d.name].nested[0] != d.name:
+        if why is None and shapes[d.name].nested:
+            # the predicate graph (an edge per nested instance, of every unit) has no cycle but a self-loop (record 0070 item 1): from each callee other than `d` itself, walk the edges (a visited
+            # set, so a cycle of any length ends) and see whether `d` is reached (record 0073 item 2: Part C admits a cycle among `PL_` predicates here, by positive identification)
+            reached: set[str] = set()
+            todo = [e.callee for e in shapes[d.name].nested if e.callee != d.name]
+            while todo:
+                q = todo.pop()
+                if q in reached or q not in shapes:
+                    continue
+                reached.add(q)
+                todo.extend(e.callee for e in shapes[q].nested)
+            if d.name in reached:
                 why = "it is on a cycle of nested instances through other predicates: mutual recursion among predicates is not built (record 0070: M8)"
         if why is None and is_list_pred(d.name):
             sh = shapes[d.name]
-            if not sh.nullable or sh.nested is None or sh.nested[0] != d.name or sh.clauses:
+            if len(sh.nested) > 1:
+                why = f"a list predicate (`PL_`, record 0071 item 2) is nested over ITSELF through one link leaf: {SEVERAL_LINKS}"
+            elif not sh.nullable or len(sh.nested) != 1 or sh.nested[0].callee != d.name or sh.clauses:
                 why = ("a list predicate (`PL_`, record 0071 item 2) is nullable, nested over ITSELF through one link leaf and has no value clause: the rest of a list is one instance of it")
-        elif why is None and shapes[d.name].nested is not None and is_list_pred(shapes[d.name].nested[0]):
+        elif why is None and any(is_list_pred(e.callee) for e in shapes[d.name].nested):
             why = "a user's predicate does not nest a list predicate (record 0071: M8)"
         if why is not None:
             add(lines[-2], f"`predicate {d.name}`: {why}")
@@ -5850,7 +5899,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                         if root != x:
                             # record 0071 item 4: the unit over a loaded leaf of a block the same clause list holds a site of (looked up below); its field type is the list predicate's own link
                             lk = _LINK1_RE.match(x)
-                            if shapes[pred].nested is None or lk is None or lk.group("f") != "v_" + shapes[pred].nested[2]:
+                            if not shapes[pred].nested or lk is None or not own_link_field(shapes[pred], lk.group("f")):
                                 problem = f"the instance `{pred}({x})` is over a leaf whose field type is not the list predicate's own link (record 0071 item 4)"
                                 break
                 if problem is None:
@@ -5987,7 +6036,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
             add(lineno, f"{what} stands in the run of `assert` rows right before the `fold acc(P({root}), write)` of a predicate (the next line after the run is not that `fold`)")
             continue
         sh = shapes[fm.group("pred")]
-        if sh.nested is None or sh.nested[1:] != (k, t) or clause not in sh.clauses:
+        if sole_nested(sh) is None or sole_nested(sh)[1:] != (k, t) or clause not in sh.clauses:
             add(lineno, f"{what} is a value clause of `{fm.group('pred')}` over its nested instance's link, as its body states it (the body's clauses are looked up: a row for a clause the predicate "
                         "does not have is no row of this fold)")
             continue
@@ -6943,7 +6992,7 @@ def lint_list_loops(src: Source, decls: list[Decl], shapes: dict[str, PredShape]
                 done.add(n)
                 if len(dls) != 1:
                     add(n, "a list measure `decreases PL(v)` is the loop's only `decreases` line, alone (a list measure beside another component is not built: record 0071 item 10, \"Not built\")")
-                elif pred not in shapes or shapes[pred].nested is None:
+                elif pred not in shapes or not shapes[pred].nested:
                     add(n, f"`decreases {pred}(...)` is over a list predicate declared in the file (record 0071 item 10): `{pred}` is not one")
                 elif (pred, a) not in held[lp.head]:
                     add(n, f"`decreases {pred}({a})`: the loop's invariant does not hold the unit of `{pred}({a})` (a list measure is the instance a loop holds: record 0071 item 10)")
@@ -6961,7 +7010,7 @@ def predicate_shapes(src: Source, decls: list[Decl]) -> dict[str, PredShape]:
         if d.kind == "predicate":
             body_lines_of = [ln for ln in range(d.line, (d.end_line or d.line) + 1) if src.code[ln - 1].strip()]
             sh = pred_shape_of(src.code[body_lines_of[-2] - 1].strip()) if len(body_lines_of) == 3 else None
-            shapes[d.name] = sh if sh is not None else PredShape(False, None, None, False)
+            shapes[d.name] = sh if sh is not None else PredShape(False, None, (), False)
     return shapes
 
 
@@ -7210,14 +7259,18 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
                 continue
             arg = e[am.end():end]
             ginfo = getters.get(gname)
-            if shape.nested is None:
+            link = sole_nested(shape)
+            if not shape.nested:
                 add(n, f"{what}: the value applies the getter `{gname}`, but `{pred}`'s body has no nested instance: a getter applies only to the nested instance's argument (record 0070 item 8)")
+            elif link is None:
+                # several units: a getter over a node is M8 (record 0073: not built), and never read through the first unit alone
+                add(n, f"{what}: the value applies the getter `{gname}`, but `{pred}`'s body has several nested instances: {SEVERAL_LINKS}")
             elif ginfo is None:
                 add(n, f"{what}: the value applies `{gname}`, which is no getter of this file")
-            elif ginfo[0] != (shape.nested[0],):
-                add(n, f"{what}: the value applies `{gname}`, whose `requires` is not exactly one instance of the nested instance's predicate `{shape.nested[0]}` (record 0070 item 8)")
-            elif norm_viper(arg) != norm_viper(f"loc(member({x}, {shape.nested[1]}), 0).v_{shape.nested[2]}"):
-                add(n, f"{what}: the value applies `{gname}` to `{_clip_text(arg)}`, not to the nested instance's argument `loc(member({x}, {shape.nested[1]}), 0).v_{shape.nested[2]}` (record 0070 item 8: the nested instance is the smaller one)")
+            elif ginfo[0] != (link.callee,):
+                add(n, f"{what}: the value applies `{gname}`, whose `requires` is not exactly one instance of the nested instance's predicate `{link.callee}` (record 0070 item 8)")
+            elif norm_viper(arg) != norm_viper(f"loc(member({x}, {link.k}), 0).v_{link.t}"):
+                add(n, f"{what}: the value applies `{gname}` to `{_clip_text(arg)}`, not to the nested instance's argument `loc(member({x}, {link.k}), 0).v_{link.t}` (record 0070 item 8: the nested instance is the smaller one)")
             else:
                 edges.setdefault(d.name, set()).add(gname)
                 if shape.nullable:
@@ -14866,9 +14919,10 @@ def getter_nested_wf(src: Source, decls: list[Decl], getter: Decl | None) -> dic
         return None
     sh = shapes[bm.group("pred")]
     names = [n for n, _t in pf_signature(src, getter)[0]]
-    if sh.nested is None or bm.group("x") not in names or sh.nested[0] not in shapes:
-        return None
-    q, k, _t = sh.nested
+    link = sole_nested(sh)
+    if link is None or bm.group("x") not in names or link.callee not in shapes:
+        return None  # (a node with several links has no getter: record 0073, M8)
+    q, k, _t = link
     return {"getter": getter.name, "x": bm.group("x"), "ghost": f"hv_{names.index(bm.group('x'))}_m{k}_pre", "nullable": sh.nullable, "members": shapes[q].members, "clauses": sh.clauses}
 
 

@@ -4114,34 +4114,34 @@ private:
 
     // ---- owning automatic locals (decision 0052 item 3) ----
 
-    // Record 0071 item 3 (step A1): whether `st` is a list node (its owning member points to itself) or has an owning leaf that points to one (ONE level through owning leaves, and no by-value member:
-    // the reader's own definition, encode.cpp `holds_list`, is recursive through them, and `vir::type_holds_list` follows by-value members too).  That is enough here: this is the lowering's backstop for
+    // Record 0071 item 3, record 0073 item 3 (step A1): whether `st` is a node (`vir::is_node`) or has an owning leaf that points to one (ONE level through owning leaves, and no by-value member:
+    // the reader's own definition, encode.cpp `holds_list`, is recursive through them, and `vir::holds_node` follows by-value members and arrays too: this is a separate, shorter backstop).  That is enough here: this is the lowering's backstop for
     // what `check_program` let through, which is itself the backstop for what the reader let through, and the reader refuses a deeper holder, a by-value one included, so none reaches a guard that
     // looks one level (audit A, N3).  A named object of such a structure, and an owning
     // pointer to one, are M8: the reader refuses them, so no owner ghost, loop owner or exemption of `main` ever names one; these guards are the backstop (an internal error, never a verdict).
-    bool holds_list(const StructType& st)
+    bool holds_node(const StructType& st)
     {
-        if (self_owning_member(st) != nullptr)
+        if (is_node(st))
         {
             return true;
         }
         for (const StructLeaf& l : object_leaves(st))
         {
             if (l.owning && l.type.is_ptr() && l.type.pointee != nullptr && l.type.pointee->is_struct() &&
-                l.type.pointee->struct_type != nullptr && self_owning_member(*l.type.pointee->struct_type) != nullptr)
+                l.type.pointee->struct_type != nullptr && is_node(*l.type.pointee->struct_type))
             {
                 return true;
             }
         }
         return false;
     }
-    bool holds_list(const Type& t)
+    bool holds_node(const Type& t)
     {
         if (t.is_ptr() && t.pointee != nullptr)
         {
-            return holds_list(*t.pointee);
+            return holds_node(*t.pointee);
         }
-        return t.is_struct() && t.struct_type != nullptr && holds_list(*t.struct_type);
+        return t.is_struct() && t.struct_type != nullptr && holds_node(*t.struct_type);
     }
     void refuse_list_owner(const SrcLoc& at, const std::string& what)
     {
@@ -4207,7 +4207,7 @@ private:
         for (const Stmt* c : block.stmts)
         {
             if (c != nullptr && c->kind == Stmt::Kind::Decl && c->var != nullptr &&
-                (c->var->owning || c->var->type.is_struct()) && holds_list(c->var->type))
+                (c->var->owning || c->var->type.is_struct()) && holds_node(c->var->type))
             {
                 refuse_list_owner(c->loc, "the object '" + c->var->name + "' that holds a list");
             }
@@ -4305,7 +4305,7 @@ private:
     std::vector<OwnerRef> global_owners_of(const Global& g)
     {
         std::vector<OwnerRef> r;
-        if ((g.owning || g.type.is_struct()) && holds_list(g.type) && list_refused_globals_.insert(&g).second)
+        if ((g.owning || g.type.is_struct()) && holds_node(g.type) && list_refused_globals_.insert(&g).second)
         {
             refuse_list_owner(g.loc, "the global '" + g.c_name + "' that holds a list");
         }
@@ -5525,7 +5525,7 @@ private:
     const Function* list_predicate_of(const Type& ptr_type) const
     {
         if (!ptr_type.is_ptr() || ptr_type.pointee == nullptr || !ptr_type.pointee->is_struct() ||
-            ptr_type.pointee->struct_type == nullptr || self_owning_member(*ptr_type.pointee->struct_type) == nullptr)
+            ptr_type.pointee->struct_type == nullptr || !is_node(*ptr_type.pointee->struct_type))
         {
             return nullptr;
         }
@@ -9718,21 +9718,39 @@ private:
         return low::and_(low::and_(low::bin(low::BinOp::Ne, a, low::null_()), held), live);
     }
 
-    // The value of the link `p->m` of the predicate `pred`'s body over the pointer `p`: the pointer leaf `m` of the block `p` points to (record 0070 item 3)
-    E link_leaf(const Function& pred, const E& p)
+    // The value of the link `p->m` of the predicate `pred`'s body over the pointer `p`: the pointer leaf `m` of the block `p` points to (record 0070 item 3), `link` one of `pred.pbody.links`
+    E link_leaf(const Function& pred, const PredicateBody::Link& link, const E& p)
     {
         const Type pt {predicate_block_pointer(pred)};
         for (const Cell& c : block_cells(p, pt, "p"))
         {
-            if (c.path.size() == 1U && c.path[0U] == pred.pbody.nested.member)
+            if (c.path.size() == 1U && c.path[0U] == link.member)
             {
                 return cell_value(c.recv, c.type);
             }
         }
-        internal_error(pred.pbody.nested.loc.known() ? pred.pbody.nested.loc : pred.loc,
-                       "the link of the nested instance of the predicate '" + pred.c_name +
-                           "' is not a leaf of its block (record 0070 item 3)");
+        internal_error(link.loc.known() ? link.loc : pred.loc, "the link of the nested instance of the predicate '" +
+                                                                   pred.c_name +
+                                                                   "' is not a leaf of its block (record 0070 item 3)");
         return low::null_();
+    }
+
+    // Record 0073 items 2 and 12 (step A1), THE gate of a node predicate in lowering: the texts ("the list `x` owns", "a list of `struct`": step A2 chooses the noun by the links) and the rows of a
+    // fold (the sibling rows: step A2; the payload's: Part P) are written for the one-link list node, so a predicate cerastes wrote that has no such shape is an internal error here, before any text or row
+    // of it is used.  A payload on a user's predicate is one too (question 565).  Returns whether the predicate may be lowered
+    bool node_predicate_gate(const Function& f)
+    {
+        const bool list_shaped {f.pbody.links.size() == 1U && f.pbody.links[0U].callee == &f};
+        if (!f.pbody.payloads.empty() || (f.list_predicate && !list_shaped))
+        {
+            internal_error(
+                f.loc,
+                "the node predicate '" + f.c_name + "' has " + std::to_string(f.pbody.links.size()) + " links and " +
+                    std::to_string(f.pbody.payloads.size()) +
+                    " payloads, which this step does not lower (record 0073 items 2 and 12: the texts and rows of a tree, of other nodes and of a payload are steps A2, C and P)");
+            return false;
+        }
+        return true;
     }
 
     // The Viper predicate of a read predicate (record 0069 item 3, 0070 item 3): the block atom's lines as a method's `requires` writes them (unmarked, `Plain`), over the parameter `p`,
@@ -9759,12 +9777,28 @@ private:
         d.comment = "C/C++ predicate `" + f.c_name + "`";
         const Type pt {predicate_block_pointer(f)};
         const E p {low::var("p")};
-        E body {block_conj(p, pt, "p", BlockMode::Plain, nullptr, false, nullptr, false, false)};
-        if (f.pbody.has_nested())
+        if (!node_predicate_gate(f))
         {
-            const E leaf {link_leaf(f, p)};
-            body = low::and_(body, instance_unit(*f.pbody.nested.callee, leaf));
+            return;
+        }
+        E body {block_conj(p, pt, "p", BlockMode::Plain, nullptr, false, nullptr, false, false)};
+        // record 0073 item 2: one unit per link, in member order
+        for (const PredicateBody::Link& l : f.pbody.links)
+        {
+            body = low::and_(body, instance_unit(*l.callee, link_leaf(f, l, p)));
+        }
+        if (!f.pbody.clauses.empty())
+        {
+            const PredicateBody::Link* one {f.pbody.only_link()};
+            if (one == nullptr)
+            {
+                internal_error(
+                    f.loc, "the predicate '" + f.c_name +
+                               "' has a value clause and not exactly one nested instance to read (record 0070 item 1)");
+                return;
+            }
             // record 0070 item 3: the value clauses come last, over `pg_..(leaf)` (each is a Viper function the nested unit has just given the permission to read)
+            const E leaf {link_leaf(f, *one, p)};
             for (const PredicateBody::ValueClause& c : f.pbody.clauses)
             {
                 body = low::and_(body, clause_condition(c, leaf));
@@ -9949,13 +9983,13 @@ private:
         LoopEntry,
         LoopEdge
     };
-    // The cell of the link `p->m` of the predicate `pred`'s body: its value, and the permission to it (record 0071 item 8's null fold reads both)
-    bool link_cell(const Function& pred, const E& p, E& value, E& perm_to)
+    // The cell of the link `link` (`p->m`) of the predicate `pred`'s body: its value, and the permission to it (record 0071 item 8's null fold reads both)
+    bool link_cell(const Function& pred, const PredicateBody::Link& link, const E& p, E& value, E& perm_to)
     {
         const Type pt {predicate_block_pointer(pred)};
         for (const Cell& c : block_cells(p, pt, "p"))
         {
-            if (c.path.size() == 1U && c.path[0U] == pred.pbody.nested.member)
+            if (c.path.size() == 1U && c.path[0U] == link.member)
             {
                 value = cell_value(c.recv, c.type);
                 perm_to = value_perm(c.recv, c.type);
@@ -9969,8 +10003,8 @@ private:
     // nested row would otherwise fail for a reason that is no fault of the user's: `if (a != null && perm(<a's owning cell>) > none && <a's owning value> == null) { fold acc(P(null), write) }`, no row.  It
     // has no `perm(P(null)) < write` conjunct (audit A, the `both(s, n)` diagnosis): with one, a null unit made earlier at the same call (the fold of an empty list `s->head`) made this fold skip its
     // own, and the fold of the node then consumed the first one, so the held row of the empty list failed, by the order of the sites.  Each fold makes its own null unit; Viper allows more than
-    // `write` of `P(null)`, which holds nothing.  `link` and `link_perm` are `link_cell`'s for `a`; `arg` is the pointer's spelling
-    std::vector<low::LStmt> null_instance_fold(const Function& pred, const E& a, const E& link, const E& link_perm,
+    // `write` of `P(null)`, which holds nothing.  `callee` is the link's predicate (record 0073 item 8: the null instance is the link's own `Q(null)`), `link` and `link_perm` are `link_cell`'s for `a`; `arg` is the pointer's spelling
+    std::vector<low::LStmt> null_instance_fold(const Function& callee, const E& a, const E& link, const E& link_perm,
                                                const SrcLoc& at, const std::string& arg)
     {
         const E guard {low::bin(low::BinOp::Ne, a, low::null_())};
@@ -9978,7 +10012,7 @@ private:
                              low::bin(low::BinOp::Eq, link, low::null_()))};
         low::LStmt nf;
         nf.kind = low::LStmt::Kind::Fold;
-        nf.expr = low::pred_acc(method_name(pred), low::null_(), low::write_perm());
+        nf.expr = low::pred_acc(method_name(callee), low::null_(), low::write_perm());
         nf.check.viper_id = "fold.failed";
         nf.check.meta = meta(
             "internal", at, "internal check: Viper's own fold of the empty list that ends the list `" + arg + "` owns");
@@ -10023,26 +10057,45 @@ private:
                 ? std::string()
                 : who + " without owning the whole allocation " +
                       (i.arg.empty() ? std::string("the pointer") : "`" + i.arg + "`") + " points to: " + loop_why);
-        E link;
-        E link_perm;
-        if (!link_cell(pred, a, link, link_perm))
+        if (pred.pbody.links.empty())
         {
             internal_error(at, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
             return rows;
         }
-        const std::string link_text {i.arg + "->" + pred.pbody.nested.member_name};
-        const std::string nested {"the list `" + link_text + "` owns"};
+        if (pred.pbody.links.size() > 1U || !pred.pbody.payloads.empty())
         {
-            std::vector<low::LStmt> guarded {null_instance_fold(pred, a, link, link_perm, at, i.arg)};
-            rows.insert(rows.end(), std::make_move_iterator(guarded.begin()), std::make_move_iterator(guarded.end()));
+            // record 0073 item 8: the sibling rows (several links) and the payload's rows are steps A2 and P's: never the rows of the first link alone
+            internal_error(
+                at,
+                "the fold on demand of a node with several links or a payload reached lowering (record 0073 item 8: the sibling and payload rows are step A2 and Part P)");
+            return rows;
         }
-        row("permission", low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(pred), link), low::write_perm()),
-            who + " without holding " + nested +
-                ": cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond");
-        const E nn {low::bin(low::BinOp::Ne, link, low::null_())};
-        row("permission", low::implies(nn, low::bin(low::BinOp::Eq, live_perm(link), low::write_perm())),
-            who + ", but this function does not hold the whole liveness cell of the allocation " + nested +
-                " points to");
+        // record 0073 item 8: per link, in member order, the empty instance, the held row and the liveness row
+        for (const PredicateBody::Link& pl : pred.pbody.links)
+        {
+            E link;
+            E link_perm;
+            if (!link_cell(pred, pl, a, link, link_perm))
+            {
+                internal_error(at, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
+                return rows;
+            }
+            const Function& q {*pl.callee};
+            const std::string link_text {i.arg + "->" + pl.member_name};
+            const std::string nested {"the list `" + link_text + "` owns"};
+            {
+                std::vector<low::LStmt> guarded {null_instance_fold(q, a, link, link_perm, at, i.arg)};
+                rows.insert(rows.end(), std::make_move_iterator(guarded.begin()),
+                            std::make_move_iterator(guarded.end()));
+            }
+            row("permission", low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(q), link), low::write_perm()),
+                who + " without holding " + nested +
+                    ": cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond");
+            const E nn {low::bin(low::BinOp::Ne, link, low::null_())};
+            row("permission", low::implies(nn, low::bin(low::BinOp::Eq, live_perm(link), low::write_perm())),
+                who + ", but this function does not hold the whole liveness cell of the allocation " + nested +
+                    " points to");
+        }
         low::LStmt l;
         l.kind = low::LStmt::Kind::Fold;
         l.expr = low::pred_acc(method_name(pred), a, low::write_perm());
@@ -10419,9 +10472,10 @@ private:
         }
         const Function& pred {*inst->callee};
         const E a {low::var(var_name(*inst->a->var))};
+        // record 0073 item 9: the guard's cell is the node's FIRST link: the node is open exactly when the body's cells are held, which is all of them together
         E link;
         E link_perm;
-        if (!link_cell(pred, a, link, link_perm))
+        if (pred.pbody.links.empty() || !link_cell(pred, pred.pbody.links.front(), a, link, link_perm))
         {
             internal_error(s.loc, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
             return;
@@ -10501,12 +10555,21 @@ private:
                 },
                 "folds " + qtext + ", which needs", false, Allocator::Platform, std::string(), nullptr, false, true,
                 nullable);
-            if (pred.pbody.has_nested())
+            if (pred.pbody.links.size() > 1U || !pred.pbody.payloads.empty())
             {
-                const Function& q {*pred.pbody.nested.callee};
-                const E leaf {link_leaf(pred, a.e)};
+                // record 0073 item 8: the sibling rows (several links) and the payload's rows are steps A2 and P's: never the rows of the first link alone
+                internal_error(
+                    s.loc,
+                    "the `fold` of a node with several links or a payload reached lowering (record 0073 item 8: the sibling and payload rows are step A2 and Part P)");
+                return;
+            }
+            // record 0073 item 8: the rows of each link, in member order (one link until step A2)
+            for (const PredicateBody::Link& pl : pred.pbody.links)
+            {
+                const Function& q {*pl.callee};
+                const E leaf {link_leaf(pred, pl, a.e)};
                 const std::string link {(arg_text.empty() ? std::string("a pointer") : arg_text) + "->" +
-                                        pred.pbody.nested.member_name};
+                                        pl.member_name};
                 const std::string nested {q.c_name + "(" + link + ")"};
                 const std::string qnested {is_list_predicate(q) ? "the list `" + link + "` owns" : "`" + nested + "`"};
                 if (list)
@@ -10515,14 +10578,14 @@ private:
                     // held row; no row of its own
                     E link_value;
                     E link_perm;
-                    if (!link_cell(pred, a.e, link_value, link_perm))
+                    if (!link_cell(pred, pl, a.e, link_value, link_perm))
                     {
                         internal_error(s.loc,
                                        "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
                         return;
                     }
                     std::vector<low::LStmt> guarded {
-                        null_instance_fold(pred, a.e, link_value, link_perm, s.loc, arg_text)};
+                        null_instance_fold(q, a.e, link_value, link_perm, s.loc, arg_text)};
                     out.insert(out.end(), std::make_move_iterator(guarded.begin()),
                                std::make_move_iterator(guarded.end()));
                 }
@@ -21801,7 +21864,7 @@ private:
             if (l.type.is_ptr() && l.type.pointee != nullptr && l.type.pointee->is_struct() &&
                 l.type.pointee->struct_type != nullptr)
             {
-                if (self_owning_member(*l.type.pointee->struct_type) != nullptr)
+                if (is_node(*l.type.pointee->struct_type))
                 {
                     // record 0071 item 3 (traversal 6, step A1): the descent would not end on a list node
                     refuse_list_owner(prog_.entry() != nullptr ? prog_.entry()->loc : SrcLoc {},
@@ -28210,7 +28273,7 @@ private:
             const Expr* atom {b.atom(AtomKind::OwnsBlock, v2, -1, s.loc)};
             const Expr* inner {nullptr};
             if (lt.pointee != nullptr && lt.pointee->is_struct() && lt.pointee->struct_type != nullptr &&
-                self_owning_member(*lt.pointee->struct_type) != nullptr)
+                is_node(*lt.pointee->struct_type))
             {
                 // record 0071 item 3 (traversal 7, step A1): the closure would not end on a list node
                 refuse_list_owner(s.loc, "a loop owner whose owning leaf points to a list node");
@@ -28244,7 +28307,7 @@ private:
         auto make_closure = [&](const std::function<const Expr*()>& ptr, const Type& pt, const std::string& text)
         {
             const Expr* all {nullptr};
-            if (self_owning_member(*pt.pointee->struct_type) != nullptr)
+            if (is_node(*pt.pointee->struct_type))
             {
                 // record 0071 item 3 (traversal 7, step A1): an owner whose pointee is a list node
                 refuse_list_owner(s.loc, "a loop owner that points to a list node");
@@ -31197,7 +31260,7 @@ private:
             const Var& copy {*f.param_var(static_cast<int>(k))};
             if (copy.address_taken && copy.type.is_struct() && copy.type.struct_type != nullptr)
             {
-                if (holds_list(*copy.type.struct_type))
+                if (holds_node(*copy.type.struct_type))
                 {
                     // record 0071 item 3: a by-value struct parameter that holds a list is M8 (the reader refuses it); no owner ghost names a list leaf
                     refuse_list_owner(copy.loc, "the by-value parameter '" + copy.name + "' that holds a list");

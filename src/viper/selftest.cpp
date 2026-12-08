@@ -1576,6 +1576,7 @@ void define_quantifier_loops();
 #include "selftest_cases53.inc"
 #include "selftest_cases54.inc"
 #include "selftest_cases55.inc"
+#include "selftest_cases56.inc"
 
 namespace {
 
@@ -1998,6 +1999,7 @@ int main(int argc, char** argv)
     define_list_end_to_end_cases();
     define_list_part_b_cases();
     define_list_part_c_cases();
+    define_node_plumbing_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

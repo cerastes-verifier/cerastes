@@ -34,17 +34,19 @@ void predbody_nullable(Function* P)
     P->pbody.nullable = true;
 }
 
-// P nests an instance of Q over the member `member` of its structure
+// P nests an instance of Q over the member `member` of its structure (one more link each call: record 0073 item 2)
 void predbody_nest(Function* P, const Function* Q, int member = 1)
 {
-    P->pbody.nested.callee = Q;
-    P->pbody.nested.member = member;
+    PredicateBody::Link link;
+    link.callee = Q;
+    link.member = member;
     const Type& pointee {*P->params[0U].type.pointee};
     if (pointee.is_struct() && member >= 0 && static_cast<size_t>(member) < pointee.struct_type->members.size())
     {
-        P->pbody.nested.member_name = pointee.struct_type->members[static_cast<size_t>(member)].name;
+        link.member_name = pointee.struct_type->members[static_cast<size_t>(member)].name;
     }
-    P->pbody.nested.text = Q->c_name + "(p->" + P->pbody.nested.member_name + ")";
+    link.text = Q->c_name + "(p->" + link.member_name + ")";
+    P->pbody.links.push_back(std::move(link));
 }
 
 // a needle in the emitted text, at least `min` and at most `max` times

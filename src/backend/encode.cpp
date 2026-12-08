@@ -411,7 +411,7 @@ private:
         // argument's top node, so the folded and the written spelling meet the one argument-form test.
         a_constant_ptr argument_const {nullptr};
         // Record 0070 items 1 and 8 (M4.5f2 Part B): the predicate whose nested instance an application `g(p->m)` may be over, while one is read: `nested_pred` is that
-        // predicate's function (its `pbody.nested` is the nested instance, a getter applied there needs exactly one instance of the nested predicate), `nested_root` the
+        // predicate's function (its `pbody.links` hold the nested instance, the one link of a user's predicate; a getter applied there needs exactly one instance of the nested predicate), `nested_root` the
         // parameter of the getter being read that is the unfolded instance's argument (a getter's value), or `clause_param` the predicate's own parameter (a value
         // clause, `clause_mode`).  `clause_why` is the reason a clause's reading gave up (the refusal is made once, at the predicate).
         const vir::Function* nested_pred {nullptr};
@@ -7126,16 +7126,16 @@ private:
     // ---- recursive owning fields: the list node and its predicate (record 0071, M4.5f4 step A2) ----------------------------------------
     // The list predicate cerastes wrote for a list node (item 2), by the structure; null for any other structure.
     std::map<const vir::StructType*, vir::Function*> list_preds_;
-    // Whether `st` is a list node: it has an owning member that points to itself (`vir::self_owning_member`; struct_info accepts that member only for a structure that
-    // is a list node under item 1, and gives it its predicate).
+    // Whether `st` is a node (`vir::is_node`, record 0073 item 3: the one definition; A1: it has an owning member that points to itself, and struct_info accepts that member only
+    // for a structure that is a list node under item 1, and gives it its predicate, which `struct_info` checks against `vir::is_node`).
     const vir::Function* list_pred_of(const vir::StructType* st) const
     {
         const auto it {list_preds_.find(st)};
         return it != list_preds_.end() ? it->second : nullptr;
     }
     // Whether an object of `st` holds a list (item 3): `st` is a list node, or an owning leaf of it points to a structure that holds one.
-    // This is the reader's definition and it is recursive through owning leaves (a holder of a holder of a list holds one).  vir::type_holds_list (vir.cpp) and lower.cpp's
-    // holds_list look one level only (a list node, or an owning leaf that points to one), plus by-value members; they are the backstop of check.cpp and the lowering, whose
+    // This is the reader's definition and it is recursive through owning leaves (a holder of a holder of a list holds one; `seen` ends a cycle).  vir::holds_node (vir.cpp) and lower.cpp's
+    // holds_list look one level only (a node, or an owning leaf that points to one), plus by-value members; they are the backstop of check.cpp and the lowering, whose
     // callers see only what this reader let through.  So a deeper holder (`holder` owns `stack` owns `node`) is refused here, by the reader alone: the reader is the one
     // that refuses the deeper holders, and no later layer needs the deeper definition (Audit A, N3).
     static bool holds_list(const vir::StructType& st, std::set<const vir::StructType*>& seen)
@@ -7144,7 +7144,7 @@ private:
         {
             return false;
         }
-        if (vir::self_owning_member(st) != nullptr)
+        if (vir::is_node(st))
         {
             return true;
         }
@@ -7190,7 +7190,8 @@ private:
         return t != nullptr && t->kind == tk_pointer && !t->variant.pointer.is_reference &&
                t->variant.pointer.type != nullptr && edg_struct_holds_list(t->variant.pointer.type);
     }
-    // Item 1: why a structure whose owning member `self` points to itself is not a list node because of its other members, or empty.  Every other member is a scalar or
+    // Item 1: why a structure whose owning member `self` points to itself is not a list node because of its other members, or empty.  `self` is the node's one link in A1
+    // (record 0073 item 1: step A2 passes the set of links).  Every other member is a scalar or
     // a pointer to a structure (a link, `prev`), the members a read predicate's pointee may hold (record 0070 item 1; judge_signature); an array, a structure by value, a
     // pointer to anything but a structure and a `ref_to_uninit` member (the owning member itself included) are not.  Named by the front end's types, so that it needs no
     // member to have been added.
@@ -7232,12 +7233,19 @@ private:
         }
         return "";
     }
-    // Item 2: the predicate `PL_<tag>`: one parameter `p` of type `S *`, its block atom, shaped, nullable, nested instance of itself over the owning member `member` (index
-    // in `st`), no value clause.  Added when struct_info accepts a list node, which is before any routine is encoded (declaration_level_checks runs first), so no id of an
-    // existing program moves (predicates.md section 12, trap 11).
-    void add_list_predicate(vir::StructType* st, const std::string& tag, const std::string& spelled, int member,
-                            const a_source_position& at)
+    // Item 2: the predicate `PL_<tag>`: one parameter `p` of type `S *`, its block atom, shaped, nullable, one nested instance of itself over each owning member of `links`
+    // (indices in `st`; record 0073 item 2), no payload, no value clause.  Added when struct_info accepts a node, which is before any routine is encoded
+    // (declaration_level_checks runs first), so no id of an existing program moves (predicates.md section 12, trap 11).
+    void add_list_predicate(vir::StructType* st, const std::string& tag, const std::string& spelled,
+                            const std::vector<int>& links, const a_source_position& at)
     {
+        if (links.size() != 1U)
+        {
+            // struct_info refuses a second link in A1; a node with several links is built by record 0073 item 2, step A2, never by the one-link code
+            lib_internal_error(at, "the predicate of `" + spelled + "` would hold " + std::to_string(links.size()) +
+                                       " links (record 0073 item 2: built in step A2)");
+            return;
+        }
         const SrcLoc l {loc_of(at)};
         vir::Function* f {prog_.add_function(tag.empty() ? spelled : tag, vir::Type::bool_type(), l, l)};
         f->predicate = true;
@@ -7253,21 +7261,25 @@ private:
         f->requires_.push_back(vir::Clause {atom, l});
         f->pbody.nullable = true;
         f->pbody.shaped = true;
-        vir::PredicateBody::Nested& n {f->pbody.nested};
-        n.callee = f;
-        n.member = member;
-        n.member_name = st->members[static_cast<size_t>(member)].name;
-        n.loc = l;
-        n.text = "the list `p->" + n.member_name + "` owns";
+        for (const int member : links)
+        {
+            vir::PredicateBody::Link n;
+            n.callee = f;
+            n.member = member;
+            n.member_name = st->members[static_cast<size_t>(member)].name;
+            n.loc = l;
+            n.text = "the list `p->" + n.member_name + "` owns";
+            f->pbody.links.push_back(std::move(n));
+        }
         list_preds_[st] = f;
     }
 
-    // The list node a leaf of pointer type `ptype` points to (record 0071 item 4: the leaf is a list leaf), else null.
+    // The node a leaf of pointer type `ptype` points to (record 0071 item 4: the leaf is a list leaf; record 0073 item 3: `vir::is_node` is the one definition, and its
+    // predicate is `list_pred_of`, which struct_info checks agrees), else null.
     static const vir::StructType* list_node_of(const vir::Type& ptype)
     {
         return ptype.is_ptr() && ptype.pointee != nullptr && ptype.pointee->is_struct() &&
-                       ptype.pointee->struct_type != nullptr &&
-                       vir::self_owning_member(*ptype.pointee->struct_type) != nullptr
+                       ptype.pointee->struct_type != nullptr && vir::is_node(*ptype.pointee->struct_type)
                    ? ptype.pointee->struct_type
                    : nullptr;
     }
@@ -7366,16 +7378,16 @@ private:
         }
         // a marked leaf's block has cells of unknown value: nothing below it is closed (decision 0058 item 4)
         const bool descend {!marked && ptype.pointee != nullptr && ptype.pointee->is_struct()};
-        // record 0071 items 1 and 4, step A1: a leaf whose pointee is a list node (an owning member pointing to its own structure) has no closure yet, and `close_struct` would
-        // descend through it without end.  Every unbounded traversal of owning fields reaches its descent through this function (close_struct, close_source, apply_owning_closure,
-        // apply_invariant_closure, deep_expr, global_closure), so this branch is the one guard of them; step A2 builds the list instance here.  Dead until the field's refusal lifts.
-        if (descend && vir::self_owning_member(*ptype.pointee->struct_type) != nullptr)
+        // record 0073 item 3 (record 0071 items 1 and 4): a leaf whose pointee is a node (`vir::is_node`) is covered by the node's instance, which `close_source` builds, and
+        // `close_struct` would descend through it without end.  Every unbounded traversal of owning fields reaches its descent through this function (close_struct,
+        // close_source, apply_owning_closure, apply_invariant_closure, deep_expr, global_closure), so this branch is the one guard of them.
+        if (descend && vir::is_node(*ptype.pointee->struct_type))
         {
             lib_internal_error(
                 pos,
-                "the closure of an owning leaf that points to a list node (the list instance over the leaf, record 0071 item 4) is built in step A2");
+                "the closure of an owning leaf that points to a node was reached by a traversal that builds no node instance (a defect of the reader: record 0073 item 3)");
         }
-        const Expr* inner {descend && vir::self_owning_member(*ptype.pointee->struct_type) == nullptr
+        const Expr* inner {descend && !vir::is_node(*ptype.pointee->struct_type)
                                ? close_struct(make, *ptype.pointee->struct_type, pos, l)
                                : nullptr};
         return b_.binary(vir::BinaryOp::LOr, eq,
@@ -9472,12 +9484,14 @@ private:
             true; // the flag check.cpp and the lowering read: a predicate whose step 2 did not end is refused there
         if (sh.nested != nullptr)
         {
-            vir::PredicateBody::Nested& n {sig->f->pbody.nested};
+            // a user's predicate nests at most one instance (record 0073 item 2, question 565): `PredShape` holds one, and `links` the one link
+            vir::PredicateBody::Link n;
             n.callee = pred_sig_.at(sh.nested).f;
             n.member = sh.member;
             n.member_name = sh.member_name;
             n.loc = loc_of(sh.nested_at);
             n.text = sh.nested_text;
+            sig->f->pbody.links.push_back(std::move(n));
         }
         return &entry;
     }
@@ -9704,7 +9718,7 @@ private:
         return true;
     }
 
-    // The predicate graph (record 0070 item 1; trap 7): an edge from a predicate to the one its body nests, so out-degree at most 1 and the walk of a chain.  A
+    // The predicate graph (record 0070 item 1; trap 7): an edge from a predicate to the one its body nests, so out-degree at most 1 and the walk of a chain (the user's predicates only: record 0073 item 2, question 565; the graph of the node predicates is check.cpp's).  A
     // self-loop is the recursive predicate.  Every predicate on another cycle is refused at its own definition, once; then every predicate whose nested predicate
     // was refused (by step 1, step 2 or this graph) is refused at its own definition too, until none changes.  Runs once, after every predicate has been shaped.
     // A1: no body nests anything, so it refuses nothing; A2 reaches it.
@@ -11060,6 +11074,19 @@ private:
             return refuse(
                 "though the predicate it reads nests no instance (an application is over the nested instance `Q(p->m)` of the unfolded predicate)");
         }
+        if (pf->pbody.links.size() > 1U)
+        {
+            // a user's predicate nests one instance (question 565) and no getter reads a node's predicate in A1: several links are built by record 0073 item 2, step A2
+            lib_internal_error(at, "an application over a predicate that nests " +
+                                       std::to_string(pf->pbody.links.size()) +
+                                       " instances (record 0073 item 2: built in step A2)");
+            if (clause)
+            {
+                cx_.clause_why =
+                    "its value clause reads a predicate that nests several instances (record 0073 item 2: step A2)";
+            }
+            return nullptr;
+        }
         if (ops.size() != 2U)
         {
             return refuse("with other than one argument (a getter has one instance parameter)");
@@ -11074,7 +11101,8 @@ private:
             }
             return nullptr;
         }
-        const vir::Function* q {pf->pbody.nested.callee};
+        const vir::PredicateBody::Link& nested {*pf->pbody.only_link()};
+        const vir::Function* q {nested.callee};
         const vir::Clause* inst {g->requires_.size() == 1U ? &g->requires_[0U] : nullptr};
         if (!vir::is_getter(*g) || g->params.size() != 1U || inst == nullptr || inst->expr == nullptr ||
             inst->expr->kind != Expr::Kind::Instance || inst->expr->callee != q || inst->expr->a == nullptr ||
@@ -11093,7 +11121,7 @@ private:
             return refuse(
                 "over something that is not the nested instance's argument `p->m` (a link is read only there: a pointer parameter, a local, a loaded pointer or an offset)");
         }
-        const int member {pf->pbody.nested.member};
+        const int member {nested.member};
         const SrcLoc l {loc_of(at)};
         const Expr* link {nullptr};
         if (clause)
@@ -11104,8 +11132,8 @@ private:
                 ptype.pointee == nullptr || !ptype.pointee->is_struct() || ptype.pointee->struct_type == nullptr ||
                 member_named(*ptype.pointee->struct_type, fops[1U]) != member)
             {
-                return refuse("over something that is not the argument of the nested instance `" +
-                              pf->pbody.nested.text + "` (another member of the object, a local, a loaded pointer)");
+                return refuse("over something that is not the argument of the nested instance `" + nested.text +
+                              "` (another member of the object, a local, a loaded pointer)");
             }
             const Expr* formal {b_.formal(*pf, 0, l)};
             b_.text(formal, pf->params[0U].name);
@@ -35419,9 +35447,10 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
     bool non_public {false};
     // the first member that is an array or a by-value structure holding one (question 293's report)
     a_source_position first_aggregate_array_at {};
-    // record 0071 item 1: some owning member of `t` points to `t` itself; the index of the accepted one in `st` (-1: none)
+    // record 0071 item 1: some owning member of `t` points to `t` itself; the indices in `st` of the accepted ones, in declaration order (record 0073 item 1: the node's
+    // links; A1 accepts one, the second is refused below with the tree's message until step A2 lifts it)
     bool self_owner_declared {false};
-    int list_member {-1};
+    std::vector<int> list_links;
     for (a_field_ptr g {cs.field_list}; g != nullptr; g = g->next)
     {
         if (owning_field(g))
@@ -35794,7 +35823,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
                     why = "another owning member beside the one that points to its own structure `" + spelled +
                           "` (an owned payload)";
                 }
-                else if (list_member >= 0)
+                else if (!list_links.empty())
                 {
                     why = "a second owning member of `" + spelled + "` that points to its own structure (a tree)";
                 }
@@ -35808,7 +35837,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
                     refuse_owning(at, why + "; " + home + ", record 0071 item 1");
                     continue;
                 }
-                list_member = static_cast<int>(st->members.size());
+                list_links.push_back(static_cast<int>(st->members.size()));
             }
             else if (is_struct_kind(pu) && (pu == t || owning_reaches(pu, t, f, seen)))
             {
@@ -35872,9 +35901,16 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
     if (ok)
     {
         si.silent = false;
-        if (list_member >= 0)
+        if (!list_links.empty())
         {
-            add_list_predicate(st, tag, spelled, list_member, p);
+            add_list_predicate(st, tag, spelled, list_links, p);
+        }
+        // record 0073 item 3: the reader and the VIR agree on what a node is; every node has its predicate and no other structure has one.  Only for a structure the reader accepts
+        // (a member it refused has set `ok` false, and was never added to `st`)
+        if (vir::is_node(*st) != (list_preds_.count(st) != 0U))
+        {
+            lib_internal_error(p, "the reader and the VIR disagree on whether `" + spelled +
+                                      "` is a node (record 0073 item 3)");
         }
     }
     else

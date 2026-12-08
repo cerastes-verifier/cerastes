@@ -25729,5 +25729,176 @@ class ListLoopTests(unittest.TestCase):
             self.assertTrue(any(frag in p for p in probs), (name, [p[:200] for p in probs[:3]]))
 
 
+class NestedShapeTests(unittest.TestCase):
+    """Record 0073 item 16, step A1 (M4.5f5 Part A, behaviour-neutral): `PredShape.nested` is a tuple of every nested unit of a predicate body, and every rule that was written for ONE unit reads it
+    through `sole_nested`, `own_link_types`/`own_link_field`, a loop, or refuses the several-units case by name (`SEVERAL_LINKS`: record 0073 item 2, Part A2) instead of reading the first unit
+    alone.  A body with a second unit is still refused in A1 (the strict reader, `pred_body_problem`, stops at it).  Twins of the plumbing: each fails if a reader goes back to the first unit
+    (`nested[0]` of a node with two) or to `break` after it."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    NODE = "PL_node__0"
+    LINK_T = "ptr_struct_0_node"
+    SECOND = "acc(PL_node__0(loc(member(p, 0), 0).v_ptr_struct_0_node), write)"
+
+    @classmethod
+    def load(cls, name):
+        return (cls.DATA / name).read_text(), (cls.DATA / (name + ".map")).read_text()
+
+    @staticmethod
+    def body_line(text, name):
+        lines = text.split("\n")
+        return next(lines[i + 1] for i, l in enumerate(lines) if l.startswith(f"predicate {name}("))
+
+    @classmethod
+    def two_units(cls, text, name, second=None):
+        """The file with a second nested unit at the end of the predicate's body (inside its guard): the lenient reader sees two units, the strict reader refuses the body."""
+        body = cls.body_line(text, name)
+        assert body.endswith(")"), body
+        new = body[:-1] + f" && ({second or cls.SECOND}))"
+        assert text.count(body) == 1
+        return text.replace(body, new, 1)
+
+    @staticmethod
+    def shapes(text):
+        src = lv.split_source(text)
+        return src, lv.declarations(src), lv.predicate_shapes(src, lv.declarations(src))
+
+    @staticmethod
+    def lint(text, map_text):
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    def test_each_declared_predicate_of_the_fixtures_holds_the_units_it_has(self):
+        stack, _ = self.load("pred_rec_stack.vpr")
+        _src, _decls, shapes = self.shapes(stack)
+        link = lv.Nested("P_nodes__0", "0", self.LINK_T)
+        self.assertEqual(shapes["P_nodes__0"].nested, (link,))
+        self.assertEqual(shapes["P_stack__1"].nested, (link,))
+        lst, _ = self.load("list_stack.vpr")
+        _src, _decls, shapes = self.shapes(lst)
+        self.assertEqual(shapes[self.NODE].nested, (lv.Nested(self.NODE, "1", self.LINK_T),))
+        # a predicate with no unit holds the empty tuple, never None (the shape of an unreadable body is the empty tuple too)
+        cell, _ = self.load("getter_cell.vpr")
+        _src, _decls, shapes = self.shapes(cell)
+        self.assertEqual(shapes["P_cell__0"].nested, ())
+        self.assertEqual(lv.PredShape(False, None, (), False).nested, ())
+
+    def test_the_lenient_reader_reads_every_unit_not_the_first(self):
+        lst, _ = self.load("list_stack.vpr")
+        _src, _decls, shapes = self.shapes(self.two_units(lst, self.NODE))
+        self.assertEqual(shapes[self.NODE].nested, (lv.Nested(self.NODE, "1", self.LINK_T), lv.Nested(self.NODE, "0", self.LINK_T)))
+        # the value clauses are read as before (the unit exists)
+        self.assertEqual(shapes[self.NODE].clauses, ())
+
+    def test_the_strict_reader_still_refuses_a_second_unit(self):
+        lst, _ = self.load("list_stack.vpr")
+        _src, _decls, shapes = self.shapes(lst)
+        body = self.body_line(lst, self.NODE).strip()
+        self.assertIsNone(lv.pred_body_problem(body, shapes, self.NODE))
+        two = self.body_line(self.two_units(lst, self.NODE), self.NODE).strip()
+        # a list predicate: the message names record 0073 and Part A2; a user's predicate (question 565): record 0070's M8
+        self.assertIn("a second nested instance (a tree) is not built before M4.5f5 Part A2 (record 0073 item 2)", lv.pred_body_problem(two, shapes, self.NODE))
+        self.assertIn("a second nested instance (a tree) is not built (record 0070: M8)", lv.pred_body_problem(two, shapes, "P_user__9"))
+        self.assertIn("a second nested instance (a tree) is not built (record 0070: M8)", lv.pred_body_problem(two, shapes, None))
+        # the fixture's own file says so at the declaration, and nothing else of it changes verdict
+        problems = self.lint(self.two_units(lst, self.NODE), self.load("list_stack.vpr")[1])
+        self.assertTrue(any("`predicate PL_node__0`" in p and "a second nested instance (a tree)" in p for p in problems), problems[:4])
+
+    def test_the_list_declaration_rule_refuses_several_links_by_name(self):
+        # the strict reader refuses a second unit first (`test_the_strict_reader_still_refuses_a_second_unit`); with it out of the way the declaration rule's own branch holds: a list predicate of
+        # two units is refused by name, never read through its first unit (which alone would pass the rule: nested over ITSELF)
+        lst, map_text = self.load("list_stack.vpr")
+        two = self.two_units(lst, self.NODE)
+        with mock.patch.object(lv, "pred_body_problem", return_value=None):
+            problems = self.lint(two, map_text)
+        self.assertTrue(any("`predicate PL_node__0`: a list predicate" in p and "through one link leaf: a node with several links is not built before M4.5f5 Part A2" in p for p in problems), problems[:6])
+        with mock.patch.object(lv, "pred_body_problem", return_value=None):
+            self.assertFalse(any("`predicate PL_node__0`" in p for p in self.lint(lst, map_text)))
+
+    def test_own_link_types_and_sole_nested(self):
+        none = lv.PredShape(True, 2, (), True)
+        one = lv.PredShape(True, 2, (lv.Nested(self.NODE, "1", self.LINK_T),), True)
+        two = lv.PredShape(True, 3, (lv.Nested(self.NODE, "1", "ptr_struct_0_tree"), lv.Nested(self.NODE, "2", "ptr_struct_0_tree")), True)
+        three = lv.PredShape(True, 3, (lv.Nested("PL_a__0", "1", "ptr_struct_0_a"), lv.Nested("PL_b__1", "2", "ptr_struct_1_b")), True)
+        self.assertEqual(lv.own_link_types(none), frozenset())
+        self.assertEqual(lv.own_link_types(one), {self.LINK_T})
+        self.assertEqual(lv.own_link_types(two), {"ptr_struct_0_tree"})
+        self.assertEqual(lv.own_link_types(three), {"ptr_struct_0_a", "ptr_struct_1_b"})
+        self.assertIsNone(lv.sole_nested(none))
+        self.assertEqual(lv.sole_nested(one), (self.NODE, "1", self.LINK_T))
+        self.assertIsNone(lv.sole_nested(two))
+        self.assertIsNone(lv.sole_nested(three))
+        self.assertTrue(lv.own_link_field(one, "v_" + self.LINK_T))
+        self.assertFalse(lv.own_link_field(one, "v_int"))
+        self.assertFalse(lv.own_link_field(one, self.LINK_T))
+        self.assertFalse(lv.own_link_field(none, "v_" + self.LINK_T))
+        self.assertTrue(lv.own_link_field(three, "v_ptr_struct_1_b"))
+
+    def test_a_fold_on_demand_over_a_node_with_two_links_is_refused_by_name(self):
+        lst, map_text = self.load("list_stack.vpr")
+        self.assertEqual(self.lint(lst, map_text), [])
+        problems = self.lint(self.two_units(lst, self.NODE), map_text)
+        self.assertTrue(any("a fold on demand over `PL_node__0`: a node with several links is not built before M4.5f5 Part A2" in p for p in problems), problems[:6])
+
+    def test_a_written_fold_over_a_node_with_two_links_is_refused_by_name(self):
+        text, map_text = self.load("list_written.vpr")
+        self.assertEqual(self.lint(text, map_text), [])
+        problems = self.lint(self.two_units(text, self.NODE), map_text)
+        self.assertTrue(any("a written `fold` of `PL_node__0`: a node with several links is not built before M4.5f5 Part A2" in p for p in problems), problems[:6])
+        self.assertTrue(any("a written `unfold`" not in p for p in problems))
+
+    def test_the_cycle_walk_reads_every_unit(self):
+        # `a` nests itself (its first unit) and `b` (its second); `b` nests `a`: a cycle through ANOTHER predicate that only the second unit of `a` shows (a walk that read the first unit alone finds none).
+        # The strict reader refuses a's second unit first, so the walk runs with it out of the way (the second line of defence, as in the declaration rule's test)
+        rp = RecursivePredicateTests("setUp")
+        rp.setUp()
+        nodes = rp.body(rp.NODES)
+        b_unit = ("acc(P_b__31(loc(member(p, 0), 0).v_ptr_struct_0_node), write) && ((loc(member(p, 0), 0).v_ptr_struct_0_node != null) ==> "
+                  "acc(lvloc(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node)).lv, write))")
+        a_body = nodes[:-1].replace(rp.NODES, "P_a__30") + f" && ({b_unit}))"
+        b_body = nodes.replace(rp.NODES, "P_a__30")
+        decls = [f"// C/C++ predicate `m{n}`\npredicate {me}(p: Ref) {{\n{body}\n}}" for me, body, n in (("P_a__30", a_body, 30), ("P_b__31", b_body, 31))]
+        text, map_text = rp.with_predicates(*decls)
+        _src, _d, shapes = self.shapes(text)
+        self.assertEqual([e.callee for e in shapes["P_a__30"].nested], ["P_a__30", "P_b__31"])
+        with mock.patch.object(lv, "pred_body_problem", return_value=None):
+            problems = self.lint(text, map_text)
+        self.assertTrue(any("mutual recursion among predicates is not built" in p and "P_a__30" in p for p in problems), problems[:6])
+        self.assertTrue(any("mutual recursion among predicates is not built" in p and "P_b__31" in p for p in problems), problems[:6])
+        # the self loop alone (a's body without its second unit) is no cycle through another predicate
+        text2, map2 = rp.with_predicates(f"// C/C++ predicate `m30`\npredicate P_a__30(p: Ref) {{\n{nodes.replace(rp.NODES, 'P_a__30')}\n}}")
+        with mock.patch.object(lv, "pred_body_problem", return_value=None):
+            self.assertFalse(any("mutual recursion" in p for p in self.lint(text2, map2)))
+
+    def test_a_held_row_may_stand_over_the_link_of_any_unit(self):
+        # `nested_edges` is every unit of every predicate: the held row of a written fold over the member 0, which is no link of the one-unit body (member 1), is refused as "no nested instance of a
+        # declared predicate"; once the body has a unit over the member 0 the same row is a row over a link of the predicate (the written fold is refused by name, which is another line)
+        text, map_text = self.load("list_written.vpr")
+        lines = text.split("\n")
+        self.assertIn("perm(PL_node__0(loc(member(v_n__0, 1), 0).v_ptr_struct_0_node)) >= write", lines[96])
+        lines[96] = lines[96].replace("v_n__0, 1)", "v_n__0, 0)")
+        frag = "the nested instance of a declared predicate over its link leaf"
+        one = self.lint("\n".join(lines), map_text)
+        self.assertTrue(any(p.startswith("t.vpr:97:") and frag in p for p in one), one[:4])
+        two = self.lint(self.two_units("\n".join(lines), self.NODE), map_text)
+        self.assertFalse(any(p.startswith("t.vpr:97:") and frag in p for p in two), two[:4])
+
+    def test_a_getter_over_a_predicate_with_several_units_is_refused_by_name(self):
+        text, map_text = self.load("pred_rec_getters.vpr")
+        src, decls, shapes = self.shapes(text)
+        self.assertEqual(len(shapes["P_nodes__0"].nested), 1)
+        getter = next(d for d in decls if d.name.startswith("pg_nodes_count__2"))
+        wf = lv.getter_nested_wf(src, decls, getter)
+        self.assertIsNotNone(wf)
+        two = self.two_units(text, "P_nodes__0")
+        src2, decls2, shapes2 = self.shapes(two)
+        self.assertEqual(len(shapes2["P_nodes__0"].nested), 2)
+        getter2 = next(d for d in decls2 if d.name.startswith("pg_nodes_count__2"))
+        self.assertIsNone(lv.getter_nested_wf(src2, decls2, getter2))
+        # (the strict reader refuses the body first, so the getter rule never reads its leaves: with it out of the way the getter rule's own branch holds)
+        with mock.patch.object(lv, "pred_body_problem", return_value=None):
+            problems = self.lint(two, map_text)
+        self.assertTrue(any("has several nested instances: a node with several links is not built before M4.5f5 Part A2" in p for p in problems), problems[:6])
+
+
 if __name__ == "__main__":
     unittest.main()

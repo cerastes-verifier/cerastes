@@ -2345,7 +2345,7 @@ std::vector<AtomSite> contract_block_atoms(const Function& f)
 namespace {
 // The instances of one clause that stand where record 0069 item 4 admits them: the clause itself or an operand of a top-level `&&` chain.
 // Record 0070 (trap 5): an instance under a guard or a `||` is still not listed (check_program refuses it).  The NESTED instance of a predicate's body is never an `Expr` (it is
-// `Function::pbody.nested`, one record of data), so no enumeration of expressions can miss it; every consumer of it reads the data and says so.
+// `Function::pbody.links`, records of data), so no enumeration of expressions can miss it; every consumer of it reads the data and says so.
 void collect_instances(const Expr* e, bool in_ensures, int clause, std::vector<InstanceSite>& out)
 {
     if (e == nullptr)
@@ -2442,26 +2442,26 @@ bool holds_list_instance(const Function& f)
 }
 
 namespace {
-// Whether `st` holds a list (record 0071 item 3): it is a list node, or an owning member of it points to one, or a by-value member (or the element of an array member) does, to a depth of 16.  This is ONE
+// Whether `st` holds a node (record 0071 item 3, record 0073 item 3): it is a node, or an owning member of it points to one, or a by-value member (or the element of an array member) does, to a depth of 16.  This is ONE
 // level through owning members, where the reader's own definition (encode.cpp `holds_list`) is recursive through them: a holder of a holder of a list (`holder` owns `stack` owns `node`) is refused by
 // the reader alone, and never reaches `check_program`.  That is enough here because this is the checker's backstop for what the reader let through (a named object, an `owning` pointer, a result of
 // a structure that holds a list), not a second definition of the refusal: the reader refuses every form this tests, and more (audit A, N3)
-bool struct_holds_list(const StructType& st, int depth)
+bool struct_holds_node(const StructType& st, int depth)
 {
-    if (self_owning_member(st) != nullptr)
+    if (is_node(st))
     {
         return true;
     }
     for (const StructMember& m : st.members)
     {
         if (m.owning && m.type.is_ptr() && m.type.pointee != nullptr && m.type.pointee->is_struct() &&
-            m.type.pointee->struct_type != nullptr && self_owning_member(*m.type.pointee->struct_type) != nullptr)
+            m.type.pointee->struct_type != nullptr && is_node(*m.type.pointee->struct_type))
         {
             return true;
         }
         const Type* by_value {m.type.is_array() ? m.type.element : &m.type};
         if (depth < 16 && by_value != nullptr && by_value->is_struct() && by_value->struct_type != nullptr &&
-            struct_holds_list(*by_value->struct_type, depth + 1))
+            struct_holds_node(*by_value->struct_type, depth + 1))
         {
             return true;
         }
@@ -2470,18 +2470,18 @@ bool struct_holds_list(const StructType& st, int depth)
 }
 } // namespace
 
-// A pointer, an array or a structure whose structure holds a list, at `struct_holds_list`'s depth (one level through owning members: the reader's recursive definition is the one that refuses a deeper holder)
-bool type_holds_list(const Type& t)
+// A pointer, an array or a structure whose structure holds a node, at `struct_holds_node`'s depth (one level through owning members: the reader's recursive definition is the one that refuses a deeper holder)
+bool holds_node(const Type& t)
 {
     if (t.is_ptr() && t.pointee != nullptr)
     {
-        return type_holds_list(*t.pointee);
+        return holds_node(*t.pointee);
     }
     if (t.is_array() && t.element != nullptr)
     {
-        return type_holds_list(*t.element);
+        return holds_node(*t.element);
     }
-    return t.is_struct() && t.struct_type != nullptr && struct_holds_list(*t.struct_type, 0);
+    return t.is_struct() && t.struct_type != nullptr && struct_holds_node(*t.struct_type, 0);
 }
 
 const Expr* list_leaf_root(const Expr& inst)
@@ -2531,17 +2531,36 @@ bool stmt_holds_inserted_fold(const Stmt* s)
     return false;
 }
 
-const StructMember* self_owning_member(const StructType& st)
+bool is_node_link(const StructType& st, const StructMember& m)
+{
+    // step A1: the only edge of the owning graph that makes a link is the self-loop (record 0073 item 3); Part C widens this to any cycle
+    return m.owning && m.type.is_ptr() && m.type.pointee != nullptr && m.type.pointee->is_struct() &&
+           m.type.pointee->struct_type == &st;
+}
+
+std::vector<const StructMember*> node_links(const StructType& st)
+{
+    std::vector<const StructMember*> out;
+    for (const StructMember& m : st.members)
+    {
+        if (is_node_link(st, m))
+        {
+            out.push_back(&m);
+        }
+    }
+    return out;
+}
+
+bool is_node(const StructType& st)
 {
     for (const StructMember& m : st.members)
     {
-        if (m.owning && m.type.is_ptr() && m.type.pointee != nullptr && m.type.pointee->is_struct() &&
-            m.type.pointee->struct_type == &st)
+        if (is_node_link(st, m))
         {
-            return &m;
+            return true;
         }
     }
-    return nullptr;
+    return false;
 }
 
 std::vector<LoopInstance> loop_instances(const Stmt& loop)
@@ -2635,8 +2654,7 @@ bool requires_site_stays_in_frame(const Function& f, const AtomSite& site)
         if (m.owning)
         {
             if (!(m.type.is_ptr() && m.type.pointee != nullptr && m.type.pointee->is_struct() &&
-                  m.type.pointee->struct_type != nullptr &&
-                  self_owning_member(*m.type.pointee->struct_type) != nullptr))
+                  m.type.pointee->struct_type != nullptr && is_node(*m.type.pointee->struct_type)))
             {
                 return false;
             }
@@ -2961,24 +2979,45 @@ Type predicate_block_pointer(const Function& f)
 
 std::vector<const Function*> predicate_cycle_members(const Program& p)
 {
-    // out-degree at most 1: a predicate is on a cycle iff walking its chain returns to it; a self-loop is not a cycle of the rule
+    // a predicate is on a cycle that is not a self-loop iff a path of links that starts with a link to ANOTHER predicate comes back to it (record 0073 item 2: any number of links; a self-loop,
+    // a tree's two included, is not a cycle of the rule)
     std::vector<const Function*> out;
     for (const Function& f : p.functions())
     {
-        if (!f.predicate || f.pbody.nested.callee == nullptr || f.pbody.nested.callee == &f)
+        if (!f.predicate)
         {
             continue;
         }
-        const Function* at {f.pbody.nested.callee};
-        bool on_cycle {false};
-        for (size_t steps {0U}; at != nullptr && at->predicate && steps <= p.functions().size(); ++steps)
+        std::set<const Function*> seen;
+        std::vector<const Function*> todo;
+        for (const PredicateBody::Link& l : f.pbody.links)
         {
+            if (l.callee != nullptr && l.callee != &f && seen.insert(l.callee).second)
+            {
+                todo.push_back(l.callee);
+            }
+        }
+        bool on_cycle {false};
+        while (!todo.empty() && !on_cycle)
+        {
+            const Function* at {todo.back()};
+            todo.pop_back();
             if (at == &f)
             {
                 on_cycle = true;
                 break;
             }
-            at = at->pbody.nested.callee;
+            if (!at->predicate)
+            {
+                continue;
+            }
+            for (const PredicateBody::Link& l : at->pbody.links)
+            {
+                if (l.callee != nullptr && seen.insert(l.callee).second)
+                {
+                    todo.push_back(l.callee);
+                }
+            }
         }
         if (on_cycle)
         {
@@ -2991,13 +3030,13 @@ std::vector<const Function*> predicate_cycle_members(const Program& p)
 bool is_nested_link_read(const Expr& x, const Expr& inst)
 {
     if (inst.kind != Expr::Kind::Instance || inst.callee == nullptr || inst.a == nullptr ||
-        inst.a->kind != Expr::Kind::Formal || !inst.callee->pbody.has_nested())
+        inst.a->kind != Expr::Kind::Formal || inst.callee->pbody.only_link() == nullptr)
     {
         return false;
     }
     return x.kind == Expr::Kind::Deref && x.a != nullptr && x.a->kind == Expr::Kind::MemberAddr &&
-           x.a->index == inst.callee->pbody.nested.member && x.a->a != nullptr && x.a->a->kind == Expr::Kind::Formal &&
-           x.a->a->index == inst.a->index;
+           x.a->index == inst.callee->pbody.only_link()->member && x.a->a != nullptr &&
+           x.a->a->kind == Expr::Kind::Formal && x.a->a->index == inst.a->index;
 }
 
 bool is_single_instance_getter(const Function& g)
@@ -3010,14 +3049,14 @@ bool is_single_instance_getter(const Function& g)
 bool is_nested_application(const Expr& app, const Expr& inst)
 {
     if (app.kind != Expr::Kind::Apply || app.callee == nullptr || !is_single_instance_getter(*app.callee) ||
-        inst.kind != Expr::Kind::Instance || inst.callee == nullptr || !inst.callee->pbody.has_nested())
+        inst.kind != Expr::Kind::Instance || inst.callee == nullptr || inst.callee->pbody.only_link() == nullptr)
     {
         return false;
     }
     const std::vector<InstanceSite> sites {contract_instances(*app.callee)};
     if (sites.size() != 1U || sites[0U].in_ensures || sites[0U].instance->a == nullptr ||
         sites[0U].instance->a->kind != Expr::Kind::Formal ||
-        sites[0U].instance->callee != inst.callee->pbody.nested.callee)
+        sites[0U].instance->callee != inst.callee->pbody.only_link()->callee)
     {
         return false;
     }

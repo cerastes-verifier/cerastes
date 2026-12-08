@@ -316,16 +316,23 @@ public:
         }
         application_graph();
         predicate_cycle_rule();
+        node_predicate_rule();
         // record 0070 item 1 (question 7): a predicate met as the nested callee of a read predicate is read (its body is part of the program)
         for (bool grew {true}; grew;)
         {
             grew = false;
             for (const Function& f : prog_.functions())
             {
-                if (f.predicate && named_predicates_.count(&f) != 0U && f.pbody.nested.callee != nullptr &&
-                    named_predicates_.insert(f.pbody.nested.callee).second)
+                if (!f.predicate || named_predicates_.count(&f) == 0U)
                 {
-                    grew = true;
+                    continue;
+                }
+                for (const PredicateBody::Link& l : f.pbody.links)
+                {
+                    if (l.callee != nullptr && named_predicates_.insert(l.callee).second)
+                    {
+                        grew = true;
+                    }
                 }
             }
         }
@@ -527,11 +534,10 @@ private:
                                    " points to a struct with an array member of structures or arrays (" + kItem15 +
                                    ")");
                 }
-                else if (std::set<const StructType*> seen; m.type.pointee->is_struct() &&
-                                                           m.type.pointee->struct_type != nullptr &&
-                                                           ((m.type.pointee->struct_type == &st && !list_node(st)) ||
-                                                            (m.type.pointee->struct_type != &st &&
-                                                             owning_reaches(*m.type.pointee->struct_type, &st, seen))))
+                else if (std::set<const StructType*> seen;
+                         m.type.pointee->is_struct() && m.type.pointee->struct_type != nullptr &&
+                         ((is_node_link(st, m) && !list_node(st)) ||
+                          (!is_node_link(st, m) && owning_reaches(*m.type.pointee->struct_type, &st, seen))))
                 {
                     // record 0071 item 1: a structure whose only owning member points to itself is a list node (accepted); a second owning member, another kind of member or a cycle through another structure is M4.5f5/M8
                     err(m.loc,
@@ -780,7 +786,7 @@ private:
     void global(const Global& g)
     {
         const std::string name {"the global '" + g.c_name + "'"};
-        if ((g.type.is_struct() || g.owning) && type_holds_list(g.type))
+        if ((g.type.is_struct() || g.owning) && holds_node(g.type))
         {
             err(g.loc,
                 name +
@@ -1284,8 +1290,7 @@ private:
             if (m.owning)
             {
                 ++owning;
-                if (!(m.type.is_ptr() && m.type.pointee != nullptr && m.type.pointee->is_struct() &&
-                      m.type.pointee->struct_type == &st))
+                if (!is_node_link(st, m))
                 {
                     return false;
                 }
@@ -1316,18 +1321,28 @@ private:
                                         f.params[0U].type.pointee != nullptr && f.params[0U].type.pointee->is_struct()
                                     ? f.params[0U].type.pointee->struct_type
                                     : nullptr};
-        const StructMember* link {node != nullptr ? self_owning_member(*node) : nullptr};
-        if (node == nullptr || link == nullptr || !list_node(*node))
+        const std::vector<const StructMember*> node_link_members {
+            node != nullptr ? node_links(*node) : std::vector<const StructMember*> {}};
+        if (node == nullptr || node_link_members.empty() || !list_node(*node))
         {
             err(f.loc,
                 who +
                     " is not over a list node (record 0071 item 1: one owning member that points to the structure itself, every other member a scalar or a link)");
         }
+        else if (f.pbody.links.size() > 1U || !f.pbody.payloads.empty())
+        {
+            // record 0073 items 2 and 8 (step A1): the rows and the texts of a node with several links or a payload are steps A2 and P's; never a fall-through to the first link
+            err(f.loc,
+                who + " has " + std::to_string(f.pbody.links.size()) + " links and " +
+                    std::to_string(f.pbody.payloads.size()) +
+                    " payloads (record 0073 items 2 and 8: several links are built in step A2, a payload in Part P)");
+        }
         else
         {
-            if (!f.pbody.nullable || f.pbody.nested.callee != &f || !f.pbody.clauses.empty() ||
-                f.pbody.nested.member < 0 || static_cast<size_t>(f.pbody.nested.member) >= node->members.size() ||
-                &node->members[static_cast<size_t>(f.pbody.nested.member)] != link)
+            const PredicateBody::Link* nl {f.pbody.only_link()};
+            if (!f.pbody.nullable || nl == nullptr || nl->callee != &f || !f.pbody.clauses.empty() || nl->member < 0 ||
+                static_cast<size_t>(nl->member) >= node->members.size() ||
+                &node->members[static_cast<size_t>(nl->member)] != node_link_members.front())
             {
                 err(f.loc,
                     who +
@@ -1431,10 +1446,27 @@ private:
                 who + " has a body that was never read (record 0070 item 2: the reader sets `PredicateBody::shaped`)");
             return;
         }
-        if (b.has_nested())
+        if (b.links.size() > 1U && !f.list_predicate)
         {
-            const SrcLoc at {b.nested.loc.known() ? b.nested.loc : f.loc};
-            const Function& q {*b.nested.callee};
+            err(f.loc,
+                who + " nests " + std::to_string(b.links.size()) +
+                    " instances (record 0070 item 1, record 0073 item 2 and question 565: a user's predicate keeps one nested instance; more are M8)");
+        }
+        if (!b.payloads.empty() && !f.list_predicate)
+        {
+            err(f.loc,
+                who +
+                    " has a payload (record 0073 item 2 and question 565: only the predicates cerastes writes have one, in Part P; a user's predicate is M8)");
+        }
+        for (const PredicateBody::Link& link_data : b.links)
+        {
+            const SrcLoc at {link_data.loc.known() ? link_data.loc : f.loc};
+            if (link_data.callee == nullptr)
+            {
+                err(at, who + " nests an instance without a predicate (record 0070 item 1)");
+                continue;
+            }
+            const Function& q {*link_data.callee};
             bool structural {true};
             if (functions_.count(&q) == 0U || !q.predicate)
             {
@@ -1445,10 +1477,10 @@ private:
             const Type* pointee {f.params.size() == 1U && f.params[0U].type.is_ptr() ? f.params[0U].type.pointee
                                                                                      : nullptr};
             const Type* link {nullptr};
-            if (pointee != nullptr && pointee->is_struct() && pointee->struct_type != nullptr && b.nested.member >= 0 &&
-                static_cast<size_t>(b.nested.member) < pointee->struct_type->members.size())
+            if (pointee != nullptr && pointee->is_struct() && pointee->struct_type != nullptr &&
+                link_data.member >= 0 && static_cast<size_t>(link_data.member) < pointee->struct_type->members.size())
             {
-                link = &pointee->struct_type->members[static_cast<size_t>(b.nested.member)].type;
+                link = &pointee->struct_type->members[static_cast<size_t>(link_data.member)].type;
             }
             if (link == nullptr || !link->is_ptr() || link->pointee == nullptr)
             {
@@ -1536,15 +1568,16 @@ private:
                         const Function* g {x.callee};
                         const std::vector<InstanceSite> sites {g != nullptr ? contract_instances(*g)
                                                                             : std::vector<InstanceSite> {}};
-                        const bool link {x.args.size() == 1U && x.args[0U] != nullptr && f.params.size() == 1U &&
-                                         x.args[0U]->kind == Expr::Kind::Deref && x.args[0U]->a != nullptr &&
-                                         x.args[0U]->a->kind == Expr::Kind::MemberAddr &&
-                                         x.args[0U]->a->index == f.pbody.nested.member && x.args[0U]->a->a != nullptr &&
+                        const PredicateBody::Link* one_link {f.pbody.only_link()};
+                        const bool link {one_link != nullptr && x.args.size() == 1U && x.args[0U] != nullptr &&
+                                         f.params.size() == 1U && x.args[0U]->kind == Expr::Kind::Deref &&
+                                         x.args[0U]->a != nullptr && x.args[0U]->a->kind == Expr::Kind::MemberAddr &&
+                                         x.args[0U]->a->index == one_link->member && x.args[0U]->a->a != nullptr &&
                                          x.args[0U]->a->a->kind == Expr::Kind::Formal && x.args[0U]->a->a->index == 0};
                         if (g == nullptr || functions_.count(g) == 0U || !is_single_instance_getter(*g) ||
                             sites.size() != 1U || sites[0U].in_ensures || sites[0U].instance->a == nullptr ||
-                            sites[0U].instance->a->kind != Expr::Kind::Formal ||
-                            sites[0U].instance->callee != f.pbody.nested.callee || !link || x.type != g->ret)
+                            sites[0U].instance->a->kind != Expr::Kind::Formal || !link ||
+                            sites[0U].instance->callee != one_link->callee || x.type != g->ret)
                         {
                             err(at,
                                 who +
@@ -1567,6 +1600,34 @@ private:
         }
     }
 
+    // Record 0073 item 3 (step A1): the reader and the VIR agree on what a node is.  A structure that is a list node (`is_node` and `list_node`: its one owning member points to itself) has its node predicate, a
+    // read predicate with `list_predicate` over a pointer to it; the converse (a node predicate is over a node) is `list_predicate_rules`.  A structure the reader refuses at a member (a tree, a payload,
+    // a cycle through another structure) is no `list_node`, so it never reaches this rule: it has its one error from `struct_type`
+    void node_predicate_rule()
+    {
+        for (const StructType& st : prog_.structs())
+        {
+            if (!is_node(st) || !list_node(st))
+            {
+                continue;
+            }
+            bool found {false};
+            for (const Function& f : prog_.functions())
+            {
+                found =
+                    found || (f.predicate && f.list_predicate && f.params.size() == 1U && f.params[0U].type.is_ptr() &&
+                              f.params[0U].type.pointee != nullptr && f.params[0U].type.pointee->is_struct() &&
+                              f.params[0U].type.pointee->struct_type == &st);
+            }
+            if (!found)
+            {
+                err(st.loc,
+                    "the struct '" + st.c_name +
+                        "' is a node (its one owning member points to itself) and has no node predicate (record 0073 item 3: the reader gives every node its predicate)");
+            }
+        }
+    }
+
     // Record 0070 item 1 (M4.5f2): the predicate graph has an edge per nested instance and no cycle but a self-loop.  Each predicate on another cycle is refused at its own definition, once, and so
     // is a predicate whose nested instance is a refused predicate (the encoder's reader states the same rule: mutual recursion among predicates is M8).  Stated in step A1, where no nested instance
     // is accepted yet (every nested instance is refused by `predicate_body_rules`); it applies from step A2.
@@ -1585,12 +1646,19 @@ private:
             grew = false;
             for (const Function& f : prog_.functions())
             {
-                const Function* q {f.pbody.nested.callee};
-                if (f.predicate && q != nullptr && q != &f && refused.count(q) != 0U && refused.insert(&f).second)
+                if (!f.predicate)
                 {
-                    grew = true;
-                    err(f.loc, "the predicate '" + f.c_name + "' nests an instance of the refused predicate '" +
-                                   q->c_name + "' (record 0070 item 1)");
+                    continue;
+                }
+                for (const PredicateBody::Link& l : f.pbody.links)
+                {
+                    const Function* q {l.callee};
+                    if (q != nullptr && q != &f && refused.count(q) != 0U && refused.insert(&f).second)
+                    {
+                        grew = true;
+                        err(f.loc, "the predicate '" + f.c_name + "' nests an instance of the refused predicate '" +
+                                       q->c_name + "' (record 0070 item 1)");
+                    }
                 }
             }
         }
@@ -1871,7 +1939,8 @@ private:
         std::vector<const Function*> applied;
         collect_applications(g.pure_body, applied);
         const bool self {std::find(applied.begin(), applied.end(), &g) != applied.end()};
-        if (self && inst.callee->pbody.nested.callee != inst.callee)
+        const PredicateBody::Link* inst_link {inst.callee->pbody.only_link()};
+        if (self && (inst_link == nullptr || inst_link->callee != inst.callee))
         {
             err(g.loc, "the getter '" + g.c_name + "' applies itself, but the predicate '" + inst.callee->c_name +
                            "' it unfolds is not recursive (record 0070 item 8)");
@@ -2124,7 +2193,7 @@ private:
                 const StructMember& mem {st.members[m]};
                 if (!mem.owning || !mem.type.is_ptr() || mem.type.pointee == nullptr ||
                     !mem.type.pointee->is_struct() || mem.type.pointee->struct_type == nullptr ||
-                    self_owning_member(*mem.type.pointee->struct_type) == nullptr)
+                    !is_node(*mem.type.pointee->struct_type))
                 {
                     continue;
                 }
@@ -2267,7 +2336,7 @@ private:
 
     void function(const Function& f)
     {
-        if (f.ret.is_struct() && type_holds_list(f.ret))
+        if (f.ret.is_struct() && holds_node(f.ret))
         {
             err(f.loc, "the result of '" + f.c_name + "' holds a list by value (record 0071 item 3: M8)");
         }
@@ -2305,7 +2374,7 @@ private:
             {
                 scopes_.back().insert(v->id);
             }
-            if ((v->type.is_struct() || v->owning) && type_holds_list(v->type))
+            if ((v->type.is_struct() || v->owning) && holds_node(v->type))
             {
                 // record 0071 item 3 (step A3): a named object that holds a list (a local, a by-value parameter, a compound literal) and an `owning` pointer to one are M8; the reader refuses them
                 err(v->loc,
