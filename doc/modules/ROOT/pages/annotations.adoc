@@ -22,8 +22,8 @@ and says where `cerastes verify` does not read it yet.
 
 Everything on this page is a test. Each example is compiled by cerastes's
 front end, and the listing it produces is compared with a stored copy. The
-examples marked as accepted by ordinary compilers are also built with Apple
-clang and GCC, as described in xref:ordinary-compilers.adoc[Building annotated
+examples marked as accepted by ordinary compilers are also built with clang
+(Apple clang on macOS, clang 21 on Linux) and GCC, as described in xref:ordinary-compilers.adoc[Building annotated
 code with ordinary compilers].
 
 == Writing annotations

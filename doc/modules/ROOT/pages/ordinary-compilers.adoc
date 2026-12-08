@@ -2,8 +2,9 @@
 
 Source that carries cerastes annotations is meant to build, unchanged, with
 the compiler you already use. This page says how, and what to watch for. It
-applies to Apple clang and GCC, with `pass:[-std=c++20]` for pass:[C++] and
-`-std=c23` for C, and warnings turned all the way up.
+applies to clang (Apple clang on macOS, clang 21 on Linux) and GCC, with
+`pass:[-std=c++20]` for pass:[C++] and `-std=c23` for C, and warnings turned
+all the way up.
 
 == One source, two builds
 

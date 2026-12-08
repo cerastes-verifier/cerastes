@@ -98,8 +98,8 @@ function body in them. A header is verified again in every run that includes
 it.
 
 A *system file* is not verified. It is a file under one of the system include
-directories the tool was built with (the SDK, the pass:[C++] library, the
-compiler's own headers), or exactly the `include/cerastes.h` of the cerastes
+directories the tool was built with (the SDK on macOS or glibc's headers on
+Linux, the pass:[C++] library, the compiler's own headers), or exactly the `include/cerastes.h` of the cerastes
 checkout. The test is made on the file's real path (symbolic links and `..`
 are resolved), never on a flag in the source, so a `#pragma` or a `#line` in
 your code cannot turn the checks off. A `#line` directive in a verified file is

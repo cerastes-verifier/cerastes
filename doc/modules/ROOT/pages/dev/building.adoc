@@ -9,15 +9,16 @@ the xref:installation.adoc[Installation] page, which this page does not repeat.
 
 `scripts/bootstrap.sh` builds everything and is idempotent: running it again changes nothing that is current. It
 supports macOS on Apple silicon and x86-64 Linux (decision
-{gh}/internal/decisions/0031-linux-ci.md[0031]); on any other system it stops. The comment at the top of
+{gh}/internal/decisions/0031-linux-ci.md[0031]); on any other system it stops. On Windows it runs in Ubuntu 26.04
+under WSL 2, as on Linux (decision {gh}/internal/decisions/0072-windows-wsl2.md[0072]). The comment at the top of
 {gh}/scripts/bootstrap.sh[`scripts/bootstrap.sh`] lists what it does, in order: prerequisites (installed with Homebrew
 on macOS, only checked on Linux), the submodules, EDG's stock build, the cerastes configuration of EDG with the back
 end (`build/cerastes-fe`) and the driver (`build/cerastes`), Silicon, Z3, the documentation tools and `build/env.sh`.
 
 Two options:
 
-* `--build-only` skips Homebrew, the downloads and `npm ci`, and rebuilds what is out of date. `scripts/check.sh` uses
-  it, so a check rebuilds the tools first.
+* `--build-only` skips the Homebrew installs on macOS, the downloads (Z3, clang-format and, on Linux, sbt) and
+  `npm ci`, and rebuilds what is out of date. `scripts/check.sh` uses it, so a check rebuilds the tools first.
 * `--force-silicon` rebuilds `silicon.jar` even when its build stamp is current.
 
 == The pins
@@ -37,8 +38,9 @@ a pin changes in both together. The ones a contributor trips over:
   against a SHA-256 (the wheel's and the binary's). `scripts/format.sh` refuses any other version, so both CI jobs and
   every contributor format alike (decision {gh}/internal/decisions/0051-code-style.md[0051]); a system clang-format
   formats differently.
-* *The host compiler matters.* EDG emulates the installed clang and parses its system headers, so the expected
-  results of some tests (the goldens) depend on the compiler and SDK. CI asserts the exact toolchain
+* *The host compiler matters.* EDG emulates the installed clang and parses its system headers (on macOS, the SDK and
+  pass:[libc++] of the Command Line Tools; on Linux, glibc's and pass:[libc++] 21's), so the expected results of some
+  tests (the goldens) depend on the compiler and those headers. CI asserts the exact toolchain
   (`scripts/ci.sh`, decision {gh}/internal/decisions/0016-ci.md[0016]).
 
 The scripts that guard the submodules are `scripts/edg_tree.py` and `scripts/vlibc_tree.py`; `check.sh` runs both
