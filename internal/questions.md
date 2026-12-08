@@ -1844,7 +1844,9 @@ the meeting list's, not this log's question numbers.
   *Where it applies:* the answer came after M4.5f5's plan was approved, while its session 1 was running with record
   0073 filed (M4.5f4's design of the folds, generalized to every node). The survey is an input wherever the folds'
   placement is next decided: M4.5f3's planning at the latest (wands need their `package` and `apply` placed too, the
-  first paper's subject); whether the running M4.5f5 takes it earlier is the owner's call.
+  first paper's subject); whether the running M4.5f5 takes it earlier is the owner's call. *Done the same day*
+  at the owner's word ("Yes, run the survey now"): `internal/notes/references.md` §8; nothing found calls for a
+  change to record 0073.
 - **Item 7. Segments or magic wands.** As asked: a traversal that keeps its list (insert at the end) needs either
   VeriFast's `lseg(first, last)` with inductive lemmas (the plan; the port `push_all.c` uses `lseg`) or Viper's magic
   wands, which no record or note had discussed. **The owner:** "Use the magic wands from Viper
@@ -1871,7 +1873,8 @@ the meeting list's, not this log's question numbers.
   recursive predicate or a built-in notion such as a ghost length with permission over the range). **The owner:**
   "Magic wands handle data structures of unknown size." *Where it applies:* M4.5f3's record and M4.6: wands are the
   owner's direction for a buffer of unknown length; the planning shows the encoding by a spike before the record
-  fixes it.
+  fixes it. The survey of the same day found no tool that uses a wand for a contiguous buffer (`references.md` §8,
+  item 3); told to the owner.
 - **Item 11. How much functional correctness M4 should claim for the prelim** (the consumer rule limits content
   specifications to `strlen`, `memcpy`, `memcmp` and three ports). **The owner:** "Again dont worry about the thesis
   or prelim." *Where it applies:* no planning question weighs the thesis or the prelim; scope follows a functioning
