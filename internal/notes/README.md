@@ -22,6 +22,7 @@ to the handoff.
 | `m4.8.md` | M4.8 C parity close-out: its full list of internal errors, false alarms and deferred forms |
 | `m5.md`, `m6-m7.md` | M5.0, M5 (the session designs of 2026-10-20), M6, M7 |
 | `m8.md` | M8: the known entries, the forms deferred from M4.5e2, M4.5e3 and M4.5e4 (moved by decision 2), known gaps |
+| `s13.md` | S13 Deeper automatic folds (the owner, 2026-12-08: a row of its own, after M4.5f3) |
 | `s9.md` | the Viper lint's open list (S9 as planned before record 0067) |
 | `side-sessions.md` | the EDG box session, the vlibc shim session, the claims audit |
 | `m4.5.md` | M4.5's design pointers, the port inventory, sizes against estimates (for planners) |

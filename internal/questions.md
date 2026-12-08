@@ -1891,8 +1891,13 @@ the meeting list's, not this log's question numbers.
   offer benefits, that is the route; if not, the record follows the other front ends (quantified permissions over a
   range with a length notion).
 - **A deeper fold on demand** (Klose & Müller's recursive fold rule): in the running M4.5f5 or later? Recommended:
-  later. **The owner:** "We should not disturb the running session." *Where it applies:* not in M4.5f5; it is an
-  option for M4.5f3's planning or a later row.
+  later. **The owner:** "We should not disturb the running session." Then, asked whether it is worth doing in
+  M4.5f5's later sessions: "I just meant don't want to distrub the currently running session? I think this is a
+  performance enhancement and should go in its own row." Answered: not in M4.5f5 at all (its approved size, record
+  0073 item 8's rows under every later audit, and wands adding folds inside `package` scripts in M4.5f3), and it
+  is a change to the annotation burden and to which programs are refused, not a speed-up. *Where it applies:* a new
+  flat row **S13 Deeper automatic folds**, after M4.5f3 (recommended; the owner may move it), its notes
+  `internal/notes/s13.md`; `plan.md` gains the row at the next planning session.
 
 **Not answered (no decision waiting):** the list's lines on M4.7 (whether the check that a pointer satisfies a
 function type is built as M6's per-instantiation obligation's forerunner) and on S10 (what evidence of soundness to

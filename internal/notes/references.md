@@ -220,8 +220,7 @@ behaves comes from its paper and its source. [read] and [inferred] are as above.
    - **Checked against record 0073** (items 8 and 9, as committed on the branch `m4.5f5` at `678cfbe8`): folds on
      demand stay one node deep by rule, written forms go deeper, and an `unfold` is inserted for any node variable.
      Nothing found calls for a change. The survey offers one option: a deeper fold on demand modelled on Klose &
-     Müller's recursive fold rule. The owner placed it after M4.5f5 ("We should not disturb the running session"):
-     M4.5f3's planning or a later row.
+     Müller's recursive fold rule. The owner gave it a row of its own, S13, after M4.5f3 (`internal/notes/s13.md`).
 2. **Loops that walk a structure and keep it** (item 7).
    - The tutorial does make the comparison: prefixes "tend to lead to auxiliary predicate definitions (e.g. an lseg
      predicate for list segments), which in turn necessitate additional lemmas or ghost methods", and wands are "a
