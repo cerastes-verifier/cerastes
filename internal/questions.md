@@ -1690,3 +1690,38 @@ Each is fail closed (an over-rejection or an ordinary error, never a wrong "veri
   loop that allocates a `struct stack` and hands it to `stack_dispose` on every iteration (a fold on demand over the
   loaded leaf `s->head` inside the loop), which the lint refused; no consumer of the plan's §1 needs it, so the checker
   refuses it at the call (M8), pinned; the same for a node handed over by its block site in a loop. Admitting it in the lint was the other option.
+
+## M4.5f4 session 3 (2026-12-08): settled by the orchestrator (the first two with the advisor) for the owner's review
+
+Each is fail closed (an ordinary error or a refusal, never a wrong "verified").
+- **The handoff's questions Q-1 to Q-4 were not answered at the session's start**, so their defaults stood (the
+  orchestrator said so to the owner at once): D6, D7, O2/D3 and D4 stay listed limits or refusals, documented on
+  the Memory page; the four questions stay open in the handoff's §8 for the planning of M4.5f5.
+- **The fold on demand's call row keeps its wording** ("calls `f`, which needs the list `x` owns, and folding one node
+  back needs this function to own the whole allocation `x` points to, without owning it"): it stands in the maps of
+  53 committed tests, and the plan's §8 makes any change to an existing map a stop. The error-messages page describes
+  the row without quoting it; the reword is carried to M4.5f5 (`internal/notes/m4.5f.md`).
+- **Five doc examples were reshaped** after their first run met refusals record 0071 already states (a node
+  constructor `node_push` whose `requires` writes `rest == NULL || cerastes_owns_block(rest)` beside `ensures(r,
+  cerastes_owns_block(r))`: record 0069 item 4 and 0071 item 5; a `cerastes_live` beside a site that covers a list:
+  0071 item 4) or a wrong `main` (a precondition); each was rebuilt from a shape the tests exercise, and the Memory
+  page now states both refusals. Noted for M4.5f5: a tree's insert wants the first shape.
+- **Audit D's findings, all taken** (no blocking one): SF1 (the Memory page's `--strict-owner` sentence was wrong:
+  the mode refuses a node kept in a plain local and accepts one stored straight into an owning member; record 0071's
+  "Not built" amended, pins added), SF2 (a marked owning member to a list holder defined later is accepted when
+  nothing covers it: on the page), SF3 (a contract or invariant read of the FIRST node of a written list is reported
+  too, with `postcondition` at an `ensures`: on the page, the record's listed limit amended, two pins), SF4 (a
+  permission atom beside a block site that covers a list: a reject pin), SF5 (the M4.8 refusal of a non-list owning
+  sibling of a list leaf: on the page), N1, N2 (wording), N4 (three pins: a comma pointer expression, a global node
+  pointer, `restrict` beside a list). N3 (the cycle twin also drops the old list) needed no change: the auditor showed
+  the cycle error stands without the drop.
+- **A positive test's `twin-exempt:` line** (`own_list_strict_owner_direct.c`, added by the test-mutator to satisfy
+  the harness) was replaced by a real must-fail twin (`negative/own_list_strict_owner_direct_leak.c`, `leak`).
+- **`verifying.adoc` was edited** (the implied list measure in "Loops and termination"), though the plan names four
+  pages: its sentence "a loop ... without [a measure] is rejected" had become wrong for a list loop.
+- **A new rejection test's rows, corrected after its first run** (the re-read of Audit D, SF2; question 498's
+  precedent): `tests/memory/negative/own_list_reject_restrict.c` was registered with two rejections (one per function
+  at its head); its first run printed four more, at the `requires` and `ensures` clauses of both functions, from the
+  same cause (`restrict` beside a list: records 0064 item 19, 0069 item 4, 0071 items 4 and 5), and the file now
+  registers all six. Question 160 names a corrected line or a neighbouring category, not added rows; as for question
+  498 the orchestrator settled it: a new test, more reports of one refused form, nothing weakened.

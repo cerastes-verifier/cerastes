@@ -21,6 +21,69 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5f4, session 3 (2026-12-08): Part D committed (Commit 4); the row M4.5f4 DONE in the 3 sessions planned (record 0071 accepted); the full check GREEN (on the box, long tier)
+
+**Outcome.** The row's last part is built, audited and committed on the branch `m4.5f4` (not pushed, not on `main`):
+`be227354` Commit 4 (Part D): the consumer of the plan's §1, a stack whose nodes own the rest of the list through
+`CERASTES_OWNING struct node *next`, as `tests/memory/own_list_stack.c` with five twins; 14 doc examples; the pages
+(Memory's "A structure that owns more of its own kind", Annotations' "fold, unfold and decreases over a list" and
+item 11 in "Predicates in loops", the list texts of Error messages' permission, uninitialized, leak and termination,
+Verifying's implied list measure, the tutorial's "The same stack with owning fields"). Record 0071 is accepted with
+an "As built" section; `plan.md`'s row is done; `internal/notes/m4.5f.md` and `m8.md` hold what M4.5f5, M4.5f3 and
+M8 inherit. No change to `src/`, `scripts/` or `include/`. The next session is the planning of M4.5f5.
+
+**What you need to do:** fast-forward `main` to `m4.5f4` and push when you like (the handoff's §2); answer the
+handoff's §8 (four questions carried from session 2, each fail closed; Q-1 changes what M4.5f5 builds) before or at
+the planning of M4.5f5.
+
+**Audits** (Fable; reports in `internal/pending/m4.5f4/s3/`): Audit D (30 minutes) and a scoped re-read of its fixes
+(10 minutes). No blocking finding; no wrong program verified in any of their probes. Their should-fix items were all
+page wording or missing pins: the Memory page's `--strict-owner` sentence was wrong (the mode refuses a node kept in
+a plain local and accepts one stored straight into an owning member), a marked owning member to a later list holder
+is accepted when nothing covers it, a contract's or invariant's read of the first node of a written list is reported
+too, the M4.8 refusal of a non-list owning sibling was missing, and five refusals or limits had no test. Record 0071's
+"Not built" and "Listed limits" were amended for the first and third.
+
+**Tests.** 29 new test files: the consumer and its 5 twins (all passed on their first run as pre-registered), 14 doc
+examples, 9 pins from the audits. First-run corrections (question 160): five doc examples reshaped before any
+`expect:` line was settled (they met refusals the record states, below); `own_list_reject_restrict.c` from 2
+rejection rows to 6, same cause (question 498's precedent); a twin line's placement; two pins rewritten as correct
+programs. `viper_mutate.py` on the 11 new must-fail files: 124 mutants, 0 new unkilled groups. **Proofs** of Commit 4
+(the 9,290 base files byte-identical, the VIR self-test and `rejections.py` identical, the lint clean) and the three
+checks not re-run after the audits' pins: `internal/pending/m4.5f4/s3/README.md`.
+
+**Deviations.** `verifying.adoc` was edited (its sentence that a loop without a measure is rejected had become wrong
+for a list loop), though the plan names four pages. The lint lane of the edg-backend's proofs ran about 18 `java`
+processes (the auditor's count) while the auditor probed four at once: over the machine limit of 12 for a while; the
+orchestrator did not watch `pgrep -c java` then. The orchestrator's first waiter could not end (its `pgrep -f`
+matched itself) and was stopped.
+
+**Settled without you** (`internal/questions.md`, "M4.5f4 session 3"): the handoff's Q-1 to Q-4 on their defaults (you
+had not answered); the call row of the fold on demand keeps its wording (53 committed maps hold it; reword in
+M4.5f5); the five reshaped examples; every Audit D disposition; the `twin-exempt` line replaced by a real twin.
+
+**Surprises.** A doc example cut from an untested shape met a refusal the record already states: a function that
+takes a list (`rest == NULL || cerastes_owns_block(rest)`) and returns a new node (`cerastes_owns_block(r)`) is
+refused (record 0069 item 4), which a tree's insert will want: noted for M4.5f5's planning. AsciiDoc swallows a code
+span next to a double quote (`"`f`...`) and before `'s`: five broken spans, caught by `check_doc_examples.py --html`.
+
+**The full check:** GREEN on the box at `be227354` (long tier, 24 jobs, 9:39 to 11:33 AM ET): 22,110 tests passed, 0
+failed, 12 skipped (the VeriFast originals, 11 macOS-only tests; session 2: 22,013); the Viper lint 9,342 files clean;
+the VIR self-test 4,265 lowering cases and 963 rejection cases, 0 problems; the walker oracle 1,924 facts, 0 failed;
+the docs 490 code blocks, 0 problems; the EDG and vlibc trees clean at their pins.
+
+**Cleanup.** The box (clang4): container `cerastes-m4.5f4-s3-check` removed (others' untouched), no process left,
+zombies 0 before and 0 after; the bundle, `refs/tmp/m4.5f4-s3` and the row's older lane logs deleted; disk 403 GB used
+before, 421 GB after (not traced; the lane is 12 GB). This workstation: no container or process of the session's,
+zombies 1 before and 1 after (`sd_espeak-ng-mb`, not the session's); the audit worktrees, `refs/tmp/m4.5f4-D` and
+`-D2`, the frozen binaries, the regeneration and mutation outputs and the `/tmp` audit directories deleted; disk
+256 GB used after that, 263 GB at the close (not traced). Kept: the box's lane `~/cerastes-e1e2/base` (at `be227354`,
+with this check's log) for the next full check; `build/m4.5f4/` in the worktree (reports and state logs, 33 MB).
+
+**Start-up reading, measured:** about 86 KB (the plan 39 KB, the handoff 16 KB, record 0071 31 KB) and 25 KB of
+session 2's README and state log; the pages, about 70 KB of excerpts, while agents ran. **Sessions:** 3 of 3 used, on
+plan; Commit 4 came about one hour after the start. **Next:** the handoff's §3.
+
 ## M4.5f4, session 2 (2026-12-08): Part B and Part C committed (Commits 2 and 3); 2 of 3 sessions used, on plan; the full check GREEN (on the box, long tier)
 
 **Outcome.** Both parts the plan gives session 2 are built, audited and committed on the branch `m4.5f4` (not pushed):

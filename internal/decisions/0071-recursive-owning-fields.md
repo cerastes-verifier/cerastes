@@ -1,6 +1,7 @@
 # 0071 — Recursive owning fields (M4.5f4)
 
-- **Status:** **proposed**. Filed 2026-12-07 (M4.5f4 session 1, before code: invariant 6), written from the plan's §2
+- **Status:** **accepted** (2026-12-08, M4.5f4 session 3: the row done; see "As built" at the end). Filed 2026-12-07
+  (M4.5f4 session 1, before code: invariant 6), written from the plan's §2
   (`.claude/plans/m4-5f4-recursive-owning-fields.md`, approved by the owner on 2026-12-07); to be revised only by P89's
   and S58's decision tables (below, "Facts and the branches taken"; `internal/il-inventory.md`, chapter M4.5f4;
   S58's fixtures, written under `build/m4.5f4/s1/s58/` and filed as `tests/viper-smoke/memory/s58_*.vpr` with Commit T)
@@ -289,6 +290,44 @@ stops the session and asks the owner.
 | S58 (d) the `unfold` guard | no second path under either guard; the same cost (user CPU within 5%); an unfold through a pointer of unknown alias is `unfold.failed` greedy and verifies under item 13 | the cell-tested guard | 6 (the cell named) |
 | S58 (e) `--exhaleMode=2` | (i) each of the three rows reports the user's error alone; `n = c ? a : b` verifies; (ii) 408 files (948 runs): every outcome unchanged, no VIR self-test case loses an `internal` entry (F3 empty; `tests/long` holds no predicate), user CPU 1.007 times (wall times disturbed by a foreign load) | Expected: Part T is built | 13 (none) |
 | S58, a node whose owning member holds NULL, handed over | the fold's nested row fails (no null instance) | built (question 563) | 8 |
+
+## As built (sessions 1 to 3: Parts T, A, B, C and D; the row's close)
+
+- **Status line.** Items 1 to 14 are built as stated above, with the sentences each item marks "as built"; every form
+  of "Not built" is refused at its C line and pinned with its home; every "Listed limit" is pinned as it behaves. No
+  wrong program that verifies is known after the audits of the three sessions (session 1: T, A1, A, AL and the
+  re-reads A-2 to A-4; session 2: B, BL, C, CL and the re-reads C-2, CL-2, D7; session 3: D and its re-read), each gap
+  they found closed fail closed. Reports: `internal/pending/m4.5f4/s1/audits/`, `s2/audits/`, `s3/`.
+- **Commits** (branch `m4.5f4`; the owner rebased it onto his documentation commit `8eba8a84` after session 2, so
+  session 2's own hashes `df80d0ce` and `8409b2c3` are `63a474aa` and `87df5d1e`): session 1 `16ea096a` (this record
+  filed), `c998d04b` Commit T (item 13), `c699e8e6` Commit 1a (the VIR's `inserted` flag and list-predicate kind, a
+  loud branch at every survey site), `e4c2db14` Commit 1 (items 1 to 5, 7, 8, 12); session 2 `63a474aa` Commit 2
+  (items 6, 9), `87df5d1e` Commit 3 (items 5, 8, 10, 11, 12 at loops); session 3 `be227354` Commit 4 (Part D).
+- **Part D** (Commit 4): the consumer of the plan's §1, `tests/memory/own_list_stack.c`
+  (`internal/pending/m4.5f4/planning/port.md` with its two invariants written before the `while`, P89 (d)), and five
+  twins (a pop of a possibly empty stack, a pop that drops the rest, a dispose without its loop, a use after dispose,
+  a cycle `n->next = n`); 14 doc examples; the pages: Memory's "A structure that owns more of its own kind"
+  (`#owning-lists`), Annotations' "fold, unfold and decreases over a list" (`#lists-fold-unfold`) and item 11 in
+  "Predicates in loops", the permission, uninitialized, leak and termination entries of Error messages, Verifying's
+  implied list measure, and the tutorial's "The same stack with owning fields". No change to `src/`, `scripts/` or
+  `include/` in session 3: the regeneration was byte-identical (9,290 files), the VIR self-test and the rejection
+  corpus unchanged. Audit D and its re-read found no blocking item; their findings amended this record's "Not built"
+  (`--strict-owner`) and "Listed limits" (reads inside a list) and added ten pins (`own_list_reject_permission_beside_
+  site.c`, `own_list_strict_owner*.c`, `own_list_limit_{comma_deref,global_deref,invariant_reads_first,
+  contract_reads_first}.c`, `own_list_reject_restrict.c`).
+- **Found by the doc examples** (session 3), each a refusal this record already states, now on the Memory page: a
+  function that takes a list written `rest == NULL || cerastes_owns_block(rest)` and hands back a new node by
+  `cerastes_owns_block(r)` is refused (record 0069 item 4, item 5 above); so is a `cerastes_owns`, `reads`, `live` or
+  range beside a block site that covers a list (item 4). A tree's insert will want the first: M4.5f5's planning.
+- **Deviations and decisions of the row** (each fail closed; `internal/questions.md`, the blocks "M4.5f4 session 1"
+  to "session 3"): D8 of session 1 (a written clause on a non-list owning sibling of a list leaf: refused at the atom,
+  M4.8); session 2's O1, O2/D1, D2 to D7 (in items 9 to 11, "Not built" and "Listed limits"); session 3: none in the
+  code (the fold on demand's call row keeps its wording, carried to M4.5f5).
+- **Open owner questions at the close** (the handoff's §8, the default followed): Q-1 (D6), Q-2 (D7), Q-3 (O2, D3),
+  Q-4 (D4).
+- **The full check** at the row's last code commit `be227354`: green on the box (long tier), 22,110 tests passed,
+  0 failed, 12 skipped; the VIR self-test 4,265 cases and 963 rejection cases, 0 problems; the lint 9,342 files clean.
+- **Status:** accepted (2026-12-08), the row M4.5f4 done in the three sessions planned.
 
 ## Consequences
 
