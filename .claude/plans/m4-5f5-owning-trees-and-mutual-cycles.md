@@ -108,11 +108,15 @@ CERASTES_OWNING struct entry *entries; };` with `shelf_push` and `shelves_dispos
 
 **Flips (pre-approved; no other `expect:` line changes, else stop and ask). A lifted pin is retired and replaced by
 new tests, never re-expected in place. By rule first:** at Step 0 the test-mutator lists every pin and self-test
-case whose refusal §2 lifts (`scripts/rejections.py`), the lint-owner every lint case that asserts a rule §2
-changes; an entry F1 to F5 do not cover is a stop.
+case whose refusal §2 lifts (`scripts/rejections.py`) and every must-fail test whose expected error is a pair row
+between two list instances (the base maps), the lint-owner every lint case that asserts a rule §2 changes; an
+entry F1 to F5 do not cover is a stop.
 - F1 (Commit 1): `negative/own_list_reject_tree.c` retired; the self-test cases `owning_field_cycle_self` and
-  `listpl_predicate_not_over_a_list_node` made positive or rewritten to a shape that stays refused; the three pinned false alarms of two empty lists retired (item 6):
-  `negative/own_list_pair_two_empty.c`, `own_list_limit_loop_two_empty.c`, `own_list_call_stack_and_node_both_empty.c`.
+  `listpl_predicate_not_over_a_list_node` made positive or rewritten to a shape that stays refused; the three
+  pinned false alarms of two empty lists retired (item 6): `negative/own_list_pair_two_empty.c`,
+  `own_list_limit_loop_two_empty.c`, `own_list_call_stack_and_node_both_empty.c`; and
+  `negative/own_list_leak_beside_two_sites.c` loses its `expect: error permission @ L36` line (that same false
+  alarm, added by a first-run correction) and keeps its `leak`. The planning's grep found no other.
   **Existing Viper that changes:** exactly the files whose clause lists hold two or more instances of list
   predicates (the pair row's form and the later instance's null fold); the il-analyst lists them from the base
   before the change, and `vprdiff` shows no other file changes. Among them the lint's committed fixture
@@ -127,9 +131,8 @@ changes; an entry F1 to F5 do not cover is a stop.
   else (53 tests, 204 rows at M4.5f4's close).
 - F4 (Commit 4): `negative/reject_owning_field_mutual.c` retired; the self-test case `owning_field_cycle_pair`
   positive. `negative/own_list_reject_cycle_by_value.c` keeps its `expect:` line; its message names M8.
-- F5 (Commit 5): `negative/own_list_reject_payload.c` retired, with every pin of an owning pointer to an integer or
-  a plain structure beside a link (refused today through `list_shape_refusal`, home "M8"): Step 0 lists the files,
-  and the record names them.
+- F5 (Commit 5): `negative/own_list_reject_payload.c` retired (an owning `int *` beside the link, refused today
+  through `list_shape_refusal` with home "M8"); the planning's grep found no other pin of a payload.
 - Every message that names M4.5f5 (six sites: `silicon.md` Part 2) is lifted with its form or names its new home.
   **Page sentences that turn false change in the commit that lifts their form** (`silicon.md` Part 2 lists them
   by line; also `memory.adoc:2627-2629`, D7's). `<cerastes.h>` does not change.

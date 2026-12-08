@@ -1797,8 +1797,8 @@ fail closed. The plan is `.claude/plans/m4-5f5-owning-trees-and-mutual-cycles.md
 **Told to the owner, not asked:** a string payload waits for M4.6 (in question 564's text); the estimate's history
 (in questions 567 and 569).
 
-**Settled by the planner with the advisor** (four advisor reviews: before the surveys, on the design outline, and
-twice on the draft) **and after one cold read by a fresh agent**
+**Settled by the planner with the advisor** (four advisor reviews: before the surveys, on the design outline, on
+the draft, and after the commit) **and after one cold read by a fresh agent**
 (`internal/pending/m4.5f5/planning/cold-read.md`), for the owner's review; each fail closed:
 - **The design** (the plan's §2, record 0073's rule text, written as changes to record 0071's items): a **node** is
   a structure on a cycle of `owning` members; one predicate per node, with a unit per link (of the link's pointee

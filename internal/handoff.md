@@ -55,7 +55,7 @@ changed documents only: nothing in `src/`, `tests/` or `scripts/`, nothing built
 - **M4.5f5 session 1** starts at the plan's §0 and §3: Step 0 (the submodules and the build in the new worktree, the
   baseline, probe P90, spike S59's first group), record 0073 filed, Part A (the shared plumbing as Commit 1a, then
   trees as Commit 1). Its start-up reading is the plan's §0 list (about 100 KB, measured at the planning: the plan
-  40.3, this file, the named items of records 0071 and 0070, the named sections of three surveys).
+  40.5, this file, the named items of records 0071 and 0070, the named sections of three surveys).
 - **Sessions:** the row has used 0 of its planned 4 (likely 5; `plan.md` said 2 (3), and the owner decided the
   size twice today: questions 567 and 569). The plan's §5 has the overflow rule.
 

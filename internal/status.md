@@ -23,7 +23,7 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 
 ## The planning of M4.5f5 (2026-12-08; a planning session, documents only): the plan approved (four sessions, likely five); the owner's answers to the handoff's Q-1 to Q-4 and questions 564 to 569; the new row S12; the handoff, `plan.md` and the notes cleaned to budget; M4.5f5 session 1 is next
 
-**Outcome.** `.claude/plans/m4-5f5-owning-trees-and-mutual-cycles.md` (40.3 KB), approved by the owner in plan mode. It
+**Outcome.** `.claude/plans/m4-5f5-owning-trees-and-mutual-cycles.md` (40.5 KB), approved by the owner in plan mode. It
 plans M4.5f5 as **four sessions, likely five**, against the row's 2 (3): (1) probes P90 and spike S59's first group,
 record 0073 filed, Part A (the shared plumbing, then trees); (2) Part B (recursion: an instance over a result, a
 function's measure over an instance, the call forms) and Part L (the two loop items); (3) Part C (mutual cycles and
@@ -56,14 +56,17 @@ measure (Viper's `decreases P(p)` on the method, Silicon's check at the call); t
 rewriting with a local; a liveness-only loop place for a link leaf; a hand-over by block site in a loop.
 
 **How it was checked.** Three read-only surveys of the code at `0d857c71` (trees and recursion; mutual cycles,
-payloads and the loop place; Silicon and silver facts, the pins and page sentences), four advisor reviews and one
-cold read of the draft by a fresh agent; the planner read in the source the claims the design rests on (the reader's
+payloads and the loop place; Silicon and silver facts, the pins and page sentences), four advisor reviews (before the
+surveys, on the design, on the draft, after the commit) and one cold read of the draft by a fresh agent; the planner read in the source the claims the design rests on (the reader's
 list-node test and cycle refusal, `PredicateBody`, the fold on demand, the written fold, the pair rows, the call's
 termination check and the method measure's lowering, the stand-alone call rules, the predicate loop's rules in the
 reader and the checker, `vprdiff`). **The cold read found no wrong program that verifies under the rule text, and
 one blocking defect of the draft, fixed before approval:** the guarded pair row flips a third pinned false alarm and
 changes a committed lint fixture that the Flips did not list (the plan's own stop rule would have fired in session
-1). Its nine should-fix items were taken (two went to the owner: questions 568 and 569). The surveys' headline: a
+1). Its nine should-fix items were taken (one, the size, went to the owner: question 569), and its consumer-rule
+item on the pair row went to the owner too (question 568). After the commit the advisor had the planner grep for
+further tests that the pair row changes: a fourth, `negative/own_list_leak_beside_two_sites.c`, loses one `expect:`
+line (now in the plan's Flip F1). The surveys' headline: a
 mutual cycle passes every guard of today's code, so the closure would recurse without end; that is why the re-keying
 comes first. The reports are `internal/pending/m4.5f5/planning/` (five files; each header says what the plan did
 with it).
@@ -73,8 +76,8 @@ M4.5f4's rows shortened. `internal/notes/`: `m4.5f.md` rewritten (what M4.5f3 st
 `s12.md` new, blocks added to `m8.md`, `m4.6.md` (the string payload) and `m4.8.md`; the index. `internal/questions.md`:
 the block "The planning of M4.5f5". `internal/handoff.md` rewritten: 137 lines.
 
-**Budgets, measured (`wc -c`, `wc -l`):** the plan 40.3 KB; the handoff 137 lines (11.9 KB); `plan.md` 44.0 KB; **the
-orchestrator's start-up reading 99 KB** (the plan 40.3, the handoff 11.9, record 0071's lines 50 to 262 22.8, record
+**Budgets, measured (`wc -c`, `wc -l`):** the plan 40.5 KB; the handoff 137 lines (11.9 KB); `plan.md` 44.0 KB; **the
+orchestrator's start-up reading about 100 KB** (the plan 40.5, the handoff 11.9, record 0071's lines 50 to 262 22.8, record
 0070's items 1 to 6 4.5, and the survey sections the plan names 19.8).
 
 **Deviations and surprises.** The owner chose the wider option five times (Q-2, 564, 566, 568, and Q-4 as a row of
