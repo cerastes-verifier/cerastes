@@ -1725,3 +1725,100 @@ Each is fail closed (an ordinary error or a refusal, never a wrong "verified").
   same cause (`restrict` beside a list: records 0064 item 19, 0069 item 4, 0071 items 4 and 5), and the file now
   registers all six. Question 160 names a corrected line or a neighbouring category, not added rows; as for question
   498 the orchestrator settled it: a new test, more reports of one refused form, nothing weakened.
+
+## The planning of M4.5f5 (2026-12-08): the owner's answers to M4.5f4 session 3's four questions, and questions 564 to 569
+
+**Asked in three question dialogs on 2026-12-08.** None is a soundness matter: every option of every question was
+fail closed. The plan is `.claude/plans/m4-5f5-owning-trees-and-mutual-cycles.md`.
+
+**The handoff's Q-1 to Q-4 (M4.5f4 session 3's close; asked in full in the first dialog, each with its default):**
+- **Q-1 (D6), an ordinary loop that loads a list leaf.** `while (i < k) { if (s->head == NULL) ...; i++; }` in a
+  function that holds `s` by its `requires` site reports `lifetime` at `s->head` (the loop carries the cells of `s`,
+  the head node's liveness stays beside the list). *Options:* build it in M4.5f5 (recommended: a liveness-only loop
+  place, about 80 to 150 lines in the generic loop place code, one audit item, 2 to 3 hours); leave it to M8. **The
+  owner: "Build in M4.5f5".** As planned: record 0073 item 13, Part L; only for a `requires` site whose structure has
+  exactly one link leaf, never in a predicate loop.
+- **Q-2 (D7), a holder handed to a callee by its block site inside a loop.** Refused at the call today
+  (`unsupported_expression`, M8): the lint has no rule for the fold on demand over the loaded leaf in a loop. *Options:*
+  keep the refusal (recommended, no consumer); admit it in M4.5f5 (one lint rule, an audit re-read, tests, about 2
+  hours; with trees it also covers a loop that builds and disposes a tree per iteration). **The owner: "Admit it in
+  M4.5f5".** As planned: item 14, Part L; for a variable the innermost loop holds or its body declares.
+- **Q-3 (O2, D3), dereferences that get no inserted `unfold`** (`(c ? n : m)->value`, `free(c ? h : h)`, a comma
+  expression, `&v->m`, an address-taken or global node pointer, a variable assigned in the statement that
+  dereferences it). *Options:* keep them listed limits (recommended); refuse each as "unsupported" with a message
+  naming the mend. **The owner: "Keep them as listed limits".** They now hold for every node.
+- **Q-4 (D4), a `return` inside a loop** reports `permission` when the loop does not carry what the `ensures` hands
+  back; not particular to lists. *Options:* keep it a listed limit, home M8 (recommended); a new flat row before M4.8
+  (about 1 to 2 sessions: the `ensures` sites carried through ordinary loops, a behaviour change for every program
+  with a loop). **The owner: "A new flat row before M4.8".** As planned: the row **S12** in `plan.md`, its notes
+  `internal/notes/s12.md`; not part of M4.5f5.
+
+**Questions 564 to 567 (the second dialog, after the three surveys and the advisor's review of the design):**
+- **564. The consumers.** The owner named the forms, not a program, and no owed VeriFast port has one. Proposed: a
+  binary search tree (insert, contains, dispose by recursion); a folder tree by mutual ownership (`struct folder`
+  owns its list of `struct item`, an item owns the next item and a sub-folder; two disposers that call each other); a
+  list of entries that each own a record, disposed in a loop. One narrowing is forced and was told: the owner's
+  payload example `CERASTES_OWNING char *name` as a string needs a counted `char` block, which is M4.6; a payload here
+  is one object. *Options:* three programs (recommended; a node that owns a list or tree of another type stays
+  refused, M8); three, plus nested lists (a link into another cycle, about 2 more hours); two programs (the payload
+  shown inside the folder tree). **The owner: "Three, plus nested lists".** As planned: the third program gains
+  `struct shelf`, a list of shelves that each own a list of entries (`internal/pending/m4.5f5/planning/port.md`).
+- **565. Do users get the new predicate shapes** (two nested instances, mutual recursion, a second block) in
+  predicates they write? *Options:* cerastes's predicates only (recommended, the consumer rule; a tree owned through
+  fields then has no getter); also two nested instances for users (about one more session); also mutual recursion
+  (about one and a half). **The owner: "cerastes's predicates only".**
+- **566. The natural call forms.** Record 0069 item 4 makes a call whose contract holds an instance stand alone
+  with variables or constants as arguments, so `tree_dispose(t->left);` and `t->left = tree_insert(t->left, v);` are
+  refused today. Both can be read as the rewriting with a local the reader makes itself. *Options:* build both
+  (recommended, about 3 hours, a reader change, one 30-minute audit item); only the argument form; neither (locals
+  in the programs and the tutorial). **The owner: "Build both".** As planned: item 11, Part B.
+- **567. The row's size.** `plan.md` said 2 sessions, likely 3; sized on M4.5f4's code with Q-1 and Q-2 built here it
+  came to four, twice the row's estimate ("Against depth", rule 3). *Options:* one row, four sessions (recommended:
+  the shared plumbing is designed once for all three forms); cut after trees (mutual cycles and payloads as a new
+  flat row M4.5f6 right after); the same cut with M4.5f6 after the critical path. **The owner: "One row, four
+  sessions".**
+
+**Questions 568 and 569 (the third dialog, after the cold read of the plan's draft):**
+- **568. The pair rule.** The cold read found that one rule of the draft had no consumer: none of the three programs
+  holds two lists or trees of one type in one contract. Today two instances in one clause list must be over
+  different pointers, so two EMPTY lists at one call are a false alarm (listed since M4.5f4), and for a tree a block
+  site over a tree NODE, `cerastes_owns_block(t)`, would fail on every leaf. The draft relaxed the row to `a == NULL
+  || a != b` with each empty instance made separately. *Options:* not built (recommended, the consumer rule: a block
+  site over a node with two links of one type refused, M8; every M4.5f4 program keeps its Viper byte for byte);
+  build it (about 3 hours in session 1 and one more audit item; it changes the Viper of existing programs with two
+  lists in one contract, flips three pinned false alarms to verified and regenerates one committed lint fixture).
+  **The owner: "Build it".** As planned: item 6, Part A; the plan's Flip F1.
+- **569. The estimate, after the cold read.** A fresh agent's attack on the draft judged five sessions more likely
+  than four (M4.5f4's parts landed about twice their planned test files; session 3 held mutual cycles and payloads).
+  *Options:* one row, 4 (likely 5), with the rule stated now (recommended: if the mutual-cycle commit lands after
+  hour 6 of session 3, payloads open session 4 and the programs, pages and tutorial a fifth); cut payloads to a new
+  row M4.5f6; cut mutual cycles and payloads. **The owner: "One row, 4 (likely 5)".**
+
+**Told to the owner, not asked:** a string payload waits for M4.6 (in question 564's text); the estimate's history
+(in questions 567 and 569).
+
+**Settled by the planner with the advisor** (four advisor reviews: before the surveys, on the design outline, and
+twice on the draft) **and after one cold read by a fresh agent**
+(`internal/pending/m4.5f5/planning/cold-read.md`), for the owner's review; each fail closed:
+- **The design** (the plan's §2, record 0073's rule text, written as changes to record 0071's items): a **node** is
+  a structure on a cycle of `owning` members; one predicate per node, with a unit per link (of the link's pointee
+  predicate) and a guarded block clause per payload; every guard and refusal of record 0071 item 3 re-keyed on one
+  definition of "node" before any commit accepts a node that is not a list node (a mutual cycle passes today's
+  guards, which ask for a member that points to its own structure, and the closure would recurse without end:
+  survey `cycles.md`); the folds run their rows over every link, with a sibling row per pair of links, and of
+  payloads, of one type; a function's measure is Viper's `decreases P(p)` on the method, checked by Silicon's
+  termination plugin at each call into the recursion cycle.
+- **Narrowest forms, each with its home in the plan's §1:** a site that covers a payload beside a link leaf stays
+  refused (M4.8, record 0071's rule), so a node with a payload is handed over folded; record 0069 item 4's "no atom
+  beside an instance" stays per contract (a function that takes a list and returns a node writes its result as an
+  instance, with `r != NULL` beside it); the function measure is implied or written (questions 551 and 557
+  applied); a recursion cycle that mixes instance measures with integer ones is refused (M8); the loop place (Q-1)
+  only for a `requires` site with one link leaf; the hand-over in a loop (Q-2) only for a variable the loop holds
+  or declares; the call forms (566) only over a link of a node variable; a payload whose structure has an owning
+  member is refused (M8).
+- **Texts:** "the list `a` owns" stays for a node whose one link points to its own type, "the tree `a` owns" for
+  one whose two or more links all do, "the nodes `a` owns" for any other.
+- **Spikes with a fallback:** if S59 (m) fails, mutual cycles become a flat row M4.5f6 and the owner is told at
+  once; if the payload's dispose loop fails, that program disposes by recursion; if S59 (l) fails, Q-1's or Q-2's
+  item stays as pinned today and is reported at the close. S59 (r), a function's measure over a tree, has none: a
+  tree has no walker without recursion.

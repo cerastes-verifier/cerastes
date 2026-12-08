@@ -21,6 +21,86 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## The planning of M4.5f5 (2026-12-08; a planning session, documents only): the plan approved (four sessions, likely five); the owner's answers to the handoff's Q-1 to Q-4 and questions 564 to 569; the new row S12; the handoff, `plan.md` and the notes cleaned to budget; M4.5f5 session 1 is next
+
+**Outcome.** `.claude/plans/m4-5f5-owning-trees-and-mutual-cycles.md` (40.3 KB), approved by the owner in plan mode. It
+plans M4.5f5 as **four sessions, likely five**, against the row's 2 (3): (1) probes P90 and spike S59's first group,
+record 0073 filed, Part A (the shared plumbing, then trees); (2) Part B (recursion: an instance over a result, a
+function's measure over an instance, the call forms) and Part L (the two loop items); (3) Part C (mutual cycles and
+links into another cycle) and Part P (payloads); (4) Part D (three programs as tests, the pages, a tutorial chapter)
+and the row's close; by the plan's overflow rule Part P opens session 4 and Part D a fifth if the mutual-cycle commit
+lands after hour 6 of session 3. Its §2 is the rule text of record 0073 (Owning trees and mutual cycles; sixteen
+items written as changes to record 0071's, and the tables of probe P90 and spike S59). Nothing in `src/`, `tests/` or
+`scripts/` changed; nothing was built or run; no worktree was made (the `git worktree add` is in the owner's start
+command).
+
+**What you need to do:** fast-forward `main` to the branch `m4.5f4` (this planning's commits) and push when you want;
+start session 1 with the handoff's two commands; remove the worktree `m4.5f4` (handoff §2). No question is open.
+
+**Decided with the owner** (`internal/questions.md`, the last block; three question dialogs): Q-1 the ordinary loop
+that loads a list's head is built here; Q-2 a holder handed to a callee by its block site inside a loop is admitted
+here; Q-3 the dereferences that get no inserted `unfold` stay listed limits; Q-4 a `return` inside a loop is a new
+flat row before M4.8 (**S12**); 564 three consumer programs "plus nested lists" (a string payload waits for M4.6);
+565 only the predicates cerastes writes get the new shapes; 566 `f(v->m)` and `v->m = f(...)` are both built; 567
+one row at four sessions; 568 (asked after the cold read found no consumer for it) the guarded pair row is built;
+569 (the cold read judged five sessions more likely) one row, 4 (likely 5), with the overflow rule.
+
+**The design in short** (the plan's §2): a structure on a cycle of `owning` members is a **node**; its owning members
+are links (to a node: its own type, another node of its cycle, a node of another cycle) or payloads (one integer
+object or a plain structure); the reader writes one predicate per node (a unit per link, a guarded block clause per
+payload); every guard of record 0071 that asks for a member pointing to its own structure is re-keyed on one
+definition of "node" before any other node is accepted; the folds run their rows over every link, with a sibling
+row; two instances in one clause list may both be empty (`a == null || a != b`, each empty instance made
+separately); an instance may stand over a result; a recursive function takes the instance of its `requires` as its
+measure (Viper's `decreases P(p)` on the method, Silicon's check at the call); the two call forms are the reader's
+rewriting with a local; a liveness-only loop place for a link leaf; a hand-over by block site in a loop.
+
+**How it was checked.** Three read-only surveys of the code at `0d857c71` (trees and recursion; mutual cycles,
+payloads and the loop place; Silicon and silver facts, the pins and page sentences), four advisor reviews and one
+cold read of the draft by a fresh agent; the planner read in the source the claims the design rests on (the reader's
+list-node test and cycle refusal, `PredicateBody`, the fold on demand, the written fold, the pair rows, the call's
+termination check and the method measure's lowering, the stand-alone call rules, the predicate loop's rules in the
+reader and the checker, `vprdiff`). **The cold read found no wrong program that verifies under the rule text, and
+one blocking defect of the draft, fixed before approval:** the guarded pair row flips a third pinned false alarm and
+changes a committed lint fixture that the Flips did not list (the plan's own stop rule would have fired in session
+1). Its nine should-fix items were taken (two went to the owner: questions 568 and 569). The surveys' headline: a
+mutual cycle passes every guard of today's code, so the closure would recurse without end; that is why the re-keying
+comes first. The reports are `internal/pending/m4.5f5/planning/` (five files; each header says what the plan did
+with it).
+
+**Documents.** `plan.md` (44.0 KB): row 3 at 4 (5) with its scope, the new row S12, the rows renumbered, M4.5f2's and
+M4.5f4's rows shortened. `internal/notes/`: `m4.5f.md` rewritten (what M4.5f3 still needs; pointers for the rest),
+`s12.md` new, blocks added to `m8.md`, `m4.6.md` (the string payload) and `m4.8.md`; the index. `internal/questions.md`:
+the block "The planning of M4.5f5". `internal/handoff.md` rewritten: 137 lines.
+
+**Budgets, measured (`wc -c`, `wc -l`):** the plan 40.3 KB; the handoff 137 lines (11.9 KB); `plan.md` 44.0 KB; **the
+orchestrator's start-up reading 99 KB** (the plan 40.3, the handoff 11.9, record 0071's lines 50 to 262 22.8, record
+0070's items 1 to 6 4.5, and the survey sections the plan names 19.8).
+
+**Deviations and surprises.** The owner chose the wider option five times (Q-2, 564, 566, 568, and Q-4 as a row of
+its own), so the row is twice its estimate and a new row S12 follows. Every design claim rests on reading, not on a
+run: S59 is the test, and its row (r), a function's measure over a tree under Silicon's termination plugin, has no
+fallback (silver has a passing test of an instance measure on a recursive method; cerastes's own emitted form has
+never run). Plan mode allowed writes to the plan-mode file only, so the surveys' reports were filed after approval,
+taken verbatim from the agents' transcripts. A survey found that an owning `int *` beside a list's link is refused
+today with home "M8" where record 0071 item 1 says M4.5f5 (the pin checks category and line only): the plan's Flip F5.
+
+**Not done:** record 0073 is not filed (session 1 files it from the plan's §2, after P90 and S59's first group); no
+probe or spike ran; the three programs in `port.md` were not compiled (P90 (d)); the box was not reached; the worktree
+`.claude/worktrees/m4.5f5` is not made.
+
+**Cleanup.** This workstation: no container and no process of the session (its four agents, three surveys and the
+cold read, ended); two scratch files under the session's `/tmp` scratchpad written and removed; nothing else written
+outside the repository but the plan-mode file under `~/.claude/plans/`; the worktrees and `refs/tmp/` left as found.
+The box: not reached.
+
+**Sessions:** M4.5f5 has used 0 of its planned 4 (likely 5). **The exact first step of the next session:** the owner
+fast-forwards `main` (`git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5f4`), then runs
+`git -C /home/mborland/Documents/cerastes/cerastes worktree add .claude/worktrees/m4.5f5 -b m4.5f5 main` and
+`cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5 && claude --agent orchestrator --model opus --effort xhigh`
+with the first message `M4.5f5, session 1, from Step 0 (.claude/plans/m4-5f5-owning-trees-and-mutual-cycles.md)`. Its
+start-up reading is the plan's §0 list.
+
 ## M4.5f4, session 3 (2026-12-08): Part D committed (Commit 4); the row M4.5f4 DONE in the 3 sessions planned (record 0071 accepted); the full check GREEN (on the box, long tier)
 
 **Outcome.** The row's last part is built, audited and committed on the branch `m4.5f4` (not pushed, not on `main`):
