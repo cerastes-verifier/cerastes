@@ -539,7 +539,8 @@ declaration or after its name, on each declarator that owns. These are
   points to the structure itself, and every other member an integer, an
   enumeration, a `bool` or a pointer to a structure (reported at the member that
   closes the cycle; trees, owned payloads and structures that own each other are
-  planned, M4.5f5);
+  planned, M4.5f5; a list node is described in
+  xref:memory.adoc#owning-lists[A structure that owns more of its own kind]);
 * a non-null initializer of an owning member of a global or `static` local
   structure.
 
@@ -740,6 +741,9 @@ include::example$annotations/errors/decreases_on_if.cpp[tag=bad]
 ----
 include::example$annotations/errors/decreases_prefix.cpp[tag=bad]
 ----
+
+A loop over a list owned through a member may leave its measure implied, or write the list as its
+measure (<<lists-fold-unfold>>).
 
 What a measure proves, and what `cerastes verify` requires (a measure on every loop and
 every function in a recursion cycle), is on xref:verifying.adoc[Verifying a program]. A pure
@@ -975,13 +979,54 @@ instance of its `requires`; the getter must state `0 <= r` in its `ensures`, or 
 
 A loop whose invariant holds an instance, or that folds or unfolds, carries its instances and nothing
 else: each pointer variable that it uses and that is declared outside it must be the argument of one of
-its instances, and it is rejected (`cerastes-unsupported_statement`, at the loop) when the function's
-`requires` or the loop's invariant also holds an ownership annotation, when the function has an owner,
+its instances, and it is rejected (`cerastes-unsupported_statement`, at the loop) when the loop's
+invariant also holds an ownership annotation, when the function's `requires` holds one other than
+`cerastes_owns_block(p)` of a pointer parameter whose object owns nothing or only lists
+(xref:memory.adoc#owning-lists[A structure that owns more of its own kind]; such a block stays outside
+the loop, which does not use `p`), when the function has an owner,
 a local whose address is taken, or a structure or array local, and, in `main`, when the program has a
 global variable. What an iteration drops is a `leak` at the end of the iteration ("an iteration of this
 loop may end while it still holds a `nodes` ..."). A loop that does none of this is verified as before,
 even in a function that folds: an instance held outside it stays outside it, so a call in its body that
 needs the instance is `permission`.
+
+[#lists-fold-unfold]
+=== fold, unfold and decreases over a list
+
+A list owned through a member (`struct node { CERASTES_OWNING struct node *next; int value; };`,
+xref:memory.adoc#owning-lists[A structure that owns more of its own kind]) needs no predicate of yours:
+`n == NULL || cerastes_owns_block(n)` names the list `n` owns, and cerastes opens a node before a
+statement that dereferences it and closes one node back where the list is handed over. Deeper than one
+node, write the step yourself. `+CERASTES_UNFOLD(cerastes_owns_block(n));+` opens the node `n`: the
+function gives up the list `n` owns and holds the node's members and the list `+n->next+` owns.
+`+CERASTES_FOLD(cerastes_owns_block(m));+` closes the node `m` again: it needs the whole node, a value
+in each member, and the list `+m->next+` owns (`permission`: "folds the list `m` owns without holding
+the list `+m->next+` owns"); a null `+m->next+` asks for nothing. Unfolding a list that the function
+does not hold is `permission` ("unfolds the list `n` owns, which this function does not hold"). The
+argument is a pointer variable to a list node whose address is not taken and that carries no marker;
+anything else (a null pointer constant, `+n->next+`, a global, a cast, a conditional expression, a
+pointer to a structure that is not a list node) is `cerastes-unsupported_annotation`.
+
+[source,c]
+----
+include::example$annotations/fold_list.c[tag=source]
+----
+
+In `set_second`, cerastes opens `n` before `+n->next+` is read. The written `unfold` opens `m` (cerastes
+would have opened it before `+m->value = value+` too), and the written `fold` closes it again, so that the
+`return` finds one node open, `n`, which cerastes closes.
+
+A `while` or `for` loop whose invariant holds one such list, and that has no `decreases`, takes the
+list as its measure: every iteration must leave a shorter list (`termination`, reported at the loop's
+keyword: "the list `n` owns may not get shorter in this loop"). Written, the measure is the same
+condition, alone: `CERASTES_DECREASES(n == NULL || cerastes_owns_block(n))`, over a list that an
+invariant of the loop holds. A loop whose invariant holds two lists needs its measure written (one of
+the two lists, or integers), and a list is never one expression of a longer measure.
+
+[source,c]
+----
+include::example$annotations/decreases_list.c[tag=source]
+----
 
 [#predicates-not-yet]
 === What predicates do not do yet
@@ -998,8 +1043,9 @@ it is planned:
   not over an instance written before it in the same invariant, a getter's call inside the arithmetic of
   a `decreases`, `cerastes_old_value` over a parameter the function assigns or whose instance its
   `requires` does not hold, and a loop whose invariant holds an instance, or that folds or unfolds,
-  while it also uses a pointer variable that is no instance's argument, while the function's `requires`
-  or the loop's invariant holds an ownership annotation, while the function has an owner, a local whose
+  while it also uses a pointer variable that is no instance's argument, while the loop's invariant holds
+  an ownership annotation or the function's `requires` holds one other than the blocks of
+  <<predicates-in-loops>>, while the function has an owner, a local whose
   address is taken, or a structure or array local, or, in `main`, while the program has a global
   variable (later);
 * the direct form `cerastes_unfolding` in a contract over a
@@ -1554,7 +1600,8 @@ include::example$annotations/errors/check_on_loop.cpp[tag=bad]
 
 === Predicates and pure functions
 
-`fold` and `unfold` need a call to a predicate. Anything else is
+`fold` and `unfold` need a call to a predicate, or to `cerastes_owns_block` with one
+argument (a list owned through a member, <<lists-fold-unfold>>). Anything else is
 `cerastes-fold_callee_not_predicate`, or `cerastes-fold_argument_not_call` when
 the argument is not a call at all:
 

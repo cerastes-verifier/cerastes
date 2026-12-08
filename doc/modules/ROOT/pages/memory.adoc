@@ -2390,7 +2390,7 @@ too, to any depth. A _list node_, a structure whose one owning member points to
 the structure itself (`+struct node { struct node *next CERASTES_OWNING; int
 value; }+`), adds instead the whole list that member owns, as one piece, empty or
 not; only an unguarded `cerastes_owns_block` of a parameter or of the result may
-cover such a member, and any other owning cycle is rejected. A structure that owns
+cover such a member, and any other owning cycle is rejected (<<owning-lists>>). A structure that owns
 its buffer:
 
 [source,c]
@@ -2518,6 +2518,143 @@ block must hold values, as every block a contract owns must: a structure whose
 buffer was allocated but not yet written cannot be passed to `buf_put` (an
 `uninitialized` error at the call). Write the buffer first, or mark the member
 (<<marked-owning-fields>>).
+
+[#owning-lists]
+=== A structure that owns more of its own kind
+
+A _list node_ is a structure whose one owning member points to the structure itself,
+and whose other members are integers, enumerations, `bool` or non-owning pointers to
+structures (a `prev` link, say). Its owning member owns the next node, which owns
+the one after it: a node owns the rest of its list, however long it is. cerastes
+cannot add one clause per node, as it does for a buffer, so it names the rest as one
+piece, _the list `+n->next+` owns_, which may be empty. (It is an instance of a
+predicate that cerastes writes itself, the way you would write `nodes(n)`:
+<<predicates>>.) A contract or a loop invariant says it in one of two ways:
+
+* `cerastes_owns_block(n)` over a node: the node, whole, and the list its `next`
+  owns. This is the block of <<heap>>, and it covers the list when `n` is a parameter,
+  or the result in an `ensures`, with nothing around it (no condition, no marker). A
+  structure that holds the first node, `struct stack { CERASTES_OWNING struct node
+  *head; };`, works the same way: `cerastes_owns_block(s)` gives the stack and the list
+  `+s->head+` owns.
+* `n == NULL || cerastes_owns_block(n)`, written exactly so, over a pointer parameter in
+  a `requires` or an `ensures`, or over a pointer variable in a loop invariant: the list
+  `n` owns, empty when `n` is null.
+
+[source,c]
+----
+include::example$memory/owning_list.c[tag=source]
+----
+
+`list_first` borrows a list and reads its first value. `nodes_dispose` frees a list in a
+loop: each iteration frees the first node, and the next one starts from the rest. `main`
+builds a list of two nodes: `+b->next = a+` stores a node it holds whole, and
+`+CERASTES_FOLD(cerastes_owns_block(a))+` closes `a` into the list `+b->next+` owns
+before `b` is handed over (cerastes closes `b` by itself, but not the node below it).
+Nothing else is written: cerastes works out the steps in between.
+
+* *It opens a node where the program dereferences it.* Before a statement that reads
+  or writes `+n->value+`, reads `+n->next+`, frees `n` or passes `n` to a function whose
+  contract owns it, cerastes opens the node: the function then holds its members and the
+  list `+n->next+` owns. It does so for a node variable, a local or a parameter whose
+  address is not taken, in an expression statement, a declaration, a `return`, a
+  `check`, the condition of an `if` and the first clause of a `for`.
+* *It closes one node back where the list is handed over*: at a call that needs it, at
+  a `return`, where a loop begins and at the end of each iteration. Closing a node needs
+  the whole node, a value in each of its members, and the list its `next` owns or a null
+  `next`. A function that has opened two nodes deep closes the deeper one itself, with
+  `+CERASTES_FOLD(cerastes_owns_block(m))+`
+  (xref:annotations.adoc#lists-fold-unfold[fold and unfold over a list]), before the list
+  is handed over; otherwise the hand-over is
+  xref:error-messages.adoc#_permission[`permission`].
+* *A store into the owning member* takes a null pointer, the start of a block the
+  function holds whole, or a list it holds (`+n->next = s->head+`); anything else is
+  `permission` at the store.
+* *A list is never lost.* A function that ends while it still owns a list that its
+  `ensures` does not hand back reports xref:error-messages.adoc#_leak[`leak`] ("may
+  return while it still owns a list of `struct node`, which its `ensures` does not hand
+  back"): `node_free` below frees the node and drops the rest.
+* *A loop over the list* holds it in its invariant, `n == NULL ||
+  cerastes_owns_block(n)`, and needs no other measure when it holds one list: the list
+  must get shorter with every iteration, and a loop that leaves it as it is reports
+  xref:error-messages.adoc#_termination[`termination`] at its keyword.
+  `CERASTES_DECREASES(n == NULL || cerastes_owns_block(n))` says the same in writing.
+  Such a loop carries its lists and nothing else, as a loop over a predicate does
+  (<<predicates>>), and may stand in a function whose `requires` owns blocks through its
+  parameters (`cerastes_owns_block(s)` of a stack that it then disposes of).
+
+[source,c]
+----
+include::example$memory/owning_list_drop_error.c[tag=source]
+----
+
+The tutorial builds a whole stack this way
+(xref:tutorial/lists.adoc#owning-stack[The same stack with owning fields]).
+
+*Not supported yet*, each rejected with a message that names when it is planned:
+
+* a tree (a node with two owning members of its own type), a node with another owning
+  member (an owned payload), structures that own each other, a list over the result
+  (`r == NULL || cerastes_owns_block(r)`) and a function whose measure is a list (a
+  recursion over it): planned, M4.5f5;
+* a structure that holds a list beside another owning member (`+struct s2 {
+  CERASTES_OWNING struct node *list; CERASTES_OWNING int *x; }+`) under any
+  `cerastes_owns_block` that covers it, and a clause written over that other member
+  beside such a block: planned, M4.8;
+* a local, global, `static` local, compound literal, parameter or result of a structure
+  type that holds a list, and a copy of one; `cerastes::owning` on a variable, a
+  parameter or a function whose pointee holds a list (so `--strict-owner`, which wants
+  every allocation in an owner, refuses a node kept in a plain local first, as the
+  tutorial's stack does, and accepts one stored straight into an owning member,
+  `+s->head = (struct node *)malloc(sizeof(struct node))+`); a marked owning member
+  whose pointee holds a list (refused at the member, or, when the list node is defined
+  after the member, at the first contract that covers it; one that nothing covers is
+  accepted); a
+  marker or `restrict` on a parameter or the result of a contract that holds a list; a
+  list covered by anything but an unguarded `cerastes_owns_block` of a parameter or the
+  result (an `owns`, a condition, a pointer loaded from memory, a global, a loop
+  invariant's `cerastes_owns_block(s)`, a function without a body), and
+  `cerastes_owns_block` of the owning member itself; `cerastes_owns_vlibc_block` over a
+  list; a contract that holds the list `n` owns, written `n == NULL ||
+  cerastes_owns_block(n)`, beside any other ownership annotation (a function that takes a
+  list and hands back a new node with `cerastes_owns_block(r)` is one), and a
+  `cerastes_owns`, `cerastes_reads`, `cerastes_live` or range in a contract whose
+  `cerastes_owns_block` covers a list; a node dereferenced in a loop's condition or step
+  (write it in the body); a
+  getter or a pure function over such a list (write the list with a predicate if it needs
+  a length, <<predicates>>); a list measure beside another expression; a loop over a list
+  in a function whose `requires` holds anything but blocks of its parameters whose
+  structures own nothing but lists; and a call inside a loop that hands over a structure
+  whose list cerastes would have to close (a `struct stack *` passed to `stack_dispose`
+  in a loop).
+
+*Reported although correct* (false alarms):
+
+* a dereference that cerastes does not open the node for: through a pointer loaded from
+  memory (`+s->head->value+`), in the condition of a `switch`, through an expression that is
+  not a variable (`+(c ? n : m)->value+`, `free(c ? h : k)`, a comma expression),
+  through a node variable whose address is taken or a global, `+&n->value+`
+  (`null-dereference`), and through a variable assigned in the same statement (`+if ((m
+  = n->next) != NULL && m->value > 0)+`). Each is `permission` (`invalid-free` at a
+  `free`): copy the pointer into a local, split the statement, or write the `unfold`;
+* two nodes open at a hand-over, until a written `fold` closes the deeper one;
+* two empty lists handed over at one call or one `return`, and a list beside a
+  predicate's instance in one loop invariant (`permission`: cerastes cannot tell the
+  two apart);
+* a contract or a loop invariant that reads inside a list it holds: a node of the list
+  `n == NULL || cerastes_owns_block(n)` holds (`+n->value+`), or a node below the first
+  one of `cerastes_owns_block(n)` (`+n->next->value+`): `permission` at the read, and, for
+  a read in an `ensures`, a `postcondition` at the `return`;
+* a loop that walks a list and keeps it (`leak` at the end of an iteration: it needs a
+  list segment, planned with M4.5f3);
+* a loop whose body writes into the node it keeps for the next iteration
+  (`termination`: the verifier's termination check does not keep the list's length
+  across that write; a body that only reads it verifies; planned with M4.5f3);
+* an ordinary loop, one whose invariant holds no list, that reads a structure's first
+  node (`+s->head+`): `lifetime` (planned, M4.5f5);
+* a `return` inside a loop, when the function's `ensures` hands back something the loop
+  does not carry (a list, or a block of the `requires`): `permission` at the `return`;
+  return after the loop instead.
 
 [#marked-owning-fields]
 === Marked owning members
@@ -2781,7 +2918,9 @@ apply a getter to it after the instance, its `decreases` may be a getter's value
 (`nodes_count(n)`), and its body may fold and unfold. Such a loop carries its instances and nothing else:
 every pointer variable it uses from outside it is an instance's argument, and its function has no owner
 and no local in memory (a local whose address is taken, a structure or an array); in `main`, the program
-has no global variable.
+has no global variable. The function's `requires` may own blocks through its pointer parameters
+(`cerastes_owns_block(p)`, of an object that owns nothing or only lists, <<owning-lists>>): they stay
+outside the loop, which does not use them.
 
 What a predicate over heap objects cannot do yet: a second link with its own instance (a
 tree), a condition other than the null test, a value in the body other than a comparison of a getter's
@@ -2852,9 +2991,9 @@ These are rejected with a diagnostic, never approximated
 * a structure that owns itself in another way than a list node: a node with two
   owning members of its own type (a tree), a node with another owning member (an
   owned payload), two structures that own each other (planned, M4.5f5; a list
-  over a predicate of your own works too, <<predicates>>); a named
-  object of a structure that holds a list, and a list covered by anything but an
-  unguarded `cerastes_owns_block` of a parameter or the result; an owning member that is not a pointer to an object, and a function without a
+  over a predicate of your own works too, <<predicates>>); the uses of a list owned
+  through its members that <<owning-lists>> lists as not supported yet; an owning
+  member that is not a pointer to an object, and a function without a
   body in the file that hands over a new structure whose owning members hold
   blocks, other than a pointer with `cerastes_owns(*r)` whose structure owns one
   block (<<owning-fields>>);

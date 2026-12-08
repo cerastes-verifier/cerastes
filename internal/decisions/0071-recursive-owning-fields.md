@@ -218,7 +218,11 @@ table at the end maps each outcome to the branch taken.
   marked site, a site through a load or a global, a written site of an invariant, a bodiless contract) and a block
   site written on the list member itself; a dereference of a node variable in a loop's condition or step; a getter
   or a `pure` function over such a list; a list measure beside another component; a predicate loop beside any
-  other `requires` atom than item 11's; `--strict-owner` on such a program (one pin of what the rules as built say);
+  other `requires` atom than item 11's; `--strict-owner` on such a program as the rules as built say (amended in
+  session 3, Audit D SF1: since `owning` on a variable whose pointee holds a list is refused, `--strict-owner`'s p4
+  and p6 rules refuse a new node kept in a plain local and the `free` of one, as in the consumer, and accept a node
+  stored straight into an owning member and freed through a parameter whose contract takes its block; pins
+  `negative/own_list_strict_owner.c`, `own_list_strict_owner_direct.c` and its twin);
   a marked (`ref_to_uninit`) owning member whose pointee is a list node or holds a list (Audit A, SF2). Added in
   session 2: a written `fold`/`unfold` whose argument is not a pointer variable to a list node (item 9); a written
   list measure whose instance no invariant holds (D2); the vlibc spelling `cerastes_owns_vlibc_block` over a list node
@@ -241,7 +245,9 @@ open at a hand-over is `permission` until a written `fold` closes it; two empty 
 false alarm, as for 0070); a marked (`ref_to_uninit`) owning member that points to a list holder declared after it (the list node defined
 later) is refused only at the first site that covers it, not at the member, so a program that never covers it
 (body-only use: `malloc`, stores, `free`) is accepted (the re-read of the S1 fix probed seven such programs: every
-wrong one fails; home M8, where the member is refused in every order); a contract or invariant read below the first node (`permission` at the read, and at an
+wrong one fails; home M8, where the member is refused in every order); a contract or invariant read inside a list it
+holds: below the first node of a site, and (amended in session 3, Audit D SF3) any node of a list written `v == NULL
+|| cerastes_owns_block(v)`, the first one included (`permission` at the read, and at an
 `ensures` a `postcondition` too; the read is lowered as the default value, record 0037, so a `requires` that
 compares it with `0` holds for any caller, while the `permission` error still stands); a loop that walks a list
 and keeps it reports `leak` at its back edge (it needs segments: M4.5f3); a loop body that writes a value into a node
