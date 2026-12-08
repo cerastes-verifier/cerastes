@@ -1,0 +1,205 @@
+# 0073 — Owning trees and mutual cycles (M4.5f5)
+
+- **Status:** **proposed** (filed 2026-12-08, M4.5f5 session 1, after P90 and S59's first group, before code: invariant 6), written from the plan's §2
+  (`.claude/plans/m4-5f5-owning-trees-and-mutual-cycles.md`, approved by the owner on 2026-12-08); to be revised only
+  by P90's and S59's decision tables (below, "Facts and the branches taken"; `internal/il-inventory.md`, chapter
+  M4.5f5; S59's fixtures, written under `build/m4.5f5/s1/s59/` and filed as `tests/viper-smoke/memory/s59_*.vpr`) and
+  by the audits (A1, A, AL; B, BL; L, LL; C, CL; P, PL; D). From its filing on, this record wins over the plan. Owner
+  decisions (`internal/questions.md`, the block "The planning of M4.5f5"; every option of every question was fail
+  closed):
+  - **Q-1** (D6): an ordinary loop that loads a list leaf is built here (item 13).
+  - **Q-2** (D7): a holder handed to a callee by its block site inside a loop is admitted here (item 14).
+  - **Q-3** (O2, D3): the dereferences that get no inserted `unfold` stay listed limits.
+  - **Q-4** (D4): a `return` inside a loop becomes a new flat row before M4.8 (**S12**, `internal/notes/s12.md`).
+  - **564**: the consumers are three programs (a binary search tree; a folder tree by mutual ownership; a list of
+    entries that each own a record), "plus nested lists": a node may own a list or tree of another type. A string
+    payload (`CERASTES_OWNING char *name`) waits for M4.6; a payload here is one object.
+  - **565**: only the predicates cerastes writes get the new shapes; a user's predicate keeps record 0070's (M8).
+  - **566**: `f(v->m)` and `v->m = f(...)` with an instance are both built, as the reader's rewriting with a local
+    (item 11).
+  - **567, 569**: one row, four sessions, likely five, with the plan's §5 overflow rule.
+  - **568** ("Build it"): item 6's pair rule.
+  - Settled by the planner with the advisor and after a cold read, for the owner's review: the design below; the
+    narrowest forms and their homes ("Not built"); the listed limits.
+- **Amends** 0071 items 1 to 12 and 14 and its listed limits; 0055 items 2 to 4; 0069 item 4; 0070 items 2 to 4, 6
+  and 13; 0013 items 1, 2 and 4; 0021 item 4. No new category, no new tag.
+
+## Context
+
+Record 0071 made a structure whose one `owning` member points to its own type a **list node**, owned through that
+member by a nullable, self-nested predicate cerastes writes (the **list predicate**), with an inserted `unfold`
+before a statement that dereferences a node, a `fold` on demand at each hand-over, written `fold`/`unfold`, loops and
+their measure. Every other cycle of `owning` members stayed refused, naming M4.5f5: a tree (two owning members of the
+node's own type), structures that own each other, a node with an owned payload; and so did what a tree's code needs:
+an instance over a function's result, a function's measure over an instance (a tree is walked by recursion), and the
+call forms `tree_dispose(t->left)` and `t->left = tree_insert(t->left, v)`.
+
+This record generalizes the list node to a **node** of any cycle of the owning graph, on the same machinery: one
+predicate per node, one nested unit per link, the fold's rows per link, and the pair row relaxed for empty instances.
+Its consumers are three programs (`internal/pending/m4.5f5/planning/port.md`, question 564), written with no
+annotation but contracts, two loop invariants and one `CERASTES_FOLD`: **(T)** a binary search tree (`struct tree {
+CERASTES_OWNING struct tree *left; CERASTES_OWNING struct tree *right; int value; };`, `tree_insert`,
+`tree_contains`, `tree_dispose`, `main`); **(F)** a folder tree by mutual ownership (`struct folder { CERASTES_OWNING
+struct item *items; int id; }; struct item { CERASTES_OWNING struct item *next; CERASTES_OWNING struct folder *sub;
+int size; };`); **(E)** entries that own records (`struct entry { CERASTES_OWNING struct entry *next; CERASTES_OWNING
+struct record *rec; int key; };`) and shelves of entries (`struct shelf { CERASTES_OWNING struct shelf *next;
+CERASTES_OWNING struct entry *entries; };`). Facts: P90 (the IL of the new forms) and S59 (Silicon on this record's
+Viper, written by hand in the emitted style), in `internal/il-inventory.md`, chapter M4.5f5; the table at the end maps
+each outcome to the branch taken.
+
+## Decision
+
+1. **Nodes** (amends 0071 item 1). The **owning graph** has an edge S -> T for each `owning` pointer member of S
+   whose pointee is the structure T. S is a **node** when it lies on a cycle of that graph (0071's list node: its one
+   link points to its own type). An owning member of a node is a **link** when its pointee is a node (its own type,
+   another node of its cycle, a node of another cycle), else a **payload**: its pointee one integer type (`bool`, an
+   enumeration and `char` included) or a structure that is not a node, has no owning or marked member and that a
+   block site can cover today. The other members are 0071 item 1's. The test reads the front end's field lists, so it
+   holds in any declaration order and with forward declarations. Everything else is `unsupported_annotation` at the
+   owning member, with the home "Not built" gives.
+2. **Node predicates** (amends 0071 item 2). One predicate per node, each added before any routine is encoded and
+   after every structure its links reach is read. Nullable; the block atom; then per owning member in declaration
+   order: a link: 0070 item 3's unit of the pointee's predicate over the link (the liveness `acc` always under `!=
+   null`: two null links would otherwise hold one cell twice, an infeasible state); a payload: `p.m != null ==>`
+   0055's block clause of that leaf (its token and liveness at `write`, offset 0, its cells). `PredicateBody` carries
+   the links (callee, member, text) and the payloads as data; nothing is derived from the parameter's type. The Viper
+   prefix stays `PL_`. The reader's graph rule for a user's predicate is unchanged; `check.cpp` and the lint admit a
+   cycle of predicates only among node predicates, and no user's predicate nests one. **Texts**, by the links alone:
+   "the list `a` owns" for a node whose one link points to its own type (unchanged), "the tree `a` owns" for one whose
+   two or more links all do, "the nodes `a` owns" for any other.
+3. **What may hold a node** (amends 0071 item 3). Every refusal and every traversal guard of 0071 item 3 is keyed on
+   one definition in the VIR, `is_node` and `holds_node` over the structures' owning members; none asks for a member
+   that points to its own structure. The reader makes item 1's test on the front end's field lists, where it must
+   refuse at the member, and `check.cpp` requires that the two agree: every node of the VIR has its node predicate and
+   no other structure has one. **Order:** that definition is in place, behaviour-neutral, before any commit accepts a
+   node that is not a list node (a mutual cycle passes today's guards and the closure would recurse without end).
+4. **The closure** (amends 0071 item 4). A site covers each link leaf of its structure with the instance of that
+   leaf's pointee predicate, in member order: a tree node's site holds two. A site whose structure has a payload or
+   another non-node owning leaf beside a link leaf stays refused (M4.8).
+5. **The written instance** (amends 0071 item 5): over a pointer to any node; and over **the result** in an `ensures`,
+   `r == NULL || cerastes_owns_block(r)`, keyed apart from every parameter. At a return: item 8's fold on demand over
+   the returned value, then the held and liveness rows; the leak row's exemption is the returned value. A comparison
+   (`r != NULL`) may stand beside it, as beside a parameter's. The caller receives the unit from the postcondition;
+   such a call stands alone (item 11).
+6. **Pairs and empty instances** (amends 0070 item 4, 0071 item 4 and its listed false alarm; question 568). Between
+   two instances of node predicates, of one predicate or of two, in one clause list (a call, a return, a loop's entry
+   and back edge) the pair row is `a == null || a != b`: an empty list holds nothing. An instance that has an earlier
+   instance of its own predicate in the clause list makes its own empty instance first, `if (b == null) { fold
+   acc(P(null), write) }`, no row, before its fold on demand, so Viper's exhale finds one unit each. The first
+   instance of a predicate, and so every hand-over of one instance, keeps 0071's Viper byte for byte. Between a node
+   instance and a user's instance the row stays strict. **Order:** the row's new form, the null fold and the lint's
+   pair rule land in one commit. Why it is sound: a fold of `P(null)` holds nothing, and `a == b != null` fails the
+   row, with Viper's exhale behind it.
+7. **Stores** (amends 0071 item 7). A store into a link: `x != null ==> ((offset_of(x) == 0 && <the token of x's
+   block>) || perm(Q(x)) >= write)`, `Q` the link's pointee predicate. A store into a payload member: 0055 item 4,
+   unchanged.
+8. **Folds** (amends 0071 items 8 and 9), on demand and written, over `P(a)`, every row under `a != null ==>`: the
+   block's rows; then per link `m` in member order: the empty instance (`if (a != null && perm(<a.m's cell>) > none &&
+   a.m == null) { fold acc(Q(null), write) }`, no row), the held row (`perm(Q(a.m)) >= write`), the liveness row; then
+   per pair of links of one predicate the **sibling row** `a.m1 == null || a.m1 != a.m2` (`permission`: "... while
+   `t->left` and `t->right` point to the same node"); then per payload `m`, under `a.m != null ==>`, its block's rows
+   as a hand-over of an owning leaf has them (the whole allocation, offset 0, liveness, every cell has a value), and
+   per pair of payloads of one pointee type the same sibling row (an assert consumes nothing, so two members that
+   share a block would pass each one's rows); then the `fold`. One node deep, as before. **Order:** no commit accepts
+   a tree before these rows run over every link (with one link's rows only, a leaf and a shared subtree end in Viper's
+   own `fold.failed`).
+9. **The inserted `unfold`** (amends 0071 item 6): for a pointer variable to any node; the guard's cell is the node's
+   first link. **The written forms** (amends 0071 item 9): over a pointer variable to any node.
+10. **Measures** (amends 0013 items 1, 2 and 4; 0071 item 10). A loop: as 0071, for any node instance. **A function**
+    in a recursion cycle takes an instance as its measure: written, `CERASTES_DECREASES(v == NULL ||
+    cerastes_owns_block(v))`, `v` a parameter whose instance the `requires` holds, alone; or implied, when it has no
+    `decreases` and its `requires` holds exactly one instance written over a bare parameter (item 5's spelling; an
+    instance a site's closure holds over a leaf never counts). Either way the reader puts that instance into the
+    function's `decreases_` before the missing-measure rule runs, so every later layer reads one datum; a cycle whose
+    functions do not all take instance measures, or all integer ones, is refused there (M8). Viper: `decreases P(p)`
+    on the method, over the parameter's entry value. At each call into the cycle Silicon's check reports
+    `termination` at the call ("the recursion through this call to `f` may not terminate: the tree `t` owns may not
+    get smaller", a note at the measure). No explicit row of 0021 item 4: such a call stands alone, and a fixed point
+    before it is an internal error. The unit's rows at the call stand before the plugin's reads, so
+    `predicateinstance.no.access` stays `internal`. A call whose argument the function does not hold reports the
+    fold on demand's row alone (S59 (r)); a second call on a subtree that a first call consumed reports that row and
+    `termination` at the one call (the fold on demand makes a new instance, which the measure's nested fact does not
+    reach): one cause, two errors at one line, as 0071 item 4's separation rows. A twin of a call on an unheld
+    parameter states that the parameter is neither NULL nor the measure's own (S59 (r): otherwise it recurses on
+    nothing smaller, which is a real `termination` error).
+11. **Call forms** (amends 0069 item 4; question 566). For a call whose contract holds an instance: an argument
+    `v->m`, `v` item 9's variable and `m` a link, is read as a local the reader makes, initialized from `v->m` before
+    the call; an expression statement `v->m = f(...)`, `m` a link, as that call assigned to such a local, then the
+    store. The local is declared at the statement it rewrites (in a loop's body it is a variable that body declares,
+    so the predicate loop's holder rule admits it). Every later layer sees today's forms; the statement dereferences
+    `v`, so item 9's `unfold` stands first. Any other argument or position is refused as today.
+12. **Leaks** (amends 0071 item 12): per node predicate, item 2's texts. A payload's token inside an instance is
+    accounted for by that instance's row alone; an open node's payload is a top-level token.
+13. **D6: the loop place of a link leaf** (amends 0071 item 11's corrected sub-item; question Q-1). An ordinary loop
+    that loads the link leaf `L` of a `requires` block site whose structure has exactly one link leaf carries a
+    liveness-only place for it: at the entry `eb := L`, the read guarded as item 12's snapshot is, and `kl :=
+    perm(<the liveness cell of eb's block>)`; the invariant `eb != null ==> acc(<that cell>, kl)` under the alias
+    guards the derived places have; the not-lost row at the back edge. No token, no cell, no instance: the instance
+    stays in the frame. Never in a predicate loop.
+14. **D7: a hand-over by block site inside a loop** (amends 0071 item 8 "Loops"; question Q-2). The refusal
+    `list_site_handover_in_loop` is lifted for an argument that is a variable the innermost loop holds or its body
+    declares: the fold on demand stands over the loaded leaf, and the loop is a predicate loop by item 8's trigger.
+    Any other argument stays refused (M8).
+15. **The call row's text.** The fold on demand's block row at a call reads, in the form the loop's rows have: "calls
+    `f` without owning the whole allocation `x` points to: `f` needs the list `x` owns, and cerastes folds one node
+    back on demand" (item 2's text for a tree or other nodes), in place of 0071's "calls `f`, which needs the list `x`
+    owns, and folding one node back needs this function to own the whole allocation `x` points to, without owning
+    it".
+16. **The lint** (0067; G rules, default deny). A `PL_` body with several nested units and payload clauses; a cycle
+    among `PL_` predicates; the folds with one empty-instance block, one held row and one liveness row per link, the
+    sibling rows and the payload rows; the guarded pair row with the second instance's null fold; the result's unit;
+    `decreases PL(p)` on a method whose `requires` holds that unit; item 13's place; item 14's fold over a loaded leaf
+    in a loop; and `is_predicate_loop`'s **call trigger** (a call whose callee's contract holds a node instance makes
+    its loop a predicate loop). A rule the lint cannot state from the Viper text goes to `internal/notes/s9.md` as an
+    admission, with `viper_mutate.py` as its check.
+
+**Not built** (each rejected at its C line, pinned, with this home):
+- **M4.6:** a string payload (a counted `char` block).
+- **M4.8** (as 0071): a site that covers a payload or another non-node owning leaf beside a link leaf (a node with a
+  payload under `cerastes_owns_block(p)`; a holder with a non-node owning sibling). A node with a payload is handed
+  over folded.
+- **M8:** a user's predicate with a second nested instance, mutual recursion or a second block (question 565); a cycle
+  through a by-value member; a payload whose structure has an owning or marked member, or that is anything but one
+  integer or one plain structure; a marked owning member of a node; every form 0071 sends to M8 for a list, now for
+  any node (named objects, `owning` variables, parameters and results, getters and `pure` functions, a measure beside
+  another component, markers and `restrict`, the vlibc spelling, `--strict-owner`); a function's instance measure
+  whose instance its `requires` does not hold; a recursion cycle that mixes instance measures with integer ones; an
+  instance in a `requires` beside a block site over the result in the `ensures` (0069 item 4, per contract: the page
+  tells users to write the result as an instance); an argument or assignment target beyond item 11's two forms; D7's
+  hand-over of a variable the loop neither holds nor declares; D6 for a structure with two or more link leaves, and
+  for a holder the function holds otherwise than by a `requires` site (both stay `lifetime`).
+
+**Listed limits** (not rejected; each pinned as it behaves; fail closed): 0071's, now for every node (Q-3's
+dereferences; more than one node open at a hand-over; reads inside an instance; a walk that keeps its list; D5); a
+`return` inside a loop (S12); a recursive call on a subtree the function wrote and folded back may report
+`termination` (the nested fact is per snapshot: pinned if a test meets it, M4.5f3).
+
+**Inside the row:** a form a later part builds is refused until its part lands, with a message naming the part, and
+gets no pin before then.
+
+## Facts and the branches taken
+
+Each probe and spike of the plan's §2, its outcome (P90 in `internal/il-inventory.md`, chapter M4.5f5; S59's
+fixtures `tests/viper-smoke/memory/s59_*.vpr`, written in the emitted style of the baseline at `acb6ecc1`, with the
+pinned Silicon and `--exhaleMode=2`; reports `build/m4.5f5/s1/il-analyst-report-1.md`, `-2.md`), the branch taken and
+the item it revised. An outcome outside its
+table stops the session and asks the owner. S59's second group ((m), (n), (p), (l) and their rows of (c)) runs beside
+Part A and is added here as an amendment before the part it gates.
+
+| Row | Outcome | Branch taken | Item revised |
+|---|---|---|---|
+| P90 (a) the fields of (T), (F) in both orders, (E) | every owning member carries `cerastes::owning` on its field, its type a pointer to the structure as written, in both modes and both declaration orders; a forward declaration makes no second type entry | Expected | 1 (none) |
+| P90 (b) the function measure and the result instance | no diagnostic from EDG or the annotation checks in either mode; the trees `eok_lor(eok_eq(t, 0), call cerastes_owns_block(t))` and `eok_land(...)` with `r != 0`; the back end refuses today, naming M4.5f5 | Expected | 5, 10 (none) |
+| P90 (c) `tree_dispose(t->left)`, `t->left = tree_insert(t->left, v)` | the argument a bare `eok_points_to_field(t, left)` with no conversion node; the store an `eok_assign` of that selection and the call, in both modes | Expected | 11 (none) |
+| P90 (d) `port.md` natively | clean in all 24 compilations (3 programs, C23 and C++20, clang 21 and gcc 16, `-fsyntax-only` and `-O2 -c`, `-Wall -Wextra -Werror -U__CERASTES__`) | Expected | Context (none) |
+| S59 (r) recursion | (T)'s three functions as methods with `decreases PL_tree__0(p_t)` and the descend loop with `decreases PL_tree__0(v_t)` verify with no `import` (11 to 20 s); the calls on `t` itself and on a fresh node each one `termination.failed` at the call; a call on a parameter `q` with `q != NULL && q != t` that holds no unit: the fold on demand's token row alone (the first twin, without that `requires`, also recursed on `t` itself when `q == t`: three real errors, a mis-designed twin); a second call on a subtree a first call consumed: the token row and `termination.failed` at the one call | Expected (the unheld twin corrected) | 10 (a sentence on a consumed subtree) |
+| S59 (t) the tree as data | a leaf folded with two empty instances verifies; `left == right != null` fails the sibling row alone, and without the row Viper's own `fold` fails; a site over a tree node at a call and a return verifies, `a == b != null` fails the pair row alone; two empty trees at a call, a return and a loop's entry and back edge verify, `a == b != null` fails the pair row alone at each; without the pair row, and without the second instance's null fold, the call fails in Viper's own precondition | Expected | 6, 8 (none) |
+| S59 (c) feasibility of (r), (t) | every marker fails: 35 over (r)'s methods and loop, 32 over (t)'s contracts and loop, each link null and not (each marker in a branch on a fresh Boolean: a failed `assert false` ends its path); the controls (`r != NULL` with `r == NULL`) verify | Expected | 4, 5, 6 (none) |
+
+## Consequences
+
+- A structure on any cycle of owning members is owned through its members, as a C programmer writes it; a tree is
+  walked by recursion, its measure implied by its contract.
+- The pair row between two node instances no longer reports two empty instances: record 0071's listed false alarm is
+  lifted.
+- A user's predicate keeps record 0070's shape (question 565): the new shapes are cerastes's own predicates only.

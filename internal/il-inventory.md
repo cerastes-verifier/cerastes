@@ -9637,3 +9637,75 @@ and in C++20 (`b1.cpp.c++20.walk`) the same with `noexcept` on the callee's type
 The routine's `requires` (`c1.c.c23.walk:3-13`) is the same tree over `param 1 n`. `.il.err` and `.walk.err` of both modes: empty files (exit status 0). The measure is an ordinary expression to EDG and to the annotation checks; `cerastes verify c1.c` rejects the field first (L5).
 
 **(d) The consumer natively** (`d1.native.summary`, `d2.native.summary`): `clang-21 -std=c23`, `clang++-21 -std=c++20`, `gcc-16 -std=c23`, `g++-16 -std=c++20`, each `-Wall -Wextra -Werror -U__CERASTES__ -I include -c -o /dev/null`, rc 0 for `d1` and for `d2`, output empty (`d*.native.*.txt`). `CERASTES_OWNING` and the annotations are empty macros without `__CERASTES__` (`include/cerastes.h:77-85`); the program has the casts of `malloc` C++ needs.
+
+## M4.5f5: owning trees, mutual cycles and payloads (record 0073)
+
+### P90: the `owning` members of the three consumer programs in both declaration orders, a list/tree instance in `decreases` and `ensures`, the call forms `f(t->m)` and `t->m = f(t->m, v)`, and the programs natively (record 0073 items 1, 2, 4, 11; both modes) **PASS: every row takes its "Expected" branch, no "Otherwise" and no stop**
+
+Evidence in `build/m4.5f5/s1/p90/` (not committed): `bst.c`/`bst.cpp` (T), `folders.c`/`folders.cpp` (F) and `records.c`/`records.cpp` (E), each extracted verbatim from the fences of `internal/pending/m4.5f5/planning/port.md` (the `.cpp` a byte copy of the `.c`); `a_rev.c`/`a_rev.cpp` (the two cycles of (F) and (E) with the declaration order reversed, see (a)); `b.c`/`b.cpp` ((b)). The dumps are `<probe>.<c|cpp>.il` (`scripts/cerastes-fe.sh --c23|--c++20 --il_display <probe>`; for `b` with `--display_error_number`), `.walk` (`--cerastes_walk`), `.err` / `.walk.err` (stderr: every one is empty, exit status 0), `.verify` (`build/cerastes verify <probe> --std=c23|c++20`). Readers of the dump text, rendering only (the cited dump lines are the evidence): `fields2.py <dump> <struct tag>...` (each field of those structures, found through the structure's type entry, with its type entry, its pointee entry, whether the pointee is the entry whose `field_list` holds the fields, and its attribute chain) and `sttree.py <dump> <function>` (the statements of one function's memory region and each expression tree); outputs `bst.<c|cpp>.tree_insert.tree`, `bst.<c|cpp>.tree_dispose.tree`. The pin is `f0ed5525af` (`git -C third_party/edg rev-parse --short=10 HEAD`), the tree is `acb6ecc17a`, `git diff --quiet src/` held.
+
+| row | outcome | branch |
+|---|---|---|
+| (a) the fields of (T), (F) with `struct item;` declared first, and (E) (with `shelf`), and (F)/(E) with the declaration order reversed (`a_rev`: `struct folder;` then `item` then `folder`; `struct entry;` then `shelf` then `entry`) | every `[[cerastes::owning]]` member carries the attribute (`syntactic_location=prefix`, `on_primary_declaration=TRUE`, column 3) on its `field` node, in both modes and both orders; its type is a `tk_pointer` whose `type_pointed_to` is the type entry of the structure as written (`struct tree`, `struct item`, `struct folder`, `struct record`, `struct entry`), and that entry is, in every case, the one whose `field_list` is the structure's complete list (the forward declaration `struct item;` makes no second entry: `folders.c.il:4161` is both the pointee of `items` at `:4214` and the holder of `next` at `:3979`) | Expected |
+| (b) `CERASTES_DECREASES(t == NULL \|\| cerastes_owns_block(t))` after the parameter list (after `CERASTES_REQUIRES`); `CERASTES_ENSURES(r, (r == NULL \|\| cerastes_owns_block(r)) && r != NULL)` | no diagnostic from EDG or from the front end's annotation checks: `b.c.walk.err`, `b.cpp.walk.err`, `b.c.il.err`, `b.cpp.il.err` are empty, exit status 0, in both modes; the trees are below; `cerastes verify b.c|b.cpp` stops with exactly one error, `#cerastes-unsupported_annotation` at L6 ("`cerastes::owning` on the member `right` of struct tree (a second owning member of `struct tree` that points to its own structure (a tree); M4.5f5, record 0071 item 1) is not supported"), printed by the back end (`encode`), not by EDG and not by the annotation checks | Expected |
+| (c) `tree_dispose(t->left);` and `t->left = tree_insert(t->left, v);` | the operand nodes of §2 item 11, identical in both modes (below): a call whose argument is a bare `eok_points_to_field` (operands `enk_variable t`, `enk_field left`, result type `struct tree *` / `tree *`) with no conversion node between; the store is an `eok_assign` whose first operand is the same `eok_points_to_field` over `t` and whose second is the `eok_call` of `tree_insert` with the same field selection as its first argument and `enk_variable v` as its second | Expected |
+| (d) the three programs, `-Wall -Wextra -Werror -U__CERASTES__ -I include`, clang 21 (`/usr/bin/clang-21`, `clang++-21`) and gcc 16 (`gcc-16`, `g++-16`), `-std=c23` for `.c` and `-std=c++20` for `.cpp`, `-fsyntax-only` and then `-O2 -c -o /dev/null` | rc 0 and no output in all 24 compilations (3 programs x 2 modes x 2 compilers x 2 runs) | Expected |
+
+**(a) The fields** (`fields2.py bst.c.il tree`, and so on). One block of the C23 output as an excerpt, the rest alike:
+
+```
+[bst.c.il:4136] type@6376e2c83f68 struct tree (field_list holder)
+  field left [bst.c.il:3952] type=struct tree *
+    type entry type@6376e2c84480 [bst.c.il:3910] kind=tk_pointer pointee=type@6376e2c83f68 'struct tree' [bst.c.il:4136]
+      pointee kind=tk_struct field_list=file-scope field@6376e2c845d0: left (the holder above)
+    attribute [bst.c.il:3933] cerastes::owning syntactic_location=prefix on_primary_declaration=TRUE col=3
+  field right [bst.c.il:4017] ... attribute [bst.c.il:3998] cerastes::owning syntactic_location=prefix on_primary_declaration=TRUE col=3
+```
+
+The two members share one pointer type entry (`bst.c.il:3910`), as the two `owning` attributes are two nodes (`:3933`, `:3998`), one per field. C++20: `bst.cpp.il:22851` (`left`, attribute `:22832`) and `:22914` (`right`, `:22895`), pointer entry `:22746`, holder `:23198`. For (F) `folders.c.il`: `item.next` `:3979` (attribute `:3960`, pointee `struct item`, the holder `:4161`), `item.sub` `:4044` (`:4025`; pointee `struct folder` at `:4333`, whose `field_list` is `items`), `folder.items` `:4214` (`:3933`; pointee `struct item` `:4161`); `folders.cpp.il`: `:22941`, `:23004`, `:23342` (attributes `:22922`, `:22985`, `:22832`). For (E) `records.c.il`: `entry.next` `:4119`, `entry.rec` `:4184` (attribute `:4165`; pointee `struct record` `:4040`, whose fields `id`, `score` carry no attribute), `shelf.next` `:4383`, `shelf.entries` `:4448` (attribute `:4429`; pointee `struct entry` `:4303`, the entry whose `field_list` starts at `next`); `records.cpp.il`: `:23242`, `:23305`, `:23735`, `:23798`. Reversed order (`a_rev.c.il`: `folder.items` `:4044`, pointee `struct item` `:4331`; `item.sub` `:4214`, pointee `struct folder` `:4161`; `shelf.entries` `:4905`, pointee `struct entry` `:4852`; `a_rev.cpp.il`: `:23004`, `:23333`, `:24704`): the same shape, so the node test may read the structures' field lists in any order, and a member's pointee is found through `type_pointed_to`, never by name. The walker lists each one (`bst.c.walk:1-2`: `attr [[cerastes::owning]] on field left @ L6:3`; C++20 names the field `tree::left`, after the four implicit `operator=` routines of the class, as for every class).
+
+**(b) The trees** (`b.c.walk`; in C++20 `b.cpp.walk` the same with `type=bool` for the `eok_lor`, `eok_eq` and `eok_ne` nodes, `tree *` for `struct tree *` and `noexcept` on the callee's type). The `decreases` (`b.c.walk:15-25`) and the `requires` (`:6-14`) have the same shape, the `decreases` stands on the routine, as `requires` does:
+
+```
+  attr [[cerastes::decreases]] on routine @ L12:5
+    arg 1 @ L12:24
+      op eok_lor type_kind=tk_integer type=int @ L12:34
+        op eok_eq type_kind=tk_pointer type=int @ L12:26
+          param 1 t: struct tree * @ L12:24
+          const 0 type=struct tree * @ L12:5
+        op eok_call type_kind=tk_unknown type=bool @ L12:56
+          routine cerastes_owns_block: bool (*)(...) @ L12:37
+          param 1 t: struct tree * @ L12:57
+```
+
+and the `ensures` (`b.c.walk:26-42`): `arg 1 binder r: struct tree *`, `arg 2` an `eok_land` of the same `eok_lor` over `binder r` and `op eok_ne` (`binder r`, `const 0`). So a measure that is the instance of a node predicate is an ordinary expression to EDG and to the annotation checks; the walk of `bst.c`, `folders.c` and `records.c` (all three programs, both modes) has no diagnostic either (`*.walk.err`: empty), including the written `CERASTES_FOLD(cerastes_owns_block(i))` of (F) (`folders.c.walk:62`: `stmt stmk_empty @ L60:40 attr [[cerastes::fold]] @ L60:3`) and the loop invariants of (E) (`records.c.walk:71`, `:127`: `stmk_while ... attr [[cerastes::invariant]] @ L54:3`, `@ L80:3`, the attribute before the `while`, as P89 found).
+
+**(c) The operand nodes** (`bst.c.tree_dispose.tree`, `bst.c.tree_insert.tree`; C++20 the same with `tree *` and the `.cpp` line numbers). `tree_dispose(t->left);` (`bst.c.il:46821`, an `stmk_expr`):
+
+```
+[bst.c.il:46821] stmt stmk_expr @ seq 4404:5
+  [bst.c.il:46805] enk_operation eok_call : void @ col 17
+    [bst.c.il:46748] enk_routine tree_dispose : void (*)(struct tree *)
+    [bst.c.il:46789] enk_operation eok_points_to_field : struct tree * @ col 19
+      [bst.c.il:46762] enk_variable t : struct tree * @ col 18
+      [bst.c.il:46776] enk_field left : struct tree *
+```
+
+`t->left = tree_insert(t->left, v);` (`bst.c.il:44179`, an `stmk_expr`):
+
+```
+  [bst.c.il:44163] enk_operation eok_assign : struct tree * @ col 13
+    [bst.c.il:44061] enk_operation eok_points_to_field : struct tree * @ col 6
+      [bst.c.il:44034] enk_variable t : struct tree * @ col 5
+      [bst.c.il:44048] enk_field left : struct tree * @ col 8
+    [bst.c.il:44148] enk_operation eok_call : struct tree * @ col 26
+      [bst.c.il:44077] enk_routine tree_insert : struct tree *(*)(struct tree *, int)
+      [bst.c.il:44118] enk_operation eok_points_to_field : struct tree * @ col 28
+        [bst.c.il:44091] enk_variable t : struct tree * @ col 27
+        [bst.c.il:44105] enk_field left : struct tree * @ col 30
+      [bst.c.il:44134] enk_variable v : int @ col 36
+```
+
+(`right` at `bst.c.il:44411`, `:44309`, `:44396`.) In C++20: `bst.cpp.il:146016` (the call), `:145929` (the store's target), `:145986` (the argument); `tree_dispose(t->left)` `:148448`/`:148432`. The argument is the selection itself (no lvalue-to-rvalue or cast node, unlike `free(t)` whose `t` sits under an `eok_cast`, `bst.c.il:46948`), the store's target is the same node kind as its argument, and a call's operands are the routine node, then the arguments in order.
+
+**(d) The consumers natively.** Each of the 24 compilations has rc 0 and empty output (`-fsyntax-only` for the first twelve, `-O2 -c -o /dev/null` for the second twelve, so that gcc's flow warnings run). Without `__CERASTES__` the annotation macros are empty (`include/cerastes.h:77-85`); the programs have the casts of `malloc` that C++ needs, `struct item;` declared first in (F), and the loop invariants before their loops. `build/cerastes verify` today refuses each program at its first `owning` member beyond the list's (`bst.c`: L6 `right`; `folders.c`: `item.sub` and two guarded-atom refusals; `records.c`: `entry.rec`), by `#cerastes-unsupported_annotation` naming M4.5f5 (`*.verify`, exit status 2): the back end's refusals M4.5f5 lifts, not EDG's.
