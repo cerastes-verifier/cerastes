@@ -139,7 +139,11 @@ each outcome to the branch taken.
 14. **D7: a hand-over by block site inside a loop** (amends 0071 item 8 "Loops"; question Q-2). The refusal
     `list_site_handover_in_loop` is lifted for an argument that is a variable the innermost loop holds or its body
     declares: the fold on demand stands over the loaded leaf, and the loop is a predicate loop by item 8's trigger.
-    Any other argument stays refused (M8).
+    That fold makes its own empty instance first, `if (a == null) { fold acc(P(null), write) }`, as item 6's later
+    instance does, even when it is the clause list's only instance of its predicate (S59 (l): a loop that holds a
+    null child and hands its node over would otherwise give the callee the child's empty instance, and the back
+    edge's fold would make a new one that the measure's nested fact does not reach: a false `termination` at the
+    loop). Any other argument stays refused (M8).
 15. **The call row's text.** The fold on demand's block row at a call reads, in the form the loop's rows have: "calls
     `f` without owning the whole allocation `x` points to: `f` needs the list `x` owns, and cerastes folds one node
     back on demand" (item 2's text for a tree or other nodes), in place of 0071's "calls `f`, which needs the list `x`
@@ -183,8 +187,8 @@ Each probe and spike of the plan's §2, its outcome (P90 in `internal/il-invento
 fixtures `tests/viper-smoke/memory/s59_*.vpr`, written in the emitted style of the baseline at `acb6ecc1`, with the
 pinned Silicon and `--exhaleMode=2`; reports `build/m4.5f5/s1/il-analyst-report-1.md`, `-2.md`), the branch taken and
 the item it revised. An outcome outside its
-table stops the session and asks the owner. S59's second group ((m), (n), (p), (l) and their rows of (c)) runs beside
-Part A and is added here as an amendment before the part it gates.
+table stops the session and asks the owner. S59's second group ((m), (n), (p), (l) and their rows of (c)) ran beside
+Part A (session 1; report `build/m4.5f5/s1/il-analyst-s59b-report-1.md`) and amends item 14.
 
 | Row | Outcome | Branch taken | Item revised |
 |---|---|---|---|
@@ -195,6 +199,11 @@ Part A and is added here as an amendment before the part it gates.
 | S59 (r) recursion | (T)'s three functions as methods with `decreases PL_tree__0(p_t)` and the descend loop with `decreases PL_tree__0(v_t)` verify with no `import` (11 to 20 s); the calls on `t` itself and on a fresh node each one `termination.failed` at the call; a call on a parameter `q` with `q != NULL && q != t` that holds no unit: the fold on demand's token row alone (the first twin, without that `requires`, also recursed on `t` itself when `q == t`: three real errors, a mis-designed twin); a second call on a subtree a first call consumed: the token row and `termination.failed` at the one call | Expected (the unheld twin corrected) | 10 (a sentence on a consumed subtree) |
 | S59 (t) the tree as data | a leaf folded with two empty instances verifies; `left == right != null` fails the sibling row alone, and without the row Viper's own `fold` fails; a site over a tree node at a call and a return verifies, `a == b != null` fails the pair row alone; two empty trees at a call, a return and a loop's entry and back edge verify, `a == b != null` fails the pair row alone at each; without the pair row, and without the second instance's null fold, the call fails in Viper's own precondition | Expected | 6, 8 (none) |
 | S59 (c) feasibility of (r), (t) | every marker fails: 35 over (r)'s methods and loop, 32 over (t)'s contracts and loop, each link null and not (each marker in a branch on a fresh Boolean: a failed `assert false` ends its path); the controls (`r != NULL` with `r == NULL`) verify | Expected | 4, 5, 6 (none) |
+| S59 (m) (F): mutual predicates, mutually recursive disposers | `PL_folder` and `PL_item` nest each other; the two disposers with implied instance measures, `folder_add` by its site and `folder_wrap` with its written fold verify with no `import`; a recursive call on the same instance and a call into the cycle on a fresh folder each one `termination.failed` alone; a missing `items_dispose(i->next)` fails at the leak row; `folder_wrap` without its written fold at the held row | Expected | none (a site states every cell's flag, as 0055: the first copy of (t)'s tree site, with the links' flags only, failed; `s59_t_site.vpr`'s verdicts are pair rows and unaffected) |
+| S59 (n) a link into another cycle | `shelf` over a plain `entry` list: two instances of two predicates in one `requires`, the loop that hands each shelf's entries to their disposer, verify; a shelf freed with its entries owned fails at the back edge's leak row; `main` dropping an entry list at its end leak row | Expected | none |
+| S59 (p) (E): payloads | the payload clause, `entry_push`, `entry_pop` and the dispose loop (`decreases PL(e)`) verify; each twin one error at its row: the record not freed (the back edge's and the end's token rows), never written (the cell's value row), shared by two entries (the second hand-over's payload token row), two payloads of one node sharing a block (the payload sibling row; without it Viper's own `fold` fails) | Expected (the loop, not recursion) | none |
+| S59 (l) items 13 and 14 | item 13: the loop that tests `s->head` verifies with the liveness-only place, alias guard and not-lost row; freeing the head fails at the token row; a local copy of the leaf in a loop that does not load it stays `lifetime`; item 14: a holder created, filled and disposed per iteration verifies, not disposed fails at the back edge's token row; a node the loop holds handed to `node_free` by its site (after `n->next = NULL`) verifies only when the call's fold over the null leaf makes its own empty instance first (without: `termination.failed` at the loop); without the detach, the liveness row at `n = next` | Expected, with item 14's fold amended | 14 |
+| S59 (c) feasibility of (m), (n), (p), (l) | every marker fails: 29, 31, 23, 4 and 19; the only silent ones are controls a contract or a guard excludes | Expected | none |
 
 ## Consequences
 
