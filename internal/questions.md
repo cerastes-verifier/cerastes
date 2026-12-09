@@ -1988,3 +1988,29 @@ Each is fail closed (an ordinary error, a refusal or an internal error, never a 
   0045 item 14); gated off, a nested loop keeps Commit 2's `lifetime` (pinned:
   `negative/own_list_loop_ordinary_nested_loads_head.c`; the outer loop keeps its place:
   `own_list_loop_ordinary_nested_outer_keeps_place.c`). Widening is about two hours (a lint rule, tests, an audit).
+
+## M4.5f5 session 2's close (2026-12-09): the owner's answers to the session's five questions
+
+**Asked in two question dialogs at about 5:40 AM ET on 2026-12-09**, after the close-out commit `219c7e33` (the
+questions as asked are its handoff §8). Every option of every question was fail closed (a refusal or a false
+`lifetime`, never a wrong "verified").
+- **1. A link argument through a holder** (record 0073 item 11). `tree_dispose(s->root);` for a holder
+  `struct set { CERASTES_OWNING struct tree *root; }` is refused (`unsupported_expression`, M8, older than the
+  session); the workaround is a local. *Options:* build it in session 3 beside Part C (recommended: the reader reads the
+  holder's member into a local as it does a node's link, about an hour with tests and a scoped re-read); leave it in M8.
+  **The owner: "Build in session 3".** Record 0073 item 11 is amended before the code.
+- **2. Item 11 through a macro.** `t->left = ID(t->left);` (a call from a function-like macro) and `tree_dispose(LEFT(t));`
+  (an accessor macro, older) are refused and pinned. *Options:* build both in session 3 (about an hour); leave them in M8
+  (recommended: no consumer). **The owner: "Leave in M8".** The pins stay.
+- **3. A void function called through a function-like macro** (outside this row, older): `#define NOP(x) nop(x)` then
+  `NOP(1);` is refused in any program with two errors; no test pins it. *Options:* a small fix in session 3 as its own
+  commit (recommended: the reader's expression statement peels the macro wrapper around a void call; a test pair; a
+  scoped re-read; under an hour); a row of its own; leave it. **The owner: "Small fix in session 3".**
+- **4. Nested loops that read a structure's first node** (narrowed Q-1; record 0073 item 13 as narrowed at Audit LL: an
+  inner loop reports `lifetime`, pinned by `negative/own_list_loop_ordinary_nested_loads_head.c`). *Options:* build it in
+  session 3 (a lint rule for a snapshot inside the enclosing loop's body, which decision 0045 item 14 refuses today; a
+  test family; an audit round: about two hours); leave it in M8 (recommended: no consumer). **The owner: "Build it in
+  session 3"** (against the recommendation). Record 0073 item 13 (and decision 0045 item 14 for the snapshot) is amended
+  before the code; the pin is retired and replaced by a positive case and a twin (the owner's rule for the row).
+- **5. The verifying local copy** (`struct node *n = s->head;` before an ordinary loop that only reads `n`; it verifies,
+  soundly). *Options:* leave it unfiled (recommended); file a `verified` test. **The owner: "Leave it unfiled".**

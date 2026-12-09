@@ -60,8 +60,9 @@ pins (never committed): the holder pin's program given a non-null head (`lifetim
 (it verifies, soundly, on Commit 2's binary too). Lists: `internal/questions.md`, "M4.5f5 session 2".
 
 **Settled without the owner** (`internal/questions.md`, "M4.5f5 session 2"): the above; item 15 is the call row only.
-**Open for the owner** (handoff §8): the macro and holder spellings of item 11 and a void call through a macro; nested
-loops reading `s->head`; whether to file the verifying local-copy program as a test.
+**The owner's answers at the close** (`internal/questions.md`, "M4.5f5 session 2's close"; none open): build item 11
+through a holder, the void call through a macro and the nested loops in session 3; item 11's macro forms stay in M8;
+the verifying local copy stays unfiled.
 
 **Surprises.** A method's instance measure needed almost no new lowering (the getter's clause shape and the result's
 rows existed); Silicon refuses a file whose recursive method has a bare `decreases` (a consistency error); a loop that
@@ -82,7 +83,8 @@ session process left; zombies 0 before and 0 after; disk 387 GB used before and 
 `refs/tmp/m4.5f5-s2` deleted; kept the lane `~/cerastes-e1e2/base` at `d593b490` (12 GB, with the check's log).
 
 **Next session's first step:** M4.5f5 session 3 from Part C: a new baseline at the branch tip (`regen_vpr.py`, the VIR
-self-test, `rejections.py`) into `build/m4.5f5/s3/base`, then Part C as the plan's §5 says.
+self-test, `rejections.py`) into `build/m4.5f5/s3/base`, then Part C as the plan's §5 says, with the owner's three
+additions in the order handoff §3 gives.
 
 ## M4.5f5, session 1 (2026-12-08/09): record 0073 filed; Step 0 (P90, spike S59 both groups) and Part A (trees) committed (Commits 1a and 1); 1 of 4 (likely 5) sessions used, on plan; the full check GREEN (on the box, long tier)
 

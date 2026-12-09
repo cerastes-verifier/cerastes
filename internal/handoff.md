@@ -38,10 +38,9 @@ reworded. Mutual cycles (Part C), payloads (Part P) and the consumers, pages and
 1. **Take the session onto `main` when you want it there:** `git -C /home/mborland/Documents/cerastes/cerastes merge
    --ff-only m4.5f5` (`main` has not moved since the branch was rebased onto it: a fast-forward), then push `main`.
    Session 3 continues on `m4.5f5`.
-2. **Answer the questions of §8** (each has a recommended default; none blocks session 3's start).
-3. **Start M4.5f5 session 3:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5 && claude
+2. **Start M4.5f5 session 3:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5 && claude
    --agent orchestrator --model opus --effort xhigh`, first message `M4.5f5, session 3, from Part C`.
-4. **Review what this session settled without you:** `internal/questions.md`, the block "M4.5f5 session 2".
+3. **Review what this session settled without you:** `internal/questions.md`, the block "M4.5f5 session 2".
 
 ## 3. The next session's first steps
 
@@ -61,8 +60,26 @@ reworded. Mutual cycles (Part C), payloads (Part P) and the consumers, pages and
 - **Carried, no test yet:** an outer loop's place with a copy of the head compared in an inner loop verifies, soundly
   (re-read L-2's probe `internal/pending/m4.5f5/s2/probes/m7_inner_uses_copy.c`); file it as a positive with Part C's
   tests (a twin: the inner loop frees through the copy, refused at the loop).
-- **If the owner chooses to build the macro and holder forms (§8):** they go into Part C's step as a small item each
-  (reader only), before Commit 4.
+- **The owner's answers at session 2's close add three items to session 3** (`internal/questions.md`, the block
+  "M4.5f5 session 2's close"). The plan has no place for them: list each as a deviation the owner ordered, placed by
+  §7's file ownership.
+  1. *A void call through a function-like macro* (`#define NOP(x) nop(x)` then `NOP(1);`, refused in any program with
+     two errors, no pin): its own small commit; the reader's expression statement removes the macro's position wrapper
+     around a void call (edg-backend, `src/backend`); a test pair (test-mutator); a scoped re-read. Under an hour.
+  2. *A link argument through a holder* (`tree_dispose(s->root);` with `struct set { CERASTES_OWNING struct tree
+     *root; }`, refused today, M8): record 0073 item 11 amended first (say which holder forms are built: check whether
+     the store `s->root = f(...)` is refused too); the reader reads the holder's member into a local as it does a
+     node's link (edg-backend); tests and twins; inside Part C, before Commit 4. About an hour.
+  3. *Nested loops reading a structure's first node* (the owner reversed item 13's narrowing, against the
+     recommendation): record 0073 item 13 amended, and decision 0045 item 14 (which refuses a snapshot inside an
+     enclosing loop's body) amended for this case, before code; the gate in `leaf_place_key` (`src/vir/lower.cpp`,
+     il-analyst) lifted; a lint rule for the in-loop snapshot (lint-owner, positive identification, twins); a test
+     family (test-mutator), the pin `negative/own_list_loop_ordinary_nested_loads_head.c` retired for a positive and a
+     twin; a full audit round (new semantics). About two hours. The form: Audit LL
+     (`internal/pending/m4.5f5/s2/audits/auditor-report-8.md`), re-read L-2 (`auditor-report-9.md`), the probe
+     `internal/pending/m4.5f5/s2/probes/nested.c`.
+  Together about four hours. Recommended order: item 1 first, item 2 inside Part C, item 3 as its own commit after
+  Commit 4 and before Part P. With the overflow rule, Part P then most likely opens session 4 and Part D session 5.
 - **Sessions:** 2 of 4 (5) used.
 
 ## 4. Rules for every session
@@ -145,36 +162,7 @@ Each session's acceptance is in its plan (§10 of M4.5f5's); the results of fini
 
 ## 8. Questions for the owner
 
-Five questions from session 2, each **fail closed** (a refusal or a false `lifetime`, never a wrong "verified"); none
-blocks session 3's start. **Unanswered, session 3 runs the plan as written** (nothing added, nothing narrowed further);
-the recommendations say what to choose if you answer.
-
-1. **A link argument through a holder** (record 0073 item 11). `f(t->left)` and `t->left = f(...)` are built for a
-   pointer variable to a NODE. Through a holder (`struct set { CERASTES_OWNING struct tree *root; }`),
-   `tree_dispose(s->root);` is refused (`unsupported_expression`, M8; older than the session); the workaround is a local
-   (`struct tree *t = s->root; tree_dispose(t);`). Part D's Memory page shows a holder of a tree, and its users will
-   write the short form. Options: **(a, recommended) build it in session 3 beside Part C** (the reader reads the
-   holder's member into a local as it does a node's link: about an hour with its tests and a scoped audit re-read);
-   (b) leave it in M8, pinned.
-2. **Item 11 through a macro.** A store whose call comes from a function-like macro (`#define ID(p) id(p)` then
-   `t->left = ID(t->left);`) and a link argument spelled through an accessor macro (`#define LEFT(t) ((t)->left)` then
-   `tree_dispose(LEFT(t));`, older) are refused (M8, pinned: `negative/own_tree_reject_store_from_macro.c`,
-   `own_tree_reject_callarg_from_macro.c`); the same macro call verifies in every other position. Options: (a) build
-   both in session 3 (peel the macro's position wrapper, as the checker already does: about an hour); **(b,
-   recommended) leave them in M8** (no consumer; a local is the workaround).
-3. **A void function called through a function-like macro** (outside this row; older): `#define NOP(x) nop(x)` then
-   `NOP(1);` is refused in ANY program with two errors, one at the `#define` ("the value of a void call is used") and
-   one at the use; no test pins it. Options: **(a, recommended) a small fix in session 3 as its own commit** (the
-   reader's expression statement peels the macro wrapper around a void call; a test pair; a scoped re-read: under an
-   hour); (b) a flat row of its own; (c) leave it.
-4. **Nested loops that read a structure's first node: this NARROWS your answer Q-1** ("an ordinary loop that loads a
-   list leaf is built here"; record 0073 item 13, narrowed at Audit LL). Part L had also
-   given a loop nested in another loop its own place for `s->head`, a form no audit, test or lint rule covered; it is
-   gated off, so such an inner loop reports `lifetime` as before Part L (pinned:
-   `negative/own_list_loop_ordinary_nested_loads_head.c`; the outer loop keeps its place). Widening means a lint rule
-   for a snapshot taken inside the enclosing loop's body (decision 0045 item 14 refuses that today), a test family and
-   an audit round: about two hours. Options: (a) build it in session 3; **(b, recommended) leave it (M8)** until a
-   consumer needs it.
-5. **The verifying local copy** (minor): `struct node *n = s->head;` before an ordinary loop that only reads `n`
-   verifies, soundly, on Commit 2's binary too (Audit L); the pre-registered pin that expected `lifetime` was
-   withdrawn. File a `verified` test of it? **Default: leave it unfiled.**
+None open. The owner answered session 2's five questions at its close (about 5:40 AM ET on 2026-12-09): build the
+holder form of item 11, the void call through a macro and the nested loops in session 3 (§3); leave item 11's macro
+forms in M8; leave the verifying local copy unfiled. Asked and answered in full: `internal/questions.md`, the block
+"M4.5f5 session 2's close".

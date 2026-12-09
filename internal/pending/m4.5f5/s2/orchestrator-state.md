@@ -479,3 +479,8 @@ compaction.
   process left. Others' containers untouched.
 - 10:38: local: il-analyst-l stopped; /tmp scratchpad (1.3 GB) deleted; zombies 1 (speech daemon, not ours); disk
   274 GB used; refs/tmp: only the older rows' two. Placeholders filled in status.md and handoff.md (180 lines).
+- 10:40: CLOSE-OUT COMMIT 219c7e33 (no trailer). Push notification sent.
+- ~10:41-11:45: owner dialogs (two): Q1 build holder form in session 3; Q2 leave macro forms in M8; Q3 small
+  void-macro fix in session 3; Q4 BUILD nested loops in session 3 (against the recommendation); Q5 leave unfiled.
+  Logged in internal/questions.md ("M4.5f5 session 2's close"); handoff §3 (three additions, order) and §8 (none
+  open), owner steps, status entry updated; follow-up commit.
