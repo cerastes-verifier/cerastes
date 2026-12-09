@@ -1,0 +1,461 @@
+45	not.wellformed	internal	tests/memory/own_nodes_shelf.c	19	15	internal check: well-formedness of the contract of `entry_push`
+46	not.wellformed	internal	tests/memory/own_nodes_shelf.c	19	15	internal check: well-formedness of the contract of `entry_push`
+47	not.wellformed	internal	tests/memory/own_nodes_shelf.c	20	5	internal check: well-formedness of the contract of `entry_push`
+48	not.wellformed	internal	tests/memory/own_nodes_shelf.c	19	15	internal check: well-formedness of the contract of `entry_push`
+48	postcondition.violated	internal	tests/memory/own_nodes_shelf.c	19	15	internal check: Silicon's own check of the postcondition of `entry_push`
+49	not.wellformed	internal	tests/memory/own_nodes_shelf.c	21	5	internal check: well-formedness of the contract of `entry_push`
+49	postcondition.violated	internal	tests/memory/own_nodes_shelf.c	21	5	internal check: Silicon's own check of the postcondition of `entry_push`
+60	call.precondition	internal	tests/memory/own_nodes_shelf.c	23	43	internal check: Silicon's own check of the precondition of `malloc`
+61	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	23	43	uses the pointer after the object it points to may have ended
+63	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	24	7	uses `e` after the object it points to may have ended
+65	call.precondition	internal	tests/memory/own_nodes_shelf.c	25	10	internal check: Silicon's own check of the precondition of `abort`
+68	unfold.failed	internal	tests/memory/own_nodes_shelf.c	27	3	internal check: Viper's own unfold of the list `e` owns
+70	assert.failed	null-dereference	tests/memory/own_nodes_shelf.c	27	11	dereferences `e`, which may be null
+71	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	27	13	uses `rest` after the object it points to may have ended
+73	assert.failed	permission	tests/memory/own_nodes_shelf.c	27	11	writes `e->next` without owning it: the object it points to may have ended, or `e` may be one past the end of its object
+75	assert.failed	permission	tests/memory/own_nodes_shelf.c	27	11	owning field `e->next` receives a pointer that is neither the start of a block the function holds nor a list it holds
+80	unfold.failed	internal	tests/memory/own_nodes_shelf.c	28	3	internal check: Viper's own unfold of the list `e` owns
+82	assert.failed	null-dereference	tests/memory/own_nodes_shelf.c	28	10	dereferences `e`, which may be null
+84	assert.failed	permission	tests/memory/own_nodes_shelf.c	28	10	writes `e->key` without owning it: the object it points to may have ended, or `e` may be one past the end of its object
+87	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	29	10	uses `e` after the object it points to may have ended
+89	assert.failed	permission	tests/memory/own_nodes_shelf.c	29	3	returns `e`, which may point outside the structures this function holds
+91	assert.failed	internal	tests/memory/own_nodes_shelf.c	29	3	returns without owning the whole allocation `r` points to, which its contract promises
+92	assert.failed	permission	tests/memory/own_nodes_shelf.c	29	3	returns without owning the whole allocation `r` points to, which its contract promises
+93	assert.failed	permission	tests/memory/own_nodes_shelf.c	29	3	returns without owning the whole allocation `r` points to, which its contract promises
+94	assert.failed	internal	tests/memory/own_nodes_shelf.c	29	3	the liveness cell of a block is at slot -2
+95	assert.failed	internal	tests/memory/own_nodes_shelf.c	29	3	the lengths of a block
+96	assert.failed	permission	tests/memory/own_nodes_shelf.c	29	3	returns without owning the whole allocation `r` points to, which its contract promises
+97	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	29	3	returns `r->next` without a value, but its contract promises the whole allocation with its contents
+98	assert.failed	internal	tests/memory/own_nodes_shelf.c	29	3	the range of the value under its flag
+99	assert.failed	permission	tests/memory/own_nodes_shelf.c	29	3	returns without owning the whole allocation `r` points to, which its contract promises
+100	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	29	3	returns `r->key` without a value, but its contract promises the whole allocation with its contents
+101	assert.failed	internal	tests/memory/own_nodes_shelf.c	29	3	the range of the value under its flag
+103	fold.failed	internal	tests/memory/own_nodes_shelf.c	29	3	internal check: Viper's own fold of the empty list that ends the list `r` owns
+105	assert.failed	permission	tests/memory/own_nodes_shelf.c	29	3	`entry_push` returns without holding the list `r->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+106	assert.failed	permission	tests/memory/own_nodes_shelf.c	29	3	`entry_push` returns, but this function does not hold the whole liveness cell of the allocation the list `r->next` owns points to
+107	fold.failed	internal	tests/memory/own_nodes_shelf.c	29	3	internal check: Viper's own fold of the list `r` owns
+109	assert.failed	permission	tests/memory/own_nodes_shelf.c	29	3	promises the list `r` owns on return, but this function does not hold it	tests/memory/own_nodes_shelf.c:21:this is the postcondition
+110	assert.failed	permission	tests/memory/own_nodes_shelf.c	29	3	promises the list `r` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_nodes_shelf.c:21:this is the postcondition
+111	assert.failed	internal	tests/memory/own_nodes_shelf.c	29	3	internal check: the pointer a function returns is well-formed
+112	assert.failed	postcondition	tests/memory/own_nodes_shelf.c	29	3	the postcondition of `entry_push` may not hold	tests/memory/own_nodes_shelf.c:21:this is the postcondition
+114	assert.failed	missing-return	tests/memory/own_nodes_shelf.c	30	1	control may reach the end of `entry_push` without returning a value
+116	assert.failed	leak	tests/memory/own_nodes_shelf.c	30	1	`entry_push` may return while it still owns an allocation that its `ensures` does not hand back
+117	assert.failed	leak	tests/memory/own_nodes_shelf.c	30	1	`entry_push` may return while it still owns a list of `struct entry`, which its `ensures` does not hand back
+118	assert.failed	leak	tests/memory/own_nodes_shelf.c	30	1	`entry_push` may return while it still owns nodes of `struct shelf`, which its `ensures` does not hand back
+123	not.wellformed	internal	tests/memory/own_nodes_shelf.c	32	6	internal check: well-formedness of the contract of `entries_dispose`
+124	not.wellformed	internal	tests/memory/own_nodes_shelf.c	33	5	internal check: well-formedness of the contract of `entries_dispose`
+132	assert.failed	internal	tests/memory/own_nodes_shelf.c	35	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+133	assert.failed	permission	tests/memory/own_nodes_shelf.c	35	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+134	assert.failed	permission	tests/memory/own_nodes_shelf.c	35	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+135	assert.failed	internal	tests/memory/own_nodes_shelf.c	35	32	the liveness cell of a block is at slot -2
+136	assert.failed	internal	tests/memory/own_nodes_shelf.c	35	32	the lengths of a block
+137	assert.failed	permission	tests/memory/own_nodes_shelf.c	35	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+138	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	35	32	this loop's invariant needs the list `e` owns when the loop begins, while `e->next` has no value
+139	assert.failed	internal	tests/memory/own_nodes_shelf.c	35	32	the range of the value under its flag
+140	assert.failed	permission	tests/memory/own_nodes_shelf.c	35	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+141	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	35	32	this loop's invariant needs the list `e` owns when the loop begins, while `e->key` has no value
+142	assert.failed	internal	tests/memory/own_nodes_shelf.c	35	32	the range of the value under its flag
+144	fold.failed	internal	tests/memory/own_nodes_shelf.c	35	32	internal check: Viper's own fold of the empty list that ends the list `e` owns
+146	assert.failed	permission	tests/memory/own_nodes_shelf.c	35	32	this loop begins without holding the list `e->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+147	assert.failed	permission	tests/memory/own_nodes_shelf.c	35	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `e->next` owns points to
+148	fold.failed	internal	tests/memory/own_nodes_shelf.c	35	32	internal check: Viper's own fold of the list `e` owns
+150	assert.failed	permission	tests/memory/own_nodes_shelf.c	35	32	this loop's invariant needs the list `e` owns, which the function does not hold when the loop begins
+151	assert.failed	permission	tests/memory/own_nodes_shelf.c	35	32	this loop's invariant needs the list `e` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+153	invariant.not.established	internal	tests/memory/own_nodes_shelf.c	36	3	internal check: the loop keeps `e` well-formed
+153	invariant.not.preserved	internal	tests/memory/own_nodes_shelf.c	36	3	internal check: the loop keeps `e` well-formed
+154	invariant.not.established	internal	tests/memory/own_nodes_shelf.c	35	32	internal check: the unit of `the list `e` owns` in this loop invariant
+154	invariant.not.preserved	internal	tests/memory/own_nodes_shelf.c	35	32	internal check: the unit of `the list `e` owns` in this loop invariant
+155	termination.failed	termination	tests/memory/own_nodes_shelf.c	36	3	the list `e` owns may not get shorter in this loop
+157	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	36	10	uses `e` after the object it points to may have ended
+162	unfold.failed	internal	tests/memory/own_nodes_shelf.c	37	24	internal check: Viper's own unfold of the list `e` owns
+164	assert.failed	null-dereference	tests/memory/own_nodes_shelf.c	37	27	dereferences `e`, which may be null
+165	assert.failed	permission	tests/memory/own_nodes_shelf.c	37	27	reads `e->next` without owning it: the object it points to may have ended, or `e` may be one past the end of its object
+166	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	37	27	`e->next` may be read here before it is given a value
+168	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	37	27	uses `e->next` after the object it points to may have ended
+171	unfold.failed	internal	tests/memory/own_nodes_shelf.c	38	5	internal check: Viper's own unfold of the list `e` owns
+173	assert.failed	permission	tests/memory/own_nodes_shelf.c	38	9	passes `e`, which may point outside the structures this function holds
+174	assert.failed	internal	tests/memory/own_nodes_shelf.c	38	9	frees `e`, which may not point to an allocation
+175	assert.failed	invalid-free	tests/memory/own_nodes_shelf.c	38	9	frees `e`, which may already be freed or may not be an allocation (a local, a global or a member)
+176	assert.failed	invalid-free	tests/memory/own_nodes_shelf.c	38	9	frees `e`, which may not be the start of an allocation
+177	assert.failed	internal	tests/memory/own_nodes_shelf.c	38	9	the liveness cell of a block is at slot -2
+178	assert.failed	invalid-free	tests/memory/own_nodes_shelf.c	38	9	frees `e` while a pointer to it may still be in use elsewhere
+179	assert.failed	internal	tests/memory/own_nodes_shelf.c	38	9	the lengths of a block
+180	assert.failed	invalid-free	tests/memory/own_nodes_shelf.c	38	9	frees `e` without owning all of it: `e->next` is not owned here
+181	assert.failed	internal	tests/memory/own_nodes_shelf.c	38	9	the range of the value under its flag
+182	assert.failed	invalid-free	tests/memory/own_nodes_shelf.c	38	9	frees `e` without owning all of it: `e->key` is not owned here
+183	assert.failed	internal	tests/memory/own_nodes_shelf.c	38	9	the range of the value under its flag
+184	call.precondition	internal	tests/memory/own_nodes_shelf.c	38	9	internal check: Silicon's own check of the precondition of `free`
+185	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	39	9	uses `next` after the object it points to may have ended
+188	assert.failed	internal	tests/memory/own_nodes_shelf.c	40	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_nodes_shelf.c:35:this is the loop invariant
+189	assert.failed	permission	tests/memory/own_nodes_shelf.c	40	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_nodes_shelf.c:35:this is the loop invariant
+190	assert.failed	permission	tests/memory/own_nodes_shelf.c	40	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_nodes_shelf.c:35:this is the loop invariant
+191	assert.failed	internal	tests/memory/own_nodes_shelf.c	40	3	the liveness cell of a block is at slot -2	tests/memory/own_nodes_shelf.c:35:this is the loop invariant
+192	assert.failed	internal	tests/memory/own_nodes_shelf.c	40	3	the lengths of a block	tests/memory/own_nodes_shelf.c:35:this is the loop invariant
+193	assert.failed	permission	tests/memory/own_nodes_shelf.c	40	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_nodes_shelf.c:35:this is the loop invariant
+194	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	40	3	this loop's invariant needs the list `e` owns when an iteration ends, while `e->next` has no value	tests/memory/own_nodes_shelf.c:35:this is the loop invariant
+195	assert.failed	internal	tests/memory/own_nodes_shelf.c	40	3	the range of the value under its flag	tests/memory/own_nodes_shelf.c:35:this is the loop invariant
+196	assert.failed	permission	tests/memory/own_nodes_shelf.c	40	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_nodes_shelf.c:35:this is the loop invariant
+197	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	40	3	this loop's invariant needs the list `e` owns when an iteration ends, while `e->key` has no value	tests/memory/own_nodes_shelf.c:35:this is the loop invariant
+198	assert.failed	internal	tests/memory/own_nodes_shelf.c	40	3	the range of the value under its flag	tests/memory/own_nodes_shelf.c:35:this is the loop invariant
+200	fold.failed	internal	tests/memory/own_nodes_shelf.c	40	3	internal check: Viper's own fold of the empty list that ends the list `e` owns
+202	assert.failed	permission	tests/memory/own_nodes_shelf.c	40	3	an iteration of this loop ends without holding the list `e->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond	tests/memory/own_nodes_shelf.c:35:this is the loop invariant
+203	assert.failed	permission	tests/memory/own_nodes_shelf.c	40	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `e->next` owns points to	tests/memory/own_nodes_shelf.c:35:this is the loop invariant
+204	fold.failed	internal	tests/memory/own_nodes_shelf.c	40	3	internal check: Viper's own fold of the list `e` owns
+206	assert.failed	permission	tests/memory/own_nodes_shelf.c	40	3	this loop's invariant needs the list `e` owns, which the function does not hold when an iteration ends	tests/memory/own_nodes_shelf.c:35:this is the loop invariant
+207	assert.failed	permission	tests/memory/own_nodes_shelf.c	40	3	this loop's invariant needs the list `e` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/own_nodes_shelf.c:35:this is the loop invariant
+208	assert.failed	leak	tests/memory/own_nodes_shelf.c	40	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+209	assert.failed	leak	tests/memory/own_nodes_shelf.c	40	3	an iteration of this loop may end while it still holds a list of `struct entry` that the loop does not carry to the next iteration
+210	assert.failed	leak	tests/memory/own_nodes_shelf.c	40	3	an iteration of this loop may end while it still holds nodes of `struct shelf` that the loop does not carry to the next iteration
+214	assert.failed	leak	tests/memory/own_nodes_shelf.c	41	1	`entries_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+215	assert.failed	leak	tests/memory/own_nodes_shelf.c	41	1	`entries_dispose` may return while it still owns a list of `struct entry`, which its `ensures` does not hand back
+216	assert.failed	leak	tests/memory/own_nodes_shelf.c	41	1	`entries_dispose` may return while it still owns nodes of `struct shelf`, which its `ensures` does not hand back
+221	not.wellformed	internal	tests/memory/own_nodes_shelf.c	43	15	internal check: well-formedness of the contract of `shelf_push`
+222	not.wellformed	internal	tests/memory/own_nodes_shelf.c	43	15	internal check: well-formedness of the contract of `shelf_push`
+223	not.wellformed	internal	tests/memory/own_nodes_shelf.c	44	5	internal check: well-formedness of the contract of `shelf_push`
+224	not.wellformed	internal	tests/memory/own_nodes_shelf.c	43	15	internal check: well-formedness of the contract of `shelf_push`
+224	postcondition.violated	internal	tests/memory/own_nodes_shelf.c	43	15	internal check: Silicon's own check of the postcondition of `shelf_push`
+225	not.wellformed	internal	tests/memory/own_nodes_shelf.c	45	5	internal check: well-formedness of the contract of `shelf_push`
+225	postcondition.violated	internal	tests/memory/own_nodes_shelf.c	45	5	internal check: Silicon's own check of the postcondition of `shelf_push`
+236	call.precondition	internal	tests/memory/own_nodes_shelf.c	47	43	internal check: Silicon's own check of the precondition of `malloc`
+237	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	47	43	uses the pointer after the object it points to may have ended
+239	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	48	7	uses `s` after the object it points to may have ended
+241	call.precondition	internal	tests/memory/own_nodes_shelf.c	49	10	internal check: Silicon's own check of the precondition of `abort`
+244	unfold.failed	internal	tests/memory/own_nodes_shelf.c	51	3	internal check: Viper's own unfold of the nodes `s` owns
+246	assert.failed	null-dereference	tests/memory/own_nodes_shelf.c	51	11	dereferences `s`, which may be null
+247	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	51	13	uses `rest` after the object it points to may have ended
+249	assert.failed	permission	tests/memory/own_nodes_shelf.c	51	11	writes `s->next` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+251	assert.failed	permission	tests/memory/own_nodes_shelf.c	51	11	owning field `s->next` receives a pointer that is neither the start of a block the function holds nor nodes it holds
+256	unfold.failed	internal	tests/memory/own_nodes_shelf.c	52	3	internal check: Viper's own unfold of the nodes `s` owns
+258	assert.failed	null-dereference	tests/memory/own_nodes_shelf.c	52	14	dereferences `s`, which may be null
+259	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	52	16	uses `entries` after the object it points to may have ended
+261	assert.failed	permission	tests/memory/own_nodes_shelf.c	52	14	writes `s->entries` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+263	assert.failed	permission	tests/memory/own_nodes_shelf.c	52	14	owning field `s->entries` receives a pointer that is neither the start of a block the function holds nor a list it holds
+267	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	53	10	uses `s` after the object it points to may have ended
+269	assert.failed	permission	tests/memory/own_nodes_shelf.c	53	3	returns `s`, which may point outside the structures this function holds
+271	assert.failed	internal	tests/memory/own_nodes_shelf.c	53	3	returns without owning the whole allocation `r` points to, which its contract promises
+272	assert.failed	permission	tests/memory/own_nodes_shelf.c	53	3	returns without owning the whole allocation `r` points to, which its contract promises
+273	assert.failed	permission	tests/memory/own_nodes_shelf.c	53	3	returns without owning the whole allocation `r` points to, which its contract promises
+274	assert.failed	internal	tests/memory/own_nodes_shelf.c	53	3	the liveness cell of a block is at slot -2
+275	assert.failed	internal	tests/memory/own_nodes_shelf.c	53	3	the lengths of a block
+276	assert.failed	permission	tests/memory/own_nodes_shelf.c	53	3	returns without owning the whole allocation `r` points to, which its contract promises
+277	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	53	3	returns `r->next` without a value, but its contract promises the whole allocation with its contents
+278	assert.failed	internal	tests/memory/own_nodes_shelf.c	53	3	the range of the value under its flag
+279	assert.failed	permission	tests/memory/own_nodes_shelf.c	53	3	returns without owning the whole allocation `r` points to, which its contract promises
+280	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	53	3	returns `r->entries` without a value, but its contract promises the whole allocation with its contents
+281	assert.failed	internal	tests/memory/own_nodes_shelf.c	53	3	the range of the value under its flag
+283	fold.failed	internal	tests/memory/own_nodes_shelf.c	53	3	internal check: Viper's own fold of the empty nodes that ends the nodes `r` owns
+285	assert.failed	permission	tests/memory/own_nodes_shelf.c	53	3	`shelf_push` returns without holding the nodes `r->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+286	assert.failed	permission	tests/memory/own_nodes_shelf.c	53	3	`shelf_push` returns, but this function does not hold the whole liveness cell of the allocation the nodes `r->next` owns points to
+288	fold.failed	internal	tests/memory/own_nodes_shelf.c	53	3	internal check: Viper's own fold of the empty list that ends the nodes `r` owns
+290	assert.failed	permission	tests/memory/own_nodes_shelf.c	53	3	`shelf_push` returns without holding the list `r->entries` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+291	assert.failed	permission	tests/memory/own_nodes_shelf.c	53	3	`shelf_push` returns, but this function does not hold the whole liveness cell of the allocation the list `r->entries` owns points to
+292	fold.failed	internal	tests/memory/own_nodes_shelf.c	53	3	internal check: Viper's own fold of the nodes `r` owns
+294	assert.failed	permission	tests/memory/own_nodes_shelf.c	53	3	promises the nodes `r` owns on return, but this function does not hold it	tests/memory/own_nodes_shelf.c:45:this is the postcondition
+295	assert.failed	permission	tests/memory/own_nodes_shelf.c	53	3	promises the nodes `r` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_nodes_shelf.c:45:this is the postcondition
+296	assert.failed	internal	tests/memory/own_nodes_shelf.c	53	3	internal check: the pointer a function returns is well-formed
+297	assert.failed	postcondition	tests/memory/own_nodes_shelf.c	53	3	the postcondition of `shelf_push` may not hold	tests/memory/own_nodes_shelf.c:45:this is the postcondition
+299	assert.failed	missing-return	tests/memory/own_nodes_shelf.c	54	1	control may reach the end of `shelf_push` without returning a value
+301	assert.failed	leak	tests/memory/own_nodes_shelf.c	54	1	`shelf_push` may return while it still owns an allocation that its `ensures` does not hand back
+302	assert.failed	leak	tests/memory/own_nodes_shelf.c	54	1	`shelf_push` may return while it still owns a list of `struct entry`, which its `ensures` does not hand back
+303	assert.failed	leak	tests/memory/own_nodes_shelf.c	54	1	`shelf_push` may return while it still owns nodes of `struct shelf`, which its `ensures` does not hand back
+308	not.wellformed	internal	tests/memory/own_nodes_shelf.c	56	6	internal check: well-formedness of the contract of `shelves_dispose`
+309	not.wellformed	internal	tests/memory/own_nodes_shelf.c	57	5	internal check: well-formedness of the contract of `shelves_dispose`
+319	assert.failed	internal	tests/memory/own_nodes_shelf.c	59	32	this loop begins without owning the whole allocation `s` points to: the loop's invariant needs the nodes `s` owns, and cerastes folds one node back on demand
+320	assert.failed	permission	tests/memory/own_nodes_shelf.c	59	32	this loop begins without owning the whole allocation `s` points to: the loop's invariant needs the nodes `s` owns, and cerastes folds one node back on demand
+321	assert.failed	permission	tests/memory/own_nodes_shelf.c	59	32	this loop begins without owning the whole allocation `s` points to: the loop's invariant needs the nodes `s` owns, and cerastes folds one node back on demand
+322	assert.failed	internal	tests/memory/own_nodes_shelf.c	59	32	the liveness cell of a block is at slot -2
+323	assert.failed	internal	tests/memory/own_nodes_shelf.c	59	32	the lengths of a block
+324	assert.failed	permission	tests/memory/own_nodes_shelf.c	59	32	this loop begins without owning the whole allocation `s` points to: the loop's invariant needs the nodes `s` owns, and cerastes folds one node back on demand
+325	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	59	32	this loop's invariant needs the nodes `s` owns when the loop begins, while `s->next` has no value
+326	assert.failed	internal	tests/memory/own_nodes_shelf.c	59	32	the range of the value under its flag
+327	assert.failed	permission	tests/memory/own_nodes_shelf.c	59	32	this loop begins without owning the whole allocation `s` points to: the loop's invariant needs the nodes `s` owns, and cerastes folds one node back on demand
+328	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	59	32	this loop's invariant needs the nodes `s` owns when the loop begins, while `s->entries` has no value
+329	assert.failed	internal	tests/memory/own_nodes_shelf.c	59	32	the range of the value under its flag
+331	fold.failed	internal	tests/memory/own_nodes_shelf.c	59	32	internal check: Viper's own fold of the empty nodes that ends the nodes `s` owns
+333	assert.failed	permission	tests/memory/own_nodes_shelf.c	59	32	this loop begins without holding the nodes `s->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+334	assert.failed	permission	tests/memory/own_nodes_shelf.c	59	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the nodes `s->next` owns points to
+336	fold.failed	internal	tests/memory/own_nodes_shelf.c	59	32	internal check: Viper's own fold of the empty list that ends the nodes `s` owns
+338	assert.failed	permission	tests/memory/own_nodes_shelf.c	59	32	this loop begins without holding the list `s->entries` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+339	assert.failed	permission	tests/memory/own_nodes_shelf.c	59	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `s->entries` owns points to
+340	fold.failed	internal	tests/memory/own_nodes_shelf.c	59	32	internal check: Viper's own fold of the nodes `s` owns
+342	assert.failed	permission	tests/memory/own_nodes_shelf.c	59	32	this loop's invariant needs the nodes `s` owns, which the function does not hold when the loop begins
+343	assert.failed	permission	tests/memory/own_nodes_shelf.c	59	32	this loop's invariant needs the nodes `s` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+345	invariant.not.established	internal	tests/memory/own_nodes_shelf.c	60	3	internal check: the loop keeps `s` well-formed
+345	invariant.not.preserved	internal	tests/memory/own_nodes_shelf.c	60	3	internal check: the loop keeps `s` well-formed
+346	invariant.not.established	internal	tests/memory/own_nodes_shelf.c	59	32	internal check: the unit of `the nodes `s` owns` in this loop invariant
+346	invariant.not.preserved	internal	tests/memory/own_nodes_shelf.c	59	32	internal check: the unit of `the nodes `s` owns` in this loop invariant
+347	termination.failed	termination	tests/memory/own_nodes_shelf.c	60	3	the nodes `s` owns may not get fewer in this loop
+349	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	60	10	uses `s` after the object it points to may have ended
+354	unfold.failed	internal	tests/memory/own_nodes_shelf.c	61	24	internal check: Viper's own unfold of the nodes `s` owns
+356	assert.failed	null-dereference	tests/memory/own_nodes_shelf.c	61	27	dereferences `s`, which may be null
+357	assert.failed	permission	tests/memory/own_nodes_shelf.c	61	27	reads `s->next` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+358	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	61	27	`s->next` may be read here before it is given a value
+360	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	61	27	uses `s->next` after the object it points to may have ended
+363	unfold.failed	internal	tests/memory/own_nodes_shelf.c	62	27	internal check: Viper's own unfold of the nodes `s` owns
+365	assert.failed	null-dereference	tests/memory/own_nodes_shelf.c	62	30	dereferences `s`, which may be null
+366	assert.failed	permission	tests/memory/own_nodes_shelf.c	62	30	reads `s->entries` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+367	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	62	30	`s->entries` may be read here before it is given a value
+369	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	62	30	uses `s->entries` after the object it points to may have ended
+371	assert.failed	permission	tests/memory/own_nodes_shelf.c	63	20	passes `entries`, which may point outside the structures this function holds
+373	assert.failed	internal	tests/memory/own_nodes_shelf.c	63	20	calls `entries_dispose` without owning the whole allocation `entries` points to: `entries_dispose` needs the list `entries` owns, and cerastes folds one node back on demand
+374	assert.failed	permission	tests/memory/own_nodes_shelf.c	63	20	calls `entries_dispose` without owning the whole allocation `entries` points to: `entries_dispose` needs the list `entries` owns, and cerastes folds one node back on demand
+375	assert.failed	permission	tests/memory/own_nodes_shelf.c	63	20	calls `entries_dispose` without owning the whole allocation `entries` points to: `entries_dispose` needs the list `entries` owns, and cerastes folds one node back on demand
+376	assert.failed	internal	tests/memory/own_nodes_shelf.c	63	20	the liveness cell of a block is at slot -2
+377	assert.failed	internal	tests/memory/own_nodes_shelf.c	63	20	the lengths of a block
+378	assert.failed	permission	tests/memory/own_nodes_shelf.c	63	20	calls `entries_dispose` without owning the whole allocation `entries` points to: `entries_dispose` needs the list `entries` owns, and cerastes folds one node back on demand
+379	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	63	20	calls `entries_dispose`, which needs the list `entries` owns, while `entries->next` has no value
+380	assert.failed	internal	tests/memory/own_nodes_shelf.c	63	20	the range of the value under its flag
+381	assert.failed	permission	tests/memory/own_nodes_shelf.c	63	20	calls `entries_dispose` without owning the whole allocation `entries` points to: `entries_dispose` needs the list `entries` owns, and cerastes folds one node back on demand
+382	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	63	20	calls `entries_dispose`, which needs the list `entries` owns, while `entries->key` has no value
+383	assert.failed	internal	tests/memory/own_nodes_shelf.c	63	20	the range of the value under its flag
+385	fold.failed	internal	tests/memory/own_nodes_shelf.c	63	20	internal check: Viper's own fold of the empty list that ends the list `entries` owns
+387	assert.failed	permission	tests/memory/own_nodes_shelf.c	63	20	calls `entries_dispose` without holding the list `entries->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+388	assert.failed	permission	tests/memory/own_nodes_shelf.c	63	20	calls `entries_dispose`, but this function does not hold the whole liveness cell of the allocation the list `entries->next` owns points to
+389	fold.failed	internal	tests/memory/own_nodes_shelf.c	63	20	internal check: Viper's own fold of the list `entries` owns
+391	assert.failed	permission	tests/memory/own_nodes_shelf.c	63	20	calls `entries_dispose`, which needs the list `entries` owns, which this function does not hold
+392	assert.failed	permission	tests/memory/own_nodes_shelf.c	63	20	calls `entries_dispose`, which needs the list `entries` owns, but this function does not hold the whole liveness cell of its allocation
+393	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	63	21	uses `entries` after the object it points to may have ended
+394	call.precondition	internal	tests/memory/own_nodes_shelf.c	63	20	internal check: Silicon's own check of the precondition of `entries_dispose`
+396	unfold.failed	internal	tests/memory/own_nodes_shelf.c	64	5	internal check: Viper's own unfold of the nodes `s` owns
+398	assert.failed	permission	tests/memory/own_nodes_shelf.c	64	9	passes `s`, which may point outside the structures this function holds
+399	assert.failed	internal	tests/memory/own_nodes_shelf.c	64	9	frees `s`, which may not point to an allocation
+400	assert.failed	invalid-free	tests/memory/own_nodes_shelf.c	64	9	frees `s`, which may already be freed or may not be an allocation (a local, a global or a member)
+401	assert.failed	invalid-free	tests/memory/own_nodes_shelf.c	64	9	frees `s`, which may not be the start of an allocation
+402	assert.failed	internal	tests/memory/own_nodes_shelf.c	64	9	the liveness cell of a block is at slot -2
+403	assert.failed	invalid-free	tests/memory/own_nodes_shelf.c	64	9	frees `s` while a pointer to it may still be in use elsewhere
+404	assert.failed	internal	tests/memory/own_nodes_shelf.c	64	9	the lengths of a block
+405	assert.failed	invalid-free	tests/memory/own_nodes_shelf.c	64	9	frees `s` without owning all of it: `s->next` is not owned here
+406	assert.failed	internal	tests/memory/own_nodes_shelf.c	64	9	the range of the value under its flag
+407	assert.failed	invalid-free	tests/memory/own_nodes_shelf.c	64	9	frees `s` without owning all of it: `s->entries` is not owned here
+408	assert.failed	internal	tests/memory/own_nodes_shelf.c	64	9	the range of the value under its flag
+409	call.precondition	internal	tests/memory/own_nodes_shelf.c	64	9	internal check: Silicon's own check of the precondition of `free`
+410	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	65	9	uses `next` after the object it points to may have ended
+413	assert.failed	internal	tests/memory/own_nodes_shelf.c	66	3	an iteration of this loop ends without owning the whole allocation `s` points to: the loop's invariant needs the nodes `s` owns, and cerastes folds one node back on demand	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+414	assert.failed	permission	tests/memory/own_nodes_shelf.c	66	3	an iteration of this loop ends without owning the whole allocation `s` points to: the loop's invariant needs the nodes `s` owns, and cerastes folds one node back on demand	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+415	assert.failed	permission	tests/memory/own_nodes_shelf.c	66	3	an iteration of this loop ends without owning the whole allocation `s` points to: the loop's invariant needs the nodes `s` owns, and cerastes folds one node back on demand	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+416	assert.failed	internal	tests/memory/own_nodes_shelf.c	66	3	the liveness cell of a block is at slot -2	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+417	assert.failed	internal	tests/memory/own_nodes_shelf.c	66	3	the lengths of a block	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+418	assert.failed	permission	tests/memory/own_nodes_shelf.c	66	3	an iteration of this loop ends without owning the whole allocation `s` points to: the loop's invariant needs the nodes `s` owns, and cerastes folds one node back on demand	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+419	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	66	3	this loop's invariant needs the nodes `s` owns when an iteration ends, while `s->next` has no value	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+420	assert.failed	internal	tests/memory/own_nodes_shelf.c	66	3	the range of the value under its flag	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+421	assert.failed	permission	tests/memory/own_nodes_shelf.c	66	3	an iteration of this loop ends without owning the whole allocation `s` points to: the loop's invariant needs the nodes `s` owns, and cerastes folds one node back on demand	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+422	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	66	3	this loop's invariant needs the nodes `s` owns when an iteration ends, while `s->entries` has no value	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+423	assert.failed	internal	tests/memory/own_nodes_shelf.c	66	3	the range of the value under its flag	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+425	fold.failed	internal	tests/memory/own_nodes_shelf.c	66	3	internal check: Viper's own fold of the empty nodes that ends the nodes `s` owns
+427	assert.failed	permission	tests/memory/own_nodes_shelf.c	66	3	an iteration of this loop ends without holding the nodes `s->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+428	assert.failed	permission	tests/memory/own_nodes_shelf.c	66	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the nodes `s->next` owns points to	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+430	fold.failed	internal	tests/memory/own_nodes_shelf.c	66	3	internal check: Viper's own fold of the empty list that ends the nodes `s` owns
+432	assert.failed	permission	tests/memory/own_nodes_shelf.c	66	3	an iteration of this loop ends without holding the list `s->entries` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+433	assert.failed	permission	tests/memory/own_nodes_shelf.c	66	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `s->entries` owns points to	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+434	fold.failed	internal	tests/memory/own_nodes_shelf.c	66	3	internal check: Viper's own fold of the nodes `s` owns
+436	assert.failed	permission	tests/memory/own_nodes_shelf.c	66	3	this loop's invariant needs the nodes `s` owns, which the function does not hold when an iteration ends	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+437	assert.failed	permission	tests/memory/own_nodes_shelf.c	66	3	this loop's invariant needs the nodes `s` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/own_nodes_shelf.c:59:this is the loop invariant
+438	assert.failed	leak	tests/memory/own_nodes_shelf.c	66	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+439	assert.failed	leak	tests/memory/own_nodes_shelf.c	66	3	an iteration of this loop may end while it still holds a list of `struct entry` that the loop does not carry to the next iteration
+440	assert.failed	leak	tests/memory/own_nodes_shelf.c	66	3	an iteration of this loop may end while it still holds nodes of `struct shelf` that the loop does not carry to the next iteration
+444	assert.failed	leak	tests/memory/own_nodes_shelf.c	67	1	`shelves_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+445	assert.failed	leak	tests/memory/own_nodes_shelf.c	67	1	`shelves_dispose` may return while it still owns a list of `struct entry`, which its `ensures` does not hand back
+446	assert.failed	leak	tests/memory/own_nodes_shelf.c	67	1	`shelves_dispose` may return while it still owns nodes of `struct shelf`, which its `ensures` does not hand back
+451	not.wellformed	internal	tests/memory/own_nodes_shelf.c	69	5	internal check: well-formedness of the contract of `main`
+451	postcondition.violated	internal	tests/memory/own_nodes_shelf.c	69	5	internal check: Silicon's own check of the postcondition of `main`
+462	assert.failed	permission	tests/memory/own_nodes_shelf.c	71	31	passes a pointer, which may point outside the structures this function holds
+464	assert.failed	internal	tests/memory/own_nodes_shelf.c	71	31	calls `entry_push` without owning the whole allocation `NULL` points to: `entry_push` needs the list `NULL` owns, and cerastes folds one node back on demand
+465	assert.failed	permission	tests/memory/own_nodes_shelf.c	71	31	calls `entry_push` without owning the whole allocation `NULL` points to: `entry_push` needs the list `NULL` owns, and cerastes folds one node back on demand
+466	assert.failed	permission	tests/memory/own_nodes_shelf.c	71	31	calls `entry_push` without owning the whole allocation `NULL` points to: `entry_push` needs the list `NULL` owns, and cerastes folds one node back on demand
+467	assert.failed	internal	tests/memory/own_nodes_shelf.c	71	31	the liveness cell of a block is at slot -2
+468	assert.failed	internal	tests/memory/own_nodes_shelf.c	71	31	the lengths of a block
+469	assert.failed	permission	tests/memory/own_nodes_shelf.c	71	31	calls `entry_push` without owning the whole allocation `NULL` points to: `entry_push` needs the list `NULL` owns, and cerastes folds one node back on demand
+470	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	71	31	calls `entry_push`, which needs the list `NULL` owns, while `NULL->next` has no value
+471	assert.failed	internal	tests/memory/own_nodes_shelf.c	71	31	the range of the value under its flag
+472	assert.failed	permission	tests/memory/own_nodes_shelf.c	71	31	calls `entry_push` without owning the whole allocation `NULL` points to: `entry_push` needs the list `NULL` owns, and cerastes folds one node back on demand
+473	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	71	31	calls `entry_push`, which needs the list `NULL` owns, while `NULL->key` has no value
+474	assert.failed	internal	tests/memory/own_nodes_shelf.c	71	31	the range of the value under its flag
+476	fold.failed	internal	tests/memory/own_nodes_shelf.c	71	31	internal check: Viper's own fold of the empty list that ends the list `NULL` owns
+478	assert.failed	permission	tests/memory/own_nodes_shelf.c	71	31	calls `entry_push` without holding the list `NULL->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+479	assert.failed	permission	tests/memory/own_nodes_shelf.c	71	31	calls `entry_push`, but this function does not hold the whole liveness cell of the allocation the list `NULL->next` owns points to
+480	fold.failed	internal	tests/memory/own_nodes_shelf.c	71	31	internal check: Viper's own fold of the list `NULL` owns
+482	assert.failed	permission	tests/memory/own_nodes_shelf.c	71	31	calls `entry_push`, which needs the list `NULL` owns, which this function does not hold
+483	assert.failed	permission	tests/memory/own_nodes_shelf.c	71	31	calls `entry_push`, which needs the list `NULL` owns, but this function does not hold the whole liveness cell of its allocation
+484	call.precondition	internal	tests/memory/own_nodes_shelf.c	71	31	internal check: Silicon's own check of the precondition of `entry_push`
+486	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	71	31	uses the pointer after the object it points to may have ended
+488	assert.failed	permission	tests/memory/own_nodes_shelf.c	72	17	passes `e`, which may point outside the structures this function holds
+490	assert.failed	internal	tests/memory/own_nodes_shelf.c	72	17	calls `entry_push` without owning the whole allocation `e` points to: `entry_push` needs the list `e` owns, and cerastes folds one node back on demand
+491	assert.failed	permission	tests/memory/own_nodes_shelf.c	72	17	calls `entry_push` without owning the whole allocation `e` points to: `entry_push` needs the list `e` owns, and cerastes folds one node back on demand
+492	assert.failed	permission	tests/memory/own_nodes_shelf.c	72	17	calls `entry_push` without owning the whole allocation `e` points to: `entry_push` needs the list `e` owns, and cerastes folds one node back on demand
+493	assert.failed	internal	tests/memory/own_nodes_shelf.c	72	17	the liveness cell of a block is at slot -2
+494	assert.failed	internal	tests/memory/own_nodes_shelf.c	72	17	the lengths of a block
+495	assert.failed	permission	tests/memory/own_nodes_shelf.c	72	17	calls `entry_push` without owning the whole allocation `e` points to: `entry_push` needs the list `e` owns, and cerastes folds one node back on demand
+496	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	72	17	calls `entry_push`, which needs the list `e` owns, while `e->next` has no value
+497	assert.failed	internal	tests/memory/own_nodes_shelf.c	72	17	the range of the value under its flag
+498	assert.failed	permission	tests/memory/own_nodes_shelf.c	72	17	calls `entry_push` without owning the whole allocation `e` points to: `entry_push` needs the list `e` owns, and cerastes folds one node back on demand
+499	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	72	17	calls `entry_push`, which needs the list `e` owns, while `e->key` has no value
+500	assert.failed	internal	tests/memory/own_nodes_shelf.c	72	17	the range of the value under its flag
+502	fold.failed	internal	tests/memory/own_nodes_shelf.c	72	17	internal check: Viper's own fold of the empty list that ends the list `e` owns
+504	assert.failed	permission	tests/memory/own_nodes_shelf.c	72	17	calls `entry_push` without holding the list `e->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+505	assert.failed	permission	tests/memory/own_nodes_shelf.c	72	17	calls `entry_push`, but this function does not hold the whole liveness cell of the allocation the list `e->next` owns points to
+506	fold.failed	internal	tests/memory/own_nodes_shelf.c	72	17	internal check: Viper's own fold of the list `e` owns
+508	assert.failed	permission	tests/memory/own_nodes_shelf.c	72	17	calls `entry_push`, which needs the list `e` owns, which this function does not hold
+509	assert.failed	permission	tests/memory/own_nodes_shelf.c	72	17	calls `entry_push`, which needs the list `e` owns, but this function does not hold the whole liveness cell of its allocation
+510	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	72	18	uses `e` after the object it points to may have ended
+511	call.precondition	internal	tests/memory/own_nodes_shelf.c	72	17	internal check: Silicon's own check of the precondition of `entry_push`
+513	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	72	17	uses the pointer after the object it points to may have ended
+515	assert.failed	permission	tests/memory/own_nodes_shelf.c	73	31	passes a pointer, which may point outside the structures this function holds
+517	assert.failed	internal	tests/memory/own_nodes_shelf.c	73	31	calls `entry_push` without owning the whole allocation `NULL` points to: `entry_push` needs the list `NULL` owns, and cerastes folds one node back on demand
+518	assert.failed	permission	tests/memory/own_nodes_shelf.c	73	31	calls `entry_push` without owning the whole allocation `NULL` points to: `entry_push` needs the list `NULL` owns, and cerastes folds one node back on demand
+519	assert.failed	permission	tests/memory/own_nodes_shelf.c	73	31	calls `entry_push` without owning the whole allocation `NULL` points to: `entry_push` needs the list `NULL` owns, and cerastes folds one node back on demand
+520	assert.failed	internal	tests/memory/own_nodes_shelf.c	73	31	the liveness cell of a block is at slot -2
+521	assert.failed	internal	tests/memory/own_nodes_shelf.c	73	31	the lengths of a block
+522	assert.failed	permission	tests/memory/own_nodes_shelf.c	73	31	calls `entry_push` without owning the whole allocation `NULL` points to: `entry_push` needs the list `NULL` owns, and cerastes folds one node back on demand
+523	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	73	31	calls `entry_push`, which needs the list `NULL` owns, while `NULL->next` has no value
+524	assert.failed	internal	tests/memory/own_nodes_shelf.c	73	31	the range of the value under its flag
+525	assert.failed	permission	tests/memory/own_nodes_shelf.c	73	31	calls `entry_push` without owning the whole allocation `NULL` points to: `entry_push` needs the list `NULL` owns, and cerastes folds one node back on demand
+526	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	73	31	calls `entry_push`, which needs the list `NULL` owns, while `NULL->key` has no value
+527	assert.failed	internal	tests/memory/own_nodes_shelf.c	73	31	the range of the value under its flag
+529	fold.failed	internal	tests/memory/own_nodes_shelf.c	73	31	internal check: Viper's own fold of the empty list that ends the list `NULL` owns
+531	assert.failed	permission	tests/memory/own_nodes_shelf.c	73	31	calls `entry_push` without holding the list `NULL->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+532	assert.failed	permission	tests/memory/own_nodes_shelf.c	73	31	calls `entry_push`, but this function does not hold the whole liveness cell of the allocation the list `NULL->next` owns points to
+533	fold.failed	internal	tests/memory/own_nodes_shelf.c	73	31	internal check: Viper's own fold of the list `NULL` owns
+535	assert.failed	permission	tests/memory/own_nodes_shelf.c	73	31	calls `entry_push`, which needs the list `NULL` owns, which this function does not hold
+536	assert.failed	permission	tests/memory/own_nodes_shelf.c	73	31	calls `entry_push`, which needs the list `NULL` owns, but this function does not hold the whole liveness cell of its allocation
+537	call.precondition	internal	tests/memory/own_nodes_shelf.c	73	31	internal check: Silicon's own check of the precondition of `entry_push`
+539	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	73	31	uses the pointer after the object it points to may have ended
+541	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	passes a pointer, which may point outside the structures this function holds
+542	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	passes `e`, which may point outside the structures this function holds
+544	assert.failed	internal	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push` without owning the whole allocation `NULL` points to: `shelf_push` needs the nodes `NULL` owns, and cerastes folds one node back on demand
+545	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push` without owning the whole allocation `NULL` points to: `shelf_push` needs the nodes `NULL` owns, and cerastes folds one node back on demand
+546	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push` without owning the whole allocation `NULL` points to: `shelf_push` needs the nodes `NULL` owns, and cerastes folds one node back on demand
+547	assert.failed	internal	tests/memory/own_nodes_shelf.c	74	31	the liveness cell of a block is at slot -2
+548	assert.failed	internal	tests/memory/own_nodes_shelf.c	74	31	the lengths of a block
+549	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push` without owning the whole allocation `NULL` points to: `shelf_push` needs the nodes `NULL` owns, and cerastes folds one node back on demand
+550	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push`, which needs the nodes `NULL` owns, while `NULL->next` has no value
+551	assert.failed	internal	tests/memory/own_nodes_shelf.c	74	31	the range of the value under its flag
+552	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push` without owning the whole allocation `NULL` points to: `shelf_push` needs the nodes `NULL` owns, and cerastes folds one node back on demand
+553	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push`, which needs the nodes `NULL` owns, while `NULL->entries` has no value
+554	assert.failed	internal	tests/memory/own_nodes_shelf.c	74	31	the range of the value under its flag
+556	fold.failed	internal	tests/memory/own_nodes_shelf.c	74	31	internal check: Viper's own fold of the empty nodes that ends the nodes `NULL` owns
+558	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push` without holding the nodes `NULL->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+559	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push`, but this function does not hold the whole liveness cell of the allocation the nodes `NULL->next` owns points to
+561	fold.failed	internal	tests/memory/own_nodes_shelf.c	74	31	internal check: Viper's own fold of the empty list that ends the nodes `NULL` owns
+563	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push` without holding the list `NULL->entries` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+564	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push`, but this function does not hold the whole liveness cell of the allocation the list `NULL->entries` owns points to
+565	fold.failed	internal	tests/memory/own_nodes_shelf.c	74	31	internal check: Viper's own fold of the nodes `NULL` owns
+568	assert.failed	internal	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push` without owning the whole allocation `e` points to: `shelf_push` needs the list `e` owns, and cerastes folds one node back on demand
+569	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push` without owning the whole allocation `e` points to: `shelf_push` needs the list `e` owns, and cerastes folds one node back on demand
+570	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push` without owning the whole allocation `e` points to: `shelf_push` needs the list `e` owns, and cerastes folds one node back on demand
+571	assert.failed	internal	tests/memory/own_nodes_shelf.c	74	31	the liveness cell of a block is at slot -2
+572	assert.failed	internal	tests/memory/own_nodes_shelf.c	74	31	the lengths of a block
+573	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push` without owning the whole allocation `e` points to: `shelf_push` needs the list `e` owns, and cerastes folds one node back on demand
+574	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push`, which needs the list `e` owns, while `e->next` has no value
+575	assert.failed	internal	tests/memory/own_nodes_shelf.c	74	31	the range of the value under its flag
+576	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push` without owning the whole allocation `e` points to: `shelf_push` needs the list `e` owns, and cerastes folds one node back on demand
+577	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push`, which needs the list `e` owns, while `e->key` has no value
+578	assert.failed	internal	tests/memory/own_nodes_shelf.c	74	31	the range of the value under its flag
+580	fold.failed	internal	tests/memory/own_nodes_shelf.c	74	31	internal check: Viper's own fold of the empty list that ends the list `e` owns
+582	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push` without holding the list `e->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+583	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push`, but this function does not hold the whole liveness cell of the allocation the list `e->next` owns points to
+584	fold.failed	internal	tests/memory/own_nodes_shelf.c	74	31	internal check: Viper's own fold of the list `e` owns
+586	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push`, which needs the nodes `NULL` owns, which this function does not hold
+587	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push`, which needs the nodes `NULL` owns, but this function does not hold the whole liveness cell of its allocation
+588	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push`, which needs the list `e` owns, which this function does not hold
+589	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	calls `shelf_push`, which needs the list `e` owns, but this function does not hold the whole liveness cell of its allocation
+590	assert.failed	permission	tests/memory/own_nodes_shelf.c	74	31	passes the same pointer for the nodes `NULL` owns and the list `e` owns to `shelf_push`, which needs both, but they may be the same object
+591	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	74	38	uses `e` after the object it points to may have ended
+592	call.precondition	internal	tests/memory/own_nodes_shelf.c	74	31	internal check: Silicon's own check of the precondition of `shelf_push`
+594	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	74	31	uses the pointer after the object it points to may have ended
+596	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	passes `s`, which may point outside the structures this function holds
+597	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	passes `d`, which may point outside the structures this function holds
+599	assert.failed	internal	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push` without owning the whole allocation `s` points to: `shelf_push` needs the nodes `s` owns, and cerastes folds one node back on demand
+600	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push` without owning the whole allocation `s` points to: `shelf_push` needs the nodes `s` owns, and cerastes folds one node back on demand
+601	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push` without owning the whole allocation `s` points to: `shelf_push` needs the nodes `s` owns, and cerastes folds one node back on demand
+602	assert.failed	internal	tests/memory/own_nodes_shelf.c	75	17	the liveness cell of a block is at slot -2
+603	assert.failed	internal	tests/memory/own_nodes_shelf.c	75	17	the lengths of a block
+604	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push` without owning the whole allocation `s` points to: `shelf_push` needs the nodes `s` owns, and cerastes folds one node back on demand
+605	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push`, which needs the nodes `s` owns, while `s->next` has no value
+606	assert.failed	internal	tests/memory/own_nodes_shelf.c	75	17	the range of the value under its flag
+607	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push` without owning the whole allocation `s` points to: `shelf_push` needs the nodes `s` owns, and cerastes folds one node back on demand
+608	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push`, which needs the nodes `s` owns, while `s->entries` has no value
+609	assert.failed	internal	tests/memory/own_nodes_shelf.c	75	17	the range of the value under its flag
+611	fold.failed	internal	tests/memory/own_nodes_shelf.c	75	17	internal check: Viper's own fold of the empty nodes that ends the nodes `s` owns
+613	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push` without holding the nodes `s->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+614	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push`, but this function does not hold the whole liveness cell of the allocation the nodes `s->next` owns points to
+616	fold.failed	internal	tests/memory/own_nodes_shelf.c	75	17	internal check: Viper's own fold of the empty list that ends the nodes `s` owns
+618	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push` without holding the list `s->entries` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+619	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push`, but this function does not hold the whole liveness cell of the allocation the list `s->entries` owns points to
+620	fold.failed	internal	tests/memory/own_nodes_shelf.c	75	17	internal check: Viper's own fold of the nodes `s` owns
+623	assert.failed	internal	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push` without owning the whole allocation `d` points to: `shelf_push` needs the list `d` owns, and cerastes folds one node back on demand
+624	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push` without owning the whole allocation `d` points to: `shelf_push` needs the list `d` owns, and cerastes folds one node back on demand
+625	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push` without owning the whole allocation `d` points to: `shelf_push` needs the list `d` owns, and cerastes folds one node back on demand
+626	assert.failed	internal	tests/memory/own_nodes_shelf.c	75	17	the liveness cell of a block is at slot -2
+627	assert.failed	internal	tests/memory/own_nodes_shelf.c	75	17	the lengths of a block
+628	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push` without owning the whole allocation `d` points to: `shelf_push` needs the list `d` owns, and cerastes folds one node back on demand
+629	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push`, which needs the list `d` owns, while `d->next` has no value
+630	assert.failed	internal	tests/memory/own_nodes_shelf.c	75	17	the range of the value under its flag
+631	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push` without owning the whole allocation `d` points to: `shelf_push` needs the list `d` owns, and cerastes folds one node back on demand
+632	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push`, which needs the list `d` owns, while `d->key` has no value
+633	assert.failed	internal	tests/memory/own_nodes_shelf.c	75	17	the range of the value under its flag
+635	fold.failed	internal	tests/memory/own_nodes_shelf.c	75	17	internal check: Viper's own fold of the empty list that ends the list `d` owns
+637	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push` without holding the list `d->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+638	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push`, but this function does not hold the whole liveness cell of the allocation the list `d->next` owns points to
+639	fold.failed	internal	tests/memory/own_nodes_shelf.c	75	17	internal check: Viper's own fold of the list `d` owns
+641	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push`, which needs the nodes `s` owns, which this function does not hold
+642	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push`, which needs the nodes `s` owns, but this function does not hold the whole liveness cell of its allocation
+643	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push`, which needs the list `d` owns, which this function does not hold
+644	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	calls `shelf_push`, which needs the list `d` owns, but this function does not hold the whole liveness cell of its allocation
+645	assert.failed	permission	tests/memory/own_nodes_shelf.c	75	17	passes the same pointer for the nodes `s` owns and the list `d` owns to `shelf_push`, which needs both, but they may be the same object
+646	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	75	18	uses `s` after the object it points to may have ended
+647	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	75	21	uses `d` after the object it points to may have ended
+648	call.precondition	internal	tests/memory/own_nodes_shelf.c	75	17	internal check: Silicon's own check of the precondition of `shelf_push`
+650	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	75	17	uses the pointer after the object it points to may have ended
+652	assert.failed	permission	tests/memory/own_nodes_shelf.c	76	18	passes `s`, which may point outside the structures this function holds
+654	assert.failed	internal	tests/memory/own_nodes_shelf.c	76	18	calls `shelves_dispose` without owning the whole allocation `s` points to: `shelves_dispose` needs the nodes `s` owns, and cerastes folds one node back on demand
+655	assert.failed	permission	tests/memory/own_nodes_shelf.c	76	18	calls `shelves_dispose` without owning the whole allocation `s` points to: `shelves_dispose` needs the nodes `s` owns, and cerastes folds one node back on demand
+656	assert.failed	permission	tests/memory/own_nodes_shelf.c	76	18	calls `shelves_dispose` without owning the whole allocation `s` points to: `shelves_dispose` needs the nodes `s` owns, and cerastes folds one node back on demand
+657	assert.failed	internal	tests/memory/own_nodes_shelf.c	76	18	the liveness cell of a block is at slot -2
+658	assert.failed	internal	tests/memory/own_nodes_shelf.c	76	18	the lengths of a block
+659	assert.failed	permission	tests/memory/own_nodes_shelf.c	76	18	calls `shelves_dispose` without owning the whole allocation `s` points to: `shelves_dispose` needs the nodes `s` owns, and cerastes folds one node back on demand
+660	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	76	18	calls `shelves_dispose`, which needs the nodes `s` owns, while `s->next` has no value
+661	assert.failed	internal	tests/memory/own_nodes_shelf.c	76	18	the range of the value under its flag
+662	assert.failed	permission	tests/memory/own_nodes_shelf.c	76	18	calls `shelves_dispose` without owning the whole allocation `s` points to: `shelves_dispose` needs the nodes `s` owns, and cerastes folds one node back on demand
+663	assert.failed	uninitialized	tests/memory/own_nodes_shelf.c	76	18	calls `shelves_dispose`, which needs the nodes `s` owns, while `s->entries` has no value
+664	assert.failed	internal	tests/memory/own_nodes_shelf.c	76	18	the range of the value under its flag
+666	fold.failed	internal	tests/memory/own_nodes_shelf.c	76	18	internal check: Viper's own fold of the empty nodes that ends the nodes `s` owns
+668	assert.failed	permission	tests/memory/own_nodes_shelf.c	76	18	calls `shelves_dispose` without holding the nodes `s->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+669	assert.failed	permission	tests/memory/own_nodes_shelf.c	76	18	calls `shelves_dispose`, but this function does not hold the whole liveness cell of the allocation the nodes `s->next` owns points to
+671	fold.failed	internal	tests/memory/own_nodes_shelf.c	76	18	internal check: Viper's own fold of the empty list that ends the nodes `s` owns
+673	assert.failed	permission	tests/memory/own_nodes_shelf.c	76	18	calls `shelves_dispose` without holding the list `s->entries` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+674	assert.failed	permission	tests/memory/own_nodes_shelf.c	76	18	calls `shelves_dispose`, but this function does not hold the whole liveness cell of the allocation the list `s->entries` owns points to
+675	fold.failed	internal	tests/memory/own_nodes_shelf.c	76	18	internal check: Viper's own fold of the nodes `s` owns
+677	assert.failed	permission	tests/memory/own_nodes_shelf.c	76	18	calls `shelves_dispose`, which needs the nodes `s` owns, which this function does not hold
+678	assert.failed	permission	tests/memory/own_nodes_shelf.c	76	18	calls `shelves_dispose`, which needs the nodes `s` owns, but this function does not hold the whole liveness cell of its allocation
+679	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	76	19	uses `s` after the object it points to may have ended
+680	call.precondition	internal	tests/memory/own_nodes_shelf.c	76	18	internal check: Silicon's own check of the precondition of `shelves_dispose`
+683	assert.failed	missing-return	tests/memory/own_nodes_shelf.c	78	1	control may reach the end of `main` without returning a value
+685	assert.failed	leak	tests/memory/own_nodes_shelf.c	78	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+686	assert.failed	leak	tests/memory/own_nodes_shelf.c	78	1	`main` may return while it still owns a list of `struct entry`, which its `ensures` does not hand back
+687	assert.failed	leak	tests/memory/own_nodes_shelf.c	78	1	`main` may return while it still owns nodes of `struct shelf`, which its `ensures` does not hand back
+693	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+693	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+694	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+694	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+700	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+700	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+706	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+707	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+713	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+713	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+714	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+714	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+720	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+721	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+726	not.wellformed	internal	tests/memory/own_nodes_shelf.c	19	15	internal check: well-formedness of the contract of `entry_push (well-formedness)`
+727	not.wellformed	internal	tests/memory/own_nodes_shelf.c	19	15	internal check: well-formedness of the contract of `entry_push (well-formedness)`
+728	not.wellformed	internal	tests/memory/own_nodes_shelf.c	19	15	internal check: well-formedness of the contract of `entry_push (well-formedness)`
+736	not.wellformed	internal	tests/memory/own_nodes_shelf.c	32	6	internal check: well-formedness of the contract of `entries_dispose (well-formedness)`
+744	not.wellformed	internal	tests/memory/own_nodes_shelf.c	43	15	internal check: well-formedness of the contract of `shelf_push (well-formedness)`
+745	not.wellformed	internal	tests/memory/own_nodes_shelf.c	43	15	internal check: well-formedness of the contract of `shelf_push (well-formedness)`
+746	not.wellformed	internal	tests/memory/own_nodes_shelf.c	43	15	internal check: well-formedness of the contract of `shelf_push (well-formedness)`
+754	not.wellformed	internal	tests/memory/own_nodes_shelf.c	56	6	internal check: well-formedness of the contract of `shelves_dispose (well-formedness)`
+762	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+777	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+785	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+793	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

@@ -1,0 +1,441 @@
+45	not.wellformed	internal	tests/memory/own_nodes_folders.c	22	16	internal check: well-formedness of the contract of `folder_new`
+46	not.wellformed	internal	tests/memory/own_nodes_folders.c	22	16	internal check: well-formedness of the contract of `folder_new`
+46	postcondition.violated	internal	tests/memory/own_nodes_folders.c	22	16	internal check: Silicon's own check of the postcondition of `folder_new`
+47	not.wellformed	internal	tests/memory/own_nodes_folders.c	23	5	internal check: well-formedness of the contract of `folder_new`
+47	postcondition.violated	internal	tests/memory/own_nodes_folders.c	23	5	internal check: Silicon's own check of the postcondition of `folder_new`
+56	call.precondition	internal	tests/memory/own_nodes_folders.c	25	45	internal check: Silicon's own check of the precondition of `malloc`
+57	assert.failed	lifetime	tests/memory/own_nodes_folders.c	25	45	uses the pointer after the object it points to may have ended
+59	assert.failed	lifetime	tests/memory/own_nodes_folders.c	26	7	uses `f` after the object it points to may have ended
+61	call.precondition	internal	tests/memory/own_nodes_folders.c	27	10	internal check: Silicon's own check of the precondition of `abort`
+64	unfold.failed	internal	tests/memory/own_nodes_folders.c	29	3	internal check: Viper's own unfold of the nodes `f` owns
+66	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	29	12	dereferences `f`, which may be null
+68	assert.failed	permission	tests/memory/own_nodes_folders.c	29	12	writes `f->items` without owning it: the object it points to may have ended, or `f` may be one past the end of its object
+72	unfold.failed	internal	tests/memory/own_nodes_folders.c	30	3	internal check: Viper's own unfold of the nodes `f` owns
+74	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	30	9	dereferences `f`, which may be null
+76	assert.failed	permission	tests/memory/own_nodes_folders.c	30	9	writes `f->id` without owning it: the object it points to may have ended, or `f` may be one past the end of its object
+79	assert.failed	lifetime	tests/memory/own_nodes_folders.c	31	10	uses `f` after the object it points to may have ended
+81	assert.failed	permission	tests/memory/own_nodes_folders.c	31	3	returns `f`, which may point outside the structures this function holds
+83	assert.failed	internal	tests/memory/own_nodes_folders.c	31	3	returns without owning the whole allocation `r` points to, which its contract promises
+84	assert.failed	permission	tests/memory/own_nodes_folders.c	31	3	returns without owning the whole allocation `r` points to, which its contract promises
+85	assert.failed	permission	tests/memory/own_nodes_folders.c	31	3	returns without owning the whole allocation `r` points to, which its contract promises
+86	assert.failed	internal	tests/memory/own_nodes_folders.c	31	3	the liveness cell of a block is at slot -2
+87	assert.failed	internal	tests/memory/own_nodes_folders.c	31	3	the lengths of a block
+88	assert.failed	permission	tests/memory/own_nodes_folders.c	31	3	returns without owning the whole allocation `r` points to, which its contract promises
+89	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	31	3	returns `r->items` without a value, but its contract promises the whole allocation with its contents
+90	assert.failed	internal	tests/memory/own_nodes_folders.c	31	3	the range of the value under its flag
+91	assert.failed	permission	tests/memory/own_nodes_folders.c	31	3	returns without owning the whole allocation `r` points to, which its contract promises
+92	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	31	3	returns `r->id` without a value, but its contract promises the whole allocation with its contents
+93	assert.failed	internal	tests/memory/own_nodes_folders.c	31	3	the range of the value under its flag
+95	fold.failed	internal	tests/memory/own_nodes_folders.c	31	3	internal check: Viper's own fold of the empty nodes that ends the nodes `r` owns
+97	assert.failed	permission	tests/memory/own_nodes_folders.c	31	3	`folder_new` returns without holding the nodes `r->items` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+98	assert.failed	permission	tests/memory/own_nodes_folders.c	31	3	`folder_new` returns, but this function does not hold the whole liveness cell of the allocation the nodes `r->items` owns points to
+99	fold.failed	internal	tests/memory/own_nodes_folders.c	31	3	internal check: Viper's own fold of the nodes `r` owns
+101	assert.failed	permission	tests/memory/own_nodes_folders.c	31	3	promises the nodes `r` owns on return, but this function does not hold it	tests/memory/own_nodes_folders.c:23:this is the postcondition
+102	assert.failed	permission	tests/memory/own_nodes_folders.c	31	3	promises the nodes `r` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_nodes_folders.c:23:this is the postcondition
+103	assert.failed	internal	tests/memory/own_nodes_folders.c	31	3	internal check: the pointer a function returns is well-formed
+104	assert.failed	postcondition	tests/memory/own_nodes_folders.c	31	3	the postcondition of `folder_new` may not hold	tests/memory/own_nodes_folders.c:23:this is the postcondition
+106	assert.failed	missing-return	tests/memory/own_nodes_folders.c	32	1	control may reach the end of `folder_new` without returning a value
+108	assert.failed	leak	tests/memory/own_nodes_folders.c	32	1	`folder_new` may return while it still owns an allocation that its `ensures` does not hand back
+109	assert.failed	leak	tests/memory/own_nodes_folders.c	32	1	`folder_new` may return while it still owns nodes of `struct folder`, which its `ensures` does not hand back
+110	assert.failed	leak	tests/memory/own_nodes_folders.c	32	1	`folder_new` may return while it still owns nodes of `struct item`, which its `ensures` does not hand back
+115	not.wellformed	internal	tests/memory/own_nodes_folders.c	34	6	internal check: well-formedness of the contract of `folder_add`
+116	not.wellformed	internal	tests/memory/own_nodes_folders.c	34	6	internal check: well-formedness of the contract of `folder_add`
+117	not.wellformed	internal	tests/memory/own_nodes_folders.c	35	5	internal check: well-formedness of the contract of `folder_add`
+118	not.wellformed	internal	tests/memory/own_nodes_folders.c	36	5	internal check: well-formedness of the contract of `folder_add`
+118	postcondition.violated	internal	tests/memory/own_nodes_folders.c	36	5	internal check: Silicon's own check of the postcondition of `folder_add`
+133	call.precondition	internal	tests/memory/own_nodes_folders.c	38	41	internal check: Silicon's own check of the precondition of `malloc`
+134	assert.failed	lifetime	tests/memory/own_nodes_folders.c	38	41	uses the pointer after the object it points to may have ended
+136	assert.failed	lifetime	tests/memory/own_nodes_folders.c	39	7	uses `i` after the object it points to may have ended
+138	call.precondition	internal	tests/memory/own_nodes_folders.c	40	10	internal check: Silicon's own check of the precondition of `abort`
+141	unfold.failed	internal	tests/memory/own_nodes_folders.c	42	3	internal check: Viper's own unfold of the nodes `i` owns
+144	unfold.failed	internal	tests/memory/own_nodes_folders.c	42	3	internal check: Viper's own unfold of the nodes `f` owns
+146	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	42	11	dereferences `i`, which may be null
+147	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	42	14	dereferences `f`, which may be null
+148	assert.failed	permission	tests/memory/own_nodes_folders.c	42	14	reads `f->items` without owning it: the object it points to may have ended, or `f` may be one past the end of its object
+149	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	42	14	`f->items` may be read here before it is given a value
+151	assert.failed	lifetime	tests/memory/own_nodes_folders.c	42	14	uses `f->items` after the object it points to may have ended
+153	assert.failed	permission	tests/memory/own_nodes_folders.c	42	11	writes `i->next` without owning it: the object it points to may have ended, or `i` may be one past the end of its object
+155	assert.failed	permission	tests/memory/own_nodes_folders.c	42	11	owning field `i->next` receives a pointer that is neither the start of a block the function holds nor nodes it holds
+160	unfold.failed	internal	tests/memory/own_nodes_folders.c	43	3	internal check: Viper's own unfold of the nodes `i` owns
+162	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	43	10	dereferences `i`, which may be null
+164	assert.failed	permission	tests/memory/own_nodes_folders.c	43	10	writes `i->sub` without owning it: the object it points to may have ended, or `i` may be one past the end of its object
+168	unfold.failed	internal	tests/memory/own_nodes_folders.c	44	3	internal check: Viper's own unfold of the nodes `i` owns
+170	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	44	11	dereferences `i`, which may be null
+172	assert.failed	permission	tests/memory/own_nodes_folders.c	44	11	writes `i->size` without owning it: the object it points to may have ended, or `i` may be one past the end of its object
+176	unfold.failed	internal	tests/memory/own_nodes_folders.c	45	3	internal check: Viper's own unfold of the nodes `f` owns
+178	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	45	12	dereferences `f`, which may be null
+179	assert.failed	lifetime	tests/memory/own_nodes_folders.c	45	14	uses `i` after the object it points to may have ended
+181	assert.failed	permission	tests/memory/own_nodes_folders.c	45	12	writes `f->items` without owning it: the object it points to may have ended, or `f` may be one past the end of its object
+183	assert.failed	permission	tests/memory/own_nodes_folders.c	45	12	owning field `f->items` receives a pointer that is neither the start of a block the function holds nor nodes it holds
+187	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	returns without owning the whole allocation `f` points to, which its contract promises	tests/memory/own_nodes_folders.c:36:this is the postcondition
+188	assert.failed	internal	tests/memory/own_nodes_folders.c	46	1	returns without owning the whole allocation `f` points to, which its contract promises	tests/memory/own_nodes_folders.c:36:this is the postcondition
+189	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	returns without owning the whole allocation `f` points to, which its contract promises	tests/memory/own_nodes_folders.c:36:this is the postcondition
+190	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	returns without owning the whole allocation `f` points to, which its contract promises	tests/memory/own_nodes_folders.c:36:this is the postcondition
+191	assert.failed	internal	tests/memory/own_nodes_folders.c	46	1	the liveness cell of a block is at slot -2	tests/memory/own_nodes_folders.c:36:this is the postcondition
+192	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	returns without owning the whole allocation `f` points to, which its contract promises	tests/memory/own_nodes_folders.c:36:this is the postcondition
+193	assert.failed	internal	tests/memory/own_nodes_folders.c	46	1	the lengths of a block	tests/memory/own_nodes_folders.c:36:this is the postcondition
+194	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	returns without owning the whole allocation `f` points to, which its contract promises	tests/memory/own_nodes_folders.c:36:this is the postcondition
+195	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	46	1	returns `f->items` without a value, but its contract promises the whole allocation with its contents	tests/memory/own_nodes_folders.c:36:this is the postcondition
+196	assert.failed	internal	tests/memory/own_nodes_folders.c	46	1	the range of the value under its flag	tests/memory/own_nodes_folders.c:36:this is the postcondition
+197	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	returns without owning the whole allocation `f` points to, which its contract promises	tests/memory/own_nodes_folders.c:36:this is the postcondition
+198	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	46	1	returns `f->id` without a value, but its contract promises the whole allocation with its contents	tests/memory/own_nodes_folders.c:36:this is the postcondition
+199	assert.failed	internal	tests/memory/own_nodes_folders.c	46	1	the range of the value under its flag	tests/memory/own_nodes_folders.c:36:this is the postcondition
+200	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	promises the nodes `f->items` owns on return, but it may share a block with a block site of the `ensures`	tests/memory/own_nodes_folders.c:36:this is the postcondition
+202	assert.failed	internal	tests/memory/own_nodes_folders.c	46	1	returns without owning the whole allocation `f->items` points to, which its contract promises
+203	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	returns without owning the whole allocation `f->items` points to, which its contract promises
+204	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	returns without owning the whole allocation `f->items` points to, which its contract promises
+205	assert.failed	internal	tests/memory/own_nodes_folders.c	46	1	the liveness cell of a block is at slot -2
+206	assert.failed	internal	tests/memory/own_nodes_folders.c	46	1	the lengths of a block
+207	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	returns without owning the whole allocation `f->items` points to, which its contract promises
+208	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	46	1	returns `f->items->next` without a value, but its contract promises the whole allocation with its contents
+209	assert.failed	internal	tests/memory/own_nodes_folders.c	46	1	the range of the value under its flag
+210	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	returns without owning the whole allocation `f->items` points to, which its contract promises
+211	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	46	1	returns `f->items->sub` without a value, but its contract promises the whole allocation with its contents
+212	assert.failed	internal	tests/memory/own_nodes_folders.c	46	1	the range of the value under its flag
+213	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	returns without owning the whole allocation `f->items` points to, which its contract promises
+214	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	46	1	returns `f->items->size` without a value, but its contract promises the whole allocation with its contents
+215	assert.failed	internal	tests/memory/own_nodes_folders.c	46	1	the range of the value under its flag
+217	fold.failed	internal	tests/memory/own_nodes_folders.c	46	1	internal check: Viper's own fold of the empty nodes that ends the nodes `f->items` owns
+219	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	`folder_add` returns without holding the nodes `f->items->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+220	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	`folder_add` returns, but this function does not hold the whole liveness cell of the allocation the nodes `f->items->next` owns points to
+222	fold.failed	internal	tests/memory/own_nodes_folders.c	46	1	internal check: Viper's own fold of the empty nodes that ends the nodes `f->items` owns
+224	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	`folder_add` returns without holding the nodes `f->items->sub` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+225	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	`folder_add` returns, but this function does not hold the whole liveness cell of the allocation the nodes `f->items->sub` owns points to
+226	fold.failed	internal	tests/memory/own_nodes_folders.c	46	1	internal check: Viper's own fold of the nodes `f->items` owns
+228	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	promises the nodes `f->items` owns on return, but this function does not hold it	tests/memory/own_nodes_folders.c:36:this is the postcondition
+229	assert.failed	permission	tests/memory/own_nodes_folders.c	46	1	promises the nodes `f->items` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_nodes_folders.c:36:this is the postcondition
+232	assert.failed	leak	tests/memory/own_nodes_folders.c	46	1	`folder_add` may return while it still owns an allocation that its `ensures` does not hand back
+233	assert.failed	leak	tests/memory/own_nodes_folders.c	46	1	`folder_add` may return while it still owns nodes of `struct folder`, which its `ensures` does not hand back
+234	assert.failed	leak	tests/memory/own_nodes_folders.c	46	1	`folder_add` may return while it still owns nodes of `struct item`, which its `ensures` does not hand back
+239	not.wellformed	internal	tests/memory/own_nodes_folders.c	48	16	internal check: well-formedness of the contract of `folder_wrap`
+240	not.wellformed	internal	tests/memory/own_nodes_folders.c	48	16	internal check: well-formedness of the contract of `folder_wrap`
+241	not.wellformed	internal	tests/memory/own_nodes_folders.c	49	5	internal check: well-formedness of the contract of `folder_wrap`
+242	not.wellformed	internal	tests/memory/own_nodes_folders.c	48	16	internal check: well-formedness of the contract of `folder_wrap`
+242	postcondition.violated	internal	tests/memory/own_nodes_folders.c	48	16	internal check: Silicon's own check of the postcondition of `folder_wrap`
+243	not.wellformed	internal	tests/memory/own_nodes_folders.c	50	5	internal check: well-formedness of the contract of `folder_wrap`
+243	postcondition.violated	internal	tests/memory/own_nodes_folders.c	50	5	internal check: Silicon's own check of the postcondition of `folder_wrap`
+259	call.precondition	internal	tests/memory/own_nodes_folders.c	52	45	internal check: Silicon's own check of the precondition of `malloc`
+260	assert.failed	lifetime	tests/memory/own_nodes_folders.c	52	45	uses the pointer after the object it points to may have ended
+262	assert.failed	lifetime	tests/memory/own_nodes_folders.c	53	7	uses `f` after the object it points to may have ended
+264	call.precondition	internal	tests/memory/own_nodes_folders.c	54	10	internal check: Silicon's own check of the precondition of `abort`
+266	call.precondition	internal	tests/memory/own_nodes_folders.c	56	41	internal check: Silicon's own check of the precondition of `malloc`
+267	assert.failed	lifetime	tests/memory/own_nodes_folders.c	56	41	uses the pointer after the object it points to may have ended
+269	assert.failed	lifetime	tests/memory/own_nodes_folders.c	57	7	uses `i` after the object it points to may have ended
+271	call.precondition	internal	tests/memory/own_nodes_folders.c	58	10	internal check: Silicon's own check of the precondition of `abort`
+274	unfold.failed	internal	tests/memory/own_nodes_folders.c	60	3	internal check: Viper's own unfold of the nodes `i` owns
+276	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	60	11	dereferences `i`, which may be null
+278	assert.failed	permission	tests/memory/own_nodes_folders.c	60	11	writes `i->next` without owning it: the object it points to may have ended, or `i` may be one past the end of its object
+282	unfold.failed	internal	tests/memory/own_nodes_folders.c	61	3	internal check: Viper's own unfold of the nodes `i` owns
+284	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	61	10	dereferences `i`, which may be null
+285	assert.failed	lifetime	tests/memory/own_nodes_folders.c	61	12	uses `inner` after the object it points to may have ended
+287	assert.failed	permission	tests/memory/own_nodes_folders.c	61	10	writes `i->sub` without owning it: the object it points to may have ended, or `i` may be one past the end of its object
+289	assert.failed	permission	tests/memory/own_nodes_folders.c	61	10	owning field `i->sub` receives a pointer that is neither the start of a block the function holds nor nodes it holds
+294	unfold.failed	internal	tests/memory/own_nodes_folders.c	62	3	internal check: Viper's own unfold of the nodes `i` owns
+296	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	62	11	dereferences `i`, which may be null
+298	assert.failed	permission	tests/memory/own_nodes_folders.c	62	11	writes `i->size` without owning it: the object it points to may have ended, or `i` may be one past the end of its object
+302	unfold.failed	internal	tests/memory/own_nodes_folders.c	63	3	internal check: Viper's own unfold of the nodes `f` owns
+304	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	63	12	dereferences `f`, which may be null
+305	assert.failed	lifetime	tests/memory/own_nodes_folders.c	63	14	uses `i` after the object it points to may have ended
+307	assert.failed	permission	tests/memory/own_nodes_folders.c	63	12	writes `f->items` without owning it: the object it points to may have ended, or `f` may be one past the end of its object
+309	assert.failed	permission	tests/memory/own_nodes_folders.c	63	12	owning field `f->items` receives a pointer that is neither the start of a block the function holds nor nodes it holds
+314	unfold.failed	internal	tests/memory/own_nodes_folders.c	64	3	internal check: Viper's own unfold of the nodes `f` owns
+316	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	64	9	dereferences `f`, which may be null
+318	assert.failed	permission	tests/memory/own_nodes_folders.c	64	9	writes `f->id` without owning it: the object it points to may have ended, or `f` may be one past the end of its object
+321	assert.failed	internal	tests/memory/own_nodes_folders.c	65	40	folds the nodes `i` owns, which needs to own the whole allocation `i` points to, without owning it
+322	assert.failed	permission	tests/memory/own_nodes_folders.c	65	40	folds the nodes `i` owns, which needs to own the whole allocation `i` points to, without owning it
+323	assert.failed	permission	tests/memory/own_nodes_folders.c	65	40	folds the nodes `i` owns, which needs to own the whole allocation `i` points to, without owning it
+324	assert.failed	internal	tests/memory/own_nodes_folders.c	65	40	the liveness cell of a block is at slot -2
+325	assert.failed	internal	tests/memory/own_nodes_folders.c	65	40	the lengths of a block
+326	assert.failed	permission	tests/memory/own_nodes_folders.c	65	40	folds the nodes `i` owns, which needs to own the whole allocation `i` points to, without owning it
+327	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	65	40	folds the nodes `i` owns, which needs `i->next` to have a value; it may not have one here
+328	assert.failed	internal	tests/memory/own_nodes_folders.c	65	40	the range of the value under its flag
+329	assert.failed	permission	tests/memory/own_nodes_folders.c	65	40	folds the nodes `i` owns, which needs to own the whole allocation `i` points to, without owning it
+330	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	65	40	folds the nodes `i` owns, which needs `i->sub` to have a value; it may not have one here
+331	assert.failed	internal	tests/memory/own_nodes_folders.c	65	40	the range of the value under its flag
+332	assert.failed	permission	tests/memory/own_nodes_folders.c	65	40	folds the nodes `i` owns, which needs to own the whole allocation `i` points to, without owning it
+333	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	65	40	folds the nodes `i` owns, which needs `i->size` to have a value; it may not have one here
+334	assert.failed	internal	tests/memory/own_nodes_folders.c	65	40	the range of the value under its flag
+336	fold.failed	internal	tests/memory/own_nodes_folders.c	65	40	internal check: Viper's own fold of the empty nodes that ends the nodes `i` owns
+338	assert.failed	permission	tests/memory/own_nodes_folders.c	65	40	folds the nodes `i` owns without holding the nodes `i->next` owns
+339	assert.failed	permission	tests/memory/own_nodes_folders.c	65	40	folds the nodes `i` owns, which needs the nodes `i->next` owns, but this function does not hold the whole liveness cell of its allocation
+341	fold.failed	internal	tests/memory/own_nodes_folders.c	65	40	internal check: Viper's own fold of the empty nodes that ends the nodes `i` owns
+343	assert.failed	permission	tests/memory/own_nodes_folders.c	65	40	folds the nodes `i` owns without holding the nodes `i->sub` owns
+344	assert.failed	permission	tests/memory/own_nodes_folders.c	65	40	folds the nodes `i` owns, which needs the nodes `i->sub` owns, but this function does not hold the whole liveness cell of its allocation
+345	fold.failed	internal	tests/memory/own_nodes_folders.c	65	40	internal check: Viper's own fold of the nodes `i` owns
+346	assert.failed	lifetime	tests/memory/own_nodes_folders.c	66	10	uses `f` after the object it points to may have ended
+348	assert.failed	permission	tests/memory/own_nodes_folders.c	66	3	returns `f`, which may point outside the structures this function holds
+350	assert.failed	internal	tests/memory/own_nodes_folders.c	66	3	returns without owning the whole allocation `r` points to, which its contract promises
+351	assert.failed	permission	tests/memory/own_nodes_folders.c	66	3	returns without owning the whole allocation `r` points to, which its contract promises
+352	assert.failed	permission	tests/memory/own_nodes_folders.c	66	3	returns without owning the whole allocation `r` points to, which its contract promises
+353	assert.failed	internal	tests/memory/own_nodes_folders.c	66	3	the liveness cell of a block is at slot -2
+354	assert.failed	internal	tests/memory/own_nodes_folders.c	66	3	the lengths of a block
+355	assert.failed	permission	tests/memory/own_nodes_folders.c	66	3	returns without owning the whole allocation `r` points to, which its contract promises
+356	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	66	3	returns `r->items` without a value, but its contract promises the whole allocation with its contents
+357	assert.failed	internal	tests/memory/own_nodes_folders.c	66	3	the range of the value under its flag
+358	assert.failed	permission	tests/memory/own_nodes_folders.c	66	3	returns without owning the whole allocation `r` points to, which its contract promises
+359	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	66	3	returns `r->id` without a value, but its contract promises the whole allocation with its contents
+360	assert.failed	internal	tests/memory/own_nodes_folders.c	66	3	the range of the value under its flag
+362	fold.failed	internal	tests/memory/own_nodes_folders.c	66	3	internal check: Viper's own fold of the empty nodes that ends the nodes `r` owns
+364	assert.failed	permission	tests/memory/own_nodes_folders.c	66	3	`folder_wrap` returns without holding the nodes `r->items` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+365	assert.failed	permission	tests/memory/own_nodes_folders.c	66	3	`folder_wrap` returns, but this function does not hold the whole liveness cell of the allocation the nodes `r->items` owns points to
+366	fold.failed	internal	tests/memory/own_nodes_folders.c	66	3	internal check: Viper's own fold of the nodes `r` owns
+368	assert.failed	permission	tests/memory/own_nodes_folders.c	66	3	promises the nodes `r` owns on return, but this function does not hold it	tests/memory/own_nodes_folders.c:50:this is the postcondition
+369	assert.failed	permission	tests/memory/own_nodes_folders.c	66	3	promises the nodes `r` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_nodes_folders.c:50:this is the postcondition
+370	assert.failed	internal	tests/memory/own_nodes_folders.c	66	3	internal check: the pointer a function returns is well-formed
+371	assert.failed	postcondition	tests/memory/own_nodes_folders.c	66	3	the postcondition of `folder_wrap` may not hold	tests/memory/own_nodes_folders.c:50:this is the postcondition
+373	assert.failed	missing-return	tests/memory/own_nodes_folders.c	67	1	control may reach the end of `folder_wrap` without returning a value
+375	assert.failed	leak	tests/memory/own_nodes_folders.c	67	1	`folder_wrap` may return while it still owns an allocation that its `ensures` does not hand back
+376	assert.failed	leak	tests/memory/own_nodes_folders.c	67	1	`folder_wrap` may return while it still owns nodes of `struct folder`, which its `ensures` does not hand back
+377	assert.failed	leak	tests/memory/own_nodes_folders.c	67	1	`folder_wrap` may return while it still owns nodes of `struct item`, which its `ensures` does not hand back
+382	not.wellformed	internal	tests/memory/own_nodes_folders.c	72	6	internal check: well-formedness of the contract of `items_dispose`
+383	not.wellformed	internal	tests/memory/own_nodes_folders.c	73	5	internal check: well-formedness of the contract of `items_dispose`
+384	termination.failed	termination	tests/memory/own_nodes_folders.c	72	6	the measure of `items_dispose`, the nodes `i` owns, may not get fewer at a recursive call
+392	assert.failed	lifetime	tests/memory/own_nodes_folders.c	75	7	uses `i` after the object it points to may have ended
+395	unfold.failed	internal	tests/memory/own_nodes_folders.c	76	5	internal check: Viper's own unfold of the nodes `i` owns
+397	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	76	21	dereferences `i`, which may be null
+398	assert.failed	permission	tests/memory/own_nodes_folders.c	76	21	reads `i->sub` without owning it: the object it points to may have ended, or `i` may be one past the end of its object
+399	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	76	21	`i->sub` may be read here before it is given a value
+401	assert.failed	lifetime	tests/memory/own_nodes_folders.c	76	21	uses `i->sub` after the object it points to may have ended
+403	assert.failed	permission	tests/memory/own_nodes_folders.c	76	19	passes `i->sub`, which may point outside the structures this function holds
+405	assert.failed	internal	tests/memory/own_nodes_folders.c	76	19	calls `folder_dispose` without owning the whole allocation `i->sub` points to: `folder_dispose` needs the nodes `i->sub` owns, and cerastes folds one node back on demand
+406	assert.failed	permission	tests/memory/own_nodes_folders.c	76	19	calls `folder_dispose` without owning the whole allocation `i->sub` points to: `folder_dispose` needs the nodes `i->sub` owns, and cerastes folds one node back on demand
+407	assert.failed	permission	tests/memory/own_nodes_folders.c	76	19	calls `folder_dispose` without owning the whole allocation `i->sub` points to: `folder_dispose` needs the nodes `i->sub` owns, and cerastes folds one node back on demand
+408	assert.failed	internal	tests/memory/own_nodes_folders.c	76	19	the liveness cell of a block is at slot -2
+409	assert.failed	internal	tests/memory/own_nodes_folders.c	76	19	the lengths of a block
+410	assert.failed	permission	tests/memory/own_nodes_folders.c	76	19	calls `folder_dispose` without owning the whole allocation `i->sub` points to: `folder_dispose` needs the nodes `i->sub` owns, and cerastes folds one node back on demand
+411	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	76	19	calls `folder_dispose`, which needs the nodes `i->sub` owns, while `i->sub->items` has no value
+412	assert.failed	internal	tests/memory/own_nodes_folders.c	76	19	the range of the value under its flag
+413	assert.failed	permission	tests/memory/own_nodes_folders.c	76	19	calls `folder_dispose` without owning the whole allocation `i->sub` points to: `folder_dispose` needs the nodes `i->sub` owns, and cerastes folds one node back on demand
+414	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	76	19	calls `folder_dispose`, which needs the nodes `i->sub` owns, while `i->sub->id` has no value
+415	assert.failed	internal	tests/memory/own_nodes_folders.c	76	19	the range of the value under its flag
+417	fold.failed	internal	tests/memory/own_nodes_folders.c	76	19	internal check: Viper's own fold of the empty nodes that ends the nodes `i->sub` owns
+419	assert.failed	permission	tests/memory/own_nodes_folders.c	76	19	calls `folder_dispose` without holding the nodes `i->sub->items` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+420	assert.failed	permission	tests/memory/own_nodes_folders.c	76	19	calls `folder_dispose`, but this function does not hold the whole liveness cell of the allocation the nodes `i->sub->items` owns points to
+421	fold.failed	internal	tests/memory/own_nodes_folders.c	76	19	internal check: Viper's own fold of the nodes `i->sub` owns
+423	assert.failed	permission	tests/memory/own_nodes_folders.c	76	19	calls `folder_dispose`, which needs the nodes `i->sub` owns, which this function does not hold
+424	assert.failed	permission	tests/memory/own_nodes_folders.c	76	19	calls `folder_dispose`, which needs the nodes `i->sub` owns, but this function does not hold the whole liveness cell of its allocation
+425	assert.failed	lifetime	tests/memory/own_nodes_folders.c	76	21	uses `i->sub` after the object it points to may have ended
+426	call.precondition	internal	tests/memory/own_nodes_folders.c	76	19	internal check: Silicon's own check of the precondition of `folder_dispose`
+426	termination.failed	termination	tests/memory/own_nodes_folders.c	76	19	the recursion through this call to `folder_dispose` may not terminate: the nodes `f` owns may not get fewer	tests/memory/own_nodes_folders.c:82:this is the measure of `folder_dispose`
+428	unfold.failed	internal	tests/memory/own_nodes_folders.c	77	5	internal check: Viper's own unfold of the nodes `i` owns
+430	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	77	20	dereferences `i`, which may be null
+431	assert.failed	permission	tests/memory/own_nodes_folders.c	77	20	reads `i->next` without owning it: the object it points to may have ended, or `i` may be one past the end of its object
+432	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	77	20	`i->next` may be read here before it is given a value
+434	assert.failed	lifetime	tests/memory/own_nodes_folders.c	77	20	uses `i->next` after the object it points to may have ended
+436	assert.failed	permission	tests/memory/own_nodes_folders.c	77	18	passes `i->next`, which may point outside the structures this function holds
+438	assert.failed	internal	tests/memory/own_nodes_folders.c	77	18	calls `items_dispose` without owning the whole allocation `i->next` points to: `items_dispose` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+439	assert.failed	permission	tests/memory/own_nodes_folders.c	77	18	calls `items_dispose` without owning the whole allocation `i->next` points to: `items_dispose` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+440	assert.failed	permission	tests/memory/own_nodes_folders.c	77	18	calls `items_dispose` without owning the whole allocation `i->next` points to: `items_dispose` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+441	assert.failed	internal	tests/memory/own_nodes_folders.c	77	18	the liveness cell of a block is at slot -2
+442	assert.failed	internal	tests/memory/own_nodes_folders.c	77	18	the lengths of a block
+443	assert.failed	permission	tests/memory/own_nodes_folders.c	77	18	calls `items_dispose` without owning the whole allocation `i->next` points to: `items_dispose` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+444	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	77	18	calls `items_dispose`, which needs the nodes `i->next` owns, while `i->next->next` has no value
+445	assert.failed	internal	tests/memory/own_nodes_folders.c	77	18	the range of the value under its flag
+446	assert.failed	permission	tests/memory/own_nodes_folders.c	77	18	calls `items_dispose` without owning the whole allocation `i->next` points to: `items_dispose` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+447	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	77	18	calls `items_dispose`, which needs the nodes `i->next` owns, while `i->next->sub` has no value
+448	assert.failed	internal	tests/memory/own_nodes_folders.c	77	18	the range of the value under its flag
+449	assert.failed	permission	tests/memory/own_nodes_folders.c	77	18	calls `items_dispose` without owning the whole allocation `i->next` points to: `items_dispose` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+450	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	77	18	calls `items_dispose`, which needs the nodes `i->next` owns, while `i->next->size` has no value
+451	assert.failed	internal	tests/memory/own_nodes_folders.c	77	18	the range of the value under its flag
+453	fold.failed	internal	tests/memory/own_nodes_folders.c	77	18	internal check: Viper's own fold of the empty nodes that ends the nodes `i->next` owns
+455	assert.failed	permission	tests/memory/own_nodes_folders.c	77	18	calls `items_dispose` without holding the nodes `i->next->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+456	assert.failed	permission	tests/memory/own_nodes_folders.c	77	18	calls `items_dispose`, but this function does not hold the whole liveness cell of the allocation the nodes `i->next->next` owns points to
+458	fold.failed	internal	tests/memory/own_nodes_folders.c	77	18	internal check: Viper's own fold of the empty nodes that ends the nodes `i->next` owns
+460	assert.failed	permission	tests/memory/own_nodes_folders.c	77	18	calls `items_dispose` without holding the nodes `i->next->sub` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+461	assert.failed	permission	tests/memory/own_nodes_folders.c	77	18	calls `items_dispose`, but this function does not hold the whole liveness cell of the allocation the nodes `i->next->sub` owns points to
+462	fold.failed	internal	tests/memory/own_nodes_folders.c	77	18	internal check: Viper's own fold of the nodes `i->next` owns
+464	assert.failed	permission	tests/memory/own_nodes_folders.c	77	18	calls `items_dispose`, which needs the nodes `i->next` owns, which this function does not hold
+465	assert.failed	permission	tests/memory/own_nodes_folders.c	77	18	calls `items_dispose`, which needs the nodes `i->next` owns, but this function does not hold the whole liveness cell of its allocation
+466	assert.failed	lifetime	tests/memory/own_nodes_folders.c	77	20	uses `i->next` after the object it points to may have ended
+467	call.precondition	internal	tests/memory/own_nodes_folders.c	77	18	internal check: Silicon's own check of the precondition of `items_dispose`
+467	termination.failed	termination	tests/memory/own_nodes_folders.c	77	18	the recursion through this call to `items_dispose` may not terminate: the nodes `i` owns may not get fewer	tests/memory/own_nodes_folders.c:72:this is the measure of `items_dispose`
+469	unfold.failed	internal	tests/memory/own_nodes_folders.c	78	5	internal check: Viper's own unfold of the nodes `i` owns
+471	assert.failed	permission	tests/memory/own_nodes_folders.c	78	9	passes `i`, which may point outside the structures this function holds
+472	assert.failed	internal	tests/memory/own_nodes_folders.c	78	9	frees `i`, which may not point to an allocation
+473	assert.failed	invalid-free	tests/memory/own_nodes_folders.c	78	9	frees `i`, which may already be freed or may not be an allocation (a local, a global or a member)
+474	assert.failed	invalid-free	tests/memory/own_nodes_folders.c	78	9	frees `i`, which may not be the start of an allocation
+475	assert.failed	internal	tests/memory/own_nodes_folders.c	78	9	the liveness cell of a block is at slot -2
+476	assert.failed	invalid-free	tests/memory/own_nodes_folders.c	78	9	frees `i` while a pointer to it may still be in use elsewhere
+477	assert.failed	internal	tests/memory/own_nodes_folders.c	78	9	the lengths of a block
+478	assert.failed	invalid-free	tests/memory/own_nodes_folders.c	78	9	frees `i` without owning all of it: `i->next` is not owned here
+479	assert.failed	internal	tests/memory/own_nodes_folders.c	78	9	the range of the value under its flag
+480	assert.failed	invalid-free	tests/memory/own_nodes_folders.c	78	9	frees `i` without owning all of it: `i->sub` is not owned here
+481	assert.failed	internal	tests/memory/own_nodes_folders.c	78	9	the range of the value under its flag
+482	assert.failed	invalid-free	tests/memory/own_nodes_folders.c	78	9	frees `i` without owning all of it: `i->size` is not owned here
+483	assert.failed	internal	tests/memory/own_nodes_folders.c	78	9	the range of the value under its flag
+484	call.precondition	internal	tests/memory/own_nodes_folders.c	78	9	internal check: Silicon's own check of the precondition of `free`
+487	assert.failed	leak	tests/memory/own_nodes_folders.c	80	1	`items_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+488	assert.failed	leak	tests/memory/own_nodes_folders.c	80	1	`items_dispose` may return while it still owns nodes of `struct folder`, which its `ensures` does not hand back
+489	assert.failed	leak	tests/memory/own_nodes_folders.c	80	1	`items_dispose` may return while it still owns nodes of `struct item`, which its `ensures` does not hand back
+494	not.wellformed	internal	tests/memory/own_nodes_folders.c	82	6	internal check: well-formedness of the contract of `folder_dispose`
+495	not.wellformed	internal	tests/memory/own_nodes_folders.c	70	5	internal check: well-formedness of the contract of `folder_dispose`
+496	termination.failed	termination	tests/memory/own_nodes_folders.c	82	6	the measure of `folder_dispose`, the nodes `f` owns, may not get fewer at a recursive call
+502	assert.failed	lifetime	tests/memory/own_nodes_folders.c	85	7	uses `f` after the object it points to may have ended
+505	unfold.failed	internal	tests/memory/own_nodes_folders.c	86	5	internal check: Viper's own unfold of the nodes `f` owns
+507	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	86	20	dereferences `f`, which may be null
+508	assert.failed	permission	tests/memory/own_nodes_folders.c	86	20	reads `f->items` without owning it: the object it points to may have ended, or `f` may be one past the end of its object
+509	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	86	20	`f->items` may be read here before it is given a value
+511	assert.failed	lifetime	tests/memory/own_nodes_folders.c	86	20	uses `f->items` after the object it points to may have ended
+513	assert.failed	permission	tests/memory/own_nodes_folders.c	86	18	passes `f->items`, which may point outside the structures this function holds
+515	assert.failed	internal	tests/memory/own_nodes_folders.c	86	18	calls `items_dispose` without owning the whole allocation `f->items` points to: `items_dispose` needs the nodes `f->items` owns, and cerastes folds one node back on demand
+516	assert.failed	permission	tests/memory/own_nodes_folders.c	86	18	calls `items_dispose` without owning the whole allocation `f->items` points to: `items_dispose` needs the nodes `f->items` owns, and cerastes folds one node back on demand
+517	assert.failed	permission	tests/memory/own_nodes_folders.c	86	18	calls `items_dispose` without owning the whole allocation `f->items` points to: `items_dispose` needs the nodes `f->items` owns, and cerastes folds one node back on demand
+518	assert.failed	internal	tests/memory/own_nodes_folders.c	86	18	the liveness cell of a block is at slot -2
+519	assert.failed	internal	tests/memory/own_nodes_folders.c	86	18	the lengths of a block
+520	assert.failed	permission	tests/memory/own_nodes_folders.c	86	18	calls `items_dispose` without owning the whole allocation `f->items` points to: `items_dispose` needs the nodes `f->items` owns, and cerastes folds one node back on demand
+521	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	86	18	calls `items_dispose`, which needs the nodes `f->items` owns, while `f->items->next` has no value
+522	assert.failed	internal	tests/memory/own_nodes_folders.c	86	18	the range of the value under its flag
+523	assert.failed	permission	tests/memory/own_nodes_folders.c	86	18	calls `items_dispose` without owning the whole allocation `f->items` points to: `items_dispose` needs the nodes `f->items` owns, and cerastes folds one node back on demand
+524	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	86	18	calls `items_dispose`, which needs the nodes `f->items` owns, while `f->items->sub` has no value
+525	assert.failed	internal	tests/memory/own_nodes_folders.c	86	18	the range of the value under its flag
+526	assert.failed	permission	tests/memory/own_nodes_folders.c	86	18	calls `items_dispose` without owning the whole allocation `f->items` points to: `items_dispose` needs the nodes `f->items` owns, and cerastes folds one node back on demand
+527	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	86	18	calls `items_dispose`, which needs the nodes `f->items` owns, while `f->items->size` has no value
+528	assert.failed	internal	tests/memory/own_nodes_folders.c	86	18	the range of the value under its flag
+530	fold.failed	internal	tests/memory/own_nodes_folders.c	86	18	internal check: Viper's own fold of the empty nodes that ends the nodes `f->items` owns
+532	assert.failed	permission	tests/memory/own_nodes_folders.c	86	18	calls `items_dispose` without holding the nodes `f->items->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+533	assert.failed	permission	tests/memory/own_nodes_folders.c	86	18	calls `items_dispose`, but this function does not hold the whole liveness cell of the allocation the nodes `f->items->next` owns points to
+535	fold.failed	internal	tests/memory/own_nodes_folders.c	86	18	internal check: Viper's own fold of the empty nodes that ends the nodes `f->items` owns
+537	assert.failed	permission	tests/memory/own_nodes_folders.c	86	18	calls `items_dispose` without holding the nodes `f->items->sub` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+538	assert.failed	permission	tests/memory/own_nodes_folders.c	86	18	calls `items_dispose`, but this function does not hold the whole liveness cell of the allocation the nodes `f->items->sub` owns points to
+539	fold.failed	internal	tests/memory/own_nodes_folders.c	86	18	internal check: Viper's own fold of the nodes `f->items` owns
+541	assert.failed	permission	tests/memory/own_nodes_folders.c	86	18	calls `items_dispose`, which needs the nodes `f->items` owns, which this function does not hold
+542	assert.failed	permission	tests/memory/own_nodes_folders.c	86	18	calls `items_dispose`, which needs the nodes `f->items` owns, but this function does not hold the whole liveness cell of its allocation
+543	assert.failed	lifetime	tests/memory/own_nodes_folders.c	86	20	uses `f->items` after the object it points to may have ended
+544	call.precondition	internal	tests/memory/own_nodes_folders.c	86	18	internal check: Silicon's own check of the precondition of `items_dispose`
+544	termination.failed	termination	tests/memory/own_nodes_folders.c	86	18	the recursion through this call to `items_dispose` may not terminate: the nodes `i` owns may not get fewer	tests/memory/own_nodes_folders.c:72:this is the measure of `items_dispose`
+546	unfold.failed	internal	tests/memory/own_nodes_folders.c	87	5	internal check: Viper's own unfold of the nodes `f` owns
+548	assert.failed	permission	tests/memory/own_nodes_folders.c	87	9	passes `f`, which may point outside the structures this function holds
+549	assert.failed	internal	tests/memory/own_nodes_folders.c	87	9	frees `f`, which may not point to an allocation
+550	assert.failed	invalid-free	tests/memory/own_nodes_folders.c	87	9	frees `f`, which may already be freed or may not be an allocation (a local, a global or a member)
+551	assert.failed	invalid-free	tests/memory/own_nodes_folders.c	87	9	frees `f`, which may not be the start of an allocation
+552	assert.failed	internal	tests/memory/own_nodes_folders.c	87	9	the liveness cell of a block is at slot -2
+553	assert.failed	invalid-free	tests/memory/own_nodes_folders.c	87	9	frees `f` while a pointer to it may still be in use elsewhere
+554	assert.failed	internal	tests/memory/own_nodes_folders.c	87	9	the lengths of a block
+555	assert.failed	invalid-free	tests/memory/own_nodes_folders.c	87	9	frees `f` without owning all of it: `f->items` is not owned here
+556	assert.failed	internal	tests/memory/own_nodes_folders.c	87	9	the range of the value under its flag
+557	assert.failed	invalid-free	tests/memory/own_nodes_folders.c	87	9	frees `f` without owning all of it: `f->id` is not owned here
+558	assert.failed	internal	tests/memory/own_nodes_folders.c	87	9	the range of the value under its flag
+559	call.precondition	internal	tests/memory/own_nodes_folders.c	87	9	internal check: Silicon's own check of the precondition of `free`
+562	assert.failed	leak	tests/memory/own_nodes_folders.c	89	1	`folder_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+563	assert.failed	leak	tests/memory/own_nodes_folders.c	89	1	`folder_dispose` may return while it still owns nodes of `struct folder`, which its `ensures` does not hand back
+564	assert.failed	leak	tests/memory/own_nodes_folders.c	89	1	`folder_dispose` may return while it still owns nodes of `struct item`, which its `ensures` does not hand back
+569	not.wellformed	internal	tests/memory/own_nodes_folders.c	91	5	internal check: well-formedness of the contract of `main`
+569	postcondition.violated	internal	tests/memory/own_nodes_folders.c	91	5	internal check: Silicon's own check of the postcondition of `main`
+576	call.precondition	internal	tests/memory/own_nodes_folders.c	93	32	internal check: Silicon's own check of the precondition of `folder_new`
+577	assert.failed	lifetime	tests/memory/own_nodes_folders.c	93	32	uses the pointer after the object it points to may have ended
+579	assert.failed	permission	tests/memory/own_nodes_folders.c	94	33	passes `a`, which may point outside the structures this function holds
+581	assert.failed	internal	tests/memory/own_nodes_folders.c	94	33	calls `folder_wrap` without owning the whole allocation `a` points to: `folder_wrap` needs the nodes `a` owns, and cerastes folds one node back on demand
+582	assert.failed	permission	tests/memory/own_nodes_folders.c	94	33	calls `folder_wrap` without owning the whole allocation `a` points to: `folder_wrap` needs the nodes `a` owns, and cerastes folds one node back on demand
+583	assert.failed	permission	tests/memory/own_nodes_folders.c	94	33	calls `folder_wrap` without owning the whole allocation `a` points to: `folder_wrap` needs the nodes `a` owns, and cerastes folds one node back on demand
+584	assert.failed	internal	tests/memory/own_nodes_folders.c	94	33	the liveness cell of a block is at slot -2
+585	assert.failed	internal	tests/memory/own_nodes_folders.c	94	33	the lengths of a block
+586	assert.failed	permission	tests/memory/own_nodes_folders.c	94	33	calls `folder_wrap` without owning the whole allocation `a` points to: `folder_wrap` needs the nodes `a` owns, and cerastes folds one node back on demand
+587	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	94	33	calls `folder_wrap`, which needs the nodes `a` owns, while `a->items` has no value
+588	assert.failed	internal	tests/memory/own_nodes_folders.c	94	33	the range of the value under its flag
+589	assert.failed	permission	tests/memory/own_nodes_folders.c	94	33	calls `folder_wrap` without owning the whole allocation `a` points to: `folder_wrap` needs the nodes `a` owns, and cerastes folds one node back on demand
+590	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	94	33	calls `folder_wrap`, which needs the nodes `a` owns, while `a->id` has no value
+591	assert.failed	internal	tests/memory/own_nodes_folders.c	94	33	the range of the value under its flag
+593	fold.failed	internal	tests/memory/own_nodes_folders.c	94	33	internal check: Viper's own fold of the empty nodes that ends the nodes `a` owns
+595	assert.failed	permission	tests/memory/own_nodes_folders.c	94	33	calls `folder_wrap` without holding the nodes `a->items` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+596	assert.failed	permission	tests/memory/own_nodes_folders.c	94	33	calls `folder_wrap`, but this function does not hold the whole liveness cell of the allocation the nodes `a->items` owns points to
+597	fold.failed	internal	tests/memory/own_nodes_folders.c	94	33	internal check: Viper's own fold of the nodes `a` owns
+599	assert.failed	permission	tests/memory/own_nodes_folders.c	94	33	calls `folder_wrap`, which needs the nodes `a` owns, which this function does not hold
+600	assert.failed	permission	tests/memory/own_nodes_folders.c	94	33	calls `folder_wrap`, which needs the nodes `a` owns, but this function does not hold the whole liveness cell of its allocation
+601	assert.failed	lifetime	tests/memory/own_nodes_folders.c	94	34	uses `a` after the object it points to may have ended
+602	call.precondition	internal	tests/memory/own_nodes_folders.c	94	33	internal check: Silicon's own check of the precondition of `folder_wrap`
+604	assert.failed	lifetime	tests/memory/own_nodes_folders.c	94	33	uses the pointer after the object it points to may have ended
+607	unfold.failed	internal	tests/memory/own_nodes_folders.c	95	3	internal check: Viper's own unfold of the nodes `b` owns
+609	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	passes `b`, which may point outside the structures this function holds
+610	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, which needs to own the whole allocation `b` points to, without owning it
+611	assert.failed	internal	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, which needs to own the whole allocation `b` points to, without owning it
+612	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, which needs to own the whole allocation `b` points to, without owning it
+613	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, which needs to own the whole allocation `b` points to, without owning it
+614	assert.failed	internal	tests/memory/own_nodes_folders.c	95	13	the liveness cell of a block is at slot -2
+615	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, which needs to own the whole allocation `b` points to, without owning it
+616	assert.failed	internal	tests/memory/own_nodes_folders.c	95	13	the lengths of a block
+617	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, which needs to own the whole allocation `b` points to, without owning it
+618	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, which needs `b->items` to have a value; it may not have one here
+619	assert.failed	internal	tests/memory/own_nodes_folders.c	95	13	the range of the value under its flag
+620	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, which needs to own the whole allocation `b` points to, without owning it
+621	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, which needs `b->id` to have a value; it may not have one here
+622	assert.failed	internal	tests/memory/own_nodes_folders.c	95	13	the range of the value under its flag
+623	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add` with the nodes `f->items` owns, but it may share a block with a block site of its `requires`
+625	assert.failed	internal	tests/memory/own_nodes_folders.c	95	13	calls `folder_add` without owning the whole allocation `f->items` points to: `folder_add` needs the nodes `f->items` owns, and cerastes folds one node back on demand
+626	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add` without owning the whole allocation `f->items` points to: `folder_add` needs the nodes `f->items` owns, and cerastes folds one node back on demand
+627	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add` without owning the whole allocation `f->items` points to: `folder_add` needs the nodes `f->items` owns, and cerastes folds one node back on demand
+628	assert.failed	internal	tests/memory/own_nodes_folders.c	95	13	the liveness cell of a block is at slot -2
+629	assert.failed	internal	tests/memory/own_nodes_folders.c	95	13	the lengths of a block
+630	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add` without owning the whole allocation `f->items` points to: `folder_add` needs the nodes `f->items` owns, and cerastes folds one node back on demand
+631	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, which needs the nodes `f->items` owns, while `f->items->next` has no value
+632	assert.failed	internal	tests/memory/own_nodes_folders.c	95	13	the range of the value under its flag
+633	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add` without owning the whole allocation `f->items` points to: `folder_add` needs the nodes `f->items` owns, and cerastes folds one node back on demand
+634	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, which needs the nodes `f->items` owns, while `f->items->sub` has no value
+635	assert.failed	internal	tests/memory/own_nodes_folders.c	95	13	the range of the value under its flag
+636	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add` without owning the whole allocation `f->items` points to: `folder_add` needs the nodes `f->items` owns, and cerastes folds one node back on demand
+637	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, which needs the nodes `f->items` owns, while `f->items->size` has no value
+638	assert.failed	internal	tests/memory/own_nodes_folders.c	95	13	the range of the value under its flag
+640	fold.failed	internal	tests/memory/own_nodes_folders.c	95	13	internal check: Viper's own fold of the empty nodes that ends the nodes `f->items` owns
+642	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add` without holding the nodes `f->items->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+643	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, but this function does not hold the whole liveness cell of the allocation the nodes `f->items->next` owns points to
+645	fold.failed	internal	tests/memory/own_nodes_folders.c	95	13	internal check: Viper's own fold of the empty nodes that ends the nodes `f->items` owns
+647	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add` without holding the nodes `f->items->sub` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+648	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, but this function does not hold the whole liveness cell of the allocation the nodes `f->items->sub` owns points to
+649	fold.failed	internal	tests/memory/own_nodes_folders.c	95	13	internal check: Viper's own fold of the nodes `f->items` owns
+651	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, which needs the nodes `f->items` owns, which this function does not hold
+652	assert.failed	permission	tests/memory/own_nodes_folders.c	95	13	calls `folder_add`, which needs the nodes `f->items` owns, but this function does not hold the whole liveness cell of its allocation
+653	assert.failed	lifetime	tests/memory/own_nodes_folders.c	95	14	uses `b` after the object it points to may have ended
+654	call.precondition	internal	tests/memory/own_nodes_folders.c	95	13	internal check: Silicon's own check of the precondition of `folder_add`
+655	assert.failed	permission	tests/memory/own_nodes_folders.c	96	17	passes `b`, which may point outside the structures this function holds
+657	assert.failed	internal	tests/memory/own_nodes_folders.c	96	17	calls `folder_dispose` without owning the whole allocation `b` points to: `folder_dispose` needs the nodes `b` owns, and cerastes folds one node back on demand
+658	assert.failed	permission	tests/memory/own_nodes_folders.c	96	17	calls `folder_dispose` without owning the whole allocation `b` points to: `folder_dispose` needs the nodes `b` owns, and cerastes folds one node back on demand
+659	assert.failed	permission	tests/memory/own_nodes_folders.c	96	17	calls `folder_dispose` without owning the whole allocation `b` points to: `folder_dispose` needs the nodes `b` owns, and cerastes folds one node back on demand
+660	assert.failed	internal	tests/memory/own_nodes_folders.c	96	17	the liveness cell of a block is at slot -2
+661	assert.failed	internal	tests/memory/own_nodes_folders.c	96	17	the lengths of a block
+662	assert.failed	permission	tests/memory/own_nodes_folders.c	96	17	calls `folder_dispose` without owning the whole allocation `b` points to: `folder_dispose` needs the nodes `b` owns, and cerastes folds one node back on demand
+663	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	96	17	calls `folder_dispose`, which needs the nodes `b` owns, while `b->items` has no value
+664	assert.failed	internal	tests/memory/own_nodes_folders.c	96	17	the range of the value under its flag
+665	assert.failed	permission	tests/memory/own_nodes_folders.c	96	17	calls `folder_dispose` without owning the whole allocation `b` points to: `folder_dispose` needs the nodes `b` owns, and cerastes folds one node back on demand
+666	assert.failed	uninitialized	tests/memory/own_nodes_folders.c	96	17	calls `folder_dispose`, which needs the nodes `b` owns, while `b->id` has no value
+667	assert.failed	internal	tests/memory/own_nodes_folders.c	96	17	the range of the value under its flag
+669	fold.failed	internal	tests/memory/own_nodes_folders.c	96	17	internal check: Viper's own fold of the empty nodes that ends the nodes `b` owns
+671	assert.failed	permission	tests/memory/own_nodes_folders.c	96	17	calls `folder_dispose` without holding the nodes `b->items` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+672	assert.failed	permission	tests/memory/own_nodes_folders.c	96	17	calls `folder_dispose`, but this function does not hold the whole liveness cell of the allocation the nodes `b->items` owns points to
+673	fold.failed	internal	tests/memory/own_nodes_folders.c	96	17	internal check: Viper's own fold of the nodes `b` owns
+675	assert.failed	permission	tests/memory/own_nodes_folders.c	96	17	calls `folder_dispose`, which needs the nodes `b` owns, which this function does not hold
+676	assert.failed	permission	tests/memory/own_nodes_folders.c	96	17	calls `folder_dispose`, which needs the nodes `b` owns, but this function does not hold the whole liveness cell of its allocation
+677	assert.failed	lifetime	tests/memory/own_nodes_folders.c	96	18	uses `b` after the object it points to may have ended
+678	call.precondition	internal	tests/memory/own_nodes_folders.c	96	17	internal check: Silicon's own check of the precondition of `folder_dispose`
+678	termination.failed	termination	tests/memory/own_nodes_folders.c	96	17	the recursion through this call to `folder_dispose` may not terminate: the nodes `f` owns may not get fewer	tests/memory/own_nodes_folders.c:82:this is the measure of `folder_dispose`
+681	assert.failed	missing-return	tests/memory/own_nodes_folders.c	98	1	control may reach the end of `main` without returning a value
+683	assert.failed	leak	tests/memory/own_nodes_folders.c	98	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+684	assert.failed	leak	tests/memory/own_nodes_folders.c	98	1	`main` may return while it still owns nodes of `struct folder`, which its `ensures` does not hand back
+685	assert.failed	leak	tests/memory/own_nodes_folders.c	98	1	`main` may return while it still owns nodes of `struct item`, which its `ensures` does not hand back
+691	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+691	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+692	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+692	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+698	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+698	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+704	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+704	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+705	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+705	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+711	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+712	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+718	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+719	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+724	not.wellformed	internal	tests/memory/own_nodes_folders.c	22	16	internal check: well-formedness of the contract of `folder_new (well-formedness)`
+725	not.wellformed	internal	tests/memory/own_nodes_folders.c	22	16	internal check: well-formedness of the contract of `folder_new (well-formedness)`
+733	not.wellformed	internal	tests/memory/own_nodes_folders.c	34	6	internal check: well-formedness of the contract of `folder_add (well-formedness)`
+734	not.wellformed	internal	tests/memory/own_nodes_folders.c	34	6	internal check: well-formedness of the contract of `folder_add (well-formedness)`
+735	not.wellformed	internal	tests/memory/own_nodes_folders.c	34	6	internal check: well-formedness of the contract of `folder_add (well-formedness)`
+736	not.wellformed	internal	tests/memory/own_nodes_folders.c	34	6	internal check: well-formedness of the contract of `folder_add (well-formedness)`
+744	not.wellformed	internal	tests/memory/own_nodes_folders.c	48	16	internal check: well-formedness of the contract of `folder_wrap (well-formedness)`
+745	not.wellformed	internal	tests/memory/own_nodes_folders.c	48	16	internal check: well-formedness of the contract of `folder_wrap (well-formedness)`
+746	not.wellformed	internal	tests/memory/own_nodes_folders.c	48	16	internal check: well-formedness of the contract of `folder_wrap (well-formedness)`
+754	not.wellformed	internal	tests/memory/own_nodes_folders.c	72	6	internal check: well-formedness of the contract of `items_dispose (well-formedness)`
+762	not.wellformed	internal	tests/memory/own_nodes_folders.c	82	6	internal check: well-formedness of the contract of `folder_dispose (well-formedness)`
+770	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+785	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+793	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+801	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

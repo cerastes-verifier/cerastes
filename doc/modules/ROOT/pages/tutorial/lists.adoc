@@ -301,7 +301,7 @@ that also uses another object it owns (xref:annotations.adoc#predicates-not-yet[
 do not do yet]). A structure that owns more of its own kind is a list node or a tree node
 (two or more owning members of its own type), and a function may walk one by recursion with
 its measure implied (xref:annotations.adoc#lists-fold-unfold[fold, unfold and decreases over a
-list]); structures that own each other are planned
-(xref:memory.adoc#owning-lists[the list of what is not supported yet]). The ports of VeriFast's
+list]); structures that own each other are nodes too
+(xref:memory.adoc#owning-lists[A structure that owns more of its own kind]). The ports of VeriFast's
 `stack.c`, `sum.c` and `popn.c` among the tests (`tests/memory/verifast/`) put the pieces of
 this chapter together with predicates of their own.

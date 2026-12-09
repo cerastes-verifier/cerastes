@@ -25965,15 +25965,9 @@ class TreeNodeTests(unittest.TestCase):
             with self.subTest(what):
                 self.refused(lines, self.with_(lines, (n, body)), map_text, fragment)
 
-    def test_a_unit_of_another_node_predicate_is_refused_here(self):
-        # a tree's links all point to its own type (a link to another node is Part C's): with a second, readable nullable predicate declared, a unit of it is no unit of this one
-        lines, map_text, n, head, u1, u2 = self.predicate_mutants()
-        src = lv.split_source("\n".join(lines))
-        shapes = dict(lv.predicate_shapes(src, lv.declarations(src)))
-        shapes["PL_other__9"] = shapes["PL_tree__0"]
-        body = f"{head} && {u1}) && {u2.replace('PL_tree__0', 'PL_other__9')})".strip()
-        self.assertIsNone(lv.pred_body_problem(f"{head} && {u1}) && {u2})".strip(), shapes, "PL_tree__0"))
-        self.assertIn("each of the predicate itself", lv.pred_body_problem(body, shapes, "PL_tree__0"))
+    # (`test_a_unit_of_another_node_predicate_is_refused_here` is RETIRED under the owner's rule for the row (M4.5f5 session 3, Part C, record 0073 item 16): a link to another node is a unit of THAT
+    # node's predicate, so the refusal it pinned ("each of the predicate itself") is lifted; `NodeCycleTests.test_each_body_mutant_is_refused_with_its_reason` holds the positive (units of two
+    # predicates over two field types, the fixture `node_folders.vpr`) and the twins that stay refused (two predicates over one field type, one predicate over two)).
 
     def test_the_guarded_null_fold_is_read_by_its_whole_text(self):
         def at(*code):
@@ -26962,6 +26956,382 @@ class LeafPlaceTests(unittest.TestCase):
         new, mt = self.edit(lines, map_text, (blk, [(t, fold_entry) if t.strip().startswith("fold") else t for t, _i in null] + [lines[blk - 1]]))
         probs = [p for p in lv.lint_vpr("\n".join(new), mt, "t.vpr", "t.vpr.map") if p.startswith(f"t.vpr:{blk}:")]
         self.assertTrue(any("the null fold of a later instance stands only right before" in p for p in probs), [p[:200] for p in probs])
+
+
+class NodeCycleTests(unittest.TestCase):
+    """Record 0073 items 2, 8 and 16 (M4.5f5 Part C): a node predicate that nests the predicate of ANOTHER node, a cycle among node predicates, the folds with the empty instance and the held row of the link's own
+    pointee predicate, several units of different predicates right after one block site, and `decreases PL_x(p)` on the methods of a recursion cycle through two predicates.  The fixtures are the encoder's REAL
+    output (the Part C build `build/m4.5f5/s3/c3/bin/cerastes`, `scripts/regen_vpr.py`, c23, copied unedited; the map names the test): `node_folders.vpr` is `tests/memory/own_nodes_folders.c` (`struct folder {
+    items }` and `struct item { next; sub; size }`: `PL_folder__0` and `PL_item__1` nest each other), `node_shelves.vpr` is `tests/memory/own_nodes_shelf.c` (a link into another cycle: `struct shelf { next; entries }`
+    over a plain `entry` list), `node_item_site.vpr` is `tests/memory/own_nodes_item_site.c` (a block site over an `item`: two link leaves, two predicates).  Each twin is ONE change of a clean fixture and must be
+    refused for its one reason; the rows that name no predicate (the liveness rows, the sibling and pair rows) are `viper_mutate.py`'s (record 0073 item 16)."""
+
+    base = staticmethod(TreeNodeTests.base)
+    problems = staticmethod(TreeNodeTests.problems)
+    with_ = staticmethod(TreeNodeTests.with_)
+
+    def line(self, lines, needle, nth=1):
+        return [i for i, l in enumerate(lines, start=1) if needle in l][nth - 1]
+
+    def refused(self, old, new, map_text, fragment, at=None):
+        problems = self.problems(old, new, map_text)
+        if at is not None:
+            problems = [p for p in problems if p.startswith(f"t.vpr:{at}:")]
+        self.assertTrue(any(fragment in p for p in problems), (fragment, at, [p[:220] for p in problems[:5]]))
+
+    def shapes(self, lines):
+        src = lv.split_source("\n".join(lines))
+        return lv.predicate_shapes(src, lv.declarations(src))
+
+    def test_the_fixtures_are_clean(self):
+        for name in ("node_folders.vpr", "node_shelves.vpr", "node_item_site.vpr"):
+            with self.subTest(name):
+                lines, map_text = self.base(name)
+                self.assertEqual(self.problems(lines, lines, map_text), [])
+
+    def test_the_predicates_nest_the_predicate_of_each_link(self):
+        sh = self.shapes(self.base("node_folders.vpr")[0])
+        self.assertEqual(sh["PL_folder__0"].nested, (lv.Nested("PL_item__1", "0", "ptr_struct_0_item"),))
+        self.assertEqual(sh["PL_item__1"].nested, (lv.Nested("PL_item__1", "0", "ptr_struct_0_item"), lv.Nested("PL_folder__0", "1", "ptr_struct_1_folder")))
+        shelves = self.shapes(self.base("node_shelves.vpr")[0])
+        self.assertEqual(shelves["PL_shelf__1"].nested, (lv.Nested("PL_shelf__1", "0", "ptr_struct_1_shelf"), lv.Nested("PL_entry__0", "1", "ptr_struct_0_entry")))
+        for shapes in (sh, shelves):
+            for name, one in shapes.items():
+                self.assertIsNone(lv.link_table_problem(shapes, name), name)
+
+    # ---- (a) the body: a unit of the pointee's predicate per link -------------------------------------------------------------------------------------------------------------------------------
+
+    def item_body(self):
+        lines, map_text = self.base("node_folders.vpr")
+        n = self.line(lines, "predicate PL_item__1(p: Ref) {") + 1
+        body = lines[n - 1]
+        u1 = ("(acc(PL_item__1(loc(member(p, 0), 0).v_ptr_struct_0_item), write) && ((loc(member(p, 0), 0).v_ptr_struct_0_item != null) ==> "
+              "acc(lvloc(block_of(loc(member(p, 0), 0).v_ptr_struct_0_item)).lv, write)))")
+        u2 = ("(acc(PL_folder__0(loc(member(p, 1), 0).v_ptr_struct_1_folder), write) && ((loc(member(p, 1), 0).v_ptr_struct_1_folder != null) ==> "
+              "acc(lvloc(block_of(loc(member(p, 1), 0).v_ptr_struct_1_folder)).lv, write)))")
+        self.assertTrue(body.endswith(f" && {u1}) && {u2})"), body[-500:])
+        return lines, map_text, n, body[:-len(f" && {u1}) && {u2})")], u1, u2
+
+    def test_each_body_mutant_is_refused_with_its_reason(self):
+        lines, map_text, n, head, u1, u2 = self.item_body()
+        unguarded = u2.replace("((loc(member(p, 1), 0).v_ptr_struct_1_folder != null) ==> acc(lvloc(block_of(loc(member(p, 1), 0).v_ptr_struct_1_folder)).lv, write))",
+                               "acc(lvloc(block_of(loc(member(p, 1), 0).v_ptr_struct_1_folder)).lv, write)")
+        self.assertNotEqual(unguarded, u2)
+        cases = (
+            ("the units swapped (member 1 then 0)", f"{head} && {u2}) && {u1})", "in member order, each member once"),
+            ("the second unit's liveness permission unguarded (a null link would hold a cell)", f"{head} && {u1}) && {unguarded})", "the nested unit of `PL_folder__0`"),
+            ("the first unit twice (a link leaf twice)", f"{head} && {u1}) && {u1})", "in member order, each member once"),
+            ("a block atom line between the units", f"{head} && {u1}) && (loc(member(p, 0), 0).d_int) && {u2})", "one right after the other"),
+            ("a conjunct after the units", f"{head} && {u1}) && {u2}) && (loc(member(p, 0), 0).d_int)", "the units are the last lines of its body"),
+            ("the second unit of a predicate the file does not declare", f"{head} && {u1}) && {u2.replace('PL_folder__0', 'PL_other__9')})", "no predicate of this file"),
+            ("the second unit of the node's own predicate over the other link's field type", f"{head} && {u1}) && {u2.replace('PL_folder__0', 'PL_item__1')})",
+             "of two field types when they are of two predicates"),
+            ("the first unit of the other node's predicate over the first link's field type", f"{head} && {u1.replace('PL_item__1', 'PL_folder__0')}) && {u2})",
+             "of two field types when they are of two predicates"),
+        )
+        for what, body, fragment in cases:
+            with self.subTest(what):
+                self.refused(lines, self.with_(lines, (n, body)), map_text, fragment, at=n)
+
+    def test_one_pointee_predicate_per_link_field_type_over_the_whole_file(self):
+        # the entry's own unit names `PL_shelf__1` over `ptr_struct_0_entry` (both nodes have two members, so the lengths the link states fit either): each body is consistent, but the field type has two pointee
+        # predicates in the file, and each of the two bodies that hold a unit over it is refused at its own line (the lint cannot read which structure a predicate is over: the table of the file's own units is the tie)
+        lines, map_text = self.base("node_shelves.vpr")
+        n = self.line(lines, "predicate PL_entry__0(p: Ref) {") + 1
+        body = lines[n - 1]
+        self.assertEqual(body.count("acc(PL_entry__0(loc(member(p, 0), 0).v_ptr_struct_0_entry), write)"), 1)
+        new = self.with_(lines, (n, body.replace("acc(PL_entry__0(loc(member(p, 0), 0).v_ptr_struct_0_entry), write)", "acc(PL_shelf__1(loc(member(p, 0), 0).v_ptr_struct_0_entry), write)")))
+        m = self.line(lines, "predicate PL_shelf__1(p: Ref) {") + 1
+        self.refused(lines, new, map_text, "has two pointee predicates in this file", at=n)
+        self.refused(lines, new, map_text, "is the pointee of two link field types in this file", at=m)
+        # and a predicate that is the pointee of two field types is refused
+        sh = dict(self.shapes(lines))
+        sh["PL_extra__9"] = lv.PredShape(True, 3, (lv.Nested("PL_entry__0", "0", "ptr_struct_7_other"),))
+        self.assertIn("is the pointee of two link field types", lv.link_table_problem(sh, "PL_extra__9") or "")
+        self.assertIn("is the pointee of two link field types", lv.link_table_problem(sh, "PL_shelf__1") or "")
+
+    def test_a_user_predicate_in_the_cycle_or_nested_by_a_node_predicate_stays_refused(self):
+        # the whole file's `PL_folder__0` renamed `P_folder__0` (a user's predicate): it nests a node predicate on a cycle, and the item predicate's walk reaches a user's predicate and itself
+        lines, map_text = self.base("node_folders.vpr")
+        renamed = [l.replace("PL_folder__0", "P_folder__0") for l in lines]
+        d_user = self.line(renamed, "predicate P_folder__0(p: Ref) {") + 1
+        d_item = self.line(renamed, "predicate PL_item__1(p: Ref) {") + 1
+        problems = self.problems(lines, renamed, map_text)
+        for n, fragment in ((d_user, "mutual recursion among predicates is not built"), (d_item, "each of a node predicate (`PL_`) of the file")):
+            with self.subTest(line=n):
+                self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and fragment in p for p in problems), [p[:200] for p in problems[:4]])
+        # a node predicate that nests a user's predicate (no cycle: the shelf over a user's entry predicate) is refused at the node's body
+        lines, map_text = self.base("node_shelves.vpr")
+        renamed = [l.replace("PL_entry__0", "P_entry__0") for l in lines]
+        d_shelf = self.line(renamed, "predicate PL_shelf__1(p: Ref) {") + 1
+        problems = self.problems(lines, renamed, map_text)
+        self.assertTrue(any(p.startswith(f"t.vpr:{d_shelf}:") and "each of a node predicate (`PL_`) of the file" in p for p in problems), [p[:200] for p in problems[:4]])
+        shapes = dict(self.shapes(lines))
+        shapes["P_user__9"] = lv.PredShape(True, 2, (lv.Nested("PL_entry__0", "0", "ptr_struct_0_entry"),))
+        self.assertIsNone(lv.cycle_problem(shapes, "P_user__9"))  # (no cycle: its own declaration check says "a user's predicate does not nest a list predicate")
+
+    def test_a_node_predicate_is_nullable_and_nests_node_predicates_of_the_file_only(self):
+        # the body reader accepts a FIRST unit of any declared predicate (and judges the later ones); the declaration check of a node predicate (`node_predicate_problem`) refuses a callee that is no `PL_` predicate
+        node = lambda *nested: lv.PredShape(True, 2, nested)
+        shapes = {"PL_a__0": node(lv.Nested("PL_b__1", "0", "ptr_struct_1_b")), "PL_b__1": node(lv.Nested("PL_a__0", "0", "ptr_struct_0_a"))}
+        self.assertIsNone(lv.node_predicate_problem(shapes, "PL_a__0"))
+        for what, edit in (("a unit of a user's predicate", {"PL_a__0": node(lv.Nested("P_u__2", "0", "ptr_struct_2_u")), "P_u__2": node()}),
+                           ("a unit of a predicate the file does not declare", {"PL_a__0": node(lv.Nested("PL_z__9", "0", "ptr_struct_9_z"))}),
+                           ("no unit", {"PL_a__0": node()}),
+                           ("not nullable", {"PL_a__0": lv.PredShape(False, 2, (lv.Nested("PL_b__1", "0", "ptr_struct_1_b"),))}),
+                           ("a value clause", {"PL_a__0": lv.PredShape(True, 2, (lv.Nested("PL_b__1", "0", "ptr_struct_1_b"),), True, ((("int", "1"), "==", ("int", "1")),))})):
+            with self.subTest(what):
+                self.assertIn("is nullable, nested over node predicates (`PL_`) of the file", lv.node_predicate_problem({**shapes, **edit}, "PL_a__0") or "")
+
+    def test_a_node_predicate_lies_on_a_cycle_of_node_predicates(self):
+        # Audit CL issue 1: the base lint required every unit to be of the predicate itself, so a `PL_` predicate was on its own cycle by construction; with units of other predicates admitted the lint reads
+        # the cycle itself: the walk from the callees must reach the predicate
+        node = lambda *nested: lv.PredShape(True, 2, nested)
+        loop = lambda n, t: lv.Nested(n, "0", t)
+        for what, shapes, name, on in (
+                ("a list: its own cycle is the self-loop", {"PL_a__0": node(loop("PL_a__0", "ptr_struct_0_a"))}, "PL_a__0", True),
+                ("two nodes nesting each other", {"PL_a__0": node(loop("PL_b__1", "ptr_struct_1_b")), "PL_b__1": node(loop("PL_a__0", "ptr_struct_0_a"))}, "PL_a__0", True),
+                ("a node that nests a node of a cycle and is on none (a tail into a self-loop)", {"PL_a__0": node(loop("PL_b__1", "ptr_struct_1_b")), "PL_b__1": node(loop("PL_b__1", "ptr_struct_1_b"))}, "PL_a__0", False),
+                ("the node of that self-loop", {"PL_a__0": node(loop("PL_b__1", "ptr_struct_1_b")), "PL_b__1": node(loop("PL_b__1", "ptr_struct_1_b"))}, "PL_b__1", True),
+                ("a node on a cycle of three among others", {"PL_a__0": node(loop("PL_b__1", "ptr_struct_1_b")), "PL_b__1": node(loop("PL_c__2", "ptr_struct_2_c")), "PL_c__2": node(loop("PL_a__0", "ptr_struct_0_a")),
+                                                              "PL_d__3": node(loop("PL_a__0", "ptr_struct_0_a"))}, "PL_c__2", True),
+                ("a node that nests a cycle's node and is on none", {"PL_a__0": node(loop("PL_b__1", "ptr_struct_1_b")), "PL_b__1": node(loop("PL_c__2", "ptr_struct_2_c")), "PL_c__2": node(loop("PL_a__0", "ptr_struct_0_a")),
+                                                                     "PL_d__3": node(loop("PL_a__0", "ptr_struct_0_a"))}, "PL_d__3", False)):
+            with self.subTest(what):
+                why = lv.node_predicate_problem(shapes, name)
+                if on:
+                    self.assertIsNone(why)
+                else:
+                    self.assertIn("lies on a cycle of node predicates", why or "")
+        # the auditor's mutant C2: `node_folders` plus a `PL_wrap__9` that has the folder predicate's body (so the file's table, the body reader and every row of the folder predicate agree) and the leak row
+        # `x == null` of every method that has the folder's: a predicate of no node, refused at its own declaration and nowhere else
+        lines, map_text = self.base("node_folders.vpr")
+        d = self.line(lines, "predicate PL_folder__0(p: Ref) {")
+        wrap = [l.replace("PL_folder__0", "PL_wrap__9") for l in lines[d - 1:d + 2]]
+        self.assertEqual(wrap[2].strip(), "}")
+        edits = [(i + 1, [l, "  assert forperm x: Ref [PL_wrap__9(x)] :: x == null"]) for i, l in enumerate(lines) if l.strip().startswith("assert forperm x: Ref [PL_folder__0(x)] ::")]
+        self.assertEqual(len(edits), 6)
+        new = self.with_(lines, *edits)
+        while new and not new[-1].strip():
+            new.pop()
+        new = new + [""] + wrap + [""]
+        # each added leak row has the map entries of the row it copies (the aligned map gives an inserted line none)
+        aligned = ListPredicateTests.aligned_map(lines, new, map_text).split("\n")
+        for k, (old_n, _rows) in enumerate(edits):
+            for raw in map_text.split("\n"):
+                if raw.strip() and int(raw.split("\t", 1)[0]) == old_n:
+                    aligned.append(f"{old_n + k + 1}\t" + raw.split("\t", 1)[1])
+        problems = lv.lint_vpr("\n".join(new), "\n".join(aligned), "t.vpr", "t.vpr.map")
+        at = self.line(new, "predicate PL_wrap__9(p: Ref) {") + 1
+        self.assertEqual([p[:160] for p in problems if not p.startswith(f"t.vpr:{at}:")], [])
+        self.assertTrue(any(p.startswith(f"t.vpr:{at}:") and "`predicate PL_wrap__9`" in p and "lies on a cycle of node predicates" in p for p in problems), [p[:200] for p in problems[:4]])
+
+    def test_the_later_instances_null_fold_is_per_predicate(self):
+        # `shelf_push(s, d)` hands over a shelf then an entry list: two blocks of two predicates, each the first of its predicate, so neither has the null fold (record 0073 item 6: only a later instance of a
+        # predicate that has an earlier block in the run); a null fold before the first entries block is the null fold of a first instance
+        lines, map_text = self.base("node_shelves.vpr")
+        z = self.line(lines, "if (perm(PL_entry__0(v_d__1)) < write) {")
+        null = ["  if (v_d__1 == null) {", "    fold acc(PL_entry__0(null), write)", "  }"]
+        self.refused(lines, self.with_(lines, (z, null + [lines[z - 1]])), map_text, "the null fold of a later instance stands only right before the fold on demand of an instance whose predicate `PL_entry__0` has an earlier block", at=z)
+
+    def test_a_unit_of_another_node_predicate_over_the_same_field_type_stays_refused(self):
+        # the retired `TreeNodeTests.test_a_unit_of_another_node_predicate_is_refused_here`'s case: a second node predicate's unit over the tree's own field type; the reason is now the table of the file's units
+        t = TreeNodeTests("test_the_fixtures_are_clean")
+        lines, map_text, n, head, u1, u2 = t.predicate_mutants()
+        src = lv.split_source("\n".join(lines))
+        shapes = dict(lv.predicate_shapes(src, lv.declarations(src)))
+        shapes["PL_other__9"] = shapes["PL_tree__0"]
+        body = f"{head} && {u1}) && {u2.replace('PL_tree__0', 'PL_other__9')})".strip()
+        self.assertIsNone(lv.pred_body_problem(f"{head} && {u1}) && {u2})".strip(), shapes, "PL_tree__0"))
+        self.assertIn("one pointee predicate", lv.pred_body_problem(body, shapes, "PL_tree__0") or "")
+
+    def test_the_back_edge_rows_of_a_loop_name_the_nouns_of_record_0073_item_2(self):
+        # the entries loop of `entries_dispose` holds a shelf predicate it does not carry: the encoder's row says "nodes of `struct shelf`" (item 2's noun for nodes whose links do not all point to their own
+        # type), the list's own says "a list of `struct entry`"; any other wording of the back edge's predicate row is refused
+        lines, map_text = self.base("node_shelves.vpr")
+        self.assertIn("still holds nodes of `struct shelf`", map_text)
+        self.assertIn("still holds a list of `struct entry`", map_text)
+        for what, old, new in (("nodes of", "still holds nodes of `struct shelf`", "still holds some nodes of `struct shelf`"), ("a list of", "still holds a list of `struct entry`", "still keeps a list of `struct entry`")):
+            with self.subTest(what):
+                problems = lv.lint_vpr("\n".join(lines), map_text.replace(old, new), "t.vpr", "t.vpr.map")
+                self.assertTrue(any("the predicate row of a loop's back edge says `an iteration of this loop may end while it still holds a ...`" in p for p in problems), [p[:200] for p in problems[:4]])
+
+    def test_a_cycle_of_any_length_among_node_predicates_is_one_walk(self):
+        def ring(names):
+            return {n: lv.PredShape(True, 2, (lv.Nested(names[(i + 1) % len(names)], "0", f"ptr_struct_{(i + 1) % len(names)}_t"),)) for i, n in enumerate(names)}
+        for length in (1, 2, 3, 5, 40):
+            names = [f"PL_n{i}__{i}" for i in range(length)]
+            shapes = ring(names)
+            for n in names:
+                with self.subTest(length=length, node=n):
+                    self.assertIsNone(lv.cycle_problem(shapes, n))
+        # a user's predicate anywhere on the walk from a node predicate, or a cycle of user's predicates, is refused (0070: M8)
+        names = ["PL_a__0", "P_b__1", "PL_c__2"]
+        shapes = ring(names)
+        for n in names:
+            with self.subTest(user=n):
+                self.assertIn("mutual recursion among predicates is not built", lv.cycle_problem(shapes, n) or "")
+        users = ring(["P_a__0", "P_b__1"])
+        self.assertIn("mutual recursion among predicates is not built", lv.cycle_problem(users, "P_a__0") or "")
+        self.assertIsNone(lv.cycle_problem({"P_a__0": lv.PredShape(True, 2, (lv.Nested("P_a__0", "0", "ptr_struct_0_a"),))}, "P_a__0"))  # a self-loop is the 0070 recursion
+
+    # ---- (c) the folds: the empty instance and the held row of the link's pointee predicate ------------------------------------------------------------------------------------------------------
+
+    LEAF = "loc(member(p_f__0, 0), 0).v_ptr_struct_0_item"
+
+    def fold_on_demand(self):
+        """(lines, map, the line of the guard of `folder_add`'s fold on demand over `p_f->items`, the line of the item block's second null fold (`PL_folder__0(null)`), that link's held row)."""
+        lines, map_text = self.base("node_folders.vpr")
+        top = self.line(lines, f"if (perm(PL_item__1({self.LEAF})) < write) {{")
+        null = next(i for i in range(top, len(lines)) if lines[i - 1].strip() == "fold acc(PL_folder__0(null), write)")
+        held = self.line(lines, f"assert ({self.LEAF} != null) ==> (perm(PL_folder__0(loc(member({self.LEAF}, 1), 0).v_ptr_struct_1_folder)) >= write)")
+        self.assertTrue(top < null - 1 < null < held)
+        return lines, map_text, top, null, held
+
+    def test_the_fold_on_demand_of_a_node_with_a_link_into_another_node_is_refused_per_link(self):
+        lines, map_text, top, null, held = self.fold_on_demand()
+        first = self.line(lines, f"assert ({self.LEAF} != null) ==> (perm(PL_item__1(loc(member({self.LEAF}, 0), 0).v_ptr_struct_0_item)) >= write)")
+        cases = (
+            ("the second link's null instance is of the node's own predicate", self.with_(lines, (null, lines[null - 1].replace("PL_folder__0", "PL_item__1"))), top,
+             "the block of a fold on demand ends with"),
+            ("the second link's held row is of the node's own predicate", self.with_(lines, (held, lines[held - 1].replace("PL_folder__0", "PL_item__1"))), first,
+             "the held rows `assert"),
+            ("the second link's null block dropped", self.with_(lines, (null - 1, []), (null, []), (null + 1, [])), top,
+             "folds the null instance of EACH link before its held row"),
+            ("the held rows swapped (member order)", self.with_(lines, (first, lines[held - 1]), (held, lines[first - 1])), first, "the held rows `assert"),
+        )
+        for what, new, at, fragment in cases:
+            with self.subTest(what):
+                self.refused(lines, new, map_text, fragment, at=at)
+
+    def written_fold(self):
+        lines, map_text = self.base("node_folders.vpr")
+        fold = next(i for i, l in enumerate(lines, start=1) if l.strip() == "fold acc(PL_item__1(v_i__3), write)")
+        null = max(i for i in range(1, fold) if lines[i - 1].strip() == "fold acc(PL_folder__0(null), write)")
+        held = max(i for i in range(1, fold) if lines[i - 1].strip().startswith("assert (v_i__3 != null) ==> (perm(PL_folder__0("))
+        return lines, map_text, fold, null, held
+
+    def test_the_written_fold_of_a_node_with_a_link_into_another_node_is_refused_per_link(self):
+        lines, map_text, fold, null, held = self.written_fold()
+        run = "a written `fold` of a node instance has, in the run of rows right before it, the rows that name a predicate"
+        cases = (
+            ("the second link's null instance of the node's own predicate", self.with_(lines, (null, lines[null - 1].replace("PL_folder__0", "PL_item__1"))), fold, run),
+            ("the second link's held row of the node's own predicate", self.with_(lines, (held, lines[held - 1].replace("PL_folder__0", "PL_item__1"))), fold, run),
+            ("the second link's null block dropped", self.with_(lines, (null - 1, []), (null, []), (null + 1, [])), None,
+             "the fold of the null instance stands right before the nested held row of a written `fold`"),
+        )
+        for what, new, at, fragment in cases:
+            with self.subTest(what):
+                self.refused(lines, new, map_text, fragment, at=at)
+
+    def test_the_value_rule_of_a_store_into_a_link_names_the_links_pointee_predicate(self):
+        # `i->sub = inner`: the instance the store may rely on is the folder's (the link's pointee), `perm(PL_folder__0(v_inner__0))`; the node's own `PL_item__1` is no instance of what `sub` points to
+        lines, map_text = self.base("node_folders.vpr")
+        v = self.line(lines, "if (!((v_inner__0 != null) ==> (((offset_of(v_inner__0) == 0) && (perm(loc(block_of(v_inner__0), (-1)).tok) == write)) || (perm(PL_folder__0(v_inner__0)) >= write)))) {")
+        new = self.with_(lines, (v, lines[v - 1].replace("PL_folder__0", "PL_item__1")))
+        self.refused(lines, new, map_text, "a value rule that names a predicate", at=v)
+        w = self.line(lines, "if (!((v_i__3 != null) ==> (((offset_of(v_i__3) == 0) && (perm(loc(block_of(v_i__3), (-1)).tok) == write)) || (perm(PL_item__1(v_i__3)) >= write)))) {")
+        self.refused(lines, self.with_(lines, (w, lines[w - 1].replace("PL_item__1", "PL_folder__0"))), map_text, "a value rule that names a predicate", at=w)
+
+    def test_a_unit_over_a_loaded_leaf_is_of_the_predicate_the_leaf_points_to(self):
+        # `folder_add`'s block site over `p_f`: its one link leaf is `items`, whose pointee predicate is `PL_item__1` (the first unit of the folder's own body)
+        lines, map_text = self.base("node_folders.vpr")
+        unit = f"acc(PL_item__1({self.LEAF}), write)"
+        for kw in ("requires", "ensures"):
+            n = next(i for i, l in enumerate(lines, start=1) if l.startswith(f"  {kw} ") and unit in l)
+            with self.subTest(kw):
+                new = self.with_(lines, (n, lines[n - 1].replace(unit, unit.replace("PL_item__1", "PL_folder__0"))))
+                self.refused(lines, new, map_text, "over a leaf whose field type is not", at=n)
+
+    def test_a_fold_on_demand_over_a_leaf_is_of_the_predicate_the_leaf_points_to(self):
+        # `folder_add`'s fold on demand over `p_f->items`: the guard names the pointee `PL_item__1`; the folder's predicate over the items leaf is no instance of what `items` points to
+        lines, map_text = self.base("node_folders.vpr")
+        top = self.line(lines, f"if (perm(PL_item__1({self.LEAF})) < write) {{")
+        new = self.with_(lines, (top, lines[top - 1].replace("PL_item__1", "PL_folder__0")))
+        self.refused(lines, new, map_text, "whose field type is a link to the node predicate's nodes", at=top)
+
+    # ---- (d) several units of different predicates right after one block site ------------------------------------------------------------------------------------------------------------------
+
+    def site_clause(self):
+        lines, map_text = self.base("node_item_site.vpr")
+        method = self.line(lines, "method f_item_reset__2(p_i__0: Ref)")
+        r = next(i for i in range(method, method + 6) if lines[i - 1].startswith("  requires ((((") and "p_i__0 != null" in lines[i - 1])
+        e = next(i for i in range(method, method + 6) if lines[i - 1].startswith("  ensures ((((") and "p_i__0 != null" in lines[i - 1])
+        u_item = ("(acc(PL_item__1(loc(member(p_i__0, 0), 0).v_ptr_struct_0_item), write) && ((loc(member(p_i__0, 0), 0).v_ptr_struct_0_item != null) ==> "
+                  "acc(lvloc(block_of(loc(member(p_i__0, 0), 0).v_ptr_struct_0_item)).lv, write)))")
+        u_folder = ("(acc(PL_folder__0(loc(member(p_i__0, 1), 0).v_ptr_struct_1_folder), write) && ((loc(member(p_i__0, 1), 0).v_ptr_struct_1_folder != null) ==> "
+                    "acc(lvloc(block_of(loc(member(p_i__0, 1), 0).v_ptr_struct_1_folder)).lv, write)))")
+        for n in (r, e):
+            self.assertTrue(lines[n - 1].endswith(f" && {u_item}) && {u_folder}"), lines[n - 1][-400:])
+        return lines, map_text, r, e, u_item, u_folder
+
+    def test_two_units_of_two_predicates_stand_right_after_the_block_site_in_member_order(self):
+        lines, map_text, r, e, u_item, u_folder = self.site_clause()
+        tail = f" && {u_item}) && {u_folder}"
+        unguarded = u_folder.replace("((loc(member(p_i__0, 1), 0).v_ptr_struct_1_folder != null) ==> acc(lvloc(block_of(loc(member(p_i__0, 1), 0).v_ptr_struct_1_folder)).lv, write))",
+                                     "acc(lvloc(block_of(loc(member(p_i__0, 1), 0).v_ptr_struct_1_folder)).lv, write)")
+        self.assertNotEqual(unguarded, u_folder)
+        cases = (
+            ("the units swapped (member order)", lambda t: t[:-len(tail)] + f" && {u_folder}) && {u_item}", "over a loaded leaf is `acc(P(L), write)` and its guarded liveness permission right after"),
+            ("the folder unit of the node's own predicate (a unit of the wrong pointee)", lambda t: t.replace("acc(PL_folder__0(loc(member(p_i__0, 1)", "acc(PL_item__1(loc(member(p_i__0, 1)"),
+             "over a leaf whose field type is not"),
+            ("the item unit of the folder's predicate", lambda t: t.replace("acc(PL_item__1(loc(member(p_i__0, 0)", "acc(PL_folder__0(loc(member(p_i__0, 0)"), "over a leaf whose field type is not"),
+            ("the second unit's liveness permission unguarded", lambda t: t[:-len(tail)] + f" && {u_item}) && {unguarded}", "of a nullable predicate stands with"),
+            ("the first unit twice", lambda t: t[:-len(tail)] + f" && {u_item}) && {u_item}", "the same instance twice in one contract"),
+        )
+        for n in (r, e):
+            for what, edit, fragment in cases:
+                with self.subTest(f"{lines[n - 1].strip()[:9]}: {what}"):
+                    new = self.with_(lines, (n, edit(lines[n - 1])))
+                    self.assertNotEqual(new, lines)
+                    self.refused(lines, new, map_text, fragment, at=n)
+
+    def test_listed_admission_a_site_without_the_unit_of_a_link_leaf_lints_clean(self):
+        # record 0073 item 16 / s9: no rule demands one unit per link leaf of a site (each unit that stands is read by the rules above); a site that drops the unit of the folder leaf, or both units, is a WEAKER
+        # contract (the instance is not held), which Silicon never accepts as more than it says; the closure's per-link units are the must-verify tests' (and `viper_mutate.py`'s: a dropped `requires` conjunct)
+        lines, map_text, r, e, u_item, u_folder = self.site_clause()
+        for what, cut in (("the folder unit", lambda t: t[:-len(f" && {u_folder}")] + " && true"), ("both units", lambda t: t[:-len(f" && {u_item}) && {u_folder}")] + " && true)")):
+            with self.subTest(what):
+                new = self.with_(lines, (r, cut(lines[r - 1])))
+                self.assertEqual(self.problems(lines, new, map_text), [])
+
+    # ---- (e) the measure: `decreases PL_x(p)` on the methods of a recursion cycle through two predicates ---------------------------------------------------------------------------------------------
+
+    DENY = "a predicate name outside the shapes the encoder writes"
+
+    def test_each_method_of_a_cycle_through_two_predicates_takes_the_instance_its_requires_holds(self):
+        lines, map_text = self.base("node_folders.vpr")
+        mi = self.line(lines, "  decreases PL_item__1(p_i__0)")
+        mf = self.line(lines, "  decreases PL_folder__0(p_f__0)")
+        for n in (mi, mf):
+            self.assertEqual([p for p in self.problems(lines, lines, map_text) if p.startswith(f"t.vpr:{n}:")], [])
+        # the map entry of each measure line is `termination.failed` / `termination`
+        entries = [l.split("\t") for l in map_text.split("\n") if l.strip()]
+        for n in (mi, mf):
+            self.assertEqual({(f[1], f[2]) for f in entries if int(f[0]) == n}, {("termination.failed", "termination")})
+        cases = (
+            ("items_dispose's measure over the OTHER predicate's unit of the same formal", (mi, "  decreases PL_folder__0(p_i__0)"), mi),
+            ("folder_dispose's measure over the other predicate", (mf, "  decreases PL_item__1(p_f__0)"), mf),
+            ("a measure over a local", (mi, "  decreases PL_item__1(v_i__0)"), mi),
+            ("a measure over a field of the formal", (mf, "  decreases PL_item__1(loc(member(p_f__0, 0), 0).v_ptr_struct_0_item)"), mf),
+            ("a measure beside a second component of the other predicate", (mi, "  decreases PL_item__1(p_i__0), PL_folder__0(p_i__0)"), mi),
+            ("a measure over a node predicate the file does not declare", (mi, "  decreases PL_other__9(p_i__0)"), mi),
+            ("the termination map entry gone (a different category)", None, mi),
+        )
+        for what, edit, n in cases:
+            with self.subTest(what):
+                if edit is None:
+                    changed = "\n".join(l.replace("termination.failed\ttermination", "assert.failed\tinternal") if l.startswith(f"{mi}\t") else l for l in map_text.split("\n"))
+                    problems = lv.lint_vpr("\n".join(lines), changed, "t.vpr", "t.vpr.map")
+                else:
+                    new = self.with_(lines, edit)
+                    problems = self.problems(lines, new, map_text)
+                self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and self.DENY in p for p in problems), [p[:200] for p in problems[:4]])
+        # the `requires` that holds the unit is what makes the measure: with the instance clause dropped from `items_dispose` the measure is refused at its own line
+        req = self.line(lines, "  requires acc(PL_item__1(p_i__0), write) && ((p_i__0 != null) ==> acc(lvloc(block_of(p_i__0)).lv, write))")
+        self.assertLess(req, mi)
+        new = self.with_(lines, (req, []))
+        self.refused(lines, new, map_text, self.DENY, at=mi - 1)
 
 
 if __name__ == "__main__":

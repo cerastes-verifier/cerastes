@@ -505,6 +505,32 @@ private:
     // owning one, so its check sees every other edge of the cycle).
     static bool owning_field(a_field_ptr g);
     static bool owning_reaches(a_type_ptr from, a_type_ptr target, a_field_ptr limit, std::set<a_type_ptr>& seen);
+    // The owning graph over the front end's field lists (record 0073 item 1): an edge S -> T for each `owning` pointer member of S whose pointee is the structure T.  Whether `t` lies on a cycle of
+    // it (a node), in any declaration order and with forward declarations, by a walk with a `seen` set that ends on a cycle of any length; memoized.  By-value members are no edges.
+    std::map<a_type_ptr, bool> edg_node_memo_;
+    bool edg_node(a_type_ptr t);
+    // Whether `t` lies on a cycle of the owning graph that passes through another structure (a mutual cycle; a node with only self-loops is `edg_node` but not this).
+    bool edg_multi_node(a_type_ptr t);
+    // Whether an object of the structure `t` holds a node on a cycle through another structure (`holds_list` over the front end's field lists, for `struct_info`, which runs while the VIR
+    // structures of a cycle are partial and must not ask `vir::is_node`: record 0073 item 3): `t` is such a node, or an owning member of it, or of a by-value member of it, points to a
+    // structure that holds one.  `seen` ends a cycle.  A node with only self-loops stays with `holds_list`'s order-dependent answer (record 0071's listed limit, pinned by
+    // `own_list_marked_holder_uncovered.c`: a marked member to a list declared later is accepted when no site covers it).
+    bool edg_holds_node(a_type_ptr t, std::set<a_type_ptr>& seen);
+    // The nodes struct_info has accepted and whose predicates are not yet made, in completion order: a predicate nests the predicates of the nodes its links reach, so the predicates of
+    // a cycle are made together, when the outermost `struct_info` returns (`finish_struct_chain`), before any routine is encoded.
+    struct NodePending
+    {
+        vir::StructType* st {nullptr};
+        std::string tag;
+        std::string spelled;
+        a_source_position at {};
+        std::vector<int> links; // member indices in `st`, in declaration order
+    };
+    int struct_depth_ {0};
+    std::vector<NodePending> node_pending_;
+    std::vector<vir::StructType*> chain_done_; // every structure accepted since the outermost struct_info began
+    bool chain_failed_ {false};
+    void finish_struct_chain();
     static bool is_struct_kind(a_type_ptr t)
     {
         return t != nullptr && (t->kind == tk_struct || t->kind == tk_class);
@@ -7249,19 +7275,13 @@ private:
         }
         return "";
     }
-    // Item 2: the predicate `PL_<tag>`: one parameter `p` of type `S *`, its block atom, shaped, nullable, one nested instance of itself over each owning member of `links`
-    // (indices in `st`, every one a member that points to `st` itself: struct_info collects no other, a link to another node is Part C's; record 0073 item 2), no payload
-    // (Part P's), no value clause.  Added when struct_info accepts a node, which is before any routine is encoded
-    // (declaration_level_checks runs first), so no id of an existing program moves (predicates.md section 12, trap 11).
-    void add_list_predicate(vir::StructType* st, const std::string& tag, const std::string& spelled,
-                            const std::vector<int>& links, const a_source_position& at)
+    // Item 2: the predicate `PL_<tag>`, first its shell (`make_node_predicate`): one parameter `p` of type `S *`, its block atom, shaped, nullable; then its links
+    // (`link_node_predicate`): per owning member that is a link, in member order, a nested instance of the POINTEE's predicate (record 0073 item 2: itself for a self link, another node's
+    // otherwise), no payload (Part P's), no value clause.  All the shells of a cycle first, because the predicates of a cycle nest each other.  Made when the outermost struct_info returns, which is
+    // before any routine is encoded (declaration_level_checks runs first), so no id of an existing program moves (predicates.md section 12, trap 11).
+    void make_node_predicate(vir::StructType* st, const std::string& tag, const std::string& spelled,
+                             const a_source_position& at)
     {
-        if (links.empty())
-        {
-            lib_internal_error(at,
-                               "the predicate of the node `" + spelled + "` would hold no link (record 0073 item 2)");
-            return;
-        }
         const SrcLoc l {loc_of(at)};
         vir::Function* f {prog_.add_function(tag.empty() ? spelled : tag, vir::Type::bool_type(), l, l)};
         f->predicate = true;
@@ -7277,18 +7297,40 @@ private:
         f->requires_.push_back(vir::Clause {atom, l});
         f->pbody.nullable = true;
         f->pbody.shaped = true;
+        list_preds_[st] = f;
+    }
+    void link_node_predicate(vir::StructType* st, const std::vector<int>& links, const a_source_position& at,
+                             const std::string& spelled)
+    {
+        if (links.empty())
+        {
+            lib_internal_error(at,
+                               "the predicate of the node `" + spelled + "` would hold no link (record 0073 item 2)");
+            return;
+        }
+        vir::Function* f {list_preds_.at(st)};
+        const SrcLoc l {loc_of(at)};
+        // item 2's texts, by the links alone: a node whose one link points to its own type is a list, one whose several links all do is a tree, any other holds nodes
+        bool own {true};
         for (const int member : links)
         {
+            own = own && st->members[static_cast<size_t>(member)].type.pointee->struct_type == st;
+        }
+        for (const int member : links)
+        {
+            const vir::StructMember& m {st->members[static_cast<size_t>(member)]};
+            vir::Function* callee {list_preds_.at(m.type.pointee->struct_type)};
             vir::PredicateBody::Link n;
-            n.callee = f;
+            n.callee = callee;
             n.member = member;
-            n.member_name = st->members[static_cast<size_t>(member)].name;
+            n.member_name = m.name;
             n.loc = l;
-            // item 2's texts, by the links alone: a node whose one link points to its own type is a list, one whose several links all do is a tree
-            n.text = std::string(links.size() == 1U ? "the list `p->" : "the tree `p->") + n.member_name + "` owns";
+            n.text = std::string(!own                 ? "the nodes `p->"
+                                 : links.size() == 1U ? "the list `p->"
+                                                      : "the tree `p->") +
+                     n.member_name + "` owns";
             f->pbody.links.push_back(std::move(n));
         }
-        list_preds_[st] = f;
     }
 
     // The node a leaf of pointer type `ptype` points to (record 0071 item 4: the leaf is a list leaf; record 0073 item 3: `vir::is_node` is the one definition, and its
@@ -10509,6 +10551,36 @@ private:
         return st != nullptr && place->index >= 0 && static_cast<size_t>(place->index) < st->members.size() &&
                vir::is_node_link(*st, st->members[static_cast<size_t>(place->index)]);
     }
+    // Record 0073 item 11, "Through a holder" (the owner, session 3): `s` a pointer variable to a structure that is not a node (a parameter's copy or a local; no marker, address not taken, no compound
+    // literal), the variable of a holder's link place.  Positive identification: a holder reached through another member (`a->s->m`), a global and a node variable are none of these.
+    bool holder_access_var(const vir::Var* x) const
+    {
+        return x != nullptr && x->type.is_ptr() && x->type.pointee != nullptr && x->type.pointee->is_struct() &&
+               x->type.pointee->struct_type != nullptr && !vir::is_node(*x->type.pointee->struct_type) &&
+               !x->address_taken && !x->owning && !x->ref_to_uninit && !x->compound_literal &&
+               cx_.uninit_marked.count(x) == 0U && param_unmarked(x);
+    }
+    // Whether `place` is `MemberAddr(Local s, m)` with `s` a holder variable and `m` an owning member of its structure whose pointee is a node: a link leaf of the holder's block site (item 4).
+    bool holder_link_place(const Expr* place) const
+    {
+        if (place == nullptr || place->kind != Expr::Kind::MemberAddr || place->a == nullptr ||
+            place->a->kind != Expr::Kind::Local || place->a->var == nullptr || !holder_access_var(place->a->var))
+        {
+            return false;
+        }
+        const vir::StructType& st {*place->a->var->type.pointee->struct_type};
+        if (place->index < 0 || static_cast<size_t>(place->index) >= st.members.size())
+        {
+            return false;
+        }
+        const vir::StructMember& m {st.members[static_cast<size_t>(place->index)]};
+        return m.owning && !m.ref_to_uninit && list_node_of(m.type) != nullptr;
+    }
+    // A place item 11 rewrites a call's argument or store target through: a link of a node variable (item 11's first sentence) or of a holder variable (through a holder).
+    bool link_place(const Expr* place) const
+    {
+        return node_link_place(place) || holder_link_place(place);
+    }
     // An argument `op` of a call in an item 11 position that is `v->m` (`v` a variable, `m` a link): read it into a local the reader makes, declared before the statement (`pending_decls`: the
     // statement pushes them in order), and read the argument as that local from here on (`arg_subst`).  The name of the local is the argument's spelling (`t->left`), which no program can write;
     // lowering sanitizes it and tells locals apart by id.  Any other argument is left alone (`instance_call_argument_ok` judges it as before).
@@ -10532,7 +10604,7 @@ private:
             return;
         }
         const Expr* x {expr(a)};
-        if (x == nullptr || x->kind != Expr::Kind::Deref || !node_link_place(x->a) || list_node_of(x->type) == nullptr)
+        if (x == nullptr || x->kind != Expr::Kind::Deref || !link_place(x->a) || list_node_of(x->type) == nullptr)
         {
             return;
         }
@@ -30621,13 +30693,13 @@ private:
             return false;
         }
         const an_expr_node_ptr call {ops.size() == 2U ? peel_place(ops[1U]) : nullptr};
-        if (c != x || !node_link_place(addr) || addr->type.pointee == nullptr || *addr->type.pointee != x->type)
+        if (c != x || !link_place(addr) || addr->type.pointee == nullptr || *addr->type.pointee != x->type)
         {
             reject(
                 Diag::unsupported_expression, call != nullptr ? call->position : cx_.stmt_pos,
                 "a call of \"" + c->callee->c_name +
                     "\", whose contract holds an instance of a predicate, that is not a statement of its own (an expression statement, the initializer of a local whose address is not "
-                    "taken, the right side of an assignment to such a local or to a link `v->m` of a pointer variable to a node, or a returned value: M8, decision 0069 item 4, record 0073 item 11)");
+                    "taken, the right side of an assignment to such a local or to a link `v->m` of a pointer variable to a node, or `s->m` of a pointer variable to a holder (a structure that is no node) whose member `m` owns a node, or a returned value: M8, decision 0069 item 4, record 0073 item 11)");
             cx_.pending_decls.clear();
             return true;
         }
@@ -35702,6 +35774,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
     Ctx saved_cx {std::move(cx_)}; // a use may reach here in the middle of a function
     cx_ = Ctx();
     cx_.stmt_pos = p;
+    ++struct_depth_; // record 0073 item 2: the predicates of the nodes read in this chain are made when the outermost call returns
     bool ok {true};
     auto refuse = [&](const a_source_position& at, const std::string& why)
     {
@@ -35767,19 +35840,9 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
     a_source_position first_aggregate_array_at {};
     // record 0071 item 1: some owning member of `t` points to `t` itself; the indices in `st` of the accepted ones, in declaration order (record 0073 item 1: the node's
     // links: a list has one, a tree several, every one pointing to the structure itself; any other owning member is refused below)
-    bool self_owner_declared {false};
+    // record 0073 items 1 and 3: whether `t` is a node, by the front end's field lists
+    const bool node_t {edg_node(t)};
     std::vector<int> list_links;
-    for (a_field_ptr g {cs.field_list}; g != nullptr; g = g->next)
-    {
-        if (owning_field(g))
-        {
-            const a_type_ptr gp {skip_typerefs(g->type)};
-            if (gp->variant.pointer.type != nullptr && skip_typerefs(gp->variant.pointer.type) == t)
-            {
-                self_owner_declared = true;
-            }
-        }
-    }
     for (a_field_ptr f {cs.field_list}; f != nullptr; f = f->next)
     {
         const a_source_position fp {f->source_corresp.decl_position.seq != 0U ? f->source_corresp.decl_position : p};
@@ -36062,10 +36125,9 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
                 // `check.cpp`'s backstop no longer refuses a cycle that closes there once it accepts a list node)
                 if (std::set<a_type_ptr> reach; owning_reaches(u, t, f, reach))
                 {
-                    reject(
-                        Diag::unsupported_annotation, fp,
-                        who + " makes `" + spelled + "` own itself through `" + render_type(u) +
-                            "` (a cycle of ownership); a cycle through another structure is Part C of M4.5f5 (record 0073 item 1)");
+                    reject(Diag::unsupported_annotation, fp,
+                           who + " makes `" + spelled + "` own itself through `" + render_type(u) +
+                               "` (a cycle of ownership through a by-value member: M8, record 0073 item 1)");
                     ok = false;
                     continue;
                 }
@@ -36125,23 +36187,39 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
         }
         if (owning_member)
         {
-            // item 2: no cycle of ownership.  `f` closes one when its pointee structure reaches this structure through by-value members and owning fields
-            // declared no later than `f`.
+            // item 2: no cycle of ownership through a by-value member.  `f` closes one when its pointee structure reaches this structure through by-value members and owning fields
+            // declared no later than `f`.  An owning cycle with no by-value member is item 1's node.
             a_type_ptr pu {skip_typerefs(skip_typerefs(f->type)->variant.pointer.type)};
             std::set<a_type_ptr> seen;
-            // record 0073 item 1 (A3; record 0071 item 1 for the list): a structure whose owning members that point to itself are its links is a node (a list: one link, a tree:
-            // several) when every other member is a scalar or a pointer to a structure; every other shape (an owned payload, a link to another node) is refused at the owning
-            // member that breaks it
-            if (is_struct_kind(pu) && (pu == t || self_owner_declared))
+            // the one text of a refusal for a cycle of ownership that closes at `f`
+            const auto cycle_refusal = [&]()
+            {
+                const std::string fn {fname};
+                reject(Diag::unsupported_annotation,
+                       marker_nodes(f->source_corresp.attributes, Annot::owning)[0U]->position,
+                       "owning field `" + fn + "` of `" + spelled + "` makes `" + spelled + "` own itself through `" +
+                           render_type(pu) +
+                           "` (a cycle of ownership through a by-value member: M8, record 0073 item 1)");
+                ok = false;
+            };
+            // record 0073 item 1 (A3; record 0071 item 1 for the list): a structure on a cycle of the owning graph is a node (a list: one link, a tree: several); an owning member of a
+            // node is a link when its pointee is a node, and every other owning member (an owned payload) is refused at that member
+            if (is_struct_kind(pu) && node_t)
             {
                 const a_source_position at {own[0U]->position};
                 std::string why;
                 const char* home {"M4.5f5"};
-                if (pu != t)
+                const bool link {edg_node(pu)};
+                if (!link && owning_reaches(pu, t, f, seen))
                 {
-                    home = "Part P (an owned payload) or Part C (a link to another node) of M4.5f5";
-                    why = "another owning member beside the one that points to its own structure `" + spelled +
-                          "` (an owned payload or a link to another node)";
+                    cycle_refusal();
+                    continue;
+                }
+                if (!link)
+                {
+                    home = "Part P (an owned payload) of M4.5f5";
+                    why = "another owning member beside the links of the node `" + spelled +
+                          "` that points to a structure that is not a node (an owned payload)";
                 }
                 else if (bool part_p {false}; !(why = list_shape_refusal(cs.field_list, f, &part_p)).empty())
                 {
@@ -36154,23 +36232,23 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
                     continue;
                 }
                 list_links.push_back(static_cast<int>(st->members.size()));
+                // item 2: every structure a link reaches is read before the predicates of this chain are made (a pointee in progress is found, the structure itself included)
+                if (pu != t)
+                {
+                    static_cast<void>(struct_info(pu));
+                }
             }
             else if (is_struct_kind(pu) && (pu == t || owning_reaches(pu, t, f, seen)))
             {
-                const std::string fn {fname};
-                reject(
-                    Diag::unsupported_annotation,
-                    marker_nodes(f->source_corresp.attributes, Annot::owning)[0U]->position,
-                    "owning field `" + fn + "` of `" + spelled + "` makes `" + spelled + "` own itself through `" +
-                        render_type(pu) +
-                        "` (a cycle of ownership); a cycle through another structure is Part C of M4.5f5 (record 0073 item 1)");
-                ok = false;
+                cycle_refusal();
                 continue;
             }
             // record 0071 item 4 (Audit A, SF2): a marked owning member whose pointee holds a list.  close_source gives a marked leaf no list instance (its closure is its own
             // clause and closes nothing below it), so any source would cover the list with nothing; refused at the member, at its marker
-            if (ref_member && mt.t.is_ptr() && mt.t.pointee != nullptr && mt.t.pointee->is_struct() &&
-                mt.t.pointee->struct_type != nullptr && holds_list(*mt.t.pointee->struct_type))
+            if (std::set<a_type_ptr> holds_seen;
+                ref_member && ((mt.t.is_ptr() && mt.t.pointee != nullptr && mt.t.pointee->is_struct() &&
+                                mt.t.pointee->struct_type != nullptr && holds_list(*mt.t.pointee->struct_type)) ||
+                               (is_struct_kind(pu) && edg_holds_node(pu, holds_seen))))
             {
                 refuse_ref(
                     ref[0U]->position,
@@ -36219,23 +36297,235 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
         si.silent = false;
         if (!list_links.empty())
         {
-            add_list_predicate(st, tag, spelled, list_links, p);
+            node_pending_.push_back(NodePending {st, tag, spelled, p, list_links});
         }
-        // record 0073 item 3: the reader and the VIR agree on what a node is; every node has its predicate and no other structure has one.  Only for a structure the reader accepts
-        // (a member it refused has set `ok` false, and was never added to `st`)
-        if (vir::is_node(*st) != (list_preds_.count(st) != 0U))
-        {
-            lib_internal_error(p, "the reader and the VIR disagree on whether `" + spelled +
-                                      "` is a node (record 0073 item 3)");
-        }
+        chain_done_.push_back(st);
     }
     else
     {
         si.ok = false;
         si.type = vir::Type::void_type();
+        chain_failed_ = true;
+    }
+    if (--struct_depth_ == 0)
+    {
+        finish_struct_chain();
     }
     cx_ = std::move(saved_cx);
     return si;
+}
+
+bool Encoder::edg_node(a_type_ptr t)
+{
+    t = t != nullptr ? skip_typerefs(t) : nullptr;
+    if (!is_struct_kind(t))
+    {
+        return false;
+    }
+    if (const auto memo {edg_node_memo_.find(t)}; memo != edg_node_memo_.end())
+    {
+        return memo->second;
+    }
+    // `t` is reachable from itself by at least one owning edge; `seen` ends the walk on a cycle that does not return to `t`
+    std::set<a_type_ptr> seen;
+    std::vector<a_type_ptr> work {t};
+    bool node {false};
+    while (!work.empty() && !node)
+    {
+        const a_type_ptr x {work.back()};
+        work.pop_back();
+        for (a_field_ptr g {x->variant.class_struct_union.field_list}; g != nullptr && !node; g = g->next)
+        {
+            if (!owning_field(g))
+            {
+                continue;
+            }
+            const a_type_ptr gp {skip_typerefs(g->type)};
+            const a_type_ptr pe {gp->variant.pointer.type != nullptr ? skip_typerefs(gp->variant.pointer.type)
+                                                                     : nullptr};
+            if (!is_struct_kind(pe))
+            {
+                continue;
+            }
+            if (pe == t)
+            {
+                node = true;
+            }
+            else if (seen.insert(pe).second)
+            {
+                work.push_back(pe);
+            }
+        }
+    }
+    edg_node_memo_[t] = node;
+    return node;
+}
+
+bool Encoder::edg_multi_node(a_type_ptr t)
+{
+    t = t != nullptr ? skip_typerefs(t) : nullptr;
+    if (!is_struct_kind(t))
+    {
+        return false;
+    }
+    // an owning member of `t` whose pointee `y` is another structure that reaches `t` through owning members
+    for (a_field_ptr g {t->variant.class_struct_union.field_list}; g != nullptr; g = g->next)
+    {
+        if (!owning_field(g))
+        {
+            continue;
+        }
+        const a_type_ptr gp {skip_typerefs(g->type)};
+        const a_type_ptr y {gp->variant.pointer.type != nullptr ? skip_typerefs(gp->variant.pointer.type) : nullptr};
+        if (!is_struct_kind(y) || y == t)
+        {
+            continue;
+        }
+        std::set<a_type_ptr> seen {y};
+        std::vector<a_type_ptr> work {y};
+        while (!work.empty())
+        {
+            const a_type_ptr x {work.back()};
+            work.pop_back();
+            for (a_field_ptr h {x->variant.class_struct_union.field_list}; h != nullptr; h = h->next)
+            {
+                if (!owning_field(h))
+                {
+                    continue;
+                }
+                const a_type_ptr hp {skip_typerefs(h->type)};
+                const a_type_ptr z {hp->variant.pointer.type != nullptr ? skip_typerefs(hp->variant.pointer.type)
+                                                                        : nullptr};
+                if (!is_struct_kind(z))
+                {
+                    continue;
+                }
+                if (z == t)
+                {
+                    return true;
+                }
+                if (seen.insert(z).second)
+                {
+                    work.push_back(z);
+                }
+            }
+        }
+    }
+    return false;
+}
+
+bool Encoder::edg_holds_node(a_type_ptr t, std::set<a_type_ptr>& seen)
+{
+    t = t != nullptr ? skip_typerefs(t) : nullptr;
+    if (!is_struct_kind(t) || !seen.insert(t).second)
+    {
+        return false;
+    }
+    if (edg_multi_node(t))
+    {
+        return true;
+    }
+    for (a_field_ptr g {t->variant.class_struct_union.field_list}; g != nullptr; g = g->next)
+    {
+        const a_type_ptr gu {g->type != nullptr ? skip_typerefs(g->type) : nullptr};
+        if (gu == nullptr)
+        {
+            continue;
+        }
+        if (owning_field(g))
+        {
+            if (edg_holds_node(gu->variant.pointer.type, seen))
+            {
+                return true;
+            }
+        }
+        else if (is_struct_kind(gu) && edg_holds_node(gu, seen))
+        {
+            // a by-value member: its owning members are leaves of this structure (`vir::struct_object_leaves`), and each points to a node when the member is one
+            return true;
+        }
+    }
+    return false;
+}
+
+// Record 0073 items 2 and 3: when the outermost `struct_info` returns, the predicates of the nodes read in its chain are made (every shell first, then the links: the predicates of a
+// cycle nest each other), in completion order, which for a program whose nodes are all self-looping is the order of the one-structure `struct_info` before this commit; and the VIR and the
+// reader agree on what a node is.  A node that has a link to a structure that failed, or to a node that does not get a predicate, gets none: the failure is already reported.
+void Encoder::finish_struct_chain()
+{
+    std::vector<NodePending> pending {std::move(node_pending_)};
+    node_pending_.clear();
+    std::vector<vir::StructType*> done {std::move(chain_done_)};
+    chain_done_.clear();
+    const bool failed {chain_failed_};
+    chain_failed_ = false;
+    std::set<const vir::StructType*> makeable;
+    for (const NodePending& n : pending)
+    {
+        makeable.insert(n.st);
+    }
+    for (bool changed {true}; changed;)
+    {
+        changed = false;
+        for (const NodePending& n : pending)
+        {
+            if (makeable.count(n.st) == 0U)
+            {
+                continue;
+            }
+            for (const int member : n.links)
+            {
+                const vir::StructType* to {n.st->members[static_cast<size_t>(member)].type.pointee->struct_type};
+                if (makeable.count(to) == 0U && list_preds_.count(to) == 0U)
+                {
+                    makeable.erase(n.st);
+                    changed = true;
+                    break;
+                }
+            }
+        }
+    }
+    for (const NodePending& n : pending)
+    {
+        if (makeable.count(n.st) != 0U)
+        {
+            make_node_predicate(n.st, n.tag, n.spelled, n.at);
+        }
+    }
+    for (const NodePending& n : pending)
+    {
+        if (makeable.count(n.st) != 0U)
+        {
+            link_node_predicate(n.st, n.links, n.at, n.spelled);
+        }
+    }
+    if (failed)
+    {
+        // a structure of this chain that the VIR takes for a node but that got no predicate (a member of its cycle failed; the failure is reported) is no structure the program may use:
+        // fail closed, never a node without its predicate
+        for (auto& entry : structs_)
+        {
+            StructInfo& si {entry.second};
+            if (si.ok && si.type.is_struct() && si.type.struct_type != nullptr &&
+                std::find(done.begin(), done.end(), si.type.struct_type) != done.end() &&
+                vir::is_node(*si.type.struct_type) && list_preds_.count(si.type.struct_type) == 0U)
+            {
+                si.ok = false;
+                si.silent = true;
+                si.type = vir::Type::void_type();
+            }
+        }
+        return;
+    }
+    // record 0073 item 3: every node has its predicate and no other structure has one.  Only for structures the reader accepted (a member it refused has set `ok` false, and was never added)
+    for (vir::StructType* st : done)
+    {
+        if (vir::is_node(*st) != (list_preds_.count(st) != 0U))
+        {
+            lib_internal_error(cx_.stmt_pos, "the reader and the VIR disagree on whether `" + st->c_name +
+                                                 "` is a node (record 0073 item 3)");
+        }
+    }
 }
 
 void Encoder::declaration_level_checks(const IlEntities& ents)

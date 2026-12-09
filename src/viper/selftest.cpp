@@ -1579,6 +1579,7 @@ void define_quantifier_loops();
 #include "selftest_cases56.inc"
 #include "selftest_cases57.inc"
 #include "selftest_cases58.inc"
+#include "selftest_cases59.inc"
 
 namespace {
 
@@ -2005,6 +2006,8 @@ int main(int argc, char** argv)
     define_tree_recursion_cases();
     define_tree_recursion_check_cases();
     define_part_l_cases();
+    define_node_definition_cases();
+    define_part_c_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

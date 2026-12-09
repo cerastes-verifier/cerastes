@@ -202,16 +202,7 @@ void define_owning_fields()
            N->members[0U].owning = true;
            N->members[1U].owning = true;
        });
-    rc("owning_field_cycle_pair", "makes the struct own itself",
-       [=](Kit& k)
-       {
-           StructType* A {k.prog.add_struct("A", "struct A", k.at())};
-           StructType* B {k.prog.add_struct("B", "struct B", k.at())};
-           k.prog.add_member(A, "b", k.ptr(k.st(B)), k.at());
-           k.prog.add_member(B, "a", k.ptr(k.st(A)), k.at());
-           A->members[0U].owning = true;
-           B->members[0U].owning = true;
-       });
+    // `owning_field_cycle_pair` (two structures that own each other: a mutual cycle) is built in M4.5f5 Part C (record 0073 item 1): it is a positive case now, in selftest_cases59.inc, with its refused twins
     // A `static` struct local's member that is not owning is still not readable in a contract (decision 0041 item 12): only an owning leaf is, by the closure clause of its
     // implicit `owns(s)` (decision 0055 item 3).
     rc("owning_field_static_plain_member_read", "a read of the `static` local",

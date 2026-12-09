@@ -1,0 +1,271 @@
+45	not.wellformed	internal	tests/memory/own_nodes_item_site.c	22	6	internal check: well-formedness of the contract of `item_reset`
+46	not.wellformed	internal	tests/memory/own_nodes_item_site.c	23	5	internal check: well-formedness of the contract of `item_reset`
+47	not.wellformed	internal	tests/memory/own_nodes_item_site.c	24	5	internal check: well-formedness of the contract of `item_reset`
+47	postcondition.violated	internal	tests/memory/own_nodes_item_site.c	24	5	internal check: Silicon's own check of the postcondition of `item_reset`
+56	unfold.failed	internal	tests/memory/own_nodes_item_site.c	26	3	internal check: Viper's own unfold of the nodes `i` owns
+58	assert.failed	null-dereference	tests/memory/own_nodes_item_site.c	26	11	dereferences `i`, which may be null
+60	assert.failed	permission	tests/memory/own_nodes_item_site.c	26	11	writes `i->size` without owning it: the object it points to may have ended, or `i` may be one past the end of its object
+63	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+64	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+65	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+66	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+67	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	the liveness cell of a block is at slot -2	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+68	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+69	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	the lengths of a block	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+70	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+71	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	27	1	returns `i->next` without a value, but its contract promises the whole allocation with its contents	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+72	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	the range of the value under its flag	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+73	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+74	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	27	1	returns `i->sub` without a value, but its contract promises the whole allocation with its contents	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+75	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	the range of the value under its flag	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+76	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+77	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	27	1	returns `i->size` without a value, but its contract promises the whole allocation with its contents	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+78	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	the range of the value under its flag	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+79	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	promises the nodes `i->next` owns on return, but it may share a block with a block site of the `ensures`	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+80	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	promises the nodes `i->sub` owns on return, but it may share a block with a block site of the `ensures`	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+82	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i->next` points to, which its contract promises
+83	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i->next` points to, which its contract promises
+84	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i->next` points to, which its contract promises
+85	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	the liveness cell of a block is at slot -2
+86	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	the lengths of a block
+87	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i->next` points to, which its contract promises
+88	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	27	1	returns `i->next->next` without a value, but its contract promises the whole allocation with its contents
+89	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	the range of the value under its flag
+90	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i->next` points to, which its contract promises
+91	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	27	1	returns `i->next->sub` without a value, but its contract promises the whole allocation with its contents
+92	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	the range of the value under its flag
+93	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i->next` points to, which its contract promises
+94	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	27	1	returns `i->next->size` without a value, but its contract promises the whole allocation with its contents
+95	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	the range of the value under its flag
+97	fold.failed	internal	tests/memory/own_nodes_item_site.c	27	1	internal check: Viper's own fold of the empty nodes that ends the nodes `i->next` owns
+99	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	`item_reset` returns without holding the nodes `i->next->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+100	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	`item_reset` returns, but this function does not hold the whole liveness cell of the allocation the nodes `i->next->next` owns points to
+102	fold.failed	internal	tests/memory/own_nodes_item_site.c	27	1	internal check: Viper's own fold of the empty nodes that ends the nodes `i->next` owns
+104	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	`item_reset` returns without holding the nodes `i->next->sub` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+105	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	`item_reset` returns, but this function does not hold the whole liveness cell of the allocation the nodes `i->next->sub` owns points to
+106	fold.failed	internal	tests/memory/own_nodes_item_site.c	27	1	internal check: Viper's own fold of the nodes `i->next` owns
+109	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i->sub` points to, which its contract promises
+110	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i->sub` points to, which its contract promises
+111	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i->sub` points to, which its contract promises
+112	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	the liveness cell of a block is at slot -2
+113	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	the lengths of a block
+114	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i->sub` points to, which its contract promises
+115	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	27	1	returns `i->sub->items` without a value, but its contract promises the whole allocation with its contents
+116	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	the range of the value under its flag
+117	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	returns without owning the whole allocation `i->sub` points to, which its contract promises
+118	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	27	1	returns `i->sub->id` without a value, but its contract promises the whole allocation with its contents
+119	assert.failed	internal	tests/memory/own_nodes_item_site.c	27	1	the range of the value under its flag
+121	fold.failed	internal	tests/memory/own_nodes_item_site.c	27	1	internal check: Viper's own fold of the empty nodes that ends the nodes `i->sub` owns
+123	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	`item_reset` returns without holding the nodes `i->sub->items` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+124	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	`item_reset` returns, but this function does not hold the whole liveness cell of the allocation the nodes `i->sub->items` owns points to
+125	fold.failed	internal	tests/memory/own_nodes_item_site.c	27	1	internal check: Viper's own fold of the nodes `i->sub` owns
+127	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	promises the nodes `i->next` owns on return, but this function does not hold it	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+128	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	promises the nodes `i->next` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+129	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	promises the nodes `i->sub` owns on return, but this function does not hold it	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+130	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	promises the nodes `i->sub` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+131	assert.failed	permission	tests/memory/own_nodes_item_site.c	27	1	promises the nodes `i->next` owns and the nodes `i->sub` owns on return, but they may be for the same object	tests/memory/own_nodes_item_site.c:24:this is the postcondition
+135	assert.failed	leak	tests/memory/own_nodes_item_site.c	27	1	`item_reset` may return while it still owns an allocation that its `ensures` does not hand back
+136	assert.failed	leak	tests/memory/own_nodes_item_site.c	27	1	`item_reset` may return while it still owns nodes of `struct folder`, which its `ensures` does not hand back
+137	assert.failed	leak	tests/memory/own_nodes_item_site.c	27	1	`item_reset` may return while it still owns nodes of `struct item`, which its `ensures` does not hand back
+142	not.wellformed	internal	tests/memory/own_nodes_item_site.c	29	6	internal check: well-formedness of the contract of `item_twice`
+143	not.wellformed	internal	tests/memory/own_nodes_item_site.c	30	5	internal check: well-formedness of the contract of `item_twice`
+144	not.wellformed	internal	tests/memory/own_nodes_item_site.c	31	5	internal check: well-formedness of the contract of `item_twice`
+144	postcondition.violated	internal	tests/memory/own_nodes_item_site.c	31	5	internal check: Silicon's own check of the postcondition of `item_twice`
+152	unfold.failed	internal	tests/memory/own_nodes_item_site.c	33	3	internal check: Viper's own unfold of the nodes `i` owns
+154	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	passes `i`, which may point outside the structures this function holds
+155	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+156	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+157	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+158	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+159	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	the liveness cell of a block is at slot -2
+160	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+161	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	the lengths of a block
+162	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+163	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs `i->next` to have a value; it may not have one here
+164	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	the range of the value under its flag
+165	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+166	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs `i->sub` to have a value; it may not have one here
+167	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	the range of the value under its flag
+168	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+169	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs `i->size` to have a value; it may not have one here
+170	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	the range of the value under its flag
+171	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` with the nodes `i->next` owns, but it may share a block with a block site of its `requires`
+172	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` with the nodes `i->sub` owns, but it may share a block with a block site of its `requires`
+174	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` without owning the whole allocation `i->next` points to: `item_reset` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+175	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` without owning the whole allocation `i->next` points to: `item_reset` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+176	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` without owning the whole allocation `i->next` points to: `item_reset` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+177	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	the liveness cell of a block is at slot -2
+178	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	the lengths of a block
+179	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` without owning the whole allocation `i->next` points to: `item_reset` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+180	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs the nodes `i->next` owns, while `i->next->next` has no value
+181	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	the range of the value under its flag
+182	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` without owning the whole allocation `i->next` points to: `item_reset` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+183	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs the nodes `i->next` owns, while `i->next->sub` has no value
+184	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	the range of the value under its flag
+185	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` without owning the whole allocation `i->next` points to: `item_reset` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+186	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs the nodes `i->next` owns, while `i->next->size` has no value
+187	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	the range of the value under its flag
+189	fold.failed	internal	tests/memory/own_nodes_item_site.c	33	13	internal check: Viper's own fold of the empty nodes that ends the nodes `i->next` owns
+191	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` without holding the nodes `i->next->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+192	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, but this function does not hold the whole liveness cell of the allocation the nodes `i->next->next` owns points to
+194	fold.failed	internal	tests/memory/own_nodes_item_site.c	33	13	internal check: Viper's own fold of the empty nodes that ends the nodes `i->next` owns
+196	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` without holding the nodes `i->next->sub` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+197	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, but this function does not hold the whole liveness cell of the allocation the nodes `i->next->sub` owns points to
+198	fold.failed	internal	tests/memory/own_nodes_item_site.c	33	13	internal check: Viper's own fold of the nodes `i->next` owns
+201	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` without owning the whole allocation `i->sub` points to: `item_reset` needs the nodes `i->sub` owns, and cerastes folds one node back on demand
+202	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` without owning the whole allocation `i->sub` points to: `item_reset` needs the nodes `i->sub` owns, and cerastes folds one node back on demand
+203	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` without owning the whole allocation `i->sub` points to: `item_reset` needs the nodes `i->sub` owns, and cerastes folds one node back on demand
+204	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	the liveness cell of a block is at slot -2
+205	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	the lengths of a block
+206	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` without owning the whole allocation `i->sub` points to: `item_reset` needs the nodes `i->sub` owns, and cerastes folds one node back on demand
+207	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs the nodes `i->sub` owns, while `i->sub->items` has no value
+208	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	the range of the value under its flag
+209	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` without owning the whole allocation `i->sub` points to: `item_reset` needs the nodes `i->sub` owns, and cerastes folds one node back on demand
+210	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs the nodes `i->sub` owns, while `i->sub->id` has no value
+211	assert.failed	internal	tests/memory/own_nodes_item_site.c	33	13	the range of the value under its flag
+213	fold.failed	internal	tests/memory/own_nodes_item_site.c	33	13	internal check: Viper's own fold of the empty nodes that ends the nodes `i->sub` owns
+215	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset` without holding the nodes `i->sub->items` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+216	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, but this function does not hold the whole liveness cell of the allocation the nodes `i->sub->items` owns points to
+217	fold.failed	internal	tests/memory/own_nodes_item_site.c	33	13	internal check: Viper's own fold of the nodes `i->sub` owns
+219	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs the nodes `i->next` owns, which this function does not hold
+220	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs the nodes `i->next` owns, but this function does not hold the whole liveness cell of its allocation
+221	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs the nodes `i->sub` owns, which this function does not hold
+222	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	calls `item_reset`, which needs the nodes `i->sub` owns, but this function does not hold the whole liveness cell of its allocation
+223	assert.failed	permission	tests/memory/own_nodes_item_site.c	33	13	passes the same pointer for the nodes `i->next` owns and the nodes `i->sub` owns to `item_reset`, which needs both, but they may be the same object
+224	assert.failed	lifetime	tests/memory/own_nodes_item_site.c	33	14	uses `i` after the object it points to may have ended
+225	call.precondition	internal	tests/memory/own_nodes_item_site.c	33	13	internal check: Silicon's own check of the precondition of `item_reset`
+227	unfold.failed	internal	tests/memory/own_nodes_item_site.c	34	3	internal check: Viper's own unfold of the nodes `i` owns
+229	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	passes `i`, which may point outside the structures this function holds
+230	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+231	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+232	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+233	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+234	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	the liveness cell of a block is at slot -2
+235	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+236	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	the lengths of a block
+237	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+238	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs `i->next` to have a value; it may not have one here
+239	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	the range of the value under its flag
+240	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+241	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs `i->sub` to have a value; it may not have one here
+242	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	the range of the value under its flag
+243	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs to own the whole allocation `i` points to, without owning it
+244	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs `i->size` to have a value; it may not have one here
+245	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	the range of the value under its flag
+246	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` with the nodes `i->next` owns, but it may share a block with a block site of its `requires`
+247	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` with the nodes `i->sub` owns, but it may share a block with a block site of its `requires`
+249	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` without owning the whole allocation `i->next` points to: `item_reset` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+250	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` without owning the whole allocation `i->next` points to: `item_reset` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+251	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` without owning the whole allocation `i->next` points to: `item_reset` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+252	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	the liveness cell of a block is at slot -2
+253	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	the lengths of a block
+254	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` without owning the whole allocation `i->next` points to: `item_reset` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+255	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs the nodes `i->next` owns, while `i->next->next` has no value
+256	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	the range of the value under its flag
+257	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` without owning the whole allocation `i->next` points to: `item_reset` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+258	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs the nodes `i->next` owns, while `i->next->sub` has no value
+259	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	the range of the value under its flag
+260	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` without owning the whole allocation `i->next` points to: `item_reset` needs the nodes `i->next` owns, and cerastes folds one node back on demand
+261	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs the nodes `i->next` owns, while `i->next->size` has no value
+262	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	the range of the value under its flag
+264	fold.failed	internal	tests/memory/own_nodes_item_site.c	34	13	internal check: Viper's own fold of the empty nodes that ends the nodes `i->next` owns
+266	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` without holding the nodes `i->next->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+267	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, but this function does not hold the whole liveness cell of the allocation the nodes `i->next->next` owns points to
+269	fold.failed	internal	tests/memory/own_nodes_item_site.c	34	13	internal check: Viper's own fold of the empty nodes that ends the nodes `i->next` owns
+271	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` without holding the nodes `i->next->sub` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+272	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, but this function does not hold the whole liveness cell of the allocation the nodes `i->next->sub` owns points to
+273	fold.failed	internal	tests/memory/own_nodes_item_site.c	34	13	internal check: Viper's own fold of the nodes `i->next` owns
+276	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` without owning the whole allocation `i->sub` points to: `item_reset` needs the nodes `i->sub` owns, and cerastes folds one node back on demand
+277	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` without owning the whole allocation `i->sub` points to: `item_reset` needs the nodes `i->sub` owns, and cerastes folds one node back on demand
+278	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` without owning the whole allocation `i->sub` points to: `item_reset` needs the nodes `i->sub` owns, and cerastes folds one node back on demand
+279	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	the liveness cell of a block is at slot -2
+280	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	the lengths of a block
+281	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` without owning the whole allocation `i->sub` points to: `item_reset` needs the nodes `i->sub` owns, and cerastes folds one node back on demand
+282	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs the nodes `i->sub` owns, while `i->sub->items` has no value
+283	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	the range of the value under its flag
+284	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` without owning the whole allocation `i->sub` points to: `item_reset` needs the nodes `i->sub` owns, and cerastes folds one node back on demand
+285	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs the nodes `i->sub` owns, while `i->sub->id` has no value
+286	assert.failed	internal	tests/memory/own_nodes_item_site.c	34	13	the range of the value under its flag
+288	fold.failed	internal	tests/memory/own_nodes_item_site.c	34	13	internal check: Viper's own fold of the empty nodes that ends the nodes `i->sub` owns
+290	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset` without holding the nodes `i->sub->items` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+291	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, but this function does not hold the whole liveness cell of the allocation the nodes `i->sub->items` owns points to
+292	fold.failed	internal	tests/memory/own_nodes_item_site.c	34	13	internal check: Viper's own fold of the nodes `i->sub` owns
+294	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs the nodes `i->next` owns, which this function does not hold
+295	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs the nodes `i->next` owns, but this function does not hold the whole liveness cell of its allocation
+296	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs the nodes `i->sub` owns, which this function does not hold
+297	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	calls `item_reset`, which needs the nodes `i->sub` owns, but this function does not hold the whole liveness cell of its allocation
+298	assert.failed	permission	tests/memory/own_nodes_item_site.c	34	13	passes the same pointer for the nodes `i->next` owns and the nodes `i->sub` owns to `item_reset`, which needs both, but they may be the same object
+299	assert.failed	lifetime	tests/memory/own_nodes_item_site.c	34	14	uses `i` after the object it points to may have ended
+300	call.precondition	internal	tests/memory/own_nodes_item_site.c	34	13	internal check: Silicon's own check of the precondition of `item_reset`
+301	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+302	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+303	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+304	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+305	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	the liveness cell of a block is at slot -2	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+306	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+307	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	the lengths of a block	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+308	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+309	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	35	1	returns `i->next` without a value, but its contract promises the whole allocation with its contents	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+310	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	the range of the value under its flag	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+311	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+312	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	35	1	returns `i->sub` without a value, but its contract promises the whole allocation with its contents	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+313	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	the range of the value under its flag	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+314	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i` points to, which its contract promises	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+315	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	35	1	returns `i->size` without a value, but its contract promises the whole allocation with its contents	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+316	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	the range of the value under its flag	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+317	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	promises the nodes `i->next` owns on return, but it may share a block with a block site of the `ensures`	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+318	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	promises the nodes `i->sub` owns on return, but it may share a block with a block site of the `ensures`	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+320	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i->next` points to, which its contract promises
+321	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i->next` points to, which its contract promises
+322	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i->next` points to, which its contract promises
+323	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	the liveness cell of a block is at slot -2
+324	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	the lengths of a block
+325	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i->next` points to, which its contract promises
+326	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	35	1	returns `i->next->next` without a value, but its contract promises the whole allocation with its contents
+327	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	the range of the value under its flag
+328	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i->next` points to, which its contract promises
+329	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	35	1	returns `i->next->sub` without a value, but its contract promises the whole allocation with its contents
+330	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	the range of the value under its flag
+331	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i->next` points to, which its contract promises
+332	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	35	1	returns `i->next->size` without a value, but its contract promises the whole allocation with its contents
+333	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	the range of the value under its flag
+335	fold.failed	internal	tests/memory/own_nodes_item_site.c	35	1	internal check: Viper's own fold of the empty nodes that ends the nodes `i->next` owns
+337	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	`item_twice` returns without holding the nodes `i->next->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+338	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	`item_twice` returns, but this function does not hold the whole liveness cell of the allocation the nodes `i->next->next` owns points to
+340	fold.failed	internal	tests/memory/own_nodes_item_site.c	35	1	internal check: Viper's own fold of the empty nodes that ends the nodes `i->next` owns
+342	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	`item_twice` returns without holding the nodes `i->next->sub` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+343	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	`item_twice` returns, but this function does not hold the whole liveness cell of the allocation the nodes `i->next->sub` owns points to
+344	fold.failed	internal	tests/memory/own_nodes_item_site.c	35	1	internal check: Viper's own fold of the nodes `i->next` owns
+347	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i->sub` points to, which its contract promises
+348	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i->sub` points to, which its contract promises
+349	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i->sub` points to, which its contract promises
+350	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	the liveness cell of a block is at slot -2
+351	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	the lengths of a block
+352	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i->sub` points to, which its contract promises
+353	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	35	1	returns `i->sub->items` without a value, but its contract promises the whole allocation with its contents
+354	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	the range of the value under its flag
+355	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	returns without owning the whole allocation `i->sub` points to, which its contract promises
+356	assert.failed	uninitialized	tests/memory/own_nodes_item_site.c	35	1	returns `i->sub->id` without a value, but its contract promises the whole allocation with its contents
+357	assert.failed	internal	tests/memory/own_nodes_item_site.c	35	1	the range of the value under its flag
+359	fold.failed	internal	tests/memory/own_nodes_item_site.c	35	1	internal check: Viper's own fold of the empty nodes that ends the nodes `i->sub` owns
+361	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	`item_twice` returns without holding the nodes `i->sub->items` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+362	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	`item_twice` returns, but this function does not hold the whole liveness cell of the allocation the nodes `i->sub->items` owns points to
+363	fold.failed	internal	tests/memory/own_nodes_item_site.c	35	1	internal check: Viper's own fold of the nodes `i->sub` owns
+365	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	promises the nodes `i->next` owns on return, but this function does not hold it	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+366	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	promises the nodes `i->next` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+367	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	promises the nodes `i->sub` owns on return, but this function does not hold it	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+368	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	promises the nodes `i->sub` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+369	assert.failed	permission	tests/memory/own_nodes_item_site.c	35	1	promises the nodes `i->next` owns and the nodes `i->sub` owns on return, but they may be for the same object	tests/memory/own_nodes_item_site.c:31:this is the postcondition
+373	assert.failed	leak	tests/memory/own_nodes_item_site.c	35	1	`item_twice` may return while it still owns an allocation that its `ensures` does not hand back
+374	assert.failed	leak	tests/memory/own_nodes_item_site.c	35	1	`item_twice` may return while it still owns nodes of `struct folder`, which its `ensures` does not hand back
+375	assert.failed	leak	tests/memory/own_nodes_item_site.c	35	1	`item_twice` may return while it still owns nodes of `struct item`, which its `ensures` does not hand back
+380	not.wellformed	internal	tests/memory/own_nodes_item_site.c	22	6	internal check: well-formedness of the contract of `item_reset (well-formedness)`
+381	not.wellformed	internal	tests/memory/own_nodes_item_site.c	22	6	internal check: well-formedness of the contract of `item_reset (well-formedness)`
+382	not.wellformed	internal	tests/memory/own_nodes_item_site.c	22	6	internal check: well-formedness of the contract of `item_reset (well-formedness)`
+383	not.wellformed	internal	tests/memory/own_nodes_item_site.c	22	6	internal check: well-formedness of the contract of `item_reset (well-formedness)`
+384	not.wellformed	internal	tests/memory/own_nodes_item_site.c	22	6	internal check: well-formedness of the contract of `item_reset (well-formedness)`
+392	not.wellformed	internal	tests/memory/own_nodes_item_site.c	29	6	internal check: well-formedness of the contract of `item_twice (well-formedness)`
+393	not.wellformed	internal	tests/memory/own_nodes_item_site.c	29	6	internal check: well-formedness of the contract of `item_twice (well-formedness)`
+394	not.wellformed	internal	tests/memory/own_nodes_item_site.c	29	6	internal check: well-formedness of the contract of `item_twice (well-formedness)`
+395	not.wellformed	internal	tests/memory/own_nodes_item_site.c	29	6	internal check: well-formedness of the contract of `item_twice (well-formedness)`
+396	not.wellformed	internal	tests/memory/own_nodes_item_site.c	29	6	internal check: well-formedness of the contract of `item_twice (well-formedness)`

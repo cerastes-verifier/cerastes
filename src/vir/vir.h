@@ -993,7 +993,7 @@ struct PredicateBody
     // the guard `p == NULL || (...)` (item 1): the predicate is NULLABLE; its body holds nothing for `p == NULL`
     bool nullable {false};
     // One nested unit `Q(p->m)` per LINK of the body, in ascending member order (record 0070 item 1; record 0073 items 1 and 2).  A user's predicate has at most one (check_program refuses more:
-    // question 565); a node predicate has one per owning member of its node (record 0073 item 2): one for a list node, several for a tree, each callee the predicate itself (a link to another node is Part C's).
+    // question 565); a node predicate has one per link of its node (record 0073 item 2): one for a list node, several for a tree, each callee the node predicate of the link's pointee (the predicate itself for a link to its own type; Part C: another node's).
     struct Link
     {
         const Function* callee {
@@ -1361,10 +1361,12 @@ bool loop_holds_list_instance(const Stmt& loop);
 bool requires_site_stays_in_frame(const Function& f, const AtomSite& site);
 bool requires_sites_loop_ok(const Function& f);
 bool stmt_holds_inserted_fold(const Stmt* s);
-// Record 0073 item 3: THE definition of a node and of what holds one.  The owning graph has an edge from a structure to the pointee structure of each of its owning pointer members; a node lies on a
-// cycle of it, and a LINK is an owning member whose pointee is a node of its cycle.  Until Part C the only edge is a self-loop, so `is_node_link(st, m)` is "the owning pointer member `m` of `st` points to `st`
-// itself", `node_links(st)` lists them in declaration order, and `is_node(st)` is "there is one".  A list node has one link, a tree several (every traversal guard fires for both; check_program accepts the
-// structure when every owning member is a link, `list_node`).  Part C widens `is_node_link` to any cycle.
+// Record 0073 item 3: THE definition of a node and of what holds one.  The owning graph has an edge from a structure to the pointee structure of each of its owning pointer members (a by-value member and a non-owning
+// pointer are no edge); `is_node(st)` is "`st` lies on a cycle of it" (a self-loop is a cycle: a list node, a tree; a mutual pair, a cycle of three or more; a node on a cycle of its own that another cycle's node links to), found by a
+// walk that expands each structure once, so it ends on any graph.  A LINK is an owning member of a node whose pointee is a node (`is_node_link(st, m)`: its own type, another node of its cycle, a node of another cycle); `node_links(st)`
+// lists them in declaration order, and `is_node(st)` holds exactly when `node_links(st)` is not empty.  A holder (a structure that is no node, with an owning member to a node) has no links, only link LEAVES: the sites that ask for
+// those test "an owning pointer member whose pointee `is_node`".  check_program requires that a structure has a node predicate exactly when it is a node (`node_predicate_rule`, `list_predicate_rules`).  `is_node` reads the structures
+// as they are NOW: ask it of a finished program, never of one under construction.
 bool is_node_link(const StructType& st, const StructMember& m);
 std::vector<const StructMember*> node_links(const StructType& st);
 bool is_node(const StructType& st);

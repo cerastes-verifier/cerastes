@@ -287,6 +287,18 @@ a loop, the fold on demand over the LOADED LEAF of a variable the loop holds or 
 acc(PL(null), write) }`, and the null fold stands there even as the first block of its predicate (a block over a loaded leaf outside a loop, or in a `return`'s tail, keeps 0071's text: no null fold); any other
 operand stays refused.  The alias guards' direction, the not-lost row's presence and the rows' texts are not read (the rows are `assert` rows: `viper_mutate.py`'s; either direction of a guard is sound).
 
+Mutual cycles and links into another node (record 0073 items 2, 8 and 16, M4.5f5 Part C; `pred_body_problem`, `node_predicate_problem`, `link_table_problem`, `cycle_problem`, `pointee_link_field`).  A node
+predicate's unit is of the predicate of the link's POINTEE: each unit of a `PL_` body is of a nullable `PL_` predicate of the file (no longer of the predicate itself), one per link in member order, one right after
+the other, last in the body, each with its guarded liveness conjunct; units of one predicate are over one field type and units of two predicates over two (`pred_body_problem`), and over the whole file a link
+field type has one pointee predicate and a node predicate is the pointee of one field type (`link_table_problem`: the lint cannot read which structure a predicate is over, so the file's own units are the tie).  A
+cycle of nested instances is admitted only among node predicates (`cycle_problem`: the walk from the predicate, a visited set, so a cycle of any length ends; every predicate it reaches is `PL_`); a user's predicate on
+the cycle, or nested by a node predicate, or a user's cycle, stays refused (0070: M8).  A node predicate lies ON such a cycle (`node_predicate_problem`: the walk from its callees reaches the predicate itself; a list's
+own cycle is the self-loop): a `PL_` predicate off every cycle is the predicate of no node and is refused at its declaration.  The folds, on demand and written, make per link the fold of the empty instance, the held row and the guard of that link's own
+pointee predicate (`e.callee`), the value rule of a store, the unit over a loaded leaf and the fold on demand's argument stand over a link whose pointee is the predicate named (`pointee_link_field`: some node
+predicate of the file has a unit `(predicate, k, field type)`), and the units right after a block site are those of each link leaf's pointee, in member order.  The rows (liveness, sibling, pair) are `assert` rows:
+`viper_mutate.py`'s.  A site that holds the unit of no link leaf, or of one only, lints clean (a weaker contract: pinned as a listed admission).
+The map message of a loop's back-edge row for a node predicate starts `... still holds a list of` / `a tree of` / `nodes of` (`LOOP_PRED_LEAK_ROW_MESSAGES`: item 2's nouns; found on the real output of Part C).
+
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
 line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error.
 """
@@ -5179,6 +5191,13 @@ def own_link_field(sh: PredShape, field: str) -> bool:
     return field.startswith("v_") and field[2:] in own_link_types(sh)
 
 
+def pointee_link_field(shapes: dict[str, PredShape], pred: str, field: str) -> bool:
+    """Record 0073 items 4 and 16 (Part C): whether `field` (`v_<type>`, the field of a loaded link leaf) is the field type of a link whose pointee predicate is `pred`: some node predicate (`PL_`) of the file has
+    a nested unit `(pred, k, <type>)`.  A list's or a tree's own link is the case `own_link_field(shapes[pred], field)`; a link into another node (a folder's `items`, whose pointee is the items' predicate)
+    is read from the units of the predicate that holds the link."""
+    return field.startswith("v_") and any(is_list_pred(n) and any(e.callee == pred and e.t == field[2:] for e in sh.nested) for n, sh in shapes.items())
+
+
 SEVERAL_LINKS = "a node with several links is not built before M4.5f5 Part A2 (record 0073 item 2)"
 
 
@@ -5322,6 +5341,68 @@ def _pred_ptr_range_problem(v: str, rest: str) -> tuple[str | None, int]:
     return None, n
 
 
+def node_predicate_problem(shapes: dict[str, PredShape], name: str) -> str | None:
+    """Why the node predicate (`PL_`) `name` is not one, or None (records 0071 item 2 and 0073 items 2 and 16): nullable, nested through one unit per link and each unit of a node predicate (`PL_`) of the file
+    (the body reader judges a unit after the first only, and a first unit of any declared predicate), no value clause, it lies ON a cycle of node predicates (the walk from its callees reaches itself; a list's cycle is the self-loop: Audit CL issue 1), and the file's table of link field types and their
+    pointee predicates agrees (`link_table_problem`)."""
+    sh = shapes[name]
+    if not sh.nullable or not sh.nested or any(not is_list_pred(e.callee) or e.callee not in shapes for e in sh.nested) or sh.clauses:
+        return ("a node predicate (`PL_`, records 0071 item 2 and 0073 item 2) is nullable, nested over node predicates (`PL_`) of the file through one link leaf per link and has no value clause: "
+                "the rest of a list is one instance of it, the rest of a tree one instance per link, and a link into another node an instance of that node's predicate")
+    # positive identification of a node (Audit CL issue 1): a node predicate lies ON a cycle of node predicates (record 0073 items 1 and 3: a node is a member of a cycle of `owning` members, a list's own
+    # cycle being the self-loop).  The walk starts at the predicate's callees (itself among them for a self-loop), follows the nested instances with a visited set and must REACH the predicate itself
+    reached: set[str] = set()
+    todo = [e.callee for e in sh.nested]
+    while todo:
+        q = todo.pop()
+        if q in reached or q not in shapes:
+            continue
+        reached.add(q)
+        todo.extend(e.callee for e in shapes[q].nested)
+    if name not in reached:
+        return (f"a node predicate (`PL_`, record 0073 items 1 and 3) lies on a cycle of node predicates (a list's own is the self-loop): `{name}` is not reached from the instances it nests, so it is the predicate of "
+                "no node of a cycle of `owning` members")
+    return link_table_problem(shapes, name)
+
+
+def cycle_problem(shapes: dict[str, PredShape], name: str) -> str | None:
+    """Why the predicate `name` is on a cycle of nested instances that the lint refuses, or None (record 0070 item 1, record 0073 items 2 and 16).  The predicate graph has an edge per nested instance (of every
+    unit); from each callee other than `name` itself the walk follows the edges with a visited set (so a cycle of any length ends) and asks whether `name` is reached.  A self-loop is 0070's recursion.  A cycle
+    through other predicates is admitted ONLY among node predicates (`PL_`: a cycle of owning structures, record 0073 item 1): `name` and every predicate the walk reaches are `PL_`; a cycle that has a user's
+    predicate on it, or a user's predicate that reaches itself through another, stays refused (0070: M8; a user's predicate does not nest a node predicate, which its own declaration check refuses)."""
+    reached: set[str] = set()
+    todo = [e.callee for e in shapes[name].nested if e.callee != name]
+    while todo:
+        q = todo.pop()
+        if q in reached or q not in shapes:
+            continue
+        reached.add(q)
+        todo.extend(e.callee for e in shapes[q].nested)
+    if name in reached and not all(is_list_pred(q) for q in reached):  # (`name` is in `reached` on a cycle: it is a node predicate too)
+        return "it is on a cycle of nested instances through other predicates: mutual recursion among predicates is not built (record 0070: M8)"
+    return None
+
+
+def link_table_problem(shapes: dict[str, PredShape], name: str) -> str | None:
+    """Record 0073 items 2 and 16 (Part C): why a node predicate's units disagree with the other node predicates' of the file, or None.  A link field type `ptr_struct_...` has ONE pointee predicate and a node
+    predicate is the pointee of ONE field type, over the units of every `PL_` predicate of the file: the lint cannot read which structure a predicate is over (its name carries a function id, not the
+    structure's), so the table of the file's own units is the tie between a unit and "its link's pointee predicate" (a unit of the wrong node predicate over a link whose type another unit gives to
+    another predicate is refused; a cycle of two nodes with no link to its own type is tied by the encoder, `check.cpp` and Silicon: a listed admission)."""
+    pointee: dict[str, set[str]] = {}
+    types: dict[str, set[str]] = {}
+    for sh_name, sh in shapes.items():
+        if is_list_pred(sh_name):
+            for e in sh.nested:
+                pointee.setdefault(e.t, set()).add(e.callee)
+                types.setdefault(e.callee, set()).add(e.t)
+    for e in shapes[name].nested:
+        if len(pointee[e.t]) > 1:
+            return (f"the link field type `{e.t}` has two pointee predicates in this file ({', '.join(sorted(pointee[e.t]))}): a link's pointee is one node predicate (record 0073 item 2)")
+        if len(types[e.callee]) > 1:
+            return (f"the node predicate `{e.callee}` is the pointee of two link field types in this file ({', '.join(sorted(types[e.callee]))}): a node predicate is over one structure (record 0073 item 2)")
+    return None
+
+
 def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: str | None = None,
                       getters: dict[str, tuple[tuple[str, ...], str]] | None = None) -> str | None:
     """Why `body` is not a predicate body of record 0070 item 3, or None: ONE block atom's lines about `p` without the liveness permission (record 0047 item 4, record 0069 item 3), under the guard
@@ -5367,15 +5448,19 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
                     f"`a != null`, `acc({q}(a), write)` and `acc(lvloc(block_of(a)).lv, write)`") + f" over the link `{_clip_text(arg)}`, never an unguarded liveness permission under a nullable predicate "
                     "(two null instances would hold one cell twice) (record 0070 item 3)")
         if units:
-            # record 0073 item 2 (a node predicate: `PL_`): one unit per link, each of the predicate ITSELF (a tree: every link points to the node's own type; a link to another node is Part C's), each unit
-            # as a nullable instance's (`acc(PL(a), write)` then `a != null ==> acc(lvloc(block_of(a)).lv, write)`), the units one right after the other, last in the body, in member order (each member `k`
-            # above the one before: a link leaf twice would hold `acc(PL(a), write)` twice, an infeasible state that an unfold assumes)
-            if q != me or not qs.nullable:
-                return f"the units of a node predicate are each of the predicate itself, a nullable one: `{q}` is not (record 0073 item 2: a link to another node is Part C's)"
+            # record 0073 item 2 (a node predicate: `PL_`): one unit per link, each of the pointee's predicate (a tree: every link points to the node's own type; record 0073 item 16, Part C: a link
+            # to another node is a unit of THAT node's predicate, a `PL_` predicate of the file), each unit as a nullable instance's (`acc(Q(a), write)` then `a != null ==> acc(lvloc(block_of(a)).lv, write)`),
+            # the units one right after the other, last in the body, in member order (each member `k` above the one before: a link leaf twice would hold `acc(Q(a), write)` twice, an infeasible state
+            # that an unfold assumes).  One pointee predicate per field type: two units over one field type are of one predicate, and two units of one predicate are over one field type
+            if not is_list_pred(q) or not qs.nullable:
+                return f"the units of a node predicate are each of a node predicate (`PL_`) of the file, a nullable one: `{q}` is not (record 0073 item 2)"
             if start != units[-1][3]:
                 return "the nested units of a node predicate stand one right after the other, last in its body (record 0073 item 2)"
-            if nm.group("t") != _PRED_NESTED_ARG_RE.match(units[-1][1]).group("t"):
-                return "the units of a node predicate are over leaves of one field type (a tree's links all point to its own type: record 0073 item 2)"
+            for q0, arg0, _s0, _e0 in units:
+                t0 = _PRED_NESTED_ARG_RE.match(arg0).group("t")
+                if (q0 == q) != (t0 == nm.group("t")):
+                    return ("the units of a node predicate are over leaves of one field type when they are of one predicate, and of two field types when they are of two predicates: "
+                            "a link's field type has one pointee predicate (record 0073 items 2 and 16)")
             if int(nm.group("k")) <= int(_PRED_NESTED_ARG_RE.match(units[-1][1]).group("k")):
                 return "the nested units of a node predicate are over its links in member order, each member once (record 0073 item 2)"
         units.append((q, arg, start, start + len(want)))
@@ -5614,14 +5699,15 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                     add(n, f"a fold on demand is over a list predicate declared in the file (record 0071 item 8): `{pred}` is not one")
                     continue
                 # (record 0073 item 6: a call's argument may be the constant `null`, two empty trees at one call: the same rows, over `null`, each under `(null != null) ==>`)
-                if a != "null" and (root is None or root not in formals_locals or (root != a and not own_link_field(shapes[pred], _LINK1_RE.match(a).group("f")))):
-                    add(n, f"a fold on demand is over a formal, result or local `a` of the method, or a depth-1 link of one whose field type is the list predicate's own, or `null` (record 0071 item 8): `{_clip_text(a)}`")
+                if a != "null" and (root is None or root not in formals_locals or (root != a and not pointee_link_field(shapes, pred, _LINK1_RE.match(a).group("f")))):
+                    add(n, f"a fold on demand is over a formal, result or local `a` of the method, or a depth-1 link of one whose field type is a link to the node predicate's nodes, or `null` (record 0071 item 8): `{_clip_text(a)}`")
                     continue
                 # record 0071 item 8 (question 563), record 0073 item 8: per link in member order, before its held row, the fold of the null instance below the node, three lines of exactly one spelling
                 links = shapes[pred].nested
                 lks = [f"loc(member({a}, {e.k}), 0).v_{e.t}" for e in links]
                 null_ifs = [f"if ((({a} != null) && (perm({lk}) > none)) && ({lk} == null)) {{" for lk in lks]
-                null_fold = f"fold acc({pred}(null), write)"
+                null_folds = [f"fold acc({e.callee}(null), write)" for e in links]  # (record 0073 items 8 and 16: the empty instance of each link is of its pointee's predicate)
+                null_fold = null_folds[0]
                 body = []
                 null_blocks: dict[int, list[int]] = {}
                 end = None
@@ -5632,7 +5718,7 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                         end = k + 1
                         break
                     i_null = null_ifs.index(text_k) if text_k in null_ifs else None
-                    if i_null is not None and i_null not in null_blocks and k + 2 <= len(src.code) and src.code[k].strip() == null_fold and src.code[k + 1].strip() == "}":
+                    if i_null is not None and i_null not in null_blocks and k + 2 <= len(src.code) and src.code[k].strip() == null_folds[i_null] and src.code[k + 1].strip() == "}":
                         null_blocks[i_null] = [k, k + 1, k + 2]
                         k += 3
                         continue
@@ -5643,7 +5729,7 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                     continue
                 for blk in null_blocks.values():
                     done.update(blk)
-                held_rows = [norm_viper(f"assert ({a} != null) ==> (perm({pred}({lk})) >= write)") for lk in lks]
+                held_rows = [norm_viper(f"assert ({a} != null) ==> (perm({e.callee}({lk})) >= write)") for e, lk in zip(links, lks)]
                 named = [k for k in body[:-1] if PRED_WORD_RE.search(src.code[k - 1])]
                 bad = [k for k in body[:-1] if not src.code[k - 1].lstrip().startswith("assert ")]
                 if bad:
@@ -5654,7 +5740,7 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                                                   (f"a fold on demand's rows that name a predicate are the held rows `assert ({_clip_text(a)} != null) ==> (perm({pred}(<its own link>)) >= write)`, one per link in member order, "
                                                    "and no other (record 0073 item 8)"))
                 elif len(links) > 1 and len(null_blocks) != len(links):
-                    add(n, f"a fold on demand of a node with several links folds the null instance of EACH link before its held row, `{null_ifs[0]}`, `{null_fold}`, `}}` (record 0073 item 8)")
+                    add(n, f"a fold on demand of a node with several links folds the null instance of EACH link before its held row, `{null_ifs[0]}`, `{null_fold}` (of the link's pointee predicate), `}}` (record 0073 item 8)")
                 elif any(blk[-1] + 1 != named[i_blk] for i_blk, blk in null_blocks.items()):
                     first_blk = min(null_blocks.values())
                     add(first_blk[0], "the fold of the null instance stands right before the nested instance's held row, after the rows of the block (record 0071 item 8, question 563; record 0073 item 8: of each link, before its own held row)")
@@ -5679,7 +5765,7 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                     sm = re.fullmatch(rf"\s*{_IDENT}\.(?P<f>v_[A-Za-z0-9_]+) := {re.escape(x)}\s*", src.code[n + 2]) if pm is not None and n + 3 <= len(src.code) else None
                     if (pm is not None and is_list_pred(pm.group("pred")) and pm.group("pred") in shapes and x in formals_locals
                             and norm_viper(_strip_wrap(alts[0])) == norm_viper(f"(offset_of({x}) == 0) && (perm(loc(block_of({x}), (-1)).tok) == write)") and is_ending_row(src, n)
-                            and shapes[pm.group("pred")].nested and sm is not None and own_link_field(shapes[pm.group("pred")], sm.group("f"))):
+                            and shapes[pm.group("pred")].nested and sm is not None and pointee_link_field(shapes, pm.group("pred"), sm.group("f"))):
                         ok = True  # audit AL SF4: the row guards the store right after it, of this `x`, to a cell of the predicate's own link type
                 if not ok:
                     add(n, "a value rule that names a predicate is `if (!((x != null) ==> (((offset_of(x) == 0) && (perm(loc(block_of(x), (-1)).tok) == write)) || (perm(PL(x)) >= write)))) {`, `assert false`, `}` "
@@ -5730,15 +5816,17 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                 links = sh.nested
                 lks = [f"loc(member({v}, {e.k}), 0).v_{e.t}" for e in links]
                 null_ifs = [f"if ((({v} != null) && (perm({lk}) > none)) && ({lk} == null)) {{" for lk in lks]
-                null_fold = f"fold acc({pred}(null), write)"
-                held_rows = [norm_viper(f"assert ({v} != null) ==> (perm({pred}({lk})) >= write)") for lk in lks]
+                null_fold = f"fold acc({links[0].callee}(null), write)"
+                null_folds = [f"fold acc({e.callee}(null), write)" for e in links]
+                held_rows = [norm_viper(f"assert ({v} != null) ==> (perm({e.callee}({lk})) >= write)") for e, lk in zip(links, lks)]
                 # the region right before the fold: `assert` lines and, per link, the three lines of its null fold (record 0073 item 8: one per link, in member order, each right before its held row)
                 k = n - 1
                 nulls: dict[int, int] = {}
                 while k >= 1:
                     if src.code[k - 1].lstrip().startswith("assert "):
                         k -= 1
-                    elif k >= 3 and src.code[k - 1].strip() == "}" and src.code[k - 2].strip() == null_fold and src.code[k - 3].strip() in null_ifs and null_ifs.index(src.code[k - 3].strip()) not in nulls:
+                    elif (k >= 3 and src.code[k - 1].strip() == "}" and src.code[k - 3].strip() in null_ifs and null_ifs.index(src.code[k - 3].strip()) not in nulls
+                          and src.code[k - 2].strip() == null_folds[null_ifs.index(src.code[k - 3].strip())]):
                         nulls[null_ifs.index(src.code[k - 3].strip())] = k - 2
                         k -= 3
                     else:
@@ -5945,23 +6033,9 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
         body_lines.add(lines[-2])
         why = pred_body_problem(src.code[lines[-2] - 1].strip(), shapes, d.name, getters)
         if why is None and shapes[d.name].nested:
-            # the predicate graph (an edge per nested instance, of every unit) has no cycle but a self-loop (record 0070 item 1): from each callee other than `d` itself, walk the edges (a visited
-            # set, so a cycle of any length ends) and see whether `d` is reached (record 0073 item 2: Part C admits a cycle among `PL_` predicates here, by positive identification)
-            reached: set[str] = set()
-            todo = [e.callee for e in shapes[d.name].nested if e.callee != d.name]
-            while todo:
-                q = todo.pop()
-                if q in reached or q not in shapes:
-                    continue
-                reached.add(q)
-                todo.extend(e.callee for e in shapes[q].nested)
-            if d.name in reached:
-                why = "it is on a cycle of nested instances through other predicates: mutual recursion among predicates is not built (record 0070: M8)"
+            why = cycle_problem(shapes, d.name)
         if why is None and is_list_pred(d.name):
-            sh = shapes[d.name]
-            if not sh.nullable or not sh.nested or any(e.callee != d.name for e in sh.nested) or sh.clauses:
-                why = ("a node predicate (`PL_`, records 0071 item 2 and 0073 item 2) is nullable, nested over ITSELF through one link leaf per link and has no value clause: the rest of a list is one instance of it, "
-                       "the rest of a tree one instance per link")
+            why = node_predicate_problem(shapes, d.name)
         elif why is None and any(is_list_pred(e.callee) for e in shapes[d.name].nested):
             why = "a user's predicate does not nest a list predicate (record 0071: M8)"
         if why is not None:
@@ -6048,7 +6122,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                         if root != x:
                             # record 0071 item 4: the unit over a loaded leaf of a block the same clause list holds a site of (looked up below); its field type is the list predicate's own link
                             lk = _LINK1_RE.match(x)
-                            if not shapes[pred].nested or lk is None or not own_link_field(shapes[pred], lk.group("f")):
+                            if not shapes[pred].nested or lk is None or not pointee_link_field(shapes, pred, lk.group("f")):
                                 problem = f"the instance `{pred}({x})` is over a leaf whose field type is not the list predicate's own link (record 0071 item 4)"
                                 break
                 if problem is None:
@@ -6266,7 +6340,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 start = max((n for n in range(at_i) if norm_viper(unit_at[1][n]) == norm_viper(f"{root_x} != null")), default=-1) if unit_at is not None else -1
                 # record 0073 item 4: a node of several links holds ONE unit per link, each pair `acc(P(L_j), write)` and its guarded liveness permission, right after the site's conjuncts: the units of one
                 # root stand consecutively, in member order (each member once), each over a link leaf of that root; the site's own conjuncts end where the first unit of the root begins
-                # (a holder of several node types, record 0073 item 4 / Part C's holder: the units are of any list predicate, each over a leaf whose field type is that predicate's own link type)
+                # (record 0073 items 4 and 16: the units are of any node predicate, each over a leaf whose field type is a link whose pointee is that predicate: `pointee_link_field`)
                 unit_re = re.compile(rf"acc\((PL_[A-Za-z0-9_]+__[0-9]+)\((loc\(member\({re.escape(root_x)},([0-9]+)\),0\)\.v_([A-Za-z0-9_]+))\),write\)")
                 site_end = at_i
                 if unit_at is not None and start >= 0:
@@ -6275,7 +6349,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 last_k = -1
                 for j in range(site_end, at_i + 1, 2) if chain_ok else ():
                     mj = unit_re.fullmatch(norm_viper(unit_at[1][j]))
-                    if (mj is None or int(mj.group(3)) <= last_k or mj.group(1) not in shapes or not own_link_field(shapes[mj.group(1)], "v_" + mj.group(4))
+                    if (mj is None or int(mj.group(3)) <= last_k or mj.group(1) not in shapes or not pointee_link_field(shapes, mj.group(1), "v_" + mj.group(4))
                             or norm_viper(unit_at[1][j + 1]) != norm_viper(f"({mj.group(2)} != null) ==> acc(lvloc(block_of({mj.group(2)})).lv, write)")):
                         chain_ok = False
                         break
@@ -6401,6 +6475,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
 
 
 LOOP_PRED_LEAK_ROW_MESSAGE = "an iteration of this loop may end while it still holds a"
+# record 0073 item 2 (Part C): the noun of a node predicate is "a list of", "a tree of" (both start as above) or, for nodes whose links do not all point to their own type, "nodes of"
+LOOP_PRED_LEAK_ROW_MESSAGES = (LOOP_PRED_LEAK_ROW_MESSAGE, "an iteration of this loop may end while it still holds nodes of")
 EXEMPTION_SNAPSHOT_RE = re.compile(r"^\s*exm_[0-9]+ := \S")
 
 
@@ -6410,7 +6486,7 @@ def lint_leak_row_placement(src: Source, decls: list[Decl], add: Callable[[int, 
     snapshots `exm_<n> := e` of an exemption's ghost variable, which the rows read), and such a row stands nowhere else (a row inside `if (false) { }` or before the label is dead or reached by a subset of
     the paths).  The row at a loop's back edge stands inside its loop, as the last lines of the body of a `while`: a token row has a map entry whose message is `LOOP_LEAK_ROW_MESSAGE` and a predicate row
     one that starts `LOOP_PRED_LEAK_ROW_MESSAGE`; neither is read here."""
-    pred_loop_rows = {e.vpr_line for e in entries or [] if e.message.startswith(LOOP_PRED_LEAK_ROW_MESSAGE)}
+    pred_loop_rows = {e.vpr_line for e in entries or [] if e.message.startswith(LOOP_PRED_LEAK_ROW_MESSAGES)}
     for d in decls:
         if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
             continue
@@ -6643,9 +6719,9 @@ def lint_loop_row_presence(src: Source, decls: list[Decl], entries: list[MapEntr
                 for n in own:
                     es = by_line.get(n, [])
                     tok_row = FORPERM_LINE_RE.match(src.code[n - 1]) is not None
-                    want = LOOP_LEAK_ROW_MESSAGE if tok_row else LOOP_PRED_LEAK_ROW_MESSAGE
+                    want = LOOP_LEAK_ROW_MESSAGE if tok_row else LOOP_PRED_LEAK_ROW_MESSAGES
                     if not es or any(not e.message.startswith(want) or e.category != "leak" for e in es):
-                        add(n, f"{why}: the map entries of its back-edge rows are `leak` entries whose message starts `{want}` (record 0067 item 16, audit DL)")
+                        add(n, f"{why}: the map entries of its back-edge rows are `leak` entries whose message starts `{want if tok_row else LOOP_PRED_LEAK_ROW_MESSAGE}` (record 0067 item 16, audit DL; a node predicate's noun: record 0073 item 2)")
                 pos = {(e.file, e.line, e.column) for n in own for e in by_line.get(n, [])}
                 if len(pos) > 1:
                     add(own[0], "the rows of one loop's back edge point at one C position (the loop's), not several (invariant 7)")
@@ -6949,7 +7025,7 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
     for e in entries or []:
         by_line.setdefault(e.vpr_line, []).append(e)
     msg_tok = {n for n, es in by_line.items() if any(e.message.startswith(LOOP_LEAK_ROW_MESSAGE) for e in es)}
-    msg_pred = {n for n, es in by_line.items() if any(e.message.startswith(LOOP_PRED_LEAK_ROW_MESSAGE) for e in es)}
+    msg_pred = {n for n, es in by_line.items() if any(e.message.startswith(LOOP_PRED_LEAK_ROW_MESSAGES) for e in es)}
     for d in decls:
         if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
             continue
@@ -7066,7 +7142,7 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
                     if set(terms) != want or len(terms) != len(want):
                         add(n, f"the exemption of the back-edge row through `{pred}` is `false` or `x == a` over exactly the instances of `{pred}` that this loop's invariant holds "
                                f"({', '.join(sorted(want)) or 'none'}), once each, not {', '.join(terms)} (record 0070 item 11, record 0067 item 15 (a) amended)")
-                if entries is not None and not any(e.message.startswith(LOOP_PRED_LEAK_ROW_MESSAGE) for e in by_line.get(n, [])):
+                if entries is not None and not any(e.message.startswith(LOOP_PRED_LEAK_ROW_MESSAGES) for e in by_line.get(n, [])):
                     add(n, "the predicate row of a loop's back edge says `an iteration of this loop may end while it still holds a ...` (record 0070 item 11)")
                 les = [(l, PRED_PERM_LE_ROW_RE.match(src.code[l - 1]).group("a")) for l, k in rows if k == "le" and PRED_PERM_LE_ROW_RE.match(src.code[l - 1]).group("pred") == pred]
                 need = sorted(want) if shapes[pred].nullable and not is_list_pred(pred) else []
@@ -7081,7 +7157,7 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
                 for l, _a in les:
                     if not (run_start <= l < n):
                         add(l, f"the row `assert perm({pred}(a)) <= write` stands in the run of such rows right before the `forperm` row through `{pred}` (record 0070 item 7)")
-                    if entries is not None and not any(e.message.startswith(LOOP_PRED_LEAK_ROW_MESSAGE) for e in by_line.get(l, [])):
+                    if entries is not None and not any(e.message.startswith(LOOP_PRED_LEAK_ROW_MESSAGES) for e in by_line.get(l, [])):
                         add(l, "the `<= write` row of a loop's back edge says `an iteration of this loop may end while it still holds a ...` (record 0070 item 11)")
             allrows = [n for n, _k in rows]
             if entries is not None and allrows:

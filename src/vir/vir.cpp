@@ -2531,11 +2531,52 @@ bool stmt_holds_inserted_fold(const Stmt* s)
     return false;
 }
 
+namespace {
+// The ONE edge of the owning graph (record 0073 item 1): the pointee structure of an owning pointer member, else null.  A by-value member and a non-owning pointer are no edge
+const StructType* owning_edge(const StructMember& m)
+{
+    return m.owning && m.type.is_ptr() && m.type.pointee != nullptr && m.type.pointee->is_struct()
+               ? m.type.pointee->struct_type
+               : nullptr;
+}
+} // namespace
+
+bool is_node(const StructType& st)
+{
+    // `st` lies on a cycle of the owning graph: a path of one or more owning edges leads from it back to it.  Each structure is expanded at most once (`seen`), so the walk ends on any graph and a cycle of any length
+    // (record 0073 item 3, Part C); there is no recursion
+    std::set<const StructType*> seen;
+    std::vector<const StructType*> todo {&st};
+    while (!todo.empty())
+    {
+        const StructType* at {todo.back()};
+        todo.pop_back();
+        for (const StructMember& m : at->members)
+        {
+            const StructType* t {owning_edge(m)};
+            if (t == nullptr)
+            {
+                continue;
+            }
+            if (t == &st)
+            {
+                return true;
+            }
+            if (seen.insert(t).second)
+            {
+                todo.push_back(t);
+            }
+        }
+    }
+    return false;
+}
+
 bool is_node_link(const StructType& st, const StructMember& m)
 {
-    // step A1: the only edge of the owning graph that makes a link is the self-loop (record 0073 item 3); Part C widens this to any cycle
-    return m.owning && m.type.is_ptr() && m.type.pointee != nullptr && m.type.pointee->is_struct() &&
-           m.type.pointee->struct_type == &st;
+    // an owning member of a node whose pointee is a node: its own type, another node of its cycle, or a node of another cycle (record 0073 item 1).  A holder (not a node) has link LEAVES, tested as `owning_edge` and `is_node` of the pointee,
+    // never as links
+    const StructType* t {owning_edge(m)};
+    return t != nullptr && is_node(st) && is_node(*t);
 }
 
 std::vector<const StructMember*> node_links(const StructType& st)
@@ -2549,18 +2590,6 @@ std::vector<const StructMember*> node_links(const StructType& st)
         }
     }
     return out;
-}
-
-bool is_node(const StructType& st)
-{
-    for (const StructMember& m : st.members)
-    {
-        if (is_node_link(st, m))
-        {
-            return true;
-        }
-    }
-    return false;
 }
 
 std::vector<LoopInstance> loop_instances(const Stmt& loop)

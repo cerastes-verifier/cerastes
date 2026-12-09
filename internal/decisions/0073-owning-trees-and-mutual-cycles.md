@@ -1,7 +1,9 @@
 # 0073 — Owning trees and mutual cycles (M4.5f5)
 
 - **Status:** **proposed** (filed 2026-12-08, M4.5f5 session 1, after P90 and S59's first group, before code: invariant 6;
-  amended by S59's second group and Audits A and AL in session 1, by Audit B in session 2), written from the plan's §2
+  amended by S59's second group and Audits A and AL in session 1, by Audit B in session 2, and in session 3 by the owner's
+  answers at session 2's close and on 2026-12-09 (item 11 through a holder) and by Audit C (the listed limits)), written
+  from the plan's §2
   (`.claude/plans/m4-5f5-owning-trees-and-mutual-cycles.md`, approved by the owner on 2026-12-08); to be revised only
   by P90's and S59's decision tables (below, "Facts and the branches taken"; `internal/il-inventory.md`, chapter
   M4.5f5; S59's fixtures, written under `build/m4.5f5/s1/s59/` and filed as `tests/viper-smoke/memory/s59_*.vpr`) and
@@ -116,7 +118,11 @@ each outcome to the branch taken.
     functions do not all take instance measures, or all integer ones, is refused there (M8). Viper: `decreases P(p)`
     on the method, over the parameter's entry value. At each call into the cycle Silicon's check reports
     `termination` at the call ("the recursion through this call to `f` may not terminate: the tree `t` owns may not
-    get smaller", a note at the measure). No explicit row of 0021 item 4: such a call stands alone, and a fixed point
+    get smaller", a note at the measure; by item 2's noun: "the list `t` owns may not get shorter", "the nodes `t` owns
+    may not get fewer", worded before Part C's code in session 3). A recursion cycle through two or more node
+    predicates (the disposers of (F): `folder_dispose` takes `PL(folder)`, `items_dispose` `PL(item)`) is one cycle of
+    instance measures: each call compares the callee's instance with the caller's entry instance, of another predicate
+    or of its own (S59 (m)). No explicit row of 0021 item 4: such a call stands alone, and a fixed point
     before it is an internal error. The unit's rows at the call stand before the plugin's reads, so
     `predicateinstance.no.access` stays `internal`. A call whose argument the function does not hold reports the
     fold on demand's row alone (S59 (r)); a second call on a subtree that a first call consumed reports that row and
@@ -137,7 +143,16 @@ each outcome to the branch taken.
     B, session 2: the text had said any other position stays refused). Any other argument, a store target other
     than a link of item 9's variable, a store whose call comes from a macro expansion (`v->m = ID(...)`) and an
     argument `v->m` spelled through a macro body (`f(LEFT(t))`), forms with no consumer (session 2), are refused as
-    today (M8).
+    today (M8). **Through a holder** (the owner, at session 2's close: "Build in session 3"; amended before Part C's
+    code): an argument `s->m`, `s` a pointer variable (a parameter, or a local whose address is not taken; unmarked)
+    to a structure that is not a node, and `m` an owning member of that structure whose pointee is a node (a link leaf
+    of the structure's block site, item 4), is read as such a local too, initialized from `s->m` before the call, in
+    every position the first sentence names; and an expression statement `s->m = f(...)` (the owner, session 3: "Build
+    both") as that call assigned to such a local, then the store `s->m = <the local>` (a store into a holder's link
+    leaf from a local, built since Part A). No `unfold` stands first (a holder has no predicate: its block site
+    holds `s->m`'s cell, and the closure the instance over its value). The call's rules then see today's forms, a call
+    on a local whose value is the leaf and a store from a local. A holder reached through another member (`a->s->m`), a holder that is itself a
+    node's member, and a call from a macro expansion stay refused (M8).
 12. **Leaks** (amends 0071 item 12): per node predicate, item 2's texts. A payload's token inside an instance is
     accounted for by that instance's row alone; an open node's payload is a top-level token.
 13. **D6: the loop place of a link leaf** (amends 0071 item 11's corrected sub-item; question Q-1). An ordinary loop,
@@ -203,7 +218,10 @@ each outcome to the branch taken.
 dereferences; more than one node open at a hand-over; reads inside an instance; a walk that keeps its list; D5); a
 `return` inside a loop (S12); a recursive call on a subtree the function wrote and folded back, or on a subtree a call borrowed (handed over and
 received back) before it, may report
-`termination` (the nested fact is per snapshot: pinned if a test meets it, M4.5f3).
+`termination` (the nested fact is per snapshot: pinned if a test meets it, M4.5f3); and so does a call into the recursion
+cycle from a loop of a function in that cycle, over a node the loop reached (Audit C, session 3: the iterative
+`items_dispose` calling `folder_dispose(i->sub)`; the loop's measure is its own instance, and the nested fact from the
+function's entry instance does not reach the nodes of later iterations: M4.5f3; write the walk as recursion).
 
 **Inside the row:** a form a later part builds is refused until its part lands, with a message naming the part, and
 gets no pin before then.

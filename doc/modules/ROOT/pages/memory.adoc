@@ -2391,10 +2391,13 @@ the structure itself (`+struct node { struct node *next CERASTES_OWNING; int
 value; }+`), adds instead the whole list that member owns, as one piece, empty or
 not, and a _tree node_, whose owning members all point to the structure itself
 (`+struct tree { CERASTES_OWNING struct tree *left; CERASTES_OWNING struct tree
-*right; int value; }+`), adds the tree each of them owns; only an unguarded
-`cerastes_owns_block` of a parameter or of the result may cover such a member, and
-any other owning cycle is rejected (<<owning-lists>>). A structure that owns
-its buffer:
+*right; int value; }+`), adds the tree each of them owns. Structures that own each
+other through their owning members (a `struct folder` that owns a list of `struct
+item`, each of which may own a `struct folder`) are nodes too, and each such member
+adds what the node it points to owns, as one piece. Only an unguarded
+`cerastes_owns_block` of a parameter or of the result may cover such a member, and an
+owning cycle through a member that is not a pointer (a structure held by value) is
+rejected (<<owning-lists>>). A structure that owns its buffer:
 
 [source,c]
 ----
@@ -2594,6 +2597,20 @@ include::example$memory/owning_list_drop_error.c[tag=source]
 The tutorial builds a whole stack this way
 (xref:tutorial/lists.adoc#owning-stack[The same stack with owning fields]).
 
+Structures may own each other: with `+struct folder { CERASTES_OWNING struct item
+*items; int id; };+` and `+struct item { CERASTES_OWNING struct item *next;
+CERASTES_OWNING struct folder *sub; int size; };+` a folder owns a list of items, and
+each item may own a folder in turn. Every structure on such a cycle of owning members is
+a _node_, and each of its owning members owns, as one piece, what the node it points to
+owns: _the nodes `+f->items+` owns_. Everything above holds for them as for a list:
+`cerastes_owns_block(f)` gives the folder and the nodes its `items` owns, `+f == NULL ||
+cerastes_owns_block(f)+` the nodes `f` owns, cerastes opens and closes one node at a
+time, and two functions that walk the folders by recursion, one calling the other
+(`folder_dispose` and `items_dispose`), each take the nodes their `requires` holds as
+their measure. A list of one structure may also be owned by a node of another
+(`+struct shelf { CERASTES_OWNING struct shelf *next; CERASTES_OWNING struct entry
+*entries; };+` over a list of entries).
+
 A function may hand back a list or a tree, `+CERASTES_ENSURES(r, r == NULL ||
 cerastes_owns_block(r))+`, with a comparison such as `r != NULL` beside it, and a
 function that calls itself over the list or tree its `requires` holds takes it as its
@@ -2601,12 +2618,15 @@ measure (xref:annotations.adoc#lists-fold-unfold[fold, unfold and decreases over
 list]). A call whose contract holds a list or a tree may take a link as its argument,
 `+tree_dispose(t->left);+`, and its result may be stored back into the link,
 `+t->left = tree_insert(t->left, v);+`: cerastes reads the link into a local of its
-own before the call, and stores the result after it.
+own before the call, and stores the result after it. It does the same with the owning
+member of a structure that holds a list or a tree under its `cerastes_owns_block`,
+`+tree_dispose(s->root);+` and `+s->root = tree_insert(s->root, v);+` for a `+struct set
+{ CERASTES_OWNING struct tree *root; }+`.
 
 *Not supported yet*, each rejected with a message that names when it is planned:
 
-* a node with another owning member (an owned payload) and structures that own each
-  other: planned, M4.5f5;
+* a node with an owning member that points to anything but a node (an owned payload):
+  planned, M4.5f5;
 * a structure that holds a list beside another owning member (`+struct s2 {
   CERASTES_OWNING struct node *list; CERASTES_OWNING int *x; }+`) under any
   `cerastes_owns_block` that covers it, and a clause written over that other member
@@ -2626,7 +2646,10 @@ own before the call, and stores the result after it.
   result (an `owns`, a condition, a pointer loaded from memory, a global, a loop
   invariant's `cerastes_owns_block(s)`, a function without a body), and
   `cerastes_owns_block` of the owning member itself; `cerastes_owns_vlibc_block` over a
-  list; a contract that holds the list `n` owns, written `n == NULL ||
+  list; a link read as a call's argument, or a call's result stored into a link, through
+  anything but a pointer variable to a node or to a structure that holds a list or a tree
+  (`+tree_dispose(a->s->root);+`), or spelled through a macro; a contract that holds
+  the list `n` owns, written `n == NULL ||
   cerastes_owns_block(n)`, beside any other ownership annotation (a function that takes a
   list and hands back a new node with `cerastes_owns_block(r)` is one: write the result as
   a list, `r == NULL || cerastes_owns_block(r)`, instead), and a
@@ -2673,7 +2696,11 @@ own before the call, and stores the result after it.
 * a recursive call on a subtree that the function wrote and folded back, or that a call
   borrowed and handed back before it (`+tree_peek(t->left); tree_walk(t->left);+`):
   `termination` at the call (the verifier keeps the fact that a subtree is smaller only
-  until the subtree changes hands; planned with M4.5f3);
+  until the subtree changes hands; planned with M4.5f3); and a call back into the
+  recursion from a loop over the nodes of a function's list (`items_dispose` walking its
+  items in a loop and calling `folder_dispose(i->sub)` for each): `termination` at the
+  call (the fact reaches only the first node; write the walk as recursion, one function
+  calling the other);
 * a `return` inside a loop, when the function's `ensures` hands back something the loop
   does not carry (a list, or a block of the `requires`): `permission` at the `return`;
   return after the loop instead.
@@ -3010,10 +3037,10 @@ These are rejected with a diagnostic, never approximated
 * `owns`, `reads` and `live` in a `do … while (0)` invariant or a measure, and of
   a global itself in an invariant (`cerastes_owns(g)`: the loop holds it
   already);
-* a structure that owns itself in another way than a list node or a tree node: a
-  node with another owning member (an owned payload), two structures that own each
-  other (planned, M4.5f5; a list over a predicate of your own works too,
-  <<predicates>>); the uses of a list owned
+* a structure that owns itself in another way than through nodes: a node with an
+  owning member that points to anything but a node (an owned payload; planned, M4.5f5; a
+  list over a predicate of your own works too, <<predicates>>), and a cycle of ownership
+  through a member that is not a pointer; the uses of a list owned
   through its members that <<owning-lists>> lists as not supported yet; an owning
   member that is not a pointer to an object, and a function without a
   body in the file that hands over a new structure whose owning members hold

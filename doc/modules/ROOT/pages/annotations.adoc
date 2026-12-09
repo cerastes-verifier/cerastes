@@ -535,11 +535,12 @@ declaration or after its name, on each declarator that owns. These are
   a pointer to a `const` or `volatile` object, a bit-field, a union's member;
 * `owning(n)`, and the attribute twice on one member;
 * a structure that owns itself through its owning members, directly or through
-  another structure, unless it is a list node or a tree node: owning members that
-  all point to the structure itself (one for a list, two or more for a tree), and
-  every other member an integer, an enumeration, a `bool` or a pointer to a
-  structure (reported at the owning members; owned payloads and structures that own
-  each other are planned, M4.5f5; list and tree nodes are described in
+  other structures, unless it is a node: a structure on a cycle of owning pointer
+  members (a list node, a tree node, structures that own each other) whose owning
+  members all point to nodes, and whose every other member is an integer, an
+  enumeration, a `bool` or a pointer to a structure (reported at the owning members;
+  an owned payload is planned, M4.5f5; a cycle through a member that is not a pointer
+  is not supported; nodes are described in
   xref:memory.adoc#owning-lists[A structure that owns more of its own kind]);
 * a non-null initializer of an owning member of a global or `static` local
   structure.

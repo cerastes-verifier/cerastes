@@ -2014,3 +2014,13 @@ questions as asked are its handoff §8). Every option of every question was fail
   before the code; the pin is retired and replaced by a positive case and a twin (the owner's rule for the row).
 - **5. The verifying local copy** (`struct node *n = s->head;` before an ordinary loop that only reads `n`; it verifies,
   soundly). *Options:* leave it unfiled (recommended); file a `verified` test. **The owner: "Leave it unfiled".**
+
+## M4.5f5 session 3 (2026-12-09)
+
+- **Q-s3-1. The store through a holder** (record 0073 item 11; asked in the question dialog at 13:26 UTC, 8:26 AM ET,
+  with a push notification first). Fail closed either way. The owner's item 2 at session 2's close was the argument
+  `tree_dispose(s->root)` through a holder `struct set { CERASTES_OWNING struct tree *root; }`; its twin, the store
+  `s->root = tree_insert(s->root, v);` (and `s->root = tree_new(v);`), is refused at the call today ("a call ... that
+  is not a statement of its own", M8; the workaround a local). *Options:* build both (recommended: the same
+  rewriting, about 20 minutes more, audited in Audit C; `set_add` on the Memory page meets it); the argument only, the
+  store pinned (M8). **The owner: "Build both".** Record 0073 item 11 amended before the code.

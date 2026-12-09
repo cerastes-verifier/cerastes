@@ -5478,8 +5478,8 @@ private:
                              low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(*lp), nv), low::write_perm()))),
                 meta("permission", loc,
                      "owning field `" + place +
-                         "` receives a pointer that is neither the start of a block the function holds nor a " +
-                         node_noun(*lp) + " it holds"));
+                         "` receives a pointer that is neither the start of a block the function holds nor " +
+                         node_phrase_a(*lp) + " it holds"));
             owner_one_object_row(pointee_of(ptr_type), nv, loc, "owning field `" + place + "`", out);
             return nv;
         }
@@ -9646,12 +9646,12 @@ private:
         return low::null_();
     }
 
-    // Record 0073 items 2 and 12, THE gate of a node predicate in lowering: the texts ("the list `x` owns", "the tree `x` owns", "a list of `struct`") and the rows of a fold (the sibling rows, the pairs) are
-    // written for a node whose links ALL point to its own type (a list node: one; a tree: several), so a predicate cerastes wrote that has no such shape (no link, a link to another node: Part C) or a payload
-    // (Part P) is an internal error here, before any text or row of it is used.  A payload on a user's predicate is one too (question 565).  Returns whether the predicate may be lowered
+    // Record 0073 items 2 and 12, THE gate of a node predicate in lowering: the texts ("the list `x` owns", "the tree `x` owns", "the nodes `x` owns", "a list of `struct`") and the rows of a fold (the sibling rows, the pairs) are
+    // written for a node whose every link points to a node predicate over the link's pointee (its own type, another node of its cycle, a node of another cycle: Part C), so a predicate cerastes wrote that has no link,
+    // a link to something else or a payload (Part P) is an internal error here, before any text or row of it is used.  A payload on a user's predicate is one too (question 565).  Returns whether the predicate may be lowered
     bool node_predicate_gate(const Function& f)
     {
-        bool own_type_links {!f.pbody.links.empty()};
+        bool node_links_ok {!f.pbody.links.empty()};
         for (const PredicateBody::Link& l : f.pbody.links)
         {
             if (l.callee == nullptr)
@@ -9662,7 +9662,17 @@ private:
                                    "' has a link without a predicate (record 0070 item 1: check_program refuses it)");
                 return false;
             }
-            own_type_links = own_type_links && l.callee == &f;
+            // the callee is the node predicate of the link member's pointee structure
+            const Type* want {
+                f.params.size() == 1U && f.params[0U].type.is_ptr() && f.params[0U].type.pointee != nullptr &&
+                        f.params[0U].type.pointee->is_struct() && f.params[0U].type.pointee->struct_type != nullptr &&
+                        l.member >= 0 &&
+                        static_cast<size_t>(l.member) < f.params[0U].type.pointee->struct_type->members.size()
+                    ? f.params[0U].type.pointee->struct_type->members[static_cast<size_t>(l.member)].type.pointee
+                    : nullptr};
+            node_links_ok = node_links_ok && l.callee->list_predicate && l.callee->params.size() == 1U &&
+                            l.callee->params[0U].type.is_ptr() && l.callee->params[0U].type.pointee != nullptr &&
+                            want != nullptr && *l.callee->params[0U].type.pointee == *want;
         }
         if (!f.list_predicate && f.pbody.links.size() > 1U)
         {
@@ -9673,33 +9683,47 @@ private:
                            " nested instances, which lowering has no rule for (record 0073 item 2, question 565: M8)");
             return false;
         }
-        if (!f.pbody.payloads.empty() || (f.list_predicate && !own_type_links))
+        if (!f.pbody.payloads.empty() || (f.list_predicate && !node_links_ok))
         {
             internal_error(
                 f.loc,
                 "the node predicate '" + f.c_name + "' has " + std::to_string(f.pbody.links.size()) + " links and " +
                     std::to_string(f.pbody.payloads.size()) +
-                    " payloads, which this step does not lower (record 0073 items 2 and 12: a link to another node is Part C's, a payload Part P's)");
+                    " payloads, which this step does not lower (record 0073 items 2 and 12: every link is to a node predicate over the link's pointee, a payload is Part P's)");
             return false;
         }
         return true;
     }
 
-    // Record 0073 item 2: the noun of a node predicate's texts, by its links alone: "list" for a node whose one link points to its own type, "tree" for one whose several links all do (`node_predicate_gate` admits no
-    // other shape; "the nodes `a` owns" is Part C's)
+    // Record 0073 item 2: the noun of a node predicate's texts, by its links alone: "list" for a node whose one link points to its own type, "tree" for one whose several links all do, "nodes" for any other
+    // (a node with a link to another node: "the nodes `a` owns")
     static const char* node_noun(const Function& f)
     {
+        for (const PredicateBody::Link& l : f.pbody.links)
+        {
+            if (l.callee != &f)
+            {
+                return "nodes";
+            }
+        }
         return f.pbody.links.size() > 1U ? "tree" : "list";
     }
-    // "the list `a` owns" / "the tree `a` owns": a phrase with its quoted spelling inside
+    // "the list `a` owns" / "the tree `a` owns" / "the nodes `a` owns": a phrase with its quoted spelling inside
     static std::string owns_text(const Function& f, const std::string& arg)
     {
         return std::string("the ") + node_noun(f) + " `" + arg + "` owns";
     }
-    // record 0073 item 10: what a measure over a node instance fails to do: a list gets shorter, a tree gets smaller
+    // the noun with its article, for a sentence that is not "owns": "a list", "a tree", "nodes"
+    static std::string node_phrase_a(const Function& f)
+    {
+        const std::string n {node_noun(f)};
+        return n == "nodes" ? n : "a " + n;
+    }
+    // record 0073 item 10: what a measure over a node instance fails to do: a list gets shorter, a tree gets smaller, nodes get fewer
     static const char* smaller_verb(const Function& f)
     {
-        return std::string(node_noun(f)) == "tree" ? "smaller" : "shorter";
+        const std::string n {node_noun(f)};
+        return n == "tree" ? "smaller" : n == "nodes" ? "fewer" : "shorter";
     }
 
     // The Viper predicate of a read predicate (record 0069 item 3, 0070 item 3): the block atom's lines as a method's `requires` writes them (unmarked, `Plain`), over the parameter `p`,
@@ -9952,9 +9976,9 @@ private:
     // nested row would otherwise fail for a reason that is no fault of the user's: `if (a != null && perm(<a's owning cell>) > none && <a's owning value> == null) { fold acc(P(null), write) }`, no row.  It
     // has no `perm(P(null)) < write` conjunct (audit A, the `both(s, n)` diagnosis): with one, a null unit made earlier at the same call (the fold of an empty list `s->head`) made this fold skip its
     // own, and the fold of the node then consumed the first one, so the held row of the empty list failed, by the order of the sites.  Each fold makes its own null unit; Viper allows more than
-    // `write` of `P(null)`, which holds nothing.  `callee` is the link's predicate (record 0073 item 8: the null instance is the link's own `Q(null)`), `link` and `link_perm` are `link_cell`'s for `a`; `arg` is the pointer's spelling
-    std::vector<low::LStmt> null_instance_fold(const Function& callee, const E& a, const E& link, const E& link_perm,
-                                               const SrcLoc& at, const std::string& arg)
+    // `write` of `P(null)`, which holds nothing.  `callee` is the link's predicate (record 0073 item 8: the null instance is the link's own `Q(null)`), `link` and `link_perm` are `link_cell`'s for `a`; `arg` is the pointer's spelling; `owner` is the predicate of the node `a` (the text says what the empty instance ends: the node's, which for a link to another node is not the callee's)
+    std::vector<low::LStmt> null_instance_fold(const Function& owner, const Function& callee, const E& a, const E& link,
+                                               const E& link_perm, const SrcLoc& at, const std::string& arg)
     {
         const E guard {low::bin(low::BinOp::Ne, a, low::null_())};
         const E g {low::and_(low::and_(guard, low::bin(low::BinOp::Gt, link_perm, low::no_perm())),
@@ -9965,7 +9989,7 @@ private:
         nf.check.viper_id = "fold.failed";
         nf.check.meta = meta("internal", at,
                              std::string("internal check: Viper's own fold of the empty ") + node_noun(callee) +
-                                 " that ends " + owns_text(callee, arg));
+                                 " that ends " + owns_text(owner, arg));
         std::vector<low::LStmt> one;
         one.push_back(std::move(nf));
         return guarded_stmts(g, std::move(one));
@@ -10040,7 +10064,7 @@ private:
             const std::string link_text {i.arg + "->" + pl.member_name};
             const std::string nested {owns_text(q, link_text)};
             {
-                std::vector<low::LStmt> guarded {null_instance_fold(q, a, link, link_perm, at, i.arg)};
+                std::vector<low::LStmt> guarded {null_instance_fold(pred, q, a, link, link_perm, at, i.arg)};
                 rows.insert(rows.end(), std::make_move_iterator(guarded.begin()),
                             std::make_move_iterator(guarded.end()));
             }
@@ -10650,7 +10674,7 @@ private:
                         return;
                     }
                     std::vector<low::LStmt> guarded {
-                        null_instance_fold(q, a.e, link_value, link_perm, s.loc, arg_text)};
+                        null_instance_fold(pred, q, a.e, link_value, link_perm, s.loc, arg_text)};
                     out.insert(out.end(), std::make_move_iterator(guarded.begin()),
                                std::make_move_iterator(guarded.end()));
                 }
@@ -22136,8 +22160,8 @@ private:
                     }
                     emit_assert(out, low::for_perm_pred(method_name(pf), exempt),
                                 meta("leak", at,
-                                     std::string("an iteration of this loop may end while it still holds a ") +
-                                         node_noun(pf) + " of `" +
+                                     std::string("an iteration of this loop may end while it still holds ") +
+                                         node_phrase_a(pf) + " of `" +
                                          predicate_block_pointer(pf).pointee->struct_type->c_name +
                                          "` that the loop does not carry to the next iteration"));
                     continue;
@@ -22176,7 +22200,7 @@ private:
                 }
                 emit_assert(out, low::for_perm_pred(method_name(pf), exempt),
                             meta("leak", at,
-                                 "`" + f.c_name + "` may return while it still owns a " + node_noun(pf) + " of `" +
+                                 "`" + f.c_name + "` may return while it still owns " + node_phrase_a(pf) + " of `" +
                                      predicate_block_pointer(pf).pointee->struct_type->c_name +
                                      "`, which its `ensures` does not hand back"));
                 continue;
@@ -27320,7 +27344,7 @@ private:
 
         std::string
             list_measure_text; // record 0071 item 10: "the list `n` owns" when the loop's measure is that list instance (record 0073 item 2: "the tree `n` owns" for a tree)
-        bool list_measure_tree {false};
+        std::string list_measure_verb;
         // The measure (decision 0013): its own obligations are invariant clauses at the loop head, like the condition's
         // (the measure is evaluated where the condition is, and at the end of each iteration); the measure itself is the
         // loop's `decreases`, one line, which Silicon reports a failure at.
@@ -27351,7 +27375,7 @@ private:
                 pure_full(ufull, *c.expr->a, "a loop measure");
                 w.decreases.push_back(low::fn(method_name(*c.expr->callee), {ma.e}));
                 list_measure_text = instance_text(*c.expr, c.expr->a->c_text);
-                list_measure_tree = std::string(node_noun(*c.expr->callee)) == "tree";
+                list_measure_verb = smaller_verb(*c.expr->callee);
                 continue;
             }
             Full mfull;
@@ -27393,8 +27417,7 @@ private:
             m.loc = s.measure.front().loc.known() ? s.measure.front().loc : s.loc;
             m.message = list_measure_text.empty()
                             ? "the measure of this loop may not decrease, or may not be bounded below by zero"
-                            : list_measure_text + (list_measure_tree ? " may not get smaller in this loop"
-                                                                     : " may not get shorter in this loop");
+                            : list_measure_text + " may not get " + list_measure_verb + " in this loop";
             w.decreases_check = low::Check {"termination.failed", std::move(m)};
         }
 
