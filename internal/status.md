@@ -21,6 +21,72 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5f5, session 1 (2026-12-08/09): record 0073 filed; Step 0 (P90, spike S59 both groups) and Part A (trees) committed (Commits 1a and 1); 1 of 4 (likely 5) sessions used, on plan; the full check GREEN (on the box, long tier)
+
+**Outcome.** Record 0073 (Owning trees and mutual cycles) is filed and amended by its spikes and audits. A structure
+whose owning members all point to itself is a **tree node**, built as data: its node predicate (one unit per link), a
+block site's closure over each link, the written instance, the inserted `unfold` and the written forms, the store's
+value rule per link, the folds per link with the sibling row, and the pair row `a == null || a != b` between node
+instances (record 0071's false alarm of two empty lists lifted). Commits on `m4.5f5` (not merged, nothing pushed):
+`ec3cd5eb` record filed, `cd6f4118` S59 group 1 (19 viper-smoke fixtures), `b346e982` record amended by S59 group 2,
+`678cfbe8` Commit 1a (behaviour-neutral plumbing: links as a list, `is_node`/`holds_node`, loud gates; 9342 Viper
+files byte-identical), `50948e74` S59 group 2 (34 fixtures), `1d23712e` Commit 1 (trees; 197 files). Probe P90: every
+row Expected. S59: every row Expected (the unheld-argument twin of (r) was mis-designed and corrected, so no owner
+question); amendments: item 10 (a consumed subtree: two errors at one call), item 14 (the hand-over's own empty
+instance first). Not done: Parts B, L, C, P, D (sessions 2 to 4, or 5). Recursion over a tree is not built yet:
+the Memory page says a tree can be built, handed over and folded, but not walked by a recursive function.
+
+**Audits** (reports in `internal/pending/m4.5f5/s1/audits/`): A1 and A: no blocking issue (should-fix items taken);
+AL: one gate blocker, fail closed (the lint refused the encoder's own Viper for a site over a tree node), fixed;
+re-read A-2: no blocking; re-reads AL-2 and AL-3 found lint holes through which hand-written Viper the encoder never
+writes passes the lint and verifies vacuously: those in the new rules' territory are closed (`acc_duplicate`,
+`site_starts`, a root with a site is no bare instance); AL-4: no blocking, no regression against the base lint.
+**Open, older than this session (the base lint passes them too), NOT fail closed:** a duplicated permission in a
+contract with no instance, spelled another way, as fractions or under a guard: home S9 (the owner).
+
+**Deviations.** S59 group 1 ran on a copy of the pinned Silicon jar from the m4.5f4 worktree (identical); Part A's tests
+were pre-registered outside `tests/` until A3; the lowering holder was a fresh il-analyst and the S59 group-1 instance's
+work went to a second spike instance; A1's agents read and planned while S59 ran; record 0073 items 6 and 16 amended: no
+lint text rule for the pair, sibling and liveness rows (record 0067 item 3; `viper_mutate.py` on the twins and Viper's
+own fold/exhale behind each); Part A's mutation lane sampled (`--max-per-class 2`, plus targeted lanes: the full lane is
+about 6 h here); test-strength fixes after re-read A-2 without a further auditor round; S59 group 2 filed late (caught
+by the advisor); the session closed on Commit 1 with hours left (Commit 2 waits on an owner answer). An il-analyst's `rm
+-rf` of a stale self-test directory was denied by the permission check; it was not done in its place, and the directory
+went with the session's scratch in the close-out cleanup.
+
+**Expectation corrections (question 160, new tests only):** `own_tree_leaf_left_unset`, `_leaf_right_unset`,
+`_member_order_left_unset` (an extra `permission` at the return), `own_tree_adopt_left_unheld` (two more `permission`
+at the brace), `own_tree_reject_marked_link`, `_reject_node_members` (refused at both owning members),
+`own_tree_loop_same_instance`, `_swap_children_drops`, `_loop_two_instances` (warnings silenced), the two
+`own_tree_free_*_dangling` (isolated, L27 to L29), `own_tree_adopt_left_no_store` (no `leak` beside the postcondition),
+`own_tree_return_unowned` (`lifetime` + `permission`), `own_list_pair_second_site_unheld` (two `permission`),
+`s59_r_twice_fail.vpr` (two errors), `s59_l_x_rows_only.vpr` (header from its run). The F1 edit of
+`own_list_leak_beside_two_sites.c` (its `permission @ L36` line) was pre-approved.
+
+**Settled without the owner** (`internal/questions.md`, "M4.5f5 session 1"): the S59 (r) twin; no lint row rules; the
+sampled lane; an integer payload beside a link names Part P; no re-read for test-strength fixes; closing on Commit 1.
+**Answered by the owner at the close:** test cases the Flips did not name: a rule for the row; the lint hole: home S9.
+
+**Surprises.** The agents were fast (Commit 1a at hour 1.2); the lint took four audit rounds; tree mutants cost about 60
+s each under `--exhaleMode=2`; the harness refused several agents' second hand-backs (their report files carried them).
+The start-up reading was about 100 KB, as planned.
+
+**Full check** (long tier, once, after Commit 1, on the box at `1d23712e`, 00:37 to 02:14 UTC): green: 22,363 tests
+passed, 0 failed, 12 skipped; the lint 9,458 files clean; the VIR self-test 4,272 passed, its lint clean; the rest green.
+
+**Cleanup.** This workstation: no container; the audit worktrees `m4.5f5-audit` and `m4.5f5-audit-l` removed, the seven
+`refs/tmp/m4.5f5-*-snap` deleted (`refs/tmp/e2-s4-frz4` and `f1-s1-freeze` are other rows'), the bundle removed, no
+session process left; zombies 1 before and after (a speech daemon's); disk 268 GB used at the start, 280 GB before the
+cleanup, 274 GB after; `build/m4.5f5/s1/` cut from 5.6 GB to 38 MB (reports, logs, briefings, `p90/`, `s59/`). The box
+(clang4): container `m4.5f5-s1-check` (`--init`) removed, none kept, others' untouched; the bundle and
+`refs/tmp/m4.5f5-s1` removed; no process of the session left; zombies 46 before and 52 after, all of the user `matt`
+(the session's account too) but every one under another project's container (`cir-lib-m63-a0`, its `sleep 14400`,
+started before the check), none the session's; disk 486 GB used before, 494 GB after (the lane `~/cerastes-e1e2/base`
+kept at `1d23712e` with its 6.3 GB build for the next session's check).
+
+**Next session's first step:** M4.5f5 session 2 from Part B: a new baseline at
+`1d23712e` (`regen_vpr.py`, the VIR self-test, `rejections.py`), then Part B as the plan's §4 says.
+
 ## The planning of M4.5f5 (2026-12-08; a planning session, documents only): the plan approved (four sessions, likely five); the owner's answers to the handoff's Q-1 to Q-4 and questions 564 to 569; the new row S12; the handoff, `plan.md` and the notes cleaned to budget; M4.5f5 session 1 is next
 
 **Outcome.** `.claude/plans/m4-5f5-owning-trees-and-mutual-cycles.md` (40.5 KB), approved by the owner in plan mode. It

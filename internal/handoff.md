@@ -1,63 +1,66 @@
-# Handoff after the planning of M4.5f5 (2026-12-08) — the plan is approved; the next session is M4.5f5 session 1
+# Handoff after M4.5f5 session 1 (2026-12-08/09) — trees as data committed; the next session is M4.5f5 session 2, from Part B
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
 Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every
 settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**M4.5f5 (Owning trees and mutual cycles) is planned: `.claude/plans/m4-5f5-owning-trees-and-mutual-cycles.md`,
-approved by the owner on 2026-12-08, four execution sessions, likely five.** It generalizes M4.5f4's list node
-(record 0071) to a **node** of any cycle of `owning` members: a tree (`struct tree { CERASTES_OWNING struct tree
-*left; CERASTES_OWNING struct tree *right; int value; };`), structures that own each other, a node that owns a list
-of another type, and a node with an owned payload; with what a tree's code needs: an instance over a result, a
-function's measure over an instance (recursion), and the call forms `tree_dispose(t->left)` and `t->left =
-tree_insert(t->left, v)`. It also builds two limits M4.5f4 left (an ordinary loop that loads a list's head; a
-holder handed to a callee by its block site inside a loop) and lifts the false alarm of two empty lists at one
-hand-over. Its consumers are three programs the planning wrote (`internal/pending/m4.5f5/planning/port.md`): a binary
-search tree, a folder tree by mutual ownership, and entries that own records (with shelves of entries). The planning
-changed documents only: nothing in `src/`, `tests/` or `scripts/`, nothing built or run.
+**M4.5f5 (Owning trees and mutual cycles; plan `.claude/plans/m4-5f5-owning-trees-and-mutual-cycles.md`, record 0073)
+has used 1 of its 4 (likely 5) sessions, on plan.** Session 1 filed record 0073 after probe P90 and spike S59's first
+group, ran S59's second group (every row of both groups took its Expected branch; the record is amended by them and by
+the audits), and committed Part A: a **tree node** (a structure whose owning members all point to itself) as data:
+its node predicate, sites over it, the written instance, the inserted and written `fold`/`unfold`, the store's value
+rule, the folds per link with the sibling row, and the pair row `a == null || a != b` between node instances (the
+false alarm of two empty lists lifted). A tree cannot yet be walked by a recursive function: that is Part B.
 
 ## 1. State
 
-- **Git.** `main` stands at `0d857c71` (M4.5f4's close; the owner fast-forwarded it). The branch `m4.5f4` (worktree
-  `.claude/worktrees/m4.5f4`) is `main` plus this planning's commits, **not on `main` and not pushed** (§2 step 1).
-  The branch and worktree `m4.5f5` do not exist yet (§2 step 2 makes them).
-- **Built:** as at M4.5f4's close (record 0071, items 1 to 14). Record **0073** is not filed: session 1 files it
-  from the plan's §2, after probe P90 and the first group of spike S59.
-- **The full check:** green on the box at `be227354`, M4.5f4's last code commit (22,110 tests passed, 0 failed, 12
-  skipped; the VIR self-test 4,265 + 963; the lint 9,342 files clean); nothing but documents changed since.
-- **No wrong program that verifies is known.** The planning's cold read found none under the plan's rule text
-  (`internal/pending/m4.5f5/planning/cold-read.md`); every design claim rests on reading, not on a run: S59 is the test.
+- **Git.** Branch `m4.5f5` (worktree `.claude/worktrees/m4.5f5`) = `acb6ecc1` (`main` when the session began) plus
+  `ec3cd5eb` (record 0073 filed), `cd6f4118` (S59 group 1 as viper-smoke fixtures), `b346e982` (record amended by S59
+  group 2), `678cfbe8` (Commit 1a: behaviour-neutral plumbing), `50948e74` (S59 group 2 as fixtures), `1d23712e`
+  (Commit 1: trees) and the close-out commit. **Not on `main`, not pushed** (§2 step 1).
+- **Built:** record 0073 items 1 to 9 and 12 for a node whose links all point to its own type, item 6 whole, item 16
+  for these shapes. Refused with a message naming the part that builds it: an instance over the result and a
+  function's instance measure (Part B), a payload (Part P), a link to another node and mutual cycles (Part C).
+- **The full check:** GREEN on the box at `1d23712e` (long tier, 2026-12-09 00:37 to 02:14 UTC): 22,363 tests passed,
+  0 failed, 12 skipped; the lint 9,458 files clean; the VIR self-test 4,272 passed.
+- **No wrong program that verifies is known.** Open and NOT fail closed, but about the Viper lint, not a C program,
+  and older than this row (the base lint passes it too): a duplicated permission in a contract with no predicate
+  instance passes the lint when spelled another way, as fractions or under a guard (the owner: its home is S9;
+  `internal/notes/s9.md`).
 - **EDG** pins `f0ed5525af`, unchanged. **vlibc** `1636715`, **vlibm** `1e6982e`, unchanged.
-- **Machines.** The box (clang4): the lane `~/cerastes-e1e2/base` is kept for session 1's full check (clean,
-  detached at `be227354`, with its build; session 1 fetches a bundle `be227354..m4.5f5` into it); no container,
-  process or zombie of ours. This workstation: none either; `refs/tmp/e2-s4-frz4` and `refs/tmp/f1-s1-freeze` are
-  other rows' freezes and stay. The planning reached no other machine.
+- **Machines.** Nothing of the session runs anywhere; no container kept. The box keeps the lane `~/cerastes-e1e2/base`
+  at `1d23712e` with its build (the next session's full check uses it). The box's 52 zombies run as `matt` but all sit
+  under another project's container (`cir-lib-m63-a0`), none the session's; `docker restart cir-lib-m63-a0` clears
+  them when that project is idle (not run here: not this session's container).
 
 ## 2. Owner steps
 
-1. **Take the planning onto `main`:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5f4`, then
-   push `main` when you want it on GitHub.
-2. **Start M4.5f5 session 1** (after step 1: the worktree is cut from `main`):
-   `git -C /home/mborland/Documents/cerastes/cerastes worktree add .claude/worktrees/m4.5f5 -b m4.5f5 main`, then
-   `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5 && claude --agent orchestrator --model opus --effort xhigh`
-   with the first message `M4.5f5, session 1, from Step 0 (.claude/plans/m4-5f5-owning-trees-and-mutual-cycles.md)`.
-3. **Remove the old worktree** (after step 1): `git -C /home/mborland/Documents/cerastes/cerastes worktree remove
-   .claude/worktrees/m4.5f4`. Its `build/` holds 1.5 GB of build products and M4.5f4's session directories
-   `build/m4.5f4/s1` to `s3` (33 MB, not committed: the agents' reports and state logs, the briefings, and session 1's
-   IL probes `p89/` that `internal/il-inventory.md` cites as uncommitted evidence); what later sessions read is
-   committed under `internal/pending/m4.5f4/`. Keep `.claude/worktrees/m4.5f2` until the lint's freeze (S9).
-4. **Review what the planning settled without you:** `internal/questions.md`, the block "The planning of M4.5f5",
-   its last part ("Settled by the planner with the advisor"). Your own answers of today are logged above it.
+1. **Take the session onto `main` when you want it there.** `main` moved after the branch began (five documentation
+   commits of 2026-12-08, now `1ce2d7c1`: the survey of fold synthesis and magic wands, the row S13), so a fast-forward
+   is not possible: `git -C /home/mborland/Documents/cerastes/cerastes merge m4.5f5` (then push `main`). It has one
+   conflict, in `internal/questions.md`, where both sides append a block at the end: keep both (`main`'s "The advisor
+   meeting (2026-12-08)" first, then this session's "M4.5f5 session 1" blocks). Session 2 continues on `m4.5f5`.
+2. **Start M4.5f5 session 2:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5 && claude
+   --agent orchestrator --model opus --effort xhigh`, first message `M4.5f5, session 2, from Part B`.
+3. **Review what this session settled without you:** `internal/questions.md`, the block "M4.5f5 session 1".
 
 ## 3. The next session's first steps
 
-- **M4.5f5 session 1** starts at the plan's §0 and §3: Step 0 (the submodules and the build in the new worktree, the
-  baseline, probe P90, spike S59's first group), record 0073 filed, Part A (the shared plumbing as Commit 1a, then
-  trees as Commit 1). Its start-up reading is the plan's §0 list (about 100 KB, measured at the planning: the plan
-  40.5, this file, the named items of records 0071 and 0070, the named sections of three surveys).
-- **Sessions:** the row has used 0 of its planned 4 (likely 5; `plan.md` said 2 (3), and the owner decided the
-  size twice today: questions 567 and 569). The plan's §5 has the overflow rule.
+- **M4.5f5 session 2** starts at the plan's §4 (Part B: recursion, Commit 2; then Part L: the loop items, Commit 3), in
+  the worktree `.claude/worktrees/m4.5f5` (built; `build/m4.5f5/s1/` holds this session's reports, state log and
+  briefings until the owner removes the worktree; its baselines were deleted). First: a new baseline at the branch
+  tip (`scripts/regen_vpr.py`, the VIR self-test, `scripts/rejections.py`) into `build/m4.5f5/s2/base`; the plan's
+  start-up reading for a later session (the plan, this file, record 0073) plus
+  `internal/pending/m4.5f5/s1/audits/auditor-report-2.md` (Audit A).
+- **Carried into Part B** (record 0073 items 5, 10, 11 and the facts rows of S59 (r)): a twin of a call on an unheld
+  parameter states that the parameter is neither NULL nor the measure's own (S59 (r)); a second call on a consumed
+  subtree reports two errors at one call; Audit AL's note: a fold on demand over a literal `null` is admitted by the
+  lint anywhere a fold on demand may stand: check it beside a recursive call's `decreases PL(p)` (a mutant settles it).
+- **Carried into Part L:** record 0073 item 14 as amended (the hand-over's own empty instance first); the lint mutant
+  L6 flips under the owner's rule (§4) only if Part L's emitted form matches it. The Step 0 list of test cases the
+  Flips did not name (the self-test case for Commit 3; the lint cases D5, A1 for Commit 2): retired under that rule.
+- **Sessions:** 1 of 4 (5) used.
 
 ## 4. Rules for every session
 
@@ -73,9 +76,11 @@ changed documents only: nothing in `src/`, `tests/` or `scripts/`, nothing built
   `--vpr-dir`. `scripts/lint_viper.py` over a whole regeneration starts its own `java` processes (about 18 seen):
   count it as a lane and run it alone. If the desktop dies, resume the orchestrator with `--resume` from its worktree.
 - **Pre-approved** (owner): a session may retire or re-expect exactly the rejection pins its plan lists (its "Flips"),
-  and no others; a pin whose construct stays rejected keeps its `expect:` line, and only its message and `Pins:`
-  comment name the new session. A new test's `expect:` line may be corrected after its first run, each listed in the
-  status entry (question 160).
+  and no others; in M4.5f5 also (owner, 2026-12-09) a VIR self-test case or a lint test case whose asserted refusal a
+  record 0073 item lifts, retired with that commit and replaced by a positive case plus a twin that stays refused,
+  each listed in the status entry; a pin whose construct stays rejected keeps its `expect:` line, and only its
+  message and `Pins:` comment name the new session. A new test's `expect:` line may be corrected after its first
+  run, each listed in the status entry (question 160).
 - **The ensemble:** the orchestrator (Opus at `xhigh`), the soundness-auditor (Fable at `xhigh`, a fresh instance per
   round), Sonnet agents with disjoint files (edg-backend: `src/backend`, `src/driver`, build, `internal/encoding.md`,
   `internal/il-inventory.md`; il-analyst: `src/vir`, `src/viper`, probes, spikes, one holder of `lower.cpp` at a time;
@@ -97,7 +102,11 @@ changed documents only: nothing in `src/`, `tests/` or `scripts/`, nothing built
   snapshot's lint from a copy of its `scripts/` with the worktree's `build/tools` (a snapshot has no
   `viper-tokens.jar`); every audit briefing says: run tools from inside the auditor's `/tmp` directory with explicit
   `--keep-vpr` paths, and never `cerastes-vir-selftest --help`. A new untracked `.inc` is invisible to
-  `format.sh --check` until `git add -N`.
+  `format.sh --check` until `git add -N`. **A lint audit's oracle is the base lint** (the lint at the session's start,
+  `git archive <base> scripts`): a mutant the base lint also passes is pre-existing (it goes to S9), not a round's
+  finding (M4.5f5 session 1 needed four lint rounds before this was the rule). Check for a running tool with
+  `ps -eo args | awk '$1 ~ /python/ && /run_tests.py|viper_mutate.py|lint_viper.py/'` (a `pgrep -f` with the pattern
+  matches its own shell).
 - **Worktrees and builds:** each execution session works in its row's worktree (`.claude/worktrees/<row>`), never
   builds in the main checkout, and serializes builds with `flock build/<row>/build.lock cmake --build build/cmake`.
   Operational know-how: `internal/notes/process.md`.
@@ -113,17 +122,21 @@ changed documents only: nothing in `src/`, `tests/` or `scripts/`, nothing built
 `internal/notes/m8.md` (the forms M4.5f5's plan sends there, and M4.5f4's), `internal/notes/m4.5f.md` (M4.5f3:
 segments, another measure, D5), `internal/notes/m4.6.md` (a string payload), `internal/notes/m4.8.md` (a site that
 covers a payload beside a link leaf), `internal/notes/s12.md` (a `return` inside a loop: the owner's new row),
-`internal/notes/s9.md` (the lint's open admissions). M4.5f4's details: `internal/pending/m4.5f4/s1/`, `s2/`, `s3/`.
+`internal/notes/s9.md` (the lint's open admissions; the block "Added by M4.5f5 session 1": the pre-existing
+plain-contract permission hole and the tree rules' admissions). M4.5f5 session 1's details:
+`internal/pending/m4.5f5/s1/` (audits A1, A, AL, the re-reads, the base-lint table, the lint mutants, S59's reports and
+generators, the mutation lane's owed groups).
 
 ## 6. Process notes
 
-`internal/notes/process.md`. Carried from M4.5f4 session 3: brief example writers to derive every doc example from an
-existing test, and expect the page to state what a refusal means for a user. From this planning: a planning session
-in plan mode can write only its plan-mode file, and its survey agents cannot write at all; their final reports were
-taken verbatim from the agents' transcripts afterwards
-(`~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl`, the last assistant text), not retyped. And the
-cold read found the plan's one blocking defect in the Flips, not in the design: have the Flips listed by rule (the
-rejection corpus, the lint's fixtures, the regenerated maps), not only by name.
+`internal/notes/process.md`. From M4.5f5 session 1: the harness refuses an agent's second hand-back, so every report
+must also be a file (`build/<session>/<role>-report-<n>.md`); several agents' later reports reached the orchestrator
+only that way. An agent's `rm -rf` of a directory's contents is refused by the permission check: give agents fresh
+output directories instead. `run_tests.py` reads a body comment that starts `// twin:`, `// expect:` or `// mode:` as
+a header line (refused after code): hand-written fixtures say `// S59 twin:`. Tree mutants cost about 60 s each under
+`--exhaleMode=2`: a part's mutation lane on this workstation needs a sample (`--max-per-class 2`) and targeted lanes on
+the twins of each new row. Take clock times from `date -u`, never by estimate. A part's spike fixtures are filed as
+tests in the same step that runs them, or the step is lost.
 
 ## 7. Acceptance
 
@@ -132,6 +145,5 @@ Each session's acceptance is in its plan (§10 of M4.5f5's); the results of fini
 
 ## 8. Questions for the owner
 
-None is open. The four questions M4.5f4 session 3 left (an ordinary loop that loads a list's head; a hand-over by
-block site inside a loop; the dereferences that get no inserted `unfold`; a `return` inside a loop) and the six of
-this planning (564 to 569) were answered on 2026-12-08: `internal/questions.md`, "The planning of M4.5f5".
+None is open. The two questions of this session (test cases the Flips did not name; the lint's plain-contract
+permission hole) were answered by the owner on 2026-12-09: `internal/questions.md`, the block "M4.5f5 session 1".

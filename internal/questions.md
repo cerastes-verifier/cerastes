@@ -1927,3 +1927,12 @@ Each is fail closed (an ordinary error, a refusal or an internal error, never a 
 - **Session 1 closed on Commit 1** with hours left (the advisor: Commit 2 waits on the owner's answer to the Flips
   question, the box's uncapped window ends 05:00 UTC, and the orchestrator's context showed strain). The plan's
   "a part not started by hour 10 opens the next session" was not needed.
+- **Answered by the owner at the close (2026-12-09, 00:38 UTC, the question dialog):**
+  - **Test cases the Flips did not name** (fail closed): "Rule for the row (Recommended)": a VIR self-test case or a
+    lint test case whose asserted refusal a record 0073 item lifts is retired with the commit that lifts it and
+    replaced by a positive case plus a twin that stays refused, each listed in that session's status entry; rejection
+    pins in `tests/` stay as before (only the Flips the plan names). This covers the four found at Step 0: the VIR
+    self-test case `listpc_loop_handover_of_a_block_site_whose_closure_holds_a_list_leaf_refused` (Commit 3), the lint
+    cases D5 and A1 (Commit 2) and L6 (Commit 3, if Part L's emitted form matches it).
+  - **The Viper lint's plain-contract permission hole** (not fail closed; older than M4.5f5): "Home it in S9
+    (Recommended)" (`internal/notes/s9.md`, the block "Added by M4.5f5 session 1").
