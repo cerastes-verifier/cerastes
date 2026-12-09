@@ -2226,7 +2226,7 @@ Three limits that sessions 1 and 2 pinned in tests and in the record's "Not buil
   members whose pointee is a structure (a by-value member is no edge); a walk with a `seen` set (any cycle length), memoized, in any declaration
   order and with forward declarations. In `struct_info`, an owning member of a node whose pointee is a node is a *link* (its pointee's
   `struct_info` is read first); an owning member of a node whose pointee is not a node is refused at that member: through a by-value member
-  (`owning_reaches`, M8) or as an owned payload (Part P). A non-node's owning member keeps the by-value-cycle refusal (M8).
+  (`owning_reaches`, M8), or it is a payload (Part P, below) or refused there (M8). A non-node's owning member keeps the by-value-cycle refusal (M8).
 - *The predicates* (`finish_struct_chain`): a node's predicate nests the predicates of the nodes its links reach, so they are made when the OUTERMOST
   `struct_info` returns (`struct_depth_`), every shell first (`make_node_predicate`), then every `pbody.links` (`link_node_predicate`: member order,
   `callee` = the pointee's predicate, text by item 2's three nouns), in completion order: for a program whose nodes all point to themselves that
@@ -2237,3 +2237,31 @@ Three limits that sessions 1 and 2 pinned in tests and in the record's "Not buil
   to a structure that is NOT a node (a parameter's copy or a local; no marker, address not taken) and `m` an owning member whose pointee is a node is
   read as item 11 reads a node's link: into a local the reader makes, no `unfold` first. Another place (`a->s->m`, a node variable's non-link member,
   a call from a macro expansion) is refused as before.
+
+**M4.5f5 Part P: payloads (record 0073 items 1, 2, 4, 8 and 12, session 3; reader half).**
+- *The classification* (`struct_info`, the owning branch for a node). An owning member of a node is a **link** (pointee `edg_node`), a **payload**, or refused at its own
+  member. A payload is an owning pointer to one integer type (`tk_integer` that `vtype` accepted: `bool`, an enumeration, `char`, `wchar_t`, `__int128`, every width) or to a
+  structure that is not a node and passes `Encoder::edg_payload_struct` (a complete structure whose members are integer types, `bool` and enumerations included, and non-owning,
+  non-reference pointers only: no `owning` or `ref_to_uninit` member, no array member (scalars too) and no structure member held by value; the owner's answer, record 0073 item 1: refused
+  at the payload member, M8). The test reads the front end's field lists, not the
+  VIR, because `struct_info` runs while the structures of a cycle are partial: it holds in any declaration order and with forward declarations. Refused at the member, M8: a
+  structure with an owning or marked member (a holder, a structure holding a list), an `owning` pointer to a pointer (`list_shape_refusal`, at the link that scans every member),
+  a marked (`ref_to_uninit`) payload (`list_shape_refusal`, once, at the link; the payload branch skips a marked member), and the forms refused before the branch (an array,
+  `void *`, a `const` pointee, a union, `float *`, an aggregate-array structure).
+- *Strings.* The reader cannot tell `CERASTES_OWNING char *name` as a string from one `char` and does not try: the member is one `char` object (record 0055). Every route to a
+  counted block of characters is refused at the allocation (a counted allocation of a character type: M4.6, decision 0065 item 1; a bare variable size; a string literal stored
+  into an owning member), so a program that wants a string is refused there, never accepted wrongly.
+- *The data* (`list_payloads`, `NodePending::payloads`, `link_node_predicate`): per payload, in member order, `PredicateBody::Payload {member, member_name, loc = the member's
+  declaration, pointee = the member's pointee type}`; the il-analyst's lowering merges links and payloads by member index in the predicate and writes the payload's rows after the
+  links' in both folds. `finish_struct_chain` checks, for every node of the chain, that `pbody.payloads` is exactly the node's owning members that are no link (count, index,
+  name, pointee type, pointee kind): `lib_internal_error` otherwise, so a payload the reader dropped is never an unowned block (`check_program` states the same rule).
+- *A site over a node with a payload* (item 4, M4.8). No new rule: `close_source` already refuses an owning leaf that is no node leaf beside a node leaf under a site
+  (Audit A, SF3); for a site over a node the message now names the payload ("covers the payload `x->p` of the node `n` beside its links: a node with a payload is handed over
+  folded", M4.8). The written instance `p == NULL || cerastes_owns_block(p)` is not a site: it becomes the node's instance, payload clause included. A holder site over a link leaf
+  whose pointee is a node with a payload is accepted (its closure is the instance).
+- *Atoms over a payload* (record 0073 "Not built", M8; Audit P issue 5). `place_through_payload` finds a `MemberAddr` along a place whose base is a node and whose member is a payload
+  (`vir::is_node_payload`); `cerastes_owns` and `cerastes_reads` over such a place, or a place reached through it (`owns(e->rec->id)`), are refused at the atom's line, in a contract
+  (`spec_atom`'s member-place branch) and in a loop invariant (`invariant_atom`). A holder's non-node owning member (`owns(s->spare)`) is unchanged. A listed limit: the dereference
+  `cerastes_owns(*e->val)` in a contract is not refused at its line and fails closed with `permission`.
+- *The rows' text.* A payload's block rows name the payload (`the whole allocation `c->val` points to`) at a call and at a loop's entry and back edge, not the node (the il-analyst's fix).
+- *Staging.* R1 built the path behind a constant `kPartPLifted` (false: every payload refused as before; regeneration byte-identical); R2 deleted it once the lowering was in.

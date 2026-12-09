@@ -9629,26 +9629,67 @@ private:
         return low::and_(low::and_(low::bin(low::BinOp::Ne, a, low::null_()), held), live);
     }
 
-    // The value of the link `p->m` of the predicate `pred`'s body over the pointer `p`: the pointer leaf `m` of the block `p` points to (record 0070 item 3), `link` one of `pred.pbody.links`
-    E link_leaf(const Function& pred, const PredicateBody::Link& link, const E& p)
+    // The value of the member `member` (an owning pointer leaf: a link or a payload) of the predicate `pred`'s body over the pointer `p`: the pointer leaf of the block `p` points to (record 0070 item 3); null with an internal
+    // error when the block has no such leaf
+    E member_leaf(const Function& pred, int member, const SrcLoc& at, const std::string& what, const E& p)
     {
         const Type pt {predicate_block_pointer(pred)};
         for (const Cell& c : block_cells(p, pt, "p"))
         {
-            if (c.path.size() == 1U && c.path[0U] == link.member)
+            if (c.path.size() == 1U && c.path[0U] == member)
             {
                 return cell_value(c.recv, c.type);
             }
         }
-        internal_error(link.loc.known() ? link.loc : pred.loc, "the link of the nested instance of the predicate '" +
-                                                                   pred.c_name +
-                                                                   "' is not a leaf of its block (record 0070 item 3)");
+        internal_error(at.known() ? at : pred.loc, "the " + what + " of the predicate '" + pred.c_name +
+                                                       "' is not a leaf of its block (record 0070 item 3)");
         return low::null_();
+    }
+    // The value of the link `p->m` of the predicate `pred`'s body over the pointer `p` (record 0070 item 3), `link` one of `pred.pbody.links`
+    E link_leaf(const Function& pred, const PredicateBody::Link& link, const E& p)
+    {
+        return member_leaf(pred, link.member, link.loc, "link of the nested instance", p);
+    }
+
+    // Record 0073 item 2 (Part P): the member of `pred`'s node that payload `k` names, or null when the payload is malformed (a user's predicate has none: question 565; the member out of range, no owning pointer
+    // member that is no link, a pointee that is not the payload's, or not ascending): `check_program` refuses it, so null is an internal error where it is read
+    const StructMember* payload_member(const Function& pred, size_t k) const
+    {
+        const StructType* node {pred.params.size() == 1U && pred.params[0U].type.is_ptr() &&
+                                        pred.params[0U].type.pointee != nullptr &&
+                                        pred.params[0U].type.pointee->is_struct()
+                                    ? pred.params[0U].type.pointee->struct_type
+                                    : nullptr};
+        const PredicateBody::Payload& pay {pred.pbody.payloads[k]};
+        if (!pred.list_predicate || node == nullptr || pay.member < 0 ||
+            static_cast<size_t>(pay.member) >= node->members.size() ||
+            (k > 0U && pred.pbody.payloads[k - 1U].member >= pay.member))
+        {
+            return nullptr;
+        }
+        const StructMember& m {node->members[static_cast<size_t>(pay.member)]};
+        if (!is_node_payload(*node, m) || !m.type.is_ptr() || m.type.pointee == nullptr ||
+            !(*m.type.pointee == pay.pointee))
+        {
+            return nullptr;
+        }
+        return &m;
+    }
+    bool payloads_wellformed(const Function& pred) const
+    {
+        for (size_t k {0U}; k < pred.pbody.payloads.size(); ++k)
+        {
+            if (payload_member(pred, k) == nullptr)
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     // Record 0073 items 2 and 12, THE gate of a node predicate in lowering: the texts ("the list `x` owns", "the tree `x` owns", "the nodes `x` owns", "a list of `struct`") and the rows of a fold (the sibling rows, the pairs) are
     // written for a node whose every link points to a node predicate over the link's pointee (its own type, another node of its cycle, a node of another cycle: Part C), so a predicate cerastes wrote that has no link,
-    // a link to something else or a payload (Part P) is an internal error here, before any text or row of it is used.  A payload on a user's predicate is one too (question 565).  Returns whether the predicate may be lowered
+    // a link to something else or a payload that is no owning member of the node that is no link (Part P: `payloads_wellformed`) is an internal error here, before any text or row of it is used.  A payload on a user's predicate is one too (question 565).  Returns whether the predicate may be lowered
     bool node_predicate_gate(const Function& f)
     {
         bool node_links_ok {!f.pbody.links.empty()};
@@ -9683,13 +9724,13 @@ private:
                            " nested instances, which lowering has no rule for (record 0073 item 2, question 565: M8)");
             return false;
         }
-        if (!f.pbody.payloads.empty() || (f.list_predicate && !node_links_ok))
+        if (!payloads_wellformed(f) || (f.list_predicate && !node_links_ok))
         {
             internal_error(
                 f.loc,
                 "the node predicate '" + f.c_name + "' has " + std::to_string(f.pbody.links.size()) + " links and " +
                     std::to_string(f.pbody.payloads.size()) +
-                    " payloads, which this step does not lower (record 0073 items 2 and 12: every link is to a node predicate over the link's pointee, a payload is Part P's)");
+                    " payloads, which this step does not lower (record 0073 items 2 and 12: every link is to a node predicate over the link's pointee, every payload an owning member of the node that is no link)");
             return false;
         }
         return true;
@@ -9755,10 +9796,35 @@ private:
             return;
         }
         E body {block_conj(p, pt, "p", BlockMode::Plain, nullptr, false, nullptr, false, false)};
-        // record 0073 item 2: one unit per link, in member order
-        for (const PredicateBody::Link& l : f.pbody.links)
+        // record 0073 item 2: per owning member in member order (links and payloads merged by member index): a link's unit, a payload's block clause under `leaf != null ==>` (0055's block clause of that leaf)
         {
-            body = low::and_(body, instance_unit(*l.callee, link_leaf(f, l, p)));
+            size_t li {0U};
+            size_t pi {0U};
+            while (li < f.pbody.links.size() || pi < f.pbody.payloads.size())
+            {
+                const bool take_link {
+                    li < f.pbody.links.size() &&
+                    (pi >= f.pbody.payloads.size() || f.pbody.links[li].member < f.pbody.payloads[pi].member)};
+                if (take_link)
+                {
+                    const PredicateBody::Link& l {f.pbody.links[li++]};
+                    body = low::and_(body, instance_unit(*l.callee, link_leaf(f, l, p)));
+                    continue;
+                }
+                const PredicateBody::Payload& pay {f.pbody.payloads[pi]};
+                const StructMember* pm {payload_member(f, pi++)};
+                if (pm == nullptr)
+                {
+                    internal_error(f.loc, "the payload of the node predicate '" + f.c_name +
+                                              "' is no owning member of its node (record 0073 item 2)");
+                    return;
+                }
+                const E leaf {member_leaf(f, pay.member, pay.loc, "payload", p)};
+                body =
+                    low::and_(body, low::implies(low::bin(low::BinOp::Ne, leaf, low::null_()),
+                                                 block_conj(leaf, pm->type, "p->" + pay.member_name, BlockMode::Plain,
+                                                            nullptr, false, nullptr, false, true)));
+            }
         }
         if (!f.pbody.clauses.empty())
         {
@@ -9995,6 +10061,65 @@ private:
         return guarded_stmts(g, std::move(one));
     }
 
+    // Record 0073 item 8 (Part P): the rows of every PAYLOAD of the node predicate `pred` at a fold over `a` (the fold on demand's and a written `fold`'s), after the links' rows and their sibling rows: per payload `m`, in member
+    // order, under `outer_guard ==> a->m != null ==>`, its block's rows as a hand-over of an owning leaf has them (the whole allocation, offset 0, liveness at `write`, every cell has a value; `block_rows` with the
+    // node's own block's `skip_live` lifted and its null test skipped; a payload structure has no array member: `check_program` refuses it, and a block with an array part reaching `block_rows` without a sink is an internal error there); then per pair of payloads of one pointee type the sibling row `a->m1 == null || a->m1 != a->m2`
+    // (a held row consumes nothing, so two members that share a block would pass each one's rows; Viper's own `fold` would be the only check).  `outer_guard` may be null.  `meta_of` makes each row's meta; `sibling_who` opens the
+    // sibling row's message.  Returns false, recording nothing, when a payload is malformed (the caller records its own internal error)
+    bool payload_rows(const Function& pred, const E& a, const std::string& arg, const E& outer_guard,
+                      const std::string& who_needs, bool at_return, const std::string& value_stem,
+                      const std::string& whole_who, const std::string& whole_why, const std::string& sibling_who,
+                      std::vector<low::LStmt>& out,
+                      const std::function<low::Meta(const char*, const std::string&)>& meta_of)
+    {
+        if (!payloads_wellformed(pred))
+        {
+            return false;
+        }
+        const auto under = [&](const E& cond) -> E
+        {
+            return outer_guard ? low::implies(outer_guard, cond) : cond;
+        };
+        std::vector<E> leaves;
+        for (size_t k {0U}; k < pred.pbody.payloads.size(); ++k)
+        {
+            const PredicateBody::Payload& pay {pred.pbody.payloads[k]};
+            const StructMember& pm {*payload_member(pred, k)};
+            const E leaf {member_leaf(pred, pay.member, pay.loc, "payload", a)};
+            leaves.push_back(leaf);
+            const E present {low::bin(low::BinOp::Ne, leaf, low::null_())};
+            block_rows(
+                leaf, pm.type, arg + "->" + pay.member_name, BlockMode::Plain, false,
+                [&](const char* category, E cond, const std::string& message)
+                {
+                    emit_assert(out, under(low::implies(present, std::move(cond))), meta_of(category, message));
+                },
+                who_needs, at_return, Allocator::Platform, std::string(), nullptr, false, false, true, value_stem,
+                // a loop's entry and back edge and a call (`whole_why`): the block row names the payload, not the node: "calls `f` without owning the whole allocation `e->rec` points to: ..."
+                whole_why.empty() ? std::string()
+                                  : whole_who + " without owning the whole allocation `" + arg + "->" +
+                                        pay.member_name + "` points to: " + whole_why);
+        }
+        for (size_t x {0U}; x < pred.pbody.payloads.size(); ++x)
+        {
+            for (size_t y {x + 1U}; y < pred.pbody.payloads.size(); ++y)
+            {
+                if (!(pred.pbody.payloads[x].pointee == pred.pbody.payloads[y].pointee))
+                {
+                    continue;
+                }
+                emit_assert(out,
+                            under(low::bin(low::BinOp::Or, low::bin(low::BinOp::Eq, leaves[x], low::null_()),
+                                           low::bin(low::BinOp::Ne, leaves[x], leaves[y]))),
+                            meta_of("permission", sibling_who + " while `" + arg + "->" +
+                                                      pred.pbody.payloads[x].member_name + "` and `" + arg + "->" +
+                                                      pred.pbody.payloads[y].member_name +
+                                                      "` point to the same object"));
+            }
+        }
+        return true;
+    }
+
     // Record 0071 item 8 (step A3): the FOLD ON DEMAND of a list instance at a hand-over (a call, a return): `if (perm(P(a)) < write) { <the rows of 0070 item 6's fold>; fold acc(P(a), write) }`.  The
     // rows speak of the hand-over; the nested row is a plain held row (one node deep).  Question 563: when `a`'s owning member is held and holds NULL, the fold of the null instance comes first
     // (`fold acc(P(null), write)`, which has no row and holds nothing), so that a node whose `next` was stored NULL can be handed over.  `who` completes "... without owning the whole allocation".
@@ -10021,28 +10146,20 @@ private:
             emit_assert(rows, low::implies(guard, std::move(cond)), std::move(m));
         };
         // the row of a value that was never written speaks of the hand-over (record 0071 item 8, audit A-2 N3): "calls `stack_push`, which needs the list `s->head` owns, while `s->head->value` has no value"
-        block_rows(
-            a, predicate_block_pointer(pred), i.arg, BlockMode::Plain, false, row, who_needs, at_return,
-            Allocator::Platform, std::string(), nullptr, false, true, true,
-            at_return             ? std::string()
-            : !value_stem.empty() ? value_stem
-                                  : who + ", which needs " + i.text,
-            // a loop's entry and back edge (`loop_why`, the invariant's need): "this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand"
-            loop_why.empty()
-                ? std::string()
-                : who + " without owning the whole allocation " +
-                      (i.arg.empty() ? std::string("the pointer") : "`" + i.arg + "`") + " points to: " + loop_why);
+        const std::string vstem {at_return             ? std::string()
+                                 : !value_stem.empty() ? value_stem
+                                                       : who + ", which needs " + i.text};
+        // a loop's entry and back edge (`loop_why`, the invariant's need): "this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand"
+        const std::string wmsg {loop_why.empty()
+                                    ? std::string()
+                                    : who + " without owning the whole allocation " +
+                                          (i.arg.empty() ? std::string("the pointer") : "`" + i.arg + "`") +
+                                          " points to: " + loop_why};
+        block_rows(a, predicate_block_pointer(pred), i.arg, BlockMode::Plain, false, row, who_needs, at_return,
+                   Allocator::Platform, std::string(), nullptr, false, true, true, vstem, wmsg);
         if (pred.pbody.links.empty())
         {
             internal_error(at, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
-            return rows;
-        }
-        if (!pred.pbody.payloads.empty())
-        {
-            // record 0073 item 8: the payload's rows are Part P's: never the rows of the links alone
-            internal_error(
-                at,
-                "the fold on demand of a node with a payload reached lowering (record 0073 item 8: the payload rows are Part P)");
             return rows;
         }
         // record 0073 item 8: per link, in member order, the empty instance, the held row and the liveness row
@@ -10102,6 +10219,25 @@ private:
                     who + " while `" + i.arg + "->" + lx.member_name + "` and `" + i.arg + "->" + ly.member_name +
                         "` point to the same node");
             }
+        }
+        // record 0073 item 8 (Part P): the rows of each payload, then the sibling rows of the payloads of one pointee type, before the fold
+        if (!payload_rows(pred, a, i.arg, guard, who_needs, at_return, vstem, who, loop_why, who, rows,
+                          [&](const char* category, const std::string& message)
+                          {
+                              low::Meta m {meta(category, at, message)};
+                              if (note_loc.known())
+                              {
+                                  m.has_note = true;
+                                  m.note_loc = note_loc;
+                                  m.note_text = note_text;
+                              }
+                              return m;
+                          }))
+        {
+            internal_error(
+                at,
+                "the fold on demand of a node with a payload that is no owning member of the node reached lowering (record 0073 item 8: check_program refuses it)");
+            return rows;
         }
         low::LStmt l;
         l.kind = low::LStmt::Kind::Fold;
@@ -10638,14 +10774,6 @@ private:
                 },
                 "folds " + qtext + ", which needs", false, Allocator::Platform, std::string(), nullptr, false, true,
                 nullable);
-            if (!pred.pbody.payloads.empty())
-            {
-                // record 0073 item 8: the payload's rows are Part P's: never the rows of the links alone
-                internal_error(
-                    s.loc,
-                    "the `fold` of a node with a payload reached lowering (record 0073 item 8: the payload rows are Part P)");
-                return;
-            }
             // record 0073 item 8: the rows of each link, in member order
             for (const PredicateBody::Link& pl : pred.pbody.links)
             {
@@ -10726,6 +10854,24 @@ private:
                         "folds " + qtext + " while `" + who + "->" + lx.member_name + "` and `" + who + "->" +
                             ly.member_name + "` point to the same node");
                 }
+            }
+        }
+        if (fold)
+        {
+            // record 0073 item 8 (Part P): the rows of each payload, then the sibling rows of the payloads of one pointee type, after the links' rows and their sibling rows
+            const E pguard {pred.pbody.nullable ? low::bin(low::BinOp::Ne, a.e, low::null_()) : E {}};
+            if (!payload_rows(pred, a.e, arg_text.empty() ? std::string("a pointer") : arg_text, pguard,
+                              "folds " + qtext + ", which needs", false, std::string(), std::string(), std::string(),
+                              "folds " + qtext, out,
+                              [&](const char* category, const std::string& message)
+                              {
+                                  return meta(category, s.loc, message);
+                              }))
+            {
+                internal_error(
+                    s.loc,
+                    "the `fold` of a node with a payload that is no owning member of the node reached lowering (record 0073 item 8: check_program refuses it)");
+                return;
             }
         }
         low::LStmt l;

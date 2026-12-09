@@ -4814,6 +4814,25 @@ class SelfTestHygieneTests(unittest.TestCase):
         self.assertEqual(self.defined_twice(src), ["C.test_a"])
         self.assertEqual(self.defined_twice(src.replace("def test_a(self): pass\n    def test_b", "def test_c(self): pass\n    def test_b")), [])
 
+    @staticmethod
+    def classes_defined_twice(source):
+        """[name, ...] for every class that the module `source` defines more than once at its top level (Python binds the later one, so the first never runs: Audit PL issue 3, a whole second copy of the file
+        sat in this module and 140 classes were defined twice)."""
+        import ast
+        import collections
+        names = collections.Counter(n.name for n in ast.parse(source).body if isinstance(n, ast.ClassDef))
+        return [name for name, n in sorted(names.items()) if n > 1]
+
+    def test_no_class_is_defined_twice_in_the_module(self):
+        self.assertEqual(self.classes_defined_twice(Path(__file__).read_text()), [])
+
+    def test_the_class_check_sees_a_class_defined_twice(self):
+        src = "class A:\n    pass\n\n\nclass B:\n    pass\n\n\nclass A:\n    def test_x(self): pass\n"
+        self.assertEqual(self.classes_defined_twice(src), ["A"])
+        self.assertEqual(self.classes_defined_twice(src.replace("class A:\n    def", "class C:\n    def")), [])
+        # a nested class that shares its name with a top-level one is no duplicate
+        self.assertEqual(self.classes_defined_twice("class A:\n    class B: pass\n\n\nclass B:\n    pass\n"), [])
+
 
 class LoopCarrierGhostTests(unittest.TestCase):
     """Decision 0054 items 3 and 4 (as built): the loop-entry ghosts of the loop carriers and the clauses and rows that name them.
@@ -27472,6 +27491,377 @@ class NestedLeafPlaceTests(unittest.TestCase):
         outer_inv = next(i for i, l in enumerate(lines, start=1) if l.strip().startswith("invariant") and f"acc(lvloc(block_of({self.LB0})).lv" in l)
         extra = f"    invariant ({self.LB1} != null) ==> (v_s__0 != null)"
         self.refused(lines, map_text, [(outer_inv, [lines[outer_inv - 1], (extra, outer_inv)])], extra.strip(), "no `invariant` of an enclosing loop mentions it")
+
+
+class PayloadTests(unittest.TestCase):
+    """Record 0073 items 1, 2, 8, 12 and 16 (M4.5f5 Part P): a node predicate (`PL_`) holds, beside its link units, one PAYLOAD entry `(R != null) ==> (the block site of R's object)` per payload member, in member order
+    with the units (`pred_body_problem`, `_payload_clause_problem`).  The fixtures are the VIR self-test's REAL lowering output of Part P (il-analyst2's `partp_*` cases, `build/m4.5f5/s3/i4/selftest`, copied
+    unedited, the map names `t.c`): `payload_entry.vpr` (`struct entry { next; rec; key }`, `rec` a `struct record { int id; int score; }`, a fold on demand at the return that holds the payload's rows),
+    `payload_int.vpr` / `payload_bool.vpr` (an `owning int *` / `bool *` payload), `payload_before_link.vpr` (the payload is member 0, the link member 1), `payload_two.vpr` (two payloads of one type: the sibling
+    row), `payload_written_fold.vpr` (a written `fold` at a call), `payload_self_node.vpr` (a node of one link with a payload).  Each twin is ONE edit of a clean fixture and is refused for its one reason at the
+    predicate's body line; the rows (the fold's payload rows, the sibling row, the leak rows) are `assert` rows: `viper_mutate.py`'s (record 0073 item 16)."""
+
+    NAMES = ("payload_entry.vpr", "payload_int.vpr", "payload_bool.vpr", "payload_char.vpr", "payload_enum.vpr", "payload_two.vpr", "payload_two_types.vpr", "payload_mutual.vpr", "payload_loop.vpr",
+             "payload_before_link.vpr", "payload_written_fold.vpr", "payload_self_node.vpr", "payload_i128.vpr")
+
+    def clean(self, name):
+        lines, map_text = TreeNodeTests.base(name)
+        self.assertEqual(TreeNodeTests.problems(lines, lines, map_text), [])
+        return lines, map_text
+
+    def body_line(self, lines):
+        return next(i for i, l in enumerate(lines, start=1) if l.startswith("predicate PL_")) + 1
+
+    @staticmethod
+    def rebuilt(leaves):
+        return "  (p != null) ==> (" + " && ".join(f"({c})" for c in leaves) + ")"
+
+    def entry(self, lines, member=1):
+        """(the line number of the body, the body's conjuncts, the index of the payload entry of `member`, its root R, the clause's conjuncts)."""
+        n = self.body_line(lines)
+        leaves = lv.and_chain(lv._pred_guard(lines[n - 1].strip())[1])
+        k = next(i for i, c in enumerate(leaves) if (pm := lv._PAYLOAD_CLAUSE_RE.match(c)) is not None and pm.group("k") == str(member) and not c.endswith(".lv, write)"))
+        pm = lv._PAYLOAD_CLAUSE_RE.match(leaves[k])
+        return n, leaves, k, pm.group("r"), lv.and_chain(pm.group("c"))
+
+    def problems_of(self, lines, map_text, n, body):
+        new = list(lines)
+        new[n - 1] = body
+        return TreeNodeTests.problems(lines, new, map_text)
+
+    def refused(self, name, edit, fragment, member=1):
+        """`edit(clause conjuncts, R)` returns the clause's new conjuncts; the body is rebuilt from the conjuncts (one `&&` chain of parenthesised conjuncts: the regrouping alone is clean), refused at its line with `fragment`."""
+        lines, map_text = self.clean(name)
+        n, leaves, k, root, clause = self.entry(lines, member)
+        body = self.rebuilt(leaves[:k] + [f"({root} != null) ==> (" + " && ".join(f"({c})" for c in edit(list(clause), root)) + ")"] + leaves[k + 1:])
+        probs = self.problems_of(lines, map_text, n, body)
+        self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and fragment in p for p in probs), (fragment, [p[:260] for p in probs[:5]]))
+
+    def test_the_real_fixtures_are_clean_and_so_is_their_regrouping(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                lines, map_text = self.clean(name)
+                n = self.body_line(lines)
+                leaves = lv.and_chain(lv._pred_guard(lines[n - 1].strip())[1])
+                self.assertEqual(self.problems_of(lines, map_text, n, self.rebuilt(leaves)), [])
+
+    def test_the_entries_of_a_node_predicate_are_its_units_and_its_payloads_in_member_order(self):
+        for name, order in (("payload_entry.vpr", [("unit", 0), ("payload", 1)]), ("payload_before_link.vpr", [("payload", 0), ("unit", 1)]), ("payload_two.vpr", None)):
+            with self.subTest(name):
+                lines, _m = self.clean(name)
+                body = lines[self.body_line(lines) - 1]
+                leaves = lv.and_chain(lv._pred_guard(body.strip())[1])
+                got = []
+                for c in leaves:
+                    if (pm := lv._PAYLOAD_CLAUSE_RE.match(c)) is not None and not c.endswith(".lv, write)"):
+                        got.append(("payload", int(pm.group("k"))))
+                    elif (am := lv._PRED_NESTED_ACC_RE.match(c)) is not None:
+                        got.append(("unit", int(lv._PRED_NESTED_ARG_RE.match(am.group("arg")).group("k"))))
+                if order is not None:
+                    self.assertEqual(got, order)
+                else:
+                    self.assertEqual([k for kind, k in got if kind == "payload"], [1, 2])
+
+    # ---- the payload clause is the block site of the pointee ----------------------------------------------------------------------------------------------------------------------------------
+
+    def test_a_payload_entry_without_its_guard_is_refused(self):
+        # the clause's conjuncts become conjuncts of the body: the block atom would hold the pointee's core lines (and the leaf's own range line) beside the node's
+        lines, map_text = self.clean("payload_entry.vpr")
+        n, leaves, k, root, clause = self.entry(lines)
+        probs = self.problems_of(lines, map_text, n, self.rebuilt(leaves[:k] + clause + leaves[k + 1:]))
+        self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and "after its nested unit" in p for p in probs), [p[:240] for p in probs[:4]])
+
+    def test_a_payload_clause_of_less_than_a_whole_block_site_is_refused(self):
+        def sub(old, new):
+            def edit(cl, r):
+                out = [c.replace(old.replace("R", r), new.replace("R", r)) for c in cl]
+                self.assertNotEqual(out, cl)
+                return out
+            return edit
+
+        def drop(text):
+            def edit(cl, r):
+                out = [c for c in cl if c != text.replace("R", r)]
+                self.assertEqual(len(out), len(cl) - 1)
+                return out
+            return edit
+        core = "the body holds `"
+        cases = (
+            ("the token at half", sub("acc(loc(block_of(R), (-1)).tok)", "acc(loc(block_of(R), (-1)).tok, 1/2)"), core),
+            ("the liveness at half", sub("acc(lvloc(block_of(R)).lv)", "acc(lvloc(block_of(R)).lv, 1/2)"), "the liveness permission"),
+            ("no liveness permission", drop("acc(lvloc(block_of(R)).lv)"), "the liveness permission"),
+            ("another offset", sub("offset_of(R) == 0", "offset_of(R) == 1"), core),
+            ("no token value", drop("loc(block_of(R), (-1)).tok"), "the liveness permission"),
+            ("no `len(block_of)` fact", drop("len(block_of(R)) == 1"), "len(block_of(p))"),
+        )
+        for what, edit, frag in cases:
+            with self.subTest(what):
+                self.refused("payload_entry.vpr", edit, frag)
+
+    def test_a_payload_clause_without_its_cells_or_with_cells_it_does_not_state_is_refused(self):
+        def drop(text):
+            def edit(cl, r):
+                t = text.replace("R", r)
+                hits = [i for i, c in enumerate(cl) if c == t]
+                self.assertTrue(hits, t)
+                return [c for i, c in enumerate(cl) if i != hits[-1]]
+            return edit
+        for what, edit, frag in (
+                ("no value permission of a cell", drop("acc(loc(member(R, 1), 0).v_int)"), "payload clause"),
+                ("no flag permission of a cell", drop("acc(loc(member(R, 0), 0).d_int)"), "payload clause"),
+                ("no flag of a cell", drop("loc(member(R, 1), 0).d_int"), "payload clause"),
+                ("no length fact of a member", drop("len(member(R, 1)) == 1"), "payload clause")):
+            with self.subTest(what):
+                self.refused("payload_entry.vpr", edit, frag)
+
+    def test_a_payload_clause_that_mentions_the_node_is_refused(self):
+        self.refused("payload_entry.vpr", lambda cl, r: [c.replace(f"len(block_of({r})) == 1", "len(block_of(p)) == 1") for c in cl], "mentions the node `p` beside its own leaf")
+
+    def test_the_liveness_permission_stands_right_after_the_core_lines(self):
+        def moved(cl, r):
+            live = f"acc(lvloc(block_of({r})).lv)"
+            self.assertEqual(cl[6], live)
+            return cl[:6] + cl[7:] + [live]
+        self.refused("payload_entry.vpr", moved, "the liveness permission")
+
+    def test_the_lengths_of_the_pointer_leaf_and_of_the_clause_agree(self):
+        # the block atom's range line of `rec` says the pointee has two members; the clause holds the block of three (a member invented), and of one (the last member's facts gone)
+        def three(cl, r):
+            i = cl.index(f"len(member({r}, 1)) == 1")
+            return cl[:i + 1] + [f"len(member({r}, 2)) == 1"] + cl[i + 1:]
+
+        def one(cl, r):
+            return [c for c in cl if f"member({r}, 1)" not in c]
+        for what, edit, frag in (("three members in the clause", three, "payload clause"), ("one member fewer", one, "states the lengths of 2 members of its pointee")):
+            with self.subTest(what):
+                self.refused("payload_entry.vpr", edit, frag)
+
+    def test_the_range_of_a_128_bit_payload_is_the_exact_range_of_its_width_and_signedness(self):
+        # `payload_i128.vpr` (a probe of the encoder, `__int128 *` payload; `i128` has no row in the fixed table, its range is the standard 128-bit one): clean; a narrower, a shifted or a wider range, and the
+        # unsigned range under the signed field, refused with the range reason at the predicate's line
+        lines, map_text = self.clean("payload_i128.vpr")
+        n = self.body_line(lines)
+        lo, hi = str(-(2**127)), str(2**127 - 1)
+        self.assertIn(lo, lines[n - 1])
+        self.assertIn(hi, lines[n - 1])
+        for what, edit in (("the low bound one up", lambda b: b.replace(lo, str(-(2**127) + 1))), ("the high bound one down", lambda b: b.replace(hi, str(2**127 - 2))),
+                           ("the high bound one up (wider)", lambda b: b.replace(hi, str(2**127))), ("the low bound one down (wider)", lambda b: b.replace(lo, str(-(2**127) - 1))),
+                           ("the unsigned 128-bit range", lambda b: b.replace(lo, "0").replace(hi, str(2**128 - 1)))):
+            with self.subTest(what):
+                probs = self.problems_of(lines, map_text, n, edit(lines[n - 1]))
+                self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and "is not the range of the integer field `i128`" in p for p in probs), [p[:240] for p in probs[:4]])
+        self.assertEqual(lv.PRED_WIDE_RANGES["u128"], (0, 2**128 - 1))
+        self.assertTrue(lv._pred_leaf_range_ok("u128", 0, 2**128 - 1))
+        self.assertFalse(lv._pred_leaf_range_ok("u128", 0, 2**128))
+        self.assertFalse(lv._pred_leaf_range_ok("u128", -(2**127), 2**127 - 1))
+        self.assertFalse(lv._pred_leaf_range_ok("i256", -(2**255), 2**255 - 1))
+
+    def test_a_clause_that_skips_a_member_is_refused(self):
+        # the structure's second member numbered 2 in the clause (cells and length fact alike): the members are 0 and 2, so the clause is the block of no structure
+        self.refused("payload_entry.vpr", lambda cl, r: [c.replace(f"member({r}, 1)", f"member({r}, 2)") for c in cl], "the length facts")
+
+    def test_a_payload_entry_over_a_leaf_the_block_atom_does_not_have_is_refused(self):
+        lines, map_text = self.clean("payload_entry.vpr")
+        n, leaves, k, root, clause = self.entry(lines)
+        other = "loc(member(p, 3), 0).v_ptr_struct_0_record"
+        probs = self.problems_of(lines, map_text, n, self.rebuilt(leaves[:k] + [leaves[k].replace(root, other)] + leaves[k + 1:]))
+        self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and "is over a leaf that is no pointer leaf of the block atom" in p for p in probs), [p[:240] for p in probs[:4]])
+
+    def test_the_range_line_of_an_integer_payloads_pointer_is_its_well_formedness(self):
+        lines, map_text = self.clean("payload_int.vpr")
+        n, leaves, k, root, clause = self.entry(lines)
+        i = next(i for i, c in enumerate(leaves) if c.startswith("loc(member(p, 1), 0).d_ptr_int ==> "))
+        edited = leaves[i].replace("(0 <= offset_of(", "(1 <= offset_of(", 1)
+        self.assertNotEqual(edited, leaves[i])
+        probs = self.problems_of(lines, map_text, n, self.rebuilt(leaves[:i] + [edited] + leaves[i + 1:]))
+        self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and "range line of the payload pointer" in p for p in probs), [p[:240] for p in probs[:4]])
+
+    def test_an_integer_payload_is_one_integer_block_of_the_pointers_type(self):
+        # a pointer to `bool` whose clause is an `int` block (the leaf's field type says `ptr_int`, the clause's cell `v_bool`)
+        lines, map_text = self.clean("payload_bool.vpr")
+        n = self.body_line(lines)
+        body = lines[n - 1].replace("v_ptr_bool", "v_ptr_int").replace("d_ptr_bool", "d_ptr_int")
+        probs = self.problems_of(lines, map_text, n, body)
+        self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and "its clause is one integer block whose cell is" in p for p in probs), [p[:240] for p in probs[:4]])
+
+    def test_a_pointer_to_a_scalar_that_has_no_payload_entry_stays_refused(self):
+        # the pointer leaf `v_ptr_int` of the block atom is a payload's only with its entry: without it it is the pointer member M8 refuses (record 0070 "Not built")
+        lines, map_text = self.clean("payload_int.vpr")
+        n, leaves, k, root, clause = self.entry(lines)
+        probs = self.problems_of(lines, map_text, n, self.rebuilt(leaves[:k] + leaves[k + 1:]))
+        self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and "which is no line of a block atom about `p`" in p for p in probs), [p[:240] for p in probs[:4]])
+
+    # ---- the place of the entries -----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    def test_a_payload_entry_out_of_member_order_with_the_units_is_refused(self):
+        # `payload_before_link`: the payload is member 0 and the link member 1 (its unit is two conjuncts); the entry moved behind the unit is out of member order
+        lines, map_text = self.clean("payload_before_link.vpr")
+        n, leaves, k, root, clause = self.entry(lines, member=0)
+        probs = self.problems_of(lines, map_text, n, self.rebuilt(leaves[:k] + leaves[k + 1:] + [leaves[k]]))
+        self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and "member order" in p for p in probs), [p[:240] for p in probs[:4]])
+
+    def test_the_same_member_twice_is_refused(self):
+        lines, map_text = self.clean("payload_entry.vpr")
+        n, leaves, k, root, clause = self.entry(lines)
+        probs = self.problems_of(lines, map_text, n, self.rebuilt(leaves + [leaves[k]]))
+        self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and "each member once" in p for p in probs), [p[:240] for p in probs[:4]])
+
+    def test_a_link_member_held_by_its_unit_and_by_an_entry_is_refused(self):
+        # the entry's root is the LINK's leaf (member 0 of `entry`), beside the link's own unit: the member would be held twice, by its unit and by the block site of its pointee
+        lines, map_text = self.clean("payload_entry.vpr")
+        n, leaves, k, root, clause = self.entry(lines)
+        link = "loc(member(p, 0), 0).v_ptr_struct_1_entry"
+        probs = self.problems_of(lines, map_text, n, self.rebuilt(leaves[:k] + [leaves[k].replace(root, link)] + leaves[k + 1:]))
+        self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and "each member once" in p for p in probs), [p[:240] for p in probs[:4]])
+
+    # ---- a payload is no node (Audit PL issues 1, 2 and 5) ----------------------------------------------------------------------------------------------------------------------------------------
+
+    LINK_AS_PAYLOAD = "is also the field type of a payload entry of this file"
+    PAYLOAD_AS_LINK = "of a payload entry is also the field type of a link of this file"
+
+    def at_line(self, probs, n):
+        return [p for p in probs if p.startswith(f"t.vpr:{n}:")]
+
+    def test_a_payload_entry_over_the_field_type_of_a_link_of_its_own_predicate_is_refused(self):
+        # `payload_entry`: the record payload's pointer leaf, its entry and its lengths carry the link's own field type `ptr_struct_1_entry` (the encoder's output for a list whose payload is a node of the
+        # list's own structure: Audit PL's shallow.vpr); the block site of the payload is then a node's, and the predicate of the link is never asked for it
+        lines, map_text = self.clean("payload_entry.vpr")
+        n = self.body_line(lines)
+        body = lines[n - 1].replace("ptr_struct_0_record", "ptr_struct_1_entry")
+        self.assertNotEqual(body, lines[n - 1])
+        got = self.at_line(self.problems_of(lines, map_text, n, body), n)
+        self.assertEqual(len(got), 1, got)
+        self.assertIn(self.LINK_AS_PAYLOAD, got[0])
+
+    def test_a_payload_entry_replacing_the_unit_of_a_link_of_a_tree_node_is_refused(self):
+        # a tree node's second link as a payload entry of the node's own field type, the first link keeping its unit (Audit PL's M31): the entry replaces the unit of the member
+        lines, map_text = TreeNodeTests.base("tree_unit.vpr")
+        n = self.body_line(lines)
+        leaves = lv.and_chain(lv._pred_guard(lines[n - 1].strip())[1])
+        root = "loc(member(p, 2), 0).v_ptr_struct_0_tree"
+        self.assertEqual(leaves[24], f"acc(PL_tree__0({root}), write)")
+        sub = lambda c: re.sub(r"(?<![\w$'.])p(?![\w$'])", root, c)
+        clause = [sub(c) for c in leaves[:6]] + [f"acc(lvloc(block_of({root})).lv)"] + [sub(c) for c in leaves[6:22]]
+        entry = f"({root} != null) ==> (" + " && ".join(f"({c})" for c in clause) + ")"
+        got = self.at_line(self.problems_of(lines, map_text, n, self.rebuilt(leaves[:24] + [entry])), n)
+        self.assertEqual(len(got), 1, got)
+        self.assertIn(self.LINK_AS_PAYLOAD, got[0])
+        # the same node with its second link's unit alone is the clean tree
+        self.assertEqual(self.at_line(self.problems_of(lines, map_text, n, self.rebuilt(leaves)), n), [])
+
+    def test_a_payload_entry_of_one_predicate_over_the_field_type_of_a_link_of_another_is_refused(self):
+        # `payload_mutual`: the item's payload pointer carries the type of the folder's link to the items: the folder's unit (no payload of its own) and the item's entry are each refused, at their own predicate's line
+        lines, map_text = self.clean("payload_mutual.vpr")
+        preds = [i for i, l in enumerate(lines, start=1) if l.startswith("predicate PL_")]
+        self.assertEqual(len(preds), 2)
+        folder, item = preds[0] + 1, preds[1] + 1
+        new = list(lines)
+        new[item - 1] = lines[item - 1].replace("ptr_struct_0_record", "ptr_struct_1_item")
+        self.assertNotEqual(new[item - 1], lines[item - 1])
+        probs = TreeNodeTests.problems(lines, new, map_text)
+        got = self.at_line(probs, folder)
+        self.assertEqual(len(got), 1, got)
+        self.assertIn(self.LINK_AS_PAYLOAD, got[0])
+        self.assertEqual(len(self.at_line(probs, item)), 1, self.at_line(probs, item))
+
+    def test_the_table_of_link_types_and_payload_types_is_read_file_wide(self):
+        # the shapes of two node predicates: `PL_b` links to itself over `ptr_struct_1_b`; `PL_a` links to itself over `ptr_struct_0_a` and holds a payload over the type of `PL_b`'s link (and the reverse)
+        clause = "R!=null"
+        a = lv.PredShape(True, 2, (lv.Nested("PL_a__0", "0", "ptr_struct_0_a"),), True, (), (("ptr_struct_1_b", clause),))
+        b = lv.PredShape(True, 2, (lv.Nested("PL_b__1", "0", "ptr_struct_1_b"),))
+        shapes = {"PL_a__0": a, "PL_b__1": b}
+        self.assertIn(self.PAYLOAD_AS_LINK, lv.link_table_problem(shapes, "PL_a__0") or "")
+        self.assertIn(self.LINK_AS_PAYLOAD, lv.link_table_problem(shapes, "PL_b__1") or "")
+        # a payload over a type no link of the file has: no problem, and with the entries of one type having one clause
+        c = lv.PredShape(True, 2, (lv.Nested("PL_a__0", "0", "ptr_struct_0_a"),), True, (), (("ptr_struct_2_c", clause),))
+        self.assertIsNone(lv.link_table_problem({"PL_a__0": c, "PL_b__1": b}, "PL_a__0"))
+        d = lv.PredShape(True, 2, (lv.Nested("PL_b__1", "0", "ptr_struct_1_b"),), True, (), (("ptr_struct_2_c", clause),))
+        self.assertIsNone(lv.link_table_problem({"PL_a__0": c, "PL_b__1": d}, "PL_a__0"))
+        e = lv.PredShape(True, 2, (lv.Nested("PL_b__1", "0", "ptr_struct_1_b"),), True, (), (("ptr_struct_2_c", "R==null"),))
+        for name in ("PL_a__0", "PL_b__1"):
+            self.assertIn("have 2 different clauses in this file", lv.link_table_problem({"PL_a__0": c, "PL_b__1": e}, name) or "")
+        # a user's predicate (`P_`) has no part in the table
+        user = lv.PredShape(True, 2, (lv.Nested("P_u__2", "0", "ptr_struct_2_c"),))
+        self.assertIsNone(lv.link_table_problem({"PL_a__0": c, "PL_b__1": b, "P_u__2": user}, "PL_a__0"))
+
+    def test_the_lenient_reader_names_the_payloads_of_a_predicate_and_not_the_liveness_of_a_unit(self):
+        lines, _m = self.clean("payload_two_types.vpr")
+        src = lv.split_source("\n".join(lines))
+        sh = lv.predicate_shapes(src, lv.declarations(src))
+        (name,) = [k for k in sh if lv.is_list_pred(k)]
+        self.assertEqual([t for t, _clause in sh[name].payloads], ["ptr_struct_0_record", "ptr_int"])
+        self.assertTrue(all(clause.startswith("R!=null&&") for _t, clause in sh[name].payloads), sh[name].payloads)
+        self.assertEqual([e.t for e in sh[name].nested], ["ptr_struct_1_weighted"])
+
+    def test_a_payload_clause_that_holds_a_nested_unit_is_refused(self):
+        # the record's second member becomes a link to the entry with a nested unit of `PL_entry__0` inside the clause (Audit PL's M13 and N13): a payload structure with an owning member is M8
+        lines, map_text = self.clean("payload_entry.vpr")
+        n, leaves, k, root, clause = self.entry(lines)
+        link_range = next(c for c in leaves if c.startswith("loc(member(p, 0), 0).d_ptr_struct_1_entry ==> "))
+
+        def own_member(cl, r):
+            leaf = f"loc(member({r}, 1), 0)"
+            link = f"{leaf}.v_ptr_struct_1_entry"
+            out = [c for c in cl if leaf not in c]
+            self.assertEqual(len(out), len(cl) - 4)
+            return out + [f"acc({link})", f"acc({leaf}.d_ptr_struct_1_entry)", link_range.replace("loc(member(p, 0), 0)", leaf), f"{leaf}.d_ptr_struct_1_entry",
+                          f"acc(PL_entry__0({link}), write)", f"({link} != null) ==> acc(lvloc(block_of({link})).lv, write)"]
+        self.refused("payload_entry.vpr", own_member, "the clause names a predicate")
+        # the same member as a plain pointer (no unit) is no nested unit: the lint reads it as the block site of a structure with a pointer member (a listed admission, Audit PL note 7)
+        lines2, map2 = self.clean("payload_entry.vpr")
+        new = self.rebuilt(leaves[:k] + [f"({root} != null) ==> (" + " && ".join(f"({c})" for c in own_member(list(clause), root)[:-2]) + ")"] + leaves[k + 1:])
+        self.assertEqual(self.at_line(self.problems_of(lines2, map2, n, new), n), [])
+
+    def test_a_payload_entry_inside_a_payload_clause_is_refused(self):
+        # a payload entry of its own in the clause (a payload structure with a payload member, record 0073 item 1: M8): the clause is read as a plain predicate over its block, which has no payload
+        self.refused("payload_entry.vpr", lambda cl, r: cl + [f"(loc(member({r}, 1), 0).v_ptr_int != null) ==> (true)"], "stands only in a node predicate")
+
+    def test_the_entries_of_one_field_type_have_one_clause(self):
+        # `payload_two`: two payloads of the one type `record`; the second's cells are `long` where the first's are `int` (Audit PL's Q1): two block sites of one structure
+        lines, map_text = self.clean("payload_two.vpr")
+        n = self.body_line(lines)
+        leaves = lv.and_chain(lv._pred_guard(lines[n - 1].strip())[1])
+        ks = [i for i, c in enumerate(leaves) if (pm := lv._PAYLOAD_CLAUSE_RE.match(c)) is not None and not c.endswith(".lv, write)")]
+        self.assertEqual(len(ks), 2)
+        c = leaves[ks[1]]
+        lo, hi = "-2147483648", "2147483647"
+        c2 = c.replace("_int", "_long").replace(lo, "-9223372036854775808").replace(hi, "9223372036854775807")
+        self.assertNotEqual(c2, c)
+        got = self.at_line(self.problems_of(lines, map_text, n, self.rebuilt(leaves[:ks[1]] + [c2] + leaves[ks[1] + 1:])), n)
+        self.assertEqual(len(got), 1, got)
+        self.assertIn("have 2 different clauses in this file", got[0])
+
+    def test_a_payload_entry_over_a_leaf_of_another_type_than_its_pointer_is_refused(self):
+        # the entry names `v_ptr_int` where the block atom's leaf of member 1 is `v_ptr_struct_0_record`
+        lines, map_text = self.clean("payload_entry.vpr")
+        n, leaves, k, root, clause = self.entry(lines)
+        probs = self.problems_of(lines, map_text, n, self.rebuilt(leaves[:k] + [leaves[k].replace("v_ptr_struct_0_record", "v_ptr_int")] + leaves[k + 1:]))
+        self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and "is over a leaf that is no pointer leaf of the block atom" in p for p in probs), [p[:240] for p in probs[:4]])
+
+    def test_a_payload_entry_in_a_users_predicate_is_refused(self):
+        lines, _m = self.clean("payload_entry.vpr")
+        src = lv.split_source("\n".join(lines))
+        shapes = lv.predicate_shapes(src, lv.declarations(src))
+        body = lines[self.body_line(lines) - 1].strip()
+        self.assertIsNone(lv.pred_body_problem(body, shapes, "PL_entry__0"))
+        self.assertIn("stands only in a node predicate", lv.pred_body_problem(body, shapes, "P_entry__0") or "")
+        self.assertIn("stands only in a node predicate", lv.pred_body_problem(body, shapes, None) or "")
+
+    def test_nothing_stands_after_the_entries(self):
+        # a conjunct after the payload entry: the entries are the last lines of a node predicate's body
+        lines, map_text = self.clean("payload_entry.vpr")
+        n, leaves, k, root, clause = self.entry(lines)
+        probs = self.problems_of(lines, map_text, n, self.rebuilt(leaves + ["1 == 1"]))
+        self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and "the payload entries stand among the nested units" in p for p in probs), [p[:240] for p in probs[:4]])
+
+    def test_a_block_atom_line_after_an_entry_is_refused(self):
+        # the node's own `len(member(p, 2)) == 1` fact moved behind the payload entry: nothing of the block atom stands among the entries
+        lines, map_text = self.clean("payload_entry.vpr")
+        n, leaves, k, root, clause = self.entry(lines)
+        fact = "len(member(p, 2)) == 1"
+        self.assertIn(fact, leaves)
+        probs = self.problems_of(lines, map_text, n, self.rebuilt([c for c in leaves if c != fact] + [fact]))
+        self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and "nothing of the block atom" in p for p in probs), [p[:240] for p in probs[:4]])
 
 
 if __name__ == "__main__":

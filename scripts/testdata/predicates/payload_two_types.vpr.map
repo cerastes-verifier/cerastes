@@ -1,0 +1,264 @@
+42	not.wellformed	internal	tests/memory/own_payload_two_types.c	20	18	internal check: well-formedness of the contract of `weighted_push`
+43	not.wellformed	internal	tests/memory/own_payload_two_types.c	20	18	internal check: well-formedness of the contract of `weighted_push`
+44	not.wellformed	internal	tests/memory/own_payload_two_types.c	21	5	internal check: well-formedness of the contract of `weighted_push`
+45	not.wellformed	internal	tests/memory/own_payload_two_types.c	20	18	internal check: well-formedness of the contract of `weighted_push`
+45	postcondition.violated	internal	tests/memory/own_payload_two_types.c	20	18	internal check: Silicon's own check of the postcondition of `weighted_push`
+46	not.wellformed	internal	tests/memory/own_payload_two_types.c	22	5	internal check: well-formedness of the contract of `weighted_push`
+46	postcondition.violated	internal	tests/memory/own_payload_two_types.c	22	5	internal check: Silicon's own check of the postcondition of `weighted_push`
+64	call.precondition	internal	tests/memory/own_payload_two_types.c	24	49	internal check: Silicon's own check of the precondition of `malloc`
+65	assert.failed	lifetime	tests/memory/own_payload_two_types.c	24	49	uses the pointer after the object it points to may have ended
+67	assert.failed	lifetime	tests/memory/own_payload_two_types.c	25	7	uses `e` after the object it points to may have ended
+69	call.precondition	internal	tests/memory/own_payload_two_types.c	26	10	internal check: Silicon's own check of the precondition of `abort`
+71	call.precondition	internal	tests/memory/own_payload_two_types.c	28	47	internal check: Silicon's own check of the precondition of `malloc`
+72	assert.failed	lifetime	tests/memory/own_payload_two_types.c	28	47	uses the pointer after the object it points to may have ended
+74	assert.failed	lifetime	tests/memory/own_payload_two_types.c	29	7	uses `rec` after the object it points to may have ended
+76	call.precondition	internal	tests/memory/own_payload_two_types.c	30	10	internal check: Silicon's own check of the precondition of `abort`
+78	assert.failed	null-dereference	tests/memory/own_payload_two_types.c	32	11	dereferences `rec`, which may be null
+80	assert.failed	permission	tests/memory/own_payload_two_types.c	32	11	writes `rec->id` without owning it: the object it points to may have ended, or `rec` may be one past the end of its object
+83	assert.failed	null-dereference	tests/memory/own_payload_two_types.c	33	14	dereferences `rec`, which may be null
+85	assert.failed	permission	tests/memory/own_payload_two_types.c	33	14	writes `rec->score` without owning it: the object it points to may have ended, or `rec` may be one past the end of its object
+88	call.precondition	internal	tests/memory/own_payload_two_types.c	34	26	internal check: Silicon's own check of the precondition of `malloc`
+89	assert.failed	lifetime	tests/memory/own_payload_two_types.c	34	26	uses the pointer after the object it points to may have ended
+91	assert.failed	lifetime	tests/memory/own_payload_two_types.c	35	7	uses `wt` after the object it points to may have ended
+93	call.precondition	internal	tests/memory/own_payload_two_types.c	36	10	internal check: Silicon's own check of the precondition of `abort`
+95	assert.failed	null-dereference	tests/memory/own_payload_two_types.c	38	7	dereferences `wt`, which may be null
+96	assert.failed	permission	tests/memory/own_payload_two_types.c	38	7	writes `*wt` without owning it: the object it points to may have ended, or `wt` may be one past the end of its object
+100	unfold.failed	internal	tests/memory/own_payload_two_types.c	39	3	internal check: Viper's own unfold of the list `e` owns
+102	assert.failed	null-dereference	tests/memory/own_payload_two_types.c	39	11	dereferences `e`, which may be null
+103	assert.failed	lifetime	tests/memory/own_payload_two_types.c	39	13	uses `rest` after the object it points to may have ended
+105	assert.failed	permission	tests/memory/own_payload_two_types.c	39	11	writes `e->next` without owning it: the object it points to may have ended, or `e` may be one past the end of its object
+107	assert.failed	permission	tests/memory/own_payload_two_types.c	39	11	owning field `e->next` receives a pointer that is neither the start of a block the function holds nor a list it holds
+112	unfold.failed	internal	tests/memory/own_payload_two_types.c	40	3	internal check: Viper's own unfold of the list `e` owns
+114	assert.failed	null-dereference	tests/memory/own_payload_two_types.c	40	10	dereferences `e`, which may be null
+115	assert.failed	lifetime	tests/memory/own_payload_two_types.c	40	12	uses `rec` after the object it points to may have ended
+117	assert.failed	permission	tests/memory/own_payload_two_types.c	40	10	writes `e->rec` without owning it: the object it points to may have ended, or `e` may be one past the end of its object
+119	assert.failed	permission	tests/memory/own_payload_two_types.c	40	10	owning field `e->rec` receives a pointer that is not the start of a block the function holds
+124	unfold.failed	internal	tests/memory/own_payload_two_types.c	41	3	internal check: Viper's own unfold of the list `e` owns
+126	assert.failed	null-dereference	tests/memory/own_payload_two_types.c	41	13	dereferences `e`, which may be null
+127	assert.failed	lifetime	tests/memory/own_payload_two_types.c	41	15	uses `wt` after the object it points to may have ended
+129	assert.failed	permission	tests/memory/own_payload_two_types.c	41	13	writes `e->weight` without owning it: the object it points to may have ended, or `e` may be one past the end of its object
+131	assert.failed	permission	tests/memory/own_payload_two_types.c	41	13	owning field `e->weight` receives a pointer that is not the start of a block the function holds
+135	assert.failed	lifetime	tests/memory/own_payload_two_types.c	42	10	uses `e` after the object it points to may have ended
+137	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	returns `e`, which may point outside the structures this function holds
+139	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r` points to, which its contract promises
+140	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r` points to, which its contract promises
+141	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r` points to, which its contract promises
+142	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	the liveness cell of a block is at slot -2
+143	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	the lengths of a block
+144	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r` points to, which its contract promises
+145	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	42	3	returns `r->next` without a value, but its contract promises the whole allocation with its contents
+146	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	the range of the value under its flag
+147	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r` points to, which its contract promises
+148	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	42	3	returns `r->rec` without a value, but its contract promises the whole allocation with its contents
+149	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	the range of the value under its flag
+150	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r` points to, which its contract promises
+151	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	42	3	returns `r->weight` without a value, but its contract promises the whole allocation with its contents
+152	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	the range of the value under its flag
+154	fold.failed	internal	tests/memory/own_payload_two_types.c	42	3	internal check: Viper's own fold of the empty list that ends the list `r` owns
+156	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	`weighted_push` returns without holding the list `r->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+157	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	`weighted_push` returns, but this function does not hold the whole liveness cell of the allocation the list `r->next` owns points to
+158	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r->rec` points to, which its contract promises
+159	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r->rec` points to, which its contract promises
+160	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r->rec` points to, which its contract promises
+161	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	the liveness cell of a block is at slot -2
+162	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r->rec` points to, which its contract promises
+163	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	the lengths of a block
+164	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r->rec` points to, which its contract promises
+165	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	42	3	returns `r->rec->id` without a value, but its contract promises the whole allocation with its contents
+166	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	the range of the value under its flag
+167	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r->rec` points to, which its contract promises
+168	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	42	3	returns `r->rec->score` without a value, but its contract promises the whole allocation with its contents
+169	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	the range of the value under its flag
+170	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r->weight` points to, which its contract promises
+171	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r->weight` points to, which its contract promises
+172	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r->weight` points to, which its contract promises
+173	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	the liveness cell of a block is at slot -2
+174	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r->weight` points to, which its contract promises
+175	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	the lengths of a block
+176	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	returns without owning the whole allocation `r->weight` points to, which its contract promises
+177	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	42	3	returns `*r->weight` without a value, but its contract promises the whole allocation with its contents
+178	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	the range of the value under its flag
+179	fold.failed	internal	tests/memory/own_payload_two_types.c	42	3	internal check: Viper's own fold of the list `r` owns
+181	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	promises the list `r` owns on return, but this function does not hold it	tests/memory/own_payload_two_types.c:22:this is the postcondition
+182	assert.failed	permission	tests/memory/own_payload_two_types.c	42	3	promises the list `r` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_payload_two_types.c:22:this is the postcondition
+183	assert.failed	internal	tests/memory/own_payload_two_types.c	42	3	internal check: the pointer a function returns is well-formed
+184	assert.failed	postcondition	tests/memory/own_payload_two_types.c	42	3	the postcondition of `weighted_push` may not hold	tests/memory/own_payload_two_types.c:22:this is the postcondition
+186	assert.failed	missing-return	tests/memory/own_payload_two_types.c	43	1	control may reach the end of `weighted_push` without returning a value
+188	assert.failed	leak	tests/memory/own_payload_two_types.c	43	1	`weighted_push` may return while it still owns an allocation that its `ensures` does not hand back
+189	assert.failed	leak	tests/memory/own_payload_two_types.c	43	1	`weighted_push` may return while it still owns a list of `struct weighted`, which its `ensures` does not hand back
+194	not.wellformed	internal	tests/memory/own_payload_two_types.c	45	6	internal check: well-formedness of the contract of `weighted_dispose`
+195	not.wellformed	internal	tests/memory/own_payload_two_types.c	46	5	internal check: well-formedness of the contract of `weighted_dispose`
+207	assert.failed	internal	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+208	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+209	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+210	assert.failed	internal	tests/memory/own_payload_two_types.c	48	32	the liveness cell of a block is at slot -2
+211	assert.failed	internal	tests/memory/own_payload_two_types.c	48	32	the lengths of a block
+212	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+213	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	48	32	this loop's invariant needs the list `e` owns when the loop begins, while `e->next` has no value
+214	assert.failed	internal	tests/memory/own_payload_two_types.c	48	32	the range of the value under its flag
+215	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+216	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	48	32	this loop's invariant needs the list `e` owns when the loop begins, while `e->rec` has no value
+217	assert.failed	internal	tests/memory/own_payload_two_types.c	48	32	the range of the value under its flag
+218	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+219	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	48	32	this loop's invariant needs the list `e` owns when the loop begins, while `e->weight` has no value
+220	assert.failed	internal	tests/memory/own_payload_two_types.c	48	32	the range of the value under its flag
+222	fold.failed	internal	tests/memory/own_payload_two_types.c	48	32	internal check: Viper's own fold of the empty list that ends the list `e` owns
+224	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins without holding the list `e->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+225	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `e->next` owns points to
+226	assert.failed	internal	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+227	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+228	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+229	assert.failed	internal	tests/memory/own_payload_two_types.c	48	32	the liveness cell of a block is at slot -2
+230	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+231	assert.failed	internal	tests/memory/own_payload_two_types.c	48	32	the lengths of a block
+232	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+233	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	48	32	this loop's invariant needs the list `e` owns when the loop begins, while `e->rec->id` has no value
+234	assert.failed	internal	tests/memory/own_payload_two_types.c	48	32	the range of the value under its flag
+235	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+236	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	48	32	this loop's invariant needs the list `e` owns when the loop begins, while `e->rec->score` has no value
+237	assert.failed	internal	tests/memory/own_payload_two_types.c	48	32	the range of the value under its flag
+238	assert.failed	internal	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+239	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+240	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+241	assert.failed	internal	tests/memory/own_payload_two_types.c	48	32	the liveness cell of a block is at slot -2
+242	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+243	assert.failed	internal	tests/memory/own_payload_two_types.c	48	32	the lengths of a block
+244	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+245	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	48	32	this loop's invariant needs the list `e` owns when the loop begins, while `*e->weight` has no value
+246	assert.failed	internal	tests/memory/own_payload_two_types.c	48	32	the range of the value under its flag
+247	fold.failed	internal	tests/memory/own_payload_two_types.c	48	32	internal check: Viper's own fold of the list `e` owns
+249	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop's invariant needs the list `e` owns, which the function does not hold when the loop begins
+250	assert.failed	permission	tests/memory/own_payload_two_types.c	48	32	this loop's invariant needs the list `e` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+252	invariant.not.established	internal	tests/memory/own_payload_two_types.c	49	3	internal check: the loop keeps `e` well-formed
+252	invariant.not.preserved	internal	tests/memory/own_payload_two_types.c	49	3	internal check: the loop keeps `e` well-formed
+253	invariant.not.established	internal	tests/memory/own_payload_two_types.c	48	32	internal check: the unit of `the list `e` owns` in this loop invariant
+253	invariant.not.preserved	internal	tests/memory/own_payload_two_types.c	48	32	internal check: the unit of `the list `e` owns` in this loop invariant
+254	termination.failed	termination	tests/memory/own_payload_two_types.c	49	3	the list `e` owns may not get shorter in this loop
+256	assert.failed	lifetime	tests/memory/own_payload_two_types.c	49	10	uses `e` after the object it points to may have ended
+261	unfold.failed	internal	tests/memory/own_payload_two_types.c	50	27	internal check: Viper's own unfold of the list `e` owns
+263	assert.failed	null-dereference	tests/memory/own_payload_two_types.c	50	30	dereferences `e`, which may be null
+264	assert.failed	permission	tests/memory/own_payload_two_types.c	50	30	reads `e->next` without owning it: the object it points to may have ended, or `e` may be one past the end of its object
+265	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	50	30	`e->next` may be read here before it is given a value
+267	assert.failed	lifetime	tests/memory/own_payload_two_types.c	50	30	uses `e->next` after the object it points to may have ended
+270	unfold.failed	internal	tests/memory/own_payload_two_types.c	51	24	internal check: Viper's own unfold of the list `e` owns
+272	assert.failed	null-dereference	tests/memory/own_payload_two_types.c	51	27	dereferences `e`, which may be null
+273	assert.failed	permission	tests/memory/own_payload_two_types.c	51	27	reads `e->rec` without owning it: the object it points to may have ended, or `e` may be one past the end of its object
+274	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	51	27	`e->rec` may be read here before it is given a value
+276	assert.failed	lifetime	tests/memory/own_payload_two_types.c	51	27	uses `e->rec` after the object it points to may have ended
+279	unfold.failed	internal	tests/memory/own_payload_two_types.c	52	17	internal check: Viper's own unfold of the list `e` owns
+281	assert.failed	null-dereference	tests/memory/own_payload_two_types.c	52	20	dereferences `e`, which may be null
+282	assert.failed	permission	tests/memory/own_payload_two_types.c	52	20	reads `e->weight` without owning it: the object it points to may have ended, or `e` may be one past the end of its object
+283	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	52	20	`e->weight` may be read here before it is given a value
+285	assert.failed	lifetime	tests/memory/own_payload_two_types.c	52	20	uses `e->weight` after the object it points to may have ended
+287	assert.failed	permission	tests/memory/own_payload_two_types.c	53	9	passes `rec`, which may point outside the structures this function holds
+288	assert.failed	internal	tests/memory/own_payload_two_types.c	53	9	frees `rec`, which may not point to an allocation
+289	assert.failed	invalid-free	tests/memory/own_payload_two_types.c	53	9	frees `rec`, which may already be freed or may not be an allocation (a local, a global or a member)
+290	assert.failed	invalid-free	tests/memory/own_payload_two_types.c	53	9	frees `rec`, which may not be the start of an allocation
+291	assert.failed	internal	tests/memory/own_payload_two_types.c	53	9	the liveness cell of a block is at slot -2
+292	assert.failed	invalid-free	tests/memory/own_payload_two_types.c	53	9	frees `rec` while a pointer to it may still be in use elsewhere
+293	assert.failed	internal	tests/memory/own_payload_two_types.c	53	9	the lengths of a block
+294	assert.failed	invalid-free	tests/memory/own_payload_two_types.c	53	9	frees `rec` without owning all of it: `rec->id` is not owned here
+295	assert.failed	internal	tests/memory/own_payload_two_types.c	53	9	the range of the value under its flag
+296	assert.failed	invalid-free	tests/memory/own_payload_two_types.c	53	9	frees `rec` without owning all of it: `rec->score` is not owned here
+297	assert.failed	internal	tests/memory/own_payload_two_types.c	53	9	the range of the value under its flag
+298	call.precondition	internal	tests/memory/own_payload_two_types.c	53	9	internal check: Silicon's own check of the precondition of `free`
+299	assert.failed	internal	tests/memory/own_payload_two_types.c	54	9	frees `weight`, which may not point to an allocation
+300	assert.failed	invalid-free	tests/memory/own_payload_two_types.c	54	9	frees `weight`, which may already be freed or may not be an allocation (a local, a global or a member)
+301	assert.failed	invalid-free	tests/memory/own_payload_two_types.c	54	9	frees `weight`, which may not be the start of an allocation
+302	assert.failed	internal	tests/memory/own_payload_two_types.c	54	9	the liveness cell of a block is at slot -2
+303	assert.failed	invalid-free	tests/memory/own_payload_two_types.c	54	9	frees `weight` while a pointer to it may still be in use elsewhere
+304	assert.failed	internal	tests/memory/own_payload_two_types.c	54	9	the lengths of a block
+305	assert.failed	invalid-free	tests/memory/own_payload_two_types.c	54	9	frees `weight` without owning all of it: `*weight` is not owned here
+306	assert.failed	internal	tests/memory/own_payload_two_types.c	54	9	the range of the value under its flag
+307	call.precondition	internal	tests/memory/own_payload_two_types.c	54	9	internal check: Silicon's own check of the precondition of `free`
+309	unfold.failed	internal	tests/memory/own_payload_two_types.c	55	5	internal check: Viper's own unfold of the list `e` owns
+311	assert.failed	permission	tests/memory/own_payload_two_types.c	55	9	passes `e`, which may point outside the structures this function holds
+312	assert.failed	internal	tests/memory/own_payload_two_types.c	55	9	frees `e`, which may not point to an allocation
+313	assert.failed	invalid-free	tests/memory/own_payload_two_types.c	55	9	frees `e`, which may already be freed or may not be an allocation (a local, a global or a member)
+314	assert.failed	invalid-free	tests/memory/own_payload_two_types.c	55	9	frees `e`, which may not be the start of an allocation
+315	assert.failed	internal	tests/memory/own_payload_two_types.c	55	9	the liveness cell of a block is at slot -2
+316	assert.failed	invalid-free	tests/memory/own_payload_two_types.c	55	9	frees `e` while a pointer to it may still be in use elsewhere
+317	assert.failed	internal	tests/memory/own_payload_two_types.c	55	9	the lengths of a block
+318	assert.failed	invalid-free	tests/memory/own_payload_two_types.c	55	9	frees `e` without owning all of it: `e->next` is not owned here
+319	assert.failed	internal	tests/memory/own_payload_two_types.c	55	9	the range of the value under its flag
+320	assert.failed	invalid-free	tests/memory/own_payload_two_types.c	55	9	frees `e` without owning all of it: `e->rec` is not owned here
+321	assert.failed	internal	tests/memory/own_payload_two_types.c	55	9	the range of the value under its flag
+322	assert.failed	invalid-free	tests/memory/own_payload_two_types.c	55	9	frees `e` without owning all of it: `e->weight` is not owned here
+323	assert.failed	internal	tests/memory/own_payload_two_types.c	55	9	the range of the value under its flag
+324	call.precondition	internal	tests/memory/own_payload_two_types.c	55	9	internal check: Silicon's own check of the precondition of `free`
+325	assert.failed	lifetime	tests/memory/own_payload_two_types.c	56	9	uses `next` after the object it points to may have ended
+328	assert.failed	internal	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+329	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+330	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+331	assert.failed	internal	tests/memory/own_payload_two_types.c	57	3	the liveness cell of a block is at slot -2	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+332	assert.failed	internal	tests/memory/own_payload_two_types.c	57	3	the lengths of a block	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+333	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+334	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	57	3	this loop's invariant needs the list `e` owns when an iteration ends, while `e->next` has no value	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+335	assert.failed	internal	tests/memory/own_payload_two_types.c	57	3	the range of the value under its flag	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+336	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+337	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	57	3	this loop's invariant needs the list `e` owns when an iteration ends, while `e->rec` has no value	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+338	assert.failed	internal	tests/memory/own_payload_two_types.c	57	3	the range of the value under its flag	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+339	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+340	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	57	3	this loop's invariant needs the list `e` owns when an iteration ends, while `e->weight` has no value	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+341	assert.failed	internal	tests/memory/own_payload_two_types.c	57	3	the range of the value under its flag	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+343	fold.failed	internal	tests/memory/own_payload_two_types.c	57	3	internal check: Viper's own fold of the empty list that ends the list `e` owns
+345	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without holding the list `e->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+346	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `e->next` owns points to	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+347	assert.failed	internal	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+348	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+349	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+350	assert.failed	internal	tests/memory/own_payload_two_types.c	57	3	the liveness cell of a block is at slot -2	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+351	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+352	assert.failed	internal	tests/memory/own_payload_two_types.c	57	3	the lengths of a block	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+353	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+354	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	57	3	this loop's invariant needs the list `e` owns when an iteration ends, while `e->rec->id` has no value	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+355	assert.failed	internal	tests/memory/own_payload_two_types.c	57	3	the range of the value under its flag	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+356	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+357	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	57	3	this loop's invariant needs the list `e` owns when an iteration ends, while `e->rec->score` has no value	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+358	assert.failed	internal	tests/memory/own_payload_two_types.c	57	3	the range of the value under its flag	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+359	assert.failed	internal	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+360	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+361	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+362	assert.failed	internal	tests/memory/own_payload_two_types.c	57	3	the liveness cell of a block is at slot -2	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+363	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+364	assert.failed	internal	tests/memory/own_payload_two_types.c	57	3	the lengths of a block	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+365	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+366	assert.failed	uninitialized	tests/memory/own_payload_two_types.c	57	3	this loop's invariant needs the list `e` owns when an iteration ends, while `*e->weight` has no value	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+367	assert.failed	internal	tests/memory/own_payload_two_types.c	57	3	the range of the value under its flag	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+368	fold.failed	internal	tests/memory/own_payload_two_types.c	57	3	internal check: Viper's own fold of the list `e` owns
+370	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	this loop's invariant needs the list `e` owns, which the function does not hold when an iteration ends	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+371	assert.failed	permission	tests/memory/own_payload_two_types.c	57	3	this loop's invariant needs the list `e` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/own_payload_two_types.c:48:this is the loop invariant
+372	assert.failed	leak	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+373	assert.failed	leak	tests/memory/own_payload_two_types.c	57	3	an iteration of this loop may end while it still holds a list of `struct weighted` that the loop does not carry to the next iteration
+377	assert.failed	leak	tests/memory/own_payload_two_types.c	58	1	`weighted_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+378	assert.failed	leak	tests/memory/own_payload_two_types.c	58	1	`weighted_dispose` may return while it still owns a list of `struct weighted`, which its `ensures` does not hand back
+384	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+384	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+385	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+385	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+391	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+391	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+397	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+397	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+398	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+398	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+404	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+404	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+405	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+405	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+411	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+412	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+418	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+419	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+425	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+426	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+431	not.wellformed	internal	tests/memory/own_payload_two_types.c	20	18	internal check: well-formedness of the contract of `weighted_push (well-formedness)`
+432	not.wellformed	internal	tests/memory/own_payload_two_types.c	20	18	internal check: well-formedness of the contract of `weighted_push (well-formedness)`
+433	not.wellformed	internal	tests/memory/own_payload_two_types.c	20	18	internal check: well-formedness of the contract of `weighted_push (well-formedness)`
+441	not.wellformed	internal	tests/memory/own_payload_two_types.c	45	6	internal check: well-formedness of the contract of `weighted_dispose (well-formedness)`
+449	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+464	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+472	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+480	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+488	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+496	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

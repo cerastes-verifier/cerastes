@@ -2,7 +2,9 @@
 
 - **Status:** **proposed** (filed 2026-12-08, M4.5f5 session 1, after P90 and S59's first group, before code: invariant 6;
   amended by S59's second group and Audits A and AL in session 1, by Audit B in session 2, and in session 3 by the owner's
-  answers at session 2's close and on 2026-12-09 (item 11 through a holder) and by Audit C (the listed limits)), written
+  answers at session 2's close and on 2026-12-09 (item 11 through a holder; item 1's payload structures, Q-s3-2), by
+  Audit C (the listed limits), Audit I3 (item 13 for nested loops, as the owner asked at session 2's close), Audits P,
+  PL and their re-reads (the payload atoms, the listed limit of a dereference)), written
   from the plan's §2
   (`.claude/plans/m4-5f5-owning-trees-and-mutual-cycles.md`, approved by the owner on 2026-12-08); to be revised only
   by P90's and S59's decision tables (below, "Facts and the branches taken"; `internal/il-inventory.md`, chapter
@@ -57,7 +59,9 @@ each outcome to the branch taken.
    link points to its own type). An owning member of a node is a **link** when its pointee is a node (its own type,
    another node of its cycle, a node of another cycle), else a **payload**: its pointee one integer type (`bool`, an
    enumeration and `char` included) or a structure that is not a node, has no owning or marked member and that a
-   block site can cover today. The other members are 0071 item 1's. The test reads the front end's field lists, so it
+   block site can cover today, and whose members are integers, enumerations, `bool` and non-owning pointers (amended
+   in session 3 before Part P's commit, the owner: "Refuse both, M8": a payload structure with an array member or a
+   structure member held by value, which the lint does not read and no consumer has, is refused at the member, M8). The other members are 0071 item 1's. The test reads the front end's field lists, so it
    holds in any declaration order and with forward declarations. Everything else is `unsupported_annotation` at the
    owning member, with the home "Not built" gives.
 2. **Node predicates** (amends 0071 item 2). One predicate per node, each added before any routine is encoded and
@@ -192,8 +196,11 @@ each outcome to the branch taken.
     trigger** (a call whose callee's contract holds a node instance makes its loop a predicate loop). **The rows**
     (the liveness rows, the sibling rows, the payload rows and the guarded pair row) are `assert` rows, which record
     0067 item 3 keeps out of the lint's text rules, as 0071 item 14 kept the entry and back-edge held rows: their
-    presence is checked by `viper_mutate.py` on the must-fail twins that expect each, and Viper's own `fold` and exhale
-    stand behind each (Audit AL: with the sibling row or the pair row removed, the report becomes Viper's own fold or
+    presence is checked by `viper_mutate.py` on the must-fail twins that expect each, where a twin can fail the row
+    alone (session 3's lane over the payload tests: the payload rows at a written fold, a call and a loop's entry and
+    back edge, and the payload's whole-allocation and liveness rows, were not killed alone: their removal left the
+    reports unchanged, as at Audit AL's sibling and pair rows; measured for a written fold: with its twelve payload rows removed, Viper's own `fold` fails at the fold line
+    (insufficient permission to the payload's token); for a call and a loop's edges it is a reading, not measured), and Viper's own `fold` and exhale stand behind each (Audit AL: with the sibling row or the pair row removed, the report becomes Viper's own fold or
     precondition failure, `internal`, never a verification); the per-link liveness row has no C twin (no program can
     fail it alone; Viper's own fold stands behind it). Item 13's not-lost row and item 14's own empty instance have no C twin either
     (Audit L, session 2: an ordinary loop loses the head's liveness only by a free or a hand-over, which fail earlier or
@@ -207,8 +214,12 @@ each outcome to the branch taken.
   payload under `cerastes_owns_block(p)`; a holder with a non-node owning sibling). A node with a payload is handed
   over folded.
 - **M8:** a user's predicate with a second nested instance, mutual recursion or a second block (question 565); a cycle
-  through a by-value member; a payload whose structure has an owning or marked member, or that is anything but one
-  integer or one plain structure; a marked owning member of a node; every form 0071 sends to M8 for a list, now for
+  through a by-value member; a payload whose structure has an owning or marked member, an array member or a structure
+  member held by value, or that is anything but one integer or one plain structure; `cerastes_owns` or
+  `cerastes_reads` of a node's payload member or of a place reached through it (`cerastes_owns(e->rec)`: decision 0055
+  item 3's closure reaches it, no consumer; Audit P, session 3; still ACCEPTED, sound in re-read P's probes and pinned:
+  `cerastes_owns_block` and `cerastes_live` of an open node's payload member in a loop invariant, a question to the owner
+  at session 3's close); a marked owning member of a node; every form 0071 sends to M8 for a list, now for
   any node (named objects, `owning` variables, parameters and results, getters and `pure` functions, a measure beside
   another component, markers and `restrict`, the vlibc spelling, `--strict-owner`); a function's instance measure
   whose instance its `requires` does not hold, or on a function in no recursion cycle, or beside another `decreases`
@@ -225,7 +236,10 @@ each outcome to the branch taken.
 dereferences; more than one node open at a hand-over; reads inside an instance; a walk that keeps its list; D5); a
 `return` inside a loop (S12); a recursive call on a subtree the function wrote and folded back, or on a subtree a call borrowed (handed over and
 received back) before it, may report
-`termination` (the nested fact is per snapshot: pinned if a test meets it, M4.5f3); and so does a call into the recursion
+`termination` (the nested fact is per snapshot: pinned if a test meets it, M4.5f3); `cerastes_owns` or `cerastes_reads` of the
+object a node's payload pointer points to, written as a dereference in a contract (`cerastes_owns(*e->val)`), is not refused
+at its line but fails closed: `permission` at the contract (re-read P, session 3; M8 with the other payload atoms); and so
+does a call into the recursion
 cycle from a loop of a function in that cycle, over a node the loop reached (Audit C, session 3: the iterative
 `items_dispose` calling `folder_dispose(i->sub)`; the loop's measure is its own instance, and the nested fact from the
 function's entry instance does not reach the nodes of later iterations: M4.5f3; write the walk as recursion).

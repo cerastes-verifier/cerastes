@@ -1005,8 +1005,9 @@ struct PredicateBody
         std::string text;        // its spelling (`nodes(p->next)`) for the rows of a `fold`
     };
     std::vector<Link> links;
-    // Record 0073 item 2 (Part P): one payload per owning member of a node that is not a link, its pointee one integer type or a plain structure.  Empty for every predicate until Part P; check_program
-    // refuses a non-empty list until then.
+    // Record 0073 item 2 (Part P): one payload per owning member of a node that is not a link, its pointee one integer type or a plain structure (`vir::node_payloads`).  `member` indexes
+    // `StructType::members`; `links` and `payloads` are each ascending by member and disjoint, and the body merges them by member index.  Empty for a user's predicate (question 565: M8);
+    // check_program (`list_predicate_rules`) requires a node predicate's payloads to be exactly its node's.
     struct Payload
     {
         int member {-1};
@@ -1369,6 +1370,10 @@ bool stmt_holds_inserted_fold(const Stmt* s);
 // as they are NOW: ask it of a finished program, never of one under construction.
 bool is_node_link(const StructType& st, const StructMember& m);
 std::vector<const StructMember*> node_links(const StructType& st);
+// Record 0073 items 1 and 2 (Part P): a PAYLOAD is an owning member of a node that is no link (its pointee is no node: an integer type, or a structure that is no node); `node_payloads(st)` lists them in declaration
+// order.  A holder has none.  check_program requires a node predicate's `PredicateBody::payloads` to be exactly these (`list_predicate_rules`)
+bool is_node_payload(const StructType& st, const StructMember& m);
+std::vector<const StructMember*> node_payloads(const StructType& st);
 bool is_node(const StructType& st);
 // Record 0071 item 4 (step A3): the root of a LIST instance over a loaded owning leaf, `Deref(MemberAddr(root, m))` with `root` a `Formal` or the `Result` and `m` an owning member of the
 // structure `root` points to whose type is the instance's argument type; null for anything else (a bare `Formal` or `Result` argument included)

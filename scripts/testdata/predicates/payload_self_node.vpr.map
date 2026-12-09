@@ -1,0 +1,2 @@
+45	assert.failed	leak	t.c	15	3	`f` may return while it still owns an allocation that its `ensures` does not hand back
+46	assert.failed	leak	t.c	15	3	`f` may return while it still owns a list of `struct node`, which its `ensures` does not hand back

@@ -299,6 +299,14 @@ own cycle is the self-loop): a `PL_` predicate off every cycle is the predicate 
 pointee predicate (`e.callee`), the value rule of a store, the unit over a loaded leaf and the fold on demand's argument stand over a link whose pointee is the predicate named (`pointee_link_field`: some node
 predicate of the file has a unit `(predicate, k, field type)`), and the units right after a block site are those of each link leaf's pointee, in member order.  The rows (liveness, sibling, pair) are `assert` rows:
 `viper_mutate.py`'s.  A site that holds the unit of no link leaf, or of one only, lints clean (a weaker contract: pinned as a listed admission).
+Payloads (record 0073 items 1, 2, 8, 12 and 16, M4.5f5 Part P; `pred_body_problem`, `_payload_clause_problem`).  A node predicate holds, beside its link units, one payload entry `(R != null) ==> (CLAUSE)` per payload
+member in member order with the units; CLAUSE is the block site of the object `R` points to (the six core lines over `R`, its liveness permission `acc(lvloc(block_of(R)).lv)` at write right after them, one
+`len(block_of(R)) == 1`, one `len(member(R, k))` per member from 0, per cell `acc(v)`, `acc(d)`, the flag and the range under it), read by substituting `R` for `p`, taking the liveness out and giving the rest to the
+reader of a plain predicate body; the pointer leaf's range line (a structure's: its pointee's member lengths; an integer's: its well-formedness) is tied to the clause (the member count; the integer type).  The
+payload rows of the folds, the sibling row between payloads of one type and the leak rows (item 12) are `assert` rows: `viper_mutate.py`'s.  A payload structure's members are integers, enumerations, `bool` and non-owning pointers (record 0073 item 1, amended: an array member or a by-value structure member is refused, M8), so the
+lint keeps refusing the quantifiers of an array member and a clause that names a predicate or holds an entry of its own (a payload with an owning member: the clause is read with no predicates).  File-wide
+(`link_table_problem`): a payload entry's field type is the field type of no unit of any `PL_` predicate (a payload is no node), and the entries of one field type have one clause (a field type has one
+pointee structure).  Not read: the payload structure's identity beyond its member count and cell types (its typed view is not compared with the clause: Silicon's fold stands behind it).
 The map message of a loop's back-edge row for a node predicate starts `... still holds a list of` / `a tree of` / `nodes of` (`LOOP_PRED_LEAK_ROW_MESSAGES`: item 2's nouns; found on the real output of Part C).
 
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
@@ -5155,11 +5163,17 @@ def and_chain(text: str) -> list[str] | None:
     return out
 
 
+# the fields of the 128-bit integers (lower.cpp `it.is_signed ? "i128" : "u128"`): each has the exact standard range of its own width and signedness and no other (nothing wider)
+PRED_WIDE_RANGES = {"i128": (-(2**127), 2**127 - 1), "u128": (0, 2**128 - 1)}
+
+
 def _pred_leaf_range_ok(t: str, lo: int, hi: int) -> bool:
-    """Whether `lo <= v <= hi` is the range line of a predicate leaf of field suffix `t`: the exact range of a type of `VIEW_INT_RANGES`, or `lo <= 0 <= hi` for an enumeration's `enum_*`
-    field (the unit-level rule of audit A1 ties it to the range the unit states); a `bool` has none."""
+    """Whether `lo <= v <= hi` is the range line of a predicate leaf of field suffix `t`: the exact range of a type of `VIEW_INT_RANGES`, the exact range of `i128` / `u128` (`PRED_WIDE_RANGES`), or
+    `lo <= 0 <= hi` for an enumeration's `enum_*` field (the unit-level rule of audit A1 ties it to the range the unit states); a `bool` has none."""
     if t.startswith("enum_"):
         return lo <= 0 <= hi
+    if t in PRED_WIDE_RANGES:
+        return (lo, hi) == PRED_WIDE_RANGES[t]
     return t in VIEW_INT_RANGES and (lo, hi) == VIEW_INT_RANGES[t]
 
 
@@ -5182,13 +5196,15 @@ class Nested(NamedTuple):
 class PredShape:
     """What the rules about OTHER lines need of a declared predicate (record 0070 items 1 and 3): `nullable` (its body starts with the guard `p != null ==>`), `members` (the number of
     `len(member(p, k)) == 1` facts of a structure's block atom, None for a scalar block), `nested` (every nested instance, in body order, which is member order, each as a `Nested`: `()` for
-    none; record 0073 item 2: a node holds one per link, the lenient reader keeps them all, the strict reader `pred_body_problem` still admits at most one until Part A2) and `clauses` (its
-    value clauses, each `(lhs, op, rhs)` with an operand `("int", text)` or `("app", getter)`: the argument of an application is the nested instance's, record 0070 item 1)."""
+    none; record 0073 item 2: a node holds one per link, the lenient reader keeps them all, the strict reader `pred_body_problem` still admits at most one until Part A2) `clauses` (its
+    value clauses, each `(lhs, op, rhs)` with an operand `("int", text)` or `("app", getter)`: the argument of an application is the nested instance's, record 0070 item 1) and `payloads` (record 0073 item 2,
+    Part P: each payload entry `(R != null) ==> (CLAUSE)` as `(the field type of R, CLAUSE with R written `R`)`, in body order)."""
     nullable: bool
     members: int | None
     nested: tuple[Nested, ...]
     readable: bool = True
     clauses: tuple[tuple[tuple[str, ...], str, tuple[str, ...]], ...] = ()
+    payloads: tuple[tuple[str, str], ...] = ()
 
 
 def own_link_types(sh: PredShape) -> frozenset[str]:
@@ -5327,7 +5343,8 @@ def pred_shape_of(body: str) -> PredShape | None:
     for c in leaves:
         if nested and "pg_" in c and (cl := parse_value_clause(c)) is not None:
             clauses.append((cl[0][:2], cl[1], cl[2][:2]))
-    return PredShape(nullable, members or None, tuple(nested), True, tuple(clauses))
+    payloads = tuple((pm.group("t"), norm_viper(pm.group("c").replace(pm.group("r"), "R"))) for pm in _payload_entries(leaves).values())
+    return PredShape(nullable, members or None, tuple(nested), True, tuple(clauses), payloads)
 
 
 def _ptr_wf_text(v: str) -> str:
@@ -5401,17 +5418,82 @@ def link_table_problem(shapes: dict[str, PredShape], name: str) -> str | None:
     another predicate is refused; a cycle of two nodes with no link to its own type is tied by the encoder, `check.cpp` and Silicon: a listed admission)."""
     pointee: dict[str, set[str]] = {}
     types: dict[str, set[str]] = {}
+    payload_clauses: dict[str, set[str]] = {}
     for sh_name, sh in shapes.items():
         if is_list_pred(sh_name):
             for e in sh.nested:
                 pointee.setdefault(e.t, set()).add(e.callee)
                 types.setdefault(e.callee, set()).add(e.t)
+            for t, clause in sh.payloads:
+                payload_clauses.setdefault(t, set()).add(clause)
+    # record 0073 item 1 (Audit PL issue 1): a payload's field type is no link's.  A payload entry is a block site of its own, a link a unit of a node predicate; over one field type (one structure) the two would
+    # give the pointee's cells to the payload clause where its fields are a node's, and the pointee's predicate would never be asked for.  File-wide: the types of the units of every `PL_` predicate
+    # against the types of the payload entries of every one
+    for e in shapes[name].nested:
+        if e.t in payload_clauses:
+            return (f"the field type `{e.t}` of the link to `{e.callee}` is also the field type of a payload entry of this file: a payload is no node, a link is a unit (record 0073 item 1)")
+    for t, _clause in shapes[name].payloads:
+        if t in pointee:
+            return (f"the field type `{t}` of a payload entry is also the field type of a link of this file (a unit of {', '.join(sorted(pointee[t]))}): a payload is no node, a link is a unit "
+                    "(record 0073 item 1)")
+        if len(payload_clauses[t]) > 1:
+            return (f"the payload entries over the field type `{t}` have {len(payload_clauses[t])} different clauses in this file: the pointee of a field type is one structure, with one block site "
+                    "(record 0073 item 1)")
     for e in shapes[name].nested:
         if len(pointee[e.t]) > 1:
             return (f"the link field type `{e.t}` has two pointee predicates in this file ({', '.join(sorted(pointee[e.t]))}): a link's pointee is one node predicate (record 0073 item 2)")
         if len(types[e.callee]) > 1:
             return (f"the node predicate `{e.callee}` is the pointee of two link field types in this file ({', '.join(sorted(types[e.callee]))}): a node predicate is over one structure (record 0073 item 2)")
     return None
+
+
+_PAYLOAD_CLAUSE_RE = re.compile(rf"^\((?P<r>loc\(member\(p, (?P<k>{_NAT})\), 0\)\.v_(?P<t>ptr_[A-Za-z0-9_]+)) != null\) ==> (?P<c>.+)$", re.S)
+_PAYLOAD_LIVE = (norm_viper("acc(lvloc(block_of(p)).lv)"), norm_viper("acc(lvloc(block_of(p)).lv, write)"))
+
+
+def _payload_entries(leaves: list[str]) -> dict[int, re.Match]:
+    """The payload entries `(R != null) ==> (CLAUSE)` among the conjuncts `leaves` of a predicate body, by index (the liveness conjunct of a link's unit has the same antecedent and is no entry)."""
+    return {i: pm for i, c in enumerate(leaves) if (pm := _PAYLOAD_CLAUSE_RE.match(c)) is not None
+            and norm_viper(pm.group("c")) != norm_viper(f"acc(lvloc(block_of({pm.group('r')})).lv, write)")}
+
+
+def _payload_clause_problem(root: str, t: str, clause: str) -> tuple[str | None, int]:
+    """Record 0073 items 2 and 16 (Part P): why `clause`, the consequent of a payload entry `(R != null) ==> clause` of a node predicate's body (`R` = `root` = `loc(member(p, k), 0).v_<t>`), is not the
+    block site of the object `R` points to, or None; and the number of members of its structure (0 for an integer, `bool` or enumeration).  It is `block_conj` of the leaf with its liveness: the six core lines
+    over `R`, the liveness permission `acc(lvloc(block_of(R)).lv)` at write right after them, then the lines of a predicate body over `R` (one `len(block_of(R)) == 1`, one `len(member(R, k))` per member,
+    per cell `acc(v)`, `acc(d)`, the flag and the range under it; an array member's quantified conjuncts are not built); it is read by substituting `R` for `p`, taking the liveness out and giving the rest to
+    `pred_body_problem` (the same reader as a plain predicate over that block, given NO predicates and no `me`: a payload is one object, so a clause that names a predicate or holds a payload entry of its own,
+    a payload structure with an owning member, is refused: M8, record 0073 item 1; Audit PL issue 2), after which the members `0 .. n-1` and, for an integer payload, the cell's type and the pointer's are tied."""
+    inner = _strip_wrap(clause)
+    leaves = and_chain(inner)
+    if leaves is None:
+        return "the clause mixes `&&` with an operator that binds weaker at one level: its conjuncts cannot be read apart", 0
+    sent = "PAYLOADROOT"
+    subst = [c.replace(root, sent) for c in leaves]
+    if any(re.search(r"(?<![\w$'.])p(?![\w$'])", c) for c in subst):
+        return f"the clause mentions the node `p` beside its own leaf `{_clip_text(root)}`: it is the block site of the payload's object alone", 0
+    subst = [c.replace(sent, "p") for c in subst]
+    if any(PRED_WORD_RE.search(c) for c in subst):
+        return "the clause names a predicate: a payload is one object, and a payload structure with an owning member (a nested node) is not built (record 0073 item 1: M8)", 0
+    if len(subst) <= 6 or norm_viper(subst[6]) not in _PAYLOAD_LIVE:
+        return "the liveness permission `acc(lvloc(block_of(R)).lv)` at write stands right after the six core lines of the block (the object's own, whole)", 0
+    rest = subst[:6] + subst[7:]
+    plain = rest
+    lens = [lm for lm in (_PRED_LEN_MEMBER_RE.match(c) for c in subst) if lm is not None]
+    members = sorted(int(lm.group("k")) for lm in lens)
+    if members != list(range(len(members))):
+        return f"the length facts `len(member(R, k))` are for the members {members}, one each from 0 (the structure's members, in order)", 0
+    body = "(p != null) ==> (" + " && ".join(f"({c})" for c in plain) + ")"
+    why = pred_body_problem(body, None, None, None)
+    if why is not None:
+        return why, 0
+    if not t.startswith("ptr_struct_"):
+        cells = {m.group("t") for c in plain if (m := _PRED_ACC_V_RE.match(c)) is not None and m.group("leaf") == "p"}
+        if cells != {t[len("ptr_"):]} or members:
+            return f"the payload is a pointer to `{t[len('ptr_'):]}`: its clause is one integer block whose cell is `v_{t[len('ptr_'):]}`", 0
+    elif not members:
+        return "a payload structure has members: the clause has no `len(member(R, k))` fact", 0
+    return None, len(members)
 
 
 def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: str | None = None,
@@ -5422,7 +5504,11 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
     (a != null ==> acc(lvloc(block_of(a)).lv, write))`), then the value clauses (`_pred_value_clause_problem`: `getters` is `{name: (the predicates of its `requires` instances, its result type)}`), the last lines of the body.  The block atom: the six core lines each once, one `len(block_of(p)) == 1`, one `len(member(p, k)) == 1` per member k
     that holds a leaf, and per scalar leaf (`p` itself or `loc(member(p, k), 0)`) of an integer field `t` the permissions `acc(v_t)` and `acc(d_t)`, the flag `d_t` and `d_t ==> lo <= v_t <= hi` with the
     range of `t`, and per link leaf of a pointer field `ptr_struct_...` the same with the pointer's range line (`_pred_ptr_range_problem`); each exactly once; nothing else, no operator weaker than `&&` but
-    the guard.  A body is ASSUMED where it is unfolded, so a body no block atom has (two lengths, a repeated line, an empty range, a second guard) would give an unfold a contradiction."""
+    the guard.  A body is ASSUMED where it is unfolded, so a body no block atom has (two lengths, a repeated line, an empty range, a second guard) would give an unfold a contradiction.
+    A node predicate (`me` a `PL_`, record 0073 items 1, 2 and 16, M4.5f5 Part P) also holds, among its units and in member order with them, one PAYLOAD entry per payload member: `(R != null) ==> (the block
+    site of R's object)`, `R` the member's pointer leaf `loc(member(p, k), 0).v_ptr_T` of the block atom (a pointer to a structure with its range line, or to an integer, `bool` or enumeration with the
+    pointer's well-formedness alone); the entries and units are the last lines of the body, ascending by member, each member once; the clause is read by `_payload_clause_problem`.  A payload entry in a user's
+    predicate is refused."""
     g = _pred_guard(body)
     if isinstance(g, str):
         return g
@@ -5430,6 +5516,15 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
     leaves = and_chain(inner)
     if leaves is None or (len(leaves) == 1 and _weak_at_top(inner)):
         return "the body mixes `&&` with an operator that binds weaker (`==>`, `||`, `?:`) at one level: its conjuncts cannot be read apart"
+    # record 0073 items 2 and 16 (Part P): a node predicate (`PL_`) holds, beside its link units, one payload entry `(R != null) ==> (the block site of R's object)` per payload member, in member order with the
+    # units.  The entries are taken out of the list here, read by `_payload_clause_problem` below, and their place (the last lines of the body, ascending members over units and entries) is checked
+    # on the original list; the units and the block atom are read as before on the rest
+    payload_at = _payload_entries(leaves)
+    if payload_at and not (me is not None and is_list_pred(me)):
+        return "a payload entry `(R != null) ==> (the block site of R)` stands only in a node predicate (`PL_`, record 0073 item 2): a user's predicate has no payload"
+    orig = [i for i in range(len(leaves)) if i not in payload_at]
+    all_leaves = leaves
+    leaves = [all_leaves[i] for i in orig]
     units: list[tuple[str, str, int, int]] = []
     named = [i for i, c in enumerate(leaves) if PRED_WORD_RE.search(c)]
     for first in named:
@@ -5475,6 +5570,21 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
             if int(nm.group("k")) <= int(_PRED_NESTED_ARG_RE.match(units[-1][1]).group("k")):
                 return "the nested units of a node predicate are over its links in member order, each member once (record 0073 item 2)"
         units.append((q, arg, start, start + len(want)))
+    if payload_at:
+        entries: list[tuple[int, int]] = []   # (original index of the entry's first leaf, member k)
+        covered: set[int] = set(payload_at)
+        for q0, arg0, st0, en0 in units:
+            entries.append((orig[st0], int(_PRED_NESTED_ARG_RE.match(arg0).group("k"))))
+            covered.update(orig[x] for x in range(st0, en0))
+        for i, pm in payload_at.items():
+            entries.append((i, int(pm.group("k"))))
+        entries.sort()
+        first_entry = entries[0][0]
+        if set(range(first_entry, len(all_leaves))) != covered:
+            return "the payload entries stand among the nested units, the last lines of a node predicate's body: nothing of the block atom, no value clause after the first entry (record 0073 item 2)"
+        ks = [k for _i, k in entries]
+        if ks != sorted(set(ks)):
+            return "the entries of a node predicate (the nested units and the payload entries) are over its owning members in member order, each member once (record 0073 item 2)"
     if units:
         q, arg, start, end = units[0]
         if len(units) > 1:
@@ -5489,6 +5599,8 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
                 if why is not None:
                     return why
         leaves = leaves[:start]
+    # the pointer leaves of the payload entries whose pointee is no structure (an integer, `bool` or enumeration): the only pointer-to-scalar leaves a node predicate's block atom may hold
+    payload_scalar = {(f"loc(member(p, {pm.group('k')}), 0)", pm.group("t")) for pm in payload_at.values() if not pm.group("t").startswith("ptr_struct_")}
     for c in _PRED_CORE:
         if leaves.count(c) != 1:
             return f"the body holds `{_clip_text(c)}` {leaves.count(c)} times: a block atom has each of its core lines once"
@@ -5516,11 +5628,17 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
             if not _pred_leaf_range_ok(t, int(m.group("lo")), int(m.group("hi"))):
                 return f"the range of `{_clip_text(c)}` is not the range of the integer field `{t}` (an unfold would assume a range that its value does not have)"
             seen["range"][(m.group("leaf"), t)] = seen["range"].get((m.group("leaf"), t), 0) + 1
-        elif (m := _PRED_PTR_IMPL_RE.match(c)) is not None and m.group("t").startswith("ptr_struct_") and m.group("leaf") != "p":
+        elif (m := _PRED_PTR_IMPL_RE.match(c)) is not None and m.group("leaf") != "p" and (m.group("t").startswith("ptr_struct_") or (m.group("leaf"), m.group("t")) in payload_scalar):
             leaf, t = m.group("leaf"), m.group("t")
-            why, n = _pred_ptr_range_problem(f"{leaf}.v_{t}", m.group("rest"))
-            if why is not None:
-                return why
+            if t.startswith("ptr_struct_"):
+                why, n = _pred_ptr_range_problem(f"{leaf}.v_{t}", m.group("rest"))
+                if why is not None:
+                    return why
+            else:
+                # the pointer to an integer, `bool` or enumeration payload (record 0073 item 1): the range line is the pointer's well-formedness alone (no pointee's lengths)
+                if not _wf_exact(m.group("rest"), f"{leaf}.v_{t}"):
+                    return f"the range line of the payload pointer `{_clip_text(leaf)}.v_{t}` is its well-formedness `v == null || v == loc(block_of(v), offset_of(v)) && 0 <= offset_of(v) <= len(block_of(v))`"
+                n = 0
             ptr_lens[(leaf, t)] = n
             seen["range"][(leaf, t)] = seen["range"].get((leaf, t), 0) + 1
         else:
@@ -5537,10 +5655,12 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
             if leaf == "p":
                 return f"the leaf `p` has the field type `{t}`: a predicate over a pointer to a pointer is not built (record 0070: M8)"
             continue
+        if t.startswith("ptr_") and (leaf, t) in payload_scalar:
+            continue
         if t.startswith("ptr_"):
             # any other pointer member (to an integer, a `bool`, an enumeration, a pointer) stays refused: record 0070's "Not built" list names M8
             return f"the leaf `{leaf}` has the field type `{t}`: a pointer member that is not a pointer to a structure is no leaf of a predicate (M8)"
-        if t != "bool" and not t.startswith("enum_") and t not in VIEW_INT_RANGES:
+        if t != "bool" and not t.startswith("enum_") and t not in VIEW_INT_RANGES and t not in PRED_WIDE_RANGES:
             return f"the leaf `{leaf}` has the field type `{t}`, which is neither a `bool`, an enumeration nor a type with a fixed integer range (a predicate over it is not built)"
     for kind, table in seen.items():
         # a `bool` leaf has `acc(v)`, `acc(d)` and the flag, and no range line
@@ -5566,6 +5686,17 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
         if ptr_lens[key] != qmembers:
             return (f"the link `{_clip_text(arg)}` states the lengths of {ptr_lens[key]} members of its pointee, and `{q}`'s block atom has {qmembers}: the link's pointee is `{q}`'s "
                     "parameter's pointee (record 0070 item 1)")
+    for pm in payload_at.values():
+        root, t = pm.group("r"), pm.group("t")
+        key = (f"loc(member(p, {pm.group('k')}), 0)", t)
+        if key not in ptr_lens:
+            return f"the payload entry of `{_clip_text(root)}` is over a leaf that is no pointer leaf of the block atom (a pointer leaf `{key[0]}.v_{t}` with its range line)"
+        why, n = _payload_clause_problem(root, t, pm.group("c"))
+        if why is not None:
+            return f"the payload clause of `{_clip_text(root)}`: {why}"
+        if ptr_lens[key] != n:
+            return (f"the payload `{_clip_text(root)}` states the lengths of {ptr_lens[key]} members of its pointee in the block atom, and its clause holds the block of {n} members: "
+                    "the clause is the block site of the pointee the pointer leaf describes")
     return None
 
 

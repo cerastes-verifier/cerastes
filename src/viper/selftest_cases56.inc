@@ -133,17 +133,7 @@ void define_node_plumbing_cases()
            list_pred(k, S, "node");
            list_pred(k, S, "again");
        });
-    rc("nodepl_payload_on_a_node_predicate", "a payload is built in Part P",
-       [=](Kit& k)
-       {
-           StructType* S {list_node(k)};
-           Function* P {list_pred(k, S)};
-           PredicateBody::Payload pay;
-           pay.member = 0;
-           pay.member_name = "x";
-           pay.pointee = k.i32;
-           P->pbody.payloads.push_back(pay);
-       });
+    // `nodepl_payload_on_a_node_predicate` (a payload on a node predicate refused until Part P) is retired: replaced by partp_predicate_lists_its_payload and partp_predicate_does_not_list_the_payload (selftest_cases60.inc)
 
     // a link without a predicate: refused by check_program, and an internal error (never a null dereference) in raw lowering
     rc("nodepl_link_without_a_predicate", "nests an instance without a predicate",

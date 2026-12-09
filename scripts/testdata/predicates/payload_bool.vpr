@@ -1,0 +1,360 @@
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_bool: Bool
+field d_bool: Bool
+field v_ptr_bool: Ref
+field d_ptr_bool: Bool
+field v_ptr_struct_0_flagged: Ref
+field d_ptr_struct_0_flagged: Bool
+field tok: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// C/C++ predicate `flagged`
+predicate PL_flagged__0(p: Ref) {
+  (p != null) ==> (((((((((((((((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (offset_of(p) == 0)) && acc(loc(block_of(p), (-1)).tok)) && loc(block_of(p), (-1)).tok) && (lvloc(block_of(p)) == loc(block_of(p), (-2)))) && ((len(block_of(p)) == 1) && ((len(member(p, 0)) == 1) && (len(member(p, 1)) == 1)))) && acc(loc(member(p, 0), 0).v_ptr_struct_0_flagged)) && acc(loc(member(p, 0), 0).d_ptr_struct_0_flagged)) && (loc(member(p, 0), 0).d_ptr_struct_0_flagged ==> (((loc(member(p, 0), 0).v_ptr_struct_0_flagged == null) || (((loc(member(p, 0), 0).v_ptr_struct_0_flagged == loc(block_of(loc(member(p, 0), 0).v_ptr_struct_0_flagged), offset_of(loc(member(p, 0), 0).v_ptr_struct_0_flagged))) && (0 <= offset_of(loc(member(p, 0), 0).v_ptr_struct_0_flagged))) && (offset_of(loc(member(p, 0), 0).v_ptr_struct_0_flagged) <= len(block_of(loc(member(p, 0), 0).v_ptr_struct_0_flagged))))) && (((loc(member(p, 0), 0).v_ptr_struct_0_flagged != null) && (offset_of(loc(member(p, 0), 0).v_ptr_struct_0_flagged) < len(block_of(loc(member(p, 0), 0).v_ptr_struct_0_flagged)))) ==> ((len(member(loc(member(p, 0), 0).v_ptr_struct_0_flagged, 0)) == 1) && (len(member(loc(member(p, 0), 0).v_ptr_struct_0_flagged, 1)) == 1)))))) && acc(loc(member(p, 1), 0).v_ptr_bool)) && acc(loc(member(p, 1), 0).d_ptr_bool)) && (loc(member(p, 1), 0).d_ptr_bool ==> ((loc(member(p, 1), 0).v_ptr_bool == null) || (((loc(member(p, 1), 0).v_ptr_bool == loc(block_of(loc(member(p, 1), 0).v_ptr_bool), offset_of(loc(member(p, 1), 0).v_ptr_bool))) && (0 <= offset_of(loc(member(p, 1), 0).v_ptr_bool))) && (offset_of(loc(member(p, 1), 0).v_ptr_bool) <= len(block_of(loc(member(p, 1), 0).v_ptr_bool))))))) && loc(member(p, 0), 0).d_ptr_struct_0_flagged) && loc(member(p, 1), 0).d_ptr_bool) && (acc(PL_flagged__0(loc(member(p, 0), 0).v_ptr_struct_0_flagged), write) && ((loc(member(p, 0), 0).v_ptr_struct_0_flagged != null) ==> acc(lvloc(block_of(loc(member(p, 0), 0).v_ptr_struct_0_flagged)).lv, write)))) && ((loc(member(p, 1), 0).v_ptr_bool != null) ==> (((((((((((loc(member(p, 1), 0).v_ptr_bool != null) && ((loc(member(p, 1), 0).v_ptr_bool == null) || (((loc(member(p, 1), 0).v_ptr_bool == loc(block_of(loc(member(p, 1), 0).v_ptr_bool), offset_of(loc(member(p, 1), 0).v_ptr_bool))) && (0 <= offset_of(loc(member(p, 1), 0).v_ptr_bool))) && (offset_of(loc(member(p, 1), 0).v_ptr_bool) <= len(block_of(loc(member(p, 1), 0).v_ptr_bool)))))) && (offset_of(loc(member(p, 1), 0).v_ptr_bool) == 0)) && acc(loc(block_of(loc(member(p, 1), 0).v_ptr_bool), (-1)).tok)) && loc(block_of(loc(member(p, 1), 0).v_ptr_bool), (-1)).tok) && (lvloc(block_of(loc(member(p, 1), 0).v_ptr_bool)) == loc(block_of(loc(member(p, 1), 0).v_ptr_bool), (-2)))) && acc(lvloc(block_of(loc(member(p, 1), 0).v_ptr_bool)).lv)) && (len(block_of(loc(member(p, 1), 0).v_ptr_bool)) == 1)) && acc(loc(member(p, 1), 0).v_ptr_bool.v_bool)) && acc(loc(member(p, 1), 0).v_ptr_bool.d_bool)) && loc(member(p, 1), 0).v_ptr_bool.d_bool)))
+}
+
+// C/C++ function `flagged_push`
+method f_flagged_push__1(p_rest__0: Ref, p_v__1: Int) returns (res: Ref) // cerastes:struct-types p_rest__0=struct_0_flagged res=struct_0_flagged
+  requires ((-2147483648) <= p_v__1) && (p_v__1 <= 2147483647)
+  requires ((p_rest__0 == null) || (((p_rest__0 == loc(block_of(p_rest__0), offset_of(p_rest__0))) && (0 <= offset_of(p_rest__0))) && (offset_of(p_rest__0) <= len(block_of(p_rest__0))))) && (((p_rest__0 != null) && (offset_of(p_rest__0) < len(block_of(p_rest__0)))) ==> ((len(member(p_rest__0, 0)) == 1) && (len(member(p_rest__0, 1)) == 1)))
+  requires acc(PL_flagged__0(p_rest__0), write) && ((p_rest__0 != null) ==> acc(lvloc(block_of(p_rest__0)).lv, write))
+  ensures ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)))
+  ensures (acc(PL_flagged__0(res), write) && ((res != null) ==> acc(lvloc(block_of(res)).lv, write))) && (((res != null) ? 1 : 0) != 0)
+  decreases
+{
+  var v_rest__0: Ref
+  var v_v__1: Int
+  var v_c__2: Ref
+  var v_n__3: Ref
+  var t__0: Ref
+  var t__1: Ref
+  var t__2: Ref
+  var t__3: Ref
+  v_rest__0 := p_rest__0
+  v_v__1 := p_v__1
+  t__0 := f_malloc__3()
+  assert (t__0 != null) ==> (perm(lvloc(block_of(t__0)).lv) > none)
+  v_c__2 := t__0
+  assert (v_c__2 != null) ==> (perm(lvloc(block_of(v_c__2)).lv) > none)
+  if (((v_c__2 == null) ? 1 : 0) != 0) {
+    f_abort__4()
+  }
+  t__1 := f_malloc__5()
+  assert (t__1 != null) ==> (perm(lvloc(block_of(t__1)).lv) > none)
+  v_n__3 := t__1
+  assert (v_n__3 != null) ==> (perm(lvloc(block_of(v_n__3)).lv) > none)
+  if (((v_n__3 == null) ? 1 : 0) != 0) {
+    f_abort__4()
+  }
+  assert v_n__3 != null
+  assert !((perm(v_n__3.v_bool) != write) || (perm(v_n__3.d_bool) != write))
+  v_n__3.v_bool := true
+  v_n__3.d_bool := true
+  if (((v_c__2 != null) && (perm(loc(member(v_c__2, 0), 0).v_ptr_struct_0_flagged) == none)) && (perm(PL_flagged__0(v_c__2)) >= write)) {
+    unfold acc(PL_flagged__0(v_c__2), write)
+  }
+  assert v_c__2 != null
+  assert (v_rest__0 != null) ==> (!((!(perm(lvloc(block_of(v_rest__0)).lv) > none)) || (!(((v_rest__0 == null) || (((v_rest__0 == loc(block_of(v_rest__0), offset_of(v_rest__0))) && (0 <= offset_of(v_rest__0))) && (offset_of(v_rest__0) <= len(block_of(v_rest__0))))) && (((v_rest__0 != null) && (offset_of(v_rest__0) < len(block_of(v_rest__0)))) ==> ((len(member(v_rest__0, 0)) == 1) && (len(member(v_rest__0, 1)) == 1)))))))
+  t__2 := loc(member(v_c__2, 0), 0)
+  assert !((perm(t__2.v_ptr_struct_0_flagged) != write) || (perm(t__2.d_ptr_struct_0_flagged) != write))
+  if (!((v_rest__0 != null) ==> (((offset_of(v_rest__0) == 0) && (perm(loc(block_of(v_rest__0), (-1)).tok) == write)) || (perm(PL_flagged__0(v_rest__0)) >= write)))) {
+    assert false
+  }
+  t__2.v_ptr_struct_0_flagged := v_rest__0
+  t__2.d_ptr_struct_0_flagged := true
+  if (((v_c__2 != null) && (perm(loc(member(v_c__2, 0), 0).v_ptr_struct_0_flagged) == none)) && (perm(PL_flagged__0(v_c__2)) >= write)) {
+    unfold acc(PL_flagged__0(v_c__2), write)
+  }
+  assert v_c__2 != null
+  assert (v_n__3 != null) ==> (!((!(perm(lvloc(block_of(v_n__3)).lv) > none)) || (!((v_n__3 == null) || (((v_n__3 == loc(block_of(v_n__3), offset_of(v_n__3))) && (0 <= offset_of(v_n__3))) && (offset_of(v_n__3) <= len(block_of(v_n__3))))))))
+  t__3 := loc(member(v_c__2, 1), 0)
+  assert !((perm(t__3.v_ptr_bool) != write) || (perm(t__3.d_ptr_bool) != write))
+  if (!((v_n__3 != null) ==> ((offset_of(v_n__3) == 0) && (perm(loc(block_of(v_n__3), (-1)).tok) == write)))) {
+    assert false
+  }
+  t__3.v_ptr_bool := v_n__3
+  t__3.d_ptr_bool := true
+  assert (v_c__2 != null) ==> (perm(lvloc(block_of(v_c__2)).lv) > none)
+  res := v_c__2
+  assert ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)))
+  if (perm(PL_flagged__0(res)) < write) {
+    assert (res != null) ==> ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))
+    assert (res != null) ==> (!((perm(loc(block_of(res), (-1)).tok) != write) || (!loc(block_of(res), (-1)).tok)))
+    assert (res != null) ==> (offset_of(res) == 0)
+    assert (res != null) ==> (lvloc(block_of(res)) == loc(block_of(res), (-2)))
+    assert (res != null) ==> ((len(block_of(res)) == 1) && ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)))
+    assert (res != null) ==> (!((perm(loc(member(res, 0), 0).v_ptr_struct_0_flagged) != write) || (perm(loc(member(res, 0), 0).d_ptr_struct_0_flagged) != write)))
+    assert (res != null) ==> loc(member(res, 0), 0).d_ptr_struct_0_flagged
+    assert (res != null) ==> (loc(member(res, 0), 0).d_ptr_struct_0_flagged ==> (((loc(member(res, 0), 0).v_ptr_struct_0_flagged == null) || (((loc(member(res, 0), 0).v_ptr_struct_0_flagged == loc(block_of(loc(member(res, 0), 0).v_ptr_struct_0_flagged), offset_of(loc(member(res, 0), 0).v_ptr_struct_0_flagged))) && (0 <= offset_of(loc(member(res, 0), 0).v_ptr_struct_0_flagged))) && (offset_of(loc(member(res, 0), 0).v_ptr_struct_0_flagged) <= len(block_of(loc(member(res, 0), 0).v_ptr_struct_0_flagged))))) && (((loc(member(res, 0), 0).v_ptr_struct_0_flagged != null) && (offset_of(loc(member(res, 0), 0).v_ptr_struct_0_flagged) < len(block_of(loc(member(res, 0), 0).v_ptr_struct_0_flagged)))) ==> ((len(member(loc(member(res, 0), 0).v_ptr_struct_0_flagged, 0)) == 1) && (len(member(loc(member(res, 0), 0).v_ptr_struct_0_flagged, 1)) == 1)))))
+    assert (res != null) ==> (!((perm(loc(member(res, 1), 0).v_ptr_bool) != write) || (perm(loc(member(res, 1), 0).d_ptr_bool) != write)))
+    assert (res != null) ==> loc(member(res, 1), 0).d_ptr_bool
+    assert (res != null) ==> (loc(member(res, 1), 0).d_ptr_bool ==> ((loc(member(res, 1), 0).v_ptr_bool == null) || (((loc(member(res, 1), 0).v_ptr_bool == loc(block_of(loc(member(res, 1), 0).v_ptr_bool), offset_of(loc(member(res, 1), 0).v_ptr_bool))) && (0 <= offset_of(loc(member(res, 1), 0).v_ptr_bool))) && (offset_of(loc(member(res, 1), 0).v_ptr_bool) <= len(block_of(loc(member(res, 1), 0).v_ptr_bool))))))
+    if (((res != null) && (perm(loc(member(res, 0), 0).v_ptr_struct_0_flagged) > none)) && (loc(member(res, 0), 0).v_ptr_struct_0_flagged == null)) {
+      fold acc(PL_flagged__0(null), write)
+    }
+    assert (res != null) ==> (perm(PL_flagged__0(loc(member(res, 0), 0).v_ptr_struct_0_flagged)) >= write)
+    assert (res != null) ==> ((loc(member(res, 0), 0).v_ptr_struct_0_flagged != null) ==> (perm(lvloc(block_of(loc(member(res, 0), 0).v_ptr_struct_0_flagged)).lv) == write))
+    assert (res != null) ==> ((loc(member(res, 1), 0).v_ptr_bool != null) ==> ((loc(member(res, 1), 0).v_ptr_bool == null) || (((loc(member(res, 1), 0).v_ptr_bool == loc(block_of(loc(member(res, 1), 0).v_ptr_bool), offset_of(loc(member(res, 1), 0).v_ptr_bool))) && (0 <= offset_of(loc(member(res, 1), 0).v_ptr_bool))) && (offset_of(loc(member(res, 1), 0).v_ptr_bool) <= len(block_of(loc(member(res, 1), 0).v_ptr_bool))))))
+    assert (res != null) ==> ((loc(member(res, 1), 0).v_ptr_bool != null) ==> (!((perm(loc(block_of(loc(member(res, 1), 0).v_ptr_bool), (-1)).tok) != write) || (!loc(block_of(loc(member(res, 1), 0).v_ptr_bool), (-1)).tok))))
+    assert (res != null) ==> ((loc(member(res, 1), 0).v_ptr_bool != null) ==> (offset_of(loc(member(res, 1), 0).v_ptr_bool) == 0))
+    assert (res != null) ==> ((loc(member(res, 1), 0).v_ptr_bool != null) ==> (lvloc(block_of(loc(member(res, 1), 0).v_ptr_bool)) == loc(block_of(loc(member(res, 1), 0).v_ptr_bool), (-2))))
+    assert (res != null) ==> ((loc(member(res, 1), 0).v_ptr_bool != null) ==> (perm(lvloc(block_of(loc(member(res, 1), 0).v_ptr_bool)).lv) == write))
+    assert (res != null) ==> ((loc(member(res, 1), 0).v_ptr_bool != null) ==> (len(block_of(loc(member(res, 1), 0).v_ptr_bool)) == 1))
+    assert (res != null) ==> ((loc(member(res, 1), 0).v_ptr_bool != null) ==> (!((perm(loc(member(res, 1), 0).v_ptr_bool.v_bool) != write) || (perm(loc(member(res, 1), 0).v_ptr_bool.d_bool) != write))))
+    assert (res != null) ==> ((loc(member(res, 1), 0).v_ptr_bool != null) ==> loc(member(res, 1), 0).v_ptr_bool.d_bool)
+    fold acc(PL_flagged__0(res), write)
+  }
+  assert perm(PL_flagged__0(res)) >= write
+  assert (res != null) ==> (perm(lvloc(block_of(res)).lv) == write)
+  assert ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)))
+  assert true && (((res != null) ? 1 : 0) != 0)
+  goto l_end
+  assert false
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+  assert forperm x: Ref [PL_flagged__0(x)] :: (x == null) || (x == res)
+}
+
+// C/C++ function `flagged_dispose`
+method f_flagged_dispose__2(p_c__0: Ref) // cerastes:struct-types p_c__0=struct_0_flagged
+  requires ((p_c__0 == null) || (((p_c__0 == loc(block_of(p_c__0), offset_of(p_c__0))) && (0 <= offset_of(p_c__0))) && (offset_of(p_c__0) <= len(block_of(p_c__0))))) && (((p_c__0 != null) && (offset_of(p_c__0) < len(block_of(p_c__0)))) ==> ((len(member(p_c__0, 0)) == 1) && (len(member(p_c__0, 1)) == 1)))
+  requires acc(PL_flagged__0(p_c__0), write) && ((p_c__0 != null) ==> acc(lvloc(block_of(p_c__0)).lv, write))
+  decreases
+{
+  var v_c__0: Ref
+  var v_next__1: Ref
+  var v_val__2: Ref
+  var t__0: Ref
+  var t__1: Ref
+  v_c__0 := p_c__0
+  if (perm(PL_flagged__0(v_c__0)) < write) {
+    assert (v_c__0 != null) ==> ((v_c__0 == null) || (((v_c__0 == loc(block_of(v_c__0), offset_of(v_c__0))) && (0 <= offset_of(v_c__0))) && (offset_of(v_c__0) <= len(block_of(v_c__0)))))
+    assert (v_c__0 != null) ==> (!((perm(loc(block_of(v_c__0), (-1)).tok) != write) || (!loc(block_of(v_c__0), (-1)).tok)))
+    assert (v_c__0 != null) ==> (offset_of(v_c__0) == 0)
+    assert (v_c__0 != null) ==> (lvloc(block_of(v_c__0)) == loc(block_of(v_c__0), (-2)))
+    assert (v_c__0 != null) ==> ((len(block_of(v_c__0)) == 1) && ((len(member(v_c__0, 0)) == 1) && (len(member(v_c__0, 1)) == 1)))
+    assert (v_c__0 != null) ==> (!((perm(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged) != write) || (perm(loc(member(v_c__0, 0), 0).d_ptr_struct_0_flagged) != write)))
+    assert (v_c__0 != null) ==> loc(member(v_c__0, 0), 0).d_ptr_struct_0_flagged
+    assert (v_c__0 != null) ==> (loc(member(v_c__0, 0), 0).d_ptr_struct_0_flagged ==> (((loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged == null) || (((loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged == loc(block_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged), offset_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged))) && (0 <= offset_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged))) && (offset_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged) <= len(block_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged))))) && (((loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged != null) && (offset_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged) < len(block_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged)))) ==> ((len(member(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged, 0)) == 1) && (len(member(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged, 1)) == 1)))))
+    assert (v_c__0 != null) ==> (!((perm(loc(member(v_c__0, 1), 0).v_ptr_bool) != write) || (perm(loc(member(v_c__0, 1), 0).d_ptr_bool) != write)))
+    assert (v_c__0 != null) ==> loc(member(v_c__0, 1), 0).d_ptr_bool
+    assert (v_c__0 != null) ==> (loc(member(v_c__0, 1), 0).d_ptr_bool ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool == null) || (((loc(member(v_c__0, 1), 0).v_ptr_bool == loc(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool), offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool))) && (0 <= offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool))) && (offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool) <= len(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool))))))
+    if (((v_c__0 != null) && (perm(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged) > none)) && (loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged == null)) {
+      fold acc(PL_flagged__0(null), write)
+    }
+    assert (v_c__0 != null) ==> (perm(PL_flagged__0(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged)) >= write)
+    assert (v_c__0 != null) ==> ((loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged != null) ==> (perm(lvloc(block_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged)).lv) == write))
+    assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool == null) || (((loc(member(v_c__0, 1), 0).v_ptr_bool == loc(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool), offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool))) && (0 <= offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool))) && (offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool) <= len(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool))))))
+    assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> (!((perm(loc(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool), (-1)).tok) != write) || (!loc(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool), (-1)).tok))))
+    assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> (offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool) == 0))
+    assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> (lvloc(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool)) == loc(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool), (-2))))
+    assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> (perm(lvloc(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool)).lv) == write))
+    assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> (len(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool)) == 1))
+    assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> (!((perm(loc(member(v_c__0, 1), 0).v_ptr_bool.v_bool) != write) || (perm(loc(member(v_c__0, 1), 0).v_ptr_bool.d_bool) != write))))
+    assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> loc(member(v_c__0, 1), 0).v_ptr_bool.d_bool)
+    fold acc(PL_flagged__0(v_c__0), write)
+  }
+  assert perm(PL_flagged__0(v_c__0)) >= write
+  assert (v_c__0 != null) ==> (perm(lvloc(block_of(v_c__0)).lv) == write)
+  while (true)
+    invariant ((v_c__0 == null) || (((v_c__0 == loc(block_of(v_c__0), offset_of(v_c__0))) && (0 <= offset_of(v_c__0))) && (offset_of(v_c__0) <= len(block_of(v_c__0))))) && (((v_c__0 != null) && (offset_of(v_c__0) < len(block_of(v_c__0)))) ==> ((len(member(v_c__0, 0)) == 1) && (len(member(v_c__0, 1)) == 1)))
+    invariant acc(PL_flagged__0(v_c__0), write) && ((v_c__0 != null) ==> acc(lvloc(block_of(v_c__0)).lv, write))
+    decreases PL_flagged__0(v_c__0)
+  {
+    assert (v_c__0 != null) ==> (perm(lvloc(block_of(v_c__0)).lv) > none)
+    if (!(((v_c__0 != null) ? 1 : 0) != 0)) {
+      goto l_brk__1
+    }
+    if (((v_c__0 != null) && (perm(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged) == none)) && (perm(PL_flagged__0(v_c__0)) >= write)) {
+      unfold acc(PL_flagged__0(v_c__0), write)
+    }
+    assert v_c__0 != null
+    assert perm(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged) > none
+    assert loc(member(v_c__0, 0), 0).d_ptr_struct_0_flagged
+    t__0 := loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged
+    assert (t__0 != null) ==> (perm(lvloc(block_of(t__0)).lv) > none)
+    v_next__1 := t__0
+    if (((v_c__0 != null) && (perm(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged) == none)) && (perm(PL_flagged__0(v_c__0)) >= write)) {
+      unfold acc(PL_flagged__0(v_c__0), write)
+    }
+    assert v_c__0 != null
+    assert perm(loc(member(v_c__0, 1), 0).v_ptr_bool) > none
+    assert loc(member(v_c__0, 1), 0).d_ptr_bool
+    t__1 := loc(member(v_c__0, 1), 0).v_ptr_bool
+    assert (t__1 != null) ==> (perm(lvloc(block_of(t__1)).lv) > none)
+    v_val__2 := t__1
+    assert (!(v_val__2 == null)) ==> ((v_val__2 == null) || (((v_val__2 == loc(block_of(v_val__2), offset_of(v_val__2))) && (0 <= offset_of(v_val__2))) && (offset_of(v_val__2) <= len(block_of(v_val__2)))))
+    assert (!(v_val__2 == null)) ==> (!((perm(loc(block_of(v_val__2), (-1)).tok) != write) || (!loc(block_of(v_val__2), (-1)).tok)))
+    assert (!(v_val__2 == null)) ==> (offset_of(v_val__2) == 0)
+    assert (!(v_val__2 == null)) ==> (lvloc(block_of(v_val__2)) == loc(block_of(v_val__2), (-2)))
+    assert (!(v_val__2 == null)) ==> (perm(lvloc(block_of(v_val__2)).lv) == write)
+    assert (!(v_val__2 == null)) ==> (len(block_of(v_val__2)) == 1)
+    assert (!(v_val__2 == null)) ==> (!((perm(v_val__2.v_bool) != write) || (perm(v_val__2.d_bool) != write)))
+    f_free__6(v_val__2)
+    if (((v_c__0 != null) && (perm(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged) == none)) && (perm(PL_flagged__0(v_c__0)) >= write)) {
+      unfold acc(PL_flagged__0(v_c__0), write)
+    }
+    assert ((v_c__0 == null) || (((v_c__0 == loc(block_of(v_c__0), offset_of(v_c__0))) && (0 <= offset_of(v_c__0))) && (offset_of(v_c__0) <= len(block_of(v_c__0))))) && (((v_c__0 != null) && (offset_of(v_c__0) < len(block_of(v_c__0)))) ==> ((len(member(v_c__0, 0)) == 1) && (len(member(v_c__0, 1)) == 1)))
+    assert (!(v_c__0 == null)) ==> ((v_c__0 == null) || (((v_c__0 == loc(block_of(v_c__0), offset_of(v_c__0))) && (0 <= offset_of(v_c__0))) && (offset_of(v_c__0) <= len(block_of(v_c__0)))))
+    assert (!(v_c__0 == null)) ==> (!((perm(loc(block_of(v_c__0), (-1)).tok) != write) || (!loc(block_of(v_c__0), (-1)).tok)))
+    assert (!(v_c__0 == null)) ==> (offset_of(v_c__0) == 0)
+    assert (!(v_c__0 == null)) ==> (lvloc(block_of(v_c__0)) == loc(block_of(v_c__0), (-2)))
+    assert (!(v_c__0 == null)) ==> (perm(lvloc(block_of(v_c__0)).lv) == write)
+    assert (!(v_c__0 == null)) ==> ((len(block_of(v_c__0)) == 1) && ((len(member(v_c__0, 0)) == 1) && (len(member(v_c__0, 1)) == 1)))
+    assert (!(v_c__0 == null)) ==> (!((perm(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged) != write) || (perm(loc(member(v_c__0, 0), 0).d_ptr_struct_0_flagged) != write)))
+    assert (!(v_c__0 == null)) ==> (loc(member(v_c__0, 0), 0).d_ptr_struct_0_flagged ==> (((loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged == null) || (((loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged == loc(block_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged), offset_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged))) && (0 <= offset_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged))) && (offset_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged) <= len(block_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged))))) && (((loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged != null) && (offset_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged) < len(block_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged)))) ==> ((len(member(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged, 0)) == 1) && (len(member(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged, 1)) == 1)))))
+    assert (!(v_c__0 == null)) ==> (!((perm(loc(member(v_c__0, 1), 0).v_ptr_bool) != write) || (perm(loc(member(v_c__0, 1), 0).d_ptr_bool) != write)))
+    assert (!(v_c__0 == null)) ==> (loc(member(v_c__0, 1), 0).d_ptr_bool ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool == null) || (((loc(member(v_c__0, 1), 0).v_ptr_bool == loc(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool), offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool))) && (0 <= offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool))) && (offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool) <= len(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool))))))
+    f_free__7(v_c__0)
+    assert (v_next__1 != null) ==> (perm(lvloc(block_of(v_next__1)).lv) > none)
+    v_c__0 := v_next__1
+    if (perm(PL_flagged__0(v_c__0)) < write) {
+      assert (v_c__0 != null) ==> ((v_c__0 == null) || (((v_c__0 == loc(block_of(v_c__0), offset_of(v_c__0))) && (0 <= offset_of(v_c__0))) && (offset_of(v_c__0) <= len(block_of(v_c__0)))))
+      assert (v_c__0 != null) ==> (!((perm(loc(block_of(v_c__0), (-1)).tok) != write) || (!loc(block_of(v_c__0), (-1)).tok)))
+      assert (v_c__0 != null) ==> (offset_of(v_c__0) == 0)
+      assert (v_c__0 != null) ==> (lvloc(block_of(v_c__0)) == loc(block_of(v_c__0), (-2)))
+      assert (v_c__0 != null) ==> ((len(block_of(v_c__0)) == 1) && ((len(member(v_c__0, 0)) == 1) && (len(member(v_c__0, 1)) == 1)))
+      assert (v_c__0 != null) ==> (!((perm(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged) != write) || (perm(loc(member(v_c__0, 0), 0).d_ptr_struct_0_flagged) != write)))
+      assert (v_c__0 != null) ==> loc(member(v_c__0, 0), 0).d_ptr_struct_0_flagged
+      assert (v_c__0 != null) ==> (loc(member(v_c__0, 0), 0).d_ptr_struct_0_flagged ==> (((loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged == null) || (((loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged == loc(block_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged), offset_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged))) && (0 <= offset_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged))) && (offset_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged) <= len(block_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged))))) && (((loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged != null) && (offset_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged) < len(block_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged)))) ==> ((len(member(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged, 0)) == 1) && (len(member(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged, 1)) == 1)))))
+      assert (v_c__0 != null) ==> (!((perm(loc(member(v_c__0, 1), 0).v_ptr_bool) != write) || (perm(loc(member(v_c__0, 1), 0).d_ptr_bool) != write)))
+      assert (v_c__0 != null) ==> loc(member(v_c__0, 1), 0).d_ptr_bool
+      assert (v_c__0 != null) ==> (loc(member(v_c__0, 1), 0).d_ptr_bool ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool == null) || (((loc(member(v_c__0, 1), 0).v_ptr_bool == loc(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool), offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool))) && (0 <= offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool))) && (offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool) <= len(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool))))))
+      if (((v_c__0 != null) && (perm(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged) > none)) && (loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged == null)) {
+        fold acc(PL_flagged__0(null), write)
+      }
+      assert (v_c__0 != null) ==> (perm(PL_flagged__0(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged)) >= write)
+      assert (v_c__0 != null) ==> ((loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged != null) ==> (perm(lvloc(block_of(loc(member(v_c__0, 0), 0).v_ptr_struct_0_flagged)).lv) == write))
+      assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool == null) || (((loc(member(v_c__0, 1), 0).v_ptr_bool == loc(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool), offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool))) && (0 <= offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool))) && (offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool) <= len(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool))))))
+      assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> (!((perm(loc(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool), (-1)).tok) != write) || (!loc(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool), (-1)).tok))))
+      assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> (offset_of(loc(member(v_c__0, 1), 0).v_ptr_bool) == 0))
+      assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> (lvloc(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool)) == loc(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool), (-2))))
+      assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> (perm(lvloc(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool)).lv) == write))
+      assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> (len(block_of(loc(member(v_c__0, 1), 0).v_ptr_bool)) == 1))
+      assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> (!((perm(loc(member(v_c__0, 1), 0).v_ptr_bool.v_bool) != write) || (perm(loc(member(v_c__0, 1), 0).v_ptr_bool.d_bool) != write))))
+      assert (v_c__0 != null) ==> ((loc(member(v_c__0, 1), 0).v_ptr_bool != null) ==> loc(member(v_c__0, 1), 0).v_ptr_bool.d_bool)
+      fold acc(PL_flagged__0(v_c__0), write)
+    }
+    assert perm(PL_flagged__0(v_c__0)) >= write
+    assert (v_c__0 != null) ==> (perm(lvloc(block_of(v_c__0)).lv) == write)
+    assert forperm t: Ref [t.tok] :: false
+    assert forperm x: Ref [PL_flagged__0(x)] :: (x == null) || (x == v_c__0)
+  }
+  label l_brk__1
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+  assert forperm x: Ref [PL_flagged__0(x)] :: x == null
+}
+
+// C/C++ function `malloc`
+// cerastes:trusted-contract vlibc: malloc returns NULL or the start of a new allocation of size bytes, its contents indeterminate (C23 7.24.3.6); typed view: one struct flagged (16 bytes), decision 0047
+method f_malloc__3() returns (res: Ref) // cerastes:struct-types res=struct_0_flagged
+  ensures ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)))
+  ensures (!(res == null)) ==> ((((((((((((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) == 0)) && acc(loc(block_of(res), (-1)).tok)) && loc(block_of(res), (-1)).tok) && (lvloc(block_of(res)) == loc(block_of(res), (-2)))) && acc(lvloc(block_of(res)).lv)) && ((len(block_of(res)) == 1) && ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)))) && acc(loc(member(res, 0), 0).v_ptr_struct_0_flagged)) && acc(loc(member(res, 0), 0).d_ptr_struct_0_flagged)) && (loc(member(res, 0), 0).d_ptr_struct_0_flagged ==> (((loc(member(res, 0), 0).v_ptr_struct_0_flagged == null) || (((loc(member(res, 0), 0).v_ptr_struct_0_flagged == loc(block_of(loc(member(res, 0), 0).v_ptr_struct_0_flagged), offset_of(loc(member(res, 0), 0).v_ptr_struct_0_flagged))) && (0 <= offset_of(loc(member(res, 0), 0).v_ptr_struct_0_flagged))) && (offset_of(loc(member(res, 0), 0).v_ptr_struct_0_flagged) <= len(block_of(loc(member(res, 0), 0).v_ptr_struct_0_flagged))))) && (((loc(member(res, 0), 0).v_ptr_struct_0_flagged != null) && (offset_of(loc(member(res, 0), 0).v_ptr_struct_0_flagged) < len(block_of(loc(member(res, 0), 0).v_ptr_struct_0_flagged)))) ==> ((len(member(loc(member(res, 0), 0).v_ptr_struct_0_flagged, 0)) == 1) && (len(member(loc(member(res, 0), 0).v_ptr_struct_0_flagged, 1)) == 1)))))) && acc(loc(member(res, 1), 0).v_ptr_bool)) && acc(loc(member(res, 1), 0).d_ptr_bool)) && (loc(member(res, 1), 0).d_ptr_bool ==> ((loc(member(res, 1), 0).v_ptr_bool == null) || (((loc(member(res, 1), 0).v_ptr_bool == loc(block_of(loc(member(res, 1), 0).v_ptr_bool), offset_of(loc(member(res, 1), 0).v_ptr_bool))) && (0 <= offset_of(loc(member(res, 1), 0).v_ptr_bool))) && (offset_of(loc(member(res, 1), 0).v_ptr_bool) <= len(block_of(loc(member(res, 1), 0).v_ptr_bool)))))))
+  decreases _
+
+// C/C++ function `abort`
+// cerastes:trusted-contract vlibc: abort never returns (C23 7.24.4.1)
+method f_abort__4()
+  ensures false
+  decreases _
+
+// C/C++ function `malloc`
+// cerastes:trusted-contract vlibc: malloc returns NULL or the start of a new allocation of size bytes, its contents indeterminate (C23 7.24.3.6); typed view: one bool (1 bytes), decision 0047
+method f_malloc__5() returns (res: Ref)
+  ensures (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
+  ensures (!(res == null)) ==> ((((((((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) == 0)) && acc(loc(block_of(res), (-1)).tok)) && loc(block_of(res), (-1)).tok) && (lvloc(block_of(res)) == loc(block_of(res), (-2)))) && acc(lvloc(block_of(res)).lv)) && (len(block_of(res)) == 1)) && acc(res.v_bool)) && acc(res.d_bool))
+  decreases _
+
+// C/C++ function `free`
+// cerastes:trusted-contract vlibc: free ends the allocation ptr is the start of; free(NULL) does nothing (C23 7.24.3.3); typed view: one bool (1 bytes), decision 0047
+method f_free__6(p_ptr__0: Ref)
+  requires (p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))
+  requires (!(p_ptr__0 == null)) ==> ((((((((((p_ptr__0 != null) && ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0)))))) && (offset_of(p_ptr__0) == 0)) && acc(loc(block_of(p_ptr__0), (-1)).tok)) && loc(block_of(p_ptr__0), (-1)).tok) && (lvloc(block_of(p_ptr__0)) == loc(block_of(p_ptr__0), (-2)))) && acc(lvloc(block_of(p_ptr__0)).lv)) && (len(block_of(p_ptr__0)) == 1)) && acc(p_ptr__0.v_bool)) && acc(p_ptr__0.d_bool))
+  decreases _
+
+// C/C++ function `free`
+// cerastes:trusted-contract vlibc: free ends the allocation ptr is the start of; free(NULL) does nothing (C23 7.24.3.3); typed view: one struct flagged (16 bytes), decision 0047
+method f_free__7(p_ptr__0: Ref) // cerastes:struct-types p_ptr__0=struct_0_flagged
+  requires ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))) && (((p_ptr__0 != null) && (offset_of(p_ptr__0) < len(block_of(p_ptr__0)))) ==> ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 1)))
+  requires (!(p_ptr__0 == null)) ==> ((((((((((((((p_ptr__0 != null) && ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0)))))) && (offset_of(p_ptr__0) == 0)) && acc(loc(block_of(p_ptr__0), (-1)).tok)) && loc(block_of(p_ptr__0), (-1)).tok) && (lvloc(block_of(p_ptr__0)) == loc(block_of(p_ptr__0), (-2)))) && acc(lvloc(block_of(p_ptr__0)).lv)) && ((len(block_of(p_ptr__0)) == 1) && ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 1)))) && acc(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_flagged)) && acc(loc(member(p_ptr__0, 0), 0).d_ptr_struct_0_flagged)) && (loc(member(p_ptr__0, 0), 0).d_ptr_struct_0_flagged ==> (((loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_flagged == null) || (((loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_flagged == loc(block_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_flagged), offset_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_flagged))) && (0 <= offset_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_flagged))) && (offset_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_flagged) <= len(block_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_flagged))))) && (((loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_flagged != null) && (offset_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_flagged) < len(block_of(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_flagged)))) ==> ((len(member(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_flagged, 0)) == 1) && (len(member(loc(member(p_ptr__0, 0), 0).v_ptr_struct_0_flagged, 1)) == 1)))))) && acc(loc(member(p_ptr__0, 1), 0).v_ptr_bool)) && acc(loc(member(p_ptr__0, 1), 0).d_ptr_bool)) && (loc(member(p_ptr__0, 1), 0).d_ptr_bool ==> ((loc(member(p_ptr__0, 1), 0).v_ptr_bool == null) || (((loc(member(p_ptr__0, 1), 0).v_ptr_bool == loc(block_of(loc(member(p_ptr__0, 1), 0).v_ptr_bool), offset_of(loc(member(p_ptr__0, 1), 0).v_ptr_bool))) && (0 <= offset_of(loc(member(p_ptr__0, 1), 0).v_ptr_bool))) && (offset_of(loc(member(p_ptr__0, 1), 0).v_ptr_bool) <= len(block_of(loc(member(p_ptr__0, 1), 0).v_ptr_bool)))))))
+  decreases _
+
+// well-formedness of the contract of C/C++ function `flagged_push`
+method f_flagged_push__1__wf(p_rest__0: Ref, p_v__1: Int, res: Ref) // cerastes:struct-types p_rest__0=struct_0_flagged res=struct_0_flagged
+  requires ((p_rest__0 == null) || (((p_rest__0 == loc(block_of(p_rest__0), offset_of(p_rest__0))) && (0 <= offset_of(p_rest__0))) && (offset_of(p_rest__0) <= len(block_of(p_rest__0))))) && (((p_rest__0 != null) && (offset_of(p_rest__0) < len(block_of(p_rest__0)))) ==> ((len(member(p_rest__0, 0)) == 1) && (len(member(p_rest__0, 1)) == 1)))
+  requires ((-2147483648) <= p_v__1) && (p_v__1 <= 2147483647)
+  requires ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `flagged_dispose`
+method f_flagged_dispose__2__wf(p_c__0: Ref) // cerastes:struct-types p_c__0=struct_0_flagged
+  requires ((p_c__0 == null) || (((p_c__0 == loc(block_of(p_c__0), offset_of(p_c__0))) && (0 <= offset_of(p_c__0))) && (offset_of(p_c__0) <= len(block_of(p_c__0))))) && (((p_c__0 != null) && (offset_of(p_c__0) < len(block_of(p_c__0)))) ==> ((len(member(p_c__0, 0)) == 1) && (len(member(p_c__0, 1)) == 1)))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `malloc`
+method f_malloc__3__wf(res: Ref) // cerastes:struct-types res=struct_0_flagged
+  requires ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `abort`
+method f_abort__4__wf()
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `malloc`
+method f_malloc__5__wf(res: Ref)
+  requires (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `free`
+method f_free__6__wf(p_ptr__0: Ref)
+  requires (p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `free`
+method f_free__7__wf(p_ptr__0: Ref) // cerastes:struct-types p_ptr__0=struct_0_flagged
+  requires ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))) && (((p_ptr__0 != null) && (offset_of(p_ptr__0) < len(block_of(p_ptr__0)))) ==> ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 1)))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}

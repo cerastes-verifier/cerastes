@@ -1,0 +1,121 @@
+40	not.wellformed	internal	tests/memory/own_payload_dispose.c	20	6	internal check: well-formedness of the contract of `entries_dispose`
+41	not.wellformed	internal	tests/memory/own_payload_dispose.c	21	5	internal check: well-formedness of the contract of `entries_dispose`
+51	assert.failed	internal	tests/memory/own_payload_dispose.c	23	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+52	assert.failed	permission	tests/memory/own_payload_dispose.c	23	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+53	assert.failed	permission	tests/memory/own_payload_dispose.c	23	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+54	assert.failed	internal	tests/memory/own_payload_dispose.c	23	32	the liveness cell of a block is at slot -2
+55	assert.failed	internal	tests/memory/own_payload_dispose.c	23	32	the lengths of a block
+56	assert.failed	permission	tests/memory/own_payload_dispose.c	23	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+57	assert.failed	uninitialized	tests/memory/own_payload_dispose.c	23	32	this loop's invariant needs the list `e` owns when the loop begins, while `e->next` has no value
+58	assert.failed	internal	tests/memory/own_payload_dispose.c	23	32	the range of the value under its flag
+59	assert.failed	permission	tests/memory/own_payload_dispose.c	23	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+60	assert.failed	uninitialized	tests/memory/own_payload_dispose.c	23	32	this loop's invariant needs the list `e` owns when the loop begins, while `e->rec` has no value
+61	assert.failed	internal	tests/memory/own_payload_dispose.c	23	32	the range of the value under its flag
+62	assert.failed	permission	tests/memory/own_payload_dispose.c	23	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+63	assert.failed	uninitialized	tests/memory/own_payload_dispose.c	23	32	this loop's invariant needs the list `e` owns when the loop begins, while `e->key` has no value
+64	assert.failed	internal	tests/memory/own_payload_dispose.c	23	32	the range of the value under its flag
+66	fold.failed	internal	tests/memory/own_payload_dispose.c	23	32	internal check: Viper's own fold of the empty list that ends the list `e` owns
+68	assert.failed	permission	tests/memory/own_payload_dispose.c	23	32	this loop begins without holding the list `e->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+69	assert.failed	permission	tests/memory/own_payload_dispose.c	23	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `e->next` owns points to
+70	assert.failed	internal	tests/memory/own_payload_dispose.c	23	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+71	assert.failed	permission	tests/memory/own_payload_dispose.c	23	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+72	assert.failed	permission	tests/memory/own_payload_dispose.c	23	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+73	assert.failed	internal	tests/memory/own_payload_dispose.c	23	32	the liveness cell of a block is at slot -2
+74	assert.failed	permission	tests/memory/own_payload_dispose.c	23	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+75	assert.failed	internal	tests/memory/own_payload_dispose.c	23	32	the lengths of a block
+76	assert.failed	permission	tests/memory/own_payload_dispose.c	23	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+77	assert.failed	uninitialized	tests/memory/own_payload_dispose.c	23	32	this loop's invariant needs the list `e` owns when the loop begins, while `e->rec->id` has no value
+78	assert.failed	internal	tests/memory/own_payload_dispose.c	23	32	the range of the value under its flag
+79	assert.failed	permission	tests/memory/own_payload_dispose.c	23	32	this loop begins without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand
+80	assert.failed	uninitialized	tests/memory/own_payload_dispose.c	23	32	this loop's invariant needs the list `e` owns when the loop begins, while `e->rec->score` has no value
+81	assert.failed	internal	tests/memory/own_payload_dispose.c	23	32	the range of the value under its flag
+82	fold.failed	internal	tests/memory/own_payload_dispose.c	23	32	internal check: Viper's own fold of the list `e` owns
+84	assert.failed	permission	tests/memory/own_payload_dispose.c	23	32	this loop's invariant needs the list `e` owns, which the function does not hold when the loop begins
+85	assert.failed	permission	tests/memory/own_payload_dispose.c	23	32	this loop's invariant needs the list `e` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+87	invariant.not.established	internal	tests/memory/own_payload_dispose.c	24	3	internal check: the loop keeps `e` well-formed
+87	invariant.not.preserved	internal	tests/memory/own_payload_dispose.c	24	3	internal check: the loop keeps `e` well-formed
+88	invariant.not.established	internal	tests/memory/own_payload_dispose.c	23	32	internal check: the unit of `the list `e` owns` in this loop invariant
+88	invariant.not.preserved	internal	tests/memory/own_payload_dispose.c	23	32	internal check: the unit of `the list `e` owns` in this loop invariant
+89	termination.failed	termination	tests/memory/own_payload_dispose.c	24	3	the list `e` owns may not get shorter in this loop
+91	assert.failed	lifetime	tests/memory/own_payload_dispose.c	24	10	uses `e` after the object it points to may have ended
+96	unfold.failed	internal	tests/memory/own_payload_dispose.c	25	24	internal check: Viper's own unfold of the list `e` owns
+98	assert.failed	null-dereference	tests/memory/own_payload_dispose.c	25	27	dereferences `e`, which may be null
+99	assert.failed	permission	tests/memory/own_payload_dispose.c	25	27	reads `e->next` without owning it: the object it points to may have ended, or `e` may be one past the end of its object
+100	assert.failed	uninitialized	tests/memory/own_payload_dispose.c	25	27	`e->next` may be read here before it is given a value
+102	assert.failed	lifetime	tests/memory/own_payload_dispose.c	25	27	uses `e->next` after the object it points to may have ended
+105	unfold.failed	internal	tests/memory/own_payload_dispose.c	26	24	internal check: Viper's own unfold of the list `e` owns
+107	assert.failed	null-dereference	tests/memory/own_payload_dispose.c	26	27	dereferences `e`, which may be null
+108	assert.failed	permission	tests/memory/own_payload_dispose.c	26	27	reads `e->rec` without owning it: the object it points to may have ended, or `e` may be one past the end of its object
+109	assert.failed	uninitialized	tests/memory/own_payload_dispose.c	26	27	`e->rec` may be read here before it is given a value
+111	assert.failed	lifetime	tests/memory/own_payload_dispose.c	26	27	uses `e->rec` after the object it points to may have ended
+113	assert.failed	permission	tests/memory/own_payload_dispose.c	27	9	passes `rec`, which may point outside the structures this function holds
+114	assert.failed	internal	tests/memory/own_payload_dispose.c	27	9	frees `rec`, which may not point to an allocation
+115	assert.failed	invalid-free	tests/memory/own_payload_dispose.c	27	9	frees `rec`, which may already be freed or may not be an allocation (a local, a global or a member)
+116	assert.failed	invalid-free	tests/memory/own_payload_dispose.c	27	9	frees `rec`, which may not be the start of an allocation
+117	assert.failed	internal	tests/memory/own_payload_dispose.c	27	9	the liveness cell of a block is at slot -2
+118	assert.failed	invalid-free	tests/memory/own_payload_dispose.c	27	9	frees `rec` while a pointer to it may still be in use elsewhere
+119	assert.failed	internal	tests/memory/own_payload_dispose.c	27	9	the lengths of a block
+120	assert.failed	invalid-free	tests/memory/own_payload_dispose.c	27	9	frees `rec` without owning all of it: `rec->id` is not owned here
+121	assert.failed	internal	tests/memory/own_payload_dispose.c	27	9	the range of the value under its flag
+122	assert.failed	invalid-free	tests/memory/own_payload_dispose.c	27	9	frees `rec` without owning all of it: `rec->score` is not owned here
+123	assert.failed	internal	tests/memory/own_payload_dispose.c	27	9	the range of the value under its flag
+124	call.precondition	internal	tests/memory/own_payload_dispose.c	27	9	internal check: Silicon's own check of the precondition of `free`
+126	unfold.failed	internal	tests/memory/own_payload_dispose.c	28	5	internal check: Viper's own unfold of the list `e` owns
+128	assert.failed	permission	tests/memory/own_payload_dispose.c	28	9	passes `e`, which may point outside the structures this function holds
+129	assert.failed	internal	tests/memory/own_payload_dispose.c	28	9	frees `e`, which may not point to an allocation
+130	assert.failed	invalid-free	tests/memory/own_payload_dispose.c	28	9	frees `e`, which may already be freed or may not be an allocation (a local, a global or a member)
+131	assert.failed	invalid-free	tests/memory/own_payload_dispose.c	28	9	frees `e`, which may not be the start of an allocation
+132	assert.failed	internal	tests/memory/own_payload_dispose.c	28	9	the liveness cell of a block is at slot -2
+133	assert.failed	invalid-free	tests/memory/own_payload_dispose.c	28	9	frees `e` while a pointer to it may still be in use elsewhere
+134	assert.failed	internal	tests/memory/own_payload_dispose.c	28	9	the lengths of a block
+135	assert.failed	invalid-free	tests/memory/own_payload_dispose.c	28	9	frees `e` without owning all of it: `e->next` is not owned here
+136	assert.failed	internal	tests/memory/own_payload_dispose.c	28	9	the range of the value under its flag
+137	assert.failed	invalid-free	tests/memory/own_payload_dispose.c	28	9	frees `e` without owning all of it: `e->rec` is not owned here
+138	assert.failed	internal	tests/memory/own_payload_dispose.c	28	9	the range of the value under its flag
+139	assert.failed	invalid-free	tests/memory/own_payload_dispose.c	28	9	frees `e` without owning all of it: `e->key` is not owned here
+140	assert.failed	internal	tests/memory/own_payload_dispose.c	28	9	the range of the value under its flag
+141	call.precondition	internal	tests/memory/own_payload_dispose.c	28	9	internal check: Silicon's own check of the precondition of `free`
+142	assert.failed	lifetime	tests/memory/own_payload_dispose.c	29	9	uses `next` after the object it points to may have ended
+145	assert.failed	internal	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+146	assert.failed	permission	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+147	assert.failed	permission	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+148	assert.failed	internal	tests/memory/own_payload_dispose.c	30	3	the liveness cell of a block is at slot -2	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+149	assert.failed	internal	tests/memory/own_payload_dispose.c	30	3	the lengths of a block	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+150	assert.failed	permission	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+151	assert.failed	uninitialized	tests/memory/own_payload_dispose.c	30	3	this loop's invariant needs the list `e` owns when an iteration ends, while `e->next` has no value	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+152	assert.failed	internal	tests/memory/own_payload_dispose.c	30	3	the range of the value under its flag	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+153	assert.failed	permission	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+154	assert.failed	uninitialized	tests/memory/own_payload_dispose.c	30	3	this loop's invariant needs the list `e` owns when an iteration ends, while `e->rec` has no value	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+155	assert.failed	internal	tests/memory/own_payload_dispose.c	30	3	the range of the value under its flag	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+156	assert.failed	permission	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+157	assert.failed	uninitialized	tests/memory/own_payload_dispose.c	30	3	this loop's invariant needs the list `e` owns when an iteration ends, while `e->key` has no value	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+158	assert.failed	internal	tests/memory/own_payload_dispose.c	30	3	the range of the value under its flag	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+160	fold.failed	internal	tests/memory/own_payload_dispose.c	30	3	internal check: Viper's own fold of the empty list that ends the list `e` owns
+162	assert.failed	permission	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop ends without holding the list `e->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+163	assert.failed	permission	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `e->next` owns points to	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+164	assert.failed	internal	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+165	assert.failed	permission	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+166	assert.failed	permission	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+167	assert.failed	internal	tests/memory/own_payload_dispose.c	30	3	the liveness cell of a block is at slot -2	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+168	assert.failed	permission	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+169	assert.failed	internal	tests/memory/own_payload_dispose.c	30	3	the lengths of a block	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+170	assert.failed	permission	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+171	assert.failed	uninitialized	tests/memory/own_payload_dispose.c	30	3	this loop's invariant needs the list `e` owns when an iteration ends, while `e->rec->id` has no value	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+172	assert.failed	internal	tests/memory/own_payload_dispose.c	30	3	the range of the value under its flag	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+173	assert.failed	permission	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop ends without owning the whole allocation `e` points to: the loop's invariant needs the list `e` owns, and cerastes folds one node back on demand	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+174	assert.failed	uninitialized	tests/memory/own_payload_dispose.c	30	3	this loop's invariant needs the list `e` owns when an iteration ends, while `e->rec->score` has no value	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+175	assert.failed	internal	tests/memory/own_payload_dispose.c	30	3	the range of the value under its flag	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+176	fold.failed	internal	tests/memory/own_payload_dispose.c	30	3	internal check: Viper's own fold of the list `e` owns
+178	assert.failed	permission	tests/memory/own_payload_dispose.c	30	3	this loop's invariant needs the list `e` owns, which the function does not hold when an iteration ends	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+179	assert.failed	permission	tests/memory/own_payload_dispose.c	30	3	this loop's invariant needs the list `e` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/own_payload_dispose.c:23:this is the loop invariant
+180	assert.failed	leak	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+181	assert.failed	leak	tests/memory/own_payload_dispose.c	30	3	an iteration of this loop may end while it still holds a list of `struct entry` that the loop does not carry to the next iteration
+185	assert.failed	leak	tests/memory/own_payload_dispose.c	31	1	`entries_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+186	assert.failed	leak	tests/memory/own_payload_dispose.c	31	1	`entries_dispose` may return while it still owns a list of `struct entry`, which its `ensures` does not hand back
+192	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+193	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+199	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+200	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+205	not.wellformed	internal	tests/memory/own_payload_dispose.c	20	6	internal check: well-formedness of the contract of `entries_dispose (well-formedness)`
+213	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+221	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

@@ -1,0 +1,88 @@
+40	not.wellformed	internal	tests/memory/own_payload_push.c	20	15	internal check: well-formedness of the contract of `entry_push`
+41	not.wellformed	internal	tests/memory/own_payload_push.c	20	15	internal check: well-formedness of the contract of `entry_push`
+42	not.wellformed	internal	tests/memory/own_payload_push.c	20	15	internal check: well-formedness of the contract of `entry_push`
+43	not.wellformed	internal	tests/memory/own_payload_push.c	21	5	internal check: well-formedness of the contract of `entry_push`
+44	not.wellformed	internal	tests/memory/own_payload_push.c	20	15	internal check: well-formedness of the contract of `entry_push`
+44	postcondition.violated	internal	tests/memory/own_payload_push.c	20	15	internal check: Silicon's own check of the postcondition of `entry_push`
+45	not.wellformed	internal	tests/memory/own_payload_push.c	22	5	internal check: well-formedness of the contract of `entry_push`
+45	postcondition.violated	internal	tests/memory/own_payload_push.c	22	5	internal check: Silicon's own check of the postcondition of `entry_push`
+63	call.precondition	internal	tests/memory/own_payload_push.c	24	43	internal check: Silicon's own check of the precondition of `malloc`
+64	assert.failed	lifetime	tests/memory/own_payload_push.c	24	43	uses the pointer after the object it points to may have ended
+66	assert.failed	lifetime	tests/memory/own_payload_push.c	25	7	uses `e` after the object it points to may have ended
+68	call.precondition	internal	tests/memory/own_payload_push.c	26	10	internal check: Silicon's own check of the precondition of `abort`
+70	call.precondition	internal	tests/memory/own_payload_push.c	28	47	internal check: Silicon's own check of the precondition of `malloc`
+71	assert.failed	lifetime	tests/memory/own_payload_push.c	28	47	uses the pointer after the object it points to may have ended
+73	assert.failed	lifetime	tests/memory/own_payload_push.c	29	7	uses `rec` after the object it points to may have ended
+75	call.precondition	internal	tests/memory/own_payload_push.c	30	10	internal check: Silicon's own check of the precondition of `abort`
+77	assert.failed	null-dereference	tests/memory/own_payload_push.c	32	11	dereferences `rec`, which may be null
+79	assert.failed	permission	tests/memory/own_payload_push.c	32	11	writes `rec->id` without owning it: the object it points to may have ended, or `rec` may be one past the end of its object
+82	assert.failed	null-dereference	tests/memory/own_payload_push.c	33	14	dereferences `rec`, which may be null
+84	assert.failed	permission	tests/memory/own_payload_push.c	33	14	writes `rec->score` without owning it: the object it points to may have ended, or `rec` may be one past the end of its object
+88	unfold.failed	internal	tests/memory/own_payload_push.c	34	3	internal check: Viper's own unfold of the list `e` owns
+90	assert.failed	null-dereference	tests/memory/own_payload_push.c	34	11	dereferences `e`, which may be null
+91	assert.failed	lifetime	tests/memory/own_payload_push.c	34	13	uses `rest` after the object it points to may have ended
+93	assert.failed	permission	tests/memory/own_payload_push.c	34	11	writes `e->next` without owning it: the object it points to may have ended, or `e` may be one past the end of its object
+95	assert.failed	permission	tests/memory/own_payload_push.c	34	11	owning field `e->next` receives a pointer that is neither the start of a block the function holds nor a list it holds
+100	unfold.failed	internal	tests/memory/own_payload_push.c	35	3	internal check: Viper's own unfold of the list `e` owns
+102	assert.failed	null-dereference	tests/memory/own_payload_push.c	35	10	dereferences `e`, which may be null
+103	assert.failed	lifetime	tests/memory/own_payload_push.c	35	12	uses `rec` after the object it points to may have ended
+105	assert.failed	permission	tests/memory/own_payload_push.c	35	10	writes `e->rec` without owning it: the object it points to may have ended, or `e` may be one past the end of its object
+107	assert.failed	permission	tests/memory/own_payload_push.c	35	10	owning field `e->rec` receives a pointer that is not the start of a block the function holds
+112	unfold.failed	internal	tests/memory/own_payload_push.c	36	3	internal check: Viper's own unfold of the list `e` owns
+114	assert.failed	null-dereference	tests/memory/own_payload_push.c	36	10	dereferences `e`, which may be null
+116	assert.failed	permission	tests/memory/own_payload_push.c	36	10	writes `e->key` without owning it: the object it points to may have ended, or `e` may be one past the end of its object
+119	assert.failed	lifetime	tests/memory/own_payload_push.c	37	10	uses `e` after the object it points to may have ended
+121	assert.failed	permission	tests/memory/own_payload_push.c	37	3	returns `e`, which may point outside the structures this function holds
+123	assert.failed	internal	tests/memory/own_payload_push.c	37	3	returns without owning the whole allocation `r` points to, which its contract promises
+124	assert.failed	permission	tests/memory/own_payload_push.c	37	3	returns without owning the whole allocation `r` points to, which its contract promises
+125	assert.failed	permission	tests/memory/own_payload_push.c	37	3	returns without owning the whole allocation `r` points to, which its contract promises
+126	assert.failed	internal	tests/memory/own_payload_push.c	37	3	the liveness cell of a block is at slot -2
+127	assert.failed	internal	tests/memory/own_payload_push.c	37	3	the lengths of a block
+128	assert.failed	permission	tests/memory/own_payload_push.c	37	3	returns without owning the whole allocation `r` points to, which its contract promises
+129	assert.failed	uninitialized	tests/memory/own_payload_push.c	37	3	returns `r->next` without a value, but its contract promises the whole allocation with its contents
+130	assert.failed	internal	tests/memory/own_payload_push.c	37	3	the range of the value under its flag
+131	assert.failed	permission	tests/memory/own_payload_push.c	37	3	returns without owning the whole allocation `r` points to, which its contract promises
+132	assert.failed	uninitialized	tests/memory/own_payload_push.c	37	3	returns `r->rec` without a value, but its contract promises the whole allocation with its contents
+133	assert.failed	internal	tests/memory/own_payload_push.c	37	3	the range of the value under its flag
+134	assert.failed	permission	tests/memory/own_payload_push.c	37	3	returns without owning the whole allocation `r` points to, which its contract promises
+135	assert.failed	uninitialized	tests/memory/own_payload_push.c	37	3	returns `r->key` without a value, but its contract promises the whole allocation with its contents
+136	assert.failed	internal	tests/memory/own_payload_push.c	37	3	the range of the value under its flag
+138	fold.failed	internal	tests/memory/own_payload_push.c	37	3	internal check: Viper's own fold of the empty list that ends the list `r` owns
+140	assert.failed	permission	tests/memory/own_payload_push.c	37	3	`entry_push` returns without holding the list `r->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+141	assert.failed	permission	tests/memory/own_payload_push.c	37	3	`entry_push` returns, but this function does not hold the whole liveness cell of the allocation the list `r->next` owns points to
+142	assert.failed	internal	tests/memory/own_payload_push.c	37	3	returns without owning the whole allocation `r->rec` points to, which its contract promises
+143	assert.failed	permission	tests/memory/own_payload_push.c	37	3	returns without owning the whole allocation `r->rec` points to, which its contract promises
+144	assert.failed	permission	tests/memory/own_payload_push.c	37	3	returns without owning the whole allocation `r->rec` points to, which its contract promises
+145	assert.failed	internal	tests/memory/own_payload_push.c	37	3	the liveness cell of a block is at slot -2
+146	assert.failed	permission	tests/memory/own_payload_push.c	37	3	returns without owning the whole allocation `r->rec` points to, which its contract promises
+147	assert.failed	internal	tests/memory/own_payload_push.c	37	3	the lengths of a block
+148	assert.failed	permission	tests/memory/own_payload_push.c	37	3	returns without owning the whole allocation `r->rec` points to, which its contract promises
+149	assert.failed	uninitialized	tests/memory/own_payload_push.c	37	3	returns `r->rec->id` without a value, but its contract promises the whole allocation with its contents
+150	assert.failed	internal	tests/memory/own_payload_push.c	37	3	the range of the value under its flag
+151	assert.failed	permission	tests/memory/own_payload_push.c	37	3	returns without owning the whole allocation `r->rec` points to, which its contract promises
+152	assert.failed	uninitialized	tests/memory/own_payload_push.c	37	3	returns `r->rec->score` without a value, but its contract promises the whole allocation with its contents
+153	assert.failed	internal	tests/memory/own_payload_push.c	37	3	the range of the value under its flag
+154	fold.failed	internal	tests/memory/own_payload_push.c	37	3	internal check: Viper's own fold of the list `r` owns
+156	assert.failed	permission	tests/memory/own_payload_push.c	37	3	promises the list `r` owns on return, but this function does not hold it	tests/memory/own_payload_push.c:22:this is the postcondition
+157	assert.failed	permission	tests/memory/own_payload_push.c	37	3	promises the list `r` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_payload_push.c:22:this is the postcondition
+158	assert.failed	internal	tests/memory/own_payload_push.c	37	3	internal check: the pointer a function returns is well-formed
+159	assert.failed	postcondition	tests/memory/own_payload_push.c	37	3	the postcondition of `entry_push` may not hold	tests/memory/own_payload_push.c:22:this is the postcondition
+161	assert.failed	missing-return	tests/memory/own_payload_push.c	38	1	control may reach the end of `entry_push` without returning a value
+163	assert.failed	leak	tests/memory/own_payload_push.c	38	1	`entry_push` may return while it still owns an allocation that its `ensures` does not hand back
+164	assert.failed	leak	tests/memory/own_payload_push.c	38	1	`entry_push` may return while it still owns a list of `struct entry`, which its `ensures` does not hand back
+170	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+170	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+171	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+171	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+177	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+177	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+183	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+183	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+184	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+184	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+189	not.wellformed	internal	tests/memory/own_payload_push.c	20	15	internal check: well-formedness of the contract of `entry_push (well-formedness)`
+190	not.wellformed	internal	tests/memory/own_payload_push.c	20	15	internal check: well-formedness of the contract of `entry_push (well-formedness)`
+191	not.wellformed	internal	tests/memory/own_payload_push.c	20	15	internal check: well-formedness of the contract of `entry_push (well-formedness)`
+192	not.wellformed	internal	tests/memory/own_payload_push.c	20	15	internal check: well-formedness of the contract of `entry_push (well-formedness)`
+200	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+215	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`

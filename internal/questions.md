@@ -2024,3 +2024,10 @@ questions as asked are its handoff §8). Every option of every question was fail
   is not a statement of its own", M8; the workaround a local). *Options:* build both (recommended: the same
   rewriting, about 20 minutes more, audited in Audit C; `set_add` on the Memory page meets it); the argument only, the
   store pinned (M8). **The owner: "Build both".** Record 0073 item 11 amended before the code.
+- **Q-s3-2. Payload structures with an array member or a structure member held by value** (record 0073 item 1; asked in
+  the question dialog at about 17:34 UTC, 12:34 PM ET, with a push notification first; it blocked Commit 5). Fail
+  closed either way. The encoder admitted both shapes (Silicon verifies them) by item 1's "a structure ... that a block
+  site can cover today"; the Viper lint refused both, a self-test case had the array shape (check.sh would go red); no
+  consumer of the row has either. *Options:* refuse both at the member, M8 (recommended: about 40 minutes; a record
+  with a fixed buffer such as `char name[16]` cannot be a payload until M8); build both in the lint (about 1.5 hours).
+  **The owner: "Refuse both, M8".** Record 0073 item 1 amended before the code.

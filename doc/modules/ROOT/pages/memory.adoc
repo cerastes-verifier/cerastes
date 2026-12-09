@@ -2611,6 +2611,18 @@ their measure. A list of one structure may also be owned by a node of another
 (`+struct shelf { CERASTES_OWNING struct shelf *next; CERASTES_OWNING struct entry
 *entries; };+` over a list of entries).
 
+A node may also own one object that is not a node, its _payload_: an owning member that
+points to one integer (`bool`, an enumeration and `char` included) or to a structure whose
+members are integers, enumerations, `bool` and pointers that own nothing (`+struct entry { CERASTES_OWNING struct entry *next; CERASTES_OWNING
+struct record *rec; int key; };+`, with `+struct record { int id; int score; };+`). The
+payload comes with its node: whoever holds the node, in the list its owner holds, holds the
+record too, the whole allocation, at offset 0. Closing a node back needs its payload whole
+with a value in each of its cells, or a null payload, and two payloads of one node may not
+point to the same object. Freeing the node without its payload is a
+xref:error-messages.adoc#_leak[`leak`], as dropping a list is. A node with a payload is
+handed over closed, as a list: `cerastes_owns_block` of the node itself is not supported
+yet (M4.8, below).
+
 A function may hand back a list or a tree, `+CERASTES_ENSURES(r, r == NULL ||
 cerastes_owns_block(r))+`, with a comparison such as `r != NULL` beside it, and a
 function that calls itself over the list or tree its `requires` holds takes it as its
@@ -2625,12 +2637,17 @@ member of a structure that holds a list or a tree under its `cerastes_owns_block
 
 *Not supported yet*, each rejected with a message that names when it is planned:
 
-* a node with an owning member that points to anything but a node (an owned payload):
-  planned, M4.5f5;
 * a structure that holds a list beside another owning member (`+struct s2 {
   CERASTES_OWNING struct node *list; CERASTES_OWNING int *x; }+`) under any
   `cerastes_owns_block` that covers it, and a clause written over that other member
-  beside such a block: planned, M4.8;
+  beside such a block, and so a node with a payload under `cerastes_owns_block` of the
+  node itself (write the list or tree it starts, `n == NULL || cerastes_owns_block(n)`,
+  instead): planned, M4.8;
+* a payload that is not one integer or one such structure: a counted block of characters
+  (a string: M4.6), a structure with an owning or marked member, an array member or a
+  structure member held by value (a record with `char name[16]`), a pointer to a pointer,
+  and a marked payload (M8); and `cerastes_owns` or `cerastes_reads` of a node's payload
+  member (`cerastes_owns(e->rec)`: M8);
 * (each item of this one names a tree too, where it names a list) a local, global,
   `static` local, compound literal, parameter or result of a structure
   type that holds a list, and a copy of one; `cerastes::owning` on a variable, a
@@ -3037,10 +3054,9 @@ These are rejected with a diagnostic, never approximated
 * `owns`, `reads` and `live` in a `do … while (0)` invariant or a measure, and of
   a global itself in an invariant (`cerastes_owns(g)`: the loop holds it
   already);
-* a structure that owns itself in another way than through nodes: a node with an
-  owning member that points to anything but a node (an owned payload; planned, M4.5f5; a
-  list over a predicate of your own works too, <<predicates>>), and a cycle of ownership
-  through a member that is not a pointer; the uses of a list owned
+* a structure that owns itself in another way than through nodes and their payloads: a
+  cycle of ownership through a member that is not a pointer (a list over a predicate of
+  your own works too, <<predicates>>); the uses of a list owned
   through its members that <<owning-lists>> lists as not supported yet; an owning
   member that is not a pointer to an object, and a function without a
   body in the file that hands over a new structure whose owning members hold

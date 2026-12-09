@@ -779,14 +779,7 @@ void define_part_c_cases()
            const Type arr {k.prog.array_of(k.st(U), 2U)};
            k.prog.add_member(X, "arr", arr, k.at());
        });
-    rc("partc_payload_of_a_node_refused", "payload of a node",
-       [=](Kit& k)
-       {
-           StructType* P {nodedef_fwd(k, "payload")};
-           StructType* N {nodedef_fwd(k, "node")};
-           nodedef_add_link(k, N, "next", N);
-           nodedef_add_link(k, N, "data", P);
-       });
+    // `partc_payload_of_a_node_refused` (a payload of a node: Part P) is retired: replaced by partp_payload_of_a_node_lowers and partp_payload_of_a_node_with_a_marked_member_refused (selftest_cases60.inc)
     rc("partc_measure_mixed_with_an_integer_refused", "whose measure is not an instance of a node predicate",
        [=](Kit& k)
        {

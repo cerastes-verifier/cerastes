@@ -1,0 +1,42 @@
+// expect: error leak @ L41
+// mode: c23, c++20
+// twin: tests/memory/own_payload_int.c
+// Pins: 0073 item 12 (the payload's token at a back edge): the dispose loop frees the node but not the an `int`: the object's token is held at the end of an iteration and no instance covers it: one `leak` at the body's closing brace
+// Pre-registered from record 0073 item 12, one error at the body's closing brace . RESHAPED after the first run (a reshape, not a re-expectation: the cause and the categories are unchanged): the C++ front end warned `#550-D variable was set but never used` on the local the twin kept only for a `(void)` cast; the unused load and its cast are dropped (as own_nodes_shelf_entries_leak.c does), so every expected line is recomputed from the markers, before any run
+#include <cerastes.h>
+#include <stdlib.h>
+
+struct cell {
+  CERASTES_OWNING struct cell *next;
+  CERASTES_OWNING int *val;
+};
+
+struct cell *cell_push(struct cell *rest, int v)
+    CERASTES_REQUIRES(rest == NULL || cerastes_owns_block(rest))
+    CERASTES_ENSURES(r, (r == NULL || cerastes_owns_block(r)) && r != NULL)
+{
+  struct cell *c = (struct cell *)malloc(sizeof(struct cell));
+  if (c == NULL) {
+    abort();
+  }
+  int *n = (int *)malloc(sizeof(int));
+  if (n == NULL) {
+    abort();
+  }
+  *n = v;
+  (void)v;
+  c->next = rest;
+  c->val = n;
+  return c;
+}
+
+void cell_dispose(struct cell *c)
+    CERASTES_REQUIRES(c == NULL || cerastes_owns_block(c))
+{
+  CERASTES_INVARIANT(c == NULL || cerastes_owns_block(c))
+  while (c != NULL) {
+    struct cell *next = c->next;
+    free(c);
+    c = next;
+  }  // <- here
+}

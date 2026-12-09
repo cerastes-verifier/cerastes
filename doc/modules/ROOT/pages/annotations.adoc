@@ -537,10 +537,12 @@ declaration or after its name, on each declarator that owns. These are
 * a structure that owns itself through its owning members, directly or through
   other structures, unless it is a node: a structure on a cycle of owning pointer
   members (a list node, a tree node, structures that own each other) whose owning
-  members all point to nodes, and whose every other member is an integer, an
-  enumeration, a `bool` or a pointer to a structure (reported at the owning members;
-  an owned payload is planned, M4.5f5; a cycle through a member that is not a pointer
-  is not supported; nodes are described in
+  members point to nodes or to a payload (one integer, or a structure whose members are
+  integers, enumerations, `bool` and pointers that own nothing), and whose every other
+  member is an integer, an enumeration, a `bool` or a
+  pointer to a structure (reported at the owning members; a cycle through a member that
+  is not a pointer, and any other payload, are not supported; nodes and payloads are
+  described in
   xref:memory.adoc#owning-lists[A structure that owns more of its own kind]);
 * a non-null initializer of an owning member of a global or `static` local
   structure.

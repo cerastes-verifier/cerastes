@@ -1,0 +1,27 @@
+// expect: error leak @ L27
+// mode: c23, c++20
+// twin: tests/memory/own_payload_pop.c
+// Pins: 0073 item 12 (an open node's payload is a top-level token): `entry_pop` frees the entry but not its record: the record's token is held at the function's end: one `leak` at the closing brace (S59 (p) twin s59_p_pop_leaks_record_fail.vpr: the token leak row alone)
+// Pre-registered from record 0073 item 12 and S59 (p), one error at the closing brace . RESHAPED after the first run (a reshape, not a re-expectation: the cause and the categories are unchanged): the C++ front end warned `#550-D variable was set but never used` on the local the twin kept only for a `(void)` cast; the unused load and its cast are dropped (as own_nodes_shelf_entries_leak.c does), so every expected line is recomputed from the markers, before any run
+#include <cerastes.h>
+#include <stdlib.h>
+
+struct record {
+  int id;
+  int score;
+};
+
+struct entry {
+  CERASTES_OWNING struct entry *next;
+  CERASTES_OWNING struct record *rec;
+  int key;
+};
+
+struct entry *entry_pop(struct entry *e)
+    CERASTES_REQUIRES((e == NULL || cerastes_owns_block(e)) && e != NULL)
+    CERASTES_ENSURES(r, r == NULL || cerastes_owns_block(r))
+{
+  struct entry *next = e->next;
+  free(e);
+  return next;
+}  // <- here

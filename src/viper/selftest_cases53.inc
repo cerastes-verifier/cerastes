@@ -45,16 +45,8 @@ Function* loaded_leaf_contract(Kit& k, Function* P, StructType* T, const std::st
 void define_list_plumbing_cases()
 {
     // ---- check_program: the rules of a list predicate and its instances (record 0071, step A3) ----
-    rc("listpl_predicate_not_over_a_list_node", "is not over a list node",
-       [=](Kit& k)
-       {
-           // record 0073 step A2: a second owning member of its own type (a tree) is accepted now; an owning member that points to another structure (a payload: Part P) still makes it no node
-           StructType* S {list_node(k)};
-           StructType* other {k.strukt("other", {{"v", k.i32}})};
-           k.prog.add_member(S, "prev", k.ptr(k.st(other)), k.at());
-           S->members[2U].owning = true;
-           list_pred(k, S);
-       });
+    // `listpl_predicate_not_over_a_list_node` (an owning member to another structure beside the self link: a payload, Part P) is retired: replaced by partp_node_with_a_plain_payload_is_a_list_node and
+    // partp_payload_structure_with_an_owning_member_is_no_node (selftest_cases60.inc)
     rc("listpl_added_after_a_routine", "a list predicate is added after a routine that is not one",
        [=](Kit& k)
        {

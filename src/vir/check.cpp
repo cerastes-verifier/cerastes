@@ -549,27 +549,39 @@ private:
                 }
                 else if (m.type.pointee->is_struct() && m.type.pointee->struct_type != nullptr)
                 {
-                    // record 0073 item 1 (Part C): a node is a structure on a cycle of the owning graph; an owning member of a node is a link when its pointee is a node, else a payload.  Refused: a node whose shape is not a node's
-                    // (`list_node`), a payload of a node (Part P), and a cycle that needs a by-value edge (M8; the owning edges alone make a node cycle)
+                    // record 0073 item 1 (Parts C and P): a node is a structure on a cycle of the owning graph; an owning member of a node is a link when its pointee is a node, else a payload (an integer type, or a structure that is
+                    // no node and has no owning or marked member at any by-value depth).  Refused: a node whose shape is not a node's (`list_node`), a payload structure with an owning or marked member (M8), and a cycle that needs
+                    // a by-value edge (M8; the owning edges alone make a node cycle)
                     const bool link {is_node_link(st, m)};
                     std::set<const StructType*> seen;
                     if (link && !list_node(st))
                     {
                         err(m.loc,
                             "the owning member '" + m.name + "' of " + name +
-                                " makes the struct own itself (decision 0055 item 2; a node's members are links, scalars and non-owning links to structures, record 0073 item 1: a payload is Part P)");
+                                " makes the struct own itself (decision 0055 item 2; a node's members are links, payloads, scalars and non-owning links to structures, record 0073 item 1)");
                     }
                     else if (!link && is_node(st))
                     {
-                        err(m.loc,
-                            "the owning member '" + m.name + "' of " + name +
-                                " makes the struct own itself (decision 0055 item 2; it is a payload of a node, which is Part P: record 0073 item 1)");
+                        if (const std::string why {payload_refusal(st, m)}; !why.empty())
+                        {
+                            err(m.loc, "the owning member '" + m.name + "' of " + name +
+                                           " makes the struct own itself (decision 0055 item 2; " + why + ")");
+                        }
                     }
                     else if (!link && owning_reaches(*m.type.pointee->struct_type, &st, seen))
                     {
                         err(m.loc,
                             "the owning member '" + m.name + "' of " + name +
                                 " makes the struct own itself through a by-value member (decision 0055 item 2, record 0073 item 1: a cycle through a by-value member is M8)");
+                    }
+                }
+                else if (is_node(st))
+                {
+                    // record 0073 item 1 (Part P): a payload that is no structure is one integer type (`bool`, an enumeration and `char` included); a pointer, an array, a `void` or a floating type is M8
+                    if (const std::string why {payload_refusal(st, m)}; !why.empty())
+                    {
+                        err(m.loc, "the owning member '" + m.name + "' of " + name +
+                                       " is not accepted (decision 0055 item 2; " + why + ")");
                     }
                 }
             }
@@ -1284,7 +1296,7 @@ private:
     // ---- read predicates and their instances (record 0069 items 1, 2, 4 and 6; M4.5f1 Part A) ----
 
     // The pointee of a predicate's parameter: a bool, an integer, an enumeration, or a structure of the program whose every member is one of those (item 1)
-    bool predicate_pointee_ok(const Type& pointee) const
+    bool predicate_pointee_ok(const Type& pointee, bool node_predicate = false) const
     {
         if (scalar_type(pointee))
         {
@@ -1300,7 +1312,10 @@ private:
             const bool link {m.type.is_ptr() && m.type.pointee != nullptr && m.type.pointee->is_struct() &&
                              m.type.pointee->struct_type != nullptr &&
                              structs_.count(m.type.pointee->struct_type) != 0U};
-            if (!scalar_type(m.type) && !link)
+            // record 0073 item 1 (Part P): a node predicate's node may also hold a payload, an owning pointer to an integer type (a payload structure is a link here)
+            const bool payload {node_predicate && m.owning && is_node_payload(*pointee.struct_type, m) &&
+                                payload_refusal(*pointee.struct_type, m).empty()};
+            if (!scalar_type(m.type) && !link && !payload)
             {
                 return false;
             }
@@ -1308,9 +1323,56 @@ private:
         return !pointee.struct_type->members.empty();
     }
 
-    // Record 0071 item 1, record 0073 item 1 (Part C): a node is a structure on a cycle of the owning graph (`is_node`); it has the shape a node predicate is written for when every owning member is a LINK (`is_node_link`:
-    // its pointee is a node: its own type, another node of its cycle, a node of another cycle) and every other member is one a read predicate's pointee may hold (a scalar or a non-owning link to a structure of
-    // the program).  An owning member that is no link (a payload: Part P), a pointer to anything else, an array and a structure by value make it none
+    // Record 0073 item 1 (Part P): why the owning member `m` of the node `st`, which is no link, is no payload a node predicate is written for; empty when it is one.  A payload is an owning pointer to one integer type
+    // (`bool`, an enumeration and `char` included: VIR has one Int kind) or to a structure that is no node and has no `owning` or `ref_to_uninit` member at any by-value depth and no array member and
+    // no structure member held by value (the owner's amendment of item 1: M8); every other pointee is M8
+    std::string payload_refusal(const StructType& st, const StructMember& m) const
+    {
+        if (!m.owning || is_node_link(st, m))
+        {
+            return {};
+        }
+        if (!m.type.is_ptr() || m.type.pointee == nullptr)
+        {
+            return "an owning member of a node that is no pointer";
+        }
+        const Type& pt {*m.type.pointee};
+        if (pt.is_struct())
+        {
+            if (pt.struct_type == nullptr)
+            {
+                return "a payload whose structure is not a verified one";
+            }
+            if (is_node(*pt.struct_type))
+            {
+                return "a payload that is a node: not a link (a defect of the definitions)";
+            }
+            if (struct_has_marked(*pt.struct_type))
+            {
+                return "a payload whose structure has an owning or marked member is M8, record 0073 item 1";
+            }
+            for (const StructMember& pm : pt.struct_type->members)
+            {
+                // record 0073 item 1 as amended in session 3 (the owner: "Refuse both, M8"): a payload structure's members are integers, enumerations, `bool` and non-owning pointers: an array member and a
+                // structure held by value are refused
+                if (pm.type.is_array() || pm.type.is_struct())
+                {
+                    return std::string("a payload whose structure has ") +
+                           (pm.type.is_array() ? "an array member" : "a structure member held by value") + " '" +
+                           pm.name + "' is M8, record 0073 item 1";
+                }
+            }
+            return {};
+        }
+        if (pt.is_bool() || pt.is_int())
+        {
+            return {};
+        }
+        return "a payload is one integer type or one structure that is no node, record 0073 item 1: any other pointee is M8";
+    }
+    // Record 0071 item 1, record 0073 item 1 (Parts C and P): a node is a structure on a cycle of the owning graph (`is_node`); it has the shape a node predicate is written for when every owning member is a LINK (`is_node_link`:
+    // its pointee is a node: its own type, another node of its cycle, a node of another cycle) or a PAYLOAD (`payload_refusal` is empty) and every other member is one a read predicate's pointee may hold (a scalar or a
+    // non-owning link to a structure of the program).  An owning member that is neither, a pointer to anything else, an array and a structure by value make it none
     bool list_node(const StructType& st) const
     {
         int owning {0};
@@ -1319,7 +1381,7 @@ private:
             if (m.owning)
             {
                 ++owning;
-                if (!is_node_link(st, m))
+                if (!is_node_link(st, m) && !payload_refusal(st, m).empty())
                 {
                     return false;
                 }
@@ -1336,8 +1398,28 @@ private:
         return owning >= 1;
     }
 
+    // Record 0073 item 2 (Part P): `f`'s payloads are `node_payloads(node)`: the same count, each `member` indexing the node's members, in ascending order, with the member's name and pointee
+    static bool payloads_listed(const Function& f, const StructType& node)
+    {
+        const std::vector<const StructMember*> want {node_payloads(node)};
+        if (f.pbody.payloads.size() != want.size())
+        {
+            return false;
+        }
+        for (size_t k {0U}; k < want.size(); ++k)
+        {
+            const PredicateBody::Payload& p {f.pbody.payloads[k]};
+            if (p.member < 0 || static_cast<size_t>(p.member) >= node.members.size() ||
+                &node.members[static_cast<size_t>(p.member)] != want[k] || p.member_name != want[k]->name ||
+                want[k]->type.pointee == nullptr || !(p.pointee == *want[k]->type.pointee))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
     // Record 0071 item 2, record 0073 item 2: the NODE predicate (a list's or a tree's): its data are the reader's (one parameter `p` of type `S *` over a node `S`, the block atom as its one `requires`, nullable, one nested instance of itself
-    // over each owning member, in member order, no value clause, no payload); a `list_predicate` on a function that is no predicate is a defect of the builder; and it is added before every routine (trap 11: function ids are deque
+    // over each link, in member order, and one payload per owning member that is no link, no value clause); a `list_predicate` on a function that is no predicate is a defect of the builder; and it is added before every routine (trap 11: function ids are deque
     // positions, so one added later would shift the Viper names of the routines before it)
     void list_predicate_rules(const Function& f)
     {
@@ -1358,11 +1440,12 @@ private:
                 who +
                     " is not over a list node or a tree node, or any other node (record 0073 item 1: a structure on a cycle of owning members, every owning member a link, every other member a scalar or a non-owning link)");
         }
-        else if (!f.pbody.payloads.empty())
+        else if (!payloads_listed(f, *node))
         {
-            // record 0073 items 2 and 8: the rows and the texts of a payload are Part P's; never a fall-through to the links alone
-            err(f.loc, who + " has " + std::to_string(f.pbody.payloads.size()) +
-                           " payloads (record 0073 items 2 and 8: a payload is built in Part P)");
+            // record 0073 item 2 (Part P): the payloads of a node predicate are exactly its node's owning members that are no link, in member order (a reader that drops one would leave an unowned block)
+            err(f.loc,
+                who +
+                    " does not list the payloads of its node exactly (record 0073 item 2: one payload per owning member of the node that is no link, in member order)");
         }
         else
         {
@@ -1431,7 +1514,7 @@ private:
             return;
         }
         const Param& p {f.params[0U]};
-        if (!p.type.is_ptr() || p.type.pointee == nullptr || !predicate_pointee_ok(*p.type.pointee))
+        if (!p.type.is_ptr() || p.type.pointee == nullptr || !predicate_pointee_ok(*p.type.pointee, f.list_predicate))
         {
             err(f.params[0U].loc,
                 who +
@@ -1494,7 +1577,7 @@ private:
         {
             err(f.loc,
                 who +
-                    " has a payload (record 0073 item 2 and question 565: only the predicates cerastes writes have one, in Part P; a user's predicate is M8)");
+                    " has a payload (record 0073 item 2 and question 565: only the predicates cerastes writes have one; a user's predicate is M8)");
         }
         for (const PredicateBody::Link& link_data : b.links)
         {
@@ -2270,6 +2353,14 @@ private:
             for (size_t m {0U}; m < st.members.size(); ++m)
             {
                 const StructMember& mem {st.members[m]};
+                if (is_node_payload(st, mem))
+                {
+                    // record 0073 item 4 (Part P, M4.8; the reader refuses it first): a node with a payload is handed over folded, never under `cerastes_owns_block(p)` of the node itself
+                    err(b.atom->loc,
+                        "a block site in the contract of '" + f.c_name + "' covers the payload '" + mem.name +
+                            "' of a node (record 0073 item 4: M4.8; hand the node over folded, as an instance)");
+                    continue;
+                }
                 if (!mem.owning || !mem.type.is_ptr() || mem.type.pointee == nullptr ||
                     !mem.type.pointee->is_struct() || mem.type.pointee->struct_type == nullptr ||
                     !is_node(*mem.type.pointee->struct_type))
@@ -6031,6 +6122,20 @@ private:
                 if (e.a != nullptr && !in_invariant_)
                 {
                     mark_contract_place(e.a); // `owns(g)` / `reads(g)` / `owns(p->x)` of a contract
+                }
+                // record 0073 "Not built" (Part P, M8; the reader refuses it first): a permission atom over the PAYLOAD member of a node (`owns(e->rec)`): a node with a payload is handed over folded, as an instance
+                if (e.a != nullptr && e.a->kind == Expr::Kind::MemberAddr && e.a->a != nullptr &&
+                    e.a->a->type.is_ptr() && e.a->a->type.pointee != nullptr && e.a->a->type.pointee->is_struct() &&
+                    e.a->a->type.pointee->struct_type != nullptr && e.a->index >= 0 &&
+                    static_cast<size_t>(e.a->index) < e.a->a->type.pointee->struct_type->members.size() &&
+                    is_node_payload(*e.a->a->type.pointee->struct_type,
+                                    e.a->a->type.pointee->struct_type->members[static_cast<size_t>(e.a->index)]))
+                {
+                    err(e.loc,
+                        "a permission atom over the payload '" +
+                            e.a->a->type.pointee->struct_type->members[static_cast<size_t>(e.a->index)].name +
+                            "' of a node (record 0073 \"Not built\": M8; hand the node over folded, as an instance)");
+                    break;
                 }
                 // decision 0063 item 7 (part C): `owns(p->a)` / `reads(p->a)` of a whole array member: the atom's place is the address of the member, a pointer to an array type
                 const bool member_array_atom {member_array_base(e.a)};

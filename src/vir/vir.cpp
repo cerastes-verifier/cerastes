@@ -2592,6 +2592,25 @@ std::vector<const StructMember*> node_links(const StructType& st)
     return out;
 }
 
+bool is_node_payload(const StructType& st, const StructMember& m)
+{
+    // an owning member of a node that is no link: a pointer to an integer type or to a structure that is no node (record 0073 item 1).  `owning_edge` is null for an integer pointee, so it is no edge
+    return m.owning && is_node(st) && !is_node_link(st, m);
+}
+
+std::vector<const StructMember*> node_payloads(const StructType& st)
+{
+    std::vector<const StructMember*> out;
+    for (const StructMember& m : st.members)
+    {
+        if (is_node_payload(st, m))
+        {
+            out.push_back(&m);
+        }
+    }
+    return out;
+}
+
 std::vector<LoopInstance> loop_instances(const Stmt& loop)
 {
     std::vector<LoopInstance> out;
