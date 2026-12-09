@@ -1,0 +1,100 @@
+38	not.wellformed	internal	p.c	11	6	internal check: well-formedness of the contract of `nodes_dispose`
+39	not.wellformed	internal	p.c	12	5	internal check: well-formedness of the contract of `nodes_dispose`
+47	assert.failed	internal	p.c	14	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+48	assert.failed	permission	p.c	14	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+49	assert.failed	permission	p.c	14	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+50	assert.failed	internal	p.c	14	32	the liveness cell of a block is at slot -2
+51	assert.failed	internal	p.c	14	32	the lengths of a block
+52	assert.failed	permission	p.c	14	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+53	assert.failed	uninitialized	p.c	14	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next` has no value
+54	assert.failed	internal	p.c	14	32	the range of the value under its flag
+55	assert.failed	permission	p.c	14	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+56	assert.failed	uninitialized	p.c	14	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->value` has no value
+57	assert.failed	internal	p.c	14	32	the range of the value under its flag
+59	fold.failed	internal	p.c	14	32	internal check: Viper's own fold of the empty list that ends the list `n` owns
+61	assert.failed	permission	p.c	14	32	this loop begins without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+62	assert.failed	permission	p.c	14	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+63	fold.failed	internal	p.c	14	32	internal check: Viper's own fold of the list `n` owns
+65	assert.failed	permission	p.c	14	32	this loop's invariant needs the list `n` owns, which the function does not hold when the loop begins
+66	assert.failed	permission	p.c	14	32	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+68	invariant.not.established	internal	p.c	15	3	internal check: the loop keeps `n` well-formed
+68	invariant.not.preserved	internal	p.c	15	3	internal check: the loop keeps `n` well-formed
+69	invariant.not.established	internal	p.c	14	32	internal check: the unit of `the list `n` owns` in this loop invariant
+69	invariant.not.preserved	internal	p.c	14	32	internal check: the unit of `the list `n` owns` in this loop invariant
+70	termination.failed	termination	p.c	15	3	the list `n` owns may not get shorter in this loop
+72	assert.failed	lifetime	p.c	15	10	uses `n` after the object it points to may have ended
+77	unfold.failed	internal	p.c	16	23	internal check: Viper's own unfold of the list `n` owns
+79	assert.failed	null-dereference	p.c	16	26	dereferences `n`, which may be null
+80	assert.failed	permission	p.c	16	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+81	assert.failed	uninitialized	p.c	16	26	`n->next` may be read here before it is given a value
+83	assert.failed	lifetime	p.c	16	26	uses `n->next` after the object it points to may have ended
+86	unfold.failed	internal	p.c	17	5	internal check: Viper's own unfold of the list `n` owns
+88	assert.failed	permission	p.c	17	9	passes `n`, which may point outside the structures this function holds
+89	assert.failed	internal	p.c	17	9	frees `n`, which may not point to an allocation
+90	assert.failed	invalid-free	p.c	17	9	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+91	assert.failed	invalid-free	p.c	17	9	frees `n`, which may not be the start of an allocation
+92	assert.failed	internal	p.c	17	9	the liveness cell of a block is at slot -2
+93	assert.failed	invalid-free	p.c	17	9	frees `n` while a pointer to it may still be in use elsewhere
+94	assert.failed	internal	p.c	17	9	the lengths of a block
+95	assert.failed	invalid-free	p.c	17	9	frees `n` without owning all of it: `n->next` is not owned here
+96	assert.failed	internal	p.c	17	9	the range of the value under its flag
+97	assert.failed	invalid-free	p.c	17	9	frees `n` without owning all of it: `n->value` is not owned here
+98	assert.failed	internal	p.c	17	9	the range of the value under its flag
+99	call.precondition	internal	p.c	17	9	internal check: Silicon's own check of the precondition of `free`
+100	assert.failed	lifetime	p.c	18	9	uses `next` after the object it points to may have ended
+103	assert.failed	internal	p.c	19	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	p.c:14:this is the loop invariant
+104	assert.failed	permission	p.c	19	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	p.c:14:this is the loop invariant
+105	assert.failed	permission	p.c	19	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	p.c:14:this is the loop invariant
+106	assert.failed	internal	p.c	19	3	the liveness cell of a block is at slot -2	p.c:14:this is the loop invariant
+107	assert.failed	internal	p.c	19	3	the lengths of a block	p.c:14:this is the loop invariant
+108	assert.failed	permission	p.c	19	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	p.c:14:this is the loop invariant
+109	assert.failed	uninitialized	p.c	19	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next` has no value	p.c:14:this is the loop invariant
+110	assert.failed	internal	p.c	19	3	the range of the value under its flag	p.c:14:this is the loop invariant
+111	assert.failed	permission	p.c	19	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	p.c:14:this is the loop invariant
+112	assert.failed	uninitialized	p.c	19	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->value` has no value	p.c:14:this is the loop invariant
+113	assert.failed	internal	p.c	19	3	the range of the value under its flag	p.c:14:this is the loop invariant
+115	fold.failed	internal	p.c	19	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+117	assert.failed	permission	p.c	19	3	an iteration of this loop ends without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond	p.c:14:this is the loop invariant
+118	assert.failed	permission	p.c	19	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to	p.c:14:this is the loop invariant
+119	fold.failed	internal	p.c	19	3	internal check: Viper's own fold of the list `n` owns
+121	assert.failed	permission	p.c	19	3	this loop's invariant needs the list `n` owns, which the function does not hold when an iteration ends	p.c:14:this is the loop invariant
+122	assert.failed	permission	p.c	19	3	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	p.c:14:this is the loop invariant
+123	assert.failed	leak	p.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+124	assert.failed	leak	p.c	19	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+128	assert.failed	leak	p.c	20	1	`nodes_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+129	assert.failed	leak	p.c	20	1	`nodes_dispose` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+139	invariant.not.established	internal	p.c	27	3	internal check: automatic range invariant of `i`
+139	invariant.not.preserved	internal	p.c	27	3	internal check: automatic range invariant of `i`
+140	invariant.not.established	invariant-entry	p.c	25	3	this loop invariant may not hold on entry
+140	invariant.not.preserved	invariant-preserved	p.c	25	3	this loop invariant may not be preserved by an iteration
+141	invariant.not.established	overflow	p.c	26	24	signed `int` subtraction may overflow
+141	invariant.not.preserved	overflow	p.c	26	24	signed `int` subtraction may overflow
+142	termination.failed	termination	p.c	26	3	the measure of this loop may not decrease, or may not be bounded below by zero
+144	assert.failed	permission	p.c	28	18	passes a pointer, which may point outside the structures this function holds
+146	assert.failed	internal	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+147	assert.failed	permission	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+148	assert.failed	permission	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+149	assert.failed	internal	p.c	28	18	the liveness cell of a block is at slot -2
+150	assert.failed	internal	p.c	28	18	the lengths of a block
+151	assert.failed	permission	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+152	assert.failed	uninitialized	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, while `NULL->next` has no value
+153	assert.failed	internal	p.c	28	18	the range of the value under its flag
+154	assert.failed	permission	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+155	assert.failed	uninitialized	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, while `NULL->value` has no value
+156	assert.failed	internal	p.c	28	18	the range of the value under its flag
+158	fold.failed	internal	p.c	28	18	internal check: Viper's own fold of the empty list that ends the list `NULL` owns
+160	assert.failed	permission	p.c	28	18	calls `nodes_dispose` without holding the list `NULL->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+161	assert.failed	permission	p.c	28	18	calls `nodes_dispose`, but this function does not hold the whole liveness cell of the allocation the list `NULL->next` owns points to
+162	fold.failed	internal	p.c	28	18	internal check: Viper's own fold of the list `NULL` owns
+164	assert.failed	permission	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, which this function does not hold
+165	assert.failed	permission	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, but this function does not hold the whole liveness cell of its allocation
+166	call.precondition	internal	p.c	28	18	internal check: Silicon's own check of the precondition of `nodes_dispose`
+167	assert.failed	overflow	p.c	29	11	signed `int` addition may overflow
+169	assert.failed	leak	p.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+170	assert.failed	leak	p.c	30	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+173	assert.failed	leak	p.c	31	1	`spin` may return while it still owns an allocation that its `ensures` does not hand back
+174	assert.failed	leak	p.c	31	1	`spin` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+180	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+181	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+186	not.wellformed	internal	p.c	11	6	internal check: well-formedness of the contract of `nodes_dispose (well-formedness)`
+194	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

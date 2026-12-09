@@ -1,0 +1,175 @@
+38	not.wellformed	internal	tests/memory/own_tree_rec_insert.c	16	14	internal check: well-formedness of the contract of `tree_insert`
+39	not.wellformed	internal	tests/memory/own_tree_rec_insert.c	16	14	internal check: well-formedness of the contract of `tree_insert`
+40	not.wellformed	internal	tests/memory/own_tree_rec_insert.c	17	5	internal check: well-formedness of the contract of `tree_insert`
+41	not.wellformed	internal	tests/memory/own_tree_rec_insert.c	16	14	internal check: well-formedness of the contract of `tree_insert`
+41	postcondition.violated	internal	tests/memory/own_tree_rec_insert.c	16	14	internal check: Silicon's own check of the postcondition of `tree_insert`
+42	not.wellformed	internal	tests/memory/own_tree_rec_insert.c	18	5	internal check: well-formedness of the contract of `tree_insert`
+42	postcondition.violated	internal	tests/memory/own_tree_rec_insert.c	18	5	internal check: Silicon's own check of the postcondition of `tree_insert`
+43	termination.failed	termination	tests/memory/own_tree_rec_insert.c	16	14	the measure of `tree_insert`, the tree `t` owns, may not get smaller at a recursive call
+64	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	20	7	uses `t` after the object it points to may have ended
+66	call.precondition	internal	tests/memory/own_tree_rec_insert.c	21	43	internal check: Silicon's own check of the precondition of `malloc`
+67	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	21	43	uses the pointer after the object it points to may have ended
+69	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	22	9	uses `n` after the object it points to may have ended
+71	call.precondition	internal	tests/memory/own_tree_rec_insert.c	23	12	internal check: Silicon's own check of the precondition of `abort`
+74	unfold.failed	internal	tests/memory/own_tree_rec_insert.c	25	5	internal check: Viper's own unfold of the tree `n` owns
+76	assert.failed	null-dereference	tests/memory/own_tree_rec_insert.c	25	13	dereferences `n`, which may be null
+78	assert.failed	permission	tests/memory/own_tree_rec_insert.c	25	13	writes `n->left` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+82	unfold.failed	internal	tests/memory/own_tree_rec_insert.c	26	5	internal check: Viper's own unfold of the tree `n` owns
+84	assert.failed	null-dereference	tests/memory/own_tree_rec_insert.c	26	14	dereferences `n`, which may be null
+86	assert.failed	permission	tests/memory/own_tree_rec_insert.c	26	14	writes `n->right` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+90	unfold.failed	internal	tests/memory/own_tree_rec_insert.c	27	5	internal check: Viper's own unfold of the tree `n` owns
+92	assert.failed	null-dereference	tests/memory/own_tree_rec_insert.c	27	14	dereferences `n`, which may be null
+94	assert.failed	permission	tests/memory/own_tree_rec_insert.c	27	14	writes `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+97	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	28	12	uses `n` after the object it points to may have ended
+99	assert.failed	permission	tests/memory/own_tree_rec_insert.c	28	5	returns `n`, which may point outside the structures this function holds
+101	assert.failed	internal	tests/memory/own_tree_rec_insert.c	28	5	returns without owning the whole allocation `r` points to, which its contract promises
+102	assert.failed	permission	tests/memory/own_tree_rec_insert.c	28	5	returns without owning the whole allocation `r` points to, which its contract promises
+103	assert.failed	permission	tests/memory/own_tree_rec_insert.c	28	5	returns without owning the whole allocation `r` points to, which its contract promises
+104	assert.failed	internal	tests/memory/own_tree_rec_insert.c	28	5	the liveness cell of a block is at slot -2
+105	assert.failed	internal	tests/memory/own_tree_rec_insert.c	28	5	the lengths of a block
+106	assert.failed	permission	tests/memory/own_tree_rec_insert.c	28	5	returns without owning the whole allocation `r` points to, which its contract promises
+107	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	28	5	returns `r->left` without a value, but its contract promises the whole allocation with its contents
+108	assert.failed	internal	tests/memory/own_tree_rec_insert.c	28	5	the range of the value under its flag
+109	assert.failed	permission	tests/memory/own_tree_rec_insert.c	28	5	returns without owning the whole allocation `r` points to, which its contract promises
+110	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	28	5	returns `r->right` without a value, but its contract promises the whole allocation with its contents
+111	assert.failed	internal	tests/memory/own_tree_rec_insert.c	28	5	the range of the value under its flag
+112	assert.failed	permission	tests/memory/own_tree_rec_insert.c	28	5	returns without owning the whole allocation `r` points to, which its contract promises
+113	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	28	5	returns `r->value` without a value, but its contract promises the whole allocation with its contents
+114	assert.failed	internal	tests/memory/own_tree_rec_insert.c	28	5	the range of the value under its flag
+116	fold.failed	internal	tests/memory/own_tree_rec_insert.c	28	5	internal check: Viper's own fold of the empty tree that ends the tree `r` owns
+118	assert.failed	permission	tests/memory/own_tree_rec_insert.c	28	5	`tree_insert` returns without holding the tree `r->left` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+119	assert.failed	permission	tests/memory/own_tree_rec_insert.c	28	5	`tree_insert` returns, but this function does not hold the whole liveness cell of the allocation the tree `r->left` owns points to
+121	fold.failed	internal	tests/memory/own_tree_rec_insert.c	28	5	internal check: Viper's own fold of the empty tree that ends the tree `r` owns
+123	assert.failed	permission	tests/memory/own_tree_rec_insert.c	28	5	`tree_insert` returns without holding the tree `r->right` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+124	assert.failed	permission	tests/memory/own_tree_rec_insert.c	28	5	`tree_insert` returns, but this function does not hold the whole liveness cell of the allocation the tree `r->right` owns points to
+125	assert.failed	permission	tests/memory/own_tree_rec_insert.c	28	5	`tree_insert` returns while `r->left` and `r->right` point to the same node
+126	fold.failed	internal	tests/memory/own_tree_rec_insert.c	28	5	internal check: Viper's own fold of the tree `r` owns
+128	assert.failed	permission	tests/memory/own_tree_rec_insert.c	28	5	promises the tree `r` owns on return, but this function does not hold it	tests/memory/own_tree_rec_insert.c:18:this is the postcondition
+129	assert.failed	permission	tests/memory/own_tree_rec_insert.c	28	5	promises the tree `r` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_tree_rec_insert.c:18:this is the postcondition
+130	assert.failed	internal	tests/memory/own_tree_rec_insert.c	28	5	internal check: the pointer a function returns is well-formed
+131	assert.failed	postcondition	tests/memory/own_tree_rec_insert.c	28	5	the postcondition of `tree_insert` may not hold	tests/memory/own_tree_rec_insert.c:18:this is the postcondition
+135	unfold.failed	internal	tests/memory/own_tree_rec_insert.c	30	3	internal check: Viper's own unfold of the tree `t` owns
+137	assert.failed	null-dereference	tests/memory/own_tree_rec_insert.c	30	12	dereferences `t`, which may be null
+138	assert.failed	permission	tests/memory/own_tree_rec_insert.c	30	12	reads `t->value` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+139	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	30	12	`t->value` may be read here before it is given a value
+142	unfold.failed	internal	tests/memory/own_tree_rec_insert.c	31	5	internal check: Viper's own unfold of the tree `t` owns
+144	assert.failed	null-dereference	tests/memory/own_tree_rec_insert.c	31	28	dereferences `t`, which may be null
+145	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	28	reads `t->left` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+146	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	31	28	`t->left` may be read here before it is given a value
+148	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	31	28	uses `t->left` after the object it points to may have ended
+150	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	passes `t->left`, which may point outside the structures this function holds
+152	assert.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
+153	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
+154	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
+155	assert.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	the liveness cell of a block is at slot -2
+156	assert.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	the lengths of a block
+157	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
+158	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, while `t->left->left` has no value
+159	assert.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	the range of the value under its flag
+160	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
+161	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, while `t->left->right` has no value
+162	assert.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	the range of the value under its flag
+163	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
+164	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, while `t->left->value` has no value
+165	assert.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	the range of the value under its flag
+167	fold.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+169	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert` without holding the tree `t->left->left` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+170	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left` owns points to
+172	fold.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+174	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert` without holding the tree `t->left->right` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+175	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right` owns points to
+176	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert` while `t->left->left` and `t->left->right` point to the same node
+177	fold.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	internal check: Viper's own fold of the tree `t->left` owns
+179	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, which this function does not hold
+180	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, but this function does not hold the whole liveness cell of its allocation
+181	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	31	28	uses `t->left` after the object it points to may have ended
+182	call.precondition	internal	tests/memory/own_tree_rec_insert.c	31	26	internal check: Silicon's own check of the precondition of `tree_insert`
+182	termination.failed	termination	tests/memory/own_tree_rec_insert.c	31	26	the recursion through this call to `tree_insert` may not terminate: the tree `t` owns may not get smaller	tests/memory/own_tree_rec_insert.c:16:this is the measure of `tree_insert`
+184	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	31	26	uses the pointer after the object it points to may have ended
+186	assert.failed	null-dereference	tests/memory/own_tree_rec_insert.c	31	13	dereferences `t`, which may be null
+187	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	31	13	uses `tree_insert(...)` after the object it points to may have ended
+189	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	13	writes `t->left` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+191	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	13	owning field `t->left` receives a pointer that is neither the start of a block the function holds nor a tree it holds
+197	unfold.failed	internal	tests/memory/own_tree_rec_insert.c	32	10	internal check: Viper's own unfold of the tree `t` owns
+199	assert.failed	null-dereference	tests/memory/own_tree_rec_insert.c	32	19	dereferences `t`, which may be null
+200	assert.failed	permission	tests/memory/own_tree_rec_insert.c	32	19	reads `t->value` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+201	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	32	19	`t->value` may be read here before it is given a value
+204	unfold.failed	internal	tests/memory/own_tree_rec_insert.c	33	5	internal check: Viper's own unfold of the tree `t` owns
+206	assert.failed	null-dereference	tests/memory/own_tree_rec_insert.c	33	29	dereferences `t`, which may be null
+207	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	29	reads `t->right` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+208	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	33	29	`t->right` may be read here before it is given a value
+210	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	33	29	uses `t->right` after the object it points to may have ended
+212	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	passes `t->right`, which may point outside the structures this function holds
+214	assert.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+215	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+216	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+217	assert.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	the liveness cell of a block is at slot -2
+218	assert.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	the lengths of a block
+219	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+220	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, while `t->right->left` has no value
+221	assert.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	the range of the value under its flag
+222	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+223	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, while `t->right->right` has no value
+224	assert.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	the range of the value under its flag
+225	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+226	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, while `t->right->value` has no value
+227	assert.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	the range of the value under its flag
+229	fold.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+231	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert` without holding the tree `t->right->left` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+232	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left` owns points to
+234	fold.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+236	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert` without holding the tree `t->right->right` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+237	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right` owns points to
+238	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert` while `t->right->left` and `t->right->right` point to the same node
+239	fold.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	internal check: Viper's own fold of the tree `t->right` owns
+241	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, which this function does not hold
+242	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, but this function does not hold the whole liveness cell of its allocation
+243	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	33	29	uses `t->right` after the object it points to may have ended
+244	call.precondition	internal	tests/memory/own_tree_rec_insert.c	33	27	internal check: Silicon's own check of the precondition of `tree_insert`
+244	termination.failed	termination	tests/memory/own_tree_rec_insert.c	33	27	the recursion through this call to `tree_insert` may not terminate: the tree `t` owns may not get smaller	tests/memory/own_tree_rec_insert.c:16:this is the measure of `tree_insert`
+246	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	33	27	uses the pointer after the object it points to may have ended
+248	assert.failed	null-dereference	tests/memory/own_tree_rec_insert.c	33	14	dereferences `t`, which may be null
+249	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	33	14	uses `tree_insert(...)` after the object it points to may have ended
+251	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	14	writes `t->right` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+253	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	14	owning field `t->right` receives a pointer that is neither the start of a block the function holds nor a tree it holds
+259	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	35	10	uses `t` after the object it points to may have ended
+261	assert.failed	permission	tests/memory/own_tree_rec_insert.c	35	3	returns `t`, which may point outside the structures this function holds
+263	assert.failed	internal	tests/memory/own_tree_rec_insert.c	35	3	returns without owning the whole allocation `r` points to, which its contract promises
+264	assert.failed	permission	tests/memory/own_tree_rec_insert.c	35	3	returns without owning the whole allocation `r` points to, which its contract promises
+265	assert.failed	permission	tests/memory/own_tree_rec_insert.c	35	3	returns without owning the whole allocation `r` points to, which its contract promises
+266	assert.failed	internal	tests/memory/own_tree_rec_insert.c	35	3	the liveness cell of a block is at slot -2
+267	assert.failed	internal	tests/memory/own_tree_rec_insert.c	35	3	the lengths of a block
+268	assert.failed	permission	tests/memory/own_tree_rec_insert.c	35	3	returns without owning the whole allocation `r` points to, which its contract promises
+269	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	35	3	returns `r->left` without a value, but its contract promises the whole allocation with its contents
+270	assert.failed	internal	tests/memory/own_tree_rec_insert.c	35	3	the range of the value under its flag
+271	assert.failed	permission	tests/memory/own_tree_rec_insert.c	35	3	returns without owning the whole allocation `r` points to, which its contract promises
+272	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	35	3	returns `r->right` without a value, but its contract promises the whole allocation with its contents
+273	assert.failed	internal	tests/memory/own_tree_rec_insert.c	35	3	the range of the value under its flag
+274	assert.failed	permission	tests/memory/own_tree_rec_insert.c	35	3	returns without owning the whole allocation `r` points to, which its contract promises
+275	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	35	3	returns `r->value` without a value, but its contract promises the whole allocation with its contents
+276	assert.failed	internal	tests/memory/own_tree_rec_insert.c	35	3	the range of the value under its flag
+278	fold.failed	internal	tests/memory/own_tree_rec_insert.c	35	3	internal check: Viper's own fold of the empty tree that ends the tree `r` owns
+280	assert.failed	permission	tests/memory/own_tree_rec_insert.c	35	3	`tree_insert` returns without holding the tree `r->left` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+281	assert.failed	permission	tests/memory/own_tree_rec_insert.c	35	3	`tree_insert` returns, but this function does not hold the whole liveness cell of the allocation the tree `r->left` owns points to
+283	fold.failed	internal	tests/memory/own_tree_rec_insert.c	35	3	internal check: Viper's own fold of the empty tree that ends the tree `r` owns
+285	assert.failed	permission	tests/memory/own_tree_rec_insert.c	35	3	`tree_insert` returns without holding the tree `r->right` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+286	assert.failed	permission	tests/memory/own_tree_rec_insert.c	35	3	`tree_insert` returns, but this function does not hold the whole liveness cell of the allocation the tree `r->right` owns points to
+287	assert.failed	permission	tests/memory/own_tree_rec_insert.c	35	3	`tree_insert` returns while `r->left` and `r->right` point to the same node
+288	fold.failed	internal	tests/memory/own_tree_rec_insert.c	35	3	internal check: Viper's own fold of the tree `r` owns
+290	assert.failed	permission	tests/memory/own_tree_rec_insert.c	35	3	promises the tree `r` owns on return, but this function does not hold it	tests/memory/own_tree_rec_insert.c:18:this is the postcondition
+291	assert.failed	permission	tests/memory/own_tree_rec_insert.c	35	3	promises the tree `r` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_tree_rec_insert.c:18:this is the postcondition
+292	assert.failed	internal	tests/memory/own_tree_rec_insert.c	35	3	internal check: the pointer a function returns is well-formed
+293	assert.failed	postcondition	tests/memory/own_tree_rec_insert.c	35	3	the postcondition of `tree_insert` may not hold	tests/memory/own_tree_rec_insert.c:18:this is the postcondition
+295	assert.failed	missing-return	tests/memory/own_tree_rec_insert.c	36	1	control may reach the end of `tree_insert` without returning a value
+297	assert.failed	leak	tests/memory/own_tree_rec_insert.c	36	1	`tree_insert` may return while it still owns an allocation that its `ensures` does not hand back
+298	assert.failed	leak	tests/memory/own_tree_rec_insert.c	36	1	`tree_insert` may return while it still owns a tree of `struct tree`, which its `ensures` does not hand back
+304	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+304	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+305	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+305	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+311	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+311	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+316	not.wellformed	internal	tests/memory/own_tree_rec_insert.c	16	14	internal check: well-formedness of the contract of `tree_insert (well-formedness)`
+317	not.wellformed	internal	tests/memory/own_tree_rec_insert.c	16	14	internal check: well-formedness of the contract of `tree_insert (well-formedness)`
+318	not.wellformed	internal	tests/memory/own_tree_rec_insert.c	16	14	internal check: well-formedness of the contract of `tree_insert (well-formedness)`
+326	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`

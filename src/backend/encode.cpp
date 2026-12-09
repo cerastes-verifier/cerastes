@@ -291,6 +291,13 @@ private:
         std::set<an_expr_node_ptr> standalone_calls;
         // ... the calls in a written form beyond item 4's letter (a comma operand, an arm of a `void` `?:`, under a `(void)` cast, a `for` step): refused, home M8
         std::set<an_expr_node_ptr> extra_form_calls;
+        // Record 0073 item 10 (Part B): a function's `decreases` component that may read `v == NULL || cerastes_owns_block(v)`'s atom (`encode_measure` takes it off at once as the node instance or refuses it)
+        bool fn_measure_atoms_ok {false};
+        // Record 0073 item 11 (Part B): the calls in a position that item rewrites (the whole of an expression statement, the initializer of a local, the right side of an assignment to a local or to a link `v->m`, a returned value), the argument nodes `v->m` replaced by
+        // the local the reader made for them, and the declarations of those locals, to stand before the statement
+        std::set<an_expr_node_ptr> item11_calls;
+        std::map<an_expr_node_ptr, const Expr*> arg_subst;
+        std::vector<const vir::Stmt*> pending_decls;
         // the expression statement about to be encoded is a whole statement of its own (no comma, no `?:` arm, no `(void)` cast around it)
         bool stmt_top {false};
         std::set<an_expr_node_ptr> admitted_instances;
@@ -8468,9 +8475,10 @@ private:
                     " is refused: a list or a tree is held only through the plain `cerastes_owns_block` spelling, not vlibc's block (M8, record 0071 item 5)");
             return nullptr;
         }
-        if (v->kind == Expr::Kind::Result)
+        // record 0073 item 5: the result in an `ensures`, keyed apart from every parameter (-1: `Builder::result` leaves `index` at 0)
+        if (v->kind == Expr::Kind::Result && k != Annot::ensures)
         {
-            return refuse("it is over the result (Part B of M4.5f5, record 0073 item 5)");
+            return refuse("it is over the result outside an `ensures` (M8, record 0073 item 5)");
         }
         if (verified_body(r) == nullptr || f->pure)
         {
@@ -8486,7 +8494,7 @@ private:
         {
             return refuse("it is under `old` (an instance is held in the state its clause reads: M8)");
         }
-        if (!cx_.instance_args[cx_.instance_list].insert(v->index).second)
+        if (!cx_.instance_args[cx_.instance_list].insert(v->kind == Expr::Kind::Result ? -1 : v->index).second)
         {
             return refuse(
                 "another instance of the same list or tree names this pointer (the liveness cell would be held twice: M8, a fraction of an instance)");
@@ -8497,8 +8505,27 @@ private:
             cx_.first_instance = at;
         }
         const std::string text {v->c_text.empty() ? std::string("?") : v->c_text};
-        return b_.instance(list_pred_of(list_node_of(v->type)), v, text, e->loc);
+        const vir::Function* pred {list_pred_of(list_node_of(v->type))};
+        if (k == Annot::requires_ && v->kind == Expr::Kind::Formal)
+        {
+            // record 0073 item 10: the sites a function's instance measure may name (a user's predicate and a site's closure are never recorded)
+            written_sites_[r].push_back(WrittenSite {pred, v->index, text, at});
+        }
+        return b_.instance(pred, v, text, e->loc);
     }
+
+    // Record 0073 item 10 (Part B): the instances written in item 5's spelling over a bare parameter in the `requires` of each function, the number of instances of every kind its `requires` holds
+    // before the closure (a written one, a user's), and the position of a written instance measure.  Filled by `encode_contract`; read by `settle_instance_measures`.
+    struct WrittenSite
+    {
+        const vir::Function* pred {nullptr};
+        int index {0};
+        std::string text;
+        a_source_position at {};
+    };
+    std::map<a_routine_ptr, std::vector<WrittenSite>> written_sites_;
+    std::map<a_routine_ptr, size_t> req_instance_count_;
+    std::map<a_routine_ptr, a_source_position> fn_measure_at_;
 
     // Why `v`, the pointer of a list site written in a loop's invariant or measure (`list_site_pointer(.., true)`, a `Local` of list-node pointer type), may not be the argument of the
     // list instance (empty: it may): the loop is in a function with a body (not `pure`) that has no marked pointer or result, and `v` is a variable `list_access_var` admits (no
@@ -8584,6 +8611,8 @@ private:
         cx_ = Ctx();
         cx_.routine = r;
         cx_.fn = f;
+        written_sites_.erase(r);
+        fn_measure_at_.erase(r);
         for (an_attribute_ptr a : contracts_of(r))
         {
             const Annot k {classify(a)};
@@ -8729,6 +8758,8 @@ private:
             vir::Clause cl {c, loc_of(a->position)};
             (k == Annot::requires_ ? f->requires_ : f->ensures_).push_back(cl);
         }
+        // record 0073 item 10: the instances of the `requires` list as the clauses made them (before the closure adds its own), for the implied measure
+        req_instance_count_[r] = cx_.instance_args[0].size();
         // Record 0069 item 4: in a contract that holds an instance every atom is an instance (an atom beside an instance on the same block gives the liveness cell
         // twice: an infeasible state in which everything verifies, S56 (a))
         if (cx_.instance_seen && !f->pure)
@@ -8979,12 +9010,54 @@ private:
         return b_.instance(list_pred_of(list_node_of(v->type)), v, name, where);
     }
 
+    // Record 0073 item 10 (Part B): the instance that a function's written measure `x` (read with its atom allowed) is: `v == NULL || cerastes_owns_block(v)`, the clause as a whole, `v` a parameter
+    // (a `Formal`: never the result) of a pointer type to a list or tree node, in a function with a body that is not `pure`, with no marked pointer, not under `old`.  The unit `P(v)` is the clause
+    // `check.cpp` and the lowering read (the API note's shape: a bare `Formal`, its spelling as `c_text`).  Whether the `requires` holds that instance, and whether the function is in a recursion
+    // cycle, are judged once every clause and every body is read (`settle_instance_measures`).  Null after a report (`unsupported_annotation` at the clause, home M8).
+    const Expr* function_measure_instance(const Expr* x, const a_source_position& at, const SrcLoc& where)
+    {
+        bool vlibc {false};
+        const Expr* v {list_site_pointer(x, /*loop=*/false, &vlibc)};
+        auto refuse = [&](const std::string& what)
+        {
+            reject(Diag::unsupported_annotation, at,
+                   "a function's measure `" + (v != nullptr && !v->c_text.empty() ? v->c_text : std::string("v")) +
+                       " == NULL || cerastes_owns_block(" +
+                       (v != nullptr && !v->c_text.empty() ? v->c_text : std::string("v")) + ")` is refused: " + what +
+                       " (record 0073 item 10)");
+            return static_cast<const Expr*>(nullptr);
+        };
+        if (v == nullptr || vlibc || v->kind != Expr::Kind::Formal || list_node_of(v->type) == nullptr)
+        {
+            reject(
+                Diag::unsupported_annotation, at,
+                "a block site in a function's termination measure other than `v == NULL || cerastes_owns_block(v)`, alone, over a pointer parameter to a list or tree node (the plain `cerastes_owns_block` spelling, not vlibc's; a measure holds no permission atom, decision 0038 item 10; M8, record 0073 item 10)");
+            return nullptr;
+        }
+        if (cx_.routine == nullptr || verified_body(cx_.routine) == nullptr || cx_.fn == nullptr || cx_.fn->pure)
+        {
+            return refuse("the function has no body in a verified file of this unit, or is `pure` (M8)");
+        }
+        if (contract_has_marker(cx_.routine, *cx_.fn))
+        {
+            return refuse(
+                "the function has an `owning`, `ref_to_uninit`, `must_init`, `not_invalidating` or `restrict` pointer or result (M8)");
+        }
+        if (cx_.old_depth > 0)
+        {
+            return refuse("it is under `old` (M8)");
+        }
+        const std::string text {v->c_text.empty() ? std::string("?") : v->c_text};
+        return b_.instance(list_pred_of(list_node_of(v->type)), v, text, where);
+    }
+
     // The components of a `decreases` (contract mode or annotation mode is already set by the caller): each an integer
     // expression, none of type bool (decision 0013 item 1).
     void encode_measure(an_attribute_ptr a, std::vector<vir::Clause>& out)
     {
         int n {0};
         bool ok {true};
+        bool fn_instance {false};
         std::vector<vir::Clause> parts;
         const SrcLoc where {loc_of(a->position)};
         for (const AnnotArg& g : arguments_of(a))
@@ -9004,8 +9077,13 @@ private:
             const bool list_candidate {cx_.loop_clause && !cx_.loop_invariant && !cx_.contract && cx_.fn != nullptr &&
                                        cx_.loop_form != vir::LoopForm::DoOnce && list_measure_candidate(g.expr)};
             cx_.list_measure_atoms_ok = list_candidate;
+            // record 0073 item 10 (Part B): the same spelling as a function's measure, in a function with a body that is not `pure` (a getter's measure is its own, record 0070 item 8)
+            const bool fn_candidate {cx_.contract && cx_.annot == Annot::decreases && cx_.fn != nullptr &&
+                                     !cx_.fn->pure && !cx_.loop_clause && list_measure_candidate(g.expr)};
+            cx_.fn_measure_atoms_ok = fn_candidate;
             const Expr* x {expr(g.expr)};
             cx_.list_measure_atoms_ok = false;
+            cx_.fn_measure_atoms_ok = false;
             const bool getter_alone {cx_.measure_getter};
             cx_.measure_top = nullptr;
             cx_.measure_getter = false;
@@ -9023,6 +9101,19 @@ private:
                     continue;
                 }
                 parts.push_back(vir::Clause {inst, where});
+                continue;
+            }
+            if (fn_candidate)
+            {
+                const Expr* inst {function_measure_instance(x, g.expr->position, where)};
+                if (inst == nullptr)
+                {
+                    ok = false;
+                    continue;
+                }
+                parts.push_back(vir::Clause {inst, where});
+                fn_measure_at_[cx_.routine] = a->position;
+                fn_instance = true;
                 continue;
             }
             if (getter_alone && x->kind != Expr::Kind::Apply)
@@ -9053,6 +9144,13 @@ private:
             reject(Diag::unsupported_expression, a->position, "an empty \"cerastes::decreases\"");
             measure_rejected_.insert(cx_.routine);
             return;
+        }
+        if (ok && n > 1 && fn_instance)
+        {
+            reject(
+                Diag::unsupported_annotation, a->position,
+                "an instance measure beside another component of a `decreases` (a measure over a node is alone: M8, record 0073 item 10)");
+            ok = false;
         }
         if (ok)
         {
@@ -10332,6 +10430,10 @@ private:
         {
             return false;
         }
+        if (cx_.arg_subst.count(a) != 0U)
+        {
+            return true; // record 0073 item 11: the local the reader made for `v->m` (unmarked, its address not taken)
+        }
         if (a->kind == enk_constant)
         {
             return true;
@@ -10390,6 +10492,66 @@ private:
         return true;
     }
 
+    // ---- record 0073 item 11 (Part B): the call forms `f(v->m)` and `v->m = f(...)` ------------------------------------------------------------------------------------
+    // Whether `place` is `MemberAddr(Local v, m)` with `v` item 9's variable (`list_access_var`: a pointer variable to a node, no marker, address not taken, no compound literal) and `m` a link of its node
+    // (`vir::is_node_link`, the one definition of item 3).  Positive identification: nothing else is a link place.
+    bool node_link_place(const Expr* place) const
+    {
+        if (place == nullptr || place->kind != Expr::Kind::MemberAddr || place->a == nullptr ||
+            place->a->kind != Expr::Kind::Local || place->a->var == nullptr || !list_access_var(place->a->var))
+        {
+            return false;
+        }
+        const vir::StructType* st {list_node_of(place->a->var->type)};
+        return st != nullptr && place->index >= 0 && static_cast<size_t>(place->index) < st->members.size() &&
+               vir::is_node_link(*st, st->members[static_cast<size_t>(place->index)]);
+    }
+    // An argument `op` of a call in an item 11 position that is `v->m` (`v` a variable, `m` a link): read it into a local the reader makes, declared before the statement (`pending_decls`: the
+    // statement pushes them in order), and read the argument as that local from here on (`arg_subst`).  The name of the local is the argument's spelling (`t->left`), which no program can write;
+    // lowering sanitizes it and tells locals apart by id.  Any other argument is left alone (`instance_call_argument_ok` judges it as before).
+    void link_argument_local(an_expr_node_ptr op)
+    {
+        an_expr_node_ptr a {peel_place(op)};
+        if (a == nullptr || a->kind != enk_operation || a->variant.operation.kind != eok_points_to_field ||
+            cx_.arg_subst.count(a) != 0U)
+        {
+            return;
+        }
+        const auto pops {operands_of(a)};
+        if (pops.size() != 2U)
+        {
+            return;
+        }
+        an_expr_node_ptr base {peel_place(pops[0U])};
+        if (base == nullptr ||
+            base->kind != enk_variable) // a pure read: nothing with an effect is read ahead of the call
+        {
+            return;
+        }
+        const Expr* x {expr(a)};
+        if (x == nullptr || x->kind != Expr::Kind::Deref || !node_link_place(x->a) || list_node_of(x->type) == nullptr)
+        {
+            return;
+        }
+        const SrcLoc l {loc_of(a->position)};
+        const std::string spelled {x->c_text.empty() ? std::string("?") : x->c_text};
+        vir::Var* local {cx_.fn->new_local(spelled, x->type, l)};
+        cx_.pending_decls.push_back(b_.decl(local, x, l));
+        const Expr* lt {b_.local(local, l)};
+        b_.text(lt, spelled);
+        cx_.arg_subst[a] = lt;
+    }
+    // The statements of the item 11 rewrite that stand before the statement itself (the locals of the arguments), pushed to `out`; the list is emptied.
+    template <typename OutT>
+    void flush_pending_decls(OutT& out)
+    {
+        for (const vir::Stmt* s : cx_.pending_decls)
+        {
+            out.push_back(s);
+        }
+        cx_.pending_decls.clear();
+    }
+
     // A call of a function whose contract holds an instance (item 4): the whole of an expression statement, of the initializer of a local whose address is not
     // taken, of the right side of an assignment to such a local or of a `return`'s operand, with constants and unmarked variables as arguments.  False after a report.
     bool instance_call_stands_alone(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops,
@@ -10412,6 +10574,13 @@ private:
                     "\", whose contract holds an instance of a predicate, that is not a statement of its own (an expression statement, the initializer of a local whose "
                     "address is not taken, the right side of an assignment to such a local or a returned value: M8, decision 0069 item 4)");
             return false;
+        }
+        if (cx_.item11_calls.count(e) != 0U)
+        {
+            for (size_t i {1U}; i < ops.size(); ++i)
+            {
+                link_argument_local(ops[i]);
+            }
         }
         for (size_t i {1U}; i < ops.size(); ++i)
         {
@@ -16691,6 +16860,14 @@ private:
         if (e == nullptr)
         {
             return nullptr;
+        }
+        if (!cx_.arg_subst.empty())
+        {
+            // record 0073 item 11: an argument `v->m` already read into the local the reader made for it
+            if (const auto it {cx_.arg_subst.find(e)}; it != cx_.arg_subst.end())
+            {
+                return it->second;
+            }
         }
         if (is_effect_operation(e) && !cx_.encoded_effects.insert(e).second)
         {
@@ -26453,7 +26630,7 @@ private:
                           "\" in a loop's termination measure (a measure holds no permission atom, record 0054 item 4, decision 0038 item 10)");
             return nullptr;
         }
-        if (cx_.annot == Annot::decreases)
+        if (cx_.annot == Annot::decreases && !cx_.fn_measure_atoms_ok)
         {
             if (ops.size() == 2U && !vlibc)
             {
@@ -26463,7 +26640,7 @@ private:
                 {
                     reject(
                         Diag::unsupported_annotation, e->position,
-                        "a block site over a node in a function's `decreases`: a function's measure over a list or a tree is recursion (Part B of M4.5f5, record 0073 item 10)");
+                        "a block site over a node in a function's `decreases` other than `v == NULL || cerastes_owns_block(v)`, alone, over a pointer parameter to a list or tree node (a function's measure over a node: M8, record 0073 item 10)");
                     return nullptr;
                 }
             }
@@ -27977,16 +28154,21 @@ private:
         }
         cx_.declaring = nullptr;
         cx_.pending.erase(v);
+        cx_.arg_subst.clear();
         if (x == nullptr)
         {
+            cx_.pending_decls.clear();
             return;
         }
         if (x->type != var->type)
         {
+            cx_.pending_decls.clear();
             reject(Diag::unsupported_expression, at, "an initializer whose type is not the variable's type");
             return;
         }
         check_marked_source(var, x, at);
+        flush_pending_decls(
+            out); // record 0073 item 11: the locals of the call's arguments `v->m` stand before the declaration
         out.push_back(b_.decl(var, x, loc_of(at)));
     }
 
@@ -29900,6 +30082,9 @@ private:
             {
                 cx_.standalone_calls.insert(
                     peel_place(d->variant.expression)); // record 0069 item 4: the initializer of a local
+                cx_.item11_calls.insert(peel_place(
+                    d->variant
+                        .expression)); // record 0073 item 11: its arguments `v->m` become locals declared before it
             }
             initializer(v, it->second, d->variant.expression, nullptr, s->position.seq ? s->position : at, out);
         }
@@ -30390,7 +30575,54 @@ private:
         else if (ops[0U]->kind == enk_variable && plain_local(ops[0U]->variant.variable.ptr))
         {
             cx_.standalone_calls.insert(peel_place(ops[1U]));
+            cx_.item11_calls.insert(peel_place(
+                ops[1U])); // record 0073 item 11: its arguments `v->m` become locals declared before the assignment
         }
+        else if (an_expr_node_ptr target {peel_place(ops[0U])}, call {peel_place(ops[1U])};
+                 target != nullptr && target->kind == enk_operation &&
+                 target->variant.operation.kind == eok_points_to_field && call != nullptr &&
+                 call->kind == enk_operation && call->variant.operation.kind == eok_call)
+        {
+            // record 0073 item 11: `v->m = f(...)`; `link_store_of_call` judges the target once the statement is read and refuses it in today's words when it is no link of a node variable
+            cx_.standalone_calls.insert(call);
+            cx_.item11_calls.insert(call);
+        }
+    }
+    // Record 0073 item 11: the store `addr = x` of a statement `v->m = f(...)` whose value `x` is a call of a function whose contract holds an instance.  Eligible when `addr` is `MemberAddr(Local v, m)`
+    // (`node_link_place`) and `x` is the call itself, of the member's type: the statements are the argument locals, `res = f(...)` (a local no program can name) and the store of `res`; they are pushed to `out`
+    // and true returned.  A call of such a function stored anywhere else this reader let through (`item11_calls` holds it) is refused in the words of `instance_call_stands_alone`.  False: the value is no
+    // such call (the caller pushes the store).
+    template <typename OutT>
+    bool link_store_of_call(const std::vector<an_expr_node_ptr>& ops, const Expr* addr, const Expr* x, const SrcLoc& l,
+                            OutT& out)
+    {
+        const Expr* c {x};
+        while (c != nullptr && (c->kind == Expr::Kind::Convert || c->kind == Expr::Kind::ReportAt))
+        {
+            c = c->a;
+        }
+        if (c == nullptr || c->kind != Expr::Kind::Call || c->callee == nullptr || !vir::holds_instance(*c->callee))
+        {
+            return false;
+        }
+        const an_expr_node_ptr call {ops.size() == 2U ? peel_place(ops[1U]) : nullptr};
+        if (c != x || !node_link_place(addr) || addr->type.pointee == nullptr || *addr->type.pointee != x->type)
+        {
+            reject(
+                Diag::unsupported_expression, call != nullptr ? call->position : cx_.stmt_pos,
+                "a call of \"" + c->callee->c_name +
+                    "\", whose contract holds an instance of a predicate, that is not a statement of its own (an expression statement, the initializer of a local whose address is not "
+                    "taken, the right side of an assignment to such a local or to a link `v->m` of a pointer variable to a node, or a returned value: M8, decision 0069 item 4, record 0073 item 11)");
+            cx_.pending_decls.clear();
+            return true;
+        }
+        vir::Var* res {cx_.fn->new_local(c->callee->c_name + "(...)", x->type, l)};
+        flush_pending_decls(out);
+        out.push_back(b_.decl(res, x, l));
+        const Expr* lt {b_.local(res, l)};
+        b_.text(lt, c->callee->c_name + "(...)");
+        out.push_back(b_.store(addr, lt, l));
+        return true;
     }
     const Expr* assignment_value(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
     {
@@ -30931,6 +31163,8 @@ private:
                 const AssignRes r {assignment_parts(e, ops, &a)};
                 if (r == AssignRes::rejected)
                 {
+                    cx_.pending_decls.clear();
+                    cx_.arg_subst.clear();
                     return;
                 }
                 if (r == AssignRes::ok && a.addr != nullptr)
@@ -30938,7 +31172,12 @@ private:
                     // A write through a pointer (decision 0032 item 3): `*p = e;`, `*p op= e;`, `++*p;`, `(*p)--;`.
                     if (k == eok_assign)
                     {
-                        out.push_back(b_.store(a.addr, a.x, l));
+                        // record 0073 item 11: `v->m = f(...)` for a call whose contract holds an instance is that call assigned to a local, then the store
+                        if (!link_store_of_call(ops, a.addr, a.x, l, out))
+                        {
+                            out.push_back(b_.store(a.addr, a.x, l));
+                        }
+                        cx_.arg_subst.clear();
                     }
                     else if (is_incdec_kind(k))
                     {
@@ -30952,6 +31191,8 @@ private:
                 }
                 if (r == AssignRes::ok)
                 {
+                    flush_pending_decls(out); // record 0073 item 11
+                    cx_.arg_subst.clear();
                     if (k == eok_assign)
                     {
                         out.push_back(b_.assign(a.v, a.x, l));
@@ -31002,12 +31243,21 @@ private:
             cx_.struct_call_ok.insert(e); // `f();`, `(void)f();` of a struct-returning function (decision 0044 item 5)
             // record 0069 item 4: a statement of its own, or a written form beyond its letter (refused with the home M8)
             (top ? cx_.standalone_calls : cx_.extra_form_calls).insert(e);
+            if (top)
+            {
+                cx_.item11_calls.insert(
+                    e); // record 0073 item 11: its arguments `v->m` become locals declared before it
+            }
         }
         const Expr* x {expr(e)};
         if (x != nullptr)
         {
+            flush_pending_decls(out);
             out.push_back(b_.expr_stmt(x, loc_of(pos)));
         }
+        cx_.pending_decls.clear();
+        cx_.arg_subst.clear();
+        cx_.item11_calls.erase(e);
     }
 
     // R14 (decision 0039 item 6): the local or parameter whose address the returned expression is, looked through parentheses (a flag, no
@@ -31322,11 +31572,17 @@ private:
                 s->expr); // decision 0058 item 3, p4: a function that gives its result's block may return one
         }
         cx_.standalone_calls.insert(peel_place(s->expr)); // record 0069 item 4: a returned value
+        cx_.item11_calls.insert(peel_place(
+            s->expr)); // record 0073 item 11: its arguments `v->m` become locals declared before the `return`
         const Expr* x {expr(s->expr)};
         if (x == nullptr)
         {
+            cx_.pending_decls.clear();
+            cx_.arg_subst.clear();
             return;
         }
+        flush_pending_decls(out);
+        cx_.arg_subst.clear();
         if (strict_marked)
         {
             check_marked_return(f, x, s->position);
@@ -34954,6 +35210,14 @@ private:
         return "1" + s;
     }
     void require_measures_in_cycles();
+    void settle_instance_measures();
+    void reject_at_routine(a_routine_ptr r, const a_source_position& at, const std::string& what)
+    {
+        cx_ = Ctx();
+        cx_.routine = r;
+        reject(Diag::unsupported_annotation, at, what);
+    }
+    bool calls_reach(a_routine_ptr from, a_routine_ptr target) const;
     static bool is_vector_type_attribute(an_attribute_ptr a);
     static bool template_declared_here(a_routine_ptr r);
     static bool class_declared_here(a_routine_ptr r);
@@ -36321,6 +36585,7 @@ void Encoder::run(const IlEntities& ents)
     add_static_local_atoms(); // decision 0041 item 12: before any contract is read to classify calls or loops
     // record 0070 item 1: steps 2 and 3 of every predicate step 1 met, and the graph; before the cycle checks of `pure` functions
     finish_predicates();
+    settle_instance_measures();
     require_measures_in_cycles();
     check_pure_cycles(); // record 0062 item 10
     settle_predicate_loops();
@@ -36373,31 +36638,175 @@ void Encoder::check_block_static_assertions(const IlEntities& ents)
     }
 }
 
+// Whether `target` is reached from `from` through calls of verified functions (the call graph `edges_`, decision 0013 item 4)
+bool Encoder::calls_reach(a_routine_ptr from, a_routine_ptr target) const
+{
+    std::set<a_routine_ptr> seen;
+    auto first {edges_.find(from)};
+    std::vector<a_routine_ptr> todo;
+    if (first != edges_.end())
+    {
+        todo.assign(first->second.begin(), first->second.end());
+    }
+    while (!todo.empty())
+    {
+        a_routine_ptr n {todo.back()};
+        todo.pop_back();
+        if (n == target)
+        {
+            return true;
+        }
+        if (!seen.insert(n).second)
+        {
+            continue;
+        }
+        if (auto it {edges_.find(n)}; it != edges_.end())
+        {
+            for (a_routine_ptr m : it->second)
+            {
+                todo.push_back(m);
+            }
+        }
+    }
+    return false;
+}
+
+// Record 0073 item 10 (Part B): the measure of a function in a recursion cycle over an instance.  Run once every body is read and the predicates are settled, before the missing-measure rule below:
+//   - a function in a cycle with no `decreases` whose `requires` holds exactly one instance, written in item 5's spelling over a bare parameter of a node predicate, takes that instance as its measure
+//     (implied; the clause is the one a written measure makes, at the function's own position);  a user's predicate (record 0070) or a site's closure never counts: the number of instances the clauses
+//     made, before the closure, must be that one;
+//   - a written instance measure is refused on a function in no cycle (a measure is for recursion) and when the `requires` does not hold a written instance of that parameter and predicate;
+//   - a function with an instance measure holds exactly that one clause, and every function of its cycle that has a measure has an instance one too (a cycle never mixes: M8).
+// A function in no recursion cycle never gets a clause.  A function in a cycle that is none of these stays what it was (the missing-measure rule, an integer cycle untouched).
+void Encoder::settle_instance_measures()
+{
+    // an Instance clause ANYWHERE in `decreases_` (a second `decreases` after an integer one too): the reader's rules below judge it, never check.cpp's backstop alone
+    auto instance_measure = [](const vir::Function* f)
+    {
+        if (f == nullptr)
+        {
+            return false;
+        }
+        for (const vir::Clause& c : f->decreases_)
+        {
+            if (c.expr != nullptr && c.expr->kind == vir::Expr::Kind::Instance)
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    // implied
+    for (a_routine_ptr r : to_verify_)
+    {
+        vir::Function* f {fns_[r]};
+        if (f == nullptr || !f->decreases_.empty() || measure_rejected_.count(r) != 0U || f->pure || !calls_reach(r, r))
+        {
+            continue;
+        }
+        const auto sites {written_sites_.find(r)};
+        const auto count {req_instance_count_.find(r)};
+        if (sites == written_sites_.end() || sites->second.size() != 1U || count == req_instance_count_.end() ||
+            count->second != 1U)
+        {
+            continue;
+        }
+        const WrittenSite& w {sites->second[0U]};
+        if (w.index < 0 || static_cast<size_t>(w.index) >= f->params.size())
+        {
+            continue;
+        }
+        const vir::SrcLoc where {f->loc};
+        const vir::Expr* arg {b_.formal(*f, w.index, where)};
+        b_.text(arg, w.text);
+        f->decreases_.push_back(vir::Clause {b_.instance(w.pred, arg, w.text, where), where});
+    }
+    std::set<a_routine_ptr> done;
+    for (a_routine_ptr r : to_verify_)
+    {
+        vir::Function* f {fns_[r]};
+        if (f == nullptr || f->pure || !instance_measure(f) || measure_rejected_.count(r) != 0U)
+        {
+            continue;
+        }
+        const auto at {fn_measure_at_.find(r)}; // written measures only
+        const bool written {at != fn_measure_at_.end()};
+        if (written && f->decreases_.size() != 1U)
+        {
+            reject_at_routine(
+                r, at->second,
+                "an instance measure beside another `decreases` of the function (a measure over a node is alone: M8, record 0073 item 10)");
+            continue;
+        }
+        if (!calls_reach(r, r))
+        {
+            if (written)
+            {
+                reject_at_routine(
+                    r, at->second,
+                    "an instance measure on the function \"" + rname(r) +
+                        "\", which is in no recursion cycle (a measure over a node is for recursion: a function that calls itself, or is called back by what it calls; M8, record 0073 item 10)");
+            }
+            continue;
+        }
+        if (written)
+        {
+            const vir::Expr* inst {f->decreases_[0U].expr};
+            bool held {false};
+            const auto sites {written_sites_.find(r)};
+            if (sites != written_sites_.end() && inst->a != nullptr && inst->a->kind == vir::Expr::Kind::Formal)
+            {
+                for (const WrittenSite& w : sites->second)
+                {
+                    held = held || (w.index == inst->a->index && w.pred == inst->callee);
+                }
+            }
+            if (!held)
+            {
+                reject_at_routine(
+                    r, at->second,
+                    "an instance measure over a parameter whose instance the `requires` does not hold (the function \"" +
+                        rname(r) +
+                        "\" needs `v == NULL || cerastes_owns_block(v)` in a `requires` for the `v` its `decreases` names: M8, record 0073 item 10)");
+                continue;
+            }
+        }
+        // the cycle: every function of it that has a measure has an instance one
+        if (done.count(r) != 0U)
+        {
+            continue;
+        }
+        bool mixed {false};
+        std::vector<a_routine_ptr> cycle;
+        for (a_routine_ptr m : to_verify_)
+        {
+            if (calls_reach(r, m) && calls_reach(m, r))
+            {
+                cycle.push_back(m);
+                const vir::Function* mf {fns_[m]};
+                mixed = mixed || (mf != nullptr && !mf->decreases_.empty() && !instance_measure(mf));
+            }
+        }
+        for (a_routine_ptr m : cycle)
+        {
+            done.insert(m);
+        }
+        if (mixed)
+        {
+            reject_at_routine(
+                r, written ? at->second : r->source_corresp.decl_position,
+                "a recursion cycle through \"" + rname(r) +
+                    "\" whose functions do not all take instance measures or all integer ones (a cycle never mixes the two: M8, record 0073 item 10)");
+        }
+    }
+}
+
 // 0013 item 4: a function that can reach itself through calls of verified functions needs a measure.
 void Encoder::require_measures_in_cycles()
 {
     auto reaches = [&](a_routine_ptr from, a_routine_ptr target)
     {
-        std::set<a_routine_ptr> seen;
-        std::vector<a_routine_ptr> todo(edges_[from].begin(), edges_[from].end());
-        while (!todo.empty())
-        {
-            a_routine_ptr n {todo.back()};
-            todo.pop_back();
-            if (n == target)
-            {
-                return true;
-            }
-            if (!seen.insert(n).second)
-            {
-                continue;
-            }
-            for (a_routine_ptr m : edges_[n])
-            {
-                todo.push_back(m);
-            }
-        }
-        return false;
+        return calls_reach(from, target);
     };
     for (a_routine_ptr r : to_verify_)
     {

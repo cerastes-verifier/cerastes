@@ -1,0 +1,69 @@
+38	not.wellformed	internal	tests/memory/negative/own_tree_rec_loop_call.c	16	6	internal check: well-formedness of the contract of `tree_loop_spin`
+39	not.wellformed	internal	tests/memory/negative/own_tree_rec_loop_call.c	17	5	internal check: well-formedness of the contract of `tree_loop_spin`
+40	not.wellformed	internal	tests/memory/negative/own_tree_rec_loop_call.c	18	5	internal check: well-formedness of the contract of `tree_loop_spin`
+40	postcondition.violated	internal	tests/memory/negative/own_tree_rec_loop_call.c	18	5	internal check: Silicon's own check of the postcondition of `tree_loop_spin`
+41	termination.failed	termination	tests/memory/negative/own_tree_rec_loop_call.c	16	6	the measure of `tree_loop_spin`, the tree `t` owns, may not get smaller at a recursive call
+48	invariant.not.established	internal	tests/memory/negative/own_tree_rec_loop_call.c	23	3	internal check: automatic range invariant of `i`
+48	invariant.not.preserved	internal	tests/memory/negative/own_tree_rec_loop_call.c	23	3	internal check: automatic range invariant of `i`
+49	invariant.not.established	invariant-entry	tests/memory/negative/own_tree_rec_loop_call.c	21	3	this loop invariant may not hold on entry
+49	invariant.not.preserved	invariant-preserved	tests/memory/negative/own_tree_rec_loop_call.c	21	3	this loop invariant may not be preserved by an iteration
+50	invariant.not.established	overflow	tests/memory/negative/own_tree_rec_loop_call.c	22	24	signed `int` subtraction may overflow
+50	invariant.not.preserved	overflow	tests/memory/negative/own_tree_rec_loop_call.c	22	24	signed `int` subtraction may overflow
+51	termination.failed	termination	tests/memory/negative/own_tree_rec_loop_call.c	22	3	the measure of this loop may not decrease, or may not be bounded below by zero
+53	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	passes a pointer, which may point outside the structures this function holds
+55	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+56	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+57	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+58	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	the liveness cell of a block is at slot -2
+59	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	the lengths of a block
+60	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+61	assert.failed	uninitialized	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, while `NULL->left` has no value
+62	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	the range of the value under its flag
+63	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+64	assert.failed	uninitialized	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, while `NULL->right` has no value
+65	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	the range of the value under its flag
+66	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+67	assert.failed	uninitialized	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, while `NULL->value` has no value
+68	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	the range of the value under its flag
+70	fold.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	internal check: Viper's own fold of the empty tree that ends the tree `NULL` owns
+72	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin` without holding the tree `NULL->left` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+73	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, but this function does not hold the whole liveness cell of the allocation the tree `NULL->left` owns points to
+75	fold.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	internal check: Viper's own fold of the empty tree that ends the tree `NULL` owns
+77	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin` without holding the tree `NULL->right` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+78	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, but this function does not hold the whole liveness cell of the allocation the tree `NULL->right` owns points to
+79	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin` while `NULL->left` and `NULL->right` point to the same node
+80	fold.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	internal check: Viper's own fold of the tree `NULL` owns
+82	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, which this function does not hold
+83	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, but this function does not hold the whole liveness cell of its allocation
+84	call.precondition	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	internal check: Silicon's own check of the precondition of `tree_loop_spin`
+84	termination.failed	termination	tests/memory/negative/own_tree_rec_loop_call.c	24	19	the recursion through this call to `tree_loop_spin` may not terminate: the tree `t` owns may not get smaller	tests/memory/negative/own_tree_rec_loop_call.c:16:this is the measure of `tree_loop_spin`
+85	assert.failed	overflow	tests/memory/negative/own_tree_rec_loop_call.c	25	11	signed `int` addition may overflow
+87	assert.failed	leak	tests/memory/negative/own_tree_rec_loop_call.c	26	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+88	assert.failed	leak	tests/memory/negative/own_tree_rec_loop_call.c	26	3	an iteration of this loop may end while it still holds a tree of `struct tree` that the loop does not carry to the next iteration
+91	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	27	1	returns without owning the whole allocation `t` points to, which its contract promises
+92	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	27	1	returns without owning the whole allocation `t` points to, which its contract promises
+93	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	27	1	returns without owning the whole allocation `t` points to, which its contract promises
+94	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	27	1	the liveness cell of a block is at slot -2
+95	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	27	1	the lengths of a block
+96	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	27	1	returns without owning the whole allocation `t` points to, which its contract promises
+97	assert.failed	uninitialized	tests/memory/negative/own_tree_rec_loop_call.c	27	1	returns `t->left` without a value, but its contract promises the whole allocation with its contents
+98	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	27	1	the range of the value under its flag
+99	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	27	1	returns without owning the whole allocation `t` points to, which its contract promises
+100	assert.failed	uninitialized	tests/memory/negative/own_tree_rec_loop_call.c	27	1	returns `t->right` without a value, but its contract promises the whole allocation with its contents
+101	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	27	1	the range of the value under its flag
+102	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	27	1	returns without owning the whole allocation `t` points to, which its contract promises
+103	assert.failed	uninitialized	tests/memory/negative/own_tree_rec_loop_call.c	27	1	returns `t->value` without a value, but its contract promises the whole allocation with its contents
+104	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	27	1	the range of the value under its flag
+106	fold.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	27	1	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+108	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	27	1	`tree_loop_spin` returns without holding the tree `t->left` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+109	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	27	1	`tree_loop_spin` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left` owns points to
+111	fold.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	27	1	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+113	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	27	1	`tree_loop_spin` returns without holding the tree `t->right` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+114	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	27	1	`tree_loop_spin` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right` owns points to
+115	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	27	1	`tree_loop_spin` returns while `t->left` and `t->right` point to the same node
+116	fold.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	27	1	internal check: Viper's own fold of the tree `t` owns
+118	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	27	1	promises the tree `t` owns on return, but this function does not hold it	tests/memory/negative/own_tree_rec_loop_call.c:18:this is the postcondition
+119	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	27	1	promises the tree `t` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/own_tree_rec_loop_call.c:18:this is the postcondition
+121	assert.failed	leak	tests/memory/negative/own_tree_rec_loop_call.c	27	1	`tree_loop_spin` may return while it still owns an allocation that its `ensures` does not hand back
+122	assert.failed	leak	tests/memory/negative/own_tree_rec_loop_call.c	27	1	`tree_loop_spin` may return while it still owns a tree of `struct tree`, which its `ensures` does not hand back
+127	not.wellformed	internal	tests/memory/negative/own_tree_rec_loop_call.c	16	6	internal check: well-formedness of the contract of `tree_loop_spin (well-formedness)`

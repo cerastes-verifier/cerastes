@@ -264,11 +264,20 @@ further blocks up to `goto l_end`: the return's hand-over, which stands in an or
 rows (audit BL atk2c), that the rows of a fold on demand hold, and that its presence at an entry or a back edge is there (`viper_mutate.py`).  The measure `decreases PL(v)` is a `while`'s only
 `decreases` line, over a declared list predicate and a `v` whose unit the loop holds, its map entries `termination.failed`/`termination`; the same text anywhere else stays refused by the predicate-name
 net.  A loop is a predicate loop when its invariant holds a unit, when a `fold` or `unfold` statement of its own stands in it or a fold on demand that is no `return`'s tail (a call's hand-over: record 0071
-item 8 "Loops", the call counts as holding a `fold`; a `return`'s tail in an ordinary loop does not make it one, A-2 S3; audit CL, B1), or when a loop inside it holds a LIST unit (a user's predicate in an
-inner loop's invariant does not count); its back edge is the token row `false` and one row `forperm x [PL(x)] :: x == null` followed by one `|| (x == a)` per list unit it holds, and no `<= write` row; an
+item 8 "Loops", the call counts as holding a `fold`; a `return`'s tail in an ordinary loop does not make it one, A-2 S3; audit CL, B1), when a loop inside it holds a LIST unit (a user's predicate in an
+inner loop's invariant does not count), or when it STATES a call of a method whose header holds a node instance in its `requires` or its `ensures` (record 0073 item 16, the call trigger: `holder_methods`,
+`loop_calls_holder`; the encoder's `stmt_holds_fold`); its back edge is the token row `false` and one row `forperm x [PL(x)] :: x == null` followed by one `|| (x == a)` per list unit it holds, and no `<= write` row; an
 ordinary loop's row in a file that declares a list predicate is `x == null`.  A predicate loop beside a `requires` block site (item 11) is no rule of its own: the loop holds only units, so nothing of the
 site stands in its invariant (the rule above refuses any other permission there) and Silicon's frame keeps the site's cells outside the loop; the rows of the fold on demand at the entry and the back edge
 and the held rows are `viper_mutate.py`'s, as for a call.  The content of a token row's exemption is not checked here (S9's admission (A), `internal/notes/s9.md`).
+
+Recursion over a node (record 0073 items 5, 10 and 16, M4.5f5 Part B; `lint_predicates`): (1) the unit over the RESULT, `acc(PL(res), write)` with its guarded liveness permission, stands in an `ensures`
+only, over the method's one result of type `Ref`, in a method with a body, once; the comparison `res != null` is a clause of its own; the leak row's exemption is `x == res` (the rule of the `ensures`
+instances: a parameter's and the result's alike); at the return the fold on demand over `res` is the rule of the fold on demand over any variable of the method.  (2) A method's measure `decreases PL(p)`
+stands in its head, is the head's one `decreases` line (no other component, no arithmetic, no tuple), over a node predicate of the file and a bare formal `p` whose unit (the same predicate, over `p`) a `requires` of the
+method holds, with the map entries `termination.failed`/`termination`; every other `decreases PL(...)` on a method stays under the predicate-name net (the same fragment, with what this rule wanted).  Not
+read: that the method is in a recursion cycle (a measure outside one checks nothing more and costs nothing), and the calls' own `termination.failed` entries (Silicon's check at the call is the cycle's
+check: a call on a subtree that is not nested in the measure, a literal `null` or the node itself, is Silicon's `termination` error, not the lint's).  (3) The call trigger of the loops above.
 
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
 line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error.
@@ -5889,6 +5898,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
 
     ensures_instances: dict[str, set[tuple[str, str]]] = {}
     clause_instances: dict[int, list[tuple[str, str]]] = {}
+    measure_notes: dict[int, str] = {}
     block_lines = lint_list_blocks(src, decls, shapes, names, by_line, entries, add)
     classified |= block_lines
     classified |= lint_list_loops(src, decls, shapes, by_line, entries, add)
@@ -5954,6 +5964,28 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
             if PG_INSTANCE_RE.match(code) is not None or PG_BODY_RE.match(code) is not None or _GETTER_DECREASES_RE.match(code) is not None:
                 classified.add(lineno)
             continue
+        if d is not None and d.kind == "method" and d.line < lineno < d.body_line and (mm := _GETTER_DECREASES_RE.match(code)) is not None:
+            # record 0073 items 10 and 16: a method's measure over a node instance, `decreases PL(p)` (the line is anchored: one component, no arithmetic, no tuple); a method's header only (a loop's measure
+            # line stands in the body and is `lint_list_loops`' and `lint_predicate_loops`')
+            why = None
+            held = {i for ln in range(d.line, d.body_line) if src.code[ln - 1].lstrip().startswith("requires") for i in clause_instances.get(ln, [])}
+            # (a `__wf` method or a bodiless one holds no classified instance in its `requires`: `lint_predicates` classifies the clauses of a method with a body that is no `__wf` method only, so `held` is empty there)
+            if sum(1 for ln in range(d.line, d.body_line) if DECREASES_LINE_RE.match(src.code[ln - 1])) != 1:
+                why = "a method whose one `decreases` line it is (a node measure stands alone, beside no other component)"
+            elif not is_list_pred(mm.group("pred")):  # (a name that is no predicate of the file holds no unit: `held` covers it; a `PL_` predicate is nested over itself: its declaration rule)
+                why = f"over a node predicate (`PL_`), which `{mm.group('pred')}` is not"
+            elif (mm.group("pred"), mm.group("x")) not in held:
+                # (`held` is the bare-name instances of the method's `requires` clauses that passed the clause rules: each is over a formal, so a result, a local, a field or `null` is no measure either)
+                why = (f"over a formal whose unit the method's `requires` holds: no `requires` holds `acc({mm.group('pred')}({mm.group('x')}), write)` (a result, a local, a field or `null` is none; "
+                       "a measure over an instance the method does not hold is M8)")
+            elif entries is not None and (not by_line.get(lineno) or any(e.category != "termination" for e in by_line.get(lineno, []))):  # (the error id: `KIND_IDS["decreases"]`, the map-format rule)
+                why = "a line whose map entries are `termination.failed` with the category `termination` (the recursion's note points at the measure)"
+            if why is None:
+                classified.add(lineno)
+            else:
+                # not classified: the default deny below refuses the line (the same fragment as for every other form of it), with what this rule wanted
+                measure_notes[lineno] = f" -- a method's measure `decreases PL(p)` is {why} (record 0073 items 10 and 16)"
+            continue
         if PRED_BINDER_RE.search(code):
             add(lineno, "a `let` or a quantifier on a line that names a predicate: a binder scopes over the rest of the line and can make a name stand for an instance it is not (record 0069 item 12)")
             classified.add(lineno)
@@ -5991,8 +6023,13 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                             problem = f"the instance `{pred}({x})` is of `{x}`, which is no formal or result of the method (an instance is of a parameter or a result, never of a name the clause binds)"
                             break
                         if root == x and is_list_pred(pred) and x not in _formal_names(src, d):
-                            problem = f"the list instance over `{x}`, a result: a bare-name list instance stands over a pointer PARAMETER (record 0071 item 5); over the result it is M4.5f5"
-                            break
+                            # record 0073 item 5 (item 16: the result's unit): a bare-name node instance over a RESULT stands in an `ensures` only (a `requires` cannot name it), over the method's one
+                            # result of type `Ref`, in a method with a body (checked above); the comparison `res != null` beside it is a clause of its own and names no predicate
+                            results = method_results(src, d)
+                            if cm.group("kw") != "ensures" or [t for n_r, t in results if n_r == x] != ["Ref"] or len(results) != 1:
+                                problem = (f"the node instance over `{x}`: a bare-name node instance stands over a pointer PARAMETER, or over the method's one `Ref` result in an `ensures` "
+                                           "(record 0071 item 5, record 0073 item 5)")
+                                break
                         if root != x:
                             # record 0071 item 4: the unit over a loaded leaf of a block the same clause list holds a site of (looked up below); its field type is the list predicate's own link
                             lk = _LINK1_RE.match(x)
@@ -6342,7 +6379,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
             add(lineno, "a predicate name outside the shapes the encoder writes: its declaration, `acc(P(x), write)` beside `x != null` and the liveness permission in a method's `requires` or "
                         "`ensures`, `assert perm(P(x)) >= write`, `fold`/`unfold acc(P(x), write)` in a method with a body, the leak row `assert forperm x: Ref [P(x)] :: <exemption>` "
                         "and the leak row `assert perm(P(x)) <= write` of a nullable instance, the unit of an instance in a loop's `invariant` and the framing row `assert prior ==> (perm(P(x)) > none)` "
-                        "(record 0069 item 12, record 0070 items 7 and 10)")
+                        "(record 0069 item 12, record 0070 items 7 and 10), a method's measure `decreases PL(p)` over a formal whose unit its `requires` holds, the unit over the result in an `ensures` "
+                        "(record 0073 items 5 and 10)" + measure_notes.get(lineno, ""))
     return frozenset(body_lines | forperm_lines)
 
 
@@ -6714,10 +6752,43 @@ def predicate_unit_lines(src: Source, decls: list[Decl], shapes: dict[str, PredS
     return out
 
 
+_HOLDER_CACHE: dict[int, tuple[Source, frozenset[str]]] = {}
+
+
+def holder_methods(src: Source) -> frozenset[str]:
+    """The methods of the file whose header holds an instance of a node predicate (record 0073 items 10, 11 and 16): a `requires` or an `ensures` line with a conjunct `acc(PL_..(x), write)`.  Read by the
+    clause's text, whatever its other shape (the clause rules refuse a malformed one by themselves)."""
+    hit = _HOLDER_CACHE.get(id(src))
+    if hit is not None and hit[0] is src:
+        return hit[1]
+    out = set()
+    for d in declarations(src):
+        if d.kind != "method":
+            continue
+        for kw, _ln, text in clause_texts(src, d):
+            if kw in ("requires", "ensures") and re.search(rf"(?<![\w$'])acc\(PL_[A-Za-z0-9_]*__[0-9]+\(", text):
+                out.add(d.name)
+                break
+    _HOLDER_CACHE.clear()
+    _HOLDER_CACHE[id(src)] = (src, frozenset(out))
+    return frozenset(out)
+
+
+def loop_calls_holder(src: Source, loop: ViperLoop) -> bool:
+    """Record 0073 item 16's call trigger (the encoder's `stmt_holds_fold`: a statement that calls a function whose contract holds a node instance): the name of a method whose header holds an instance of a
+    node predicate, in its `requires` or its `ensures`, followed by `(` anywhere in a line of the loop's body (nested loops included), as `lint_loop_row_presence` finds the calls of a granting method: the statement
+    `f(...)` and the assigned `v := f(...)` are the encoder's two forms, and a search that does not anchor misses neither, nor `f (...)` or a call inside an expression (a method name stands in code only as a call)."""
+    holders = holder_methods(src)
+    if not holders:
+        return False
+    call_re = re.compile(r"(?<![\w$'])(?:" + "|".join(re.escape(h) for h in sorted(holders)) + r")\s*\(")
+    return any(call_re.search(src.code[n - 1]) for n in range(loop.open + 1, loop.close))
+
+
 def is_predicate_loop(src: Source, d: Decl, loop: ViperLoop, shapes: dict[str, PredShape]) -> bool:
     """Record 0070 item 11 with record 0071 item 8 ("Loops"): the invariant holds an instance, or a `fold` or an `unfold` statement or a fold on demand that is no `return`'s tail stands anywhere inside the loop
     (nested loops included: `loop_has_fold`; every fold on demand in a loop but a `return`'s tail stands for a call's hand-over, or for a nested loop's entry or back edge), or a loop inside it holds a LIST instance (the trigger of 0071 item 8; a user's predicate in an inner loop's invariant does not count: 0070's programs keep their Viper)."""
-    if loop_units(src, d, loop, shapes) or loop_has_fold(src, d, loop):
+    if loop_units(src, d, loop, shapes) or loop_has_fold(src, d, loop) or loop_calls_holder(src, loop):
         return True
     return any(inner is not loop and loop.open < inner.open and inner.close < loop.close
                and any(is_list_pred(p) for p, _x, _n in loop_units(src, d, inner, shapes)) for inner in viper_loops(src, d))
@@ -7089,9 +7160,9 @@ def lint_list_loops(src: Source, decls: list[Decl], shapes: dict[str, PredShape]
         shape of an allocating loop and stand, Silicon reports their leak at the back edge's list row);
       * a fold on demand `if (perm(PL(a)) < write) {` ... `}` stands in a loop in two places: over a bare `a` that the loop holds or declares (the back edge, a call's hand-over of a holder or of a node the body
         declares, an allocating loop's own node before its inner loop: item 8); or in the tail of a `return` (up to its `goto l_end`, only rows, leaf snapshots and blocks: the return's hand-over, whatever loop it
-        leaves, A-2 S3).  Its place before a loop that holds `(PL, a)` is no rule (position is not one; the presence of the entry's fold is `viper_mutate.py`'s);
+        leaves, A-2 S3); or over the literal `null` (the empty instance of a call `f(NULL)`: it holds nothing, record 0073 item 6).  Its place before a loop that holds `(PL, a)` is no rule (position is not one; the presence of the entry's fold is `viper_mutate.py`'s);
       * a measure `decreases PL(v)` (item 10) is the loop's one `decreases` line, over a declared list predicate and a `v` whose unit the loop's invariant holds, its map entries `termination.failed` with the
-        category `termination` (the clause, or the loop keyword when implied).  The same text anywhere else (a method's measure, a loop that does not hold `v`) stays refused: the lines it classifies are
+        category `termination` (the clause, or the loop keyword when implied).  The same text anywhere else (a loop that does not hold `v`; a method's head is `lint_predicates`': record 0073 item 16) stays refused: the lines it classifies are
         only these.
     Leak laundering (audit BL N1): none of these forms moves a leak out of a leak row's reach by itself, because three older rules keep the rows last and alone: (1) only leak rows stand between a method's
     `label l_end` and its closing brace (record 0067 item 15, `lint_leak_row_placement`); (2) at a predicate loop's back edge after the first leak row only leak rows (`lint_predicate_loops`); (3) at an ordinary
@@ -7127,7 +7198,8 @@ def lint_list_loops(src: Source, decls: list[Decl], shapes: dict[str, PredShape]
                 if not is_list_pred(pred):
                     continue
                 after = skip_block(src, n)
-                ok = re.fullmatch(_IDENT, a) is not None and mine(inner, pred, a)
+                # the literal `null` (a call's argument `f(NULL)` in a loop: the empty instance, which holds nothing; the same block stands outside a loop, `lint_list_blocks`) is admitted by its whole text: `a == "null"`
+                ok = a == "null" or (re.fullmatch(_IDENT, a) is not None and mine(inner, pred, a))
                 if not ok and not return_tail_reaches_end(src, d, after):
                     add(n, f"a fold on demand inside a loop stands over a bare variable that the loop's invariant holds (the unit of `{pred}({_clip_text(a)})`) or that its own body declares, or in the tail of a "
                            "`return` (up to its `goto l_end`): this one is none of the three (record 0071 item 8, \"Loops\")")

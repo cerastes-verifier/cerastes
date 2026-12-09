@@ -705,6 +705,9 @@ struct OblCore
     size_t seq {0U}; // creation order within the Full (items of one slot keep it)
     // the fixed point (a call) whose explicit termination check this is (decision 0021 item 4), else -1
     int term_of {-1};
+    // record 0073 item 10: the call's callee has an instance for its measure: no explicit row exists for it (Silicon's check at the call is the only one), so this item is never written
+    // (a fixed point before the call makes it written: an internal error)
+    bool term_instance {false};
     // the local (Var id) whose `uninitialized` flag this reads, else -1: a read of that local (decision 0025 item 1)
     int flag_of {-1};
     // Non-empty: a statement item (a case split, decision 0037 item 8), emitted in the item's place instead of an assert; `cond` and `meta` are unused.
@@ -2370,110 +2373,6 @@ private:
 
     // ---- recursion cycles (decision 0021 item 4) ----
 
-    // The functions a statement or expression calls (every Call node, dead code included: Silicon's call graph has an edge for every
-    // MethodCall of a body, silver's MethodCheck.scala).  `skip_nested`: the self-test hook that forgets the calls inside an `if`, a loop
-    // or a block (an under-approximation, which the check against the emitted methods must catch).
-    static void calls_in_expr(const Expr* e, std::vector<const Function*>& out)
-    {
-        if (e == nullptr)
-        {
-            return;
-        }
-        if (e->kind == Expr::Kind::Call && e->callee != nullptr)
-        {
-            out.push_back(e->callee);
-        }
-        for (const Expr* x : {e->a, e->b, e->c})
-        {
-            calls_in_expr(x, out);
-        }
-        for (const Expr* x : e->args)
-        {
-            calls_in_expr(x, out);
-        }
-    }
-
-    static void calls_in_stmt(const Stmt* s, std::vector<const Function*>& out, bool skip_nested, bool top = true)
-    {
-        if (s == nullptr)
-        {
-            return;
-        }
-        calls_in_expr(s->expr, out);
-        calls_in_expr(s->addr, out); // a Store's address (decision 0032)
-        for (const Clause& c : s->invariants)
-        {
-            calls_in_expr(c.expr, out);
-        }
-        for (const Clause& c : s->measure)
-        {
-            calls_in_expr(c.expr, out);
-        }
-        if (skip_nested && !top)
-        {
-            return;
-        }
-        calls_in_stmt(s->then_body, out, skip_nested, false);
-        calls_in_stmt(s->else_body, out, skip_nested, false);
-        calls_in_stmt(s->body, out, skip_nested, false);
-        calls_in_stmt(s->step, out, skip_nested, false);
-        for (const Stmt* c : s->stmts)
-        {
-            calls_in_stmt(c, out, skip_nested, false);
-        }
-    }
-
-    // The strongly connected components of a graph (Tarjan): the component number of each vertex.
-    static std::vector<int> components(const std::vector<std::vector<int>>& adj)
-    {
-        const size_t n {adj.size()};
-        std::vector<int> number(n, -1);
-        std::vector<int> low(n, 0);
-        std::vector<int> comp(n, -1);
-        std::vector<char> on_stack(n, 0);
-        std::vector<int> stack;
-        int counter {0};
-        int ncomp {0};
-        std::function<void(int)> visit = [&](int v)
-        {
-            number[static_cast<size_t>(v)] = low[static_cast<size_t>(v)] = counter++;
-            stack.push_back(v);
-            on_stack[static_cast<size_t>(v)] = 1;
-            for (int w : adj[static_cast<size_t>(v)])
-            {
-                if (number[static_cast<size_t>(w)] < 0)
-                {
-                    visit(w);
-                    low[static_cast<size_t>(v)] = std::min(low[static_cast<size_t>(v)], low[static_cast<size_t>(w)]);
-                }
-                else if (on_stack[static_cast<size_t>(w)] != 0)
-                {
-                    low[static_cast<size_t>(v)] = std::min(low[static_cast<size_t>(v)], number[static_cast<size_t>(w)]);
-                }
-            }
-            if (low[static_cast<size_t>(v)] == number[static_cast<size_t>(v)])
-            {
-                int w;
-                do
-                {
-                    w = stack.back();
-                    stack.pop_back();
-                    on_stack[static_cast<size_t>(w)] = 0;
-                    comp[static_cast<size_t>(w)] = ncomp;
-                } while (w != v);
-                ++ncomp;
-            }
-        };
-        for (size_t v {0U}; v < n; ++v)
-        {
-            if (number[v] < 0)
-            {
-                visit(static_cast<int>(v));
-            }
-        }
-        return comp;
-    }
-
     // The smallest vertex of each vertex's component: a canonical form of the partition.
     static std::vector<int> canonical(const std::vector<int>& comp)
     {
@@ -2511,10 +2410,22 @@ private:
                 }
             }
         }
-        const std::vector<int> comp {components(adj)};
+        const std::vector<int> comp {strongly_connected(adj)};
+        std::map<int, int> members;
+        for (int c : comp)
+        {
+            ++members[c];
+        }
         for (const Function& f : fns)
         {
-            component_[&f] = comp[static_cast<size_t>(index[&f])];
+            const size_t i {static_cast<size_t>(index[&f])};
+            component_[&f] = comp[i];
+            // record 0073 item 10: on a cycle of calls: two or more functions in the component, or a self-call
+            const bool self {std::find(adj[i].begin(), adj[i].end(), static_cast<int>(i)) != adj[i].end()};
+            if (members[comp[i]] > 1 || self)
+            {
+                on_cycle_.insert(&f);
+            }
         }
     }
 
@@ -2574,7 +2485,7 @@ private:
         {
             used[static_cast<size_t>(index[method_name(f)])] = component_[&f];
         }
-        if (canonical(components(adj)) != canonical(used))
+        if (canonical(strongly_connected(adj)) != canonical(used))
         {
             internal_error(
                 SrcLoc {},
@@ -9784,6 +9695,11 @@ private:
     static std::string owns_text(const Function& f, const std::string& arg)
     {
         return std::string("the ") + node_noun(f) + " `" + arg + "` owns";
+    }
+    // record 0073 item 10: what a measure over a node instance fails to do: a list gets shorter, a tree gets smaller
+    static const char* smaller_verb(const Function& f)
+    {
+        return std::string(node_noun(f)) == "tree" ? "smaller" : "shorter";
     }
 
     // The Viper predicate of a read predicate (record 0069 item 3, 0070 item 3): the block atom's lines as a method's `requires` writes them (unmarked, `Plain`), over the parameter `p`,
@@ -18127,10 +18043,27 @@ private:
         {
             // Silicon checks, at a call from a function with a measure, that the callee's measure over the arguments
             // decreases when the callee is in the same recursion cycle (decision 0013 items 2 and 8).
-            low::Meta tm {
-                meta("termination", e.loc,
-                     "the recursion through this call to `" + callee.c_name +
-                         "` may not terminate: its measure may not decrease, or may not be bounded below by zero")};
+            const Expr* im {callee.decreases_.front().expr};
+            const bool inst_measure {im != nullptr && im->kind == Expr::Kind::Instance};
+            if (inst_measure && callee.decreases_.size() != 1U)
+            {
+                internal_error(e.loc, "the measure of `" + callee.c_name +
+                                          "` is an instance that is not alone, at a call (record 0073 item 10)");
+            }
+            else if (inst_measure && (im->callee == nullptr || im->a == nullptr || !is_list_predicate(*im->callee)))
+            {
+                internal_error(
+                    e.loc,
+                    "the measure of `" + callee.c_name +
+                        "` is an instance of something that is no node predicate's, or has no argument, at a call (record 0073 item 10)");
+            }
+            low::Meta tm {meta(
+                "termination", e.loc,
+                inst_measure && im->callee != nullptr && im->a != nullptr
+                    ? "the recursion through this call to `" + callee.c_name + "` may not terminate: " +
+                          owns_text(*im->callee, im->a->c_text) + " may not get " + smaller_verb(*im->callee)
+                    : "the recursion through this call to `" + callee.c_name +
+                          "` may not terminate: its measure may not decrease, or may not be bounded below by zero")};
             tm.has_note = true;
             tm.note_loc = callee.decreases_.front().loc.known() ? callee.decreases_.front().loc : callee.loc;
             tm.note_text = "this is the measure of `" + callee.c_name + "`";
@@ -18143,7 +18076,7 @@ private:
         }
         else if (callee.body != nullptr && in_cycle(fn_.f, &callee))
         {
-            // Silicon would check the call against an empty tuple; check_program's `missing_decreases` rule makes this unreachable, and a
+            // Silicon would check the call against an empty tuple; the reader's `require_measures_in_cycles` (`missing_decreases`) makes this unreachable, and a
             // call that got neither its PRE in F nor an explicit check would be unsound, so fail closed.
             internal_error(e.loc, "a call in a recursion cycle to `" + callee.c_name +
                                       "`, which has no termination measure, reached lowering");
@@ -18578,6 +18511,42 @@ private:
     void explicit_termination(Full& full, int id, const Deps& pre, const Function& callee, const Env& cenv,
                               low::Meta tm)
     {
+        if (!callee.decreases_.empty() && callee.decreases_.front().expr != nullptr &&
+            callee.decreases_.front().expr->kind == Expr::Kind::Instance)
+        {
+            // record 0073 item 10: no explicit row (an instance has no order the VIR can write); Silicon's check at the call is the only one, and every function of the cycle has such a measure.  The item keeps
+            // the call's place in the sets (as the integer row does) and is never written: `emit_full` makes a written one an internal error
+            const Function& cf {*fn_.f};
+            if (cf.decreases_.size() != 1U || cf.decreases_.front().expr == nullptr ||
+                cf.decreases_.front().expr->kind != Expr::Kind::Instance)
+            {
+                internal_error(
+                    tm.loc,
+                    "a call from `" + cf.c_name + "` into a recursion cycle whose callee `" + callee.c_name +
+                        "` has an instance measure while the caller's measure is not an instance (record 0073 item 10: a cycle never mixes kinds)");
+                return;
+            }
+            Obl o;
+            o.cond = low::bool_lit(true);
+            o.meta = std::move(tm);
+            o.dep = pre;
+            o.seq = full.next_seq++;
+            o.term_of = id;
+            o.term_instance = true;
+            full.obls.push_back(std::move(o));
+            return;
+        }
+        for (const Clause& c : fn_.f->decreases_)
+        {
+            if (c.expr != nullptr && c.expr->kind == Expr::Kind::Instance)
+            {
+                internal_error(tm.loc, "a call from `" + fn_.f->c_name +
+                                           "`, whose measure is an instance, into a recursion cycle whose callee `" +
+                                           callee.c_name +
+                                           "` has an integer measure (record 0073 item 10: a cycle never mixes kinds)");
+                return;
+            }
+        }
         std::vector<E> n;
         std::vector<E> m;
         for (const Clause& c : callee.decreases_)
@@ -19458,6 +19427,14 @@ private:
                     // counted (the self-test hook counts asserts) and no temporary is made.
                     if (o.term_of >= 0 && pos[static_cast<size_t>(o.term_of)] <= static_cast<int>(o.dep.size()))
                     {
+                        continue;
+                    }
+                    if (o.term_instance)
+                    {
+                        // record 0073 item 10: a fixed point comes before a call whose callee's measure is an instance; Silicon's check at the call would not reach it and there is no explicit row
+                        internal_error(
+                            o.meta.loc,
+                            "a fixed point precedes a recursive call whose measure is an instance, which has no explicit termination check (record 0073 item 10)");
                         continue;
                     }
                     if (!o.stmts.empty())
@@ -31312,8 +31289,48 @@ private:
             out_.methods.push_back(std::move(m));
             return;
         }
+        const Expr* method_instance_measure {nullptr};
         for (const Clause& c : f.decreases_)
         {
+            if (c.expr != nullptr && c.expr->kind == Expr::Kind::Instance)
+            {
+                // record 0073 item 10: the measure of a function in a recursion cycle is the instance over its parameter's entry value, `decreases PL(p)` and nothing else (Silicon's termination
+                // plugin reads a predicate instance as a measure; S59 (r)).  It has no obligation and reads no memory.  Anything else is an internal error, never a dropped or a rebuilt clause
+                const SrcLoc at {c.loc.known() ? c.loc : f.loc};
+                if (f.decreases_.size() != 1U)
+                {
+                    internal_error(at, "the measure of `" + f.c_name +
+                                           "` is an instance that is not alone (record 0073 item 10)");
+                    continue;
+                }
+                if (c.expr->callee == nullptr || c.expr->a == nullptr || !is_list_predicate(*c.expr->callee))
+                {
+                    internal_error(
+                        at, "the measure of `" + f.c_name +
+                                "` is an instance of something that is no node predicate's (record 0073 item 10)");
+                    continue;
+                }
+                if (c.expr->a->kind != Expr::Kind::Formal || c.expr->a->index < 0 ||
+                    static_cast<size_t>(c.expr->a->index) >= cenv.formals.size() ||
+                    cenv.formals[static_cast<size_t>(c.expr->a->index)] == nullptr)
+                {
+                    internal_error(at, "the measure of `" + f.c_name +
+                                           "` is an instance over something that is not a parameter's entry value "
+                                           "(record 0073 item 10)");
+                    continue;
+                }
+                if (on_cycle_.count(&f) == 0U)
+                {
+                    internal_error(at,
+                                   "the measure of `" + f.c_name +
+                                       "` is an instance on a function in no recursion cycle (record 0073 item 10)");
+                    continue;
+                }
+                m.decreases_.push_back(
+                    low::fn(method_name(*c.expr->callee), {cenv.formals[static_cast<size_t>(c.expr->a->index)]}));
+                method_instance_measure = c.expr;
+                continue;
+            }
             Full scratch; // its own obligations belong to the well-formedness method
             LV v;
             {
@@ -31333,8 +31350,13 @@ private:
             low::Meta dm;
             dm.category = "termination";
             dm.loc = f.decreases_.front().loc.known() ? f.decreases_.front().loc : f.loc;
-            dm.message = "the measure of `" + f.c_name +
-                         "` may not decrease at a recursive call, or may not be bounded below by zero";
+            dm.message = method_instance_measure != nullptr
+                             ? "the measure of `" + f.c_name + "`, " +
+                                   owns_text(*method_instance_measure->callee, method_instance_measure->a->c_text) +
+                                   ", may not get " + smaller_verb(*method_instance_measure->callee) +
+                                   " at a recursive call"
+                             : "the measure of `" + f.c_name +
+                                   "` may not decrease at a recursive call, or may not be bounded below by zero";
             m.decreases_check = low::Check {"termination.failed", std::move(dm)};
         }
         m.has_body = true;
@@ -34268,6 +34290,7 @@ private:
     Fn fn_;
     std::vector<Diag> rejections_;
     std::map<const Function*, int> component_; // the recursion component of each function (compute_cycles)
+    std::set<const Function*> on_cycle_; // the functions on a cycle of calls (compute_cycles; record 0073 item 10)
     const SrcLoc* report_at_ {nullptr};
     const std::string* report_note_ {nullptr};
     int assert_count_ {0};

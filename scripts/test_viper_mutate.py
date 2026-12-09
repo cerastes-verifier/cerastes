@@ -176,6 +176,138 @@ class GenerateTests(unittest.TestCase):
         self.assertNotIn("\n4\t", "\n" + map_text)
         self.assertIn("\n5\t", "\n" + map_text)
 
+# record 0073 item 10: a method's `decreases` clause is a check row of its own (the error is reported at the call); `measure-dropped` drops it
+REC = """method f_f__1(n: Int)
+  requires n >= 0
+  decreases n
+{
+  if (n > 0) {
+    f_f__1(n)
+  }
+}
+method f_g__2(n: Int)
+  decreases n
+{
+  var i: Int := n
+  while (i > 0)
+    decreases i
+  { i := i - 1 }
+}
+method f_h__3(n: Int)
+  decreases _
+{
+  f_h__3(n)
+}
+"""
+REC_MAP = "\n".join(["3\ttermination.failed\ttermination\tt.c\t3\t3\tthe measure of `f`",
+                     "6\ttermination.failed\ttermination\tt.c\t9\t5\tthe call",
+                     "12\ttermination.failed\ttermination\tt.c\t15\t3\tthe measure of `g`",
+                     "19\ttermination.failed\ttermination\tt.c\t21\t3\tthe call in h", ""])
+
+
+class MeasureTests(unittest.TestCase):
+    lines = REC.split("\n")
+    rows = vm.parse_map(REC_MAP)
+
+    def test_the_class_is_one_of_the_record_classes(self):
+        self.assertIn("measure-dropped", vm.CLASSES)
+
+    def test_only_the_head_clause_of_the_method_that_holds_the_expected_call_is_a_target(self):
+        # the call of `f` (Viper line 6, C line 9) is expected: `f`'s own `decreases n` (line 3) is the target; `g`'s clause and its loop's, and `h`'s `decreases _`, are not
+        self.assertEqual(vm.measure_rows(self.lines, self.rows, {("termination", "t.c", 9)}, "t.c"), [3])
+
+    def test_all_rows_takes_every_method_with_a_termination_call_row_but_never_a_loop_decreases_or_a_decreases_underscore(self):
+        # `g` holds a termination row at Viper line 12, which is a `var` line, not a call: not a target; its loop's `decreases i` (line 14) and `h`'s `decreases _` (line 18) are not either
+        self.assertEqual(vm.measure_rows(self.lines, self.rows, None, "t.c"), [3])
+        lines = list(self.lines)
+        lines[11] = "  f_f__1(n)"  # the same row on a call: `g`'s head clause (line 10) is a target too
+        self.assertEqual(vm.measure_rows(lines, self.rows, None, "t.c"), [3, 10])
+
+    def test_a_row_that_is_not_an_expected_termination_error_selects_nothing(self):
+        self.assertEqual(vm.measure_rows(self.lines, self.rows, {("assertion", "t.c", 9)}, "t.c"), [])
+        self.assertEqual(vm.measure_rows(self.lines, self.rows, {("termination", "t.c", 99)}, "t.c"), [])
+
+    def test_the_row_of_the_decreases_line_itself_does_not_select_its_method(self):
+        only_measure = vm.parse_map("3\ttermination.failed\ttermination\tt.c\t3\t3\tthe measure of `f`\n")
+        self.assertEqual(vm.measure_rows(self.lines, only_measure, None, "t.c"), [])
+
+    def test_the_mutant_drops_the_whole_line_and_only_when_the_class_is_asked_for(self):
+        muts = vm.generate(self.lines, [], measures=[3])
+        self.assertEqual([(m.cls, sorted(m.drops)) for m in muts], [("measure-dropped", [3])])
+        self.assertEqual(vm.generate(self.lines, [], frozenset({"assert-dropped"}), measures=[3]), [])
+        from lint_mutate import apply
+        text, _map = apply(self.lines, REC_MAP, muts[0])
+        self.assertEqual(len(text.split("\n")), len(self.lines))
+        self.assertTrue(text.split("\n")[2].lstrip().startswith("//"))
+
+    # (a) only a CALL row selects a method: a loop's row (on its `while` or `decreases` line) never does, even in a method with a head measure
+    LOOP = """method f_k__1(n: Int)
+  decreases n
+{
+  var i: Int := n
+  while (i > 0)
+    decreases i
+  { i := i - 1 }
+}
+"""
+    LOOP_MAP = "\n".join(["5\ttermination.failed\ttermination\tt.c\t30\t3\tthe loop on its while line",
+                          "6\ttermination.failed\ttermination\tt.c\t30\t3\tthe loop on its decreases line", ""])
+
+    def test_a_loop_termination_row_never_selects_the_head_clause_of_its_method(self):
+        lines = self.LOOP.split("\n")
+        rows = vm.parse_map(self.LOOP_MAP)
+        self.assertEqual(vm.measure_rows(lines, rows, {("termination", "t.c", 30)}, "t.c"), [])
+        self.assertEqual(vm.measure_rows(lines, rows, None, "t.c"), [])
+
+    def test_a_call_row_in_a_method_with_a_loop_still_selects_the_head_clause(self):
+        lines = self.LOOP.split("\n")
+        lines[3] = "  f_k__1(n)"  # a call in place of `var i`
+        rows = vm.parse_map(self.LOOP_MAP + "4\ttermination.failed\ttermination\tt.c\t12\t3\tthe call\n")
+        self.assertEqual(vm.measure_rows(lines, rows, {("termination", "t.c", 12)}, "t.c"), [2])
+        self.assertEqual(vm.measure_rows(lines, rows, {("termination", "t.c", 30)}, "t.c"), [])
+
+    # (b) killed = the expected `termination` error is lost
+    def run_of(self, *categories):
+        rows = vm.parse_map("6\ttermination.failed\ttermination\tt.c\t9\t3\tthe call\n7\tassert.failed\tpermission\tt.c\t10\t3\tthe row\n")
+        text = {"termination": ("termination", "tuple.false", 6, "Method might not terminate. Termination measure might not decrease. (t.vpr@6.3)"),
+                "permission": ("assert", "assertion.false", 7, "Assert might fail. Assertion false might not hold. (t.vpr@7.3)")}
+        errs = [rt.ReportedError(text[c][0], text[c][1], text[c][2], "t.vpr", text[c][3]) for c in categories]
+        return vm.Run(not errs, errs, None, 1.0, 1.0), rows
+
+    def test_the_mutant_that_verifies_or_loses_the_termination_error_is_killed(self):
+        base = {("termination", "t.c", 9), ("permission", "t.c", 10)}
+        run, rows = self.run_of()
+        self.assertEqual(vm.judge_measure(base, run, rows)[0], "verified")
+        run, rows = self.run_of("permission")
+        kind, detail = vm.judge_measure(base, run, rows)
+        self.assertEqual(kind, "lost")
+        self.assertIn("termination@L9", detail)
+
+    def test_a_mutant_that_keeps_the_termination_error_is_a_survivor_whatever_else_changes(self):
+        base = {("termination", "t.c", 9), ("permission", "t.c", 10)}
+        run, rows = self.run_of("termination")  # the permission error is lost, the termination error kept
+        kind, _detail = vm.judge_measure(base, run, rows)
+        self.assertEqual((kind, vm.Result("t.c", "c23", "measure-dropped", 3, "", kind, 1.0, 1.0).verdict), ("same", "survivor"))
+        self.assertNotEqual(vm.judge(base, run, rows)[0], "same")  # the general judge would have called it killed (lost): this class does not
+
+    # (c) a termination twin that gets no mutant is named
+    def test_a_test_that_expects_a_termination_at_a_call_and_gets_no_mutant_is_named(self):
+        lines = ["method f_f__1(n: Int)", "{", "  f_f__1(n)", "}"]
+        rows = vm.parse_map("3\ttermination.failed\ttermination\tt.c\t9\t3\tthe call\n")
+        exp = {("termination", "t.c", 9)}
+        self.assertEqual(vm.unselected_terminations(lines, rows, exp, "t.c", []), ["termination@L9"])
+        self.assertEqual(vm.unselected_terminations(lines, rows, exp, "t.c", [2]), [])
+
+    def test_a_termination_expected_at_a_loop_or_no_termination_is_not_named(self):
+        lines = self.LOOP.split("\n")
+        rows = vm.parse_map(self.LOOP_MAP)
+        self.assertEqual(vm.unselected_terminations(lines, rows, {("termination", "t.c", 30)}, "t.c", []), [])
+        self.assertEqual(vm.unselected_terminations(lines, rows, {("assertion", "t.c", 9)}, "t.c", []), [])
+
+    def test_the_shape_of_a_measure_row_is_known_to_the_newness_check(self):
+        self.assertEqual(vm.shape("decreases PL_tree__0(p_t__0)"), "decreases N(N)")
+        self.assertTrue(vm.ROW_KEYWORD_RE.match("  decreases PL_tree__0(p_t__0)"))
+
 
 class JudgeTests(unittest.TestCase):
     rows = vm.parse_map(SMALL_MAP)
@@ -467,6 +599,14 @@ class SiliconTests(unittest.TestCase):
         self.assertEqual([(r.line, r.verdict) for r in ex], [(4, "killed")])
         asserts = [r for r in results if r.cls == "assert-dropped"]
         self.assertEqual([(r.line, r.verdict) for r in asserts], [(5, "survivor")])
+
+    def test_dropping_the_measure_of_a_non_decreasing_recursion_is_killed(self):
+        # f(n) calls itself on n with `decreases n`: the termination error at the call; without the clause the method is not checked and verifies
+        case = vm.Case("t.c", "c23", REC.split("\n")[:8] + [""], REC_MAP, vm.parse_map(REC_MAP), {("termination", "t.c", 9)})
+        results, bad = vm.mutate_case(case, self.env, Path(self.tmp.name) / "meas", frozenset({"measure-dropped"}), "expected", 0, 1, 2)
+        self.assertIsNone(bad)
+        ms = [r for r in results if r.cls == "measure-dropped"]
+        self.assertEqual([(r.line, r.kind, r.verdict) for r in ms], [(3, "verified", "killed")])
 
     def test_a_result_carries_the_row_it_changed(self):
         self.assertEqual(self.of("assert-dropped", 4)[0].row, "assert x > 1")

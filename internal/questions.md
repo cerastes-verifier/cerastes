@@ -1936,3 +1936,30 @@ Each is fail closed (an ordinary error, a refusal or an internal error, never a 
     cases D5 and A1 (Commit 2) and L6 (Commit 3, if Part L's emitted form matches it).
   - **The Viper lint's plain-contract permission hole** (not fail closed; older than M4.5f5): "Home it in S9
     (Recommended)" (`internal/notes/s9.md`, the block "Added by M4.5f5 session 1").
+
+## M4.5f5 session 2 (2026-12-09): settled by the orchestrator (with the advisor) for the owner's review
+
+Each is fail closed (an ordinary error, a refusal or an internal error, never a wrong "verified"), unless it says so.
+- **Record 0073 item 11 built at every position where such a call may stand alone** (edg-backend's question Q1 at
+  Part B): its first sentence ("an argument `v->m` ... is read as a local the reader makes") does not restrict the
+  call's position and question 566's answer was "both built", while its last sentence said "any other argument or
+  position is refused as today". The orchestrator read the first sentence as the rule: `f(t->left)` is rewritten as an
+  expression statement, a local's initializer, an assignment to a local and a returned value, besides the store
+  `t->left = f(...)`; the record is amended (Audit B issue 3). Cost: one test family per position (done).
+- **A written instance measure on a function in no recursion cycle is refused** (deviation D-1; M8, pinned:
+  `negative/own_tree_reject_measure_not_in_cycle.c`): no consumer; the record speaks only of functions in a cycle.
+- **Item 11's store whose call comes from a macro expansion (`t->left = ID(t->left)`) and an argument spelled through
+  an accessor macro (`id(LEFT(t))`) stay refused** (deviations D-2, D-3; M8, pinned:
+  `negative/own_tree_reject_store_from_macro.c`, `own_tree_reject_callarg_from_macro.c`; the second is older than
+  this session). The re-read of Audit B noted that a user will meet both: an owner question at the close.
+- **Added expect rows after a new test's first run** (question 498's precedent, as question 160 covers a corrected
+  line or a neighbouring category only): `negative/own_tree_callarg_clear_unowned.c` and
+  `own_tree_callarg_store_loop_unowned.c` each register a `lifetime` beside the `permission` at the store (one cause,
+  as `own_list_store_unheld.c`); `negative/own_tree_result_nonnull_right_unset.c` registers `uninitialized` and
+  `permission` at the return (one cause: the unset link). Nothing weakened.
+- **`viper_mutate.py` gains the class `measure-dropped`** (the test-mutator's harness): the plan's proof "each new
+  check row killed" could not cover item 10's `decreases PL(p)`, which is no `assert` row; the class drops the
+  caller's head clause in each termination twin (30 of 30 killed); Audit BL read it twice.
+- **The lint admits a fold on demand over the literal `null` inside a loop**: the encoder writes it for `f(NULL)` in a
+  loop (a Part B twin met it); the base lint refused it for a list too (an old fail-closed gap); a fold of `P(null)`
+  holds nothing; Audit BL's third pass read it (`internal/notes/s9.md`, the block "Added by M4.5f5 session 2").

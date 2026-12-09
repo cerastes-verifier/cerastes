@@ -1,0 +1,318 @@
+38	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	18	6	internal check: well-formedness of the contract of `stack_dispose`
+39	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	19	5	internal check: well-formedness of the contract of `stack_dispose`
+48	assert.failed	null-dereference	tests/memory/negative/own_list_loop_create_free_leak.c	21	21	dereferences `s`, which may be null
+49	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	21	21	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+50	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	21	21	`s->head` may be read here before it is given a value
+52	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	21	21	uses `s->head` after the object it points to may have ended
+55	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+56	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+57	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+58	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	the liveness cell of a block is at slot -2
+59	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	the lengths of a block
+60	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+61	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next` has no value
+62	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	the range of the value under its flag
+63	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+64	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->value` has no value
+65	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	the range of the value under its flag
+67	fold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	internal check: Viper's own fold of the empty list that ends the list `n` owns
+69	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	this loop begins without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+70	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+71	fold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	internal check: Viper's own fold of the list `n` owns
+73	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	this loop's invariant needs the list `n` owns, which the function does not hold when the loop begins
+74	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+76	invariant.not.established	internal	tests/memory/negative/own_list_loop_create_free_leak.c	23	3	internal check: the loop keeps `n` well-formed
+76	invariant.not.preserved	internal	tests/memory/negative/own_list_loop_create_free_leak.c	23	3	internal check: the loop keeps `n` well-formed
+77	invariant.not.established	internal	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	internal check: the unit of `the list `n` owns` in this loop invariant
+77	invariant.not.preserved	internal	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	internal check: the unit of `the list `n` owns` in this loop invariant
+78	termination.failed	termination	tests/memory/negative/own_list_loop_create_free_leak.c	23	3	the list `n` owns may not get shorter in this loop
+80	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	23	10	uses `n` after the object it points to may have ended
+85	unfold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	24	23	internal check: Viper's own unfold of the list `n` owns
+87	assert.failed	null-dereference	tests/memory/negative/own_list_loop_create_free_leak.c	24	26	dereferences `n`, which may be null
+88	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	24	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+89	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	24	26	`n->next` may be read here before it is given a value
+91	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	24	26	uses `n->next` after the object it points to may have ended
+94	unfold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	25	5	internal check: Viper's own unfold of the list `n` owns
+96	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	25	9	passes `n`, which may point outside the structures this function holds
+97	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	25	9	frees `n`, which may not point to an allocation
+98	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	25	9	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+99	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	25	9	frees `n`, which may not be the start of an allocation
+100	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	25	9	the liveness cell of a block is at slot -2
+101	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	25	9	frees `n` while a pointer to it may still be in use elsewhere
+102	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	25	9	the lengths of a block
+103	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	25	9	frees `n` without owning all of it: `n->next` is not owned here
+104	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	25	9	the range of the value under its flag
+105	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	25	9	frees `n` without owning all of it: `n->value` is not owned here
+106	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	25	9	the range of the value under its flag
+107	call.precondition	internal	tests/memory/negative/own_list_loop_create_free_leak.c	25	9	internal check: Silicon's own check of the precondition of `free`
+108	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	26	9	uses `next` after the object it points to may have ended
+111	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/negative/own_list_loop_create_free_leak.c:22:this is the loop invariant
+112	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/negative/own_list_loop_create_free_leak.c:22:this is the loop invariant
+113	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/negative/own_list_loop_create_free_leak.c:22:this is the loop invariant
+114	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	the liveness cell of a block is at slot -2	tests/memory/negative/own_list_loop_create_free_leak.c:22:this is the loop invariant
+115	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	the lengths of a block	tests/memory/negative/own_list_loop_create_free_leak.c:22:this is the loop invariant
+116	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/negative/own_list_loop_create_free_leak.c:22:this is the loop invariant
+117	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next` has no value	tests/memory/negative/own_list_loop_create_free_leak.c:22:this is the loop invariant
+118	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	the range of the value under its flag	tests/memory/negative/own_list_loop_create_free_leak.c:22:this is the loop invariant
+119	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/negative/own_list_loop_create_free_leak.c:22:this is the loop invariant
+120	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->value` has no value	tests/memory/negative/own_list_loop_create_free_leak.c:22:this is the loop invariant
+121	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	the range of the value under its flag	tests/memory/negative/own_list_loop_create_free_leak.c:22:this is the loop invariant
+123	fold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+125	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	an iteration of this loop ends without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond	tests/memory/negative/own_list_loop_create_free_leak.c:22:this is the loop invariant
+126	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to	tests/memory/negative/own_list_loop_create_free_leak.c:22:this is the loop invariant
+127	fold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	internal check: Viper's own fold of the list `n` owns
+129	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	this loop's invariant needs the list `n` owns, which the function does not hold when an iteration ends	tests/memory/negative/own_list_loop_create_free_leak.c:22:this is the loop invariant
+130	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/negative/own_list_loop_create_free_leak.c:22:this is the loop invariant
+131	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+132	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	27	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+135	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	28	7	passes `s`, which may point outside the structures this function holds
+136	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	28	7	frees `s`, which may not point to an allocation
+137	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	28	7	frees `s`, which may already be freed or may not be an allocation (a local, a global or a member)
+138	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	28	7	frees `s`, which may not be the start of an allocation
+139	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	28	7	the liveness cell of a block is at slot -2
+140	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	28	7	frees `s` while a pointer to it may still be in use elsewhere
+141	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	28	7	the lengths of a block
+142	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	28	7	frees `s` without owning all of it: `s->head` is not owned here
+143	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	28	7	the range of the value under its flag
+144	call.precondition	internal	tests/memory/negative/own_list_loop_create_free_leak.c	28	7	internal check: Silicon's own check of the precondition of `free`
+146	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	29	1	`stack_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+147	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	29	1	`stack_dispose` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+152	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	31	5	internal check: well-formedness of the contract of `stack_dispose_r`
+153	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	32	5	internal check: well-formedness of the contract of `stack_dispose_r`
+154	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	31	5	internal check: well-formedness of the contract of `stack_dispose_r`
+154	postcondition.violated	internal	tests/memory/negative/own_list_loop_create_free_leak.c	31	5	internal check: Silicon's own check of the postcondition of `stack_dispose_r`
+155	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	33	5	internal check: well-formedness of the contract of `stack_dispose_r`
+155	postcondition.violated	internal	tests/memory/negative/own_list_loop_create_free_leak.c	33	5	internal check: Silicon's own check of the postcondition of `stack_dispose_r`
+164	assert.failed	null-dereference	tests/memory/negative/own_list_loop_create_free_leak.c	35	21	dereferences `s`, which may be null
+165	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	35	21	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+166	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	35	21	`s->head` may be read here before it is given a value
+168	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	35	21	uses `s->head` after the object it points to may have ended
+171	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+172	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+173	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+174	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	the liveness cell of a block is at slot -2
+175	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	the lengths of a block
+176	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+177	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next` has no value
+178	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	the range of the value under its flag
+179	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+180	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->value` has no value
+181	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	the range of the value under its flag
+183	fold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	internal check: Viper's own fold of the empty list that ends the list `n` owns
+185	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	this loop begins without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+186	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+187	fold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	internal check: Viper's own fold of the list `n` owns
+189	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	this loop's invariant needs the list `n` owns, which the function does not hold when the loop begins
+190	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+192	invariant.not.established	internal	tests/memory/negative/own_list_loop_create_free_leak.c	37	3	internal check: the loop keeps `n` well-formed
+192	invariant.not.preserved	internal	tests/memory/negative/own_list_loop_create_free_leak.c	37	3	internal check: the loop keeps `n` well-formed
+193	invariant.not.established	internal	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	internal check: the unit of `the list `n` owns` in this loop invariant
+193	invariant.not.preserved	internal	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	internal check: the unit of `the list `n` owns` in this loop invariant
+194	termination.failed	termination	tests/memory/negative/own_list_loop_create_free_leak.c	37	3	the list `n` owns may not get shorter in this loop
+196	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	37	10	uses `n` after the object it points to may have ended
+201	unfold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	38	23	internal check: Viper's own unfold of the list `n` owns
+203	assert.failed	null-dereference	tests/memory/negative/own_list_loop_create_free_leak.c	38	26	dereferences `n`, which may be null
+204	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	38	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+205	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	38	26	`n->next` may be read here before it is given a value
+207	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	38	26	uses `n->next` after the object it points to may have ended
+210	unfold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	39	5	internal check: Viper's own unfold of the list `n` owns
+212	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	39	9	passes `n`, which may point outside the structures this function holds
+213	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	39	9	frees `n`, which may not point to an allocation
+214	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	39	9	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+215	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	39	9	frees `n`, which may not be the start of an allocation
+216	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	39	9	the liveness cell of a block is at slot -2
+217	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	39	9	frees `n` while a pointer to it may still be in use elsewhere
+218	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	39	9	the lengths of a block
+219	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	39	9	frees `n` without owning all of it: `n->next` is not owned here
+220	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	39	9	the range of the value under its flag
+221	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	39	9	frees `n` without owning all of it: `n->value` is not owned here
+222	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	39	9	the range of the value under its flag
+223	call.precondition	internal	tests/memory/negative/own_list_loop_create_free_leak.c	39	9	internal check: Silicon's own check of the precondition of `free`
+224	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	40	9	uses `next` after the object it points to may have ended
+227	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/negative/own_list_loop_create_free_leak.c:36:this is the loop invariant
+228	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/negative/own_list_loop_create_free_leak.c:36:this is the loop invariant
+229	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/negative/own_list_loop_create_free_leak.c:36:this is the loop invariant
+230	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	the liveness cell of a block is at slot -2	tests/memory/negative/own_list_loop_create_free_leak.c:36:this is the loop invariant
+231	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	the lengths of a block	tests/memory/negative/own_list_loop_create_free_leak.c:36:this is the loop invariant
+232	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/negative/own_list_loop_create_free_leak.c:36:this is the loop invariant
+233	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next` has no value	tests/memory/negative/own_list_loop_create_free_leak.c:36:this is the loop invariant
+234	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	the range of the value under its flag	tests/memory/negative/own_list_loop_create_free_leak.c:36:this is the loop invariant
+235	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/negative/own_list_loop_create_free_leak.c:36:this is the loop invariant
+236	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->value` has no value	tests/memory/negative/own_list_loop_create_free_leak.c:36:this is the loop invariant
+237	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	the range of the value under its flag	tests/memory/negative/own_list_loop_create_free_leak.c:36:this is the loop invariant
+239	fold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+241	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	an iteration of this loop ends without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond	tests/memory/negative/own_list_loop_create_free_leak.c:36:this is the loop invariant
+242	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to	tests/memory/negative/own_list_loop_create_free_leak.c:36:this is the loop invariant
+243	fold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	internal check: Viper's own fold of the list `n` owns
+245	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	this loop's invariant needs the list `n` owns, which the function does not hold when an iteration ends	tests/memory/negative/own_list_loop_create_free_leak.c:36:this is the loop invariant
+246	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/negative/own_list_loop_create_free_leak.c:36:this is the loop invariant
+247	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+248	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	41	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+251	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	42	7	passes `s`, which may point outside the structures this function holds
+252	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	42	7	frees `s`, which may not point to an allocation
+253	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	42	7	frees `s`, which may already be freed or may not be an allocation (a local, a global or a member)
+254	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	42	7	frees `s`, which may not be the start of an allocation
+255	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	42	7	the liveness cell of a block is at slot -2
+256	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	42	7	frees `s` while a pointer to it may still be in use elsewhere
+257	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	42	7	the lengths of a block
+258	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	42	7	frees `s` without owning all of it: `s->head` is not owned here
+259	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	42	7	the range of the value under its flag
+260	call.precondition	internal	tests/memory/negative/own_list_loop_create_free_leak.c	42	7	internal check: Silicon's own check of the precondition of `free`
+262	assert.failed	postcondition	tests/memory/negative/own_list_loop_create_free_leak.c	43	3	the postcondition of `stack_dispose_r` may not hold	tests/memory/negative/own_list_loop_create_free_leak.c:33:this is the postcondition
+264	assert.failed	missing-return	tests/memory/negative/own_list_loop_create_free_leak.c	44	1	control may reach the end of `stack_dispose_r` without returning a value
+266	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	44	1	`stack_dispose_r` may return while it still owns an allocation that its `ensures` does not hand back
+267	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	44	1	`stack_dispose_r` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+272	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	45	15	internal check: well-formedness of the contract of `create_stack`
+272	postcondition.violated	internal	tests/memory/negative/own_list_loop_create_free_leak.c	45	15	internal check: Silicon's own check of the postcondition of `create_stack`
+273	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	46	5	internal check: well-formedness of the contract of `create_stack`
+273	postcondition.violated	internal	tests/memory/negative/own_list_loop_create_free_leak.c	46	5	internal check: Silicon's own check of the postcondition of `create_stack`
+280	call.precondition	internal	tests/memory/negative/own_list_loop_create_free_leak.c	48	43	internal check: Silicon's own check of the precondition of `malloc`
+281	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	48	43	uses the pointer after the object it points to may have ended
+283	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	49	7	uses `s` after the object it points to may have ended
+285	call.precondition	internal	tests/memory/negative/own_list_loop_create_free_leak.c	50	10	internal check: Silicon's own check of the precondition of `abort`
+287	assert.failed	null-dereference	tests/memory/negative/own_list_loop_create_free_leak.c	52	11	dereferences `s`, which may be null
+289	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	52	11	writes `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+292	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	53	10	uses `s` after the object it points to may have ended
+294	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	returns `s`, which may point outside the structures this function holds
+295	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	returns without owning the whole allocation `r` points to, which its contract promises	tests/memory/negative/own_list_loop_create_free_leak.c:46:this is the postcondition
+296	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	returns without owning the whole allocation `r` points to, which its contract promises	tests/memory/negative/own_list_loop_create_free_leak.c:46:this is the postcondition
+297	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	returns without owning the whole allocation `r` points to, which its contract promises	tests/memory/negative/own_list_loop_create_free_leak.c:46:this is the postcondition
+298	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	returns without owning the whole allocation `r` points to, which its contract promises	tests/memory/negative/own_list_loop_create_free_leak.c:46:this is the postcondition
+299	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	the liveness cell of a block is at slot -2	tests/memory/negative/own_list_loop_create_free_leak.c:46:this is the postcondition
+300	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	returns without owning the whole allocation `r` points to, which its contract promises	tests/memory/negative/own_list_loop_create_free_leak.c:46:this is the postcondition
+301	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	the lengths of a block	tests/memory/negative/own_list_loop_create_free_leak.c:46:this is the postcondition
+302	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	returns without owning the whole allocation `r` points to, which its contract promises	tests/memory/negative/own_list_loop_create_free_leak.c:46:this is the postcondition
+303	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	returns `r->head` without a value, but its contract promises the whole allocation with its contents	tests/memory/negative/own_list_loop_create_free_leak.c:46:this is the postcondition
+304	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	the range of the value under its flag	tests/memory/negative/own_list_loop_create_free_leak.c:46:this is the postcondition
+305	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	promises the list `r->head` owns on return, but it may share a block with a block site of the `ensures`	tests/memory/negative/own_list_loop_create_free_leak.c:46:this is the postcondition
+307	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	returns without owning the whole allocation `r->head` points to, which its contract promises
+308	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	returns without owning the whole allocation `r->head` points to, which its contract promises
+309	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	returns without owning the whole allocation `r->head` points to, which its contract promises
+310	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	the liveness cell of a block is at slot -2
+311	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	the lengths of a block
+312	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	returns without owning the whole allocation `r->head` points to, which its contract promises
+313	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	returns `r->head->next` without a value, but its contract promises the whole allocation with its contents
+314	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	the range of the value under its flag
+315	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	returns without owning the whole allocation `r->head` points to, which its contract promises
+316	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	returns `r->head->value` without a value, but its contract promises the whole allocation with its contents
+317	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	the range of the value under its flag
+319	fold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	internal check: Viper's own fold of the empty list that ends the list `r->head` owns
+321	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	`create_stack` returns without holding the list `r->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+322	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	`create_stack` returns, but this function does not hold the whole liveness cell of the allocation the list `r->head->next` owns points to
+323	fold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	internal check: Viper's own fold of the list `r->head` owns
+325	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	promises the list `r->head` owns on return, but this function does not hold it	tests/memory/negative/own_list_loop_create_free_leak.c:46:this is the postcondition
+326	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	promises the list `r->head` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/own_list_loop_create_free_leak.c:46:this is the postcondition
+328	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	53	3	internal check: the pointer a function returns is well-formed
+330	assert.failed	missing-return	tests/memory/negative/own_list_loop_create_free_leak.c	54	1	control may reach the end of `create_stack` without returning a value
+332	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	54	1	`create_stack` may return while it still owns an allocation that its `ensures` does not hand back
+333	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	54	1	`create_stack` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+338	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	55	6	internal check: well-formedness of the contract of `consume`
+339	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	56	5	internal check: well-formedness of the contract of `consume`
+347	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+348	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+349	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+350	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	the liveness cell of a block is at slot -2
+351	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	the lengths of a block
+352	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+353	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next` has no value
+354	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	the range of the value under its flag
+355	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+356	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->value` has no value
+357	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	the range of the value under its flag
+359	fold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	internal check: Viper's own fold of the empty list that ends the list `n` owns
+361	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	this loop begins without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+362	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+363	fold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	internal check: Viper's own fold of the list `n` owns
+365	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	this loop's invariant needs the list `n` owns, which the function does not hold when the loop begins
+366	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+368	invariant.not.established	internal	tests/memory/negative/own_list_loop_create_free_leak.c	59	3	internal check: the loop keeps `n` well-formed
+368	invariant.not.preserved	internal	tests/memory/negative/own_list_loop_create_free_leak.c	59	3	internal check: the loop keeps `n` well-formed
+369	invariant.not.established	internal	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	internal check: the unit of `the list `n` owns` in this loop invariant
+369	invariant.not.preserved	internal	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	internal check: the unit of `the list `n` owns` in this loop invariant
+370	termination.failed	termination	tests/memory/negative/own_list_loop_create_free_leak.c	59	3	the list `n` owns may not get shorter in this loop
+372	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	59	10	uses `n` after the object it points to may have ended
+377	unfold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	60	23	internal check: Viper's own unfold of the list `n` owns
+379	assert.failed	null-dereference	tests/memory/negative/own_list_loop_create_free_leak.c	60	26	dereferences `n`, which may be null
+380	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	60	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+381	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	60	26	`n->next` may be read here before it is given a value
+383	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	60	26	uses `n->next` after the object it points to may have ended
+386	unfold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	61	5	internal check: Viper's own unfold of the list `n` owns
+388	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	61	9	passes `n`, which may point outside the structures this function holds
+389	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	61	9	frees `n`, which may not point to an allocation
+390	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	61	9	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+391	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	61	9	frees `n`, which may not be the start of an allocation
+392	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	61	9	the liveness cell of a block is at slot -2
+393	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	61	9	frees `n` while a pointer to it may still be in use elsewhere
+394	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	61	9	the lengths of a block
+395	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	61	9	frees `n` without owning all of it: `n->next` is not owned here
+396	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	61	9	the range of the value under its flag
+397	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	61	9	frees `n` without owning all of it: `n->value` is not owned here
+398	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	61	9	the range of the value under its flag
+399	call.precondition	internal	tests/memory/negative/own_list_loop_create_free_leak.c	61	9	internal check: Silicon's own check of the precondition of `free`
+400	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	62	9	uses `next` after the object it points to may have ended
+403	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/negative/own_list_loop_create_free_leak.c:58:this is the loop invariant
+404	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/negative/own_list_loop_create_free_leak.c:58:this is the loop invariant
+405	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/negative/own_list_loop_create_free_leak.c:58:this is the loop invariant
+406	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	the liveness cell of a block is at slot -2	tests/memory/negative/own_list_loop_create_free_leak.c:58:this is the loop invariant
+407	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	the lengths of a block	tests/memory/negative/own_list_loop_create_free_leak.c:58:this is the loop invariant
+408	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/negative/own_list_loop_create_free_leak.c:58:this is the loop invariant
+409	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next` has no value	tests/memory/negative/own_list_loop_create_free_leak.c:58:this is the loop invariant
+410	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	the range of the value under its flag	tests/memory/negative/own_list_loop_create_free_leak.c:58:this is the loop invariant
+411	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/negative/own_list_loop_create_free_leak.c:58:this is the loop invariant
+412	assert.failed	uninitialized	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->value` has no value	tests/memory/negative/own_list_loop_create_free_leak.c:58:this is the loop invariant
+413	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	the range of the value under its flag	tests/memory/negative/own_list_loop_create_free_leak.c:58:this is the loop invariant
+415	fold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+417	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	an iteration of this loop ends without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond	tests/memory/negative/own_list_loop_create_free_leak.c:58:this is the loop invariant
+418	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to	tests/memory/negative/own_list_loop_create_free_leak.c:58:this is the loop invariant
+419	fold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	internal check: Viper's own fold of the list `n` owns
+421	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	this loop's invariant needs the list `n` owns, which the function does not hold when an iteration ends	tests/memory/negative/own_list_loop_create_free_leak.c:58:this is the loop invariant
+422	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/negative/own_list_loop_create_free_leak.c:58:this is the loop invariant
+423	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+424	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	63	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+428	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	64	1	`consume` may return while it still owns an allocation that its `ensures` does not hand back
+429	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	64	1	`consume` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+441	invariant.not.established	internal	tests/memory/negative/own_list_loop_create_free_leak.c	70	3	internal check: automatic range invariant of `i`
+441	invariant.not.preserved	internal	tests/memory/negative/own_list_loop_create_free_leak.c	70	3	internal check: automatic range invariant of `i`
+442	invariant.not.established	invariant-entry	tests/memory/negative/own_list_loop_create_free_leak.c	68	3	this loop invariant may not hold on entry
+442	invariant.not.preserved	invariant-preserved	tests/memory/negative/own_list_loop_create_free_leak.c	68	3	this loop invariant may not be preserved by an iteration
+443	invariant.not.established	overflow	tests/memory/negative/own_list_loop_create_free_leak.c	69	24	signed `int` subtraction may overflow
+443	invariant.not.preserved	overflow	tests/memory/negative/own_list_loop_create_free_leak.c	69	24	signed `int` subtraction may overflow
+444	termination.failed	termination	tests/memory/negative/own_list_loop_create_free_leak.c	69	3	the measure of this loop may not decrease, or may not be bounded below by zero
+446	call.precondition	internal	tests/memory/negative/own_list_loop_create_free_leak.c	71	35	internal check: Silicon's own check of the precondition of `create_stack`
+447	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	71	35	uses the pointer after the object it points to may have ended
+449	assert.failed	permission	tests/memory/negative/own_list_loop_create_free_leak.c	72	9	passes `s`, which may point outside the structures this function holds
+450	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	72	9	frees `s`, which may not point to an allocation
+451	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	72	9	frees `s`, which may already be freed or may not be an allocation (a local, a global or a member)
+452	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	72	9	frees `s`, which may not be the start of an allocation
+453	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	72	9	the liveness cell of a block is at slot -2
+454	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	72	9	frees `s` while a pointer to it may still be in use elsewhere
+455	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	72	9	the lengths of a block
+456	assert.failed	invalid-free	tests/memory/negative/own_list_loop_create_free_leak.c	72	9	frees `s` without owning all of it: `s->head` is not owned here
+457	assert.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	72	9	the range of the value under its flag
+458	call.precondition	internal	tests/memory/negative/own_list_loop_create_free_leak.c	72	9	internal check: Silicon's own check of the precondition of `free`
+459	assert.failed	overflow	tests/memory/negative/own_list_loop_create_free_leak.c	73	6	signed `int` addition may overflow
+461	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	74	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+462	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	74	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+465	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	75	1	`g` may return while it still owns an allocation that its `ensures` does not hand back
+466	assert.failed	leak	tests/memory/negative/own_list_loop_create_free_leak.c	75	1	`g` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+472	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+473	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+479	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+480	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+486	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+486	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+487	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+487	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+493	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+493	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+498	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	18	6	internal check: well-formedness of the contract of `stack_dispose (well-formedness)`
+499	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	18	6	internal check: well-formedness of the contract of `stack_dispose (well-formedness)`
+507	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	31	5	internal check: well-formedness of the contract of `stack_dispose_r (well-formedness)`
+508	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	31	5	internal check: well-formedness of the contract of `stack_dispose_r (well-formedness)`
+509	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	31	5	internal check: well-formedness of the contract of `stack_dispose_r (well-formedness)`
+517	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	45	15	internal check: well-formedness of the contract of `create_stack (well-formedness)`
+518	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	45	15	internal check: well-formedness of the contract of `create_stack (well-formedness)`
+526	not.wellformed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	55	6	internal check: well-formedness of the contract of `consume (well-formedness)`
+534	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+542	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+550	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`

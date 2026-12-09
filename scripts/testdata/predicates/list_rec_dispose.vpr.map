@@ -1,0 +1,49 @@
+38	not.wellformed	internal	tests/memory/own_list_rec_dispose.c	14	6	internal check: well-formedness of the contract of `nodes_dispose_rec`
+39	not.wellformed	internal	tests/memory/own_list_rec_dispose.c	15	5	internal check: well-formedness of the contract of `nodes_dispose_rec`
+40	termination.failed	termination	tests/memory/own_list_rec_dispose.c	14	6	the measure of `nodes_dispose_rec`, the list `n` owns, may not get shorter at a recursive call
+46	assert.failed	lifetime	tests/memory/own_list_rec_dispose.c	17	7	uses `n` after the object it points to may have ended
+51	unfold.failed	internal	tests/memory/own_list_rec_dispose.c	20	21	internal check: Viper's own unfold of the list `n` owns
+53	assert.failed	null-dereference	tests/memory/own_list_rec_dispose.c	20	24	dereferences `n`, which may be null
+54	assert.failed	permission	tests/memory/own_list_rec_dispose.c	20	24	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+55	assert.failed	uninitialized	tests/memory/own_list_rec_dispose.c	20	24	`n->next` may be read here before it is given a value
+57	assert.failed	lifetime	tests/memory/own_list_rec_dispose.c	20	24	uses `n->next` after the object it points to may have ended
+60	unfold.failed	internal	tests/memory/own_list_rec_dispose.c	21	3	internal check: Viper's own unfold of the list `n` owns
+62	assert.failed	permission	tests/memory/own_list_rec_dispose.c	21	7	passes `n`, which may point outside the structures this function holds
+63	assert.failed	internal	tests/memory/own_list_rec_dispose.c	21	7	frees `n`, which may not point to an allocation
+64	assert.failed	invalid-free	tests/memory/own_list_rec_dispose.c	21	7	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+65	assert.failed	invalid-free	tests/memory/own_list_rec_dispose.c	21	7	frees `n`, which may not be the start of an allocation
+66	assert.failed	internal	tests/memory/own_list_rec_dispose.c	21	7	the liveness cell of a block is at slot -2
+67	assert.failed	invalid-free	tests/memory/own_list_rec_dispose.c	21	7	frees `n` while a pointer to it may still be in use elsewhere
+68	assert.failed	internal	tests/memory/own_list_rec_dispose.c	21	7	the lengths of a block
+69	assert.failed	invalid-free	tests/memory/own_list_rec_dispose.c	21	7	frees `n` without owning all of it: `n->next` is not owned here
+70	assert.failed	internal	tests/memory/own_list_rec_dispose.c	21	7	the range of the value under its flag
+71	assert.failed	invalid-free	tests/memory/own_list_rec_dispose.c	21	7	frees `n` without owning all of it: `n->value` is not owned here
+72	assert.failed	internal	tests/memory/own_list_rec_dispose.c	21	7	the range of the value under its flag
+73	call.precondition	internal	tests/memory/own_list_rec_dispose.c	21	7	internal check: Silicon's own check of the precondition of `free`
+74	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	passes `next`, which may point outside the structures this function holds
+76	assert.failed	internal	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, and folding one node back needs this function to own the whole allocation `next` points to, without owning it
+77	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, and folding one node back needs this function to own the whole allocation `next` points to, without owning it
+78	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, and folding one node back needs this function to own the whole allocation `next` points to, without owning it
+79	assert.failed	internal	tests/memory/own_list_rec_dispose.c	22	20	the liveness cell of a block is at slot -2
+80	assert.failed	internal	tests/memory/own_list_rec_dispose.c	22	20	the lengths of a block
+81	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, and folding one node back needs this function to own the whole allocation `next` points to, without owning it
+82	assert.failed	uninitialized	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, while `next->next` has no value
+83	assert.failed	internal	tests/memory/own_list_rec_dispose.c	22	20	the range of the value under its flag
+84	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, and folding one node back needs this function to own the whole allocation `next` points to, without owning it
+85	assert.failed	uninitialized	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, while `next->value` has no value
+86	assert.failed	internal	tests/memory/own_list_rec_dispose.c	22	20	the range of the value under its flag
+88	fold.failed	internal	tests/memory/own_list_rec_dispose.c	22	20	internal check: Viper's own fold of the empty list that ends the list `next` owns
+90	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec` without holding the list `next->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+91	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, but this function does not hold the whole liveness cell of the allocation the list `next->next` owns points to
+92	fold.failed	internal	tests/memory/own_list_rec_dispose.c	22	20	internal check: Viper's own fold of the list `next` owns
+94	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, which this function does not hold
+95	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, but this function does not hold the whole liveness cell of its allocation
+96	assert.failed	lifetime	tests/memory/own_list_rec_dispose.c	22	21	uses `next` after the object it points to may have ended
+97	call.precondition	internal	tests/memory/own_list_rec_dispose.c	22	20	internal check: Silicon's own check of the precondition of `nodes_dispose_rec`
+97	termination.failed	termination	tests/memory/own_list_rec_dispose.c	22	20	the recursion through this call to `nodes_dispose_rec` may not terminate: the list `n` owns may not get shorter	tests/memory/own_list_rec_dispose.c:14:this is the measure of `nodes_dispose_rec`
+99	assert.failed	leak	tests/memory/own_list_rec_dispose.c	23	1	`nodes_dispose_rec` may return while it still owns an allocation that its `ensures` does not hand back
+100	assert.failed	leak	tests/memory/own_list_rec_dispose.c	23	1	`nodes_dispose_rec` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+106	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+107	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+112	not.wellformed	internal	tests/memory/own_list_rec_dispose.c	14	6	internal check: well-formedness of the contract of `nodes_dispose_rec (well-formedness)`
+120	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

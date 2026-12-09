@@ -289,8 +289,9 @@ include::example$verifying/recursion.cpp[tag=source]
 A measure with several expressions is compared lexicographically: at the first
 one that changes, the new value must be smaller than the old one, which must
 not be negative, and the later ones may be anything. A function that is not in
-a recursion cycle needs no measure. A loop whose invariant holds one list owned
-through a member takes the list as its measure
+a recursion cycle needs no measure. A loop whose invariant holds one list or tree owned
+through a member takes it as its measure, and so does a function in a recursion cycle
+whose `requires` holds exactly one, over a parameter
 (xref:annotations.adoc#lists-fold-unfold[fold, unfold and decreases over a list]). Any
 other loop, or a function in a cycle (direct
 recursion, or mutual recursion through other functions of the file), without

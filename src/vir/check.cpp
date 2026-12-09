@@ -2624,6 +2624,12 @@ private:
             {
                 continue; // record 0070 item 8: a getter's measure is the instance it unfolds (`getter_measure_rules`, from `unfolding_node`)
             }
+            if (c.expr != nullptr && c.expr->kind == Expr::Kind::Instance)
+            {
+                instance_measure_rules(f,
+                                       c); // record 0073 item 10: every refusal is made there, so `measure` is skipped
+                continue;
+            }
             getter_measure_rules(c, nullptr);
             measure(c, Ctx::Requires, "decreases", /*memory_ok=*/true);
         }
@@ -8073,6 +8079,100 @@ private:
         return true;
     }
 
+    // The functions of the program that lie on a cycle of calls (a self-call included), each with its component (computed once)
+    const std::map<const Function*, int>& call_cycles_of_program()
+    {
+        if (!cycles_done_)
+        {
+            cycles_ = call_cycles(prog_);
+            cycles_done_ = true;
+        }
+        return cycles_;
+    }
+
+    // Record 0073 item 10: the measure of a function in a recursion cycle may be an instance of a node predicate, `decreases P(p)`.  The reader puts it into `decreases_` (written or implied) and nothing
+    // else makes one; Silicon's termination check on it is all that stands between a recursion that does not get smaller and "verified", so every shape but this one is refused (positive identification):
+    // a verified function (a body, not `pure`, no predicate), the instance its one and only measure, of a node predicate, over a bare parameter whose instance (of that predicate) the `requires` holds as a
+    // top-level conjunct, the function in a recursion cycle, and every function of that cycle with exactly such a measure (a cycle never mixes kinds: M8).  A getter's measure is `getter_measure_rules`'.
+    void instance_measure_rules(const Function& f, const Clause& c)
+    {
+        const Expr& e {*c.expr};
+        const SrcLoc at {c.loc.known() ? c.loc : f.loc};
+        if (!c.loc.known())
+        {
+            err(f.loc, "a decreases component has no source position");
+        }
+        if (!f.verified())
+        {
+            err(at,
+                "a measure that is an instance on '" + f.c_name +
+                    "', which is not a function with a statement body (record 0073 item 10: only a function in a recursion cycle takes one)");
+            return;
+        }
+        if (f.decreases_.size() != 1U)
+        {
+            err(at, "a measure that is an instance beside another component of the `decreases` of '" + f.c_name +
+                        "' (record 0073 item 10: an instance measure stands alone)");
+            return;
+        }
+        if (e.callee == nullptr || functions_.count(e.callee) == 0U || !is_list_predicate(*e.callee))
+        {
+            err(at,
+                "a measure of '" + f.c_name +
+                    "' that is an instance of a predicate that is no node predicate's (record 0073 item 10: a user's predicate as a measure is M8)");
+            return;
+        }
+        if (e.a == nullptr || e.a->kind != Expr::Kind::Formal || e.a->index < 0 ||
+            static_cast<size_t>(e.a->index) >= f.params.size() || !e.a->type.is_ptr() ||
+            e.callee->params.size() != 1U || e.a->type != e.callee->params[0U].type)
+        {
+            err(at,
+                "the measure of '" + f.c_name +
+                    "' is an instance over something that is not a pointer parameter of the type of the predicate's (record 0073 item 10)");
+            return;
+        }
+        named_predicates_.insert(e.callee);
+        bool held {false};
+        for (const InstanceSite& site : contract_instances(f))
+        {
+            held = held || (!site.in_ensures && site.instance->callee == e.callee && site.instance->a != nullptr &&
+                            site.instance->a->kind == Expr::Kind::Formal && site.instance->a->index == e.a->index);
+        }
+        if (!held)
+        {
+            err(at,
+                "the measure of '" + f.c_name +
+                    "' is an instance of a parameter whose instance the `requires` does not hold (record 0073 item 10: the `requires` holds the instance as a top-level conjunct; any other is M8)");
+        }
+        const auto& cycles {call_cycles_of_program()};
+        const auto mine {cycles.find(&f)};
+        if (mine == cycles.end())
+        {
+            err(at,
+                "an instance measure on '" + f.c_name +
+                    "', which is in no recursion cycle (record 0073 item 10: a function in no cycle gets no measure)");
+            return;
+        }
+        for (const auto& [g, comp] : cycles)
+        {
+            if (comp != mine->second)
+            {
+                continue;
+            }
+            const bool instance {g->decreases_.size() == 1U && g->decreases_.front().expr != nullptr &&
+                                 g->decreases_.front().expr->kind == Expr::Kind::Instance &&
+                                 g->decreases_.front().expr->callee != nullptr &&
+                                 is_list_predicate(*g->decreases_.front().expr->callee)};
+            if (!instance)
+            {
+                err(at,
+                    "the recursion cycle of '" + f.c_name + "' holds '" + g->c_name +
+                        "', whose measure is not an instance of a node predicate (record 0073 item 10: a cycle's functions all take instance measures or all integer ones; M8)");
+                return;
+            }
+        }
+    }
+
     // Record 0070 item 12: a component of a measure that is exactly the application of a getter (nothing around it).  A loop's: over a pointer variable that an instance of the loop's invariant holds;
     // a function's: over a bare parameter that its `requires` holds an instance of, which the function never assigns.  The application is then admitted by `apply`.
     void getter_measure_rules(const Clause& c, const Stmt* loop)
@@ -8516,6 +8616,9 @@ private:
     // Record 0069 item 4: the Instance nodes that stand where an instance may (the top-level `&&` conjuncts of the contract of a function with a body, and the `expr` of a
     // Fold or an Unfold in one); every other Instance that `expr` meets is refused
     std::set<const Expr*> instance_ok_;
+    // record 0073 item 10: the functions on a cycle of calls, with their component (`call_cycles_of_program`)
+    std::map<const Function*, int> cycles_;
+    bool cycles_done_ {false};
     // the instances of a `fold` statement (record 0070 item 6: the only instance whose argument may be the null pointer constant)
     std::set<const Expr*> fold_instances_;
     // Record 0070 item 8: the instance the `unfolding` being checked opens (an application in its value may stand on the nested instance)

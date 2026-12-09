@@ -22,6 +22,12 @@ The mutants model an encoder that drops or weakens one row (`CLASSES`):
   bound-widened      the first `<` and the first `<=` of the row, each weakened by one (`a < b` as `a < (b + 1)`; `a <= k` as `(a - 1) <= k` for a variable k)
   amount-raised      an explicit amount `acc(x.f, a)` raised to `write`
   guard-true         the guard of `G ==> C` (the first top-level `==>`) replaced by `true`
+  measure-dropped    the `decreases` clause of a method (record 0073 item 10: the method's instance measure, `decreases PL(p)`), the whole line, for a
+                     method that holds a `termination` row at a C line the test expects an error at (the caller of the non-descending call); with
+                     `--rows all`, every method that holds a `termination` row.  A `decreases` clause carries no check line of its own (the error
+                     is reported at the call), so no other class reaches it.  KILLED means the expected `termination` error is lost (the mutant verifies
+                     or no longer reports it): an extra error, or a lost error of another category, is a survivor (`judge_measure`).  A test that expects a
+                     `termination` error at a call and gets no mutant is named on stderr
 
 By default (`--rows expected`) the rows mutated are the CHECK rows (an `assert`, `requires`, `ensures` or `invariant` line with a map entry whose category is not `internal`) that map to a C line the test
 expects an error at: the rows the twin is about.  `--rows all` mutates every check row (a row no must-fail test is about can only be a survivor).
@@ -78,7 +84,7 @@ sys.path.insert(0, str(_HERE))
 import lint_mutate as lm  # noqa: E402  (the mutant record and `apply`: the generator's own)
 import run_tests as rt  # noqa: E402  (the header reader and Silicon's output parser)
 
-CLASSES = ("assert-dropped", "exhale-dropped", "clause-dropped", "conjunct-dropped", "bound-widened", "amount-raised", "guard-true")
+CLASSES = ("assert-dropped", "exhale-dropped", "clause-dropped", "conjunct-dropped", "bound-widened", "amount-raised", "guard-true", "measure-dropped")
 # the raw outcomes that make a mutant a survivor: the one place the record's two readings differ
 SURVIVOR_KINDS = frozenset({"same"})
 # JVM options of the mutation runs: a run is dominated by the JVM's own JIT and collector threads (11 CPU-s against 3 with these, measured on one test
@@ -342,10 +348,76 @@ def exhale_rows(lines: list[str], targets: list[int]) -> list[int]:
     return chosen
 
 
-def generate(lines: list[str], targets: list[int], classes: frozenset[str] = frozenset(CLASSES), exhales: list[int] | None = None) -> list[lm.Mutant]:
-    """Every mutant of the classes for the rows `targets` (and the `exhales` statements dropped), in a deterministic order; a mutant whose text
-    equals the original is left out."""
+DECREASES_RE = re.compile(r"^\s*decreases\s+(?!_\s*$)\S")
+# the Viper line of a CALL of a generated method (`f_name__3(args)` or `t__2 := f_name__3(args)`): the line the termination check of a call is reported at
+CALL_LINE_RE = re.compile(r"^\s*(?:[A-Za-z_][A-Za-z0-9_$']* := )?f_[A-Za-z0-9_]+\(")
+
+
+def method_spans(lines: list[str]) -> list[tuple[int, int]]:
+    """The 1-based (first, last) line of every `method` (up to the next top-level declaration)."""
+    spans: list[tuple[int, int]] = []
+    start = None
+    for n, line in enumerate(lines, start=1):
+        if HEAD_RE.match(line):
+            if start is not None:
+                spans.append((start, n - 1))
+            start = n if line.startswith("method") else None
+    if start is not None:
+        spans.append((start, len(lines)))
+    return spans
+
+
+def measure_rows(lines: list[str], rows: list[MapRow], expected: set[Mapped] | None, test_file: str) -> list[int]:
+    """The 1-based Viper lines of the method `decreases` clauses to drop (class measure-dropped, record 0073 item 10): the `decreases <measure>`
+    lines of the HEAD of every method (before its body's `{`) that holds a map row of category `termination` AT A CALL (a Viper line that calls a
+    generated method: a loop's termination row, on its `while` or `decreases` line, and a method's own measure row never select a method) and, when
+    `expected` is given, that is one of the test's expected errors (a `termination` error at that C line).  A `decreases _` and a loop's
+    `decreases` (after the `{`) are not clauses of a method's head."""
+    spans = method_spans(lines)
+    holders: set[int] = set()
+    for r in rows:
+        if r.category != "termination" or r.vpr_line > len(lines) or CALL_LINE_RE.match(lines[r.vpr_line - 1]) is None:
+            continue
+        if expected is not None and (r.category, r.file or test_file, r.line) not in expected:
+            continue
+        for i, (a, b) in enumerate(spans):
+            if a <= r.vpr_line <= b:
+                holders.add(i)
+    chosen: list[int] = []
+    for i in sorted(holders):
+        a, b = spans[i]
+        for n in range(a, b + 1):
+            if lines[n - 1].startswith("{"):
+                break
+            if DECREASES_RE.match(lines[n - 1]):
+                chosen.append(n)
+    return chosen
+
+
+def unselected_terminations(lines: list[str], rows: list[MapRow], expected: set[Mapped], test_file: str, measures: list[int] | None) -> list[str]:
+    """The expected `termination` errors AT A CALL of a test that no `measure-dropped` mutant covers (no method head with a `decreases` holds the call):
+    a silent gap otherwise.  Empty when the class selected a clause; a termination error expected at a loop is not a call and is not listed."""
+    if measures:
+        return []
+    at_call = {(r.category, r.file or test_file, r.line) for r in rows
+               if r.category == "termination" and r.vpr_line <= len(lines) and CALL_LINE_RE.match(lines[r.vpr_line - 1])}
+    return [f"termination@L{n}" for c, f, n in sorted(expected) if (c, f, n) in at_call]
+
+
+def say_unselected(case: "Case", measures: list[int] | None) -> None:
+    gaps = unselected_terminations(case.lines, case.rows, case.expected, case.test, measures)
+    if gaps:
+        print(f"no measure-dropped mutant for {case.test}: it expects {', '.join(gaps)} at a call and no method head holds a `decreases` for it", file=sys.stderr)
+
+
+def generate(lines: list[str], targets: list[int], classes: frozenset[str] = frozenset(CLASSES), exhales: list[int] | None = None,
+             measures: list[int] | None = None) -> list[lm.Mutant]:
+    """Every mutant of the classes for the rows `targets` (and the `exhales` statements dropped, and the `measures` clauses dropped), in a
+    deterministic order; a mutant whose text equals the original is left out."""
     out: list[lm.Mutant] = []
+    if "measure-dropped" in classes:
+        for n in measures or []:
+            out.append(lm.Mutant("measure-dropped", n, f"line {n}: the method's `decreases` clause dropped", drops={n}))
     if "exhale-dropped" in classes:
         for n in (exhale_rows(lines, targets) if exhales is None else exhales):
             out.append(lm.Mutant("exhale-dropped", n, f"line {n}: the `exhale` statement dropped", drops={n}))
@@ -466,6 +538,20 @@ def judge(base: set[Mapped], run: Run, rows: list[MapRow]) -> tuple[str, str]:
     return "new", "new " + ", ".join(f"{c}@L{n}" for c, _f, n in sorted(extra))
 
 
+def judge_measure(base: set[Mapped], run: Run, rows: list[MapRow]) -> tuple[str, str]:
+    """(kind, detail) of a `measure-dropped` mutant: it is KILLED only when the expected `termination` error is LOST (the mutant verifies, or
+    Silicon no longer reports a `termination` error the base reported); an extra error, or the loss of an error of another category, with every
+    expected termination error kept, is a survivor (kind `same`: the twin does not exercise the clause)."""
+    kind, detail = judge(base, run, rows)
+    if kind in ("invalid", "verified"):
+        return kind, detail
+    mapped, _problems = map_errors(run.errors, rows)
+    lost = {e for e in base - mapped if e[0] == "termination"}
+    if lost:
+        return "lost", "lost " + ", ".join(f"{c}@L{n}" for c, _f, n in sorted(lost))
+    return "same", "every expected termination error is kept" + (f" ({detail})" if detail else "")
+
+
 def expected_mapped(exp: rt.Expectation, test_path: str) -> set[Mapped]:
     return {(e.category, e.file or test_path, e.line) for e in exp.errors}
 
@@ -512,7 +598,10 @@ def mutate_case(case: Case, env: dict[str, str], work: Path, classes: frozenset[
         return [], Result(case.test, case.mode, "base", 0, "the unmutated Viper", "invalid", base_run.cpu, base_run.wall, why)
     expected_lines = {(f, n) for _c, f, n in case.expected}
     targets = check_rows(case.lines, case.rows, expected_lines if rows_mode == "expected" else None, case.test)
-    muts = generate(case.lines, targets, classes)
+    measures = measure_rows(case.lines, case.rows, case.expected if rows_mode == "expected" else None, case.test) if "measure-dropped" in classes else None
+    if measures is not None:
+        say_unselected(case, measures)
+    muts = generate(case.lines, targets, classes, measures=measures)
     muts = sample(muts, per_class, random.Random(f"{seed}:{case.test}"))
     if limit:
         muts = muts[:limit]
@@ -525,7 +614,7 @@ def mutate_case(case: Case, env: dict[str, str], work: Path, classes: frozenset[
         path.write_text(text)
         run = run_silicon(path, env, jvm_opts=jvm_opts)
         path.unlink()
-        kind, detail = judge(base_mapped, run, case.rows)
+        kind, detail = (judge_measure if mut.cls == "measure-dropped" else judge)(base_mapped, run, case.rows)
         return Result(case.test, case.mode, mut.cls, mut.line, mut.desc, kind, run.cpu, run.wall, detail, case.lines[mut.line - 1].strip())
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
@@ -566,7 +655,7 @@ def summarize(results: list[Result]) -> str:
 
 
 SHAPE_WIDTH = 0  # the whole folded row (record 0067 item 10, the coordinator's reading of 2026-12-04: fail closed); S55's tables used 160
-ROW_KEYWORD_RE = re.compile(r"^\s*(assert|requires|ensures|invariant|exhale)\b")
+ROW_KEYWORD_RE = re.compile(r"^\s*(assert|requires|ensures|invariant|exhale|decreases)\b")
 
 
 def row_key(cls: str, row: str, width: int = SHAPE_WIDTH) -> tuple[str, str, str]:
@@ -740,7 +829,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.count_only:
             exp_lines = {(f, n) for _c, f, n in case.expected}
             targets = check_rows(case.lines, case.rows, exp_lines if args.rows == "expected" else None, case.test)
-            muts = sample(generate(case.lines, targets, classes), args.max_per_class, random.Random(f"{args.seed}:{case.test}"))
+            measures = measure_rows(case.lines, case.rows, case.expected if args.rows == "expected" else None, case.test) if "measure-dropped" in classes else None
+            if measures is not None:
+                say_unselected(case, measures)
+            muts = sample(generate(case.lines, targets, classes, measures=measures), args.max_per_class, random.Random(f"{args.seed}:{case.test}"))
             for m in muts:
                 all_results.append(Result(case.test, case.mode, m.cls, m.line, m.desc, "uncounted", 0.0, 0.0))
             continue

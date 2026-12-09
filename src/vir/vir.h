@@ -23,6 +23,7 @@
 #pragma once
 
 #include <deque>
+#include <map>
 #include <memory>
 #include <set>
 #include <string>
@@ -1411,6 +1412,14 @@ Type predicate_block_pointer(const Function& f);
 // The read predicates of `p` that lie on a cycle of the predicate graph (an edge from each predicate to the callee of each of its `pbody.links`) that is not a self-loop, in `Program::functions()` order
 // (record 0070 item 1: no cycle but a self-loop; each member is refused at its own definition).
 std::vector<const Function*> predicate_cycle_members(const Program& p);
+
+// Decision 0021 item 4, record 0073 item 10: the call graph of the program's functions.  `calls_in_expr` and `calls_in_stmt` list the callee of every Call node (dead code included: Silicon's
+// call graph has an edge for every MethodCall of a body); `skip_nested` is the self-test hook that forgets the calls inside an `if`, a loop or a block.  `strongly_connected` numbers the
+// components of a graph (Tarjan).  `call_cycles` maps each function that lies on a cycle of calls (a self-call included) to its component: the others are absent.
+void calls_in_expr(const Expr* e, std::vector<const Function*>& out);
+void calls_in_stmt(const Stmt* s, std::vector<const Function*>& out, bool skip_nested, bool top = true);
+std::vector<int> strongly_connected(const std::vector<std::vector<int>>& adj);
+std::map<const Function*, int> call_cycles(const Program& p);
 
 // Record 0070 item 8 (M4.5f2 Part B): the nested form of a getter's value.  `inst` is the instance an `unfolding` opens (a getter's `requires` instance over a parameter `p`).
 // `is_nested_link_read(x, inst)`: `x` is exactly `Deref(MemberAddr(p, m))` for the link `m` of the predicate's one nested instance (`pbody.only_link()`; the read of `p->m`, no conversion around it).

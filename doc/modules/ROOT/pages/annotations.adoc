@@ -742,8 +742,8 @@ include::example$annotations/errors/decreases_on_if.cpp[tag=bad]
 include::example$annotations/errors/decreases_prefix.cpp[tag=bad]
 ----
 
-A loop over a list owned through a member may leave its measure implied, or write the list as its
-measure (<<lists-fold-unfold>>).
+A loop over a list owned through a member, and a function that calls itself over one, may leave the
+measure implied, or write the list as the measure (<<lists-fold-unfold>>).
 
 What a measure proves, and what `cerastes verify` requires (a measure on every loop and
 every function in a recursion cycle), is on xref:verifying.adoc[Verifying a program]. A pure
@@ -1022,6 +1022,19 @@ keyword: "the list `n` owns may not get shorter in this loop"). Written, the mea
 condition, alone: `CERASTES_DECREASES(n == NULL || cerastes_owns_block(n))`, over a list that an
 invariant of the loop holds. A loop whose invariant holds two lists needs its measure written (one of
 the two lists, or integers), and a list is never one expression of a longer measure.
+
+A function in a recursion cycle (it calls itself, or another function that calls it back) whose
+`requires` holds exactly one list or tree written `p == NULL || cerastes_owns_block(p)` over a parameter
+`p`, and that has no `decreases`, takes that list or tree as its measure the same way: every call into
+the cycle must be over a smaller one, such as `+p->next+` or `+p->left+` after cerastes opened `p`
+(`termination`, reported at the call: "the recursion through this call to `f` may not terminate: the
+list `p` owns may not get shorter", or "the tree `p` owns may not get smaller", with a note at the
+written measure, or at the function when the measure is implied). Written, it is the same condition, alone, after the parameter list:
+`CERASTES_DECREASES(p == NULL || cerastes_owns_block(p))` over a parameter whose list or tree the
+`requires` holds; that is how a function whose `requires` holds two of them picks one. Every function
+of a recursion cycle takes a list or a tree as its measure, or every one integers; a list measure on a
+function that is in no recursion cycle, or beside another `decreases`, is
+`cerastes-unsupported_annotation`.
 
 [source,c]
 ----

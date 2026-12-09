@@ -25048,7 +25048,8 @@ class ListPredicateTests(unittest.TestCase):
         bens = bx.at("touch", lambda l: l.startswith("  ensures acc(PL_node__0("))
         bhead = bx.at("touch", lambda l: l.startswith("method f_touch__1("))
         brow = bx.at("touch", lambda l: l.startswith("  assert forperm x: Ref [PL_node__0(x)] ::"))
-        add("A1", "the bare-name unit of an `ensures` over the result", bx.with_((bhead, bx.lines[bhead].replace("(p_m__0: Ref)", "(p_m__0: Ref) returns (res: Ref)")), (bens, bx.lines[bens].replace("p_m__0", "res"))), "a result", B)
+        # A1 (the bare-name unit of an `ensures` over the result, refused: "over the result it is M4.5f5") is RETIRED with Commit 2 (record 0073 item 5, the owner's rule for the row, 2026-12-09): the unit over the result is
+        # clean now (`TreeRecursionTests`: the fixture `tree_rec.vpr`, and its twins R1 to R10 that stay refused: the unit over the result in a `requires`, a second or a non-`Ref` result, the exemption without the result, ...)
         add("A2", "the bare-name unit's row `x == null` where the `ensures` hands the list back", bx.with_((brow, f"  assert forperm x: Ref [{PL}(x)] :: x == null")), "the exemption of a leak row through", B)
         add("A3", "the bare-name unit at the amount 1/2", bx.with_((bens, bx.lines[bens].replace("write)", "1/2)", 1))), "a predicate name that is no `acc(P(x), write)` conjunct", B)
         add("A4", "the bare-name unit's liveness permission unguarded", bx.with_((bens, bx.lines[bens].replace("((p_m__0 != null) ==> acc(lvloc(block_of(p_m__0)).lv, write))", "acc(lvloc(block_of(p_m__0)).lv, write)"))), "of a nullable predicate stands with", B)
@@ -25455,7 +25456,8 @@ class ListLoopTests(unittest.TestCase):
         add("D2", "a second `decreases` line beside the list measure", [(im, [lines[im], "    decreases 1"])], cls.ALONE)
         add("D3", "the measure over a list predicate that is not declared", [(im, "    decreases PL_tree__7(v_n__0)")], "is over a list predicate declared in the file")
         add("D4", "the measure over a user's predicate", [(im, "    decreases P_node__9(v_n__0)")], "a predicate name outside the shapes")
-        add("D5", "the list measure of a method", [(mhead, "  decreases PL_node__0(p_n__0)")], "a predicate name outside the shapes")
+        # D5 (the list measure of a method, refused by the default deny) is RETIRED with Commit 2 (record 0073 item 10, the owner's rule for the row, 2026-12-09): the measure over a formal whose unit the `requires` holds is
+        # the one clean shape of a method's head now, in a RECURSIVE function (the encoder writes a bare `decreases` on a loop-based one): the positives are the encoder's real output, `TreeRecursionRealTests` (`list_rec_dispose.vpr`, `tree_rec_insert.vpr`), and the twins that stay refused are theirs and `TreeRecursionTests`' M1 to M13
         add("D6", "the measure with arithmetic around it", [(im, cls.MEASURE + " + 1")], "a predicate name outside the shapes")
         add("D7", "the measure's map entry has the category `permission`", [], "the map entry of a loop's list measure", (im + 1, ("termination", "permission")))
         add("D8", "the measure's map entry is `assert.failed`", [], "the map entry of a loop's list measure", (im + 1, ("termination.failed", "assert.failed")))
@@ -25513,11 +25515,11 @@ class ListLoopTests(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_the_measure_lines_are_classified_only_in_a_loop_that_holds_the_unit(self):
-        """`decreases PL(v)` is read only as a loop's measure: the same text in a method's head or over a variable no unit holds is refused (D1, D5, D12), and the clean fixture's is not."""
+        """`decreases PL(v)` is read only as a loop's measure: the same text over a variable no unit holds is refused (D1, D12; a method's head: `TreeRecursionTests`), and the clean fixture's is not."""
         lines, map_text = self.clean()
         self.assertEqual(self.problems(lines, map_text), [])
         mutants = {m[0]: m for m in self.loop_mutants()}
-        for mid in ("D1", "D5", "D12"):
+        for mid in ("D1", "D12"):
             _mid, what, mlines, mmap, frag = mutants[mid]
             probs = self.problems(mlines, mmap)
             self.assertTrue(any(frag in p for p in probs), (mid, what, frag, [p[:200] for p in probs[:3]]))
@@ -26310,6 +26312,349 @@ class TreeNodeTests(unittest.TestCase):
         top = self.line(lines, "if (perm(PL_tree__0(null)) < write) {")
         row = next(n for n in range(top, top + 40) if lines[n - 1].lstrip().startswith("assert (null != null) ==> (perm(PL_tree__0("))
         self.refused(lines, self.with_(lines, (row, lines[row - 1].replace("(null != null) ==>", "(null == null) ==>"))), map_text, "a fold on demand's rows that name a predicate are the held rows")
+
+
+class TreeRecursionTests(unittest.TestCase):
+    """Record 0073 items 5, 10 and 16 (M4.5f5 Part B): the unit over the RESULT in an `ensures` (`PL(res)` with its guarded liveness permission, the comparison `res != null` beside it, the leak row's exemption `x == res`),
+    a METHOD's measure `decreases PL(p)` over a formal whose unit the method's `requires` holds, and `is_predicate_loop`'s call trigger (a call whose callee's contract holds a node instance makes its loop a predicate loop).
+    `tree_rec.vpr` is HAND-ASSEMBLED (not the encoder's output, not run through Silicon): the rows are `tree_fold.vpr`'s own, the result's unit, the measure and the recursive call as spike S59 (r) writes them.  It
+    serves the BROAD twin sets M1 to M13 and R1 to R10 only; the positives of the rules (the one clean shape of a measure, the unit over the result) are the encoder's REAL output, `TreeRecursionRealTests`.  Each mutant is ONE change of a clean fixture and must be refused at the line it changes, for the one reason of its row; a rule is positive
+    identification: `decreases PL(...)` on a method's head that is not exactly the shape below stays under the default deny (the same fragment as every predicate name outside the shapes)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    DENY = "a predicate name outside the shapes the encoder writes"
+    MEASURE = "  decreases PL_tree__0(p_a__0)"
+    RES = "the node instance over `res`: a bare-name node instance stands over a pointer PARAMETER, or over the method's one `Ref` result in an `ensures`"
+
+    @classmethod
+    def base(cls, name="tree_rec.vpr"):
+        return TreeNodeTests.base(name)
+
+    @staticmethod
+    def problems(old, new, map_text):
+        return TreeNodeTests.problems(old, new, map_text)
+
+    @staticmethod
+    def with_(lines, *edits):
+        return TreeNodeTests.with_(lines, *edits)
+
+    @staticmethod
+    def line(lines, needle, nth=1):
+        return [i for i, l in enumerate(lines, start=1) if needle in l][nth - 1]
+
+    @staticmethod
+    def entries(map_text, n, how, cat=None):
+        """The map text with the entries of line `n` dropped (`how` = "drop") or their category set to `cat`."""
+        out = []
+        for raw in map_text.split("\n"):
+            if raw.strip() and int(raw.split("\t", 1)[0]) == n:
+                if how == "drop":
+                    continue
+                cols = raw.split("\t")
+                cols[2] = cat
+                raw = "\t".join(cols)
+            out.append(raw)
+        return "\n".join(out)
+
+    def at(self, old, new, map_text, n, fragment):
+        """The refusals at line `n` of the mutant include `fragment`."""
+        probs = [p for p in self.problems(old, new, map_text) if p.startswith(f"t.vpr:{n}:")]
+        self.assertTrue(any(fragment in p for p in probs), (n, fragment, [p[:260] for p in self.problems(old, new, map_text)[:4]]))
+
+    def test_the_fixtures_are_clean(self):
+        for name in ("tree_rec.vpr", "list_loop_handover.vpr"):
+            with self.subTest(name):
+                lines, map_text = self.base(name)
+                self.assertEqual(self.problems(lines, lines, map_text), [])
+
+    def test_the_fixture_has_the_shapes_the_rules_read(self):
+        lines, _ = self.base()
+        m = self.line(lines, self.MEASURE)
+        self.assertEqual(lines[m - 2].strip(), "ensures res != null")  # the comparison beside the result's unit
+        ens = [l for l in lines if l.startswith("  ensures acc(PL_tree__0(res), write)")]
+        self.assertEqual(ens, ["  ensures acc(PL_tree__0(res), write) && ((res != null) ==> acc(lvloc(block_of(res)).lv, write))"])
+        self.assertIn("  assert forperm x: Ref [PL_tree__0(x)] :: (x == null) || (x == res)", lines)
+
+    # ---- item 16: a method's measure over a node instance the `requires` holds
+    def measure_mutants(self):
+        lines, map_text = self.base()
+        m = self.line(lines, self.MEASURE)
+        req = self.line(lines, "  requires acc(PL_tree__0(p_a__0), write)")
+        wf = self.line(lines, "method f_grow__3__wf(")
+        wfd = next(i for i in range(wf, len(lines) + 1) if lines[i - 1] == "  decreases")
+        out = []
+
+        def add(mid, what, new, n, mp=None):
+            out.append((mid, what, new, n, map_text if mp is None else mp))
+
+        add("M1", "the measure over the result", self.with_(lines, (m, "  decreases PL_tree__0(res)")), m)
+        add("M2", "the measure over a local", self.with_(lines, (m, "  decreases PL_tree__0(v_a__0)")), m)
+        add("M3", "the measure over a loaded leaf (a field)", self.with_(lines, (m, "  decreases PL_tree__0(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree)")), m)
+        add("M4", "the measure over `null`", self.with_(lines, (m, "  decreases PL_tree__0(null)")), m)
+        add("M5", "the measure over a predicate that is no predicate of the file", self.with_(lines, (m, "  decreases PL_other__9(p_a__0)")), m)
+        add("M6", "the measure over a formal whose unit the `requires` does not hold (the `requires` unit dropped)", self.with_(lines, (req, [])), m - 1)
+        add("M7", "a second `decreases` line beside the measure", self.with_(lines, (m, [self.MEASURE, "  decreases 1"])), m)
+        add("M8", "a measure component beside the instance", self.with_(lines, (m, self.MEASURE + ", 1")), m)
+        add("M9", "the measure's map entry missing", lines, m, self.entries(map_text, m, "drop"))
+        add("M10", "the measure's map entry has the category `permission`", lines, m, self.entries(map_text, m, "set", "permission"))
+        add("M11", "the measure on a `__wf` method", self.with_(lines, (wfd, self.MEASURE)), wfd)
+        add("M12", "the measure's name spelled without the `PL_` prefix of a node predicate (a user's predicate)", self.with_(lines, (m, "  decreases P_tree__0(p_a__0)")), m)
+        add("M13", "the measure with arithmetic around it", self.with_(lines, (m, "  decreases PL_tree__0(p_a__0) + 1")), m)
+        return lines, out
+
+    def test_each_measure_mutant_is_refused_at_its_line_by_the_default_deny(self):
+        lines, mutants = self.measure_mutants()
+        for mid, what, new, n, mp in mutants:
+            with self.subTest(mid + " " + what):
+                self.assertTrue(new != lines or mp != self.base()[1], (mid, what))
+                # M6's line is the measure's own, one earlier once the `requires` is gone; M7 and M11 are lines of their own
+                self.at(lines, new, mp, n, self.DENY)
+
+    def test_the_measure_line_in_the_body_outside_a_loop_is_refused_with_its_entry_too(self):
+        # the same line, with the map entries of the real measure, stands after the head's `{`: the rule reads a method's HEAD only (a loop's measure is the loop rules'), so the line is no measure of the method
+        lines, map_text = self.base()
+        m = self.line(lines, self.MEASURE)
+        body = self.line(lines, "  v_a__0 := p_a__0")
+        new, mt = ListLoopTests.mutate(lines, map_text, [(body - 1, [lines[body - 1], (self.MEASURE, m - 1)])])
+        probs = [p for p in lv.lint_vpr("\n".join(new), mt, "t.vpr", "t.vpr.map") if p.startswith(f"t.vpr:{body + 1}:")]
+        self.assertTrue(any(self.DENY in p for p in probs), [p[:200] for p in probs])
+
+    def test_a_measure_over_another_declared_node_predicate_than_the_held_unit_is_refused(self):
+        # a second node predicate of the file (the first's text under another name): the measure `PL_other__9(p)` names a declared node predicate and a formal, but the `requires` holds the unit of `PL_tree__0(p)`
+        lines, map_text = self.base()
+        pi = self.line(lines, "predicate PL_tree__0(p: Ref) {")
+        block = [l.replace("PL_tree__0", "PL_other__9") for l in lines[pi - 2:pi + 2]]  # its comment, head, body and `}`
+        m = self.line(lines, self.MEASURE)
+        new = self.with_(lines, (pi + 2, [lines[pi + 1], ""] + block), (m, "  decreases PL_other__9(p_a__0)"))
+        self.assertTrue(any("predicate PL_other__9(p: Ref) {" in l for l in new))
+        mm = self.line(new, "decreases PL_other__9(p_a__0)")
+        self.at(lines, new, map_text, mm, self.DENY)
+        # control: the same declared predicate and a measure that matches the held unit stays clean
+        ok = self.with_(new, (mm, self.MEASURE))
+        self.assertEqual([p for p in self.problems(lines, ok, map_text) if f"t.vpr:{mm}:" in p], [])
+
+    def test_a_binder_in_the_measure_is_refused(self):
+        lines, map_text = self.base()
+        m = self.line(lines, self.MEASURE)
+        self.at(lines, self.with_(lines, (m, "  decreases PL_tree__0((let z == (p_a__0) in z))")), map_text, m, "a `let` or a quantifier on a line that names a predicate")
+
+    def test_the_mutant_ids_are_distinct(self):
+        _lines, mutants = self.measure_mutants()
+        ids = [m[0] for m in mutants]
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_a_method_measure_over_a_users_predicate_is_refused(self):
+        # a user's predicate (`P_`, record 0070) over a formal whose unit the `requires` holds: the node measure is a node predicate's
+        lines, map_text = TreeNodeTests.base("pred_rec_stack.vpr")
+        head = self.line(lines, "method f_nodes_keep__20(")
+        d = next(i for i in range(head, len(lines) + 1) if lines[i - 1] == "  decreases")
+        self.assertIn("  requires acc(P_nodes__0(p_n__0), write) && ((p_n__0 != null) ==> acc(lvloc(block_of(p_n__0)).lv, write))", lines[head:d])
+        new = self.with_(lines, (d, "  decreases P_nodes__0(p_n__0)"))
+        mp = ListPredicateTests.aligned_map(lines, new, map_text) + f"\n{d}\ttermination.failed\ttermination\tt.c\t1\t1\tthe measure"  # the measure's entry: nothing but the predicate is wrong
+        self.assertTrue(any(f"t.vpr:{d}: " in p and self.DENY in p for p in lv.lint_vpr("\n".join(new), mp, "t.vpr", "t.vpr.map")))
+
+    def test_the_refusal_names_what_the_rule_wanted(self):
+        lines, map_text = self.base()
+        m = self.line(lines, self.MEASURE)
+        new = self.with_(lines, (m, "  decreases PL_tree__0(v_a__0)"))
+        why = [p for p in self.problems(lines, new, map_text) if p.startswith(f"t.vpr:{m}:")]
+        self.assertTrue(any("a result, a local, a field or `null` is none" in p for p in why), why)
+        req = self.line(lines, "  requires acc(PL_tree__0(p_a__0), write)")
+        why = [p for p in self.problems(lines, self.with_(lines, (req, [])), map_text) if p.startswith(f"t.vpr:{m - 1}:")]
+        self.assertTrue(any("over a formal whose unit the method's `requires` holds" in p for p in why), why)
+
+    # ---- item 16: the result's unit
+    def result_mutants(self):
+        lines, map_text = self.base()
+        req = self.line(lines, "  requires acc(PL_tree__0(p_a__0), write)")
+        ens = self.line(lines, "  ensures acc(PL_tree__0(res), write)")
+        head = self.line(lines, "method f_grow__3(")
+        ex = self.line(lines, "  assert forperm x: Ref [PL_tree__0(x)] :: (x == null) || (x == res)")
+        unit = lines[ens - 1]
+        out = []
+
+        def add(mid, what, new, n, frag):
+            out.append((mid, what, new, n, frag))
+
+        add("R1", "the unit over `res` in a `requires`", self.with_(lines, (req, lines[req - 1].replace("p_a__0", "res"))), req, self.RES)
+        add("R2", "a second result", self.with_(lines, (head, lines[head - 1].replace("returns (res: Ref)", "returns (res: Ref, res2: Ref)"))), ens, self.RES)
+        add("R3", "a result of type `Int`", self.with_(lines, (head, lines[head - 1].replace("returns (res: Ref)", "returns (res: Int)"))), ens, self.RES)
+        add("R4", "the leak row's exemption without the result", self.with_(lines, (ex, lines[ex - 1].replace("(x == res)", "(x == p_a__0)"))), ex, "the exemption of a leak row through `PL_tree__0`")
+        add("R5", "the leak row's exemption names the parameter beside the result", self.with_(lines, (ex, "  assert forperm x: Ref [PL_tree__0(x)] :: ((x == null) || (x == res)) || (x == p_a__0)")), ex, "the exemption of a leak row through `PL_tree__0`")
+        add("R6", "the result's liveness permission unguarded", self.with_(lines, (ens, unit.replace("((res != null) ==> acc(lvloc(block_of(res)).lv, write))", "acc(lvloc(block_of(res)).lv, write)"))), ens, "of a nullable predicate stands with")
+        add("R7", "the result's unit twice in one clause list", self.with_(lines, (ens, [unit, unit])), ens + 1, "the same instance twice")
+        add("R8", "the result's unit at the amount 1/2", self.with_(lines, (ens, unit.replace("write)", "1/2)", 1))), ens, "a predicate name that is no `acc(P(x), write)` conjunct")
+        add("R9", "the unit over a name that is no result", self.with_(lines, (ens, unit.replace("(res)", "(zz)").replace("block_of(res)", "block_of(zz)").replace("(res != null)", "(zz != null)"))), ens, "which is no formal or result of the method")
+        add("R10", "the leak row's exemption `false` where the `ensures` hands the result back", self.with_(lines, (ex, "  assert forperm x: Ref [PL_tree__0(x)] :: false")), ex, "exempts its null instance first")
+        return lines, map_text, out
+
+    def test_each_result_mutant_is_refused_at_its_line_for_its_reason(self):
+        lines, map_text, mutants = self.result_mutants()
+        for mid, what, new, n, frag in mutants:
+            with self.subTest(mid + " " + what):
+                self.assertNotEqual(new, lines)
+                self.at(lines, new, map_text, n, frag)
+
+    def test_the_comparison_beside_the_result_is_a_clause_of_its_own(self):
+        # `ensures res != null` names no predicate; joined into the unit's clause it is one more conjunct with no permission: still clean (the encoder writes it as a clause of its own)
+        lines, map_text = self.base()
+        ens = self.line(lines, "  ensures acc(PL_tree__0(res), write)")
+        joined = lines[ens - 1] + " && (res != null)"
+        new, mt = ListLoopTests.mutate(lines, map_text, [(ens - 1, (joined, ens - 1)), (ens, [])])
+        self.assertEqual(lv.lint_vpr("\n".join(new), mt, "t.vpr", "t.vpr.map"), [])
+
+    # ---- item 16: is_predicate_loop's call trigger
+    def test_the_holders_are_the_methods_whose_header_holds_a_node_instance(self):
+        lines, _ = self.base()
+        src = lv.split_source("\n".join(lines))
+        self.assertEqual(lv.holder_methods(src), frozenset({"f_grow__3"}))
+        req = self.line(lines, "  requires acc(PL_tree__0(p_a__0), write)")
+        src = lv.split_source("\n".join(self.with_(lines, (req, []))))
+        self.assertEqual(lv.holder_methods(src), frozenset({"f_grow__3"}))  # held in the `ensures` alone: a holder still (the encoder's rule counts both)
+        ens = self.line(lines, "  ensures acc(PL_tree__0(res), write)")
+        src = lv.split_source("\n".join(self.with_(lines, (req, []), (ens, []))))
+        self.assertEqual(lv.holder_methods(src), frozenset())
+        lines, _ = TreeNodeTests.base("pred_rec_stack.vpr")
+        src = lv.split_source("\n".join(lines))
+        self.assertEqual({n for n in lv.holder_methods(src)}, set())  # a user's predicate holds no node instance
+        lines, _ = TreeNodeTests.base("tree_site.vpr")  # units a block site's closure holds count (the encoder's `holds_list_instance` reads every instance of the contract); `main` holds none
+        src = lv.split_source("\n".join(lines))
+        self.assertEqual(lv.holder_methods(src), frozenset({"f_tree_leaf__1", "f_trees_release_two__2"}))
+
+    def test_a_loop_that_calls_a_holder_is_a_predicate_loop_with_its_back_edge_rows(self):
+        # `list_loop_handover.vpr`: a loop whose only list statement is a call that hands a node over; take out the fold on demand before the call and the back edge's two leak rows (an encoder that lost the call trigger
+        # writes a loop of an ordinary shape around the call): the loop is still a predicate loop, and its back edge has no rows
+        lines, map_text = self.base("list_loop_handover.vpr")
+        fold = self.line(lines, "    if (perm(PL_node__0(v_m__1)) < write) {")
+        close = next(i for i in range(fold + 1, len(lines) + 1) if lines[i - 1] == "    }")
+        call = self.line(lines, "    f_consume__1(v_m__1)")
+        rows = [i for i, l in enumerate(lines, start=1) if l == "    assert forperm x: Ref [PL_node__0(x)] :: x == null"]
+        back = next(r for r in rows if r > call)
+        self.assertEqual(lines[back - 2].strip(), "assert forperm t: Ref [t.tok] :: false")
+        edits = [(k, []) for k in range(fold, close + 3)] + [(back - 1, []), (back, [])]
+        new = self.with_(lines, *edits)
+        probs = self.problems(lines, new, map_text)
+        self.assertTrue(any("the back edge of this predicate loop has 0 rows `assert forperm x: Ref [PL_node__0(x)] :: ...`" in p for p in probs), [p[:200] for p in probs[:4]])
+        # the same text with the call renamed to a method that holds no instance (`f_free__3`): the loop is an ordinary loop and passes: the call is what the trigger reads
+        free = self.with_(new, (self.line(new, "    f_consume__1(v_m__1)"), "    f_free__3(v_m__1)"))
+        self.assertFalse(any("this predicate loop" in p for p in self.problems(lines, free, map_text)), [p[:200] for p in self.problems(lines, free, map_text)[:4]])
+
+    # ---- Audit AL (session 1), carried: a fold on demand over a literal `null`
+    def test_a_recursive_call_on_a_literal_null_is_lint_clean_and_silicons_to_refuse(self):
+        """The lint admits a fold on demand over `null` wherever a fold on demand may stand (an empty instance holds nothing: record 0073 item 6; `tree_two_empty.vpr`).  Under a method's `decreases PL(p)` the call
+        `grow(null)` is therefore lint clean: what stops it is Silicon's termination check (the callee's measure `PL(null)` is no instance nested in `PL(p)`; run 2026-12-09 on `s59_r_self_call_fail.vpr` with its call
+        turned into the call over `null` and its fold on demand over `null`: `Method might not terminate. Termination measure might not decrease or might not be bounded.` at the call, and the leak row for the node it
+        left unfolded).  The admission is pinned here so that a change of it is seen; it is listed in `internal/notes/s9.md`'s admissions."""
+        lines, map_text = self.base()
+        a = self.line(lines, "  if (perm(PL_tree__0(v_l__1)) < write) {")
+        b = self.line(lines, "  v_n__2 := f_grow__3(v_l__1)")
+        new = self.with_(lines, *[(k, lines[k - 1].replace("v_l__1", "null")) for k in range(a, b + 1)])
+        self.assertNotEqual(new, lines)
+        self.assertEqual(self.problems(lines, new, map_text), [])
+
+
+class TreeRecursionRealTests(unittest.TestCase):
+    """`TreeRecursionTests`' rules on the encoder's REAL Part B output (M4.5f5 session 2; the fixtures are copied unedited from `regen_vpr.py` of the Part B build b1, c23 mode): `tree_rec_insert.vpr` is
+    `tests/memory/own_tree_rec_insert.c` (`tree_insert`: the result's unit with `res != null` in the same clause, the measure `decreases PL(t)`, two recursive calls on locals that took `t->left` / `t->right`, the
+    store of the result), `tree_loop_descend.vpr` is `tests/memory/own_tree_loop_descend_dispose.c` (a measure on `tree_dispose`, a predicate loop that calls it on `t->right`).  Each twin is ONE change of the real text."""
+
+    MEASURE = "  decreases PL_tree__0(p_t__0)"
+    UNIT = "  requires acc(PL_tree__0(p_t__0), write) && ((p_t__0 != null) ==> acc(lvloc(block_of(p_t__0)).lv, write))"
+    ENS = "  ensures (acc(PL_tree__0(res), write) && ((res != null) ==> acc(lvloc(block_of(res)).lv, write))) && (((res != null) ? 1 : 0) != 0)"
+    EXEMPT = "  assert forperm x: Ref [PL_tree__0(x)] :: (x == null) || (x == res)"
+
+    def test_the_real_fixtures_are_clean(self):
+        for name in ("tree_rec_insert.vpr", "tree_loop_descend.vpr", "list_rec_dispose.vpr", "list_loop_create.vpr", "tree_loop_call_null.vpr", "list_loop_call_null.vpr"):
+            with self.subTest(name):
+                lines, map_text = TreeNodeTests.base(name)
+                self.assertEqual(TreeNodeTests.problems(lines, lines, map_text), [])
+
+    def test_each_twin_of_the_real_text_is_refused_at_its_line(self):
+        lines, map_text = TreeNodeTests.base("tree_rec_insert.vpr")
+        at = lambda needle: TreeRecursionTests.line(lines, needle)
+        m, u, e, x = at(self.MEASURE), at(self.UNIT), at(self.ENS), at(self.EXEMPT)
+        deny = TreeRecursionTests.DENY
+        cases = (
+            ("the measure over a local", (m, "  decreases PL_tree__0(v_t__0)"), m, deny),
+            ("the measure over the result", (m, "  decreases PL_tree__0(res)"), m, deny),
+            ("the measure over a formal whose unit the requires does not hold", (u, []), m - 1, deny),
+            ("the measure beside a component", (m, self.MEASURE + ", 1"), m, deny),
+            ("the unit over the result in a requires", (u, self.UNIT.replace("p_t__0", "res")), u, TreeRecursionTests.RES),
+            ("the result's liveness unguarded", (e, self.ENS.replace("((res != null) ==> acc(lvloc(block_of(res)).lv, write))", "acc(lvloc(block_of(res)).lv, write)")), e, "of a nullable predicate stands with"),
+            ("the exemption without the result", (x, self.EXEMPT.replace("(x == res)", "(x == p_t__0)")), x, "the exemption of a leak row through `PL_tree__0`"),
+        )
+        for what, edit, n, frag in cases:
+            with self.subTest(what):
+                new = TreeNodeTests.with_(lines, edit)
+                probs = [p for p in TreeNodeTests.problems(lines, new, map_text) if p.startswith(f"t.vpr:{n}:")]
+                self.assertTrue(any(frag in p for p in probs), (frag, [p[:200] for p in probs]))
+
+    def test_a_method_measure_over_a_held_formal_is_the_one_clean_shape_in_real_output(self):
+        # D5's and A1's positives (the owner's rule for the row): the measure over the formal whose unit the `requires` holds, in a recursive function, and the unit over the result; the lint's verdict, not a count
+        for name, meas in (("tree_rec_insert.vpr", self.MEASURE), ("list_rec_dispose.vpr", "  decreases PL_node__0(p_n__0)")):
+            with self.subTest(name):
+                lines, map_text = TreeNodeTests.base(name)
+                m = TreeRecursionTests.line(lines, meas)
+                self.assertEqual([p for p in TreeNodeTests.problems(lines, lines, map_text) if p.startswith(f"t.vpr:{m}:")], [])
+                src = lv.split_source("\n".join(lines))
+                d = next(d for d in lv.declarations(src) if d.kind == "method" and d.line < m < d.body_line)
+                self.assertEqual([n for n in range(d.line, d.body_line) if lv.DECREASES_LINE_RE.match(src.code[n - 1])], [m])  # the method's one `decreases` line
+        lines, map_text = TreeNodeTests.base("list_rec_dispose.vpr")
+        m = TreeRecursionTests.line(lines, "  decreases PL_node__0(p_n__0)")
+        for what, edit, mp in (("over a local of the method", (m, "  decreases PL_node__0(v_n__1)"), None), ("a measure line without its entry", None, TreeRecursionTests.entries(map_text, m, "drop"))):
+            with self.subTest("list " + what):
+                new = TreeNodeTests.with_(lines, edit) if edit else lines
+                probs = [p for p in TreeNodeTests.problems(lines, new, mp or map_text) if p.startswith(f"t.vpr:{m}:")]
+                self.assertTrue(any(TreeRecursionTests.DENY in p for p in probs), probs)
+
+    def test_a_loop_whose_only_list_statement_is_an_assigned_call_of_a_holder_is_a_predicate_loop(self):
+        # `list_loop_create.vpr` (`own_list_loop_create_free_leak.c`, c23): the loop `t__0 := f_create_stack__3()` (a function that returns a list, no unit in the invariant, no fold): the trigger alone makes it a
+        # predicate loop.  Its back edge without the list row is refused as a PREDICATE loop's (an ordinary loop's message names the granting call); a search that misses the assigned form reads it as an ordinary loop
+        lines, map_text = TreeNodeTests.base("list_loop_create.vpr")
+        call = TreeRecursionTests.line(lines, "    t__0 := f_create_stack__3()")
+        row = next(i for i, l in enumerate(lines, start=1) if i > call and l == "    assert forperm x: Ref [PL_node__0(x)] :: x == null")
+        new = TreeNodeTests.with_(lines, (row, []))
+        probs = [p for p in TreeNodeTests.problems(lines, new, map_text) if p.startswith(f"t.vpr:{row}:")]
+        self.assertTrue(any("the back edge of this predicate loop has 0 rows" in p for p in probs), [p[:200] for p in probs])
+        src = lv.split_source("\n".join(lines))
+        d = next(d for d in lv.declarations(src) if d.line < call < d.end_line)
+        loop = next(lp for lp in lv.viper_loops(src, d) if lp.open < call < lp.close)
+        self.assertTrue(lv.loop_calls_holder(src, loop))
+        self.assertFalse(lv.loop_has_fold(src, d, loop) or lv.loop_units(src, d, loop, lv.predicate_shapes(src, lv.declarations(src))))  # the call is what classifies it
+
+    def test_a_fold_on_demand_over_the_literal_null_inside_a_loop_is_admitted_by_its_whole_text(self):
+        """`f(NULL)` inside an ordinary loop (Audit B's probe q1f, `tests/memory/negative/own_tree_rec_loop_call.c`, c23; and the same shape for a list, `list_loop_call_null.vpr`: a call `nodes_dispose(NULL)` in an
+        ordinary loop, regenerated with the BASE build too: the base lint refused it as well, so this is older than Part B): the fold on demand over the literal `null` stands in the loop (the empty instance holds
+        nothing; the lint admits the same block outside a loop).  Any other operand that the loop does not hold or declare stays refused: a formal, an undeclared name, a name that only starts with `null`."""
+        for name, pred in (("tree_loop_call_null.vpr", "PL_tree__0"), ("list_loop_call_null.vpr", "PL_node__0")):
+            lines, map_text = TreeNodeTests.base(name)
+            n = TreeRecursionTests.line(lines, f"    if (perm({pred}(null)) < write) {{")
+            for operand in ("zz", "nullx", "null_", "NULL"):
+                with self.subTest(name + " " + operand):
+                    new = TreeNodeTests.with_(lines, (n, lines[n - 1].replace("(null)", f"({operand})")))
+                    probs = [q for q in TreeNodeTests.problems(lines, new, map_text) if q.startswith(f"t.vpr:{n}:")]
+                    self.assertTrue(any("a fold on demand inside a loop stands over a bare variable" in q for q in probs), [q[:200] for q in probs])
+
+    def test_the_call_search_is_not_anchored(self):
+        # `f (x)` and a call inside an expression are calls too (the search is the base's `lint_loop_row_presence`'s `name\s*\(`)
+        lines, map_text = TreeNodeTests.base("list_loop_create.vpr")
+        call = TreeRecursionTests.line(lines, "    t__0 := f_create_stack__3()")
+        row = next(i for i, l in enumerate(lines, start=1) if i > call and l == "    assert forperm x: Ref [PL_node__0(x)] :: x == null")
+        for text in ("    t__0 := f_create_stack__3 ()", "    t__0 := (f_create_stack__3())"):
+            with self.subTest(text):
+                new = TreeNodeTests.with_(lines, (call, text), (row, []))
+                probs = [p for p in TreeNodeTests.problems(lines, new, map_text) if p.startswith(f"t.vpr:{row}:")]
+                self.assertTrue(any("the back edge of this predicate loop has 0 rows" in p for p in probs), [p[:200] for p in probs])
+
+    def test_the_measure_entry_is_the_real_one(self):
+        lines, map_text = TreeNodeTests.base("tree_rec_insert.vpr")
+        m = TreeRecursionTests.line(lines, self.MEASURE)
+        rows = [r.split("\t") for r in map_text.split("\n") if r.strip() and int(r.split("\t", 1)[0]) == m]
+        self.assertEqual([(r[1], r[2]) for r in rows], [("termination.failed", "termination")])
+        for what, mt in (("dropped", TreeRecursionTests.entries(map_text, m, "drop")), ("category", TreeRecursionTests.entries(map_text, m, "set", "permission"))):
+            with self.subTest(what):
+                probs = [p for p in TreeNodeTests.problems(lines, lines, mt) if p.startswith(f"t.vpr:{m}:")]
+                self.assertTrue(any(TreeRecursionTests.DENY in p for p in probs), probs)
 
 
 if __name__ == "__main__":

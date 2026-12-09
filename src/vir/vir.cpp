@@ -3272,4 +3272,153 @@ int requires_atom_count(const Function& f)
     return n;
 }
 
+// The functions a statement or expression calls (every Call node, dead code included: Silicon's call graph has an edge for every
+// MethodCall of a body, silver's MethodCheck.scala).  `skip_nested`: the self-test hook that forgets the calls inside an `if`, a loop
+// or a block (an under-approximation, which the check against the emitted methods must catch).
+void calls_in_expr(const Expr* e, std::vector<const Function*>& out)
+{
+    if (e == nullptr)
+    {
+        return;
+    }
+    if (e->kind == Expr::Kind::Call && e->callee != nullptr)
+    {
+        out.push_back(e->callee);
+    }
+    for (const Expr* x : {e->a, e->b, e->c})
+    {
+        calls_in_expr(x, out);
+    }
+    for (const Expr* x : e->args)
+    {
+        calls_in_expr(x, out);
+    }
+}
+
+void calls_in_stmt(const Stmt* s, std::vector<const Function*>& out, bool skip_nested, bool top)
+{
+    if (s == nullptr)
+    {
+        return;
+    }
+    calls_in_expr(s->expr, out);
+    calls_in_expr(s->addr, out); // a Store's address (decision 0032)
+    for (const Clause& c : s->invariants)
+    {
+        calls_in_expr(c.expr, out);
+    }
+    for (const Clause& c : s->measure)
+    {
+        calls_in_expr(c.expr, out);
+    }
+    if (skip_nested && !top)
+    {
+        return;
+    }
+    calls_in_stmt(s->then_body, out, skip_nested, false);
+    calls_in_stmt(s->else_body, out, skip_nested, false);
+    calls_in_stmt(s->body, out, skip_nested, false);
+    calls_in_stmt(s->step, out, skip_nested, false);
+    for (const Stmt* c : s->stmts)
+    {
+        calls_in_stmt(c, out, skip_nested, false);
+    }
+}
+
+// The strongly connected components of a graph (Tarjan): the component number of each vertex.
+std::vector<int> strongly_connected(const std::vector<std::vector<int>>& adj)
+{
+    const size_t n {adj.size()};
+    std::vector<int> number(n, -1);
+    std::vector<int> low(n, 0);
+    std::vector<int> comp(n, -1);
+    std::vector<char> on_stack(n, 0);
+    std::vector<int> stack;
+    int counter {0};
+    int ncomp {0};
+    std::function<void(int)> visit = [&](int v)
+    {
+        number[static_cast<size_t>(v)] = low[static_cast<size_t>(v)] = counter++;
+        stack.push_back(v);
+        on_stack[static_cast<size_t>(v)] = 1;
+        for (int w : adj[static_cast<size_t>(v)])
+        {
+            if (number[static_cast<size_t>(w)] < 0)
+            {
+                visit(w);
+                low[static_cast<size_t>(v)] = std::min(low[static_cast<size_t>(v)], low[static_cast<size_t>(w)]);
+            }
+            else if (on_stack[static_cast<size_t>(w)] != 0)
+            {
+                low[static_cast<size_t>(v)] = std::min(low[static_cast<size_t>(v)], number[static_cast<size_t>(w)]);
+            }
+        }
+        if (low[static_cast<size_t>(v)] == number[static_cast<size_t>(v)])
+        {
+            int w;
+            do
+            {
+                w = stack.back();
+                stack.pop_back();
+                on_stack[static_cast<size_t>(w)] = 0;
+                comp[static_cast<size_t>(w)] = ncomp;
+            } while (w != v);
+            ++ncomp;
+        }
+    };
+    for (size_t v {0U}; v < n; ++v)
+    {
+        if (number[v] < 0)
+        {
+            visit(static_cast<int>(v));
+        }
+    }
+    return comp;
+}
+
+std::map<const Function*, int> call_cycles(const Program& p)
+{
+    const std::deque<Function>& fns {p.functions()};
+    std::map<const Function*, int> index;
+    for (const Function& f : fns)
+    {
+        index[&f] = static_cast<int>(index.size());
+    }
+    std::vector<std::vector<int>> adj(fns.size());
+    std::vector<char> self(fns.size(), 0);
+    for (const Function& f : fns)
+    {
+        std::vector<const Function*> callees;
+        calls_in_stmt(f.body, callees, false, true);
+        for (const Function* c : callees)
+        {
+            const auto it {index.find(c)};
+            if (it != index.end())
+            {
+                adj[static_cast<size_t>(index[&f])].push_back(it->second);
+                if (it->second == index[&f])
+                {
+                    self[static_cast<size_t>(it->second)] = 1;
+                }
+            }
+        }
+    }
+    const std::vector<int> comp {strongly_connected(adj)};
+    std::map<int, int> size;
+    for (int c : comp)
+    {
+        ++size[c];
+    }
+    std::map<const Function*, int> out;
+    for (const Function& f : fns)
+    {
+        const size_t i {static_cast<size_t>(index[&f])};
+        if (size[comp[i]] > 1 || self[i] != 0)
+        {
+            out[&f] = comp[i];
+        }
+    }
+    return out;
+}
+
 } // namespace cerastes::vir

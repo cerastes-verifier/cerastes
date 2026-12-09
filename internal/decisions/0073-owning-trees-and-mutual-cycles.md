@@ -1,6 +1,7 @@
 # 0073 — Owning trees and mutual cycles (M4.5f5)
 
-- **Status:** **proposed** (filed 2026-12-08, M4.5f5 session 1, after P90 and S59's first group, before code: invariant 6), written from the plan's §2
+- **Status:** **proposed** (filed 2026-12-08, M4.5f5 session 1, after P90 and S59's first group, before code: invariant 6;
+  amended by S59's second group and Audits A and AL in session 1, by Audit B in session 2), written from the plan's §2
   (`.claude/plans/m4-5f5-owning-trees-and-mutual-cycles.md`, approved by the owner on 2026-12-08); to be revised only
   by P90's and S59's decision tables (below, "Facts and the branches taken"; `internal/il-inventory.md`, chapter
   M4.5f5; S59's fixtures, written under `build/m4.5f5/s1/s59/` and filed as `tests/viper-smoke/memory/s59_*.vpr`) and
@@ -122,13 +123,21 @@ each outcome to the branch taken.
     `termination` at the one call (the fold on demand makes a new instance, which the measure's nested fact does not
     reach): one cause, two errors at one line, as 0071 item 4's separation rows. A twin of a call on an unheld
     parameter states that the parameter is neither NULL nor the measure's own (S59 (r): otherwise it recurses on
-    nothing smaller, which is a real `termination` error).
+    nothing smaller, which is a real `termination` error). A written instance measure is refused (M8) on a function in no recursion cycle (a
+    form with no consumer; session 2), beside another `decreases` clause in either order, and beside another
+    component (amended at Audit B, session 2).
 11. **Call forms** (amends 0069 item 4; question 566). For a call whose contract holds an instance: an argument
     `v->m`, `v` item 9's variable and `m` a link, is read as a local the reader makes, initialized from `v->m` before
     the call; an expression statement `v->m = f(...)`, `m` a link, as that call assigned to such a local, then the
     store. The local is declared at the statement it rewrites (in a loop's body it is a variable that body declares,
     so the predicate loop's holder rule admits it). Every later layer sees today's forms; the statement dereferences
-    `v`, so item 9's `unfold` stands first. Any other argument or position is refused as today.
+    `v`, so item 9's `unfold` stands first. The argument's rewriting stands wherever such a call may stand alone (the
+    whole of an expression statement, the initializer of a local, the right side of an assignment to a local, a
+    returned value), the local declared before the statement, as this item's first sentence reads (amended at Audit
+    B, session 2: the text had said any other position stays refused). Any other argument, a store target other
+    than a link of item 9's variable, a store whose call comes from a macro expansion (`v->m = ID(...)`) and an
+    argument `v->m` spelled through a macro body (`f(LEFT(t))`), forms with no consumer (session 2), are refused as
+    today (M8).
 12. **Leaks** (amends 0071 item 12): per node predicate, item 2's texts. A payload's token inside an instance is
     accounted for by that instance's row alone; an open node's payload is a top-level token.
 13. **D6: the loop place of a link leaf** (amends 0071 item 11's corrected sub-item; question Q-1). An ordinary loop
@@ -175,15 +184,18 @@ each outcome to the branch taken.
   integer or one plain structure; a marked owning member of a node; every form 0071 sends to M8 for a list, now for
   any node (named objects, `owning` variables, parameters and results, getters and `pure` functions, a measure beside
   another component, markers and `restrict`, the vlibc spelling, `--strict-owner`); a function's instance measure
-  whose instance its `requires` does not hold; a recursion cycle that mixes instance measures with integer ones; an
+  whose instance its `requires` does not hold, or on a function in no recursion cycle, or beside another `decreases`
+  clause or component; a recursion cycle that mixes instance measures with integer ones; an
   instance in a `requires` beside a block site over the result in the `ensures` (0069 item 4, per contract: the page
-  tells users to write the result as an instance); an argument or assignment target beyond item 11's two forms; D7's
+  tells users to write the result as an instance); an argument or assignment target beyond item 11's two forms, and
+  item 11's store whose call comes from a macro expansion and its argument spelled through a macro body; D7's
   hand-over of a variable the loop neither holds nor declares; D6 for a structure with two or more link leaves, and
   for a holder the function holds otherwise than by a `requires` site (both stay `lifetime`).
 
 **Listed limits** (not rejected; each pinned as it behaves; fail closed): 0071's, now for every node (Q-3's
 dereferences; more than one node open at a hand-over; reads inside an instance; a walk that keeps its list; D5); a
-`return` inside a loop (S12); a recursive call on a subtree the function wrote and folded back may report
+`return` inside a loop (S12); a recursive call on a subtree the function wrote and folded back, or on a subtree a call borrowed (handed over and
+received back) before it, may report
 `termination` (the nested fact is per snapshot: pinned if a test meets it, M4.5f3).
 
 **Inside the row:** a form a later part builds is refused until its part lands, with a message naming the part, and

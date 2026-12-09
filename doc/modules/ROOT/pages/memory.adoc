@@ -2594,13 +2594,19 @@ include::example$memory/owning_list_drop_error.c[tag=source]
 The tutorial builds a whole stack this way
 (xref:tutorial/lists.adoc#owning-stack[The same stack with owning fields]).
 
+A function may hand back a list or a tree, `+CERASTES_ENSURES(r, r == NULL ||
+cerastes_owns_block(r))+`, with a comparison such as `r != NULL` beside it, and a
+function that calls itself over the list or tree its `requires` holds takes it as its
+measure (xref:annotations.adoc#lists-fold-unfold[fold, unfold and decreases over a
+list]). A call whose contract holds a list or a tree may take a link as its argument,
+`+tree_dispose(t->left);+`, and its result may be stored back into the link,
+`+t->left = tree_insert(t->left, v);+`: cerastes reads the link into a local of its
+own before the call, and stores the result after it.
+
 *Not supported yet*, each rejected with a message that names when it is planned:
 
-* a node with another owning member (an owned payload), structures that own each
-  other, a list or a tree over the result (`r == NULL || cerastes_owns_block(r)`) and a
-  function whose measure is a list or a tree (a recursion over it): planned, M4.5f5;
-  until then a tree can be built, handed over and folded, but not walked by a
-  recursive function;
+* a node with another owning member (an owned payload) and structures that own each
+  other: planned, M4.5f5;
 * a structure that holds a list beside another owning member (`+struct s2 {
   CERASTES_OWNING struct node *list; CERASTES_OWNING int *x; }+`) under any
   `cerastes_owns_block` that covers it, and a clause written over that other member
@@ -2622,7 +2628,8 @@ The tutorial builds a whole stack this way
   `cerastes_owns_block` of the owning member itself; `cerastes_owns_vlibc_block` over a
   list; a contract that holds the list `n` owns, written `n == NULL ||
   cerastes_owns_block(n)`, beside any other ownership annotation (a function that takes a
-  list and hands back a new node with `cerastes_owns_block(r)` is one), and a
+  list and hands back a new node with `cerastes_owns_block(r)` is one: write the result as
+  a list, `r == NULL || cerastes_owns_block(r)`, instead), and a
   `cerastes_owns`, `cerastes_reads`, `cerastes_live` or range in a contract whose
   `cerastes_owns_block` covers a list; a node dereferenced in a loop's condition or step
   (write it in the body); a
@@ -2657,6 +2664,10 @@ The tutorial builds a whole stack this way
   across that write; a body that only reads it verifies; planned with M4.5f3);
 * an ordinary loop, one whose invariant holds no list, that reads a structure's first
   node (`+s->head+`): `lifetime` (planned, M4.5f5);
+* a recursive call on a subtree that the function wrote and folded back, or that a call
+  borrowed and handed back before it (`+tree_peek(t->left); tree_walk(t->left);+`):
+  `termination` at the call (the verifier keeps the fact that a subtree is smaller only
+  until the subtree changes hands; planned with M4.5f3);
 * a `return` inside a loop, when the function's `ensures` hands back something the loop
   does not carry (a list, or a block of the `requires`): `permission` at the `return`;
   return after the loop instead.
