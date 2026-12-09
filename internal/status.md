@@ -21,6 +21,65 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5f5, session 3 (2026-12-09): Part C (mutual cycles) and Part P (payloads) committed with the owner's three items (Commits 4 and 5, items 1 and 3); 3 of 4 (likely 5) sessions used, on plan; the full check green (on the box, long tier)
+
+**Outcome.** Commits on `m4.5f5` (nothing pushed): `dbe90d62` **item 1** (the owner's): a void function called through
+a function-like macro as a whole statement (`NOP(1);`) is read as the call at the invocation (it was refused with two
+errors in any program). `517e4d77` **Commit 4, Part C** (record 0073 items 1 to 3 whole): structures that own each
+other and links into another cycle are nodes; a recursion through two predicates takes their instances as measures; the
+owner's item 2: `tree_dispose(s->root)` and `s->root = tree_insert(s->root, v)` through a holder (the store asked and
+answered, Q-s3-1). `e3ce20d3` **item 3** (the owner's): an ordinary loop nested in other ordinary loops that reads
+`s->head` gets item 13's liveness-only place. `ec9ae6dc` **Commit 5, Part P**: a node's payload, one integer or a
+structure of integers, enumerations, `bool` and non-owning pointers (an array or a by-value structure member refused,
+M8: the owner, Q-s3-2). 174 new tests (57 positives); the Memory, Annotations and Verifying pages and the lists
+tutorial say what is built. Not done: Part D (session 4).
+
+**Audits** (reports `internal/pending/m4.5f5/s3/audits/`): re-reads I1, I1b; Audits C, CL, I3, P, PL; re-reads C, P,
+PL: **no wrong program that verifies**. Audit PL found two holes in the lint (hand-written Viper passing it while the
+encoder would report a leak): fixed and read again. Fixed, fail closed: item 1 had refused two forms the base accepted
+(a same-line macro argument, a `-D` macro); a marked owning member over a mutual cycle was refused only by a backstop in
+some declaration orders; `cerastes_owns(e->rec)` was accepted through an older rule (now refused, M8); a 22,973-line
+duplicate in the lint's tests. Listed, fail closed: `cerastes_owns(*e->val)` in a contract (`permission`, not a
+refusal); a call into a recursion cycle from a loop (`termination`, M4.5f3).
+
+**Deviations** (the state log `internal/pending/m4.5f5/s3/orchestrator-state.md`): the owner's items 1 to 3 (outside
+the plan; item 1 also takes object-like macros and a call written as a later-line macro argument, as the base wrapped
+them); item 1 and item 3 committed from snapshots built separately while the next part was built; Audit C's ask for a
+payload test moved to Part P (no pin before its part); `cerastes_owns` and `cerastes_reads` of a payload member refused
+under the consumer rule; the `*e->val` form pinned, not fixed; the lint fix after Audit CL read by Audit I3, not alone;
+a vacuous self-test pin tightened (item 3); `cerastes_owns_block`/`cerastes_live` of a payload member in a loop
+invariant left accepted and pinned (handoff §8). Process slips: two auditors and my own proofs beside a lane exceeded
+the 12-run cap for minutes (peak 20 java); a broad `pkill` and a copy into `tests/` were refused by the permission
+check (stopped, not worked around); the shell ran backticks in a memory-note heredoc (fixed).
+
+**Retired and replaced** (F4, F5 and the owner's rule for the row): three negative tests, six self-test cases and one
+lint case, each by a positive and a twin. **Expectation corrections** (new tests only; each header says why; question
+160): four in Part C, two in item 3, four in Part P, and reshapes. Both lists:
+`internal/pending/m4.5f5/s3/retired-and-corrections.md`.
+
+**Settled without the owner** (`internal/questions.md`, "M4.5f5 session 3"): the above deviations; the owner's two
+answers (Q-s3-1 "Build both", Q-s3-2 "Refuse both, M8") and his 15-minute rule are logged there too.
+
+**Surprises.** The lowering was already per link, so Part C was mostly the reader and `check.cpp`; the encoder emitted
+nested-loop places correctly once the gate lifted; a payload's array cells lowered and verified, but the lint did not
+read them (hence Q-s3-2); `__int128` ranges were missing from the lint's predicate reader; the measurement settled one
+claim: with a written fold's payload rows removed, Viper's own fold fails. Start-up reading about 75 KB.
+
+**Full check** (long tier, once, after Commit 5, on the box at `ec9ae6dc`, 24 jobs, 3:00 to 5:05 PM ET): all green.
+Tests 23285 passed, 0 failed, 12 skipped (the unported VeriFast originals and 11 macOS-only); the VIR self-test 4331
+passed, 0 failed; the lint clean over 9922 and 4331 files; the walker oracle, the token table and the docs OK
+(`internal/pending/m4.5f5/s3/full-check.md`).
+
+**Cleanup.** The box: container `m4.5f5-s3-check` removed (none kept); no session process left; zombies 0 before, 0
+after; disk 443 G used at the start, 456 G at the close (the lane's build at `ec9ae6dc`, kept for session 4); the
+bundle and `refs/tmp/m4.5f5-s3` deleted. The workstation: the audit worktrees `m4.5f5-audit` and `m4.5f5-auditc`, the
+13 refs `refs/tmp/f5-s3-*`, the bundle, the snapshot builds and the scratchpad (1.6 G) deleted; no session process
+left; zombies 1 before, 1 after (a speech daemon, `sd_espeak-ng`, not the session's); disk 286 G used at the start, 274 G
+at the close; `build/m4.5f5/s3/` (1.3 M, the agents' reports) stays until the owner removes the worktree.
+
+**Next session's first step:** M4.5f5 session 4 from Part D: a new baseline at the branch tip into
+`build/m4.5f5/s4/base`, then the plan's §6 with handoff §3's carried items.
+
 ## M4.5f5, session 2 (2026-12-09): Part B (recursion) and Part L (the loop items) committed (Commits 2 and 3); 2 of 4 (likely 5) sessions used, on plan; the full check GREEN (on the box, long tier)
 
 **Outcome.** Commits on `m4.5f5` (nothing pushed): `b84b0f66` **Commit 2, Part B** (record 0073 items 5's result, 10,

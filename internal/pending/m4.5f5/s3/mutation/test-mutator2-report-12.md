@@ -1,0 +1,26 @@
+# test-mutator2 report 12: Part P's mutation lane. RUNNER RELEASED; no process of mine running [R].
+
+Outcome: ran to the end. Build/cerastes == p2/bin (cmp identical); Viper regenerated privately (`regen_vpr.py --cerastes build/cerastes`, 64 files = 32 tests x 2 modes) into build/m4.5f5/s3/lane-p; the 32 tests = every `expect: error` test of tests/memory/negative/ matching own_payload_* and own_nodes_payload_* (the `rejected` pins excluded); `viper_mutate.py --jobs 4 --new-vs build/m4.5f5/s3/base/vpr --owed ...`, default `--rows expected`, c23 Viper; wall about 67 min (18:43-19:50 UTC). Files: tm2-run/lane-p.{jsonl,log}, lane-p-owed.md, lane-p.tests.
+
+## Totals
+1006 mutants: assert-dropped 516 (29 killed), conjunct-dropped 34 (0), bound-widened 20 (0), guard-true 436 (7): 36 killed, 970 survivors, 0 invalid. Record 0067 item 10: 159 (class, row shape) groups, 143 unkilled, **74 NEW** (not in the base regeneration), 69 old (M4.8's list). Reading of the 74 below: none is a gap a C twin can close that I can name; one optional twin is proposed.
+
+## Each twin's target row
+Killed (the mutant changes the error):
+- the cell-value (flag) rows of the payload at a return: push_score_unset (record `score`), int_unset, bool_unset, plain_pointers_unset, two_types_unset, push_rec_unset (the member's own flag row and two payload rows), store_unwritten (at the closing brace), and at the WRITTEN fold: fold_unwritten (`uninitialized@fold`);
+- the SIBLING row between payloads of one type: two_shared (at the return) and fold_shared (at the written fold);
+- the leak rows: the token row `forperm t :: false` is killed in every `*_leaks` twin, pop_leaks_record, push_rec_leaked, store_leaks_old, two_dispose_leaks_b, dispose_frees_record_only, dispose_record_leaks, nodes_payload_*_leaks, and the PL instance leak row (`forperm x :: PL_entry(x) ...`) in main_drops_list and records_shelf_leaks;
+- null-dereference rows (mixed_null_reads_rec, read_null_rec); the contract row of limit_owns_deref_payload (`... ==> false`); the loop-entry liveness row of loop_entry_record_freed (`perm(lvloc(block_of(e)).lv) == write`, as a new `leak`).
+NOT killed alone (all mutants survive: after the dropped row Silicon reports exactly the base's errors, so Viper's own fold or exhale fails at the same line with the same mapped category):
+- own_payload_fold_freed (34 mutants, 0 killed): the payload's token/whole-allocation rows at the written fold: Viper's own `fold` fails behind them [I: the verdict is unchanged by construction of "survivor"]; the sibling and cell rows at the same fold ARE killed by the other two written-fold twins;
+- own_payload_shared_record (44, 0): the payload token row at the second `entries_dispose` call: Viper's own exhale of the callee's precondition stands behind it (record 0073 item 16's pattern, as lane-c's shared_sub);
+- own_payload_loop_back_edge_record_freed (39, 0) and, for the payload's block rows, own_payload_loop_entry_record_freed (36 of 37 survive; the one kill is the head's liveness row): Viper's own invariant-entry/preservation check stands behind the payload rows at a loop's entry and back edge;
+- own_payload_dispose_record_twice and own_payload_pop_frees_record_twice (15, 0 each): `invalid-free` is reported by several `free` rows together; dropping one leaves the others reporting the same error (the main_leaks pattern of lane-c).
+These are the "Viper's own fold behind them" survivors the record names; the row EXISTS in each case (lint presence aside) but no C program can tell it from Viper's own failure.
+
+## Survivors in rows Part P added (the 74 new groups, by kind) [I: read from lane-p-owed.md]
+- the payload's whole-allocation rows under `a.m != null ==>`: token `!(perm(tok) != write || !tok)`, `offset_of == 0`, the liveness `perm(lvloc(block_of(...)).lv) == write`: no C twin (record: no program holds a payload block partly: every payload is a whole `malloc`); one group per payload pointee type (struct record, int, bool, char, enum, a struct with pointer members) because the folded text names the type: that is most of the 74 (the scalar types have one test each);
+- the payload cell rows (`perm(cell) != write || ...`, `d_<type>` value flags) of cells whose twin sits in another test or that no twin leaves unwritten: the cell perm row cannot fail (a written cell holds write); the value-flag row is killed for the cell the twin leaves unwritten (`score`, `val`, `weight`, `b`) and survives for the others (e.g. `id`, cell 0, 28 survivors over 12 tests in loop/call contexts where the node is held): OPTIONAL twin: a push that never writes `rec->id` would kill the `res`-shaped one; I have not written it (the loop-context shapes would stay);
+- the guard-true mutants of the same rows (`x.m != null ==> row` made `true`): survive because a null payload makes the row vacuous and the tests that fail those rows have a non-null payload; the null-payload shape is exercised by push_null_rec (a positive);
+- the result's block-layout row (bound-widened, conjunct-dropped, assert-dropped, 1 test): holds by construction, as lane-c's.
+No new group is a row Part P could close with a C twin except the cell-0 case above; the payload's liveness and whole-allocation rows have no C twin and Viper's own fold stands behind them (say so in s9 if wanted; you write it).

@@ -2031,3 +2031,19 @@ questions as asked are its handoff §8). Every option of every question was fail
   consumer of the row has either. *Options:* refuse both at the member, M8 (recommended: about 40 minutes; a record
   with a fixed buffer such as `char name[16]` cannot be a payload until M8); build both in the lint (about 1.5 hours).
   **The owner: "Refuse both, M8".** Record 0073 item 1 amended before the code.
+- **The owner's standing rule (2026-12-09, 18:09 UTC):** "In the future if it's more than 15 minutes waiting on me for
+  an answer just proceed with the recommended one and log it" (a question unanswered after 15 minutes gets its
+  fail-closed recommendation, built and logged here for review).
+- **Settled without the owner in session 3** (with the advisor where noted; each fail closed):
+  - Item 1's peel narrowed to the calls the base wrapped (re-read I1: a same-line macro argument and a `-D` macro keep
+    the base's behaviour; no regression); object-like macros and a call written as a later-line macro argument are
+    peeled too (the same IL shape; the base wrapped them).
+  - Part C: the marked-member refusal over a mutual cycle restricted to cycles through another structure (the plain
+    node test would flip the verified `own_list_marked_holder_uncovered.c`, a listed limit); `check.cpp`'s unreachable
+    by-value site kept as defence in depth; Audit C's payload-beside-links test moved to Part P (no pin before its part).
+  - Item 3: a vacuous self-test pin tightened to the name an inner place has (Audit I3 issue 2; Viper unchanged).
+  - Part P: a `char` payload is one object (strings stay M4.6 at the allocation); a marked payload reported once, at
+    the link; `cerastes_owns` and `cerastes_reads` of a payload member refused, M8 (the consumer rule; Audit P issue
+    5); `cerastes_owns(*e->val)` in a contract pinned as a listed limit (fails closed with `permission`), not fixed;
+    `cerastes_owns_block`/`cerastes_live` of a payload member in a loop invariant left accepted and pinned (sound;
+    handoff §8); the lint admits the exact `__int128`/`unsigned __int128` ranges.
